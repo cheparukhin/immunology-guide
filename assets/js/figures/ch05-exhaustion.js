@@ -1,848 +1,1199 @@
-// ch05-exhaustion — "When the fight never ends" (figure task F13).
+// ch05-exhaustion · Figure 5.4 "Exhaustion and the stem-like reserve", on the Focus kit (assets/js/focus/).
 //
-// A DETERMINISTIC KEYFRAMED model (FIGURE-AUDIT §2A), not a stochastic simulation: every
-// scenario is a short list of keyframes; cell counts, glows, badges, migrants and the chart
-// are pure functions of (scenario, day). The same input always gives the same picture.
+// One map of one CD8 clone's response, left to right: the lymph node (where the stem-like reserve
+// lives) → its hilum → the infected tissue or tumour, with a column that counts and keys the
+// outcome, and the day 0–60 chart on the plate below. A DETERMINISTIC KEYFRAMED model
+// (FIGURE-AUDIT §2A): every curve, cell, mark, label and readout is a pure function of
+// (scenario, day, cut, reveal), so Back, dot jumps and reduced motion land on identical frames.
+//   Step 1  acute: expansion, clearance, contraction to a few memory cells (day 60).
+//   Step 2  chronic: function falls, PD-1 and its brake chip accumulate (day 20); the reserve is
+//           already drawn in the node (resting cells with one PD-1), not yet named.
+//   Step 3  TOX marks every exhausted-family cell; the padlock "terminal (TCF1 lost)" marks the
+//           terminal cells, mostly in the tissue, and the node's cells show TCF1 (day 27).
+//   Step 4  the reserve is named "stem-like (progenitor)"; one stem-like cell divides: one daughter
+//           stays (it keeps TCF1), the other loses TCF1 and leaves for the tissue (day 35).
+//   Step 5  the PD-1 brake is released (every chip goes 'off'): the reserve divides, a wave of
+//           new TOX+ effector-like cells reaches the tissue and kills; terminal cells barely change
+//           (day 45). The release lasts until day 50; by day 60 the cells re-exhaust.
+//   Free (after step 5, §4 rule 21): Acute | Chronic, Play/Pause, Replay, "Release the PD-1 brake"
+//   and, once used, "Remove the stem-like reserve, then try again". Play advances the day on
+//   ctx.loop (8 days/s); under reduced motion it steps through the keyframes as still snapshots.
 //
-//   • guided: ctx.ui.stepper (5 writer captions) drives a state proxy through cell-actions
-//     drive(), so Back, dot jumps and reduced motion land on identical frames;
-//   • free (after step 5, §4 rule 21): Acute | Chronic, Play/Pause, Restart, "Release the
-//     PD-1 brake", then "Remove the stem-like reserve, then try again" — a ctx.loop advances
-//     the day; under reduced motion Play steps through keyframes as static snapshots.
-//
-// Vocabulary shared verbatim with ch08-two-brakes: ./shared/exhaustion-marks.js.
-import { tCell, healthyCell, lymphNodeField, tissueField, setDying, PALETTE, mix } from '../art/index.js';
-import { C, scale, chartRoot, axis, pathD, band } from './shared/chart.js';
-import { drive } from './shared/cell-actions.js';
-import { brakeBadge, setStruck, lockBadge, markLayout, MARK_CSS, NAMES, CARDS } from './shared/exhaustion-marks.js';
+// Cells match ch08-two-brakes, which reuses this figure's vocabulary: a stem-like cell is the kit's
+// resting killer with one PD-1 pin, a terminal cell its exhausted killer (eight PD-1 pins). This
+// figure adds the marks (local parts, kit requests): TOX as dark squares on the chromatin, TCF1 as
+// a pale diamond on it, the padlock beside the cell and the PD-1 brake chip ('on' / 'off').
+// Captions are the draft's steps (content/drafts/05-t-cells.md), through the site stepper. Hover,
+// tap or keyboard names any cell (F.namer); the four functions are in its card and in the ledger.
+import * as F from '../focus/index.js';
 
-const FIG = 'ch05-exhaustion';
-const NS = 'http://www.w3.org/2000/svg';
-const KEY = 7;                                    // one clone: one tcrKey (§4 rule 13)
-const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
-const clamp01 = (v) => clamp(v, 0, 1);
+const ID = 'ch05-exhaustion';
+const { g, el, polar, INK, ROLE } = F;
+
+const LAYOUTS = { desktop: { w: 1152, h: 760 }, tablet: { w: 600, h: 870 }, compact: { w: 328, h: 1024 } };
+
+const clamp01 = (v) => (v < 0 ? 0 : v > 1 ? 1 : v);
 const lerp = (a, b, t) => a + (b - a) * t;
-const smooth = (t) => t * t * (3 - 2 * t);
+const smooth = (t) => { const u = clamp01(t); return u * u * (3 - 2 * u); };
 const r2 = (v) => Math.round(v * 100) / 100;
+const T8 = (e = 'subject') => F.tone('cd8', e).text;
+const CHRONIC = new Set(['chronic', 'release', 'noreserve']);
 
-// ------------------------------------------------------------------ keyframes
-// Group params: f = fraction of the group's drawn slots, fn = function (glow), rest = resting-art
-// weight (naive / memory / stem-like look), x = exhausted-art weight, b = inhibitory badges (0–3),
-// lock = fraction of slots padlocked, stem = TCF1 badge. Groups: S = stem-like cluster in the
-// lymph node, E = other lymph-node cells, O = tissue cells, W = tissue "wave" slots.
-const G = (f, fn = 1, o = {}) => ({ f, fn, rest: 0, x: 0, b: 0, lock: 0, stem: 0, ...o });
-const NONE = G(0, 1);
-const K = (d, o) => ({ d, tox: 0, struck: 0, die: false, ...o });
-
-const A0 = K(0, { ag: 0.1, T: 0.05, fn: 1, pop: [0.06, 0], S: G(1 / 3, 1, { rest: 1 }), E: NONE, O: NONE, W: NONE });
-const A6 = K(6, { ag: 1, T: 0.5, fn: 1, pop: [0.55, 0.35], S: G(1), E: G(2 / 7), O: G(2 / 6), W: G(1 / 4) });
-const C10 = K(10, { ag: 0.9, T: 0.9, fn: 0.8, pop: [0.75, 0.9],
-  S: G(1, 0.85, { rest: 0.25, b: 1 }), E: G(4 / 7, 0.8, { x: 0.15, b: 1 }), O: G(1, 0.8, { x: 0.15, b: 1 }), W: G(3 / 4, 0.8, { x: 0.15, b: 1 }) });
-const C20 = K(20, { ag: 0.8, T: 0.6, fn: 0.5, tox: 1, die: true, pop: [0.4, 0.6],
-  S: G(1, 0.6, { rest: 1, b: 1, stem: 1 }), E: G(2 / 7, 0.45, { x: 0.6, b: 2 }), O: G(1, 0.45, { x: 0.65, b: 2, lock: 2 / 6 }), W: G(0, 0.45, { x: 0.65, b: 2 }) });
-const C35 = K(35, { ag: 0.8, T: 0.5, fn: 0.3, tox: 1, die: true, pop: [0.24, 0.5],
-  S: G(1, 0.55, { rest: 1, b: 1, stem: 1 }), E: G(0, 0.35, { x: 0.8, b: 2 }), O: G(1, 0.25, { x: 1, b: 3, lock: 5 / 6 }), W: G(0, 0.35, { x: 0.8, b: 2 }) });
-const hold = (k, d) => ({ ...k, d, die: false });
-
-const KF = {
-  acute: [
-    A0, A6,
-    K(10, { ag: 0.2, T: 1, fn: 1, pop: [0.8, 1], S: G(1), E: G(4 / 7), O: G(1), W: G(3 / 4) }),
-    K(14, { ag: 0, T: 0.8, fn: 1, pop: [0.65, 0.8], S: G(1), E: G(3 / 7), O: G(5 / 6), W: G(2 / 4) }),
-    K(30, { ag: 0, T: 0.1, fn: 1, die: true, pop: [0.14, 0.12], S: G(0.75, 1, { rest: 1 }), E: NONE, O: G(0.4, 1, { rest: 1 }), W: NONE }),
-    K(60, { ag: 0, T: 0.1, fn: 1, pop: [0.14, 0.12], S: G(0.75, 1, { rest: 1 }), E: NONE, O: G(0.4, 1, { rest: 1 }), W: NONE }),
-  ],
-  chronic: [A0, A6, C10, C20, C35, hold(C35, 60)],
-  // Release, triggered from the day-35 state (Pauken et al. 2016 for re-exhaustion at +25 days).
-  release: [A0, A6, C10, C20, C35,
-    K(40, { ag: 0.7, T: 0.72, fn: 0.45, tox: 1, struck: 1, pop: [0.78, 0.56],
-      S: G(1, 0.72, { rest: 0.5, b: 1, stem: 1 }), E: G(5 / 7, 0.92), O: G(1, 0.28, { x: 1, b: 3, lock: 5 / 6 }), W: G(1 / 4, 0.95) }),
-    K(45, { ag: 0.4, T: 0.9, fn: 0.6, tox: 1, struck: 1, pop: [0.5, 0.92],
-      S: G(1, 0.66, { rest: 0.8, b: 1, stem: 1 }), E: G(2 / 7, 0.9), O: G(1, 0.3, { x: 1, b: 3, lock: 5 / 6 }), W: G(1, 1) }),
-    K(60, { ag: 0.6, T: 0.6, fn: 0.35, tox: 1, struck: 0, pop: [0.24, 0.66],
-      S: G(1, 0.55, { rest: 1, b: 1, stem: 1 }), E: G(0, 0.9), O: G(1, 0.25, { x: 1, b: 3, lock: 5 / 6 }), W: G(1, 0.35, { x: 0.85, b: 2, lock: 3 / 4 }) }),
-  ],
-  // The same release with the stem-like reserve removed first: only a small, brief effect.
-  noreserve: [A0, A6, C10, C20, { ...C35, S: G(0, 0.55, { rest: 1, b: 1, stem: 1 }), pop: [0.04, 0.5] },
-    K(40, { ag: 0.78, T: 0.52, fn: 0.33, tox: 1, struck: 1, pop: [0.03, 0.52], S: G(0, 0.55, { rest: 1, b: 1, stem: 1 }), E: NONE, O: G(1, 0.32, { x: 1, b: 3, lock: 5 / 6 }), W: NONE }),
-    K(45, { ag: 0.75, T: 0.55, fn: 0.35, tox: 1, struck: 1, pop: [0.03, 0.55], S: G(0, 0.55, { rest: 1, b: 1, stem: 1 }), E: NONE, O: G(1, 0.35, { x: 1, b: 3, lock: 5 / 6 }), W: NONE }),
-    K(60, { ag: 0.8, T: 0.4, fn: 0.28, tox: 1, struck: 0, die: true, pop: [0.02, 0.4], S: G(0, 0.55, { rest: 1, b: 1, stem: 1 }), E: NONE, O: G(4 / 6, 0.25, { x: 1, b: 3, lock: 4 / 6 }), W: NONE }),
-  ],
+// ================================================================== the model (keyframes, days)
+// Relative levels 0–1, illustrative (the draft's spec). "Function per cell" starts at day 6, when
+// the responding cells become effectors (naive cells do not kill). The release blocks PD-1 from
+// day 35 until day 50; then the brake returns and the new cells re-exhaust (Pauken et al. 2016).
+const BASE_A = [[0, 0.1], [6, 1], [10, 0.9], [20, 0.8], [35, 0.8]];
+const BASE_T = [[0, 0.05], [6, 0.5], [10, 0.9], [20, 0.6], [35, 0.5]];
+const BASE_F = [[6, 1], [10, 0.8], [20, 0.5], [35, 0.3]];
+const CURVE = {
+  acute: { A: [[0, 0.1], [6, 1], [10, 0.2], [14, 0], [60, 0]], T: [[0, 0.05], [6, 0.5], [10, 1], [14, 0.8], [30, 0.1], [60, 0.1]], F: [[6, 1], [60, 1]] },
+  chronic: { A: [...BASE_A, [60, 0.8]], T: [...BASE_T, [60, 0.5]], F: [...BASE_F, [60, 0.3]] },
+  release: { A: [...BASE_A, [45, 0.4], [50, 0.42], [60, 0.6]], T: [...BASE_T, [40, 0.72], [45, 0.9], [50, 0.84], [60, 0.6]], F: [...BASE_F, [45, 0.6], [50, 0.56], [60, 0.35]] },
+  noreserve: { A: [...BASE_A, [45, 0.76], [60, 0.8]], T: [...BASE_T, [42, 0.56], [48, 0.52], [60, 0.42]], F: [...BASE_F, [42, 0.36], [50, 0.31], [60, 0.3]] },
 };
-const CHRONIC_FAMILY = new Set(['chronic', 'release', 'noreserve']);
+// the days Play stops on under reduced motion (the keyframes of the figure on main)
+const SNAP = { acute: [0, 6, 10, 14, 30, 60], chronic: [0, 6, 10, 20, 35, 60], release: [0, 6, 10, 20, 35, 40, 45, 60], noreserve: [0, 6, 10, 20, 35, 40, 45, 60] };
+// population words per compartment [node, tissue]
+const POP0 = [[0, [0.06, 0]], [6, [0.55, 0.35]]];
+const POPC = [...POP0, [10, [0.75, 0.9]], [20, [0.4, 0.6]], [35, [0.24, 0.5]]];
+const POP = {
+  acute: [...POP0, [10, [0.8, 1]], [14, [0.65, 0.8]], [30, [0.14, 0.12]], [60, [0.14, 0.12]]],
+  chronic: [...POPC, [60, [0.24, 0.5]]],
+  release: [...POPC, [40, [0.78, 0.56]], [45, [0.5, 0.92]], [60, [0.24, 0.66]]],
+  noreserve: [...POPC.slice(0, -1), [35, [0.24, 0.5]], [36.5, [0.03, 0.5]], [45, [0.03, 0.52]], [60, [0.02, 0.4]]],
+};
+const popWord = (p) => (p < 0.03 ? 'none' : p < 0.2 ? 'few' : p < 0.55 ? 'some' : 'many');
 
-// Which of the three looks (act / rest / exh) each group can ever show, derived from the keyframes,
-// so slots only draw the T-cell arts they need (performance: each art is ~55 SVG nodes). Stem-like
-// slots never look exhausted; lymph-node "E" and tissue-wave "W" slots never look resting.
-const LOOKS = Object.fromEntries(['S', 'E', 'O', 'W'].map((k) => {
-  const gs = Object.values(KF).flat().map((q) => q[k]);
-  const anyX = gs.some((g) => g.x > 0), anyRest = gs.some((g) => g.rest > 0);
-  const need = [];
-  if (gs.some((g) => g.x < 1 && g.rest < 1) || (anyX && anyRest)) need.push('act');
-  if (anyRest) need.push('rest');
-  if (anyX) need.push('exh');
-  return [k, need];
-}));
-
-// Monotone cubic interpolation (Fritsch–Carlson) for the chart curves: smooth, no overshoot.
-function monotone(xs, ys) {
-  const n = xs.length;
-  const d = [];
-  const m = new Array(n).fill(0);
-  for (let i = 0; i < n - 1; i++) d[i] = (ys[i + 1] - ys[i]) / (xs[i + 1] - xs[i]);
-  m[0] = d[0]; m[n - 1] = d[n - 2];
-  for (let i = 1; i < n - 1; i++) m[i] = d[i - 1] * d[i] <= 0 ? 0 : (d[i - 1] + d[i]) / 2;
+/** a keyframe list [[day, v], ...] at day d, monotone cubic (Fritsch–Carlson; no overshoot); null before its first key */
+function sample(keys, d) {
+  const n = keys.length;
+  if (d < keys[0][0] - 1e-9) return null;
+  if (d >= keys[n - 1][0]) return keys[n - 1][1];
+  const dx = [], sl = [];
+  for (let i = 0; i < n - 1; i++) { dx.push(keys[i + 1][0] - keys[i][0]); sl.push((keys[i + 1][1] - keys[i][1]) / dx[i]); }
+  const m = keys.map((_, i) => (i === 0 ? sl[0] : i === n - 1 ? sl[n - 2] : sl[i - 1] * sl[i] <= 0 ? 0 : (sl[i - 1] + sl[i]) / 2));
   for (let i = 0; i < n - 1; i++) {
-    if (d[i] === 0) { m[i] = 0; m[i + 1] = 0; continue; }
-    const a = m[i] / d[i], b = m[i + 1] / d[i], s = a * a + b * b;
-    if (s > 9) { const t = 3 / Math.sqrt(s); m[i] = t * a * d[i]; m[i + 1] = t * b * d[i]; }
+    if (sl[i] === 0) { m[i] = 0; m[i + 1] = 0; continue; }
+    const a = m[i] / sl[i], b = m[i + 1] / sl[i], h = a * a + b * b;
+    if (h > 9) { const t = 3 / Math.sqrt(h); m[i] = t * a * sl[i]; m[i + 1] = t * b * sl[i]; }
   }
-  return (x) => {
-    if (x <= xs[0]) return ys[0];
-    if (x >= xs[n - 1]) return ys[n - 1];
-    let i = 0;
-    while (i < n - 2 && x > xs[i + 1]) i++;
-    const h = xs[i + 1] - xs[i], t = (x - xs[i]) / h, t2 = t * t, t3 = t2 * t;
-    return (2 * t3 - 3 * t2 + 1) * ys[i] + (t3 - 2 * t2 + t) * h * m[i] + (-2 * t3 + 3 * t2) * ys[i + 1] + (t3 - t2) * h * m[i + 1];
-  };
+  let i = 0; while (d > keys[i + 1][0]) i++;
+  const t = (d - keys[i][0]) / dx[i], t2 = t * t, t3 = t2 * t;
+  return (2 * t3 - 3 * t2 + 1) * keys[i][1] + (t3 - 2 * t2 + t) * dx[i] * m[i] + (-2 * t3 + 3 * t2) * keys[i + 1][1] + (t3 - t2) * dx[i] * m[i + 1];
 }
-const CURVES = Object.fromEntries(Object.entries(KF).map(([k, list]) => {
-  const xs = list.map((q) => q.d);
-  return [k, { ag: monotone(xs, list.map((q) => q.ag)), T: monotone(xs, list.map((q) => q.T)), fn: monotone(xs, list.map((q) => q.fn)) }];
-}));
+const popAt = (scen, d) => {
+  const k = POP[scen];
+  let i = 0; while (i < k.length - 2 && d > k[i + 1][0]) i++;
+  const [a, pa] = k[i], [b, pb] = k[i + 1];
+  const t = clamp01((d - a) / (b - a));
+  return [lerp(pa[0], pb[0], t), lerp(pa[1], pb[1], t)];
+};
 
-/** Model state at (scenario, day). `cut` animates the reserve's removal (noreserve, day 35). */
-function evalModel(scen, day, cut = 1) {
-  const list = KF[scen];
-  let i = 0;
-  while (i < list.length - 2 && day > list[i + 1].d) i++;
-  const A = list[i], B = list[i + 1];
-  const e = smooth(clamp01((day - A.d) / (B.d - A.d)));
-  const groups = {};
-  for (const k of ['S', 'E', 'O', 'W']) {
-    const a = A[k], b = B[k];
-    const g = {};
-    for (const p of ['f', 'fn', 'rest', 'x', 'b', 'lock', 'stem']) g[p] = lerp(a[p], b[p], e);
-    g.mode = b.f < a.f - 1e-6 ? (B.die ? 'die' : 'fade') : 'grow';
-    Object.assign(g, { fA: a.f, fB: b.f, lockA: a.lock, lockB: b.lock, e });   // for whole-cell counts per layout
-    groups[k] = g;
-  }
-  // Removing the reserve: the stem-like cells die out at day 35 before the release plays.
-  if (scen === 'noreserve' && day >= 35 - 1e-6 && cut < 1) groups.S = { ...C35.S, f: 1 - cut, fA: 1 - cut, fB: 1 - cut, lockA: 0, lockB: 0, e: 0, mode: 'die' };
-  const cv = CURVES[scen];
+/** everything the picture reads, at (scenario, day) */
+function model(scen, day) {
+  const C = CURVE[scen], chronic = CHRONIC.has(scen), rel = scen === 'release' || scen === 'noreserve';
+  const A = sample(C.A, day) ?? 0;
   return {
-    scen, day, cut,
-    chronic: CHRONIC_FAMILY.has(scen),
-    tox: lerp(A.tox, B.tox, e), struck: lerp(A.struck, B.struck, e),
-    pop: [lerp(A.pop[0], B.pop[0], e), lerp(A.pop[1], B.pop[1], e)],
-    ag: clamp(cv.ag(day), 0, 1.2), T: clamp(cv.T(day), 0, 1.2), fn: clamp(cv.fn(day), 0, 1.2),
-    dAg: cv.ag(day + 0.2) - cv.ag(day - 0.2),
-    groups,
+    scen, day, chronic, rel,
+    A, T: sample(C.T, day) ?? 0, F: sample(C.F, day),
+    dA: (sample(C.A, day + 0.15) ?? 0) - (sample(C.A, Math.max(0, day - 0.15)) ?? 0),
+    tox: chronic ? smooth((day - 12) / 6) : 0,          // TOX rises in the second week
+    brake: chronic ? smooth((day - 10) / 5) : 0,        // PD-1 piles up as function falls
+    block: rel ? smooth((day - 35) / 1.2) * (1 - smooth((day - 50) / 1.2)) : 0,   // PD-1 blocked, days 35–50
+    pop: popAt(scen, day),
   };
 }
 
-// Migrants: one daughter of a dividing cell drifts from the lymph node to the tissue.
-// Windows [start, end] in days, per scenario; src/dst are slot refs.
-function migrantWindows(scen) {
-  if (scen === 'acute') return [{ a: 2.5, b: 8.5, src: ['S', 1], dst: ['O', 1], kind: 'effector' }, { a: 4, b: 10, src: ['S', 2], dst: ['O', 2], kind: 'effector' }];
-  const truce = [20, 27.5].map((a) => ({ a, b: a + 7.5, src: ['S', 0], dst: ['O', 5], kind: 'recruit', renew: true }));
-  if (scen === 'chronic') return [...truce, ...[35, 42.5, 50].map((a) => ({ a, b: a + 7.5, src: ['S', 0], dst: ['O', 5], kind: 'recruit', renew: true }))];
-  if (scen === 'release') {
-    return [...truce,
-      { a: 35.5, b: 40.5, src: ['S', 0], dst: ['W', 0], kind: 'recruit', renew: true },
-      { a: 36.5, b: 41.5, src: ['S', 1], dst: ['W', 1], kind: 'recruit', renew: true },
-      { a: 37.5, b: 43, src: ['S', 2], dst: ['W', 2], kind: 'recruit', renew: true },
-      { a: 39, b: 44.5, src: ['S', 1], dst: ['W', 3], kind: 'recruit' },
-      { a: 47, b: 54.5, src: ['S', 0], dst: ['O', 5], kind: 'recruit', renew: true }];
+// ------------------------------------------------------------------ the cast: who is where, when
+// A slot's schedule is a list of [day, look] (look null: absent). Consecutive looks cross-fade over
+// XF days from their day; no boundary sits within XF before a step's end day (20, 27, 35, 45, 60).
+const XF = 1.6;
+function looksAt(segs, d) {
+  const out = {};
+  for (let i = 0; i < segs.length; i++) {
+    const [a, look] = segs[i];
+    if (!look) continue;
+    const b = i + 1 < segs.length ? segs[i + 1][0] : Infinity;
+    const on = a <= 0 ? 1 : clamp01((d - a) / XF);
+    const off = b === Infinity ? 1 : 1 - clamp01((d - b) / XF);
+    const v = Math.min(on, off);
+    if (v > 0) out[look] = Math.max(out[look] || 0, v);
   }
-  return truce;   // noreserve: nothing renews after the reserve is gone
+  return out;
 }
+/** sorted, with repeats of one look merged (a repeat would dip while it cross-faded into itself) */
+const norm = (segs) => segs.slice().sort((p, q) => p[0] - q[0]).filter((s, i, a) => i === 0 || s[1] !== a[i - 1][1]);
+/** the chronic schedule until day 35, then a tail (release, noreserve) */
+const after35 = (chronic, tail) => [...chronic.filter(([a]) => a < 35), ...tail];
+const sched = (acute, chronic, release = chronic, noreserve = chronic) => ({ acute: norm(acute), chronic: norm(chronic), release: norm(release), noreserve: norm(noreserve) });
+// divisions in the node (a stem-like cell pinches in two; at `split` one daughter stays, the other leaves)
+const DIV = {
+  chronic: [{ a: 31, split: 35.5, b: 38.5 }, { a: 46, split: 50.5, b: 53.5 }],
+  release: [{ a: 31, split: 35.5, b: 38.5 }, { a: 41, split: 45.8, b: 48.8 }],
+  release2: [{ a: 42, split: 46.8, b: 49.8 }],
+};
+const divSegs = (list) => list.flatMap((v) => [[v.a, 'div'], [v.split, null]]);
+/** the stem-like look, hidden while it divides (the dividing look stands in its place) */
+const stemGap = (base, list) => [...base, ...list.flatMap((v) => [[v.a, null], [v.split, 'stem']])];
+// terminal differentiation day per tissue slot (null: stays exhausted, not terminal); the small
+// cast (tablet, phone) draws W0..W2 only
+const TERM = { large: [22, 25, 33, null, 24], small: [25, 33, 22] };
 
-// ------------------------------------------------------------------ layouts
-const FOOT = 'Simplified. In chronic viral infection in mice, stem-like cells sit mainly in lymphoid tissue; in tumors they are also found in niches inside the tumor. Curves are illustrative.';
-// Focus per panel (1 = full, 0 = veiled): lymph node, tissue, chart.
-const FOCUS = {
-  all: { ln: 1, ts: 1, chart: 1 },
-  ts: { ln: 0, ts: 1, chart: 0 },
-  cells: { ln: 1, ts: 1, chart: 0 },
-  ln: { ln: 1, ts: 0, chart: 0 },
+const N1C = [[3.5, 'eff'], [11.5, 'stem']], N2C = [[4, 'eff'], [12, 'stem']];
+const CAST = {
+  // node: N0..N2 become the reserve in chronic infection; N2 (as D) and N1 (as D2) divide
+  // acute: the effectors contract over two weeks; a few become memory cells
+  N0: sched([[0, 'naive'], [3, 'eff'], [22, 'mem']], [[0, 'naive'], [3, 'eff'], [11, 'stem']]),
+  N1: sched([[3.5, 'eff'], [15, null]], N1C, stemGap(N1C, DIV.release2)),
+  N2: sched([[6, 'eff'], [23.5, 'mem']], stemGap(N2C, DIV.chronic), stemGap(N2C, DIV.release), stemGap(N2C, DIV.chronic.slice(0, 1))),
+  N3: sched([[4.5, 'eff'], [14, null]], [[4.5, 'eff'], [13, null]], [[4.5, 'eff'], [13, null], [37, 'new'], [47, null]]),
+  N4: sched([[5, 'eff'], [18, null]], [[5, 'eff'], [14, null]], [[5, 'eff'], [14, null], [38.5, 'new'], [48, null]]),
+  D: sched([[3, 'div'], [6, null]], divSegs(DIV.chronic), divSegs(DIV.release), divSegs(DIV.chronic.slice(0, 1))),
+  D2: sched([], [], divSegs(DIV.release2), []),
 };
-const LAYOUTS = {
-  wide: {
-    vb: [960, 604], R: 19, TR: 26,
-    ln: { x: 16, y: 66, w: 452, h: 300 }, ts: { x: 492, y: 66, w: 452, h: 300 },
-    plot: { x0: 64, x1: 776, y0: 414, y1: 550 }, heads: true,
-    slots: {
-      S: [[0.40, 0.53], [0.55, 0.37], [0.58, 0.68]],
-      E: [[0.24, 0.40], [0.29, 0.69], [0.71, 0.27], [0.75, 0.52], [0.72, 0.80], [0.88, 0.40], [0.41, 0.22]],
-      O: [[0.08, 0.76], [0.405, 0.51], [0.87, 0.525], [0.525, 0.775], [0.74, 0.32], [0.095, 0.30]],
-      W: [[0.175, 0.55], [0.525, 0.29], [0.30, 0.735], [0.915, 0.765]],
-      T: [[0.31, 0.33], [0.645, 0.545], [0.745, 0.745], [0.915, 0.30]],
-    },
-    th: [0.06, 0.4, 0.68, 0.88],
-    via: [480, 90],
-  },
-  compact: {
-    vb: [400, 778], R: 18, TR: 24, popTop: true, short: true,
-    ln: { x: 8, y: 70, w: 384, h: 224 }, ts: { x: 8, y: 304, w: 384, h: 224 },
-    plot: { x0: 30, x1: 384, y0: 574, y1: 668 }, heads: false,
-    legend: { y: 730 },
-    slots: {
-      S: [[0.40, 0.56], [0.53, 0.31]],
-      E: [[0.20, 0.45], [0.80, 0.56], [0.62, 0.80], [0.70, 0.22]],
-      O: [[0.08, 0.70], [0.12, 0.38], [0.50, 0.70], [0.885, 0.70]],   // 0.885: its TOX pill (it grows with the text on phones) stays inside the panel
-      W: [[0.60, 0.38], [0.29, 0.70]],
-      T: [[0.36, 0.38], [0.70, 0.70], [0.87, 0.38]],
-    },
-    th: [0.06, 0.5, 0.88],
-    via: [200, 300],
+// tissue: W0..W4 docked on targets T0..T4 (CASTS: the small cast's W0..W2)
+const CASTS = { ...CAST };
+for (const [cast, n] of [[CAST, 5], [CASTS, 3]]) {
+  const term = TERM[n === 5 ? 'large' : 'small'];
+  for (let i = 0; i < n; i++) {
+    const ac = [[6 + 0.5 * i, 'eff'], i === 1 ? [23, 'mem'] : i === 3 ? [24.5, 'mem'] : [[14, 0, 17, 0, 19.5][i], null]];
+    const ch = [[6 + 0.5 * i, 'eff'], [12 + 0.6 * i, 'worn']];
+    if (term[i]) ch.push([term[i], 'term']);
+    cast[`W${i}`] = sched(ac, ch, ch, after35(ch, [[35, term[i] ? 'termS' : 'worn']]));
+  }
+}
+// the release wave: four new effector-like cells travel from the node to targets; after day 50
+// (the brake returns) they wear out again
+const WAVE = [{ t0: 35.5, from: 'Db' }, { t0: 37, from: 'N3' }, { t0: 39, from: 'N4' }, { t0: 40.5, from: 'N3' }];
+const TRAVEL = 3;
+WAVE.forEach((w, i) => { CAST[`V${i}`] = CASTS[`V${i}`] = sched([], [], [[w.t0, 'new'], [52 + i, 'worn'], [56 + i * 0.6, 'term']], []); });
+
+// ================================================================== geometry per layout
+// Positions in layout units. Cells: T-cell radius rT, target radius rC. Docked cells sit on a target
+// at an angle (deg). The small cast (tablet, compact) draws at most six T cells per compartment.
+const DESK = {
+  rT: 20, rC: 30, small: false, hud: [24, 36], tags: [1128, 32, 20],
+  node: { cx: 212, cy: 260, rx: 186, ry: 166, follicles: [-140, -95, -50, 140], fr: 0.09 },
+  nodeCaps: [212, 124],
+  N: { N0: [138, 196], N1: [104, 288], N2: [206, 262], N3: [300, 200], N4: [316, 318] },
+  divAng: { D: -14, D2: 24 },
+  arrow: [[376, 260], [468, 260]],
+  tissue: { x: 476, y: 84, w: 404, h: 352 },
+  tissueCaps: [494, 110],
+  T: [[566, 192], [694, 178], [818, 270], [606, 346], [762, 372]],
+  th: [0.05, 0.2, 0.35, 0.55, 0.72],
+  W: [200, 60, 150, 330, 225],
+  V: [[3, 200], [2, 60], [1, 180], [0, 68]],
+  pop: [[212, 458, 'middle'], [880, 458, 'end']],
+  read: { x: 904, y: 100, w: 228 },
+  key: { x: 904, y: 300, step: 38, gloss: true },
+  chart: { x: 24, y: 478, w: 1104, h: 224, compact: false },
+  foot: { x: 24, y: 728, lines: ['Simplified. In chronic viral infection in mice, stem-like cells sit mainly in lymphoid tissue;', 'in tumors they are also found in niches inside the tumor. Curves are illustrative.'] },
+  labels: {
+    mem: { x: 92, y: 366, to: ['N2', 140] },
+    cleared: { x: 494, y: 422 },
+    worn: { x: 494, y: 404, to: ['W3', 215] },
+    term: { x: 494, y: 418, to: ['W4', 220] },
+    stem: { x: 92, y: 366, to: ['N1', 120] },
+    stays: { dy: 34 },
+    newc: { x: 706, y: 112, to: ['V2', -60] },
+    removed: { x: 212, y: 330, anchor: 'middle' },
   },
 };
+const COMPACT = {
+  rT: 15, rC: 24, small: true, hud: [16, 30], tags: [312, 26, 18],
+  node: { cx: 150, cy: 150, rx: 136, ry: 80, follicles: [-130, -60, 150], fr: 0.12 },
+  nodeCaps: [150, 96],
+  N: { N0: [92, 138], N1: [66, 186], N2: [146, 178], N3: [220, 140] },
+  divAng: { D: -10, D2: 20 },
+  arrow: [[272, 150], [306, 150], [306, 272]],
+  route: [[266, 150], [288, 150]],
+  tissue: { x: 16, y: 282, w: 296, h: 226 },
+  tissueCaps: [30, 306],
+  T: [[90, 360], [226, 344], [112, 444], [250, 440]],
+  th: [0.05, 0.3, 0.72, 0.55],
+  W: [200, 60, 330],
+  V: [[3, 200], [1, 150], [0, 30]],
+  pop: [[290, 256, 'end'], [16, 530, 'start']],
+  read: { x: 16, y: 560, w: 178 },
+  // offExtra: room for the two gloss lines under the two-line "PD-1 brake released"
+  key: { x: 202, y: 560, step: 34, gloss: false, wrap: true, offExtra: 30 },
+  chart: { x: 16, y: 752, w: 296, h: 194, compact: true },
+  foot: { x: 16, y: 964, lines: ['Simplified. In chronic viral infection in mice,', 'stem-like cells sit mainly in lymphoid tissue;', 'in tumors they are also found in niches inside', 'the tumor. Curves are illustrative.'] },
+  labels: {
+    mem: { x: 16, y: 256, to: ['N0', 150], gloss: false },
+    cleared: { x: 30, y: 496 },
+    worn: { x: 30, y: 496, to: ['W2', 200], gloss: false },
+    term: { x: 30, y: 496, to: ['W2', 210] },
+    stem: { x: 16, y: 256, to: ['N1', 150], gloss: false },
+    stays: { dy: 27 },
+    newc: { x: 312, y: 530, anchor: 'end', to: ['V0', 100], gloss: false },
+    removed: { x: 150, y: 168, anchor: 'middle' },
+  },
+};
+const TABLET = {
+  rT: 16, rC: 25, small: true, hud: [16, 32], tags: [584, 28, 19],
+  node: { cx: 148, cy: 222, rx: 132, ry: 146, follicles: [-140, -95, -50, 140], fr: 0.1 },
+  nodeCaps: [148, 110],
+  N: { N0: [100, 180], N1: [82, 262], N2: [156, 236], N3: [210, 180] },
+  divAng: { D: -12, D2: 22 },
+  arrow: [[262, 222], [306, 222]],
+  tissue: { x: 314, y: 76, w: 270, h: 300 },
+  tissueCaps: [328, 100],
+  T: [[376, 176], [510, 160], [398, 300], [528, 296]],
+  th: [0.05, 0.3, 0.72, 0.55],
+  W: [200, 60, 330],
+  V: [[3, 200], [1, 150], [0, 30]],
+  pop: [[148, 396, 'middle'], [584, 396, 'end']],
+  read: { x: 16, y: 434, w: 268 },
+  key: { x: 314, y: 434, step: 34, gloss: true },
+  chart: { x: 16, y: 606, w: 568, h: 196, compact: false, mid: true },
+  foot: { x: 16, y: 826, lines: ['Simplified. In chronic viral infection in mice, stem-like cells sit mainly', 'in lymphoid tissue; in tumors they are also found in niches inside the tumor.', 'Curves are illustrative.'] },
+  labels: {
+    mem: { x: 40, y: 330, to: ['N2', 150] },
+    cleared: { x: 328, y: 362 },
+    worn: { x: 328, y: 362, to: ['W2', 200], gloss: false },
+    term: { x: 328, y: 362, to: ['W2', 200] },
+    stem: { x: 40, y: 330, to: ['N1', 130] },
+    stays: { dy: 28 },
+    newc: { x: 570, y: 124, anchor: 'end', to: ['V1', -80], gloss: false },
+    removed: { x: 148, y: 300, anchor: 'middle' },
+  },
+};
+const GEOM = { desktop: DESK, tablet: TABLET, compact: COMPACT };
+
+// ================================================================== words
+const FN = ['Proliferate', 'IL-2', 'TNF/IFN-γ', 'Kill'];
+const WORD = { yes: 'yes', partial: 'partly', no: 'no' };
+const fnLines = (f) => [`${FN[0]}: ${WORD[f[0]]} · ${FN[1]}: ${WORD[f[1]]}`, `${FN[2]}: ${WORD[f[2]]} · ${FN[3]}: ${WORD[f[3]]}`];
+// abilities fade in the order of Wherry et al., J Virol 2003: proliferation, IL-2 and killing first,
+// then TNF; IFN-γ lasts longest (one threshold per function, in FN order)
+const byFn = (fn) => [0.8, 0.7, 0.3, 0.6].map((t) => (fn >= t ? 'yes' : fn >= t - 0.25 ? 'partial' : 'no'));
+const FUN = {
+  eff: ['yes', 'yes', 'yes', 'yes'], mem: ['yes', 'yes', 'yes', 'yes'],
+  worn: byFn(0.5), exh: byFn(0.4), term: ['no', 'no', 'partial', 'partial'],
+  stem: ['yes', 'partial', 'partial', 'no'], new: ['partial', 'partial', 'yes', 'yes'],
+};
+// card names: the accessible names match the figure on main (compare pairs states by them)
+const CARD = {
+  naive: { name: 'Naive killer T cell', gloss: ['Has not met the virus yet. When a dendritic', 'cell in the lymph node presents a viral', 'peptide that fits its receptor, it divides.'] },
+  eff: { name: 'Effector killer T cell', gloss: ['Fully functional against the virus.', ...fnLines(FUN.eff)] },
+  mem: { name: 'Memory T cell', gloss: ['Long-lived; few inhibitory receptors.', ...fnLines(FUN.mem)] },
+  stem: { name: 'Stem-like (progenitor) exhausted cell', gloss: ['TCF1 kept, TOX+, some PD-1; renews itself.', ...fnLines(FUN.stem)] },
+  // the same cells before step 4 names them (TCF1 and TOX join the gloss as their marks appear)
+  node: { name: 'Killer T cell in the lymph node', gloss: (tcf1, tox) => [`${tcf1 ? 'TCF1 kept, ' : ''}${tox ? 'TOX+, ' : ''}${tcf1 || tox ? 'some' : 'Some'} PD-1; still divides.`, ...fnLines(FUN.stem)] },
+  term: { name: 'Terminally exhausted cell', gloss: ['TCF1 lost; PD-1, TIM-3, LAG-3 high.', ...fnLines(FUN.term)] },
+  div: { name: 'Stem-like cell dividing', gloss: ['One daughter stays in the reserve;', 'the other loses TCF1 and leaves', 'as an effector-like cell.'] },
+  // acute infection: the clone's first divisions (clonal expansion)
+  divA: { name: 'Killer T cell dividing', gloss: ['Activated by a dendritic cell, it divides', 'again and again (clonal expansion).'] },
+  new: { name: 'New effector-like cell', gloss: ['From the reserve; TOX+, it wears out again.', ...fnLines(FUN.new)] },
+  inf: { name: 'Infected cell', gloss: ['Shows viral peptides on MHC I (in a', 'tumor: a cancer cell with tumor peptides).'] },
+  apo: { name: 'Killed infected cell', gloss: ['Killed by a T cell: it dies by apoptosis.'] },
+  healthy: { name: 'Healthy cell', gloss: ['The infection is cleared here.'] },
+};
+
+// ================================================================== local parts (kit requests)
+// Drawn in the kit's grammar (solid, ROLE, tone(), the value rule).
+
+/** TOX on the chromatin: three small paper squares (light, so they read on the killer's dark nucleus) */
+function toxMark(p, nx, ny, r) {
+  const grp = g(p);
+  const h = Math.max(3.2, r * 0.17);
+  for (const [u, v] of [[-0.3, -0.2], [0.1, -0.34], [-0.06, 0.12]]) {
+    el('path', { d: F.rrect(nx + u * r, ny + v * r, h, h, h * 0.2), fill: INK.paper }, grp);
+  }
+  return grp;
+}
+/** TCF1 on the chromatin: one larger paper diamond, outlined */
+function tcf1Mark(p, nx, ny, r) {
+  const k = Math.max(3.8, r * 0.21);
+  const grp = g(p);
+  el('path', { d: F.shapeD('diamond', nx + 0.3 * r, ny + 0.26 * r, k), fill: INK.paper, stroke: INK.type, 'stroke-width': 0.9 }, grp);
+  return grp;
+}
+/** the padlock "terminal (TCF1 lost)": a shackle and a body, at (x, y) (its body's centre) */
+function lockMark(p, x, y, k = 5.5) {
+  const grp = g(p);
+  el('path', { d: `M${r2(x - k * 0.52)},${r2(y - k * 0.2)}V${r2(y - k * 0.75)}A${r2(k * 0.52)},${r2(k * 0.52)} 0 0 1 ${r2(x + k * 0.52)},${r2(y - k * 0.75)}V${r2(y - k * 0.2)}`, fill: 'none', stroke: INK.type2, 'stroke-width': Math.max(1.4, k * 0.26) }, grp);
+  F.solid(grp, F.rrect(x, y + k * 0.32, k * 1.7, k * 1.25, k * 0.22), { lit: F.mix(INK.type2, INK.plate, 0.25), sh: INK.type2, line: INK.type }, { size: k * 1.7, e: Math.max(0.8, k * 0.16), line: true, lw: 0.9 });
+  el('circle', { cx: x, cy: y + k * 0.28, r: Math.max(0.9, k * 0.16), fill: INK.plate }, grp);
+  return grp;
+}
+/** a T cell dividing: two lobes pinched at the furrow, a nucleus in each. → { grp, a, b } */
+function dividingT(p, { x, y, r, ang = 0, emph = 'subject' }) {
+  const grp = g(p);
+  const t = F.tone('cd8', emph), d = 1.3 * r, h = Math.sqrt(r * r - (d / 2) ** 2);
+  const [ax, ay] = polar(x, y, d / 2, ang + 180), [bx, by] = polar(x, y, d / 2, ang);
+  const [p1x, p1y] = polar(x, y, h, ang - 90), [p2x, p2y] = polar(x, y, h, ang + 90);
+  const body = `M${r2(p1x)},${r2(p1y)}A${r2(r)},${r2(r)} 0 1 1 ${r2(p2x)},${r2(p2y)}A${r2(r)},${r2(r)} 0 1 1 ${r2(p1x)},${r2(p1y)}Z`;
+  F.cellBody(grp, body, t, { size: 2 * r, lw: Math.max(1.6, r * 0.12) });
+  const nr = r * 0.56, nuc = { lit: t.nuc, sh: t.nucSh, line: t.line };
+  const na = polar(ax, ay, r * 0.1, ang + 180), nb = polar(bx, by, r * 0.1, ang);
+  F.solid(grp, F.circleD(na[0], na[1], nr), nuc, { size: 2 * nr });
+  F.solid(grp, F.circleD(nb[0], nb[1], nr), nuc, { size: 2 * nr });
+  return { grp, a: { x: ax, y: ay, r: r * 0.9, nuc: na }, b: { x: bx, y: by, r: r * 0.9, nuc: nb } };
+}
+/** the infected tissue / tumour patch: a pale sand wash (ground; its name sits on it) */
+function tissueField(p, { x, y, w, h }) {
+  const grp = g(p, { class: 'fk-ground', 'data-fk-ground': '' });
+  el('rect', { x, y, width: w, height: h, rx: 18, fill: F.mix(F.tone('healthy', 'faint').wash, INK.plate, 0.25), 'data-fk-ground': '' }, grp);
+  return grp;
+}
+/** ✓ ≈ ✕ as paths (rule 10), centred at (x, y), size s */
+function sign(p, x, y, kind, s = 10) {
+  const col = kind === 'no' ? INK.type3 : INK.type;
+  const a = { fill: 'none', stroke: col, 'stroke-width': 1.8, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' };
+  if (kind === 'yes') return el('path', { ...a, d: `M${r2(x - s * 0.45)},${r2(y + s * 0.02)}L${r2(x - s * 0.12)},${r2(y + s * 0.36)}L${r2(x + s * 0.5)},${r2(y - s * 0.42)}` }, p);
+  if (kind === 'no') return el('path', { ...a, d: `M${r2(x - s * 0.36)},${r2(y - s * 0.36)}L${r2(x + s * 0.36)},${r2(y + s * 0.36)}M${r2(x + s * 0.36)},${r2(y - s * 0.36)}L${r2(x - s * 0.36)},${r2(y + s * 0.36)}` }, p);
+  const w = (dy) => `M${r2(x - s * 0.48)},${r2(y + dy)}C${r2(x - s * 0.22)},${r2(y + dy - s * 0.3)} ${r2(x + s * 0.0)},${r2(y + dy + s * 0.12)} ${r2(x + s * 0.02)},${r2(y + dy)}S${r2(x + s * 0.3)},${r2(y + dy - s * 0.26)} ${r2(x + s * 0.48)},${r2(y + dy - s * 0.04)}`;
+  return el('path', { ...a, 'stroke-width': 1.6, d: w(-s * 0.18) + w(s * 0.2) }, p);
+}
+/** a seek-safe tween of fn(p), p 0 → 1: the proxy's setter calls fn on every render, suppressed-event seeks included */
+function drive(tl, fn, { duration = 1, ease = 'none', pos } = {}) {
+  let v = 0;
+  const proxy = {};
+  Object.defineProperty(proxy, 'p', { get: () => v, set: (x) => { v = x; fn(x); }, enumerable: true });
+  tl.fromTo(proxy, { p: 0 }, { p: 1, duration: Math.max(0.001, duration), ease, immediateRender: false }, pos);
+}
 
 const CSS = `
-[data-figure="${FIG}"] svg .ex5-title { font-family: var(--font-ui); }
-[data-figure="${FIG}"] svg .ex5-callout { pointer-events: none; }
-[data-figure="${FIG}"] svg [data-hit] { cursor: pointer; outline: none; }
-[data-figure="${FIG}"] svg [data-hit]:focus-visible { stroke: var(--stage-focus, #A3B2FF); stroke-width: 2; vector-effect: non-scaling-stroke; }
-[data-figure="${FIG}"] .ex5-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; width: 100%; }
-[data-figure="${FIG}"] .ex5-controls[hidden] { display: none; }
-[data-figure="${FIG}"] .ex5-fns { list-style: none; margin: 0.5em 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 10px; }
-[data-figure="${FIG}"] .ex5-fns li { display: inline-flex; }
-[data-figure="${FIG}"] .ex5-note { margin: 0.6em 0 0; font-size: 0.92em; color: var(--ink-2, var(--fg-2)); }
-[data-figure="${FIG}"] .ex5-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: var(--s-2) 0 0; padding: 0; list-style: none; font-family: var(--font-ui); font-size: var(--text-xs); color: var(--ink-2); }
-[data-figure="${FIG}"] .ex5-legend li { display: inline-flex; align-items: center; gap: 7px; }
-[data-figure="${FIG}"] .ex5-legend li[hidden] { display: none; }
-[data-figure="${FIG}"] .ex5-legend svg { width: 26px; height: 26px; flex-shrink: 0; border-radius: 7px; background: #0F1630; }
-[data-figure="${FIG}"] .fig__controls > .ex5-legend, [data-figure="${FIG}"] .fig__controls > .ex5-card { flex: 1 1 100%; margin: 0; }
-[data-figure="${FIG}"] .ex5-foot { margin: var(--s-2) 0 0; font-family: var(--font-ui); font-size: var(--text-xs); line-height: 1.45; color: var(--ink-3); }
-@container fig (max-width: 599.98px) { [data-figure="${FIG}"] svg .t-caps { font-size: max(13.5px, calc(12.5px * var(--u, 1))); } }
-${MARK_CSS(`[data-figure="${FIG}"]`)}
+[data-figure="${ID}"] .ex-labels { transition: opacity 0.2s ease-out; }
+[data-figure="${ID}"] .ex-labels.is-off { opacity: 0; }
+@media (prefers-reduced-motion: reduce) { [data-figure="${ID}"] .ex-labels { transition: none; } }
+[data-figure="${ID}"] .ex-free { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; width: 100%; }
+[data-figure="${ID}"] .ex-free[hidden], [data-figure="${ID}"] .ex-free [hidden] { display: none; }
+[data-figure="${ID}"].is-compact .ex-free .btn { flex: 1 1 100%; justify-content: center; white-space: normal; text-align: center; height: auto; min-height: 44px; }
+[data-figure="${ID}"].is-compact .ex-free .segmented, [data-figure="${ID}"].is-compact .ex-free .segmented__track { width: 100%; }
+[data-figure="${ID}"].is-compact .ex-free .segmented__opt { flex: 1 1 0; justify-content: center; }
 `;
 
-export default function mount(fig, ctx) {
+// ================================================================== mount
+export default async function mount(fig, ctx) {
   const { gsap } = ctx;
-  if (!document.getElementById('ex5-style')) document.head.append(ctx.h('style', { id: 'ex5-style', text: CSS }));
+  if (!document.getElementById(`${ID}-css`)) document.head.append(ctx.h('style', { id: `${ID}-css`, text: CSS }));
 
-  ctx.setAspect(960 / 604, 400 / 778);
-  const svg = ctx.createSVG({ viewBox: '0 0 960 604', interactive: true, label: 'Killer T cells in a lymph node and in infected tissue or a tumor, with a time chart below' });
-  ctx.tag('Illustrative');
-  ctx.tag('Time compressed');
-  const clock = ctx.ui.clock({ value: 'Day 0' });
+  let E = null;          // what draw() drew for the current layout
+  let stepper = null;
+  // labels step back while a name card is open (their leaders would cross it)
+  const names = F.namer(ctx, { chars: 44, onChange: (rec) => E?.labs.classList.toggle('is-off', !!rec) });
 
-  const S = (tag, attrs = {}, parent) => {
-    const e = document.createElementNS(NS, tag);
-    for (const k in attrs) if (k !== 'text' && attrs[k] != null) e.setAttribute(k, String(attrs[k]));
-    if (attrs.text != null) e.textContent = attrs.text;
-    if (parent) parent.appendChild(e);
-    return e;
-  };
-  // attribute cache: write only when the value changes (render runs every frame)
-  const setA = (e, name, v) => {
+  // ---------------------------------------------------------------- attribute cache (render runs every frame in free play)
+  const setA = (node, name, v) => {
+    if (!node) return;
     const s = typeof v === 'number' ? String(r2(v)) : v;
-    const c = e.__a || (e.__a = {});
-    if (c[name] !== s) { c[name] = s; e.setAttribute(name, s); }
+    const c = node.__a || (node.__a = {});
+    if (c[name] !== s) { c[name] = s; node.setAttribute(name, s); }
   };
+  const alpha = (node, v) => {
+    if (!node) return;
+    const q = Math.round(clamp01(v) * 1000) / 1000;
+    if (node.__o !== q) { node.__o = q; F.setAlpha(node, q); }
+  };
+  const textOf = (node, s) => { if (node && node.textContent !== s) node.textContent = s; };
 
-  const haloPaint = ctx.radialGradient(svg, [[0, PALETTE.cd8, 0.5], [0.55, PALETTE.cd8, 0.22], [1, PALETTE.cd8, 0]], { id: 'ex5-halo' });
-  const hazePaint = ctx.radialGradient(svg, [[0, PALETTE.cd8, 0.34], [0.6, PALETTE.cd8, 0.12], [1, PALETTE.cd8, 0]], { id: 'ex5-haze' });
+  // ================================================================ drawing
+  function draw(root, L) {
+    const G = GEOM[L.name];
+    const e = { G, L, cast: G.small ? CASTS : CAST, slots: {}, targets: [], labels: {}, key: {}, ledger: {}, movers: {} };
+    const back = g(root), scene = g(root), read = g(root), chartG = g(root);
+    const labs = g(root, { class: 'ex-labels', style: 'pointer-events:none' });
+    e.root = root; e.scene = scene; e.labs = labs;
+    const art = g(scene), tgtL = g(art), cellL = g(art), moveL = g(art);
 
-  let layoutName = ctx.compact ? 'compact' : 'wide';
-  let L = LAYOUTS[layoutName];
-  let el = null;                       // scene nodes for the current layout
-  const ambients = [];
-
-  // ------------------------------------------------------------------ scene build
-  function buildScene() {
-    ambients.splice(0).forEach((t) => t.kill());
-    for (const c of [...svg.children]) if (c !== svg.defs) c.remove();
-    L = LAYOUTS[layoutName];
-    const [VW, VH] = L.vb;
-    svg.setAttribute('viewBox', `0 0 ${VW} ${VH}`);
-    const R = L.R;
-    const P = (box, [u, v]) => [box.x + u * box.w, box.y + v * box.h];
-
-    // Compartments
-    const bg = S('g', {}, svg);
-    const ln = L.ln, ts = L.ts;
-    bg.append(lymphNodeField({ width: ln.w, height: ln.h, x: ln.x, y: ln.y, seed: 4, stage: 'dark', follicles: 3, density: 0.75 }));
-    const clipId = `ex5-clip-${layoutName}`;
-    svg.defs.querySelector(`#${clipId}`)?.remove();
-    const cp = S('clipPath', { id: clipId }, svg.defs);
-    S('rect', { x: ts.x, y: ts.y, width: ts.w, height: ts.h, rx: 26 }, cp);
-    const tsG = S('g', { 'clip-path': `url(#${clipId})` }, bg);
-    S('rect', { x: ts.x, y: ts.y, width: ts.w, height: ts.h, fill: mix(PALETTE.healthy, '#0B1024', 0.9), opacity: 0.55 }, tsG);
-    tsG.append(tissueField({ width: ts.w, height: ts.h, x: ts.x, y: ts.y, seed: 6, stage: 'dark', density: 0.65 }));
-    S('rect', { x: ts.x + 0.5, y: ts.y + 0.5, width: ts.w - 1, height: ts.h - 1, rx: 26, fill: 'none', stroke: 'rgb(233 236 246 / 0.16)', 'stroke-width': 1, 'vector-effect': 'non-scaling-stroke' }, bg);
-    S('text', { class: 't-caps ex5-title', x: ln.x + 14, y: ln.y + 20, text: 'Lymph node' }, bg);
-    S('text', { class: 't-caps ex5-title', x: ts.x + 16, y: ts.y + 22, text: 'Infected tissue / tumor' }, bg);
-
-    // Population haze + word
-    const haze = [ln, ts].map((b) => S('ellipse', { cx: b.x + b.w / 2, cy: b.y + b.h * 0.54, rx: b.w * 0.42, ry: b.h * 0.4, fill: hazePaint, opacity: 0 }, bg));
-    const popWords = [ln, ts].map((b) => S('text', { class: 't-small t-end t-halo', x: b.x + b.w - 14, y: L.popTop ? b.y + 21 : b.y + b.h - 12, text: '' }, bg));
-
-    const scene = S('g', {}, svg);                 // veiled when the scenario switches
-    const targetsL = S('g', { 'pointer-events': 'none' }, scene);
-    const cellsL = S('g', {}, scene);
-    const migL = S('g', { 'pointer-events': 'none' }, scene);
-    const fxL = S('g', { 'pointer-events': 'none' }, scene);
-    const callL = S('g', { 'pointer-events': 'none' }, svg);
-
-    // Target cells (infected; hot-pink viral peptides)
-    const targets = L.slots.T.map((uv, i) => {
-      const [x, y] = P(ts, uv);
-      const g = S('g', { transform: `translate(${r2(x)} ${r2(y)})`, opacity: 0 }, targetsL);
-      const inner = S('g', {}, g);
-      const art = healthyCell({ r: L.TR, seed: 11 + i * 3, state: 'infected', stage: 'dark', mhc: 6 });
-      inner.append(art);
-      // prepare the seekable apoptosis once, so every navigation path has the same DOM
-      setDying(art, 1, { remnants: false, seed: 3 }); setDying(art, 0, { remnants: false, seed: 3 });
-      return { g, inner, art, th: L.th[i], x, y, dp: 0 };
-    });
-
-    // T-cell slots
-    const slots = [];
-    const mkCell = (parent, seed, looks = ['act', 'rest', 'exh']) => {
-      const g = S('g', {}, parent);
-      const idle = S('g', {}, g);
-      const body = S('g', {}, idle);
-      const halo = S('circle', { r: R * 2.15, fill: haloPaint, opacity: 0 }, body);
-      const make = {
-        act: () => tCell({ variant: 'cd8', r: R, state: 'activated', seed, tcrKey: KEY, polarity: -150 + ((seed * 53) % 120), stage: 'dark' }),
-        rest: () => tCell({ variant: 'cd8', r: R, state: 'resting', seed, tcrKey: KEY, stage: 'dark' }),
-        exh: () => tCell({ variant: 'cd8', r: R, state: 'exhausted', seed, tcrKey: KEY, stage: 'dark' }),
-      };
-      const arts = Object.fromEntries(looks.map((k) => [k, make[k]()]));
-      for (const a of Object.values(arts)) { a.setAttribute('opacity', '0'); body.append(a); }
-      const specks = S('g', { opacity: 0 }, g);
-      const speckEls = Array.from({ length: 5 }, (_, k) => S('circle', { r: 2.3, fill: mix(PALETTE.cd8, '#FFFFFF', 0.35) }, specks));
-      const marks = S('g', {}, idle);
-      // Polish A5 (no badge soup): cell state is read from the cell's own look plus ONE ring and at
-      // most two small glyphs, explained once in the legend under the stage:
-      //   glow = function · any ring = TOX on (the exhausted family) · mint ring = stem-like (TCF1) ·
-      //   padlock = terminal (TCF1 lost) · one crimson "−" = the PD-1 brake (struck through on release).
-      // The exhausted art itself carries the extra inhibitory receptors, so one disc is enough.
-      const ML = markLayout(R);
-      const toxRing = S('circle', { r: R + 6, fill: 'none', stroke: '#C9D3E8', 'stroke-width': 1.7, 'stroke-dasharray': '3.2 3.6', 'stroke-linecap': 'round', opacity: 0 }, marks);
-      const stemRing = S('circle', { r: R + 6, fill: 'none', stroke: '#8FE3B0', 'stroke-width': 2.4, opacity: 0 }, marks);
-      const badges = [ML.badges[1]].map(([bx, by]) => {
-        const b = brakeBadge({ x: bx, y: by, size: 12.5 });
-        b.setAttribute('opacity', '0');
-        marks.append(b);
-        return b;
-      });
-      const tox = toxRing, tcf1 = stemRing;
-      const lock = lockBadge(ctx, { x: ML.lock[0], y: ML.lock[1], r: 9 }); lock.setAttribute('opacity', '0'); marks.append(lock);
-      return { g, idle, body, halo, arts, specks, speckEls, marks, badges, tox, tcf1, lock, seed };
+    // places: the node, the route out through its hilum, the tissue
+    const N = G.node;
+    e.node = F.lymphNode(back, { cx: N.cx, cy: N.cy, rx: N.rx, ry: N.ry, hilum: 0, emph: 'context', follicles: N.follicles, fr: N.fr });
+    F.caps(back, G.nodeCaps[0], G.nodeCaps[1], 'Lymph node', { anchor: 'middle', fill: F.tone('lymph').text });
+    tissueField(back, G.tissue);
+    // the tissue's name follows the mode: an acute infection has no tumor
+    e.tissueCap = {
+      acute: F.caps(back, G.tissueCaps[0], G.tissueCaps[1], 'Infected tissue', { fill: F.tone('healthy').text }),
+      chronic: F.caps(back, G.tissueCaps[0], G.tissueCaps[1], 'Infected tissue / tumor', { fill: F.tone('healthy').text }),
     };
-    let seed = 3;
-    for (const grp of ['S', 'E', 'O', 'W']) {
-      L.slots[grp].forEach((uv, k) => {
-        const box = grp === 'S' || grp === 'E' ? ln : ts;
-        const [x, y] = P(box, uv);
-        const c = mkCell(cellsL, seed++, LOOKS[grp]);
-        c.g.setAttribute('transform', `translate(${r2(x)} ${r2(y)})`);
-        const hit = S('circle', { r: R + 10, fill: 'transparent', 'data-hit': '', role: 'button', tabindex: '-1', 'aria-label': 'T cell' }, c.g);
-        const slot = { ...c, grp, k, x, y, hit, kind: null, vis: 0 };
-        hit.addEventListener('click', () => showCard(slot));
-        hit.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); showCard(slot); } });
-        slots.push(slot);
-        if (!ctx.reducedMotion) {
-          const rr = ctx.random(seed * 17);
-          ambients.push(ctx.ambient(gsap.to(c.idle, { x: rr.range(-3, 3), y: rr.range(-2.5, 2.5), duration: rr.range(2.8, 4.6), ease: 'sine.inOut', yoyo: true, repeat: -1 })));
-        }
-      });
-    }
-    const slotOf = (grp, k) => slots.find((s) => s.grp === grp && s.k === Math.min(k, L.slots[grp].length - 1));
+    e.arrow = F.arrow(back, G.arrow, { color: INK.lead, w: 1.4, head: 7 });
+    e.arrowBusy = F.arrow(back, G.arrow, { color: T8(), w: 2.2, head: 8 });
+    alpha(e.arrowBusy, 0);
+    e.hilumAt = [G.arrow[0][0] - 6, G.arrow[0][1]];
+    e.entryAt = G.arrow[G.arrow.length - 1];
+    // where a leaving cell is shown on its way out: along the arrow (on phones only out of the
+    // hilum: the arrow runs down the plate's edge)
+    e.route = G.route || [e.hilumAt, ...G.arrow.slice(1, -1), e.entryAt];
 
-    // Migrants (daughters on their way to the tissue)
-    const migrants = Array.from({ length: 4 }, (_, i) => {
-      const c = mkCell(migL, 40 + i, ['act']);   // migrants only ever show the activated look
-      c.g.setAttribute('opacity', '0');
-      c.arts.act.setAttribute('opacity', '1');
-      return c;
-    });
-    // Self-renewal loop arrow (one daughter stays)
-    const loop = S('g', { opacity: 0, class: 'ex5-loop' }, fxL);
-    {
-      const rr = R + 13;
-      const a0 = (-200 * Math.PI) / 180, a1 = (-20 * Math.PI) / 180;
-      const p = (a) => `${r2(Math.cos(a) * rr)} ${r2(Math.sin(a) * rr)}`;
-      S('path', { d: `M${p(a0)} A${rr} ${rr} 0 0 1 ${p(a1)}`, fill: 'none', stroke: '#8FE3B0', 'stroke-width': 1.8, 'stroke-linecap': 'round', 'stroke-dasharray': '3 4' }, loop);
-      const ax = Math.cos(a1) * rr, ay = Math.sin(a1) * rr;
-      S('path', { d: `M${r2(ax - 7)} ${r2(ay - 3)} L${r2(ax + 1)} ${r2(ay + 1)} L${r2(ax - 3)} ${r2(ay - 8)}`, fill: 'none', stroke: '#8FE3B0', 'stroke-width': 1.8, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, loop);
-    }
-    // "Reserve removed" mark
-    const cutMark = S('g', { opacity: 0 }, fxL);
-    {
-      const s0 = slotOf('S', 0);
-      ctx.badgeSVG('no', { x: s0.x, y: s0.y, r: 13 }, cutMark);
-    }
-
-    // Callouts (one label per idea, with a thin leader)
-    const callout = (text, [tx, ty], [ax, ay], anchor = 'start', icon) => {
-      const g = S('g', { class: 'ex5-callout', opacity: 0 }, callL);
-      const tw = text.length * 7.4 + (icon ? 20 : 0);
-      const lx = anchor === 'start' ? tx + Math.min(tw / 2, 50) : anchor === 'end' ? tx - Math.min(tw / 2, 50) : tx;
-      const ly = ty + (ay > ty ? 7 : -17);
-      const dx = ax - lx, dy = ay - ly, len = Math.hypot(dx, dy);
-      if (len > 16) {
-        S('line', { class: 'leader', x1: lx, y1: ly, x2: r2(ax - (dx / len) * 4), y2: r2(ay - (dy / len) * 4) }, g);
-        S('circle', { class: 'leader-dot', cx: ax, cy: ay, r: 2.4 }, g);
+    // targets: infected, killed (apoptotic), healthy again (acute)
+    const rC = G.rC;
+    G.T.forEach(([x, y], i) => {
+      const t = { x, y, r: rC, i, looks: {} };
+      for (const st of ['infected', 'apoptotic', 'healthy']) {
+        const w = g(tgtL);
+        F.healthyCell(w, { x, y, r: st === 'apoptotic' ? rC * 0.92 : rC, sides: 6, seed: 4 + i, state: st, mhc: st === 'apoptotic' ? 0 : 7, emph: 'context' });
+        const key = st === 'infected' ? 'inf' : st === 'apoptotic' ? 'apo' : 'healthy';
+        names.add(w, { kind: key, name: CARD[key].name, gloss: CARD[key].gloss, fill: F.tone('healthy').text });
+        alpha(w, 0);
+        t.looks[key] = w;
       }
-      let x = tx;
-      if (icon) {
-        const ix = anchor === 'end' ? tx - tw + 8 : tx + 8;
-        ctx.iconSVG(icon, { x: ix, y: ty - 5, size: 15, color: '#E9ECF6' }, g);
-        if (anchor !== 'end') x = tx + 20;
-      }
-      S('text', { class: `t-label t-halo${anchor === 'end' ? ' t-end' : anchor === 'middle' ? ' t-mid' : ''}`, x, y: ty, text }, g);
-      return g;
-    };
-    const s0 = slotOf('S', 0), s1 = slotOf('S', 1), o0 = slotOf('O', 0), wk = slotOf('W', layoutName === 'wide' ? 1 : 0), o1 = slotOf('O', 1);
-    const wide = layoutName === 'wide';
-    const calls = {
-      memory: wide ? callout('Memory cells', [ln.x + 30, ln.y + ln.h - 18], [s0.x - R * 0.7, s0.y + R * 0.7])
-        : callout('Memory cells', [ln.x + 14, ln.y + ln.h - 14], [s0.x - R * 0.7, s0.y + R * 0.7]),
-      stem: wide ? callout('Stem-like (progenitor)', [ln.x + 26, ln.y + ln.h - 18], [s0.x - R * 0.8, s0.y + R * 0.8])
-        : callout('Stem-like (progenitor)', [ln.x + 14, ln.y + ln.h - 14], [s0.x - R * 0.8, s0.y + R * 0.8]),
-      lock: wide ? callout(NAMES.lock, [ts.x + 16, ts.y + ts.h - 16], [o0.x + R + 5, o0.y - R + 3], 'start', 'padlock')
-        : callout(NAMES.lock, [ts.x + 14, ts.y + ts.h - 12], [o0.x + R + 5, o0.y - R + 3], 'start', 'padlock'),
-      wave: wide ? callout('Fresh from the reserve', [ts.x + ts.w - 16, ts.y + 24], [wk.x + R * 0.6, wk.y - R * 0.7], 'end')
-        : callout('From the reserve', [ts.x + ts.w - 12, ts.y + ts.h - 12], [wk.x + R * 0.6, wk.y + R * 0.6], 'end'),
-      cut: wide ? callout('Reserve removed', [ln.x + 26, ln.y + ln.h - 18], [s0.x - 10, s0.y + 10])
-        : callout('Reserve removed', [ln.x + 14, ln.y + ln.h - 14], [s0.x - 10, s0.y + 10]),
-      locked: null,
-    };
-    void o1;
+      e.targets.push(t);
+    });
+    e.tgtSegs = targetSchedules(G);
 
-    // ---------------------------------------------------------------- chart (dark-native)
-    const plot = L.plot;
-    const xs = scale({ domain: [0, 60], range: [plot.x0, plot.x1] });
-    const ys = scale({ domain: [0, 1.28], range: [plot.y1, plot.y0] });
-    const chart = chartRoot(svg, { theme: 'stage-dark' });
-    const bandG = S('g', { opacity: 0 }, chart);
-    const bandEl = band(bandG, { x0: xs(35), x1: xs(60), y0: plot.y0 - 4, y1: plot.y1, label: L.short ? 'Brake released' : 'PD-1 brake released', opacity: 0.07 });
-    axis(chart, { scale: xs, orient: 'bottom', at: plot.y1, ticks: [0, 10, 20, 30, 40, 50, 60], format: (v) => String(v),
-      title: 'Days', titleAlign: 'end', grid: null });
-    axis(chart, { scale: ys, orient: 'left', at: plot.x0, ticks: [], labels: false, tickSize: 0, title: 'Relative level' });
-    S('line', { class: 'ck-grid', x1: plot.x0, x2: plot.x1, y1: ys(1), y2: ys(1) }, chart);
-    const SER = [
-      { id: 'ag', label: 'Antigen', color: C.stroke('neo-peptide'), dash: '7 5', width: 2.4 },
-      { id: 'T', label: 'Specific T cells', color: C.stroke('cd8'), dash: null, width: 2.8 },
-      { id: 'fn', label: 'Function per cell', color: C.stroke('activate'), dash: '0.5 5.5', width: 3 },
-    ];
-    const dataG = S('g', {}, chart);
-    const ghostG = S('g', { opacity: 0 }, dataG);
-    const ghosts = SER.map((s) => S('path', { d: '', fill: 'none', 'stroke-width': s.width - 0.6, 'stroke-linecap': 'round', 'stroke-dasharray': s.dash, style: `stroke:${s.color};stroke-opacity:0.32` }, ghostG));
-    const ghostLabel = S('text', { class: 't-small t-mid', x: 0, y: 0, text: '', style: 'fill: var(--fg-3)' }, ghostG);
-    const lines = SER.map((s) => S('path', { d: '', fill: 'none', 'stroke-width': s.width, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'stroke-dasharray': s.dash, style: `stroke:${s.color}` }, dataG));
-    const head = S('g', {}, dataG);
-    const rule = S('line', { x1: 0, x2: 0, y1: plot.y0 - 6, y2: plot.y1, style: 'stroke: var(--fg-2); stroke-opacity: 0.55; stroke-width: 1; vector-effect: non-scaling-stroke' }, head);
-    const dots = SER.map((s) => S('circle', { r: 4.6, cx: 0, cy: 0, style: `fill:${s.color}; stroke: #0B1024; stroke-width: 2` }, head));
-    const heads = L.heads ? SER.map((s) => S('text', { class: 't-small t-halo', x: 0, y: 0, text: s.label, style: 'fill: var(--fg)' }, head)) : [];
-    if (!L.heads) {
-      // compact legend: line swatches (color + dash) with names
-      const lg = S('g', {}, chart);
-      const rows = [[SER[0], SER[1]], [SER[2]]];
-      rows.forEach((row, ri) => {
-        let x = plot.x0;
-        row.forEach((s) => {
-          const y = L.legend.y + ri * 24;
-          S('line', { x1: x, x2: x + 24, y1: y - 4.5, y2: y - 4.5, 'stroke-width': s.width, 'stroke-linecap': 'round', 'stroke-dasharray': s.dash, style: `stroke:${s.color}` }, lg);
-          S('text', { class: 't-small', x: x + 32, y, text: s.label, style: 'fill: var(--fg)' }, lg);
-          x += 32 + s.label.length * 8 + 26;
+    // T cells
+    const rT = G.rT;
+    const nodeSlots = G.small ? ['N0', 'N1', 'N2', 'N3'] : ['N0', 'N1', 'N2', 'N3', 'N4'];
+    const nW = G.small ? 3 : 5, nV = G.small ? 3 : 4;
+    const looksOf = (id) => {
+      const s = new Set();
+      for (const segs of Object.values(e.cast[id])) for (const [, k] of segs) if (k) s.add(k);
+      return [...s];
+    };
+    for (const id of nodeSlots) {
+      const [x, y] = G.N[id];
+      e.slots[id] = drawSlot(cellL, id, x, y, rT, looksOf(id), { polarity: id === 'N3' || id === 'N4' ? 0 : -30, out: -5 });
+    }
+    // dividing cells at N2 (D) and N1 (D2)
+    for (const [id, at] of [['D', 'N2'], ['D2', 'N1']]) {
+      const [x, y] = G.N[at];
+      e.slots[id] = drawSlot(cellL, id, x, y, rT, ['div'], { ang: G.divAng[id] });
+    }
+    // tissue cells, docked
+    for (let i = 0; i < nW; i++) {
+      const tg = e.targets[i];
+      const a = G.W[i];
+      const [x, y] = polar(tg.x, tg.y, tg.r * 0.96 + rT + 4, a);
+      const looks = looksOf(`W${i}`).filter((k) => !(G.small && k === 'mem' && i !== 1));
+      e.slots[`W${i}`] = drawSlot(cellL, `W${i}`, x, y, rT, looks, { polarity: a + 180, out: a });
+    }
+    // the wave (movers): drawn at the origin, placed each render
+    for (let i = 0; i < nV; i++) {
+      const [ti, a] = G.V[i];
+      const tg = e.targets[ti];
+      const dock = polar(tg.x, tg.y, tg.r * 0.96 + rT + 4, a);
+      const w = g(moveL);
+      const s = drawSlot(w, `V${i}`, 0, 0, rT, looksOf(`V${i}`), { polarity: a + 180, out: a });
+      s.wrap = w;
+      const from = WAVE[i].from === 'Db' ? null : G.N[WAVE[i].from];
+      s.path = (src) => [src, ...e.route, dock];
+      s.from = from; s.dock = dock;
+      e.movers[`V${i}`] = s;
+    }
+    // the chronic migrant (one daughter leaving at each chronic division)
+    {
+      const w = g(moveL);
+      const s = drawSlot(w, 'M', 0, 0, rT, ['new'], { polarity: 0 });
+      s.wrap = w;
+      const tg = e.targets[0];
+      s.dock = polar(tg.x, tg.y, tg.r + rT * 2.6, 120);
+      e.movers.M = s;
+    }
+    e.divB = (id) => e.slots[id]?.div?.halves?.b;
+
+    // division annotations: "stays" (a short loop under the staying daughter), "leaves" (an arrow on)
+    {
+      const D = e.slots.D.div.halves, k = G.labels.stays;
+      const ann = g(labs);
+      const [ax, ay] = [D.a.x, D.a.y + D.a.r + 9];
+      const pts = [];
+      for (let a = -20; a <= 250; a += 10) pts.push(polar(ax, ay, 8, a));
+      F.arrow(ann, pts, { color: T8(), w: 1.4, head: 5 });
+      F.text(ann, ax, ay + k.dy - 6, 'stays', 'fk-gloss', { fill: T8(), anchor: 'middle' });
+      const ang = G.divAng.D;
+      const s0 = polar(D.b.x, D.b.y, D.b.r + 5, ang), s1 = polar(D.b.x, D.b.y, D.b.r + 32, ang);
+      F.arrow(ann, [s0, s1], { color: T8(), w: 1.4, head: 6 });
+      F.text(ann, s1[0] - 6, s1[1] - 12, 'leaves', 'fk-gloss', { fill: T8(), anchor: 'middle' });
+      e.ann = ann;
+      alpha(ann, 0);
+    }
+
+    // the HUD and the stage tags, in the stage (an HTML pill would cover the name cards)
+    {
+      const [hx, hy] = G.hud;
+      el('circle', { cx: hx + 7, cy: hy - 5, r: 7, fill: 'none', stroke: INK.type2, 'stroke-width': 1.4 }, read);
+      el('path', { d: `M${hx + 7},${hy - 9.5}V${hy - 5}H${hx + 10.5}`, fill: 'none', stroke: INK.type2, 'stroke-width': 1.4, 'stroke-linecap': 'round' }, read);
+      e.hud = F.text(read, hx + 22, hy, 'Day 0', 'fk-name fk-num', { fill: INK.type });
+      const [tx, ty, step] = G.tags;
+      F.caps(read, tx, ty, 'Illustrative', { anchor: 'end', fill: INK.type2 });
+      F.caps(read, tx, ty + step, 'Time compressed', { anchor: 'end', fill: INK.type2 });
+    }
+    drawLabels(e);
+    drawPop(e, read);
+    drawLedger(e, read);
+    drawSources(e, read);
+    drawKey(e, read);
+    drawChart(e, chartG);
+    F.lines(read, G.foot.x, G.foot.y, G.foot.lines, 'fk-note', { fill: INK.type3, lh: 15 });
+    return e;
+  }
+
+  /** one T-cell slot: every look it can show, drawn once, stacked; each look carries its marks.
+   *  out: the side facing away from its target (marks go there) */
+  function drawSlot(p, id, x, y, r, looks, { polarity = -30, ang = 0, out = -5 } = {}) {
+    const slot = { id, x, y, r, looks: {}, div: null };
+    for (const look of looks) {
+      const w = g(p);
+      const m = drawLook(w, look, x, y, r, { polarity, ang, out, seed: 3 + id.charCodeAt(0) + (Number(id.slice(1)) || 0) * 7 });
+      if (look === 'worn') {
+        names.add(w, {
+          kind: 'worn', fill: T8(),
+          name: () => (wornIsExhausted() ? 'Exhausted T cell' : 'Killer T cell losing function'),
+          gloss: () => (wornIsExhausted() ? ['TOX+: committed to the exhausted family.', ...fnLines(FUN.exh)] : ['The antigen stays: PD-1 piles up.', ...fnLines(FUN.worn)]),
         });
-      });
+      } else if (look === 'stem') {
+        // named "stem-like (progenitor)" only from step 4 (free play: once TOX shows)
+        names.add(w, {
+          kind: 'stem', fill: T8(),
+          name: () => (stemNamed() ? CARD.stem.name : CARD.node.name),
+          gloss: () => (stemNamed() ? CARD.stem.gloss : CARD.node.gloss(cur().rv.tcf1 > 0.5, wornIsExhausted())),
+        });
+      } else if (look === 'div') {
+        names.add(w, {
+          kind: 'div', fill: T8(),
+          name: () => (cur().scen === 'acute' ? CARD.divA.name : CARD.div.name),
+          gloss: () => (cur().scen === 'acute' ? CARD.divA.gloss : CARD.div.gloss),
+        });
+      } else {
+        const card = CARD[look === 'termS' ? 'term' : look];
+        names.add(w, { kind: look === 'termS' ? 'term' : look, name: card.name, gloss: card.gloss, fill: T8() });
+      }
+      alpha(w, 0);
+      slot.looks[look] = { grp: w, ...m };
+      if (look === 'div') slot.div = m;
     }
-    // Focus veils (polish A5: one focal panel per step). A soft navy veil over each panel that is not
-    // the step's focus; render() sets their opacity from the state proxy, so every route agrees.
-    const vg = S('g', { 'pointer-events': 'none' }, svg);
-    const veil = (x, y, w, h, rx) => S('rect', { x, y, width: w, height: h, rx, fill: '#0B1024', opacity: 0 }, vg);
-    const [VW2, VH2] = L.vb;
-    const veils = {
-      ln: veil(ln.x - 4, ln.y - 4, ln.w + 8, ln.h + 8, 30),
-      ts: veil(ts.x - 4, ts.y - 4, ts.w + 8, ts.h + 8, 30),
-      chart: veil(0, Math.max(ln.y + ln.h, ts.y + ts.h) + 8, VW2, VH2 - (Math.max(ln.y + ln.h, ts.y + ts.h) + 8), 0),
+    return slot;
+  }
+
+  /** a cell's look, and its marks in fixed slots → { cell, tox, tcf1, lock, on, off, halves }:
+   *  TOX and TCF1 on the chromatin; the brake chip and the padlock just outside the membrane, on the
+   *  side away from the target, between PD-1 pins */
+  function drawLook(p, look, x, y, r, { polarity, ang, out: side, seed }) {
+    const out = {};
+    const pinAt = (c, a) => { const [px, py, pa] = c.edge(a); F.pd1Pin(p, { x: px, y: py, ang: pa, len: Math.max(3.5, r * 0.27), r: Math.max(2, r * 0.13) }); };
+    // the gap between the kit's PD-1 pins (n of them, from 12°) nearest to angle a
+    const gap = (a, n) => { const st = 360 / n, b = 12 + st / 2; return b + st * Math.round((a - b) / st); };
+    const cr = Math.max(5.5, r * 0.3);
+    const chips = (c, a, o = cr + 2) => {
+      const [cx, cy] = c.edge(a, o);
+      out.on = F.chip(p, { x: cx, y: cy, r: cr, sign: -1, state: 'on' });
+      out.off = F.chip(p, { x: cx, y: cy, r: cr, sign: -1, state: 'off' });
     };
-
-    el = { scene, targets, slots, slotOf, migrants, loop, cutMark, calls, haze, popWords, xs, ys, plot, bandG, bandEl, ghostG, ghosts, ghostLabel, lines, rule, dots, heads, veils };
-    ctx.refreshTextScale();
+    const lock = (c, a) => { const k = Math.max(4.6, r * 0.27); const [lx, ly] = c.edge(a, k + 3); out.lock = lockMark(p, lx, ly, k); };
+    const nucMarks = (c, { tcf1 = false } = {}) => {
+      out.tox = toxMark(p, c.at.nucleus[0], c.at.nucleus[1], c.r);
+      if (tcf1) out.tcf1 = tcf1Mark(p, c.at.nucleus[0], c.at.nucleus[1], c.r);
+    };
+    switch (look) {
+      case 'naive': out.cell = F.tCell(p, { x, y, r, kind: 'cd8', state: 'naive', emph: 'subject', granules: false }); break;
+      case 'eff': out.cell = F.tCell(p, { x, y, r: r * 0.92, kind: 'cd8', state: 'activated', polarity, emph: 'subject', granules: true }); break;
+      case 'mem': out.cell = F.tCell(p, { x, y, r: r * 0.96, kind: 'cd8', state: 'memory', emph: 'subject', granules: true }); break;
+      case 'stem': {
+        // ch08-two-brakes' stem-like cell: the resting killer with one PD-1 pin (moderate PD-1); no
+        // granules (it kills poorly)
+        const c = F.tCell(p, { x, y, r, kind: 'cd8', state: 'resting', emph: 'subject', granules: false });
+        pinAt(c, -20);
+        out.cell = c;
+        nucMarks(c, { tcf1: true });
+        chips(c, -64);
+        break;
+      }
+      case 'worn': {
+        // losing function: the exhausted look at subject strength (half drained), four PD-1 pins
+        const c = F.tCell(p, { x, y, r, kind: 'cd8', state: 'exhausted', emph: 'subject', pd1: 4, seed });
+        out.cell = c;
+        nucMarks(c);
+        chips(c, gap(side - 50, 4));
+        break;
+      }
+      case 'term': case 'termS': {
+        // ch08-two-brakes' terminal cell: the kit's exhausted killer, eight PD-1 pins
+        const c = F.tCell(p, { x, y, r, kind: 'cd8', state: 'exhausted', emph: look === 'termS' ? 'subject' : 'context', pd1: 8, seed });
+        out.cell = c;
+        nucMarks(c);
+        chips(c, gap(side - 50, 8));
+        lock(c, gap(side + 50, 8));
+        break;
+      }
+      case 'new': {
+        // a new effector-like cell from the reserve: crawling, granules, TOX (still the exhausted
+        // family), two PD-1 pins on its flanks
+        const c = F.tCell(p, { x, y, r: r * 0.92, kind: 'cd8', state: 'activated', polarity, emph: 'subject', granules: true });
+        pinAt(c, polarity + 100); pinAt(c, polarity - 100);
+        out.cell = c;
+        nucMarks(c);
+        chips(c, polarity + 140);
+        break;
+      }
+      case 'div': {
+        const d = dividingT(p, { x, y, r: r * 0.95, ang });
+        out.halves = d;
+        // TOX in both daughters (both stay in the exhausted family); TCF1 only in the one that stays
+        // (a): the one that leaves (b) loses it and becomes an effector-like cell
+        out.tox = g(p);
+        for (const h of [d.a, d.b]) out.tox.append(toxMark(p, h.nuc[0], h.nuc[1], h.r));
+        out.tcf1 = tcf1Mark(p, d.a.nuc[0], d.a.nuc[1], d.a.r);
+        const hh = r * 0.95 * 0.76;
+        const [cx, cy] = polar(x, y, hh + cr + 2, ang - 90);
+        out.on = F.chip(p, { x: cx, y: cy, r: cr, sign: -1, state: 'on' });
+        out.off = F.chip(p, { x: cx, y: cy, r: cr, sign: -1, state: 'off' });
+        out.cell = { x, y, r, edge: (a, o = 0) => [...polar(x, y, r * 1.3 + o, a), a] };
+        break;
+      }
+      default:
+    }
+    return out;
   }
 
-  // ------------------------------------------------------------------ render
-  function slotVisual(s, g, M, rv, kIndex, cap) {
-    // keyframe counts rounded to whole cells for this layout, so held states never show ghosts
-    const n = lerp(Math.round(g.fA * cap), Math.round(g.fB * cap), g.e);
-    const nl = lerp(Math.round(g.lockA * cap), Math.round(g.lockB * cap), g.e);
-    const pres = clamp01(n - kIndex);
-    const lockW = clamp01(nl - kIndex) * rv.lock;
-    const dying = g.mode === 'die' && pres < 1;
-    const fn = clamp01(g.fn + (g.lock > 0.01 ? 0.08 * (1 - clamp01(nl - kIndex)) : 0));
-    // body + death specks
-    let op, sc, dp = 0;
-    if (dying) { dp = 1 - pres; op = clamp01(1 - dp * 1.35); sc = lerp(1, 0.55, dp); }
-    else { op = pres; sc = lerp(0.72, 1, pres); }
-    setA(s.body, 'opacity', op);
-    setA(s.body, 'transform', `scale(${r2(sc)})`);
-    setA(s.specks, 'opacity', dying && dp > 0.05 ? clamp01(1 - (dp - 0.4) / 0.6) : 0);
-    {
-      s.speckEls.forEach((c, i) => {
-        const a = (i / 5) * Math.PI * 2 + s.seed;
-        const d = L.R * lerp(0.3, 1.5, dp);
-        setA(c, 'cx', Math.cos(a) * d); setA(c, 'cy', Math.sin(a) * d);
+  /** each target's schedule from the antigen curve: present while antigen is above its threshold;
+   *  when antigen falls below it, the cell is killed (apoptotic), then cleared; in an acute infection
+   *  the tissue heals (healthy) once the virus is gone */
+  function targetSchedules(G) {
+    const out = [];
+    G.T.forEach((_, i) => {
+      const th = G.th[i], per = {};
+      for (const scen of Object.keys(CURVE)) {
+        const segs = [];
+        let prev = null;
+        for (let d = 0; d <= 60.001; d += 0.1) {
+          const above = (sample(CURVE[scen].A, d) ?? 0) >= th;
+          const t = Math.round(d * 10) / 10;
+          if (prev === null) { if (above) segs.push([0, 'inf']); }
+          else if (above && !prev) segs.push([t, 'inf']);
+          // killed: apoptotic for a few days, then cleared (in an acute infection the tissue heals)
+          else if (!above && prev) {
+            segs.push([t, 'apo'], [t + 4, null]);
+            if (scen === 'acute') segs.push([Math.max(t + 4.5, 15.5 + i * 0.8), 'healthy']);
+          }
+          prev = above;
+        }
+        per[scen] = norm(segs);
+      }
+      out.push(per);
+    });
+    return out;
+  }
+
+  // ---------------------------------------------------------------- labels (drawn hidden; render shows them)
+  function drawLabels(e) {
+    const { G, labs } = e, Lb = G.labels;
+    const tgt = ([id, a], out = 4) => {
+      const s = e.slots[id] || e.movers[id];
+      const c = s && Object.values(s.looks)[0]?.cell;
+      if (s?.dock) return polar(s.dock[0], s.dock[1], G.rT + out, a);
+      return c ? c.edge(a, out).slice(0, 2) : [s.x, s.y];
+    };
+    const mk = (key, o) => {
+      const lb = F.label(labs, o);
+      alpha(lb.grp, 0);
+      e.labels[key] = lb.grp;
+    };
+    const gl = (k, lines) => (Lb[k].gloss === false ? [] : lines);
+    mk('mem', { x: Lb.mem.x, y: Lb.mem.y, name: 'Memory T cells', gloss: gl('mem', ['few, fully functional']), fill: T8(), to: tgt(Lb.mem.to) });
+    mk('cleared', { x: Lb.cleared.x, y: Lb.cleared.y, name: 'Infection cleared', gloss: [], fill: F.tone('healthy').text });
+    mk('worn', { x: Lb.worn.x, y: Lb.worn.y, name: 'Losing function', gloss: gl('worn', ['PD-1 piles up']), fill: T8(), to: tgt(Lb.worn.to) });
+    mk('term', { x: Lb.term.x, y: Lb.term.y, name: 'terminally exhausted', gloss: [], fill: T8('context'), to: tgt(Lb.term.to) });
+    mk('termB', { x: Lb.term.x, y: Lb.term.y - (G.small ? 0 : 16), name: 'terminally exhausted', gloss: G.small ? [] : ['barely respond'], fill: T8('context'), to: tgt(Lb.term.to) });
+    mk('termS', { x: Lb.term.x, y: Lb.term.y - (G.small ? 0 : 16), name: 'terminally exhausted', gloss: G.small ? [] : ['barely respond'], fill: T8(), to: tgt(Lb.term.to) });
+    mk('stem', { x: Lb.stem.x, y: Lb.stem.y, name: 'stem-like (progenitor)', gloss: gl('stem', ['the reserve renews itself']), fill: T8(), to: tgt(Lb.stem.to) });
+    mk('stemB', { x: Lb.stem.x, y: Lb.stem.y, name: 'stem-like (progenitor)', gloss: gl('stem', ['divides']), fill: T8(), to: tgt(Lb.stem.to) });
+    mk('newc', { x: Lb.newc.x, y: Lb.newc.y, anchor: Lb.newc.anchor || 'start', name: 'New effector-like cells', gloss: gl('newc', ['from the reserve, TOX+']), fill: T8(), to: tgt(Lb.newc.to) });
+    mk('removed', { x: Lb.removed.x, y: Lb.removed.y, anchor: Lb.removed.anchor, name: 'Reserve removed', gloss: ['no stem-like cells left'], fill: T8() });
+  }
+
+  function drawPop(e, p) {
+    e.pop = e.G.pop.map(([x, y, anchor]) => {
+      const t = F.text(p, x, y, [['T cells: ', 'fk-gloss', INK.type2], ['few', 'fk-name', INK.type]], 'fk-gloss', { anchor });
+      return { t, word: t.lastChild };
+    });
+  }
+
+  // ---------------------------------------------------------------- function per cell (steps 1–4)
+  function drawLedger(e, p) {
+    const { G } = e, R = G.read;
+    const icon = (q, k, x, y) => {
+      const r = 10;
+      if (k === 'eff') F.tCell(q, { x, y, r, kind: 'cd8', state: 'activated', polarity: -20, emph: 'subject', granules: false });
+      else if (k === 'mem') F.tCell(q, { x, y, r: r * 0.92, kind: 'cd8', state: 'memory', emph: 'subject', granules: false });
+      else if (k === 'stem') F.tCell(q, { x, y, r, kind: 'cd8', state: 'resting', emph: 'subject', granules: false });
+      else if (k === 'worn' || k === 'exh') F.tCell(q, { x, y, r, kind: 'cd8', state: 'exhausted', emph: 'subject', pd1: 4, seed: 5 });
+      else F.tCell(q, { x, y, r, kind: 'cd8', state: 'exhausted', emph: 'context', pd1: 6, seed: 6 });
+    };
+    // columns per variant: [look, name]; the worn variant compares the same cells at day 8 and day 20
+    const VAR = {
+      eff: [['eff', 'Effector']], mem: [['mem', 'Memory']], worn: [['eff', 'Day 8'], ['worn', 'Day 20']],
+      exh: [['exh', 'Exhausted'], ['term', 'Terminal']], stem: [['stem', 'Stem-like'], ['term', 'Terminal']],
+    };
+    const cw = 62, c1 = R.x + R.w - cw / 2, c0 = c1 - cw;
+    const rowH = G.small ? 23 : 26;
+    for (const [v, cols] of Object.entries(VAR)) {
+      const q = g(p);
+      F.caps(q, R.x, R.y, 'Function per cell', { fill: INK.type2 });
+      const cx = (j) => (cols.length === 1 ? c1 : j ? c1 : c0);
+      cols.forEach(([k, name], j) => {
+        icon(q, k, cx(j), R.y + 30);
+        F.text(q, cx(j), R.y + 60, name, 'fk-gloss', { anchor: 'middle', fill: INK.type2 });
       });
+      const y0 = R.y + 86;
+      FN.forEach((f, i) => {
+        const yy = y0 + i * rowH;
+        el('line', { x1: R.x, x2: R.x + R.w, y1: yy - rowH + 8, y2: yy - rowH + 8, stroke: INK.frame, 'stroke-width': 1 }, q);
+        F.text(q, R.x, yy, f, 'fk-gloss', { fill: INK.type });
+        cols.forEach(([k], j) => sign(q, cx(j), yy - 4.5, FUN[k][i], 10));
+      });
+      alpha(q, 0);
+      e.ledger[v] = q;
     }
-    // art crossfade (function = glow, ONE property)
-    const x = clamp01(g.x), rest = clamp01(g.rest);
-    if (s.arts.act) setA(s.arts.act, 'opacity', (1 - x) * (1 - rest));
-    if (s.arts.rest) setA(s.arts.rest, 'opacity', (1 - x) * rest);
-    if (s.arts.exh) setA(s.arts.exh, 'opacity', x);
-    setA(s.halo, 'opacity', 0.08 + 0.85 * Math.pow(fn, 1.4));
-    // marks
-    const mk = dying ? 0 : pres * pres;
-    setA(s.marks, 'opacity', mk);
-    s.badges.forEach((b, i) => { setA(b, 'opacity', clamp01(g.b - i)); setStruck(b, M.struck); });
-    const chronicLineage = M.chronic;
-    const stemW = s.grp === 'S' && chronicLineage ? clamp01(g.stem) * rv.stem : 0;
-    setA(s.tox, 'opacity', chronicLineage ? clamp01(M.tox) * rv.tox * (1 - stemW) : 0);   // the mint ring replaces it
-    setA(s.lock, 'opacity', lockW);
-    setA(s.tcf1, 'opacity', stemW);
-    // kind (for the info card)
-    let kind = 'effector';
-    if (!M.chronic) kind = M.day < 3 ? 'naive' : rest > 0.5 ? 'memory' : 'effector';
-    else if (s.grp === 'S' && g.stem * rv.stem > 0.5) kind = 'stem';
-    else if (lockW > 0.5) kind = 'terminal';
-    else if (M.tox * rv.tox > 0.5) kind = fn > 0.75 ? 'recruit' : 'exhausted';
-    else kind = fn > 0.7 ? 'effector' : 'exhausting';
-    s.kind = kind; s.fn = fn;
-    s.vis = op > 0.5 ? 1 : 0;
-    return s.vis;
   }
 
-  const KIND_LABEL = {
-    naive: 'Naive killer T cell', effector: 'Effector killer T cell', memory: 'Memory T cell', stem: 'Stem-like (progenitor) exhausted cell',
-    terminal: 'Terminally exhausted cell', recruit: 'Fresh effector from the reserve', exhausted: 'Exhausted T cell', exhausting: 'Killer T cell losing function',
-  };
-
-  function render(st) {
-    if (!el) return;
-    const M = evalModel(st.scen, st.day, st.cut);
-    const rv = st.rv;
-    clock.set(`Day ${Math.floor(st.day + 1e-6)}`);
-    setA(el.scene, 'opacity', 1 - st.veil);
-
-    // population haze + words
-    M.pop.forEach((p, i) => {
-      setA(el.haze[i], 'opacity', clamp01(p) * 0.85);
-      const w = p < 0.03 ? 'none' : p < 0.2 ? 'few' : p < 0.55 ? 'some' : 'many';
-      const t = `T cells: ${w}`;
-      if (el.popWords[i].textContent !== t) el.popWords[i].textContent = t;
+  // ---------------------------------------------------------------- new T cells since release (step 5, free)
+  function drawSources(e, p) {
+    const { G } = e, R = G.read, narrow = R.w < 200;
+    const q = g(p);
+    if (narrow) { F.caps(q, R.x, R.y, 'New T cells', { fill: INK.type2 }); F.caps(q, R.x, R.y + 16, 'since release', { fill: INK.type2 }); }
+    else F.caps(q, R.x, R.y, 'New T cells since release', { fill: INK.type2 });
+    const top = R.y + (narrow ? 42 : 28);
+    const rowGap = narrow ? 50 : 58;
+    const ir = narrow ? 7.5 : 9, step = narrow ? 18 : 25;
+    const rows = [
+      { name: 'from the reserve', n: narrow ? 7 : 8, kind: 'new' },
+      { name: 'from terminal cells', n: 1, kind: 'term' },
+    ];
+    e.src = rows.map((row, k) => {
+      const y = top + k * rowGap;
+      F.text(q, R.x, y, row.name, 'fk-name', { fill: INK.type });
+      const word = F.text(q, R.x + R.w, narrow ? y + 22 : y, 'none', 'fk-gloss', { anchor: 'end', fill: INK.type2 });
+      const icons = [];
+      for (let i = 0; i < row.n; i++) {
+        const w = g(q);
+        const cx = R.x + ir + 1 + i * step, cy = y + (narrow ? 18 : 22);
+        if (row.kind === 'new') {
+          // the new effector-like cell's two PD-1 pins (blocking PD-1 does not remove it)
+          const c = F.tCell(w, { x: cx, y: cy, r: ir, kind: 'cd8', state: 'activated', polarity: 0, emph: 'subject', granules: false });
+          for (const a of [100, -100]) { const [px, py, pa] = c.edge(a); F.pd1Pin(w, { x: px, y: py, ang: pa, len: 3.5, r: 2 }); }
+        }
+        else F.tCell(w, { x: cx, y: cy, r: ir, kind: 'cd8', state: 'exhausted', pd1: 5, emph: 'context', seed: 7 });
+        alpha(w, 0);
+        icons.push(w);
+      }
+      const none = el('line', { x1: R.x, x2: R.x + 56, y1: y + (narrow ? 18 : 22), y2: y + (narrow ? 18 : 22), stroke: INK.frame, 'stroke-width': 1.4 }, q);
+      return { word, icons, none };
     });
+    alpha(q, 0);
+    e.ledger.src = q;
+  }
 
+  // ---------------------------------------------------------------- the marks, named once
+  function drawKey(e, p) {
+    const { G } = e, K = G.key, rT = 11;
+    const head = F.caps(p, K.x, K.y, 'Marks', { fill: INK.type2 });
+    e.keyHead = head;
+    alpha(head, 0);
+    const cellAt = (q, x, y, st = 'resting') => F.tCell(q, { x, y, r: rT, kind: 'cd8', state: st, emph: 'subject', granules: false, pd1: st === 'exhausted' ? 0 : 8 });
+    // [name, gloss, name on two lines (phones), icon, gloss on phones (lines; shown even without K.gloss)]
+    const D = {
+      mem: ['Memory T cell', 'the hairline ring', ['Memory', 'T cell'], (q, x, y) => cellAt(q, x, y, 'memory')],
+      brakeOn: ['PD-1 brake on', 'an inhibitory signal', ['PD-1 brake', 'on'], (q, x, y) => F.chip(q, { x, y, r: 8, sign: -1, state: 'on' })],
+      brakeOff: ['PD-1 brake released', 'until treatment stops, day 50', ['PD-1 brake', 'released'], (q, x, y) => F.chip(q, { x, y, r: 8, sign: -1, state: 'off' }), ['until treatment', 'stops, day 50']],
+      tox: ['TOX', 'every exhausted-family cell', ['TOX'], (q, x, y) => { const c = cellAt(q, x, y); toxMark(q, c.at.nucleus[0], c.at.nucleus[1], rT * 1.2); }],
+      // the gloss names the reserve only once step 4 does (render switches it)
+      tcf1: ['TCF1', 'kept by the reserve', ['TCF1'], (q, x, y) => { const c = cellAt(q, x, y); tcf1Mark(q, c.at.nucleus[0], c.at.nucleus[1], rT * 1.2); }],
+      lock: ['terminal (TCF1 lost)', '', ['terminal', '(TCF1 lost)'], (q, x, y) => lockMark(q, x, y - 1, 6)],
+    };
+    for (const [k, [name, gloss, two, icon, glossTwo]] of Object.entries(D)) {
+      const q = g(p);
+      icon(q, K.x + 11, -4);
+      if (K.wrap) F.lines(q, K.x + 30, 0, two, 'fk-gloss', { fill: INK.type, lh: 15 });
+      else F.text(q, K.x + 30, 0, name, 'fk-gloss', { fill: INK.type });
+      if (gloss && K.gloss) {
+        const t = F.text(q, K.x + 30, 15, gloss, 'fk-gloss', { fill: INK.type3 });
+        if (k === 'tcf1') e.tcf1Gloss = t;
+      } else if (glossTwo) F.lines(q, K.x + 30, 15 * two.length, glossTwo, 'fk-gloss', { fill: INK.type3, lh: 15 });
+      alpha(q, 0);
+      e.key[k] = q;
+    }
+  }
+
+  // ---------------------------------------------------------------- the chart (drawn on the plate, kit grammar)
+  function drawChart(e, p) {
+    const { G } = e, C = G.chart, cmp = C.compact;
+    const cd8 = F.tone('cd8', 'subject');
+    const ghostCol = F.tone('cd8', 'context').line;
+    const SER = [
+      { id: 'A', name: 'Antigen', color: ROLE.hot.lit, text: ROLE.hot.text, dash: '8 6', w: 2.6 },
+      { id: 'T', name: 'Specific T cells', color: cd8.line, text: cd8.text, dash: null, w: 2.8 },
+      { id: 'F', name: 'Function per cell', color: INK.type2, text: INK.type2, dash: '0.1 6', w: 3.2 },
+    ];
+    // header: the y title and a legend in a row of its own (each name has its own room)
+    F.caps(p, C.x, C.y + 12, 'Relative level', { fill: INK.type2 });
+    const legend = [...SER, { id: 'g1', name: cmp ? 'no release' : 'T cells, no release', color: ghostCol, text: INK.type3, dash: null, w: 2.2, ghost: 'release' }, { id: 'g2', name: cmp ? 'with the reserve' : 'T cells, with the reserve', color: ghostCol, text: INK.type3, dash: null, w: 2.2, ghost: 'noreserve' }];
+    e.legendGhost = {};
+    let lx = C.x + (cmp ? 0 : C.mid ? 136 : 170), ly = C.y + 12;
+    const colW = (C.w - 0) / 2;
+    legend.forEach((s, i) => {
+      const q = g(p);
+      if (cmp) { const j = Math.min(i, 3); lx = C.x + (j % 2) * colW; ly = C.y + 32 + Math.floor(j / 2) * 19; }
+      else if (C.mid && i >= 3) { lx = C.x; ly = C.y + 34; }
+      el('line', { x1: lx, x2: lx + 24, y1: ly - 4.5, y2: ly - 4.5, stroke: s.color, 'stroke-width': s.w, 'stroke-dasharray': s.dash, 'stroke-linecap': 'round' }, q);
+      const t = F.text(q, lx + 31, ly, s.name, 'fk-gloss', { fill: s.ghost ? INK.type3 : s.text });
+      if (s.ghost) { e.legendGhost[s.ghost] = q; alpha(q, 0); }
+      if (!cmp && i < 3) lx += 31 + measure(t) + 26;
+    });
+    const top = C.y + (cmp ? 64 : C.mid ? 70 : 50);
+    const x0 = C.x + (cmp ? 6 : 16), x1 = C.x + C.w - (cmp ? 10 : 18), y0 = top + (cmp ? 20 : 26), y1 = C.y + C.h - 24;
+    const X = (d) => x0 + ((x1 - x0) * d) / 60, Y = (v) => y1 - (y1 - y0) * v;
+    e.X = X; e.Y = Y; e.y0 = y0; e.y1 = y1;
+    // bands (behind): the release, named in the strip above the curves
+    e.bands = {};
+    const bandW = F.mix(F.ramp('lymph').wash, INK.plate, 0.35);
+    // the release band says why it ends (treatment stops), shortened to fit narrower plates
+    const BAND = {
+      release: cmp ? ['Released to day 50'] : [C.mid ? 'Released' : 'PD-1 brake released', ' until day 50 (treatment stops)'],
+      noreserve: cmp ? ['No reserve'] : ['Released, no reserve', ', until day 50'],
+    };
+    for (const [k, [name, rest]] of Object.entries(BAND)) {
+      const q = g(p);
+      el('rect', { x: X(35), y: top, width: X(50) - X(35), height: y1 - top, fill: bandW, class: 'fk-ground', 'data-fk-ground': '' }, q);
+      if (cmp) F.text(q, X(35) - 5, top + 13, name, 'fk-gloss', { fill: INK.type2, anchor: 'end' });
+      else F.text(q, X(35) + 7, top + 15, [[name, 'fk-gloss', INK.type2], [rest, 'fk-gloss', INK.type3]], 'fk-gloss');
+      alpha(q, 0);
+      e.bands[k] = q;
+    }
+    // axes: no numbers on y; day ticks
+    el('line', { x1: x0, y1: top, x2: x0, y2: y1, stroke: INK.lead, 'stroke-width': 1 }, p);
+    el('line', { x1: x0, y1, x2: x1, y2: y1, stroke: INK.lead, 'stroke-width': 1 }, p);
+    for (let d = 0; d <= 60; d += cmp ? 20 : 10) {
+      el('line', { x1: X(d), y1, x2: X(d), y2: y1 + 4, stroke: INK.lead, 'stroke-width': 1 }, p);
+      F.text(p, X(d), y1 + 18, d === 60 ? 'Day 60' : String(d), 'fk-gloss fk-num', { fill: INK.type3, anchor: d === 60 ? 'end' : d === 0 ? 'start' : 'middle' });
+    }
+    // the comparison curve, then the three series, then the playhead
+    e.ghost = el('path', { d: '', fill: 'none', stroke: ghostCol, 'stroke-width': 2.2, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, p);
+    e.series = SER.map((s) => ({ ...s, path: el('path', { d: '', fill: 'none', stroke: s.color, 'stroke-width': s.w, 'stroke-dasharray': s.dash, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, p) }));
+    // the playhead: a rule from the curves' top down (the band's name strip above stays clear)
+    e.head = g(p);
+    el('line', { x1: 0, y1: y0 - 4, x2: 0, y2: y1, stroke: INK.type2, 'stroke-width': 1.2 }, e.head);
+  }
+  const measure = (t) => { try { return t.getComputedTextLength(); } catch { return t.textContent.length * 7; } };
+
+  // ================================================================ render: a pure function of the state
+  const cur = () => (owner === 'free' ? FS : SS);
+  /** TOX is shown on the cells (step 3 on; free play from about day 15) */
+  const wornIsExhausted = () => { const S = cur(); return model(S.scen, S.day).tox * S.rv.tox > 0.5; };
+  /** the reserve carries its name, "stem-like (progenitor)" (step 4 on; free play once TOX shows) */
+  const stemNamed = () => cur().rv.stem > 0.5 && wornIsExhausted();
+  function render(S) {
+    if (!E) return;
+    const M = model(S.scen, S.day);
+    const { G } = E, rv = S.rv, d = S.day, scen = S.scen;
+    textOf(E.hud, `Day ${Math.floor(d + 1e-6)}`);
+    alpha(E.scene, 1 - S.veil);
+    alpha(E.tissueCap.acute, scen === 'acute' ? 1 - S.veil : 0);
+    alpha(E.tissueCap.chronic, scen === 'acute' ? 0 : 1 - S.veil);
+    const reserveK = scen === 'noreserve' && d >= 35 - 1e-6 ? 1 - S.cut : 1;
+    const toxA = M.tox * rv.tox;
+    const chipOn = (look) => (look === 'worn' ? M.brake : M.chronic ? 1 : 0) * (1 - M.block);
+    let sig = '';
+
+    // T cells in the node and the tissue
+    for (const [id, s] of Object.entries(E.slots)) {
+      const segs = E.cast[id][scen];
+      const on = looksAt(segs, d);
+      for (const [look, L] of Object.entries(s.looks)) {
+        let a = on[look] || 0;
+        if ((look === 'stem' || look === 'div') && M.chronic) a *= reserveK;
+        alpha(L.grp, a);
+        if (a > 0.5) sig += `${id}${look}`;
+        markAlphas(L, look, M, rv, toxA, chipOn(look));
+      }
+    }
+    // division annotations (chronic divisions, once the reserve is named)
+    {
+      const v = DIV.chronic.find((q) => d > q.a && d < q.split);
+      const k = scen === 'chronic' && v ? smooth((d - v.a - 0.6) / 1) * (1 - smooth((d - v.split + 0.5) / 0.5)) : 0;
+      alpha(E.ann, k * rv.stem);
+    }
+    // movers: the wave (release) and the chronic migrant
+    for (const [id, s] of Object.entries(E.movers)) {
+      if (id === 'M') { moveMigrant(s, M, d, rv, toxA); continue; }
+      const i = Number(id.slice(1)), w = WAVE[i];
+      const on = looksAt(E.cast[id][scen], d);
+      const src = s.from || [E.divB('D').x, E.divB('D').y];
+      const { x, y, a: k } = travel(s.path(src), clamp01((d - w.t0) / TRAVEL));
+      setA(s.wrap, 'transform', `translate(${r2(x)} ${r2(y)})`);
+      const offNew = 1 - clamp01((d - 52 - i) / XF);   // it turns 'worn' at day 52 + i
+      for (const [look, L] of Object.entries(s.looks)) {
+        const a = scen !== 'release' || d < w.t0 ? 0 : look === 'new' ? k * offNew : (on[look] || 0);
+        alpha(L.grp, a);
+        if (a > 0.5) sig += `${id}${look}`;
+        markAlphas(L, look, M, rv, toxA, chipOn(look));
+      }
+    }
     // targets
-    el.targets.forEach((t) => {
-      const pres = clamp01((M.ag - t.th + 0.06) / 0.06);
-      let op, dp;
-      if (M.dAg < -1e-4) { dp = 1 - pres; op = 1; }
-      else { dp = 0; op = pres; }
-      if (Math.abs(dp - t.dp) > 1e-4) {
-        // apply p = 1 first: setDying leaves late-phase parts untouched at small p, so this keeps
-        // the (hidden) DOM a pure function of p whatever the navigation path
-        setDying(t.art, 1, { remnants: false, seed: 3 }); setDying(t.art, dp, { remnants: false, seed: 3 }); t.dp = dp;
-      }
-      setA(t.g, 'opacity', op * (dp >= 0.999 ? 0 : 1));
-      setA(t.inner, 'transform', `scale(${r2(lerp(0.8, 1, op))})`);
+    E.targets.forEach((t, i) => {
+      const on = looksAt(E.tgtSegs[i][scen], d);
+      for (const [k, w] of Object.entries(t.looks)) { const a = on[k] || 0; alpha(w, a); if (a > 0.5) sig += `T${i}${k}`; }
     });
+    // the route: busy while the wave leaves
+    alpha(E.arrowBusy, scen === 'release' ? smooth((d - 35.5) / 1) * (1 - smooth((d - 47) / 1.5)) : 0);
 
-    // slots
-    const caps = Object.fromEntries(['S', 'E', 'O', 'W'].map((k) => [k, L.slots[k].length]));
-    const firstOfKind = new Set();
-    for (const s of el.slots) {
-      const vis = slotVisual(s, M.groups[s.grp], M, rv, s.k, caps[s.grp]);
-      const focus = vis && !firstOfKind.has(s.kind);
-      if (focus) firstOfKind.add(s.kind);
-      setA(s.hit, 'tabindex', focus ? '0' : '-1');
-      setA(s.hit, 'aria-label', vis ? KIND_LABEL[s.kind] : 'Empty');
-      setA(s.hit, 'display', vis ? 'inline' : 'none');
+    // labels
+    const L = E.labels, term = (scen === 'chronic' || scen === 'release' || scen === 'noreserve') ? smooth((d - 23) / 1.2) * rv.lock : 0;
+    const relK = M.rel ? smooth((d - 36) / 1) : 0;
+    alpha(L.mem, scen === 'acute' ? smooth((d - 25.5) / 1.5) : 0);
+    alpha(L.cleared, scen === 'acute' ? smooth((d - 19) / 1.5) : 0);
+    alpha(L.worn, M.chronic ? smooth((d - 12.5) / 1.5) * (1 - smooth((d - 21.4) / 0.6)) : 0);
+    alpha(L.term, term * (1 - relK));
+    alpha(L.termB, scen === 'release' ? term * relK : 0);
+    alpha(L.termS, scen === 'noreserve' ? term * relK : 0);
+    // the reserve's name: from step 4 (free play: as TOX shows, with the card's name)
+    const stemK = M.chronic ? rv.stem * smooth((toxA - 0.3) / 0.4) * smooth((d - 12.5) / 1.5) * reserveK : 0;
+    const burst = scen === 'release' ? relK * (1 - smooth((d - 50) / 1)) : 0;
+    alpha(L.stem, stemK * (1 - burst));
+    alpha(L.stemB, stemK * burst);
+    alpha(L.newc, scen === 'release' ? smooth((d - 40.5) / 1) * (1 - smooth((d - 51) / 1)) : 0);
+    alpha(L.removed, scen === 'noreserve' && d >= 35 - 1e-6 ? smooth((S.cut - 0.65) / 0.35) : 0);
+
+    // population words
+    M.pop.forEach((v, i) => textOf(E.pop[i].word, popWord(i === 0 && reserveK < 1 ? lerp(0.02, v, reserveK) : v)));
+
+    // the readout column: function per cell (steps 1–4), new T cells since release (step 5)
+    // (nothing before the first effectors, around day 5: naive cells have no functions to list)
+    const led = scen === 'acute' ? [[4.5, 'eff'], [22, 'mem']] : M.rel ? [[4.5, 'eff'], [13, 'worn'], [23, 'exh'], [31, 'stem'], [35.5, 'src']] : [[4.5, 'eff'], [13, 'worn'], [23, 'exh'], [31, 'stem']];
+    const ledOn = looksAt(led, d);
+    if (reserveK < 1) { ledOn.stem = (ledOn.stem || 0) * reserveK; ledOn.src = Math.max(ledOn.src || 0, 1 - reserveK); }   // the reserve just removed
+    for (const [k, q] of Object.entries(E.ledger)) alpha(q, ledOn[k] || 0);
+    sourcesAt(M, d);
+
+    // the key: entries in the order they are introduced, packed from the top
+    const show = {
+      mem: scen === 'acute' ? smooth((d - 22) / 1.5) : 0,
+      brakeOn: M.chronic ? smooth((M.brake - 0.3) / 0.4) * (1 - smooth((M.block - 0.3) / 0.4)) : 0,
+      brakeOff: M.chronic ? smooth((M.block - 0.3) / 0.4) : 0,
+      tox: M.chronic ? smooth((toxA - 0.3) / 0.4) : 0,
+      tcf1: M.chronic ? rv.tcf1 * smooth((d - 12) / 1.5) * reserveK : 0,
+      lock: term,
+    };
+    // (the released brake shares the brake's row; on phones its gloss lines push the rows below
+    // down as it fades in)
+    const K = G.key;
+    let ky = K.y + 28, kPrev = ky;
+    alpha(E.keyHead, Math.max(...Object.values(show)) > 0.01 ? 1 : 0);
+    for (const k of ['mem', 'brakeOn', 'brakeOff', 'tox', 'tcf1', 'lock']) {
+      const a = show[k];
+      alpha(E.key[k], a);
+      const extra = k === 'brakeOff' ? (K.offExtra || 0) * a : 0;
+      if (k === 'brakeOff' && show.brakeOn > 0.01 && a > 0.01) { setA(E.key[k], 'transform', `translate(0 ${r2(kPrev)})`); ky += extra; continue; }
+      setA(E.key[k], 'transform', `translate(0 ${r2(ky)})`);
+      if (a > 0.01) { kPrev = ky; ky += K.step + extra; }
     }
+    textOf(E.tcf1Gloss, stemNamed() ? 'kept by the reserve' : 'kept by cells in the node');
 
-    // migrants + self-renewal loop
-    let loopOp = 0, loopAt = null;
-    const wins = migrantWindows(M.scen).filter((w) => !(w.kind === 'recruit' && rv.stem < 0.5));
-    const active = wins.filter((w) => st.day > w.a && st.day < w.b).slice(0, el.migrants.length);
-    el.migrants.forEach((m, i) => {
-      const w = active[i];
-      if (!w) {   // canonical idle state (keeps the hidden DOM path-independent)
-        setA(m.g, 'opacity', 0); setA(m.g, 'transform', 'translate(0 0) scale(1)');
-        setA(m.halo, 'opacity', 0); setA(m.body, 'opacity', 0); setA(m.tox, 'opacity', 0); setA(m.marks, 'opacity', 0);
-        return;
-      }
-      const src = el.slotOf(...w.src), dst = el.slotOf(...w.dst);
-      const phi = (st.day - w.a) / (w.b - w.a);
-      const ang = Math.atan2(dst.y - src.y, dst.x - src.x);
-      const ex = src.x + Math.cos(ang) * L.R * 1.7, ey = src.y + Math.sin(ang) * L.R * 1.7;
-      let x, y, op, sc;
-      if (phi < 0.2) { const q = smooth(phi / 0.2); x = lerp(src.x, ex, q); y = lerp(src.y, ey, q); op = q; sc = lerp(0.7, 1, q); }
-      else {
-        const q = smooth(clamp01((phi - 0.2) / 0.7));
-        const [vx, vy] = L.via;
-        const cx = (vx + (ex + dst.x) / 2) / 2, cy = (vy + (ey + dst.y) / 2) / 2;
-        x = (1 - q) * (1 - q) * ex + 2 * (1 - q) * q * cx + q * q * dst.x;
-        y = (1 - q) * (1 - q) * ey + 2 * (1 - q) * q * cy + q * q * dst.y;
-        op = phi > 0.88 ? clamp01(1 - (phi - 0.88) / 0.12) : 1; sc = 1;
-      }
-      setA(m.g, 'opacity', op * (1 - st.veil));
-      setA(m.g, 'transform', `translate(${r2(x)} ${r2(y)}) scale(${r2(sc)})`);
-      setA(m.halo, 'opacity', 0.75);
-      setA(m.body, 'opacity', 1);
-      setA(m.tox, 'opacity', w.kind === 'recruit' ? clamp01(M.tox) * rv.tox : 0);
-      setA(m.marks, 'opacity', 1);
-      if (w.renew && phi < 0.55) { const lo = phi < 0.08 ? phi / 0.08 : phi > 0.4 ? (0.55 - phi) / 0.15 : 1; if (lo > loopOp) { loopOp = lo; loopAt = src; } }
-    });
-    setA(el.loop, 'opacity', loopOp);
-    setA(el.loop, 'transform', loopAt ? `translate(${r2(loopAt.x)} ${r2(loopAt.y)})` : 'translate(0 0)');
+    renderChart(S, M);
+    // the names that change with the state (TOX shown, the reserve named) refresh the accessible names too
+    sig += `${toxA > 0.5 ? 'x' : ''}${stemNamed() ? 'n' : ''}`;
+    if (owner === 'free' && sig !== lastSig) { lastSig = sig; names.sync(); }
+  }
+  let lastSig = '';
 
-    // removal mark
-    const cutOn = M.scen === 'noreserve' && st.day >= 35 - 1e-6 ? clamp01(st.cut) : 0;
-    setA(el.cutMark, 'opacity', cutOn);
-
-    // callouts
-    const c = el.calls;
-    setA(c.memory, 'opacity', !M.chronic && st.day > 22 ? clamp01((st.day - 22) / 4) : 0);
-    setA(c.stem, 'opacity', M.chronic && cutOn < 0.5 ? clamp01(M.groups.S.stem) * rv.stem * clamp01(M.groups.S.f) : 0);
-    setA(c.cut, 'opacity', cutOn > 0.5 ? cutOn : 0);
-    const locked = M.chronic ? clamp01(M.groups.O.lock * L.slots.O.length) * rv.lock : 0;
-    setA(c.lock, 'opacity', locked);
-    const wave = M.scen === 'release' ? clamp01(M.groups.W.f * L.slots.W.length - 1) * clamp01(M.groups.W.fn * 1.6 - 0.6) : 0;
-    setA(c.wave, 'opacity', wave);
-
-    // chart
-    renderChart(st, M);
-    // focus veils
-    const fc = st.focus || FOCUS.all;
-    for (const k of ['ln', 'ts', 'chart']) setA(el.veils[k], 'opacity', (1 - fc[k]) * 0.62);
+  function markAlphas(L, look, M, rv, toxA, chip) {
+    if (L.tox) alpha(L.tox, look === 'new' || look === 'div' ? (M.chronic ? Math.max(toxA, rv.tox) : 0) : toxA);
+    if (L.tcf1) alpha(L.tcf1, M.chronic ? rv.tcf1 : 0);
+    if (L.lock) alpha(L.lock, rv.lock);
+    if (L.on) alpha(L.on, chip);
+    if (L.off) alpha(L.off, M.chronic ? M.block : 0);
   }
 
-  function seriesPts(scen, id, d0, d1) {
-    const f = CURVES[scen][id];
-    const pts = [];
-    for (let d = d0; d < d1; d += 0.5) pts.push([el.xs(d), el.ys(f(d))]);
-    pts.push([el.xs(d1), el.ys(f(d1))]);
-    return pts;
+  function moveMigrant(s, M, d, rv, toxA) {
+    const v = M.scen === 'chronic' ? DIV.chronic.find((q) => d >= q.split && d <= q.b + 0.6) : null;
+    const L = s.looks.new;
+    if (!v) { alpha(L.grp, 0); setA(s.wrap, 'transform', 'translate(0 0)'); return; }
+    const b = E.divB('D');
+    const { x, y, a } = travel([[b.x, b.y], ...E.route, s.dock], clamp01((d - v.split) / (v.b - v.split)));
+    setA(s.wrap, 'transform', `translate(${r2(x)} ${r2(y)})`);
+    alpha(L.grp, a * (1 - smooth((d - v.b) / 0.6)));
+    markAlphas(L, 'new', M, rv, toxA, 1 - M.block);
   }
-  function renderChart(st, M) {
-    const day = clamp(st.day, 0, 60);
-    const ids = ['ag', 'T', 'fn'];
-    ids.forEach((id, i) => setA(el.lines[i], 'd', day > 0.01 ? pathD(seriesPts(M.scen, id, 0, day), 'linear') : ''));
-    setA(el.lines[0].parentNode, 'opacity', 1 - st.veil);
-    // ghost: what the other run did, for comparison
-    const ghostScen = M.scen === 'release' ? 'chronic' : M.scen === 'noreserve' ? 'release' : null;
-    setA(el.ghostG, 'opacity', ghostScen ? 1 : 0);
-    setA(el.bandG, 'opacity', ghostScen ? 1 : 0);
-    if (!ghostScen) {
-      el.ghosts.forEach((g) => setA(g, 'd', ''));
-      setA(el.ghostLabel, 'x', 0); setA(el.ghostLabel, 'y', 0);
-    } else {
-      ids.forEach((id, i) => setA(el.ghosts[i], 'd', pathD(seriesPts(ghostScen, id, 35, 60), 'linear')));
-      const gl = M.scen === 'release' ? 'no release' : 'with the reserve';
-      if (el.ghostLabel.textContent !== gl) el.ghostLabel.textContent = gl;
-      const gd = M.scen === 'release' ? 55 : 52;
-      setA(el.ghostLabel, 'x', el.xs(gd));
-      setA(el.ghostLabel, 'y', el.ys(CURVES[ghostScen].T(gd)) + (M.scen === 'release' ? 18 : -10));
-      const bl = M.scen === 'release' ? (L.short ? 'Brake released' : 'PD-1 brake released') : (L.short ? 'No reserve' : 'Released, no reserve');
-      if (el.bandEl.label && el.bandEl.label.textContent !== bl) el.bandEl.label.textContent = bl;
+
+  /** a cell leaving the node: out through the hilum along the route (t 0–0.6), then, rather than
+   *  crossing the tissue over other cells, it appears at its dock (t 0.7–1). → { x, y, a: alpha } */
+  function travel(pts, t) {
+    if (t < 0.6) {
+      const [x, y] = along(pts.slice(0, -1), F.EASE.fade(t / 0.6));
+      return { x, y, a: smooth(t / 0.1) * (1 - smooth((t - 0.48) / 0.1)) };
     }
-    const hx = el.xs(day);
-    setA(el.rule, 'x1', hx); setA(el.rule, 'x2', hx);
-    const vals = [M.ag, M.T, M.fn];
-    el.dots.forEach((d, i) => { setA(d, 'cx', hx); setA(d, 'cy', el.ys(vals[i])); });
-    if (el.heads.length) {
-      const items = vals.map((v, i) => ({ i, y: el.ys(v) + 4.5 })).sort((a, b) => a.y - b.y);
-      for (let k = 1; k < items.length; k++) if (items[k].y - items[k - 1].y < 17) items[k].y = items[k - 1].y + 17;
-      const over = items[items.length - 1].y - (el.plot.y1 + 2);
-      if (over > 0) items.forEach((it) => { it.y -= over; });
-      items.forEach((it) => { setA(el.heads[it.i], 'x', hx + 11); setA(el.heads[it.i], 'y', it.y); });
+    const q = pts[pts.length - 1];
+    return { x: q[0], y: q[1], a: smooth((t - 0.66) / 0.3) };
+  }
+  /** the point a fraction t along a polyline */
+  function along(pts, t) {
+    const seg = [];
+    let len = 0;
+    for (let i = 1; i < pts.length; i++) { const l = Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]); seg.push(l); len += l; }
+    let k = t * len;
+    for (let i = 0; i < seg.length; i++) {
+      if (k <= seg[i] || i === seg.length - 1) { const u = seg[i] ? clamp01(k / seg[i]) : 0; return [lerp(pts[i][0], pts[i + 1][0], u), lerp(pts[i][1], pts[i + 1][1], u)]; }
+      k -= seg[i];
     }
+    return pts[pts.length - 1];
   }
 
-  // ------------------------------------------------------------------ info cards
-  const card = ctx.ui.infoCard({ placement: 'below', empty: 'Tap or click a cell to see what kind it is.' });
-
-  // ONE legend for the cell marks, right under the stage (polish A5); entries appear with their step.
-  const sw = (inner) => `<svg viewBox="-13 -13 26 26" aria-hidden="true">${inner}</svg>`;
-  const LEG = [
-    { from: 0, html: sw('<circle r="9" fill="#4C8DFF" opacity="0.28"/><circle r="5.5" fill="#4C8DFF"/>'), text: 'Glow: how well a cell works' },
-    { from: 1, html: sw('<circle r="6.5" fill="#E5484D"/><path d="M-3.4 0H3.4" stroke="#fff" stroke-width="2" stroke-linecap="round"/>'), text: 'PD-1 brake' },
-    { from: 2, html: sw('<circle r="8.5" fill="none" stroke="#C9D3E8" stroke-width="1.7" stroke-dasharray="3 3.3"/><circle r="4" fill="#4C8DFF" opacity="0.7"/>'), text: 'Ring: TOX on (exhausted family)' },
-    { from: 2, html: sw('<rect x="-4.5" y="-1.5" width="9" height="7" rx="1.5" fill="none" stroke="#E9ECF6" stroke-width="1.6"/><path d="M-2.8 -1.5V-3.6a2.8 2.8 0 0 1 5.6 0V-1.5" fill="none" stroke="#E9ECF6" stroke-width="1.6"/>'), text: NAMES.lock },
-    { from: 3, html: sw('<circle r="8.5" fill="none" stroke="#8FE3B0" stroke-width="2.4"/><circle r="4" fill="#4C8DFF" opacity="0.7"/>'), text: 'Mint ring: stem-like reserve (TCF1), also TOX on' },
-  ];
-  const legendEl = ctx.h('ul', { class: 'ex5-legend', 'aria-label': 'What the marks on the cells mean' });
-  const legendItems = LEG.map((it) => {
-    const li = ctx.h('li', { html: `${it.html}<span>${it.text}</span>` });
-    legendEl.append(li);
-    return li;
-  });
-  function paintLegend(i) { legendItems.forEach((li, k) => { li.hidden = LEG[k].from > i; }); }
-  paintLegend(0);
-  // the "Simplified…" footnote lives under the step caption now, not inside the stage
-  ctx.caption.append(ctx.h('p', { class: 'ex5-foot', text: FOOT }));
-
-  function fnList(statuses) {
-    return `<ul class="ex5-fns">${CARDS.functions.map((f, i) => `<li>${ctx.ui.badgeHTML(statuses[i], f, 'sm')}</li>`).join('')}</ul>`;
-  }
-  const byFn = (fn) => [0.8, 0.7, 0.45, 0.3].map((t) => (fn >= t ? 'yes' : fn >= t - 0.25 ? 'partial' : 'no'));
-  function showCard(s) {
-    const k = s.kind;
-    const body = {
-      naive: '<p>One killer T cell of this clone, before it has met the virus. When it recognizes an infected cell’s peptide, it starts to proliferate.</p>',
-      effector: `<p>Fully functional: it proliferates, secretes IL-2, TNF and IFN-γ, and kills infected cells.</p>${fnList(['yes', 'yes', 'yes', 'yes'])}`,
-      memory: `<p>${CARDS.memory}</p>`,
-      stem: `<p>${CARDS.stem}</p>${fnList(['yes', 'partial', 'partial', 'partial'])}`,
-      terminal: `<p>${CARDS.terminal}</p>${fnList(['no', 'no', 'partial', 'partial'])}`,
-      recruit: `<p>A new cell sent out by the stem-like reserve: bright and able to kill, but TOX+, so it already belongs to the exhausted family. If antigen persists, it wears out again.</p>${fnList(['partial', 'partial', 'yes', 'yes'])}`,
-      exhausted: `<p>Part of the exhausted family (TOX+). Abilities fade in order: proliferation and IL-2 first, then the other cytokines, killing last.</p>${fnList(byFn(s.fn))}`,
-      exhausting: `<p>Still killing, but the antigen never goes away: it is losing abilities and piling up inhibitory receptors.</p>${fnList(byFn(s.fn))}`,
-    }[k];
-    const kicker = k === 'stem' || k === 'terminal' || k === 'exhausted' || k === 'recruit' ? 'Exhausted family · TOX+' : 'Killer T cell';
-    card.show({ kicker, title: KIND_LABEL[k], body });
+  function sourcesAt(M, d) {
+    if (!E.src) return;
+    const rel = M.rel;
+    const [res, ter] = E.src;
+    const nRes = M.scen === 'release' ? res.icons.filter((_, i) => d >= 36 + i * 1.1).length : 0;
+    res.icons.forEach((w, i) => alpha(w, M.scen === 'release' ? smooth((d - 36 - i * 1.1) / 0.5) : 0));
+    textOf(res.word, nRes === 0 ? 'none' : nRes <= 2 ? 'few' : nRes <= 5 ? 'some' : 'many');
+    alpha(res.none, rel && nRes === 0 ? 1 : 0);
+    const nT = rel && d >= 41 ? 1 : 0;
+    ter.icons.forEach((w) => alpha(w, rel ? smooth((d - 41) / 0.5) : 0));
+    textOf(ter.word, nT ? 'barely any' : 'none');
+    alpha(ter.none, rel && !nT ? 1 : 0);
   }
 
-  // ------------------------------------------------------------------ guided steps
-  const SS = { scen: 'acute', day: 0, cut: 1, veil: 0, rv: { tox: 0, lock: 0, stem: 0 }, focus: FOCUS.all };
-  const F = { scen: 'chronic', day: 35, cut: 1, veil: 0, rv: { tox: 1, lock: 1, stem: 1 }, focus: FOCUS.all };
+  function renderChart(S, M) {
+    const d = Math.min(60, Math.max(0, S.day));
+    const C = CURVE[S.scen];
+    const pts = (keys, a, b) => {
+      const out = [];
+      for (let t = a; t < b; t += 0.5) { const v = sample(keys, t); if (v != null) out.push([E.X(t), E.Y(v)]); }
+      const v = sample(keys, b);
+      if (v != null) out.push([E.X(b), E.Y(v)]);
+      return out;
+    };
+    for (const s of E.series) {
+      const p = d > 0.01 ? pts(C[s.id], 0, d) : [];
+      setA(s.path, 'd', p.length > 1 ? F.polyD(p) : '');
+    }
+    const gs = S.scen === 'release' ? 'chronic' : S.scen === 'noreserve' ? 'release' : null;
+    const gOn = gs && d >= 35 - 1e-6;
+    setA(E.ghost, 'd', gOn ? F.polyD(pts(CURVE[gs].T, 35, 60)) : '');
+    alpha(E.legendGhost.release, S.scen === 'release' && gOn ? 1 : 0);
+    alpha(E.legendGhost.noreserve, S.scen === 'noreserve' && gOn ? 1 : 0);
+    alpha(E.bands.release, S.scen === 'release' && gOn ? 1 : 0);
+    alpha(E.bands.noreserve, S.scen === 'noreserve' && gOn ? 1 : 0);
+    for (const s of E.series) alpha(s.path, 1 - S.veil);
+    setA(E.head, 'transform', `translate(${r2(E.X(d))} 0)`);
+  }
+
+  // ================================================================ guided steps
+  // reveals: TOX, the padlock and TCF1 at step 3; the reserve's name (stem) at step 4
+  const RV0 = { tox: 0, lock: 0, tcf1: 0, stem: 0 }, RV1 = { tox: 1, lock: 1, tcf1: 1, stem: 1 };
+  const SS = { scen: 'acute', day: 0, cut: 1, veil: 0, rv: { ...RV0 } };
+  const FS = { scen: 'chronic', day: 35, cut: 1, veil: 0, rv: { ...RV1 } };
   let owner = 'stepper';
   const put = (o) => { Object.assign(SS, o, { rv: { ...SS.rv, ...(o.rv || {}) } }); if (owner === 'stepper') render(SS); };
-  const RV0 = { tox: 0, lock: 0, stem: 0 };
-  const dayEase = (p) => gsap.parseEase('sine.inOut')(p);
-
-  // one focal panel per step (polish A5): 1 the whole story · 2 the tissue, where cells wear out ·
-  // 3 both compartments (TOX marks the whole family) · 4 the lymph node's reserve · 5 the payoff, all
-  const STEP_FOCUS = ['all', 'ts', 'cells', 'ln', 'all'];
-  const focusDrive = (tl, i) => {
-    const a = FOCUS[STEP_FOCUS[Math.max(0, i - 1)]], b = FOCUS[STEP_FOCUS[i]];
-    drive(tl, (p) => { const q = smooth(p); put({ focus: { ln: lerp(a.ln, b.ln, q), ts: lerp(a.ts, b.ts, q), chart: lerp(a.chart, b.chart, q) } }); }, { duration: 0.7, pos: 0 });
-  };
+  const DAY = F.EASE.fade;     // critically damped: the day never runs backward
   const steps = [
-    { enter(tl) { drive(tl, (p) => put({ scen: 'acute', day: 60 * dayEase(p), cut: 1, veil: 0, rv: RV0 }), { duration: 6.5 }); focusDrive(tl, 0); } },
+    { enter(tl) { drive(tl, (p) => put({ scen: 'acute', day: 60 * DAY(p), cut: 1, veil: 0, rv: RV0 }), { duration: 6 }); } },
     { enter(tl) {
       drive(tl, (p) => put({ scen: p < 0.5 ? 'acute' : 'chronic', day: p < 0.5 ? 60 : 0, cut: 1, veil: Math.sin(Math.PI * p), rv: RV0 }), { duration: 0.8 });
-      drive(tl, (p) => put({ scen: 'chronic', day: 20 * dayEase(p), cut: 1, veil: 0, rv: RV0 }), { duration: 4.6 });
-      focusDrive(tl, 1);
+      drive(tl, (p) => put({ scen: 'chronic', day: 20 * DAY(p), cut: 1, veil: 0, rv: RV0 }), { duration: 4.4, pos: 0.8 });
     } },
     { enter(tl) {
-      drive(tl, (p) => put({ scen: 'chronic', day: 20, cut: 1, veil: 0, rv: { tox: smooth(p), lock: smooth(clamp01(p * 1.4 - 0.4)), stem: 0 } }), { duration: 1.2 });
-      drive(tl, (p) => put({ scen: 'chronic', day: lerp(20, 27.5, dayEase(p)), cut: 1, veil: 0, rv: { tox: 1, lock: 1, stem: 0 } }), { duration: 3 });
-      focusDrive(tl, 2);
+      drive(tl, (p) => put({ scen: 'chronic', day: 20, cut: 1, veil: 0, rv: { tox: smooth(p * 1.4), lock: smooth(p * 1.4 - 0.4), tcf1: smooth(p * 1.4 - 0.4), stem: 0 } }), { duration: 1.4 });
+      drive(tl, (p) => put({ scen: 'chronic', day: lerp(20, 27, DAY(p)), cut: 1, veil: 0, rv: { tox: 1, lock: 1, tcf1: 1, stem: 0 } }), { duration: 3, pos: 1.4 });
     } },
     { enter(tl) {
-      drive(tl, (p) => put({ scen: 'chronic', day: 27.5, cut: 1, veil: 0, rv: { tox: 1, lock: 1, stem: smooth(p) } }), { duration: 1 });
-      drive(tl, (p) => put({ scen: 'chronic', day: lerp(27.5, 35, p), cut: 1, veil: 0, rv: { tox: 1, lock: 1, stem: 1 } }), { duration: 5 });
-      focusDrive(tl, 3);
+      drive(tl, (p) => put({ scen: 'chronic', day: 27, cut: 1, veil: 0, rv: { tox: 1, lock: 1, tcf1: 1, stem: smooth(p) } }), { duration: 1 });
+      drive(tl, (p) => put({ scen: 'chronic', day: lerp(27, 35, DAY(p)), cut: 1, veil: 0, rv: RV1 }), { duration: 4.4, pos: 1 });
     } },
-    { enter(tl) {
-      drive(tl, (p) => put({ scen: p > 0 ? 'release' : 'chronic', day: lerp(35, 45, dayEase(p)), cut: 1, veil: 0, rv: { tox: 1, lock: 1, stem: 1 } }), { duration: 5.5 });
-      focusDrive(tl, 4);
-    } },
+    { enter(tl) { drive(tl, (p) => put({ scen: p > 0 ? 'release' : 'chronic', day: lerp(35, 45, DAY(p)), cut: 1, veil: 0, rv: RV1 }), { duration: 5.5 }); } },
   ];
+  function reset() { Object.assign(SS, { scen: 'acute', day: 0, cut: 1, veil: 0, rv: { ...RV0 } }); if (owner === 'stepper') render(SS); }
 
-  // ------------------------------------------------------------------ free play
-  const RATE = 8;                // days per second
+  // ================================================================ free play
+  const RATE = 8;            // days per second
   let snapT = 0;
   let released = false;
-  const keyDays = (scen) => KF[scen].map((q) => q.d);
   const loop = ctx.loop((dt) => {
     if (owner !== 'free') return;
-    if (F.scen === 'noreserve' && F.day >= 35 - 1e-6 && F.cut < 1) {
-      F.cut = ctx.reducedMotion ? 1 : Math.min(1, F.cut + dt / 1.3);
-      render(F);
+    if (FS.scen === 'noreserve' && FS.day >= 35 - 1e-6 && FS.cut < 1) {
+      FS.cut = ctx.reducedMotion ? 1 : Math.min(1, FS.cut + dt / 1.3);
+      render(FS);
       return;
     }
-    if (F.day >= 60) { loop.pause(); render(F); return; }
+    if (FS.day >= 60) { loop.pause(); render(FS); names.sync(); return; }
     if (ctx.reducedMotion) {
       snapT += dt;
       if (snapT < 1.4) return;
       snapT = 0;
-      F.day = keyDays(F.scen).find((d) => d > F.day + 1e-6) ?? 60;
-    } else {
-      F.day = Math.min(60, F.day + dt * RATE);
-    }
-    render(F);
-    if (F.day >= 60) loop.pause();
+      FS.day = SNAP[FS.scen].find((q) => q > FS.day + 1e-6) ?? 60;
+    } else FS.day = Math.min(60, FS.day + dt * RATE);
+    render(FS);
+    if (FS.day >= 60) { loop.pause(); names.sync(); }
   }, { autoplay: false });
 
-  const controls = ctx.h('div', { class: 'ex5-controls' });
-  controls.hidden = true;
-  ctx.controls.append(controls);
+  const free = ctx.h('div', { class: 'ex-free' });
+  free.hidden = true;
   const goFree = (o, { play = true } = {}) => {
     owner = 'free';
     stepper.pause();
-    Object.assign(F, o, { focus: FOCUS.all });
-    paintLegend(4);
+    names.hide();
+    Object.assign(FS, { veil: 0, rv: { ...RV1 } }, o);
     snapT = 0;
-    seg.set(F.scen === 'acute' ? 'acute' : 'chronic');
+    seg.set(FS.scen === 'acute' ? 'acute' : 'chronic');
     paintButtons();
-    render(F);
+    lastSig = '';
+    render(FS);
+    names.sync();
     if (play) loop.play(); else loop.pause();
   };
   const seg = ctx.ui.segmented({
-    label: 'Infection', hideLabel: true, value: 'chronic', parent: controls,
+    label: 'Infection', hideLabel: true, value: 'chronic', parent: free,
     options: [{ value: 'acute', label: 'Acute infection' }, { value: 'chronic', label: 'Chronic infection or tumor' }],
     onChange: (v) => { goFree({ scen: v, day: 0, cut: 1 }); ctx.announce(v === 'acute' ? 'Acute infection, from day 0.' : 'Chronic infection or tumor, from day 0.'); },
   });
-  const playBtn = ctx.ui.playPause({ loop, parent: controls, onChange: (on) => {
-    if (owner !== 'free') { goFree({ scen: SS.scen, day: SS.day, cut: SS.cut }, { play: on }); }
-    if (on && F.day >= 60) { F.day = 0; F.cut = 1; }
+  ctx.ui.playPause({ loop, parent: free, onChange: (on) => {
+    if (owner !== 'free') goFree({ scen: SS.scen, day: SS.day, cut: SS.cut }, { play: on });
+    if (on && FS.day >= 60) { FS.day = 0; FS.cut = 1; render(FS); }
+    if (!on) names.sync();
   } });
-  ctx.ui.button({ label: 'Replay', icon: 'replay', variant: 'ghost', parent: controls, onClick: () => goFree({ scen: owner === 'free' ? F.scen : SS.scen, day: 0, cut: 1 }, { play: !ctx.reducedMotion }) });
-  const releaseBtn = ctx.ui.button({ label: 'Release the PD-1 brake', variant: 'primary', parent: controls, onClick: () => {
+  ctx.ui.button({ label: 'Replay', icon: 'replay', variant: 'ghost', parent: free, onClick: () => goFree({ scen: owner === 'free' ? FS.scen : SS.scen, day: 0, cut: 1 }, { play: !ctx.reducedMotion }) });
+  const releaseBtn = ctx.ui.button({ label: 'Release the PD-1 brake', variant: 'primary', parent: free, onClick: () => {
     released = true;
     goFree({ scen: 'release', day: 35, cut: 1 });
     ctx.announce('PD-1 brake released at day 35. The burst of new T cells comes from the stem-like reserve.');
   } });
-  const removeBtn = ctx.ui.button({ label: 'Remove the stem-like reserve, then try again', parent: controls, onClick: () => {
+  const removeBtn = ctx.ui.button({ label: 'Remove the stem-like reserve, then try again', parent: free, onClick: () => {
     goFree({ scen: 'noreserve', day: 35, cut: ctx.reducedMotion ? 1 : 0 });
     ctx.announce('Stem-like reserve removed, then the PD-1 brake released: only a small, brief effect.');
   } });
-  let stepIndex = 0;
   function paintButtons() {
-    const scen = owner === 'free' ? F.scen : stepIndex === 0 ? 'acute' : 'chronic';
+    const scen = owner === 'free' ? FS.scen : (stepper?.index ?? 0) === 0 ? 'acute' : 'chronic';
     releaseBtn.el.hidden = scen === 'acute';
     removeBtn.el.hidden = !released || scen === 'acute';
   }
 
-  // ------------------------------------------------------------------ stepper
-  const stepper = ctx.ui.stepper({
+  // ================================================================ stage and stepper
+  await F.focusStage(ctx, {
+    layouts: LAYOUTS,
+    names,
+    svg: { interactive: true, label: 'Killer T cells in a lymph node and in infected tissue or a tumor, with a day 0 to 60 chart below' },
+    draw: (root, L) => { E = draw(root, L); },
+    onLayout: () => {
+      names.hide();
+      stepper?.rebuild();
+      lastSig = '';
+      render(owner === 'free' ? FS : SS);
+      names.sync();
+    },
+  });
+  stepper = ctx.ui.stepper({
     steps,
-    reset: buildScene,
+    reset,
+    defaults: { duration: 0.9, ease: F.EASE.move },
     onChange(i) {
       owner = 'stepper';
-      stepIndex = i;
       loop.pause();
+      names.hide();
       if (i === 4) released = true;     // step 5 releases the brake once: the second button appears
       seg.set(i === 0 ? 'acute' : 'chronic');
       paintButtons();
-      paintLegend(i);
       render(SS);
+      names.syncAfter(stepper);
     },
-    onComplete() { controls.hidden = false; paintButtons(); paintLegend(4); },
+    onComplete() { free.hidden = false; paintButtons(); },
   });
-  void playBtn;
-
-  ctx.onResize(({ compact }) => {
-    const want = compact ? 'compact' : 'wide';
-    if (want === layoutName) return;
-    layoutName = want;
-    stepper.rebuild();
-    render(owner === 'free' ? F : SS);
-  });
-
-  // Final polish (S2): stage → stepper → caption stay together; the marks legend and the cell-card
-  // hint come right after the caption, before the free controls.
-  ctx.controls.prepend(legendEl, card.el);
-  card.el.classList.add('ex5-card');
+  ctx.controls.append(free);
+  paintButtons();
 
   return {
-    destroy() { ambients.forEach((t) => t.kill()); },
+    destroy() { names.hide(); loop.pause(); free.remove(); },
   };
 }

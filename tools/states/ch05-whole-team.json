@@ -1,0 +1,568 @@
+[
+  {
+    "name": "step1-virus-enters",
+    "actions": [],
+    "wait": 1500
+  },
+  {
+    "name": "step2-alarm-inflamed",
+    "actions": [
+      {
+        "step": 2
+      }
+    ],
+    "wait": 1800
+  },
+  {
+    "name": "step3-nk-kill-dc-to-node",
+    "actions": [
+      {
+        "step": 3
+      }
+    ],
+    "wait": 1800
+  },
+  {
+    "name": "step4-priming-help",
+    "actions": [
+      {
+        "step": 4
+      }
+    ],
+    "wait": 1800
+  },
+  {
+    "name": "step5-expansion-plasma",
+    "actions": [
+      {
+        "step": 5
+      }
+    ],
+    "wait": 1800
+  },
+  {
+    "name": "step6-killers-antibodies-clear",
+    "actions": [
+      {
+        "step": 6
+      }
+    ],
+    "wait": 1800
+  },
+  {
+    "name": "step7-contraction-brakes",
+    "actions": [
+      {
+        "step": 7
+      }
+    ],
+    "wait": 1800
+  },
+  {
+    "name": "step8-memory",
+    "actions": [
+      {
+        "step": 8
+      }
+    ],
+    "wait": 1800
+  },
+  {
+    "name": "contacts-step4-priming",
+    "actions": [
+      {
+        "step": 4,
+        "wait": 1200
+      },
+      {
+        "click": "Show molecular contacts"
+      }
+    ],
+    "wait": 1200
+  },
+  {
+    "name": "contacts-step6-clearance",
+    "actions": [
+      {
+        "step": 6,
+        "wait": 1200
+      },
+      {
+        "click": "Show molecular contacts"
+      }
+    ],
+    "wait": 1200
+  },
+  {
+    "name": "contacts-step7-brakes",
+    "actions": [
+      {
+        "step": 7,
+        "wait": 1200
+      },
+      {
+        "click": "Show molecular contacts"
+      }
+    ],
+    "wait": 1200
+  },
+  {
+    "name": "contacts-step2-none",
+    "actions": [
+      {
+        "step": 2,
+        "wait": 1200
+      },
+      {
+        "click": "Show molecular contacts"
+      }
+    ],
+    "wait": 1200
+  },
+  {
+    "name": "contacts-on-then-step5",
+    "actions": [
+      {
+        "step": 4,
+        "wait": 1200
+      },
+      {
+        "click": "Show molecular contacts",
+        "wait": 600
+      },
+      {
+        "click": "Next step"
+      }
+    ],
+    "wait": 1800
+  },
+  {
+    "name": "contacts-off-step4",
+    "actions": [
+      {
+        "step": 4,
+        "wait": 1200
+      },
+      {
+        "click": "Show molecular contacts",
+        "wait": 600
+      },
+      {
+        "click": "Show molecular contacts"
+      }
+    ],
+    "wait": 1200
+  },
+  {
+    "name": "card-killer-airway",
+    "actions": [
+      {
+        "step": 8,
+        "wait": 1500
+      },
+      {
+        "selector": ".wt-hit[aria-label^='Killer T cell'], .wt-a.wt-k1 > .fk-hitpad"
+      }
+    ],
+    "wait": 900
+  },
+  {
+    "name": "card-killer-node",
+    "actions": [
+      {
+        "step": 8,
+        "wait": 1500
+      },
+      {
+        "eval": "((fig.querySelectorAll(\".wt-hit[aria-label^='Killer T cell']\")[1]) || fig.querySelector('.wt-a.wt-keepK > .fk-hitpad')).dispatchEvent(new MouseEvent('click', { bubbles: true }))"
+      }
+    ],
+    "wait": 900
+  },
+  {
+    "name": "card-helper",
+    "actions": [
+      {
+        "step": 8,
+        "wait": 1500
+      },
+      {
+        "eval": "((fig.querySelector(\".wt-hit[aria-label^='Helper']\")) || fig.querySelector('.wt-a.wt-keepH > .fk-hitpad')).dispatchEvent(new MouseEvent('click', { bubbles: true }))"
+      }
+    ],
+    "wait": 900
+  },
+  {
+    "name": "card-bcell",
+    "actions": [
+      {
+        "step": 8,
+        "wait": 1500
+      },
+      {
+        "eval": "((fig.querySelector(\".wt-hit[aria-label^='B cell']\")) || fig.querySelector('.wt-a.wt-b0 > .fk-hitpad')).dispatchEvent(new MouseEvent('click', { bubbles: true }))"
+      }
+    ],
+    "wait": 900
+  },
+  {
+    "name": "card-plasma",
+    "actions": [
+      {
+        "step": 8,
+        "wait": 1500
+      },
+      {
+        "selector": ".wt-hit[aria-label^='Plasma'], .wt-a.wt-lp > .fk-hitpad"
+      }
+    ],
+    "wait": 900
+  },
+  {
+    "name": "card-antibody",
+    "actions": [
+      {
+        "step": 8,
+        "wait": 1500
+      },
+      {
+        "selector": ".wt-hit[aria-label^='Antibodies'], .wt-a.wt-abBlood > .fk-hitpad"
+      }
+    ],
+    "wait": 900
+  },
+  {
+    "name": "card-nk",
+    "actions": [
+      {
+        "step": 8,
+        "wait": 1500
+      },
+      {
+        "selector": ".wt-hit[aria-label^='NK'], .wt-a.wt-nk > .fk-hitpad"
+      }
+    ],
+    "wait": 900
+  },
+  {
+    "name": "card-dc",
+    "actions": [
+      {
+        "step": 8,
+        "wait": 1500
+      },
+      {
+        "selector": ".wt-hit[aria-label^='Dendritic'], .wt-a.wt-dc2 > .fk-hitpad"
+      }
+    ],
+    "wait": 900
+  },
+  {
+    "name": "card-macrophage",
+    "actions": [
+      {
+        "step": 8,
+        "wait": 1500
+      },
+      {
+        "selector": ".wt-hit[aria-label^='Macrophage'], .wt-a.wt-mac > .fk-hitpad"
+      }
+    ],
+    "wait": 900
+  },
+  {
+    "name": "card-lining",
+    "actions": [
+      {
+        "step": 8,
+        "wait": 1500
+      },
+      {
+        "selector": ".wt-hit[aria-label^='Airway lining'], .wt-a.wt-c0 > .fk-hitpad"
+      }
+    ],
+    "wait": 900
+  },
+  {
+    "name": "card-closed",
+    "actions": [
+      {
+        "step": 8,
+        "wait": 1500
+      },
+      {
+        "selector": ".wt-hit[aria-label^='Plasma'], .wt-a.wt-lp > .fk-hitpad",
+        "wait": 600
+      },
+      {
+        "selector": ".info-card__close"
+      }
+    ],
+    "wait": 900
+  },
+  {
+    "name": "card-then-back-7",
+    "actions": [
+      {
+        "step": 8,
+        "wait": 1500
+      },
+      {
+        "selector": ".wt-hit[aria-label^='Plasma'], .wt-a.wt-lp > .fk-hitpad",
+        "wait": 600
+      },
+      {
+        "click": "Previous step"
+      }
+    ],
+    "wait": 1800
+  },
+  {
+    "name": "back-2-to-1",
+    "actions": [
+      {
+        "step": 2,
+        "wait": 1200
+      },
+      {
+        "click": "Previous step"
+      }
+    ],
+    "wait": 1800
+  },
+  {
+    "name": "back-4-to-3",
+    "actions": [
+      {
+        "step": 4,
+        "wait": 1200
+      },
+      {
+        "click": "Previous step"
+      }
+    ],
+    "wait": 1800
+  },
+  {
+    "name": "back-5-to-4",
+    "actions": [
+      {
+        "step": 5,
+        "wait": 1200
+      },
+      {
+        "click": "Previous step"
+      }
+    ],
+    "wait": 1800
+  },
+  {
+    "name": "back-7-to-6",
+    "actions": [
+      {
+        "step": 7,
+        "wait": 1200
+      },
+      {
+        "click": "Previous step"
+      }
+    ],
+    "wait": 1800
+  },
+  {
+    "name": "back-8-to-7",
+    "actions": [
+      {
+        "step": 8,
+        "wait": 1200
+      },
+      {
+        "click": "Previous step"
+      }
+    ],
+    "wait": 1800
+  },
+  {
+    "name": "jump-8-to-1",
+    "actions": [
+      {
+        "step": 8,
+        "wait": 1200
+      },
+      {
+        "step": 1
+      }
+    ],
+    "wait": 1800
+  },
+  {
+    "name": "replay-step5",
+    "actions": [
+      {
+        "step": 5,
+        "wait": 1200
+      },
+      {
+        "click": "Replay"
+      }
+    ],
+    "wait": 2000
+  },
+  {
+    "name": "replay-step1",
+    "actions": [
+      {
+        "click": "Replay"
+      }
+    ],
+    "wait": 2000
+  },
+  {
+    "name": "name-step3-nk",
+    "actions": [
+      {
+        "step": 3,
+        "wait": 1500
+      },
+      {
+        "selector": ".wt-a.wt-nk > .fk-hitpad"
+      }
+    ],
+    "wait": 900
+  },
+  {
+    "name": "name-step4-dc",
+    "actions": [
+      {
+        "step": 4,
+        "wait": 1500
+      },
+      {
+        "selector": ".wt-a.wt-dc > .fk-hitpad"
+      }
+    ],
+    "wait": 900
+  },
+  {
+    "name": "name-step6-killer",
+    "actions": [
+      {
+        "step": 6,
+        "wait": 1500
+      },
+      {
+        "selector": ".wt-a.wt-k1 > .fk-hitpad"
+      }
+    ],
+    "wait": 900
+  },
+  {
+    "name": "name-key-step2",
+    "actions": [
+      {
+        "step": 2,
+        "wait": 1500
+      },
+      {
+        "key": "Tab",
+        "focus": "svg"
+      }
+    ],
+    "wait": 900
+  },
+  {
+    "name": "contacts-on-then-step6",
+    "actions": [
+      {
+        "step": 4,
+        "wait": 1200
+      },
+      {
+        "click": "Show molecular contacts",
+        "wait": 600
+      },
+      {
+        "next": 2
+      }
+    ],
+    "wait": 1800
+  },
+  {
+    "name": "contacts-on-step8",
+    "actions": [
+      {
+        "step": 8,
+        "wait": 1200
+      },
+      {
+        "click": "Show molecular contacts"
+      }
+    ],
+    "wait": 1200
+  },
+  {
+    "name": "back-6-to-5",
+    "actions": [
+      {
+        "step": 6,
+        "wait": 1200
+      },
+      {
+        "click": "Previous step"
+      }
+    ],
+    "wait": 1800
+  },
+  {
+    "name": "back-3-to-2",
+    "actions": [
+      {
+        "step": 3,
+        "wait": 1200
+      },
+      {
+        "click": "Previous step"
+      }
+    ],
+    "wait": 1800
+  },
+  {
+    "name": "name-step6-passer",
+    "actions": [
+      {
+        "step": 6,
+        "wait": 1500
+      },
+      {
+        "selector": ".wt-a.wt-k2 > .fk-hitpad"
+      }
+    ],
+    "wait": 900
+  },
+  {
+    "name": "name-step7-target",
+    "actions": [
+      {
+        "step": 7,
+        "wait": 1500
+      },
+      {
+        "selector": ".wt-a.wt-c4 > .fk-hitpad"
+      }
+    ],
+    "wait": 900
+  },
+  {
+    "name": "name-step7-braked-killer",
+    "actions": [
+      {
+        "step": 7,
+        "wait": 1500
+      },
+      {
+        "selector": ".wt-a.wt-k1 > .fk-hitpad"
+      }
+    ],
+    "wait": 900
+  }
+]

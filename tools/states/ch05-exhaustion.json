@@ -1,0 +1,604 @@
+[
+ {
+  "name": "s1-acute-memory",
+  "actions": [],
+  "wait": 1500
+ },
+ {
+  "name": "s2-chronic-wearing-out",
+  "actions": [
+   {
+    "step": 2
+   }
+  ],
+  "wait": 1500
+ },
+ {
+  "name": "s3-tox-terminal",
+  "actions": [
+   {
+    "step": 3
+   }
+  ],
+  "wait": 1500
+ },
+ {
+  "name": "s4-stem-like-reserve",
+  "actions": [
+   {
+    "step": 4
+   }
+  ],
+  "wait": 1500
+ },
+ {
+  "name": "s5-release-burst",
+  "actions": [
+   {
+    "step": 5
+   }
+  ],
+  "wait": 1500
+ },
+ {
+  "name": "back-s2-to-s1",
+  "actions": [
+   {
+    "step": 2,
+    "wait": 900
+   },
+   {
+    "click": "Previous step"
+   }
+  ],
+  "wait": 1500
+ },
+ {
+  "name": "back-s3-to-s2",
+  "actions": [
+   {
+    "step": 3,
+    "wait": 900
+   },
+   {
+    "click": "Previous step"
+   }
+  ],
+  "wait": 1500
+ },
+ {
+  "name": "back-s4-to-s3",
+  "actions": [
+   {
+    "step": 4,
+    "wait": 900
+   },
+   {
+    "click": "Previous step"
+   }
+  ],
+  "wait": 1500
+ },
+ {
+  "name": "back-s5-to-s4",
+  "actions": [
+   {
+    "step": 5,
+    "wait": 900
+   },
+   {
+    "click": "Previous step"
+   }
+  ],
+  "wait": 1500
+ },
+ {
+  "name": "jump-s5-to-s1",
+  "actions": [
+   {
+    "step": 5,
+    "wait": 900
+   },
+   {
+    "step": 1
+   }
+  ],
+  "wait": 1500
+ },
+ {
+  "name": "free-acute-day0",
+  "actions": [
+   {
+    "step": 5,
+    "wait": 900
+   },
+   {
+    "click": "Acute infection",
+    "wait": 200
+   },
+   {
+    "click": "Pause",
+    "wait": 300
+   }
+  ],
+  "wait": 1500
+ },
+ {
+  "name": "free-acute-day60",
+  "actions": [
+   {
+    "step": 5,
+    "wait": 900
+   },
+   {
+    "click": "Acute infection",
+    "wait": 10500
+   }
+  ],
+  "wait": 1500
+ },
+ {
+  "name": "free-chronic-day0",
+  "actions": [
+   {
+    "step": 5,
+    "wait": 900
+   },
+   {
+    "click": "Acute infection",
+    "wait": 300
+   },
+   {
+    "click": "Chronic infection or tumor",
+    "wait": 200
+   },
+   {
+    "click": "Pause",
+    "wait": 300
+   }
+  ],
+  "wait": 1500
+ },
+ {
+  "name": "free-chronic-day60",
+  "actions": [
+   {
+    "step": 5,
+    "wait": 900
+   },
+   {
+    "click": "Acute infection",
+    "wait": 300
+   },
+   {
+    "click": "Chronic infection or tumor",
+    "wait": 10500
+   }
+  ],
+  "wait": 1500
+ },
+ {
+  "name": "free-release-day40",
+  "actions": [
+   {
+    "step": 5,
+    "wait": 900
+   },
+   {
+    "click": "Release the PD-1 brake",
+    "wait": 2000
+   },
+   {
+    "click": "Pause",
+    "wait": 300
+   }
+  ],
+  "wait": 1500
+ },
+ {
+  "name": "free-release-day45",
+  "actions": [
+   {
+    "step": 5,
+    "wait": 900
+   },
+   {
+    "click": "Release the PD-1 brake",
+    "wait": 3400
+   },
+   {
+    "click": "Pause",
+    "wait": 300
+   }
+  ],
+  "wait": 1500
+ },
+ {
+  "name": "free-release-day60-reexhausted",
+  "actions": [
+   {
+    "step": 5,
+    "wait": 900
+   },
+   {
+    "click": "Release the PD-1 brake",
+    "wait": 6000
+   }
+  ],
+  "wait": 1500
+ },
+ {
+  "name": "free-noreserve-day35",
+  "actions": [
+   {
+    "step": 5,
+    "wait": 900
+   },
+   {
+    "click": "Remove the stem-like reserve, then try again",
+    "wait": 200
+   },
+   {
+    "click": "Pause",
+    "wait": 300
+   }
+  ],
+  "wait": 1500
+ },
+ {
+  "name": "free-noreserve-day45",
+  "actions": [
+   {
+    "step": 5,
+    "wait": 900
+   },
+   {
+    "click": "Remove the stem-like reserve, then try again",
+    "wait": 3400
+   },
+   {
+    "click": "Pause",
+    "wait": 300
+   }
+  ],
+  "wait": 1500
+ },
+ {
+  "name": "free-noreserve-day60",
+  "actions": [
+   {
+    "step": 5,
+    "wait": 900
+   },
+   {
+    "click": "Remove the stem-like reserve, then try again",
+    "wait": 6000
+   }
+  ],
+  "wait": 1500
+ },
+ {
+  "name": "free-noreserve-back-to-release",
+  "actions": [
+   {
+    "step": 5,
+    "wait": 900
+   },
+   {
+    "click": "Remove the stem-like reserve, then try again",
+    "wait": 6000
+   },
+   {
+    "click": "Release the PD-1 brake",
+    "wait": 3400
+   },
+   {
+    "click": "Pause",
+    "wait": 300
+   }
+  ],
+  "wait": 1500
+ },
+ {
+  "name": "free-replay-day0",
+  "actions": [
+   {
+    "step": 5,
+    "wait": 900
+   },
+   {
+    "click": "Release the PD-1 brake",
+    "wait": 6000
+   },
+   {
+    "click": "Replay",
+    "wait": 200
+   }
+  ],
+  "wait": 1500
+ },
+ {
+  "name": "card-memory",
+  "actions": [
+   {
+    "click": "Memory T cell",
+    "wait": 600
+   }
+  ],
+  "wait": 900
+ },
+ {
+  "name": "card-exhausting",
+  "actions": [
+   {
+    "step": 2,
+    "wait": 900
+   },
+   {
+    "click": "Killer T cell losing function",
+    "wait": 600
+   }
+  ],
+  "wait": 900
+ },
+ {
+  "name": "card-terminal",
+  "actions": [
+   {
+    "step": 4,
+    "wait": 900
+   },
+   {
+    "click": "Terminally exhausted cell",
+    "wait": 600
+   }
+  ],
+  "wait": 900
+ },
+ {
+  "name": "card-stem-like",
+  "actions": [
+   {
+    "step": 4,
+    "wait": 900
+   },
+   {
+    "click": "Stem-like (progenitor) exhausted cell",
+    "wait": 600
+   }
+  ],
+  "wait": 900
+ },
+ {
+  "name": "card-exhausted",
+  "actions": [
+   {
+    "step": 3,
+    "wait": 900
+   },
+   {
+    "click": "Exhausted T cell",
+    "wait": 600
+   }
+  ],
+  "wait": 900
+ },
+ {
+  "name": "card-recruit",
+  "actions": [
+   {
+    "step": 5,
+    "wait": 900
+   },
+   {
+    "selector": "[aria-label='Fresh effector from the reserve'], [aria-label='New effector-like cell']",
+    "wait": 600
+   }
+  ],
+  "wait": 900
+ },
+ {
+  "name": "card-naive",
+  "actions": [
+   {
+    "step": 5,
+    "wait": 900
+   },
+   {
+    "click": "Acute infection",
+    "wait": 200
+   },
+   {
+    "click": "Pause",
+    "wait": 300
+   },
+   {
+    "click": "Naive killer T cell",
+    "wait": 600
+   }
+  ],
+  "wait": 900
+ },
+ {
+  "name": "card-effector",
+  "actions": [
+   {
+    "step": 5,
+    "wait": 900
+   },
+   {
+    "click": "Acute infection",
+    "wait": 2000
+   },
+   {
+    "click": "Pause",
+    "wait": 300
+   },
+   {
+    "click": "Effector killer T cell",
+    "wait": 600
+   }
+  ],
+  "wait": 900
+ },
+ {
+  "name": "play-all-4s",
+  "actions": [
+   {
+    "click": "Play all",
+    "wait": 4000
+   }
+  ],
+  "wait": 300
+ },
+ {
+  "name": "card-dividing",
+  "actions": [
+   {
+    "step": 4,
+    "wait": 900
+   },
+   {
+    "selector": "[aria-label='Stem-like cell dividing']",
+    "wait": 600
+   }
+  ],
+  "wait": 900
+ },
+ {
+  "name": "card-infected",
+  "actions": [
+   {
+    "step": 2,
+    "wait": 900
+   },
+   {
+    "selector": "[aria-label='Infected cell']",
+    "wait": 600
+   }
+  ],
+  "wait": 900
+ },
+ {
+  "name": "card-killed",
+  "actions": [
+   {
+    "step": 5,
+    "wait": 900
+   },
+   {
+    "selector": "[aria-label='Killed infected cell']",
+    "wait": 600
+   }
+  ],
+  "wait": 900
+ },
+ {
+  "name": "card-terminal-noreserve",
+  "actions": [
+   {
+    "step": 5,
+    "wait": 900
+   },
+   {
+    "click": "Remove the stem-like reserve, then try again",
+    "wait": 3400
+   },
+   {
+    "click": "Pause",
+    "wait": 300
+   },
+   {
+    "selector": "[aria-label='Terminally exhausted cell']",
+    "wait": 600
+   }
+  ],
+  "wait": 900
+ },
+ {
+  "name": "s4-key-tab",
+  "actions": [
+   {
+    "step": 4,
+    "wait": 1200
+   },
+   {
+    "key": "Tab",
+    "focus": "svg"
+   }
+  ],
+  "wait": 1200
+ },
+ {
+  "name": "free-chronic-day35-division",
+  "actions": [
+   {
+    "step": 5,
+    "wait": 900
+   },
+   {
+    "click": "Acute infection",
+    "wait": 300
+   },
+   {
+    "click": "Chronic infection or tumor",
+    "wait": 5900
+   },
+   {
+    "click": "Pause",
+    "wait": 300
+   }
+  ],
+  "wait": 1500
+ },
+ {
+  "name": "card-node-s2",
+  "actions": [
+   {
+    "step": 2,
+    "wait": 900
+   },
+   {
+    "click": "Killer T cell in the lymph node",
+    "wait": 600
+   }
+  ],
+  "wait": 900
+ },
+ {
+  "name": "card-node-s3",
+  "actions": [
+   {
+    "step": 3,
+    "wait": 900
+   },
+   {
+    "click": "Killer T cell in the lymph node",
+    "wait": 600
+   }
+  ],
+  "wait": 900
+ },
+ {
+  "name": "card-dividing-acute",
+  "actions": [
+   {
+    "step": 5,
+    "wait": 900
+   },
+   {
+    "click": "Acute infection",
+    "wait": 2000
+   },
+   {
+    "click": "Pause",
+    "wait": 300
+   },
+   {
+    "selector": "[aria-label='Killer T cell dividing']",
+    "wait": 600
+   }
+  ],
+  "wait": 900
+ }
+]

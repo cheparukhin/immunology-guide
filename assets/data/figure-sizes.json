@@ -207,16 +207,16 @@
   },
   "ch05-exhaustion": {
     "desktop": {
-      "aspect": 1.5894,
-      "extra": 130
+      "aspect": 1.5158,
+      "extra": 28
     },
     "mobile": {
-      "aspect": 0.5141,
-      "extra": 149
+      "aspect": 0.3203,
+      "extra": 28
     },
     "tablet": {
-      "aspect": 1.5894,
-      "extra": 129
+      "aspect": 0.6897,
+      "extra": 28
     }
   },
   "ch05-kill": {
@@ -249,16 +249,16 @@
   },
   "ch05-whole-team": {
     "desktop": {
-      "aspect": 1.6,
-      "extra": 95
+      "aspect": 1.4049,
+      "extra": 126
     },
     "mobile": {
-      "aspect": 0.5063,
-      "extra": 118
+      "aspect": 0.3761,
+      "extra": 149
     },
     "tablet": {
-      "aspect": 1.6,
-      "extra": 93
+      "aspect": 0.6579,
+      "extra": 124
     }
   },
   "ch06-antigen-kinds": {
@@ -305,17 +305,16 @@
   },
   "ch07-cycle": {
     "desktop": {
-      "aspect": 1.3089,
-      "extra": 79,
-      "side": 352
+      "aspect": 1.8,
+      "extra": 265
     },
     "mobile": {
-      "aspect": 0.6873,
-      "extra": 297
+      "aspect": 0.3154,
+      "extra": 225
     },
     "tablet": {
-      "aspect": 1.1764,
-      "extra": 582
+      "aspect": 0.7177,
+      "extra": 326
     }
   },
   "ch07-evidence": {

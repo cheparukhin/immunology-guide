@@ -449,13 +449,14 @@ None of these defenses is planned; each spread because the cells that happened t
 title: The cycle and where it breaks
 goal: After using this, the reader can name the seven steps of an anti-tumor immune response, sees that breaking any one step stalls the whole cycle, and knows where on the wheel each kind of Part III treatment acts — including that engineered killers can skip the first three steps but never travel, entry or killing.
 kind: explorer
-stage: dark
+stage: focus
 spec: |
   ROUND 2 CHANGES (for the builder already working from the round-1 spec; everything below is updated to match):
   (a) Data and wheel come from the shared modules: assets/js/figures/shared/cycle-wheel.js and
       shared/cycle-data.js (FIGURE-AUDIT §2B) — not a ch07-specific data file. Reader-facing status text comes only
       from cycle-data STATUS (one string per claim, FIGURE-AUDIT §7).
-  (b) Anti-PD-1 / PD-L1 mapping: acts (main, full gold ring) at 6 and 7; also (secondary, thin ring) at 3. One-line
+  (b) Anti-PD-1 / PD-L1 mapping: acts (main site) at 7; also (secondary site) at 3 (Chen & Mellman place it at
+      killing; shared/cycle-data.js still lists acts 6 and 7, so the figure overrides it until the data changes). One-line
       how: "Releases the PD-1 brake on T cells in the tumor, and refuels the response from a reserve of stem-like T
       cells in lymph nodes and blood." Anti-CTLA-4 stays acts 3 ("mainly during priming"). (SCIENCE-REVIEW M1.)
   (c) Explore mode no longer has a repair game (EDITOR Ch 7 #4; that game belongs to ch12-combinations). Treatment
@@ -570,10 +571,10 @@ steps:
   4. Step 3, Priming. Matching T cells are activated and multiply. Regulatory T cells, one kind of suppressor cell, can damp this step.
   5. Step 4, Trafficking. T cells travel through the blood and stop at the tumor's vessels. Some tumors suppress the chemokines and adhesion molecules that would make them stop.
   6. Step 5, Infiltration. T cells push into the tumor. Barriers of fibroblasts and collagen can stop them at the edges.
-  7. Step 6, Recognition. T cells check the cancer cells' shop windows. Cells that hide display nothing for them to find.
-  8. Step 7, Killing. T cells kill unless brakes, suppressor cells, suppressive molecules or cancer cells that ignore interferon stop them. Each kill releases antigen and starts the cycle again.
-  9. Break any step and watch the whole cycle stall: one failed step is enough. Then open "Where Part III treatments act" to see which step each kind of treatment targets.
-alt: A wheel of the seven steps of the cancer-immunity cycle: release of cancer antigens, presentation by dendritic cells, priming of T cells in the lymph node, trafficking through the blood, infiltration into the tumor, recognition of cancer cells, and killing, which releases more antigens. Each step shows how tumors break it, and breaking any step stalls the cycle. Previews show where Part III treatments act: anti-CTLA-4 mainly at priming, anti-PD-1 mainly at recognition and killing and also at priming, and engineered killers joining at step 4 — they can skip the first three steps but still have to travel, get in and kill.
+  7. Step 6, Recognition. T cells check the cancer cells' shop windows. Cells that hide display little or nothing for them to find.
+  8. Step 7, Killing. T cells kill unless brakes, suppressor cells or suppressive molecules stop them, and cancer cells that ignore interferon escape its growth-halting effects. Each kill releases antigen that can feed another round.
+  9. Break any step and watch the whole cycle stall: one step that fails completely is enough. Then open "Where Part III treatments act" to see which step each kind of treatment targets.
+alt: A wheel of the seven steps of the cancer-immunity cycle: release of cancer antigens, presentation by dendritic cells, priming of T cells in the lymph node, trafficking through the blood, infiltration into the tumor, recognition of cancer cells, and killing, which releases more antigens. Each step shows how tumors break it, and breaking any step stalls the cycle. Previews show where Part III treatments act: anti-CTLA-4 mainly at priming, anti-PD-1 mainly at killing and also at priming, and engineered killers joining at step 4 — they can skip the first three steps but still have to travel, get in and kill.
 :::
 
 

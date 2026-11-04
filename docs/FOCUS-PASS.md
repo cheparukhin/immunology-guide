@@ -98,7 +98,18 @@ Three figures run in parallel per batch, which is the measured unit. After each 
 4. Merge `main` into the branch.
 5. Check usage before the next launch.
 
-**Kit backlog** (asked for by builders; lands at the next curation, and the item leaves this list): none open.
+**Kit backlog** (asked for by builders; lands at the next curation, and the item leaves this list):
+- The exhaustion marks: TOX, TCF1 and the padlock, drawn in `ch05-exhaustion`. `ch08-two-brakes` adopts them.
+- A dividing T cell: `ch05-exhaustion` and `ch07-cycle` each draw one.
+- A vessel drawn along its length, with its `curve()` helper: `ch05-whole-team`'s `vesselAlong`.
+- The type I interferon sign: `ch05-whole-team`'s `ifn1`.
+- ✓, ≈ and ✕ as paths, drawn in `ch05-exhaustion`.
+- `arcMembrane` and `bands`, copied from `ch08-two-brakes` into `ch07-cycle`.
+- The T-cell engager, which the roster deferred: `ch07-cycle`'s `engagerMol`.
+- `ch05-exhaustion` draws its time chart locally; port it to `shared/chart.js`.
+- Name cards and HTML overlays: `ctx.ui.clock` covers name cards, so `ch05-exhaustion` draws its clock in the stage.
+- `ch07-cycle` overrides text and anti-PD-1's steps from `shared/cycle-data.js` (`STEP_TEXT`, `FAMILY_LABEL`, `OVERRIDE`); the data should carry them, and its other users agree.
+- Tab order: the first Tab stop is a context cell in `ch05-exhaustion` and `ch05-whole-team`.
 
 **Order:** the chapters around the pilots come first, because the kit already has their vocabulary. Then chapters 4 → 1, which extend the kit from molecules out to the cell roster. Then the rest.
 
@@ -142,24 +153,25 @@ Shares of one weekly limit (all models).
 **The measured anchors:**
 - Phase 0 used about 15% of a weekly limit.
 - Batch 1 used about 20%: three figures through the whole pipeline (packets, prototypes with one redo, xhigh builds, accuracy reviews, fixes, a polish pass on the judges' points), six judges, supervision and `codex-review`.
+- Batch 2 used about 12.5%: packets and prototypes (about 3.5%), then three xhigh builds, accuracy reviews, fixes and one judge pair (about 9%), with supervision. No prototype needed a redo.
 - Each build took 1 h 50 min to 3 h 30 min. The pilots took about an hour, with two layouts and two audit widths; the builds now have three layouts, four audit widths and both themes.
 
-Later batches judge one pair, not three, and should need no prototype redo. That puts a batch at about 17–19%, or 5.5–6.5% per figure.
+Later batches judge one pair, not three, as batch 2 did. That puts a batch at about 12–14%, or about 4–4.5% per figure.
 
 | Item | Share | Basis |
 |---|---|---|
 | Phase 0 | 15% | measured |
 | Batch 1 (3 figures) | 20% | measured |
-| Batches 2–13 (35 illustrated figures) | 190–230% | batch 1, less its extra judges and redo |
+| Batches 2–13 (35 illustrated figures) | 140–170% | batch 2, with a margin |
 | Canvas figures and the largest modules (6 of the 35) | 15–25% | estimate: about half again on their builds |
 | Heroes (13) | 20–30% | estimate, scaled by batch 1's overrun on the old estimates |
 | Charts (10) and home page (4) | 15–25% | estimate, scaled the same way |
 | Prose colour pass | 3–5% | estimate |
 | Kit curation and regression shots | 5–8% | estimate |
 | Before the merge (QA, judge sample, documents) | 5–8% | estimate |
-| **Total** | **about 290–365%** | |
+| **Total** | **about 240–305%** | |
 
-That is about **3–3.6 weekly limits**, or roughly four more weeks at the 80% pacing threshold. The old estimate, 2–2.6, assumed builds at the pilots' cost of at most 3% per figure, and prototypes and packets at under 1%.
+That is about **2.4–3 weekly limits**, or roughly three more weeks at the 80% pacing threshold.
 
 ## Risks
 
