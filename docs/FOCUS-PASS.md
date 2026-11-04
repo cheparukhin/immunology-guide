@@ -98,14 +98,7 @@ Three figures run in parallel per batch, which is the measured unit. After each 
 4. Merge `main` into the branch.
 5. Check usage before the next launch.
 
-**Kit backlog** (asked for by builders; lands at the next curation, and the item leaves this list):
-- Drop the local label renumbering in `ch05-kill`, `ch05-brakes` and `ch08-two-brakes`. The kit now scopes label ids to the figure root.
-- A `bar` that a stepper timeline can tween.
-- A lymph-node capsule and interior, with its map icon (`ch05-brakes`, `ch08-two-brakes`).
-- Clone-key shapes: a star and a pentagon in `shapeD` (`ch08-two-brakes` draws its own; `ch12` needs a star).
-- An unsigned `chip({ sign: 0 })` (`ch05-brakes` draws its own).
-- **Bug:** `macrophage({ engulfed })` draws a grey disc.
-- **Bug:** hit targets don't follow their visible children.
+**Kit backlog** (asked for by builders; lands at the next curation, and the item leaves this list): none open.
 
 **Order:** the chapters around the pilots come first, because the kit already has their vocabulary. Then chapters 4 → 1, which extend the kit from molecules out to the cell roster. Then the rest.
 

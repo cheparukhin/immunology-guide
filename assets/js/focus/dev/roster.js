@@ -4,12 +4,13 @@
 // Imports the kit's modules directly (not index.js), so new factories show here before index.js exports them.
 import { el, g, circleD } from '../svg.js';
 import { INK, EMPH, tone, membraneTone } from '../tokens.js';
-import { membrane, cellBody } from '../glyphs.js';
+import { membrane, cellBody, solid } from '../glyphs.js';
 import * as C from '../cells.js';
 import * as M from '../molecules.js';
 import * as K from '../marks.js';
 import * as P from '../pathogens.js';
 import * as O from '../organelles.js';
+import * as PL from '../places.js';
 import { text, badge } from '../labels.js';
 import { audit } from '../audit.js';
 import { fontsReady } from '../stage.js';
@@ -66,6 +67,8 @@ const SECTIONS = [
     ['NK cell', "nkCell()", 100, (p, e, x, y) => C.nkCell(p, { x, y, r: 30, emph: e })],
     ['Macrophage', "macrophage()", 100, (p, e, x, y) => C.macrophage(p, { x, y, r: 34, emph: e })],
     ['Macrophage that has engulfed a dead cell', "macrophage({ engulfed: true })", 100, (p, e, x, y) => C.macrophage(p, { x, y, r: 34, engulfed: true, emph: e })],
+    ['Macrophage with a small engulfed fragment', "macrophage({ engulfed: { deg } })", 100, (p, e, x, y) => C.macrophage(p, { x, y, r: 34, engulfed: { deg: 20, size: 0.18 }, emph: e })],
+    ['Apoptotic body (a dead cell’s fragment)', "apoptoticBody()", 100, (p, e, x, y) => { C.apoptoticBody(p, { x: x - 14, y: y - 10, r: 18, seed: 2, emph: e }); C.apoptoticBody(p, { x: x + 20, y: y + 18, r: 13, seed: 4, chromatin: 2, emph: e }); }],
     ['Tumor-associated macrophage', "tam()", 100, (p, e, x, y) => C.tam(p, { x, y, r: 33, seed: 4, emph: e })],
     ['Dendritic cell', "dendritic({ pins: true })", 100, (p, e, x, y) => C.dendritic(p, { x, y, r: 20, pins: true, emph: e })],
     ['Immature dendritic cell', "dendritic({ state: 'immature' })", 100, (p, e, x, y) => C.dendritic(p, { x, y, r: 26, state: 'immature', emph: e })],
@@ -92,6 +95,12 @@ const SECTIONS = [
     ['Bacterium', "bacterium()", 100, (p, e, x, y) => P.bacterium(p, { x: x + 10, y, len: 54, w: 20, ang: -20, emph: e })],
     ['Virus', "virus()", 100, (p, e, x, y) => P.virus(p, { x, y, r: 22, emph: e })],
     ['Splinter', "splinter()", 100, (p, e, x, y) => P.splinter(p, { x, y, len: 84, w: 15, ang: -24, emph: e })],
+  ]],
+  ['Places', [
+    ['Lymph node', "lymphNode({ follicles })", 100, (p, e, x, y) => PL.lymphNode(p, { cx: x, cy: y, rx: 46, ry: 40, lw: 1.6, follicles: [-150, -105, -60], emph: e })],
+    ['Inside a lymph node', "lymphNodeInterior()", 100, (p, e, x, y) => PL.lymphNodeInterior(faded(p, e), { x: x - 46, y: y - 44, w: 92, h: 88, rx: 10 })],
+    ['Lymph node, as a place sign', "lymphNodeIcon({ on })", 70, (p, e, x, y) => PL.lymphNodeIcon(p, { x, y, on: e !== 'faint' })],
+    ['Lymph node sign with T cells', "lymphNodeIcon({ dc: false, cells: 3 })", 70, (p, e, x, y) => PL.lymphNodeIcon(p, { x, y, rx: 26, ry: 17, dc: false, cells: 3, on: e !== 'faint' })],
   ]],
   ['Compartments inside a cell', [
     ['Endosome (swallowed material)', "endosome()", 100, (p, e, x, y) => O.endosome(p, { x, y, r: 30, cargo: 5, tagged: 2, emph: e })],
@@ -138,6 +147,8 @@ const SECTIONS = [
     ['Inhibitory signal (a brake)', "chip({ sign: -1 })", 70, (p, e, x, y) => K.chip(faded(p, e), { x, y, r: 15, sign: -1 })],
     ['Brake engaged but silent', "chip({ sign: -1, state: 'silent' })", 70, (p, e, x, y) => K.chip(faded(p, e), { x, y, r: 15, sign: -1, state: 'silent' })],
     ['No signal (blocked)', "chip({ state: 'off' })", 70, (p, e, x, y) => K.chip(faded(p, e), { x, y, r: 15, sign: -1, state: 'off' })],
+    ['Engaged, unsigned (CTLA-4 holding B7)', "chip({ sign: 0, state: 'silent' })", 70, (p, e, x, y) => K.chip(faded(p, e), { x, y, r: 15, sign: 0, state: 'silent' })],
+    ['Clone keys', "shapeD(shape)", 70, (p, e, x, y) => { const q = faded(p, e); ['circle', 'square', 'diamond', 'triangle', 'star', 'pentagon'].forEach((sh, i) => solid(q, K.shapeD(sh, x - 37 + (i % 3) * 37, y - 13 + Math.floor(i / 3) * 28, 7.5), 'gold', { size: 15, e: 1.6, line: true, lw: 0.9 })); }],
     ['Recognition ring', "recognition()", 80, (p, e, x, y, b) => { const ed = hostArc(p, b.x0, b.y0, b.h, 'healthy', e); const q = faded(p, e); let hot = null; pins3(q, ed, (r, px, py, a) => { const m = K.mhcPin(r, { x: px, y: py, ang: a, len: 8, r: 4, role: hot ? 'pep' : 'hot' }); hot ||= m.head; }, [-90, -64, -116]); K.recognition(q, { x: hot[0], y: hot[1], r: 8, chipR: 8, ang: -40 }); }],
     ['Lytic granule', "granule()", 70, (p, e, x, y) => { const q = faded(p, e); K.granule(q, { x: x - 18, y: y + 4, r: 12 }); K.granule(q, { x: x + 16, y: y - 6, r: 10 }); }],
     ['Granule docked at the membrane', "granule({ docked: true })", 80, (p, e, x, y, b) => { cellBody(clipped(p, b.x0, b.y0, SW, b.h), circleD(x, b.y0 + 50 - 90, 90), tone('cd8', e), { size: 180, lw: 2.2 }); K.granule(faded(p, e), { x, y: b.y0 + 49, r: 14, docked: true, dir: 1 }); }],

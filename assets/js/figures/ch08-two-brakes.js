@@ -104,18 +104,12 @@ function injectCSS() {
 
 // ================================================================== local parts (kit requests)
 // Drawn in the kit's grammar (solid, ROLE, tone(), the value rule): the clone key on a receptor
-// and on its peptide, CD28 / CTLA-4 at cell scale, the lymph-node interior and map icon, and a
-// membrane bent round a cell's edge at molecular scale.
+// and on its peptide, CD28 / CTLA-4 at cell scale, the tumour's ground, and a membrane bent round a
+// cell's edge at molecular scale.
 
-/** a key's outline: the kit's four shapes, plus a star and a pentagon (clones primed elsewhere) */
-function keyD(shape, x, y, r, a) {
-  if (shape === 'star') return F.polyD(Array.from({ length: 10 }, (_, i) => polar(x, y, r * (i % 2 ? 0.66 : 1.45), a + i * 36)), true);
-  if (shape === 'pentagon') return F.polyD([0, 72, 144, 216, 288].map((d) => polar(x, y, r * 1.2, a + d)), true);
-  return F.shapeD(shape, x, y, r, a);
-}
-/** a clone key: an ochre shape (the receptor's) or a peptide's, in role */
+/** a clone key: an ochre shape (the receptor's) or a peptide's, in role (the kit's shapeD()) */
 function keyMark(p, x, y, shape, r, a = -90, role = 'gold') {
-  return F.solid(p, keyD(shape, x, y, r, a), role, { size: 2 * r, e: Math.max(0.8, r * 0.22), line: true, lw: 0.9 });
+  return F.solid(p, F.shapeD(shape, x, y, r, a), role, { size: 2 * r, e: Math.max(0.8, r * 0.22), line: true, lw: 0.9 });
 }
 /** T-cell receptor at cell scale whose tip is its clone key */
 function tcrKeyPin(p, { x, y, a, len, kr, shape, lw = 1.6 }) {
@@ -153,35 +147,10 @@ function pairPin(p, { x, y, a = null, len = null, to = null, role, hr }) {
 /** a drug Y capping a pin whose tip is at (x, y), facing out along a */
 function capY(p, x, y, a, size) { return F.yPin(p, { x: polar(x, y, size * 0.95, a)[0], y: polar(x, y, size * 0.95, a)[1], ang: a, size, variant: 'drug' }); }
 
-/** the lymph-node interior (rule 14): a lymph wash with a fine reticular network (ground) */
-function nodeField(p, { x, y, w, h, rx, seed = 3 }) {
-  const grp = g(p, { class: 'fk-ground', 'data-fk-ground': '' });
-  const R = F.ramp('lymph');
-  el('rect', { x, y, width: w, height: h, rx, fill: R.wash, 'data-fk-ground': '' }, grp);
-  const q = F.rng(seed);
-  const n = Math.round((w * h) / 5600);
-  const pts = Array.from({ length: n }, () => [x + 12 + q() * (w - 24), y + 12 + q() * (h - 24)]);
-  const net = g(grp, { opacity: 0.5, 'data-fk-ground': '' });
-  let d = '';
-  pts.forEach((a, i) => {
-    const near = pts.map((b, j) => [Math.hypot(b[0] - a[0], b[1] - a[1]), j]).sort((u, v) => u[0] - v[0]).slice(1, 3);
-    for (const [, j] of near) if (j > i) d += `M${F.fx(a[0])},${F.fx(a[1])}L${F.fx(pts[j][0])},${F.fx(pts[j][1])}`;
-  });
-  el('path', { d, fill: 'none', stroke: F.mix(R.mid, INK.plate, 0.4), 'stroke-width': 0.9, 'data-fk-ground': '' }, net);
-  return grp;
-}
 /** the tumour's ground: a pale cancer wash */
 function tumourField(p, { x, y, w, h, rx }) {
   const grp = g(p, { class: 'fk-ground', 'data-fk-ground': '' });
   el('rect', { x, y, width: w, height: h, rx, fill: F.tone('cancer').wash, 'data-fk-ground': '' }, grp);
-  return grp;
-}
-/** the lymph-node map icon (rule 14): a lymph oval holding a small dendritic cell */
-function nodeIcon(p, { x, y, rx, ry, on }) {
-  const grp = g(p);
-  const R = F.ramp('lymph');
-  el('ellipse', { cx: x, cy: y, rx, ry, fill: on ? R.wash : F.mix(R.wash, INK.plate, 0.55), stroke: F.mix(R.mid, INK.plate, on ? 0 : 0.5), 'stroke-width': 1.2 }, grp);
-  F.dendritic(grp, { x, y, r: ry * 0.36, arms: 3, seed: 4, emph: on ? 'context' : 'faint' });
   return grp;
 }
 /** a bilayer bent round an arc (centre cx, cy; centre-line radius rad; a0..a1 deg), as membrane() draws it */
@@ -240,7 +209,7 @@ function nodeScene(root, { ox, oy, S, labels, names, its, wideSrc = false }) {
   const P = (x, y) => [ox + x * S, oy + y * S];
   const art = g(root), labs = g(root, { class: 'tb-labels', style: 'pointer-events:none' });
   const W = 520, H = 560;
-  nodeField(art, { x: ox, y: oy, w: W * S, h: H * S, rx: 26 * S });
+  F.lymphNodeInterior(art, { x: ox, y: oy, w: W * S, h: H * S, rx: 26 * S });
   const [dx, dy] = P(240, 300);
   const dcG = g(art);
   const dc = F.dendritic(dcG, { x: dx, y: dy, r: 60 * S, arms: 3, seed: DC_SEED, state: 'mature', emph: 'context' });
@@ -781,7 +750,7 @@ function routeMap(p, { x, y, w, focus, compact = false }) {
   const grp = g(p);
   const lx = x + 34, tx = x + w - 34, vx = (lx + tx) / 2;
   const on = (k) => focus === k;
-  nodeIcon(grp, { x: lx, y, rx: 30, ry: 21, on: on('node') });
+  F.lymphNodeIcon(grp, { x: lx, y, rx: 30, ry: 21, on: on('node') });
   F.vessel(grp, { x: vx, y, rx: 19, ry: 14, wall: 5, rbc: 2, emph: 'context' });
   const tw = F.tone('cancer', on('tumor') ? 'context' : 'faint');
   el('ellipse', { cx: tx, cy: y, rx: 30, ry: 21, fill: tw.wash, stroke: tw.line, 'stroke-width': 1.2 }, grp);
@@ -901,7 +870,6 @@ export default async function mount(fig, ctx) {
       for (const nt of [H.note].flat()) F.note(nt.in === 'node' ? colN : nt.in === 'tumor' ? colT : halves, nt.x, nt.y, 'Illustrative, not measured', { anchor: 'end' });
       if (H.divider) el('line', { ...H.divider, stroke: INK.frame, 'stroke-width': 1 }, halves);
     }
-    relabel(root);
     return e;
   }
 
@@ -1002,17 +970,6 @@ export default async function mount(fig, ctx) {
   ctx.onResize(() => { tabs.hidden = !(stepIdx === 4 && E?.L.name === 'compact'); });
 
   return { destroy() { replayTw?.kill(); names.hide(); } };
-}
-
-// The kit numbers labels with one page-wide counter, so their ids depend on which figure mounts
-// first; renumber them under this root, in document order (each label keeps its leaders' owner id).
-function relabel(root) {
-  const map = new Map();
-  for (const n of root.querySelectorAll('[data-fk-label]')) {
-    const old = n.getAttribute('data-fk-label');
-    if (!map.has(old)) map.set(old, `${ID}-l${map.size + 1}`);
-    n.setAttribute('data-fk-label', map.get(old));
-  }
 }
 
 // ================================================================== geometry per layout

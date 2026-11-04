@@ -6,6 +6,7 @@ import { el, g, fx, polar, rrect, circleD } from './svg.js';
 import { INK, ROLE, roleOf } from './tokens.js';
 import { solid, facet, LIGHT } from './glyphs.js';
 import { text, lines } from './labels.js';
+import { EASE, DUR } from './motion.js';
 
 // ------------------------------------------------------------------ tally
 /**
@@ -233,10 +234,15 @@ export function dial(p, { cx, cy, r = 98, w = 26, zones, needle = null, active =
  * threshold sits and a marker under the level; the zone holding the level is named in bold.
  * floor: 0.1 or { to, name }: an extra zone from 0 under the first named zone, drawn as an open
  * paper track (no tint), for a level that reads "nothing yet"; it is named only if you give a name.
- * → { grp, set(level, { role }), level, levelAt (point of the current level), at(level) → [x, y],
- *     zoneOf(level) → zone name, zones: [{ name, x0, x1, tag }], fill, marker }
+ * → { grp, set(level, { role }), tween(tl, level, at, { duration, ease, role }), level, levelAt (point
+ *     of the current level), at(level) → [x, y], zoneOf(level) → zone name, zones: [{ name, x0, x1, tag }],
+ *     fill, marker }
  * set(level) moves the fill and marker and bolds the zone that holds the level; role recolours the
  * fill (a role name or { lit, sh }, e.g. a mix() towards a second colour near the threshold).
+ * tween() does the same on a GSAP timeline `tl` from `at`, as attribute tweens (fill outline, marker
+ * transform, fill colours) and, half-way, the zone's bold: no callbacks, so a stepper's seeks and jumps
+ * land on it. A stepper's reset() calls set(); its steps call tween(). `level` and `levelAt` follow
+ * set() only.
  */
 export function bar(p, { x, y, w, h = 16, zones, level = 0, threshold = null, role = 'ink', title = null, track = null, floor = null }) {
   const grp = g(p, { class: 'fk-bar' });
@@ -262,17 +268,20 @@ export function bar(p, { x, y, w, h = 16, zones, level = 0, threshold = null, ro
   }
   const marker = el('path', { d: `M0,${fx(y + h + 1)}l-6,9h12Z`, fill: INK.type }, grp);
   const zoneAt = (lv) => parts.find((q, i) => lv >= q.from && (lv < q.to || (i === parts.length - 1 && lv <= q.to))) || (lv < 0 ? parts[0] : parts[parts.length - 1]);
+  const len = (lv) => Math.max(0, Math.min(1, lv)) * w;
+  const fillD = (lv) => rrect(x + len(lv) / 2, y + h / 2, len(lv), h, 0);   // r = 0: one path shape at every level, so it tweens
+  const markT = (lv) => `translate(${fx(x + len(lv))},0)`;
+  const shapes = [fill.grp.querySelector('clipPath path'), fill.body, fill.lit, fill.line].filter(Boolean);
   const api = {
     grp, fill, marker, zones: parts, level,
-    at: (lv) => [x + Math.max(0, Math.min(1, lv)) * w, y + h / 2],
+    at: (lv) => [x + len(lv), y + h / 2],
     get levelAt() { return api.at(api.level); },
     zoneOf: (lv) => zoneAt(lv)?.name || null,
     set(lv, { role: rr } = {}) {
       api.level = lv;
-      const L = Math.max(0, Math.min(1, lv)) * w;
-      fill.set(rrect(x + L / 2, y + h / 2, L, h, 0));
+      fill.set(fillD(lv));
       if (rr) fill.recolor?.(rr);
-      marker.setAttribute('transform', `translate(${fx(x + L)},0)`);
+      marker.setAttribute('transform', markT(lv));
       const on = zoneAt(lv);
       for (const q of parts) {
         if (!q.tag) continue;
@@ -281,6 +290,23 @@ export function bar(p, { x, y, w, h = 16, zones, level = 0, threshold = null, ro
         q.tag.style.fill = b ? INK.type : INK.type3;
       }
       return api;
+    },
+    tween(tl, lv, at = 0, { duration = DUR.move, ease = EASE.move, role: rr = null } = {}) {
+      const v = { duration, ease };
+      tl.to(shapes, { attr: { d: fillD(lv) }, ...v }, at);
+      if (rr) {
+        const Q = roleOf(rr);
+        tl.to(fill.body, { attr: { fill: Q.sh }, ...v }, at);
+        tl.to(fill.lit, { attr: { fill: Q.lit }, ...v }, at);
+      }
+      tl.to(marker, { attr: { transform: markT(lv) }, ...v }, at);
+      const on = zoneAt(lv);
+      for (const q of parts) {
+        if (!q.tag) continue;
+        const b = q === on;
+        tl.set(q.tag, { attr: { class: b ? 'fk-zone is-on' : 'fk-zone', style: `fill: ${b ? INK.type : INK.type3}` } }, at + duration / 2);
+      }
+      return tl;
     },
   };
   api.set(level);

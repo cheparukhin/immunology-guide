@@ -87,7 +87,7 @@ export function carPin(p, { x, y, ang, size = 7 }) {
 }
 
 /** surface antigen pin (a CAR, antibody or engager target such as CD19 or HER2): a stalk with a lavender
- *  head whose shape is its identity. shape 'circle' | 'diamond' | 'square' | 'triangle' */
+ *  head whose shape is its identity. shape: any of shapeD()'s */
 export function antigenPin(p, { x, y, ang, len = 6, r = 3.2, shape = 'circle' }) {
   const grp = g(p);
   const [x2, y2] = polar(x, y, len, ang);
@@ -96,12 +96,16 @@ export function antigenPin(p, { x, y, ang, len = 6, r = 3.2, shape = 'circle' })
   el('path', { d: shapeD(shape, cx, cy, r, ang), fill: ROLE.antigen.lit, stroke: ROLE.antigen.line, 'stroke-width': 0.9, 'stroke-linejoin': 'round' }, grp);
   return { grp, tip: polar(x, y, len + 2 * r, ang), head: [cx, cy] };
 }
-/** a head shape centred on (x, y), its point (diamond, triangle) facing ang */
+/** a head shape centred on (x, y), its point (diamond, triangle, star, pentagon) facing ang:
+ *  'circle' | 'square' | 'diamond' | 'triangle' | 'star' (five points) | 'pentagon'. The six are also
+ *  the clone keys (a receptor and the peptide it fits share one shape) */
 export function shapeD(shape, x, y, r, ang = -90) {
   if (shape === 'circle') return circleD(x, y, r);
   if (shape === 'square') return polyD([45, 135, 225, 315].map((a) => polar(x, y, r * 1.18, ang + a)), true);
   if (shape === 'diamond') return polyD([0, 90, 180, 270].map((a) => polar(x, y, r * 1.22, ang + a)), true);
   if (shape === 'triangle') return polyD([0, 120, 240].map((a) => polar(x, y, r * 1.3, ang + a)), true);
+  if (shape === 'star') return polyD(Array.from({ length: 10 }, (_, i) => polar(x, y, r * (i % 2 ? 0.66 : 1.45), ang + i * 36)), true);
+  if (shape === 'pentagon') return polyD([0, 72, 144, 216, 288].map((a) => polar(x, y, r * 1.2, ang + a)), true);
   throw new Error(`focus: no antigen shape "${shape}"`);
 }
 
@@ -131,17 +135,19 @@ export function yPin(p, { x, y, ang, size = 7, variant = 'drug' }) {
 
 // ------------------------------------------------------------------ signals
 /**
- * a signal chip. sign +1: recognition or co-stimulation (viridian '+'); -1: a brake (carmine '-').
+ * a signal chip. sign +1: recognition or co-stimulation (viridian '+'); -1: a brake (carmine '-');
+ * 0: unsigned, a molecule that is engaged but sends neither (CTLA-4 holding B7), in `color` (default
+ * the T cell's ink) with no sign drawn.
  *   state 'on'      a filled disc: the signal is sent
  *         'silent'  a hollow ring with its sign, in the signal's colour: engaged but sending nothing
  *                   (PD-1 bound to PD-L1 when there is no recognition signal to hold back)
  *         'off'     an empty dashed ring: no signal (blocked, or nothing bound)
  *   on: true | false is the older form of 'on' | 'off'.
  */
-export function chip(p, { x, y, r = 11, sign = 1, on = true, state = null }) {
+export function chip(p, { x, y, r = 11, sign = 1, on = true, state = null, color = null }) {
   const st = state || (on ? 'on' : 'off');
   const grp = g(p);
-  const col = sign > 0 ? ROLE.go.lit : ROLE.brake.lit;
+  const col = color || (sign > 0 ? ROLE.go.lit : sign < 0 ? ROLE.brake.lit : ROLE.ink.lit);
   const a = r * 0.5, w = Math.max(1.6, r * 0.22);
   if (st === 'off') {
     el('circle', { cx: x, cy: y, r, fill: 'none', stroke: INK.lead, 'stroke-width': 1.2, 'stroke-dasharray': '3 3' }, grp);
@@ -150,7 +156,7 @@ export function chip(p, { x, y, r = 11, sign = 1, on = true, state = null }) {
   const ink = st === 'on' ? INK.white : col;
   if (st === 'on') el('circle', { cx: x, cy: y, r, fill: col }, grp);
   else el('circle', { cx: x, cy: y, r: r - w / 2, fill: INK.paper, stroke: col, 'stroke-width': w }, grp);
-  el('line', { x1: x - a, y1: y, x2: x + a, y2: y, stroke: ink, 'stroke-width': w }, grp);
+  if (sign) el('line', { x1: x - a, y1: y, x2: x + a, y2: y, stroke: ink, 'stroke-width': w }, grp);
   if (sign > 0) el('line', { x1: x, y1: y - a, x2: x, y2: y + a, stroke: ink, 'stroke-width': w }, grp);
   return grp;
 }

@@ -396,8 +396,34 @@ function dividingCancer(p, { x, y, r, rot, emph, opacity }) {
 }
 
 /**
+ * apoptotic body: a membrane-wrapped fragment of a cell that died by apoptosis, holding condensed
+ * chromatin (`chromatin` pieces, 0 to 2) and, with `virion`, a finished virion (apoptosis stops new
+ * virus; it does not dismantle finished ones). entity: the dead cell's (its tone); lw: its membrane.
+ */
+export function apoptoticBody(p, { x, y, r = 12, entity = 'healthy', emph = 'subject', seed = 1, chromatin = 1, virion: vir = false, lw = 1.6, opacity } = {}) {
+  const q = rng(seed * 31 + 3), ph = q() * 6;
+  const t = tone(entity, emph), grp = wrap(p, opacity, 'fk-fragment');
+  const R = (a) => r * (1 + 0.06 * Math.sin(3 * a + ph));
+  cellBody(grp, blobD(x, y, R), t, { size: 2 * r, lw });
+  for (let i = 0; i < chromatin; i++) {
+    const [cx, cy] = polar(x, y, chromatin > 1 ? r * 0.3 : r * 0.08, ph * 60 + i * 140);
+    solid(grp, circleD(cx, cy, r * (chromatin > 1 ? 0.24 : 0.32)), 'cond', { size: r * 0.6, e: 1.4 });
+  }
+  if (vir) {
+    const [vx, vy] = polar(x, y, r * 0.48, ph * 60 + 200), vr = Math.max(2.6, r * 0.2);
+    solid(grp, polyD(Array.from({ length: 6 }, (_, i) => polar(vx, vy, vr, i * 60 + 30)), true), 'virus', { size: 2 * vr, e: 1 });
+  }
+  return { grp, x, y, r, edge: radialEdge(x, y, R), at: {} };
+}
+
+/**
  * macrophage: a large cell with a ruffled outline, a kidney-shaped nucleus and vacuoles.
- * kind 'm1' (the coral macrophage) | 'tam' (tumour-associated, old rose). engulfed: a dead cell inside.
+ * kind 'm1' (the coral macrophage) | 'tam' (tumour-associated, old rose).
+ * engulfed: a dead cell inside, as an apoptotic body in a phagosome (a pale vacuole ringed in the
+ *   macrophage's line). true: a large one (two pieces of chromatin) beside a nucleus pushed aside; { deg, size = 0.14, entity,
+ *   seed }: a small one (radius size × r) at half the radius along deg, beside the usual nucleus and
+ *   vacuoles; entity: the dead cell's (default 'healthy'). Returned as `engulfed` (its group), so a
+ *   figure can fade it in.
  */
 export function macrophage(p, { x, y, r = 30, kind = 'm1', seed = 2, engulfed = false, emph = 'context', opacity } = {}) {
   const q = rng(seed * 131 + 7), ph = q() * 6, isTam = kind === 'tam';
@@ -409,11 +435,9 @@ export function macrophage(p, { x, y, r = 30, kind = 'm1', seed = 2, engulfed = 
   const t = tone(isTam ? 'tam' : 'macrophage', emph), grp = wrap(p, opacity, isTam ? 'fk-tam' : 'fk-macrophage');
   cellBody(grp, blobD(x, y, R, { n: 60 }), t, { size: 2 * r, lw: 1.8 });
   const at = {};
-  if (engulfed) {
-    const ex = x + r * 0.16, ey = y + r * 0.1;
-    solid(grp, circleD(ex, ey, r * 0.36), ROLE.none, { size: r * 0.7, line: '#a99c91', lw: 1 });
-    solid(grp, circleD(ex, ey, r * 0.15), 'cond', { size: r * 0.3 });
-    at.engulfed = [ex, ey];
+  const eat = engulfed ? (engulfed === true ? {} : engulfed) : null;
+  const large = eat && eat.deg == null;
+  if (large) {
     nucleus(grp, blobD(x - r * 0.38, y - r * 0.2, (a) => r * 0.26 * (1 + 0.28 * Math.cos(2 * a + 0.6))), t, r * 0.4);
     at.nucleus = [x - r * 0.38, y - r * 0.2];
   } else {
@@ -422,7 +446,16 @@ export function macrophage(p, { x, y, r = 30, kind = 'm1', seed = 2, engulfed = 
     const vac = isTam ? [[0.4, -0.44], [0.12, -0.42], [-0.16, -0.4], [0.52, 0.18], [0.36, 0.44]] : [0, 1, 2].map((i) => [0.38 - i * 0.28, -(0.46 - i * 0.08)]);
     for (const [u, v] of vac) solid(grp, circleD(x + r * u, y + r * v, r * 0.11), { lit: mix(t.nuc, INK.white, 0.2), sh: t.nuc }, { size: r * 0.22, e: 1.2 });
   }
-  return { grp, x, y, r, edge: radialEdge(x, y, R), at };
+  let eaten = null;
+  if (eat) {
+    const [ex, ey] = large ? [x + r * 0.16, y + r * 0.1] : polar(x, y, r * 0.5, eat.deg);
+    const fr = large ? r * 0.3 : r * (eat.size ?? 0.14);
+    eaten = g(grp, { class: 'fk-phagosome' });
+    el('circle', { cx: ex, cy: ey, r: fr * 1.22, fill: mix(t.lit, INK.white, 0.35), stroke: t.line, 'stroke-width': 1.1 }, eaten);
+    apoptoticBody(eaten, { x: ex, y: ey, r: fr, entity: eat.entity || 'healthy', seed: eat.seed ?? 9, chromatin: large ? 2 : 1, lw: Math.min(1.6, Math.max(0.8, fr * 0.2)), emph: emph === 'subject' ? 'context' : 'faint' });
+    at.engulfed = [ex, ey];
+  }
+  return { grp, x, y, r, edge: radialEdge(x, y, R), at, engulfed: eaten };
 }
 /** tumour-associated macrophage: macrophage({ kind: 'tam' }) */
 export const tam = (p, o = {}) => macrophage(p, { ...o, kind: 'tam' });

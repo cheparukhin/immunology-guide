@@ -72,7 +72,6 @@ const LEDGER = {
   ko2: led(['on', BAR.tcr, 'tissue'], ['off', 0, 'none'], ['off', 0, 'node'], ['off', 0, 'absent']),
 };
 const ZONES = [{ to: 0.22, name: 'Resting' }, { to: 0.7, name: 'Active' }, { to: 1, name: 'Full throttle' }];
-const zoneOf = (v) => (ZONES.find((z) => v < z.to) || ZONES[2]).name;
 
 // name cards: a name and one to three short lines (functions are read when the card opens)
 const NAMES = {
@@ -316,24 +315,7 @@ const STYLE = `
 }
 `;
 
-// ------------------------------------------------------------------ local parts (kit requests)
-/** a lymph node at cell scale: a bean-shaped capsule over a paler cortex band; ground (its name sits on it) */
-function lymphNode(p, { cx, cy, rx, ry }) {
-  const grp = F.g(p, { class: 'br-node' });
-  const t = F.tone('lymph', 'faint'), c = F.tone('lymph', 'context');
-  const pts = [];
-  for (let i = 0; i <= 120; i++) {
-    const a = (i / 120) * Math.PI * 2;
-    const notch = Math.exp(-Math.pow(Math.atan2(Math.sin(a), Math.cos(a)) / 0.3, 2)) * 0.16;   // the hilum, on the right
-    pts.push([cx + Math.cos(a) * rx * (1 - notch), cy + Math.sin(a) * ry * (1 - notch * 0.2)]);
-  }
-  F.el('path', { d: F.polyD(pts, true), fill: t.wash, stroke: c.line, 'stroke-width': 2, class: 'fk-ground' }, grp);
-  const inner = pts.map(([x, y]) => [cx + (x - cx) * 0.82, cy + (y - cy) * 0.8]);
-  F.el('path', { d: F.polyD(inner, true), fill: F.mix(t.wash, INK.paper, 0.45), stroke: 'none', class: 'fk-ground' }, grp);
-  const inside = (x, y, m = 0) => ((x - cx) / (rx - m)) ** 2 + ((y - cy) / (ry - m)) ** 2 < 1;
-  return { grp, inside };
-}
-
+// ------------------------------------------------------------------ local parts
 /** a body: head, torso and four organs as flat solids in the body-cell sand; returns organ anchors and groups */
 function bodyMap(p, { x, y, s = 1 }) {
   const grp = F.g(p, { class: 'br-body' });
@@ -353,15 +335,6 @@ function bodyMap(p, { x, y, s = 1 }) {
   g.pancreas = organ('pancreas', pale, `M${X(-4)},${Y(86)} C${X(14)},${Y(74)} ${X(54)},${Y(72)} ${X(66)},${Y(80)} C${X(52)},${Y(94)} ${X(16)},${Y(98)} ${X(-4)},${Y(96)} Z`, 26);
   const at = { lungs: [X(-40), Y(-40)], lungR: [X(42), Y(-40)], heart: [X(2), Y(-16)], liver: [X(-34), Y(46)], pancreas: [X(32), Y(86)] };
   return { grp, g, at, X, Y };
-}
-
-/** a signal chip with no sign: a hollow ring in the molecule's ink at the kit chip's weight (engaged,
- *  sending neither "+" nor "−"); kit request: chip({ sign: 0, state: 'silent' }) */
-function unsignedRing(p, { x, y, r, color }) {
-  const grp = F.g(p);
-  const w = Math.max(1.6, r * 0.22);
-  F.el('circle', { cx: x, cy: y, r: r - w / 2, fill: INK.paper, stroke: color, 'stroke-width': w }, grp);
-  return grp;
 }
 
 /** B7 taken into the T cell: the kit's endosome (no cargo) holding B7 pieces in the B7 role, breaking up */
@@ -409,15 +382,6 @@ export default async function mount(fig, ctx) {
     drawTissueLoupe(e);
     drawLedger(e);
     drawOutcomes(e);
-    // the kit numbers labels with a page-wide counter, so their ids depend on which Focus figure
-    // mounted first; renumber them per figure (labels and their leaders alike) to keep jumps,
-    // reloads and stepper-check comparable (kit request)
-    const ids = new Map();
-    for (const n of root.querySelectorAll('[data-fk-label]')) {
-      const v = n.getAttribute('data-fk-label');
-      if (!ids.has(v)) ids.set(v, `${ID}-l${ids.size + 1}`);
-      n.setAttribute('data-fk-label', ids.get(v));
-    }
     return e;
   }
 
@@ -434,7 +398,7 @@ export default async function mount(fig, ctx) {
   function drawNode(e) {
     const { G } = e, N = G.node, p = e.nodeG;
     const back = F.g(p), cells = F.g(p), front = F.g(p);
-    e.capsule = lymphNode(back, N.cap);
+    e.capsule = F.lymphNode(back, N.cap);
     e.capsLN = F.caps(front, N.caps[0], N.caps[1], 'Lymph node', { anchor: N.caps[2], fill: F.tone('lymph').text });
 
     // the dendritic cell, with MHC II (foreign peptide) and B7 pins between its processes
@@ -769,9 +733,9 @@ export default async function mount(fig, ctx) {
     ROWS.forEach((row, i) => {
       const yy = Q.y0 + i * Q.step;
       const R = { chip: {}, status: {} };
-      // an unsigned row (CTLA-4) has no 'on' state, and its engaged mark is unsignedRing(); 'off' is the kit's
+      // an unsigned row (CTLA-4) has no 'on' state: engaged, it is the kit's unsigned ring (sign 0)
       for (const st of row.sign ? ['on', 'silent', 'off'] : ['silent', 'off']) {
-        R.chip[st] = !row.sign && st === 'silent' ? unsignedRing(p, { x: Q.x + Q.chipR, y: yy + 13, r: Q.chipR, color: ROLE.ink.lit }) : F.chip(p, { x: Q.x + Q.chipR, y: yy + 13, r: Q.chipR, sign: row.sign, state: st });
+        R.chip[st] = F.chip(p, { x: Q.x + Q.chipR, y: yy + 13, r: Q.chipR, sign: row.sign, state: st });
         F.setAlpha(R.chip[st], 0);
       }
       F.text(p, Q.x + Q.nameDx, yy + 12, row.name, 'fk-name', { fill: INK.type });
@@ -798,9 +762,7 @@ export default async function mount(fig, ctx) {
       }
       e.rows[row.key] = R;
     });
-    e.net = F.bar(p, { x: G.net.x, y: G.net.y, w: G.net.w, h: G.net.h, zones: ZONES, level: 1, role: 'ink', title: 'Net activity' });
-    e.netOrigin = `${F.fx(G.net.x)} ${F.fx(G.net.y + G.net.h / 2)}`;
-    e.netX0 = G.net.x + G.net.w;   // where set(1) left the marker
+    e.net = F.bar(p, { x: G.net.x, y: G.net.y, w: G.net.w, h: G.net.h, zones: ZONES, role: 'ink', title: 'Net activity' });
     const nt = F.note(p, G.note[0], G.note[1], 'Simplified: each brake acts mostly where shown');
     names.add(nt, { kind: 'where', fill: INK.type, name: NAMES.where[0], gloss: NAMES.where[1], label: 'About where each brake works', pad: 6 });
   }
@@ -845,12 +807,7 @@ export default async function mount(fig, ctx) {
         R.tiles.forEach((n, k) => fade(tl, n, k < held ? 1 : 0, at + 0.3 + k * 0.05, 0.3));
       }
     }
-    netTo(tl, S.net, at, d);
-  }
-  function netTo(tl, v, at, d) {
-    const G = E.G;
-    tl.to(E.net.fill.grp, { scaleX: Math.max(0.001, v), svgOrigin: E.netOrigin, duration: d, ease: MOVE }, at);
-    tl.to(E.net.marker, { x: G.net.x + v * G.net.w, duration: d, ease: MOVE }, at);
+    E.net.tween(tl, S.net, at, { duration: d, ease: MOVE });
   }
   function ledgerSet(key) {
     const S = LEDGER[key];
@@ -866,8 +823,7 @@ export default async function mount(fig, ctx) {
         R.tiles.forEach((n, k) => show(n, k < held ? 1 : 0));
       }
     }
-    gsap.set(E.net.fill.grp, { scaleX: Math.max(0.001, S.net), svgOrigin: E.netOrigin });
-    gsap.set(E.net.marker, { x: E.G.net.x + S.net * E.G.net.w });
+    E.net.set(S.net);
   }
   /** show only the in-stage labels of a state: the others leave at `at`, these arrive at `inAt` */
   function labelsTo(tl, key, at, inAt = at + 0.5) {
@@ -1043,12 +999,7 @@ export default async function mount(fig, ctx) {
     chip.hidden = !html;
     bar.hidden = !(unlocked || i === 3 || i === 5);
     clock.set((i === 3 && ko1) || (i === 5 && ko2) ? HUD_KO[i] : HUD[i]);
-    if (E) {
-      const lv = LEDGER[stateKey(i)].net;
-      for (const z of E.net.zones) { if (!z.tag) continue; const on = z.name === zoneOf(lv); z.tag.classList.toggle('is-on', on); z.tag.style.fill = on ? INK.type : INK.type3; }
-    }
   }
-  const stateKey = (i) => ['s1', 's2', 's3', ko1 ? 'ko1' : 's3', 's5', ko2 ? 'ko2' : 's5'][i];
 
   /** flip a knockout. Turning it on rebuilds the timeline with it and plays its step; turning it off
    *  plays the knockout's step backwards to the normal mouse's state, then rebuilds without it. */

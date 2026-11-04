@@ -29,9 +29,8 @@
 // Parts the kit lacks are drawn below with its grammar, as separate functions for kit curation:
 // dockedKiller (dock and flatten), centrosome, adhesionPair (LFA-1–ICAM-1 at nm scale), cutMembrane +
 // poreSide (a perforin pore in side view), bilayer + omega (a membrane bent into a fused granule),
-// fragment (an apoptotic body), engulfed (the fragment inside a macrophage, where the kit's `engulfed`
-// disc reads as a second nucleus), faceOn (the
-// synapse seen face-on), hud (an in-stage clock: ctx.ui.clock is an HTML pill the audit can't see).
+// faceOn (the synapse seen face-on), hud (an in-stage clock: ctx.ui.clock is an HTML pill the audit
+// can't see).
 import * as F from '../focus/index.js';
 
 const ID = 'ch05-kill';
@@ -268,31 +267,6 @@ function poreSide(p, { x, y, th, w, sp }) {
   return { grp, top, mouth: [x, top + 2] };
 }
 
-/** an apoptotic body: a membrane-wrapped fragment of the dead cell holding condensed chromatin (and,
- *  virion: true, a finished virion: apoptosis stops new virus, it does not dismantle finished ones) */
-function fragment(p, { x, y, r, entity = 'healthy', emph = 'subject', seed = 1, chromatin = 1, virion = false }) {
-  const q = F.rng(seed * 31 + 3), ph = q() * 6;
-  const t = F.tone(entity, emph), grp = F.g(p, { class: 'fk-fragment' });
-  F.cellBody(grp, F.blobD(x, y, (a) => r * (1 + 0.06 * Math.sin(3 * a + ph))), t, { size: 2 * r, lw: 1.6 });
-  for (let i = 0; i < chromatin; i++) {
-    const [cx, cy] = F.polar(x, y, chromatin > 1 ? r * 0.3 : r * 0.08, ph * 60 + i * 140);
-    F.solid(grp, F.circleD(cx, cy, r * (chromatin > 1 ? 0.24 : 0.32)), 'cond', { size: r * 0.6, e: 1.4 });
-  }
-  if (virion) {
-    const [vx, vy] = F.polar(x, y, r * 0.48, ph * 60 + 200), vr = Math.max(2.6, r * 0.2);
-    F.solid(grp, F.polyD(Array.from({ length: 6 }, (_, i) => F.polar(vx, vy, vr, i * 60 + 30)), true), 'virus', { size: 2 * vr, e: 1 });
-  }
-  return { grp, x, y, r };
-}
-/** a fragment the macrophage has engulfed: the apoptotic-body sign inside a phagosome (a hairline ring
- *  in the macrophage's line). Kit request: macrophage({ engulfed }) should draw this. */
-function engulfed(p, { x, y, r, mac, entity, seed }) {
-  const grp = F.g(p, { class: 'fk-phagosome' });
-  F.el('circle', { cx: x, cy: y, r: r * 1.22, fill: F.mix(F.tone('macrophage', 'subject').lit, INK.white, 0.35), stroke: F.tone('macrophage', 'subject').line, 'stroke-width': 1.1 }, grp);
-  fragment(grp, { x, y, r, entity, seed, chromatin: 1, emph: 'context' });
-  return grp;
-}
-
 /** the immunological synapse seen face-on: the receptor cluster in the centre, the release site beside
  *  it, the adhesion ring round both (patchy: a full ring needs ~10 matches, ~3 can kill) */
 function faceOn(p, { x, y, R }) {
@@ -435,12 +409,13 @@ export default async function mount(fig, ctx) {
     // the macrophage (step 6 on): subject while it clears up, context after
     const [mx, my, mr] = A.M;
     const macWrap = F.g(mid, { 'data-kl': 'mac' });
-    const macS = F.macrophage(F.g(macWrap), { x: mx, y: my, r: mr, emph: 'subject', seed: 2 });
-    const macC = F.macrophage(F.g(macWrap), { x: mx, y: my, r: mr, emph: 'context', seed: 2 });
-    // the engulfed fragment: on the side that faces the target, clear of the nucleus and vacuoles
+    // the engulfed fragment: on the side that faces the target, clear of the nucleus and vacuoles; drawn
+    // with the subject look and lifted above both looks, so it fades on its own
     const toT1 = Math.atan2(t1y - my, t1x - mx) / D2R;
-    const [ex, ey] = F.polar(mx, my, mr * 0.5, toT1 + 22);
-    const eng = engulfed(F.g(macWrap), { x: ex, y: ey, r: mr * 0.14, mac: macS, entity: tgtEnt, seed: 9 });
+    const macS = F.macrophage(F.g(macWrap), { x: mx, y: my, r: mr, emph: 'subject', seed: 2, engulfed: { deg: toT1 + 22, size: 0.14, entity: tgtEnt, seed: 9 } });
+    const macC = F.macrophage(F.g(macWrap), { x: mx, y: my, r: mr, emph: 'context', seed: 2 });
+    const eng = macS.engulfed, [ex, ey] = macS.at.engulfed;
+    F.g(macWrap).append(eng);
     names.add(macWrap, { kind: 'mac', name: 'Macrophage', fill: F.tone('macrophage').text, gloss: 'It engulfs the fragments. Eating apoptotic cells causes no inflammation.' });
     Object.assign(E, { macWrap, macS: macS.grp.parentNode, macC: macC.grp.parentNode, eng, mac: macS });
 
@@ -450,11 +425,11 @@ export default async function mount(fig, ctx) {
     const fr = [[-10, 22, 46, 2, 2, false], [60, -40, 32, 1, 1, true], [-68, -36, 30, 3, 1, false], [64, 54, 28, 4, 1, false], [-58, 70, 25, 5, 0, false], [8, 96, 21, 6, 1, false],
       [deadTop[0] - Math.cos(nT) * (rTop + 1) - t1x, deadTop[1] - Math.sin(nT) * (rTop + 1) - t1y, rTop, 7, 1, false]];
     const fragG = F.g(mid);
-    const frags = fr.map(([dx, dy, r, sd, ch, v]) => fragment(fragG, { x: t1x + dx, y: t1y + dy, r, seed: sd, chromatin: ch, virion: v && !cancer, entity: tgtEnt }));
+    const frags = fr.map(([dx, dy, r, sd, ch, v]) => F.apoptoticBody(fragG, { x: t1x + dx, y: t1y + dy, r, seed: sd, chromatin: ch, virion: v && !cancer, entity: tgtEnt }));
     const [hx, hy] = macS.edge(toT1, 0);
-    const held = fragment(fragG, { x: hx + Math.cos(toT1 * D2R) * 20, y: hy + Math.sin(toT1 * D2R) * 20, r: 20, seed: 8, entity: tgtEnt });
+    const held = F.apoptoticBody(fragG, { x: hx + Math.cos(toT1 * D2R) * 20, y: hy + Math.sin(toT1 * D2R) * 20, r: 20, seed: 8, entity: tgtEnt });
     // one more, already inside: it starts here and moves in during step 6
-    const goer = fragment(F.g(mid), { x: t1x - 96, y: t1y + 30, r: mr * 0.14, seed: 9, entity: tgtEnt });
+    const goer = F.apoptoticBody(F.g(mid), { x: t1x - 96, y: t1y + 30, r: mr * 0.14, seed: 9, entity: tgtEnt });
     names.add(fragG, { kind: 'frag', name: 'Apoptotic fragments', gloss: cancer ? 'Membrane-wrapped pieces of the dead cell. Nothing spills out.' : 'Membrane-wrapped pieces of the dead cell; finished virions stay inside. Nothing spills out.' });
     Object.assign(E, { fragG, frags, held, goer, goerTo: [ex - (t1x - 96), ey - (t1y + 30)] });
 
@@ -575,14 +550,6 @@ export default async function mount(fig, ctx) {
     E.peek = null;
     if (G.replace) E.peek = peekButton(root, G.peek);
     syncPeek();
-    // the kit numbers labels from one page-wide counter (labels.js), so their ids depend on which figure
-    // drew first; renumber them per figure, in drawing order (kit request: ids from the root, like uid())
-    const ids = new Map();
-    for (const n of root.querySelectorAll('[data-fk-label]')) {
-      const o = n.getAttribute('data-fk-label');
-      if (!ids.has(o)) ids.set(o, `${ID}-l${ids.size + 1}`);
-      n.setAttribute('data-fk-label', ids.get(o));
-    }
   }
 
   // ---------------------------------------------------------------- the loupe's two views
@@ -997,7 +964,7 @@ export default async function mount(fig, ctx) {
       F.caps(p, x0 - r - 4, y - r - 22, 'The target’s own program', { fill: INK.type2 });
       const a = cancer ? F.cancerCell(p, { x: xs[0], y, r, seed: 3, emph: 'context' }) : F.healthyCell(p, { x: xs[0], y, r, sides: 7, seed: 6, state: 'infected', emph: 'context' });
       const b = cancer ? F.cancerCell(p, { x: xs[1], y, r, seed: 3, state: 'apoptotic', emph: 'subject' }) : F.healthyCell(p, { x: xs[1], y, r, sides: 7, seed: 6, state: 'apoptotic', emph: 'subject' });
-      for (const [u, v, rr] of [[-0.34, -0.22, 0.36], [0.38, -0.12, 0.3], [0.02, 0.42, 0.28]]) fragment(p, { x: xs[2] + u * r * 1.2, y: y + v * r * 1.2, r: rr * r, chromatin: 1, entity: tgtEnt });
+      for (const [u, v, rr] of [[-0.34, -0.22, 0.36], [0.38, -0.12, 0.3], [0.02, 0.42, 0.28]]) F.apoptoticBody(p, { x: xs[2] + u * r * 1.2, y: y + v * r * 1.2, r: rr * r, chromatin: 1, entity: tgtEnt });
       for (let k = 0; k < 2; k++) F.arrow(p, [[xs[k] + r + 8, y], [xs[k + 1] - r - 8, y]], { color: INK.lead, w: 1, head: 5 });
       ['Program on', 'Rounds up', 'Fragments'].forEach((s, k) => F.text(p, xs[k], y + r + 24, s, 'fk-gloss', { anchor: 'middle', fill: INK.type2 }));
       void a; void b;

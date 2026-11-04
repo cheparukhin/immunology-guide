@@ -1,0 +1,94 @@
+// Focus kit · places at tissue scale: the lymph node seen whole (capsule), cut open (interior), and
+// as a small sign on a route map. All fills are ground (`fk-ground`): names and cells may sit on them.
+import { el, g, fx, D2R, circleD, polyD, rng } from './svg.js';
+import { INK, tone, ramp, mix } from './tokens.js';
+import { dot } from './glyphs.js';
+import { dendritic } from './cells.js';
+
+/**
+ * The bean outline: an ellipse pressed in at the hilum (where lymph and blood vessels leave), on the
+ * side `hilum` faces (screen degrees, 0 east). The press is deepest along the hilum's direction.
+ * → { pts, rim(deg) → [x, y] }
+ */
+function bean(cx, cy, rx, ry, { hilum = 0, depth = 0.16, width = 0.3, n = 120 } = {}) {
+  const h = hilum * D2R, ch = Math.cos(h), sh = Math.sin(h);
+  const at = (a) => {
+    const d = Math.atan2(Math.sin(a - h), Math.cos(a - h));
+    const k = Math.exp(-Math.pow(d / width, 2)) * depth;
+    const u = Math.cos(a - h) * (1 - k), v = Math.sin(a - h) * (1 - k * 0.2);
+    return [cx + (u * ch - v * sh) * rx, cy + (u * sh + v * ch) * ry];
+  };
+  const pts = [];
+  for (let i = 0; i <= n; i++) pts.push(at((i / n) * Math.PI * 2));
+  return { pts, rim: (deg) => at(deg * D2R) };
+}
+
+/**
+ * lymphNode(p, { cx, cy, rx, ry, hilum = 0, emph = 'context', lw = 2, core = [0.82, 0.8], follicles = [], fr = 0.2 })
+ * The node at cell scale: a bean-shaped capsule in the lymph wash over a paler core (the T-cell zone),
+ * with its hilum on the side `hilum` faces (0: right). `follicles` (screen degrees) adds B-cell
+ * follicles, pale ochre discs of radius `fr` × the smaller radius just under the capsule. `emph`:
+ * 'subject' deepens the capsule line, 'faint' pales the wash. `core`: the core's size as fractions of
+ * rx and ry (`null`: none).
+ * → { grp, inside(x, y, m = 0), rim(deg) → [x, y], hilum: [x, y], follicles: [{ x, y, r }] }
+ *   inside: the point is at least m px within the capsule's ellipse (for placing a crowd).
+ */
+export function lymphNode(p, { cx, cy, rx, ry, hilum = 0, emph = 'context', lw = 2, core = [0.82, 0.8], follicles = [], fr = 0.2 } = {}) {
+  const grp = g(p, { class: 'fk-lymph-node' });
+  const R = ramp('lymph');
+  const wash = emph === 'faint' ? mix(R.wash, INK.plate, 0.35) : R.wash;
+  const b = bean(cx, cy, rx, ry, { hilum });
+  el('path', { d: polyD(b.pts, true), fill: wash, stroke: tone('lymph', emph).line, 'stroke-width': lw, class: 'fk-ground' }, grp);
+  if (core) {
+    const inner = b.pts.map(([x, y]) => [cx + (x - cx) * core[0], cy + (y - cy) * core[1]]);
+    el('path', { d: polyD(inner, true), fill: mix(wash, INK.paper, 0.45), stroke: 'none', class: 'fk-ground' }, grp);
+  }
+  const bt = tone('bCell', 'faint'), subj = emph === 'subject';
+  const fol = follicles.map((deg) => {
+    const [x, y] = b.rim(deg), r = Math.min(rx, ry) * fr;
+    const fx0 = cx + (x - cx) * 0.8, fy0 = cy + (y - cy) * 0.8;
+    el('path', { d: circleD(fx0, fy0, r), fill: mix(bt.wash, INK.paper, subj ? 0.1 : 0.45), stroke: mix(bt.line, INK.plate, subj ? 0.45 : 0.75), 'stroke-width': 1, class: 'fk-ground' }, grp);
+    return { x: fx0, y: fy0, r };
+  });
+  const inside = (x, y, m = 0) => ((x - cx) / (rx - m)) ** 2 + ((y - cy) / (ry - m)) ** 2 < 1;
+  return { grp, inside, rim: b.rim, hilum: b.rim(hilum), follicles: fol };
+}
+
+/**
+ * lymphNodeInterior(p, { x, y, w, h, rx, seed = 3 })
+ * Inside the node, as the ground of a scene drawn in it: a rounded box of lymph wash with a fine
+ * reticular network (the stromal mesh the cells crawl on). → { grp }
+ */
+export function lymphNodeInterior(p, { x, y, w, h, rx = 0, seed = 3 } = {}) {
+  const grp = g(p, { class: 'fk-ground', 'data-fk-ground': '' });
+  const R = ramp('lymph');
+  el('rect', { x, y, width: w, height: h, rx, fill: R.wash, 'data-fk-ground': '' }, grp);
+  const q = rng(seed);
+  const n = Math.round((w * h) / 5600);
+  const pts = Array.from({ length: n }, () => [x + 12 + q() * (w - 24), y + 12 + q() * (h - 24)]);
+  const net = g(grp, { opacity: 0.5, 'data-fk-ground': '' });
+  let d = '';
+  pts.forEach((a, i) => {
+    const near = pts.map((c, j) => [Math.hypot(c[0] - a[0], c[1] - a[1]), j]).sort((u, v) => u[0] - v[0]).slice(1, 3);
+    for (const [, j] of near) if (j > i) d += `M${fx(a[0])},${fx(a[1])}L${fx(pts[j][0])},${fx(pts[j][1])}`;
+  });
+  el('path', { d, fill: 'none', stroke: mix(R.mid, INK.plate, 0.4), 'stroke-width': 0.9, 'data-fk-ground': '' }, net);
+  return { grp };
+}
+
+/**
+ * lymphNodeIcon(p, { x, y, rx = 30, ry = 21, on = true, hilum = 0, dc = true, cells = 0 })
+ * The node as a place sign (a route map, a key, a cycle): the capsule's bean, small, holding a resident
+ * dendritic cell (`dc`) or `cells` T-cell dots (up to 3). `on: false` pales it (another place is the
+ * subject). Not ground: it is a mark. → { grp, rim(deg), hilum }
+ */
+export function lymphNodeIcon(p, { x, y, rx = 30, ry = 21, on = true, hilum = 0, dc = true, cells = 0 } = {}) {
+  const grp = g(p, { class: 'fk-lymph-icon' });
+  const R = ramp('lymph');
+  const b = bean(x, y, rx, ry, { hilum, n: 72 });
+  el('path', { d: polyD(b.pts, true), fill: on ? R.wash : mix(R.wash, INK.plate, 0.55), stroke: mix(R.mid, INK.plate, on ? 0 : 0.5), 'stroke-width': 1.2 }, grp);
+  if (dc) dendritic(grp, { x, y, r: ry * 0.36, arms: 3, seed: 4, emph: on ? 'context' : 'faint' });
+  const t = tone('cd8', on ? 'context' : 'faint');
+  for (const [u, v] of [[-0.35, -0.1], [0.05, 0.25], [-0.05, -0.32]].slice(0, cells)) dot(grp, x + u * rx, y + v * ry, Math.max(1.6, ry * 0.16), t);
+  return { grp, rim: b.rim, hilum: b.rim(hilum) };
+}

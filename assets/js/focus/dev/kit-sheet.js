@@ -221,8 +221,8 @@ export async function drawSheet(into) {
   // ================================================================== marks
   {
     const svg = panel('Signals and payload', 'chip · arrow · granule · perforin · granzyme · payload · ifng · tgfb', 1152, 200);
-    F.chip(svg, { x: 40, y: 70, sign: 1 }); F.chip(svg, { x: 76, y: 70, sign: -1 }); F.chip(svg, { x: 112, y: 70, sign: -1, on: false });
-    cap(svg, 76, 110, 'chip(): +, -, off');
+    F.chip(svg, { x: 28, y: 70, sign: 1 }); F.chip(svg, { x: 56, y: 70, sign: -1 }); F.chip(svg, { x: 84, y: 70, sign: -1, on: false }); F.chip(svg, { x: 112, y: 70, sign: 0, state: 'silent' });
+    cap(svg, 70, 110, 'chip(): +, -, off, unsigned');
     F.arrow(svg, [[160, 70], [240, 70]]); F.arrow(svg, [[160, 90], [240, 90]], { color: ROLE.go.lit, w: 1.8, solidHead: true, head: 5 });
     cap(svg, 200, 110, 'arrow()');
     F.granule(svg, { x: 300, y: 60, r: 13 }); F.granule(svg, { x: 340, y: 84, r: 14, docked: true });

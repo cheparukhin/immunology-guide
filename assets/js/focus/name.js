@@ -28,7 +28,9 @@ import { text, lines, wrap as wrapText } from './labels.js';
  * each kind, focus previews and announces it, Enter or Space pins; Escape, a tap elsewhere or
  * leaving the entity clears. A redraw clears every registration. An entity that is not shown
  * (display none, visibility hidden, or opacity under 0.05 on it or an ancestor) answers nothing: its
- * hit pad follows visibility, and show() refuses it.
+ * hit pad follows visibility, and show() refuses it. The hit pad and the ring fit what is shown inside
+ * the node (its hidden parts and moved children do not count): sync() refits every pad, show() the
+ * entity's ring.
  * → { add, show(node | rec, { pin }), hide(), sync(), syncAfter(stepper), refresh(), mount(root, st), reset(),
  *     current, pinned, records }
  *   sync()     reassign the keyboard stops after a state change shows or hides entities
@@ -93,11 +95,10 @@ export function namer(ctx, { onChange = null, chars = null, pad = 4, minHit = 24
       node.classList.add('fk-hit');   // figures.css gives it the pointer cursor
       node.setAttribute('data-fk-name', id);
       if (node.tagName.toLowerCase() === 'g' && rec.box) {
-        const b = rec.box, p = rec.pad;
-        const w = Math.max(b.width + 2 * p, minHit), h = Math.max(b.height + 2 * p, minHit);
         // 'visible': the pad's whole box is a target, unpainted as it is, but only while the entity is
         // shown ('all' would let a faded-out entity, under visibility: hidden, answer hover and tap)
-        el('rect', { x: b.x + b.width / 2 - w / 2, y: b.y + b.height / 2 - h / 2, width: w, height: h, fill: 'none', 'pointer-events': 'visible', class: 'fk-hitpad' }, node);
+        rec.hit = el('rect', { fill: 'none', 'pointer-events': 'visible', class: 'fk-hitpad' }, node);
+        placePad(rec);
       }
       recs.set(id, rec);
       return rec;
@@ -108,6 +109,7 @@ export function namer(ctx, { onChange = null, chars = null, pad = 4, minHit = 24
       const seen = new Set();
       for (const rec of recs.values()) {
         const vis = visible(rec.node);
+        fit(rec);   // hidden entities too, so a pad depends on the state, not on the path to it
         if (vis && !seen.has(rec.kind ?? rec.id)) {
           seen.add(rec.kind ?? rec.id);
           rec.node.setAttribute('tabindex', '0');
@@ -223,7 +225,21 @@ export function namer(ctx, { onChange = null, chars = null, pad = 4, minHit = 24
     if (Math.hypot(q[0] - px, q[1] - py) > 4 && !(px > hit.x0 && px < hit.x1 && py > hit.y0 && py < hit.y1)) el('path', { d: polyD([[px, py], q]), class: 'fk-lead' }, layer);
   }
 
+  /** refit the entity's box (and its hit pad) to what is shown inside it now */
+  function fit(rec) {
+    const b = shownBox(rec.node);
+    if (!b) return;
+    rec.box = b;
+    placePad(rec);
+  }
+  function placePad(rec) {
+    if (!rec.hit) return;
+    const b = rec.box, p = rec.pad;
+    const w = Math.max(b.width + 2 * p, minHit), h = Math.max(b.height + 2 * p, minHit);
+    for (const [k, v] of [['x', b.x + b.width / 2 - w / 2], ['y', b.y + b.height / 2 - h / 2], ['width', w], ['height', h]]) rec.hit.setAttribute(k, fx(v));
+  }
   function rootBox(rec) {
+    fit(rec);
     if (!rec.box || !rec.box.width) rec.box = localBox(rec.node);
     const b = rec.box;
     if (!b) return null;
@@ -245,4 +261,47 @@ export function namer(ctx, { onChange = null, chars = null, pad = 4, minHit = 24
 
 function localBox(node) {
   try { const b = node.getBBox(); return b && (b.width || b.height) ? { x: b.x, y: b.y, width: b.width, height: b.height } : null; } catch { return null; }
+}
+
+// what a hit pad never fits: other pads, and parts that draw nothing themselves
+const SKIP = new Set(['clippath', 'defs', 'mask', 'title', 'desc', 'lineargradient', 'radialgradient', 'pattern', 'symbol', 'style', 'script']);
+const MAYHIDE = '[style], [opacity], [display], [visibility], .fk-hitpad';
+/** a part hidden in its own right (not by an ancestor of the entity: a hidden entity still gets a fit) */
+function hiddenEl(n, parentVis) {
+  const cs = getComputedStyle(n);
+  if (cs.display === 'none' || parseFloat(cs.opacity) < 0.05) return true;
+  return cs.visibility === 'hidden' && (parentVis !== 'hidden' || n.style.visibility === 'hidden' || n.getAttribute('visibility') === 'hidden');
+}
+/**
+ * The box, in the node's own units, of what is shown inside it: its children as they are placed now,
+ * without hit pads and without any part that is hidden (display none, visibility hidden, opacity
+ * under 0.05). A subtree that nothing inside can hide is measured whole. null when nothing is shown.
+ * Whether the entity itself is shown does not count, so the fit of a hidden entity is its state's.
+ */
+function shownBox(node) {
+  const base = node.getScreenCTM?.();
+  if (!base) return localBox(node);
+  const inv = base.inverse();
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  const add = (c) => {
+    let b;
+    try { b = c.getBBox(); } catch { return; }
+    if (!b || (!b.width && !b.height)) return;
+    const s = c.getScreenCTM();
+    if (!s) return;
+    const m = inv.multiply(s);
+    for (const [x, y] of [[b.x, b.y], [b.x + b.width, b.y], [b.x, b.y + b.height], [b.x + b.width, b.y + b.height]]) {
+      const px = m.a * x + m.c * y + m.e, py = m.b * x + m.d * y + m.f;
+      if (px < x0) x0 = px; if (px > x1) x1 = px; if (py < y0) y0 = py; if (py > y1) y1 = py;
+    }
+  };
+  const walk = (n, pv) => {
+    for (const c of n.children) {
+      const tag = c.tagName.toLowerCase();
+      if (SKIP.has(tag) || c.classList.contains('fk-hitpad') || hiddenEl(c, pv)) continue;
+      if (tag === 'g' || tag === 'a' || tag === 'svg') { if (c.querySelector(MAYHIDE)) walk(c, getComputedStyle(c).visibility); else add(c); } else add(c);
+    }
+  };
+  walk(node, getComputedStyle(node).visibility);
+  return x1 >= x0 ? { x: x0, y: y0, width: x1 - x0, height: y1 - y0 } : null;
 }
