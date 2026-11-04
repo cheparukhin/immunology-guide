@@ -143,9 +143,10 @@ Shares of one weekly limit (all models).
 - Phase 0 used about 15% of a weekly limit.
 - Batch 1 used about 20%: three figures through the whole pipeline (packets, prototypes with one redo, xhigh builds, accuracy reviews, fixes, a polish pass on the judges' points), six judges, supervision and `codex-review`.
 - Batch 2 used about 12.5%: packets and prototypes (about 3.5%), then three xhigh builds, accuracy reviews, fixes and one judge pair (about 9%), with supervision. No prototype needed a redo.
+- After each batch, the checks, `codex-review` and their fixes used about 2%. The kit curation after batch 1 used about 2%; the one after batch 2 used about 10% (eleven items, a chart port, the cycle data and a ten-figure regression at three widths).
 - Each build took 1 h 50 min to 3 h 30 min. The pilots took about an hour, with two layouts and two audit widths; the builds now have three layouts, four audit widths and both themes.
 
-Later batches judge one pair, not three, as batch 2 did. That puts a batch at about 12–14%, or about 4–4.5% per figure.
+Later batches judge one pair, not three, as batch 2 did. That puts a batch at about 12–14%, or about 4–4.5% per figure, before its checks and curation.
 
 | Item | Share | Basis |
 |---|---|---|
@@ -156,11 +157,11 @@ Later batches judge one pair, not three, as batch 2 did. That puts a batch at ab
 | Heroes (13) | 20–30% | estimate, scaled by batch 1's overrun on the old estimates |
 | Charts (10) and home page (4) | 15–25% | estimate, scaled the same way |
 | Prose colour pass | 3–5% | estimate |
-| Kit curation and regression shots | 5–8% | estimate |
+| Checks, kit curation and regression shots (11 more rounds) | 40–90% | measured: about 2% of checks plus 2–10% of curation per round |
 | Before the merge (QA, judge sample, documents) | 5–8% | estimate |
-| **Total** | **about 240–305%** | |
+| **Total** | **about 275–390%** | |
 
-That is about **2.4–3 weekly limits**, or roughly three more weeks at the 80% pacing threshold.
+That is about **2.8–3.9 weekly limits**, or roughly four more weeks at the 80% pacing threshold. Curation is the swing item: keeping each round to the parts the next batch needs keeps it near the low end.
 
 ## Risks
 
