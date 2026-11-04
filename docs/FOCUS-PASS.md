@@ -98,6 +98,15 @@ Three figures run in parallel per batch, which is the measured unit. After each 
 4. Merge `main` into the branch.
 5. Check usage before the next launch.
 
+**Kit backlog** (asked for by builders; lands at the next curation, and the item leaves this list):
+- Drop the local label renumbering in `ch05-kill`, `ch05-brakes` and `ch08-two-brakes`. The kit now scopes label ids to the figure root.
+- A `bar` that a stepper timeline can tween.
+- A lymph-node capsule and interior, with its map icon (`ch05-brakes`, `ch08-two-brakes`).
+- Clone-key shapes: a star and a pentagon in `shapeD` (`ch08-two-brakes` draws its own; `ch12` needs a star).
+- An unsigned `chip({ sign: 0 })` (`ch05-brakes` draws its own).
+- **Bug:** `macrophage({ engulfed })` draws a grey disc.
+- **Bug:** hit targets don't follow their visible children.
+
 **Order:** the chapters around the pilots come first, because the kit already has their vocabulary. Then chapters 4 → 1, which extend the kit from molecules out to the cell roster. Then the rest.
 
 | Batch | Figures |
@@ -137,23 +146,27 @@ Three figures run in parallel per batch, which is the measured unit. After each 
 
 Shares of one weekly limit (all models).
 
-**The measured anchor:** three figures, built, reviewed and fixed on a finished kit, plus six judges and supervision, used at most 9% of a weekly limit. Another session shared that window, so this is an upper bound.
+**The measured anchors:**
+- Phase 0 used about 15% of a weekly limit.
+- Batch 1 used about 20%: three figures through the whole pipeline (packets, prototypes with one redo, xhigh builds, accuracy reviews, fixes, a polish pass on the judges' points), six judges, supervision and `codex-review`.
+- Each build took 1 h 50 min to 3 h 30 min. The pilots took about an hour, with two layouts and two audit widths; the builds now have three layouts, four audit widths and both themes.
+
+Later batches judge one pair, not three, and should need no prototype redo. That puts a batch at about 17–19%, or 5.5–6.5% per figure.
 
 | Item | Share | Basis |
 |---|---|---|
-| Phase 0 | 20–30% | estimate |
-| Content packets (55) | 5–8% | estimate |
-| Prototypes and checks (38) | 15–23% | estimate (pilot prototypes took 7–30 min at medium) |
-| Build, review, fix (38) | 105–125% | measured: ≤ 3% per figure, plus extra for canvas and large modules |
-| Heroes (13) | 13–20% | estimate |
-| Charts (10) and home page (4) | 10–16% | estimate |
+| Phase 0 | 15% | measured |
+| Batch 1 (3 figures) | 20% | measured |
+| Batches 2–13 (35 illustrated figures) | 190–230% | batch 1, less its extra judges and redo |
+| Canvas figures and the largest modules (6 of the 35) | 15–25% | estimate: about half again on their builds |
+| Heroes (13) | 20–30% | estimate, scaled by batch 1's overrun on the old estimates |
+| Charts (10) and home page (4) | 15–25% | estimate, scaled the same way |
 | Prose colour pass | 3–5% | estimate |
-| Judging | 9–10% | measured: about 2% for six judges |
-| Kit curation, regression shots, `codex-review` | 8–10% | estimate |
-| Supervision | 10–15% | estimate |
-| **Total** | **about 200–260%** | |
+| Kit curation and regression shots | 5–8% | estimate |
+| Before the merge (QA, judge sample, documents) | 5–8% | estimate |
+| **Total** | **about 290–365%** | |
 
-That is about **2–2.6 weekly limits**, or roughly three weeks at the 80% pacing threshold. The earlier figure of 2–2.5 did not count the per-figure prototypes or the larger canvas figures.
+That is about **3–3.6 weekly limits**, or roughly four more weeks at the 80% pacing threshold. The old estimate, 2–2.6, assumed builds at the pilots' cost of at most 3% per figure, and prototypes and packets at under 1%.
 
 ## Risks
 

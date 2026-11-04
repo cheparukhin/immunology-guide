@@ -193,16 +193,16 @@
   },
   "ch05-brakes": {
     "desktop": {
-      "aspect": 1.6,
-      "extra": 140
+      "aspect": 1.8,
+      "extra": 35
     },
     "mobile": {
-      "aspect": 0.5208,
-      "extra": 305
+      "aspect": 0.3388,
+      "extra": 28
     },
     "tablet": {
-      "aspect": 1.6,
-      "extra": 153
+      "aspect": 0.8523,
+      "extra": 56
     }
   },
   "ch05-exhaustion": {
@@ -221,15 +221,15 @@
   },
   "ch05-kill": {
     "desktop": {
-      "aspect": 1.7778,
+      "aspect": 1.7455,
       "extra": 96
     },
     "mobile": {
-      "aspect": 0.7143,
+      "aspect": 0.41,
       "extra": 128
     },
     "tablet": {
-      "aspect": 1.7778,
+      "aspect": 0.7317,
       "extra": 101
     }
   },
@@ -406,15 +406,15 @@
   },
   "ch08-two-brakes": {
     "desktop": {
-      "aspect": 1.7778,
+      "aspect": 1.6,
       "extra": 28
     },
     "mobile": {
-      "aspect": 0.8421,
+      "aspect": 0.332,
       "extra": 28
     },
     "tablet": {
-      "aspect": 1.7778,
+      "aspect": 0.7895,
       "extra": 28
     }
   },

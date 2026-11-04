@@ -100,71 +100,71 @@ Together, these studies suggest that PD-1 blockade works less by reviving exhaus
 title: Two brakes, two places
 goal: After stepping through this, the reader understands where each drug mainly acts — anti-CTLA-4 where T cells are first switched on (widening the attack, at some risk to healthy tissue), anti-PD-1/PD-L1 in the tumor and in the nodes that resupply it (fresh killers from the stem-like reserve, plus newly arriving clones) — and why combining them adds both benefit and side effects.
 kind: stepper
-stage: dark
+stage: focus
 spec: |
-  ROLE (FIGURE-AUDIT §2A). This figure owns *where each drug acts, and what the combination costs*. Its tumor panel
-  reuses ch05-exhaustion's stem-like/terminal vocabulary verbatim and teaches nothing new about exhaustion; build it in
-  the same task as ch05-exhaustion so they match. Run steps through `ctx.ui.stepper`; the last step unlocks free play.
-  Follow FIGURE-AUDIT §4 exactly; where this spec and §4 differ, §4 wins. Keep it spare: few cells, large and labeled.
+  ROLE (FIGURE-AUDIT §2A). This figure owns *where each drug acts, and what the combination costs*. Its tumor scene
+  uses ch05-exhaustion's stem-like / terminal vocabulary and teaches nothing new about exhaustion. Steps run through
+  `ctx.ui.stepper`; the last step unlocks the two switches. Follow FIGURE-AUDIT §4; where this spec and §4 differ, §4
+  wins. Keep it spare: few cells, large and labeled.
 
-  LAYOUT (desktop). Two panels side by side, each titled in its top-left corner: left "LYMPH NODE — where T cells are
-  switched on", right "TUMOR — where T cells do the work". A thin divider between them. In steps 1–2 the right panel is
-  dimmed (40% opacity); in steps 3–4 the left panel is. Only in step 5: two toggle switches under the panels
-  ("Anti-CTLA-4", "Anti-PD-1 / PD-L1") and two shared `activity-meter` segment bars ("Attack on the tumor", "Risk to
-  healthy tissue"), tagged "Illustrative, not measured".
+  LAYOUT. Steps 1–4 make one place the subject: its cell scene, a loupe on the contact where that step's drug acts
+  (molecules by architecture), a count of the outcome, and a route map along the bottom (lymph node → blood → tumor)
+  with that place lit. Step 5 halves the plate: both places, each with a smaller loupe captioned by its switch
+  ("Anti-CTLA-4 on · CD28 can bind B7: second signal", "Anti-PD-1 / PD-L1 on · PD-1 can’t bind PD-L1: no brake signal"), its count,
+  and a word-tier bar ("Risk to healthy tissue", "Attack on the tumor") tagged "Illustrative, not measured". There is
+  no legend: stage labels name what each state needs, and hover, tap or keyboard name cards name the rest.
 
-  LEFT PANEL (interior from `lymphNodeField`):
-  - One `dendriticCell({ state:'mature' })` holding `mhc1` cups with hot-pink tumor peptides, and 6 `b7` molecules
-    (pale mint, no icon).
-  - 4 naive killer T cells (smaller, dim), each with a distinct `tcrKey` notch, and the matching `epitopeKey` on the
-    peptide they fit: "strong match", "weak match", one weak matcher to a self peptide (sand peptide; a small "self"
-    tag), and one that fits nothing. Each carries one `cd28` (green-cyan, "+").
-  - One regulatory T cell (`tCell({ type:'treg' })`) beside the dendritic cell, carrying several `ctla4` (crimson, bar)
-    that grip most of the B7. CTLA-4 appears only on the Treg and on T cells after they activate.
+  LYMPH NODE (the rule 14 interior). One mature dendritic cell with tumor peptides on MHC I and B7 (no sign). Four
+  naive killer T cells round it, each with a clone key (rule 13) on its receptor, matched by the key on the peptide it
+  fits: strong match (triangle), weak match (diamond), a weak match to a self peptide (square, on a self peptide) and
+  one that fits nothing (circle). Each carries CD28. A regulatory T cell's CTLA-4 holds most of the B7 and takes some
+  into the Treg. CTLA-4 appears only on the Treg and on T cells once activated. The loupe shows the Treg and the weak
+  match on the dendritic cell: CTLA-4 dimers on B7, and CD28 with no B7 to bind (its "+" off).
 
-  RIGHT PANEL (tumor):
-  - 5 cancer cells (`cancerCell`) displaying `pdl1` (light crimson, plug head).
-  - The ch05-exhaustion cast, identical in look: 1 stem-like cell (sprout badge "TCF1", one PD-1 badge, TOX tag) and
-    2 terminally exhausted cells (`tCell({ state:'exhausted' })`, padlock "terminal (TCF1 lost)", many `pd1`).
-  - A blood vessel along the right edge (a softly glowing tube) through which new T cells enter.
+  TUMOR. Five cancer cells with PD-L1 (one divides in step 3, making six), a macrophage with PD-L1, and a blood vessel
+  where T cells enter. Two terminally exhausted cells (TCF1 lost, much PD-1) docked on cancer cells, each with a "−";
+  one stem-like cell (TCF1 on, one PD-1). The loupe shows PD-1 on PD-L1 in the contact, or, with the drug, PD-1 capped
+  beyond the cancer cell's edge. Every arrival carries its clone key: the tumor receives only the clones the node sent
+  out, plus, with anti-PD-1, clones primed in other nodes (star, pentagon), whose keys appear nowhere in the node.
 
-  STEP STATES:
-  1. Lymph node, no drug. Most B7 is held by the Treg's CTLA-4. Only the "strong match" cell's CD28 reaches B7: it
-     brightens and divides (`divide`, 3 copies, same `tcrKey`) and the copies drift to the exit arrow. Others stay dim.
-  2. Lymph node + anti-CTLA-4. Therapeutic antibodies (`antibody({ variant:'therapeutic' })`) cap the CTLA-4. Freed B7
-     becomes available; the "weak match" and the "self"-tagged cell also engage CD28, brighten and divide (keep the
-     self tag; dashed outline). More copies, with more distinct `tcrKey` notches, leave through the exit arrow. The Treg
-     is NOT destroyed in this view.
-  3. Tumor, no drug. PD-L1 pairs with PD-1 (interlocked heads, crimson "−" disc on the T-cell side). The terminally
-     exhausted cells make failed approaches; the stem-like cell divides slowly (every ~6 s) and its offspring soon dim.
-     A cancer cell divides every ~8 s.
-  4. Tumor + anti-PD-1. Antibodies cap PD-1 on the T cells (never on cancer cells). The emphasis is what Chapter 8 adds:
-     **new clones arrive**. Three T cells with new `tcrKey` notches enter through the vessel (label "new clones arrive
-     from nodes and blood"), and the stem-like cell divides a little faster. Arrivals and fresh effectors use the kill
-     grammar (`cell-actions.kill`): dock, granules to the contact, the cancer cell dies by `setDying`, the killer detaches.
-     The exhausted cells brighten only slightly and stay put.
-  5. Both panels active, free play; both toggles default ON. With both ON, a faint dotted path runs from the left
-     panel's exit arrow to the right panel's vessel, and more varied clones arrive. Meter tiers (attack / risk), as
-     words, never numbers: none = low / low; anti-CTLA-4 only = moderate / raised; anti-PD-1 only = strong / modest;
-     both = strongest / highest.
+  STEP STATES.
+  1. Node, no drug. Only the strong match's CD28 reaches B7: it activates and its 3 copies leave. "1 clone, 3 T cells."
+  2. Node + anti-CTLA-4. Drug IgGs cap CTLA-4 on the Treg and on activated cells; the Treg lets go of B7 and stops
+     taking it in. The weak and self-reactive matches meet the freed B7 through CD28 and activate. "3 clones, 7 T
+     cells", the square marked self-reactive. The Treg is not destroyed.
+  3. Tumor, no drug. PD-L1 brakes the terminal cells through PD-1; the stem-like cell divides once and its daughter
+     dims; a cancer cell divides; a copy of the strong match arrives and is braked. 0 of 6 killed.
+  4. Tumor + anti-PD-1. Drug IgGs cap PD-1 on T cells only, never on cancer cells. The stem-like reserve makes a fresh
+     killer; the braked copy is released; new clones arrive (star, pentagon). The terminal cells barely change. 2 of 6
+     killed.
+  5. Both places; both switches on by default; each change replays both scenes. The tumor's arrivals follow what the
+     node sends: none = triangle, braked (0 killed); anti-CTLA-4 = triangle braked, two diamonds, one of which kills
+     (1); anti-PD-1 = triangle, star and pentagon (2); both = triangle, diamond, star and pentagon (3). A line under the
+     node's count says where the self-reactive clone ends up. Tiers (attack / risk), words only: none = low / low;
+     anti-CTLA-4 = moderate / raised; anti-PD-1 = strong / modest; both = stronger / highest (not "strongest":
+     CheckMate 067 was not powered to show the pair beats nivolumab alone).
 
-  SCIENTIFIC GUARDRAILS. CTLA-4 competes with CD28 for B7 on dendritic cells; Tregs carry the most CTLA-4. PD-1 is on
-  T cells only; PD-L1 on cancer cells (and on myeloid cells, not drawn here). Anti-PD-1 binds T cells; anti-CTLA-4 binds
-  T cells and Tregs; neither binds cancer cells. Do not show exhausted cells fully recovering. Do not show the drugs
-  killing anything. PD-1 blockade also acts in the lymph nodes that drain the tumor; the "arrive from nodes and blood"
-  label carries that point without a third panel.
+  SCIENTIFIC GUARDRAILS. CTLA-4 competes with CD28 for B7 and strips B7 off; Tregs carry the most. PD-1 is on T cells
+  only; PD-L1 on cancer cells and myeloid cells. Anti-PD-1 binds T cells; anti-CTLA-4 binds T cells and Tregs; neither
+  binds cancer cells, and the drugs never kill anything. A bound drug cannot stand in the 18-nm contact, so the loupes
+  draw it where it fits: bridging two CTLA-4 as the Treg draws back, and on PD-1 beyond the cancer cell's edge.
+  Exhausted cells never fully recover, and kills stay partial. PD-1 blockade also acts in the nodes that drain the
+  tumor (PD-L1 on dendritic cells there restrains priming); the arrival name card says so, and the node is not redrawn
+  for it.
 
-  MOBILE (<600 px). One panel at a time: steps 1–2 show the lymph node, steps 3–4 the tumor; step 5 adds a two-tab
-  switch ("Lymph node" / "Tumor") above the stage, with toggles and meters below.
+  MOBILE. Compact (328 wide): each loupe sits above its scene; step 5 adds a two-tab switch ("Lymph node" / "Tumor")
+  above the stage, with the switches and bars below. Tablet: the loupe beside its scene in steps 1–4, above it in
+  step 5.
 
-  REDUCED MOTION. Replace division and migration with cross-fades between end states; show arrows for movement.
+  MOTION. Nothing moves on its own; steps fade and move on the stepper's timeline. Reduced motion lands on the end
+  states.
 steps:
-  1. In a lymph node, a dendritic cell presents tumor peptides to passing T cells. CTLA-4, plentiful on regulatory T cells, binds the dendritic cell's B7 molecules, so only the T cell with the strongest match gets enough costimulation through CD28.
+  1. In a lymph node, a dendritic cell presents tumor peptides to passing T cells. CTLA-4, plentiful on regulatory T cells, binds the dendritic cell's B7 molecules and strips some of them off. With B7 scarce, probably only the T cell with the strongest match is activated.
   2. Add anti-CTLA-4. With CTLA-4 blocked, more B7 is free, and T cells with weaker matches are activated too. More T cells, from more clones, leave the lymph node, including one that reacts weakly to healthy tissue.
-  3. In the tumor, T cells have been stimulated for weeks. PD-L1 on the cancer cells keeps binding their PD-1, most of the T cells are exhausted, and the tumor keeps growing.
+  3. In the tumor, T cells have been stimulated for weeks, and most are exhausted. PD-L1 on cancer and other tumor cells keeps engaging their PD-1, holding them back, and the tumor keeps growing.
   4. Add anti-PD-1. With the brake released, the stem-like reserve produces new killer cells, and new clones arrive from the lymph nodes and blood. The most exhausted cells barely change.
   5. Try the drugs together. The combination broadens the response in the lymph node and releases it in the tumor, increasing both the attack and the risk to healthy tissue.
-alt: Two side-by-side scenes. In a lymph node, CTLA-4 on a regulatory T cell binds the B7 molecules on a dendritic cell, so only a strongly matching T cell is activated; blocking CTLA-4 frees B7 and lets more varied T cells be activated, including one that reacts to healthy tissue. In a tumor, PD-L1 on cancer cells keeps T cells exhausted; blocking PD-1 lets the stem-like reserve produce fresh killers and brings new clones in from the blood, while deeply exhausted cells barely change. Combining both drugs increases the attack on the tumor and the risk to healthy tissue.
+alt: Two scenes, a lymph node and a tumor. In the lymph node, CTLA-4 on a regulatory T cell binds the B7 molecules on a dendritic cell, so only a strongly matching T cell is activated; blocking CTLA-4 frees B7 and lets more varied T cells be activated, including one that reacts weakly to a self peptide. In the tumor, PD-L1 on cancer cells and on a macrophage holds back exhausted T cells, and a newly arrived one, through PD-1; blocking PD-1 lets the stem-like reserve produce a fresh killer and lets the arrivals, including new clones primed elsewhere, attack, while the most exhausted cells barely change and most cancer cells survive. With both drugs, more clones attack and more cancer cells die, and the risk to healthy tissue is highest.
 :::
 
 :::deep-dive Does anti-CTLA-4 also deplete regulatory T cells?

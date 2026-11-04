@@ -2,10 +2,8 @@
 // A label is a name (15 px, 600, in its entity's text colour) over glosses (13 px, 450, type-2),
 // shown in full and never truncated. Leaders are 1 px hairlines in the leader ink, straight or
 // through the points you give, ending on a small dot when they point into a group.
-import { el, g, fx, polyD } from './svg.js';
+import { el, g, fx, polyD, uid } from './svg.js';
 import { INK, TYPE } from './tokens.js';
-
-let labelCount = 0;
 
 /** text at (x, y): parts is a string or [[str, cls?, fill?], ...] tspans. opts: anchor, fill, cls attrs */
 export function text(p, x, y, parts, cls = 'fk-gloss', { anchor = null, fill = null, attrs = {} } = {}) {
@@ -53,7 +51,7 @@ export function leader(p, pts, { dot = true, owner = null } = {}) {
  * block that faces it (or keeping `from`), e.g. while the thing it names moves.
  */
 export function label(p, { x, y, name = null, gloss = [], anchor = 'start', fill = INK.type, nameCls = 'fk-name', glossFill = INK.type2, to = null, via = null, from = null, dot = true, measure: only = false }) {
-  const id = `fk-l${++labelCount}`;
+  const id = uid(p, 'l'); // scoped to the figure's root, so it doesn't depend on which figure mounted first
   const grp = g(p, { class: 'fk-label', 'data-fk-label': id });
   const gl = Array.isArray(gloss) ? gloss : gloss ? [gloss] : [];
   if (name) text(grp, x, y, name, nameCls, { anchor, fill });
