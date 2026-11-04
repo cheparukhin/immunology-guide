@@ -1090,7 +1090,7 @@ export default async function mount(fig, ctx) {
     names,
     svg: { interactive: true, label: 'Figure 5.3: the signals a T cell receives, in a lymph node and in a tissue' },
     draw: (root, L) => { E = draw(root, L); },
-    onLayout: () => { names.hide(); stepper?.rebuild(); },
+    onLayout: () => { names.hide(); back?.kill(); back = null; stale = false; stepper?.rebuild(); if (stepper) syncControls(stepper.index); names.sync(); },
   });
 
   stepper = ctx.ui.stepper({
@@ -1100,6 +1100,7 @@ export default async function mount(fig, ctx) {
     phases: [{ label: 'Lymph node: priming', short: 'Lymph node', steps: [0, 1, 2, 3] }, { label: 'Tissue: the attack', short: 'Tissue', steps: [4, 5] }],
     onChange(i) {
       names.hide();
+      back?.kill(); back = null;
       if (stale) { stale = false; stepper.rebuild(); }
       syncControls(i);
       names.syncAfter(stepper);

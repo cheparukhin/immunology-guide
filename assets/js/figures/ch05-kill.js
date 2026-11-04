@@ -739,6 +739,7 @@ export default async function mount(fig, ctx) {
     peeking = on;
     names.hide();
     syncPeek();
+    if (ctx.reducedMotion) names.sync(); // no transition runs, so no transitionend will sync
     ctx.announce(on ? 'Showing the cells' : 'Showing the close-up');
   }
 
@@ -1346,7 +1347,7 @@ export default async function mount(fig, ctx) {
     names,
     svg: { interactive: true, label: 'How a killer T cell kills' },
     draw: (root, L) => draw(root, L),
-    onLayout: () => { names.hide(); peeking = false; syncPeek(); stepper?.rebuild(); applyIndex(stepper?.index ?? 0); },
+    onLayout: () => { names.hide(); peeking = false; syncPeek(); stepper?.rebuild(); applyIndex(stepper?.index ?? 0); names.sync(); },
   });
 
   function applyIndex(i) {

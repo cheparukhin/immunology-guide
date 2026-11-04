@@ -814,7 +814,7 @@ export default async function mount(fig, ctx) {
     names,
     svg: { interactive: true, label: 'Figure 8.2: where each checkpoint drug acts' },
     draw: (root, L) => { E = draw(root, L); },
-    onLayout: () => { names.hide(); stepper?.rebuild(); },
+    onLayout: () => { names.hide(); stepper?.rebuild(); names.sync(); },
   });
 
   // ---------------------------------------------------------------- draw (once per layout)
@@ -974,10 +974,10 @@ export default async function mount(fig, ctx) {
     names.hide();
     replayTw?.kill();
     stepper.rebuild();
-    if (ctx.reducedMotion) return;
+    if (ctx.reducedMotion) { names.sync(); return; }
     const m = stepper.timeline;
     const a = m.labels['s4:start'], b = m.labels.s4;
-    if (a == null || b == null) return;
+    if (a == null || b == null) { names.sync(); return; }
     m.seek(a, true);
     replayTw = gsap.to(m, { time: b, duration: b - a, ease: 'none', onComplete: () => { replayTw = null; names.sync(); } });
   }
