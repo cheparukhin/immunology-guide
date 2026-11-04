@@ -379,6 +379,8 @@ function moduleInfo(id) {
       if (wide) info.focusAspect = [wide.a, narrow.a];
       // above w × max the kit stops scaling a layout and widens it instead: its height stays h × max
       if (mid) Object.assign(info, { focusTablet: mid.a, focusTabletMaxH: Math.round(mid.h * mid.max) });
+      const compact = sizes.find((x) => x.name === 'compact');
+      if (compact) info.focusCompactMaxH = Math.round(compact.h * compact.max);
       info.calls = true;   // focusStage calls ctx.setAspect itself
     }
     if (!info.calls) info.aspect = [16 / 9, 16 / 9];   // runtime default when a module never sets one
@@ -464,6 +466,7 @@ function renderFigure(st, node, { hero = false, heroStage: heroDefault = 'dark' 
   const styleParts = [];
   if (reserve) styleParts.push(`--fig-aspect: ${ratio(reserve[0])};`, `--fig-aspect-compact: ${ratio(reserve[1])};`);
   if (reserve && tablet) styleParts.push(`--rsv-aspect-t: ${ratio(tablet)};`, `--rsv-hmax-t: ${mod.focusTabletMaxH}px;`);
+  if (reserve && !hero && stage === 'focus' && mod?.focusCompactMaxH) styleParts.push(`--rsv-hmax-c: ${mod.focusCompactMaxH}px;`);
   if (extra[0]) styleParts.push(`--rsv-extra: ${extra[0]}px;`);
   if (extra[1]) styleParts.push(`--rsv-extra-c: ${extra[1]}px;`);
   if (focusTab && measured?.tablet && measured.tablet.extra !== (measured.desktop?.extra || 0)) styleParts.push(`--rsv-extra-t: ${measured.tablet.extra || 0}px;`);

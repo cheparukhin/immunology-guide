@@ -665,7 +665,7 @@ html:not(.js) .fig__controls { display: none; }
    the extra height it grows below the stage (--rsv-extra[-c], measured by
    tools/measure-figures.mjs at 1440 and 390). A Focus figure also reserves its tablet layout on
    600–1151 px stages (--rsv-aspect-t, capped at --rsv-hmax-t, where the kit stops scaling it;
-   --rsv-extra-t measured at 768). The tablet values apply only before mount: a mounted module
+   --rsv-extra-t measured at 768), and caps its compact layout at --rsv-hmax-c the same way. The tablet values apply only before mount: a mounted module
    sets --fig-aspect itself. Steppers also reserve their controls row and the
    build pre-renders their step captions. */
 .js .fig:not(.is-mounted):not(.is-failed) { padding-bottom: var(--rsv-extra, 0px); }
@@ -674,6 +674,9 @@ html:not(.js) .fig__controls { display: none; }
 }
 @media (max-width: 40rem) {
   .js .fig:not(.is-mounted):not(.is-failed) { padding-bottom: var(--rsv-extra-c, var(--rsv-extra, 0px)); }
+}
+@container fig (max-width: 599.98px) {
+  .js .fig:not(.is-mounted):not(.is-failed) > .fig__stage { max-height: var(--rsv-hmax-c, none); }
 }
 @container fig (min-width: 600px) and (max-width: 1151.98px) {
   .js .fig:not(.is-mounted):not(.is-failed) > .fig__stage { aspect-ratio: var(--rsv-aspect-t, var(--fig-aspect, 16 / 9)); max-height: var(--rsv-hmax-t, none); }

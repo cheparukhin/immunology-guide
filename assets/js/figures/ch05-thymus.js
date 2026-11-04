@@ -1103,7 +1103,7 @@ export default async function mount(fig, ctx) {
     names,
     svg: { interactive: true, label: 'Selection in the thymus' },
     draw: (root, L) => { E = draw(root, L); },
-    onLayout: () => { names.hide(); leaveRun(); stepper?.rebuild(); },
+    onLayout: () => { names.hide(); leaveRun(); stepper?.rebuild(); names.sync(); },
   });
   leaveRun();
 

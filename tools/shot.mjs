@@ -112,7 +112,8 @@ if (named && !opt.motion) opt.reducedMotion = true;
 // The page that holds data-figure="<id>" under a root (chapter pages first, previews skipped).
 function findPage(root, id) {
   const files = fs.readdirSync(root).filter((f) => f.endsWith('.html') && !f.startsWith('_preview-')).sort((a, b) => a.startsWith('_') - b.startsWith('_') || a.localeCompare(b));
-  return files.find((f) => fs.readFileSync(path.join(root, f), 'utf8').includes(`data-figure="${id}"`)) || null;
+  const tags = (f) => fs.readFileSync(path.join(root, f), 'utf8').match(new RegExp(`<figure\\b[^>]*data-figure="${id}"[^>]*>`, 'g')) || [];
+  return files.find((f) => tags(f).some((t) => !/\bfig--lens\b/.test(t))) || files.find((f) => tags(f).length) || null;
 }
 const pageIn = (root) => {
   if (opt.page) return fs.existsSync(path.join(root, opt.page.split(/[?#]/)[0])) ? opt.page : null;

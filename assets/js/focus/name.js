@@ -84,7 +84,7 @@ export function namer(ctx, { onChange = null, chars = null, pad = 4, minHit = 24
       ctx.on(document, 'keydown', (e) => { if (e.key === 'Escape' && current) hide(); });
       return api;
     },
-    reset() { recs.clear(); current = null; pinned = false; layer = null; stopStill(); },
+    reset() { hide(); recs.clear(); layer = null; stopStill(); },
     add(node, spec) {
       if (!node) return null;
       const id = `n${++seq}`;

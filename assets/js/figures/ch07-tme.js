@@ -897,7 +897,8 @@ export default async function mount(fig, ctx) {
 
   /** the drug run: antibodies leave the vessel, cap PD-1, freed T cells kill what they touch */
   function drugRun() {
-    tl?.kill();
+    // land a profile transition still in flight on its end state: the drug run starts from it
+    if (tl) { const t = tl; tl = null; t.progress(1); t.kill(); }
     S.drug = true;
     names.hide();
     const tg = targets(S);
