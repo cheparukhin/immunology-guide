@@ -24,6 +24,8 @@ node tools/build-content.mjs --glossary-report     # + docs/reviews/glossary-con
 * House style applied by the build: a citation marker always follows `. , ; :` ("you.¹", even if the draft wrote "you¹."). Quiz options are shuffled with a fixed seed (page id + question text), so the drafted order doesn't matter and the order never changes between builds. A warning appears when the key is the longest option in more than half of a page's questions.
 * Chapter end: Next card (from the next draft's frontmatter: title, first sentence of `subtitle`, `reading_time`, `hero`), then the collapsed Sources, then the pager (Previous only). The last chapter gets the end-of-book panel, with text from its frontmatter `coda:`.
 * Per-chapter CSS: create `assets/css/chapters/chNN.css`, then re-run the build so the page links it.
+* Stages: a `:::figure` block's `stage:` is `dark` (default), `light` or `focus` (the Focus plate). Chapter heroes take theirs from the frontmatter `hero_stage:` (default `dark`), in the chapter hero and in the previous chapter's Next card; a hero `:::figure` block's own `stage:` wins.
+* Reserved shape before mount (no layout shift): `assets/data/figure-sizes.json` when measured, else the module's first literal `ctx.setAspect(a, b)`, else a Focus module's `layouts` literal (`{ desktop: { w, h }, tablet: { w, h }, compact: { w, h } }`, entries may carry `from` and `max`: `desktop` (else the first non-`compact` layout) on wide stages, `tablet` on stages 600–1151 px wide, capped at its height × `max`, `compact` on narrow ones), else the draft's `aspect:`, else dark 16:9 / 4:5, focus 16:10 / 1:2, light 16:9.
 * Delete `_preview-*.html` files when you're done (`tools/check.mjs` ignores them).
 
 ## shot.mjs: screenshots + diagnostics
@@ -40,22 +42,48 @@ node tools/shot.mjs --page _sample.html --click "[data-menu-toggle]" --viewport 
 node tools/shot.mjs --page _sample.html --figure demo-stepper --focus next --key ArrowRight --times 2
 node tools/shot.mjs --page _sample.html --selector ".quiz" --click ".quiz__option[data-correct=false]"
 node tools/shot.mjs --page _sample.html --eval "document.querySelector('.deep-dive').open = true" --selector ".deep-dive"
+node tools/shot.mjs --figure ch05-thymus --states explorations/redraw/ch05-thymus/states.json --viewport all --theme light,dark   # named states
+node tools/shot.mjs --figure ch05-thymus --states explorations/redraw/ch05-thymus/states.json --state run-1000 --crop stage
+node tools/shot.mjs --figure ch04-mhc1-pathway --compare --viewport all --theme light,dark                   # this checkout vs main
 node tools/shot.mjs --help
 ```
 
 | Option | |
 |---|---|
-| `--page <file>` | page at the repo root (or positional) |
-| `--viewport` | `desktop` 1440×900 · `laptop` 1280×800 · `tablet` 820×1180 · `mobile` 390×844 (touch, 2×) · `small` 360×740 · `WxH`. Comma list allowed |
+| `--page <file>` | page under the repo root (or positional). Default: the page holding `--figure`, else `index.html` |
+| `--viewport` | `desktop` 1440×900 · `laptop` 1280×800 · `tablet` 768×1024 · `mobile` 390×844 (touch, 2×) · `small` 360×740 · `WxH` · `all` (= desktop, tablet, mobile). Comma list allowed |
 | `--theme` | `light` / `dark` (emulates the OS preference). Comma list allowed |
 | `--full` | full-page shot (scrolls first so lazy figures mount) |
 | `--figure <id>` / `--selector <css>` | element shot (fixed header/TOC hidden during capture) |
+| `--crop figure\|stage` | with `--figure`: the whole `<figure>` (default) or the stage alone, each plus 12 px |
+| `--states <file.json>`, `--state a,b` | with `--figure`: shoot named states (below); `--state` picks some |
+| `--compare [ref]` | shoot the same page, figure and states from git `ref` too (default `main`), side by side (below) |
+| `--motion` | with `--states`/`--compare`: keep motion on (they emulate reduced motion by default, so stills are stable and step changes land on their end state) |
 | `--click <css>` / `--tap <css>` / `--key <key>` + `--times N` | act N times, one screenshot after each (`-00` is before). The figure/selector is re-centered before every action and capture, so it stays "visible" (animations keep running) across the whole run. `next`, `prev`, `play` are shortcuts for the stepper of `--figure`. With `--figure`, `--click`/`--tap`/`--focus` selectors are looked up **inside that figure** (e.g. `--focus svg`) |
 | `--wait <ms>` | settle time before each shot (default 500; 1800 with `--figure`) |
 | `--scroll <css or px>`, `--hover <css>`, `--focus <css>`, `--eval <js>` | prepare the shot |
 | `--reduced-motion`, `--dpr N`, `--out <dir>` (default `tools/out/`), `--name <prefix>`, `--no-shot` | |
 
-The JSON summary (printed every time) includes `consoleErrors`, `consoleWarnings`, `pageErrors`, `failedRequests`, `overflow` (`detected`, document width, the elements sticking out), `figures` (`mounted`, `failed` with error, `pending`), `screenshots`, and `ok` (true when all of the above are clean). Open the PNGs to review them; `tools/out/` is scratch space.
+The JSON summary (printed every time; one object per viewport × theme × target) includes `consoleErrors`, `consoleWarnings`, `pageErrors`, `failedRequests`, `overflow` (`detected`, document width, the elements sticking out), `figures` (`mounted`, `failed` with error, `pending`), `screenshots`, `problems` (states actions that failed), `audit` and `ok` (true when all of these are clean). Open the PNGs to review them; `tools/out/` is scratch space. Exit code 1 only when a run could not finish.
+
+**Focus label audit.** For a figure on a Focus stage (`data-stage="focus"`), every shot also runs the kit's audit (`assets/js/focus/audit.js`, measured in the page) on its stage: `audit.<figure id>.<state or shot>` holds `texts`, `min` (smallest rendered px), `small` (text under 12 px), `overlaps`, `offStage`, `crossings` (leaders crossing), `throughText` (a leader through another label), `onArt` (text on drawn art), `haloOnArt` (haloed text on art, for review), `domains` (domain names, for review) and `ok`. In named shots (`--states`, `--compare`) the mouse moves to the page corner before the figure is recentred and before the audit, and a name card left open by a hover is cleared; a pinned card (a tap, click or Enter among the state's actions) and a keyboard-focus preview are part of the state and stay. Without `--figure`, every Focus figure on the page is audited once, under `page`. The audit reads only the kit's `svg.fk-svg`; a Focus stage drawn without the kit reports `texts: 0` and a note.
+
+**States files** (`--states`): a JSON array (or `{ "states": [...] }`) of `{ "name": "excluded", "actions": [ ... ], "wait": 1200 }`. Every state starts from a fresh page load; actions run in order, each with its own `"wait"` (ms after it, default 400); `wait` on the state is the settle before the shot (default 800). Names are `[A-Za-z0-9_.-]`. Actions, all scoped to the figure:
+
+| Action | |
+|---|---|
+| `{ "click": "Excluded" }` | a control by exact accessible name, or exact visible text. If none is visible, collapsed disclosures (`aria-expanded="false"`) are opened (noted in `problems`) and controls whose name contains the text are accepted |
+| `{ "tap": "Excluded" }` | the same control, tapped (touch viewports) |
+| `{ "selector": ".tme-who__toggle" }` | click a CSS selector |
+| `{ "step": 4 }` / `{ "next": 2 }` | go to stepper step 4 (1-based) / press Next twice, with the Next/Previous buttons (they exist at every width) |
+| `{ "key": "ArrowRight", "focus": "svg", "times": 2 }` | press a key, after focusing a selector |
+| `{ "hover": "[data-hit=pd1]" }` | hover a selector (its effects that last; a hover preview card is cleared before the shot: click to pin one) |
+| `{ "eval": "fig.querySelector('…').click()" }` | JS in the page; `fig` is the `<figure>` |
+| `{ "pause": 800 }` | just wait |
+
+Examples: `explorations/round6/focus-build/tools/states/*.json`. Files are named `<id>-<state>-<viewport>-<theme>.png`.
+
+**Compare** (`--compare [ref]`): `git archive <ref>` is extracted to `tools/out/compare/<ref>-<sha>/` (reused until the ref moves; no worktree, the checkout is untouched) and served on a second port. The same page (or the page holding `--figure` in each tree), figure and states are shot from both, as `<id>-<state>-<branch|main>-<viewport>-<theme>.png` (state `default` for a plain shot, `00`, `01`… for `--click` runs; a ref other than `main` is named after itself). The ref holds only committed work, so `--compare main` on `main` itself shows your uncommitted changes against the last commit. Pixel-identical pairs mean nothing visible changed: `cmp a.png b.png`.
 
 ## measure-figures.mjs: reserve figure space (no layout shift)
 
@@ -63,7 +91,7 @@ The JSON summary (printed every time) includes `consoleErrors`, `consoleWarnings
 node tools/measure-figures.mjs                 # every page
 node tools/measure-figures.mjs 05-t-cells.html # one page, then: node tools/build-content.mjs --only 05
 ```
-For each mounted figure, at 1440px and 390px wide, it records the stage aspect and how much the figure grows below its stage on mount, in `assets/data/figure-sizes.json` (merged, atomic). The build reserves exactly that before the module loads, so the page doesn't jump as figures lazy-load. Re-run it after a figure's layout changes.
+For each mounted figure, at 1440, 768 and 390 px wide, it records the stage aspect and how much the figure grows below its stage on mount (and, at 1440, the width an info card beside the stage takes; the 768 values are used for Focus figures only), in `assets/data/figure-sizes.json` (merged, atomic). The build reserves exactly that before the module loads, so the page doesn't jump as figures lazy-load. Re-run it after a figure's layout changes.
 
 ## stepper-check.mjs: stepper state consistency
 
@@ -116,6 +144,8 @@ The share card is the live home hero (its reduced-motion still: a killer T cell 
 
 ## Fonts
 
+Jost (`jost-latin-wght-normal.woff2`, variable weight, latin) and Didact Gothic (`didact-gothic-greek-400-normal.woff2`, Greek only, through `unicode-range`) set the type inside Focus stages (`--font-focus`, `fonts.css`). They were copied by hand from `explorations/round6/focus-build/assets/fonts/`, with their OFL texts (`OFL-jost.txt`, `OFL-didact-gothic.txt`); `vendor.mjs` doesn't manage them.
+
 `assets/fonts/` holds the variable woff2 files from `vendor.mjs` plus one hand-made subset, `fraunces-amp-italic.woff2`: the italic ampersand of the header brand, so pages that use no other Fraunces italic skip the 146 KB face. After upgrading Fraunces, regenerate it (fontTools: `pip install fonttools brotli`):
 ```bash
 pyftsubset assets/fonts/fraunces-latin-italic.woff2 --unicodes=U+0026 --layout-features='*' --flavor=woff2 --output-file=assets/fonts/fraunces-amp-italic.woff2
@@ -143,7 +173,7 @@ The site is plain static files with relative paths: no build step at serve time,
 ```
 tools/
   build-content.mjs   drafts → pages, glossary.json, sources.json
-  shot.mjs            screenshots + diagnostics
+  shot.mjs            screenshots + diagnostics, states, Focus label audit, compare with main
   check.mjs           site-wide checks
   stepper-check.mjs   stepper consistency
   measure-figures.mjs mounted figure sizes → assets/data/figure-sizes.json
@@ -152,5 +182,5 @@ tools/
   vendor.mjs          fonts + GSAP vendoring
   lib/template.mjs    page shell (header, footer, <head>); shared by the build
   lib/server.mjs      ephemeral static server, viewports, probes
-  out/                screenshots (scratch)
+  out/                screenshots (scratch); out/compare/: git-archive trees for shot.mjs --compare
 ```

@@ -1,6 +1,6 @@
 /* =====================================================================
    Self & Other — figure frame & stages
-   <figure class="fig fig--wide" data-figure="id" data-stage="dark|light">
+   <figure class="fig fig--wide" data-figure="id" data-stage="dark|light|focus">
      header.fig__head  → label "Figure 4.2" + title
      div.fig__stage    → the figure module draws here (SVG / canvas / HTML)
      div.fig__controls → buttons, sliders, stepper (filled by ctx.ui.*)
@@ -114,6 +114,69 @@
   box-shadow: inset 0 0 0 1px var(--rule);
 }
 
+/* Focus — the cream plate (docs/FOCUS-PASS.md): flat, square corners, a 1px hairline frame,
+   Jost. Looks identical in both page themes, like the dark stage. Tokens: tokens.css (--fk-*;
+   the entity palette is scoped to .fig[data-stage="focus"] there). Page tokens that a stage
+   reads (charts, HUD, cards drawn inside it) are pinned to their light values, so nothing
+   from the dark page theme lands on the cream. */
+.fig__stage[data-stage="focus"] {
+  --fg: var(--fk-type);
+  --fg-2: var(--fk-type-2);
+  --fg-3: var(--fk-type-3);
+  --line: var(--fk-lead);
+  --grid: rgb(29 28 26 / 0.10);
+  --halo: var(--fk-plate);
+  --stage-focus: var(--fk-type);
+  --paper: var(--fk-paper);
+  --paper-2: #F3EEE5;
+  --surface: #FFFFFF;
+  --ink: var(--fk-type);
+  --ink-2: var(--fk-type-2);
+  --ink-3: var(--fk-type-3);
+  --rule: var(--fk-frame);
+  --rule-strong: #C3B8AB;
+  --accent: #3348E0;
+  --accent-strong: #2638C4;
+  --accent-ink: #FFFFFF;
+  --accent-soft: rgb(51 72 224 / 0.09);
+  --accent-line: rgb(51 72 224 / 0.32);
+  --success: #1D7A52;
+  --danger: #C2373D;
+  --yes: #1D7A52;
+  --partial: #A35F12;
+  --no: #C2373D;
+  --varies: #666C80;
+  /* charts on cream: print inks (round 6 pilot) */
+  --chart-1: #13497E;
+  --chart-2: #257A6E;
+  --chart-3: #B8862F;
+  --chart-4: #74417C;
+  --chart-5: #B83A22;
+  --chart-muted: #A99C91;
+  --chart-grid: rgb(29 28 26 / 0.10);
+  --chart-axis: rgb(29 28 26 / 0.55);
+  color-scheme: light;
+  background: var(--fk-plate);
+  border-radius: 0;
+  box-shadow: none;
+  font-family: var(--font-focus);
+}
+/* The hairline sits above the drawing (z 3, under the HUD), so art that runs to the edge keeps it. */
+.fig__stage[data-stage="focus"]::after,
+.fk-plate::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px var(--fk-frame);
+}
+.fig__stage[data-stage="focus"] .fig__dust { display: none; }
+/* The same plate outside the figure framework (the kit sheet, test pages). */
+.fk-plate { position: relative; background: var(--fk-plate); }
+.fk-plate > svg { display: block; }
+
 /* Drawing surfaces fill the stage when it has an aspect ratio */
 .fig__stage > svg,
 .fig__stage > canvas,
@@ -172,6 +235,43 @@
 .fig svg .gridline { stroke: var(--grid); stroke-width: 1; vector-effect: non-scaling-stroke; }
 .fig svg .axis { stroke: var(--chart-axis); stroke-width: 1; vector-effect: non-scaling-stroke; fill: none; }
 .fig svg [data-hit] { cursor: pointer; }
+/* Focus kit: anything a namer names (assets/js/focus/name.js) */
+.fk-hit { cursor: pointer; }
+
+/* ---------- In-stage type on a Focus stage ----------
+   Jost (Greek from Didact Gothic). The fk-* sizes are SVG user units; a Focus layout is
+   designed at 1 unit = 1 CSS px, so these are the rendered sizes, every one 12 px or more
+   (assets/js/focus/README.md). Colours are set inline by the kit. fk-body / fk-body-l are
+   for short in-stage prose, in SVG text or in HTML over the stage (.fig__layer). The site's
+   .t-* classes still work on a Focus stage (charts), in Jost. */
+.fig__stage[data-stage="focus"] svg text, .fk-svg text { font-family: var(--font-focus); fill: var(--fk-type); font-kerning: normal; }
+:is(.fk-svg, .fig__stage[data-stage="focus"]) .fk-name  { font-size: 15px; font-weight: 600; letter-spacing: -0.005em; }
+:is(.fk-svg, .fig__stage[data-stage="focus"]) .fk-gloss { font-size: 13px; font-weight: 450; }
+:is(.fk-svg, .fig__stage[data-stage="focus"]) .fk-ctx   { font-size: 12.5px; font-weight: 500; }
+:is(.fk-svg, .fig__stage[data-stage="focus"]) .fk-head  { font-size: 17px; font-weight: 600; letter-spacing: -0.005em; }
+:is(.fk-svg, .fig__stage[data-stage="focus"]) .fk-caps  { font-size: 12px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; }
+:is(.fk-svg, .fig__stage[data-stage="focus"]) .fk-read  { font-size: 40px; font-weight: 500; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+:is(.fk-svg, .fig__stage[data-stage="focus"]) .fk-zone  { font-size: 13px; font-weight: 500; }
+:is(.fk-svg, .fig__stage[data-stage="focus"]) .fk-zone.is-on { font-weight: 650; }
+:is(.fk-svg, .fig__stage[data-stage="focus"]) .fk-dom   { font-size: 12px; font-weight: 600; letter-spacing: 0.01em; }
+:is(.fk-svg, .fig__stage[data-stage="focus"]) .fk-key   { font-size: 12px; font-weight: 700; }
+:is(.fk-svg, .fig__stage[data-stage="focus"]) .fk-note  { font-size: 12px; font-weight: 450; font-style: italic; }
+:is(.fk-svg, .fig__stage[data-stage="focus"]) .fk-body  { font-size: 15px; font-weight: 450; line-height: 1.45; }
+:is(.fk-svg, .fig__stage[data-stage="focus"]) .fk-body-l { font-size: 17px; font-weight: 450; line-height: 1.45; }
+:is(.fk-svg, .fig__stage[data-stage="focus"]) .fk-num   { font-variant-numeric: tabular-nums; font-feature-settings: 'tnum'; }
+:is(.fk-svg, .fig__stage[data-stage="focus"]) .fk-halo  { paint-order: stroke fill; stroke: var(--fk-plate); stroke-width: 4px; stroke-linejoin: round; }
+:is(.fk-svg, .fig__stage[data-stage="focus"]) .fk-lead  { fill: none; stroke: var(--fk-lead); stroke-width: 1; }
+/* HTML prose over the stage */
+.fig__stage[data-stage="focus"] :is(.fk-body, .fk-body-l) { color: var(--fk-type); font-family: var(--font-focus); text-wrap: pretty; }
+/* The site's classes in Jost: it reads light at small sizes, so they sit a step heavier. */
+.fig__stage[data-stage="focus"] svg .t-title { font-weight: 600; }
+.fig__stage[data-stage="focus"] svg .t-label { font-weight: 600; letter-spacing: -0.005em; }
+.fig__stage[data-stage="focus"] svg .t-small { font-weight: 500; }
+.fig__stage[data-stage="focus"] svg .t-caps { font-weight: 600; letter-spacing: 0.1em; }
+.fig__stage[data-stage="focus"] svg .t-serif { font-family: var(--font-focus); font-variation-settings: normal; }
+.fig__stage[data-stage="focus"] svg .t-halo { stroke-opacity: 1; }
+.fig__stage[data-stage="focus"] .fig-tag-caps { font-family: var(--font-focus); font-weight: 600; letter-spacing: 0.1em; background: transparent; padding-inline: 0; }
+.fig__stage[data-stage="focus"] .fig-clock { font-family: var(--font-focus); background: var(--fk-paper); box-shadow: inset 0 0 0 1px var(--fk-lead); }
 
 /* HTML labels positioned over the stage (sometimes easier than SVG text) */
 .fig-tag {
@@ -387,6 +487,13 @@
   mask-image: radial-gradient(120% 110% at 50% 50%, #000 58%, transparent 100%);
 }
 .fig--hero .fig__stage[data-stage="dark"]::after { box-shadow: none; }
+/* A Focus hero: the same shape, but a crisp edge (no feathered mask) and the hairline frame,
+   square below the lens breakpoint. Provisional until the Focus hero kit (FOCUS-PASS Phase 0). */
+.fig--hero .fig__stage[data-stage="focus"] {
+  border-radius: 0;
+  -webkit-mask-image: none;
+  mask-image: none;
+}
 @media (min-width: 75rem) {
   /* Light theme: a crisp eyepiece with a soft shadow. Dark theme: feathered into the page. */
   .hero--art .fig--hero .fig__stage {
@@ -403,6 +510,9 @@
     box-shadow: var(--lens-shadow);
     pointer-events: none;
   }
+  /* Focus hero lens: a crisp cream disc with the hairline ring, no shadow */
+  .hero--art .fig--hero .fig__stage[data-stage="focus"] { border-radius: 50%; -webkit-mask-image: none; mask-image: none; }
+  .hero--art .hero__art:has(.fig__stage[data-stage="focus"])::before { display: none; }
 }
 
 /* ---------- Widths ---------- */
@@ -551,13 +661,22 @@ html:not(.js) .fig__controls { display: none; }
 
 
 /* ---------- No layout shift before mount ----------
-   The build reserves each figure's mounted shape: stage aspect (--fig-aspect[-compact])
-   and the extra height it grows below the stage (--rsv-extra[-c], measured by
-   tools/measure-figures.mjs). Steppers also reserve their controls row and the build
-   pre-renders their step captions. */
+   The build reserves each figure's mounted shape: stage aspect (--fig-aspect[-compact]) and
+   the extra height it grows below the stage (--rsv-extra[-c], measured by
+   tools/measure-figures.mjs at 1440 and 390). A Focus figure also reserves its tablet layout on
+   600–1151 px stages (--rsv-aspect-t, capped at --rsv-hmax-t, where the kit stops scaling it;
+   --rsv-extra-t measured at 768). The tablet values apply only before mount: a mounted module
+   sets --fig-aspect itself. Steppers also reserve their controls row and the
+   build pre-renders their step captions. */
 .js .fig:not(.is-mounted):not(.is-failed) { padding-bottom: var(--rsv-extra, 0px); }
+@media (min-width: 40.0625rem) and (max-width: 79.99rem) {
+  .js .fig:not(.is-mounted):not(.is-failed) { padding-bottom: var(--rsv-extra-t, var(--rsv-extra, 0px)); }
+}
 @media (max-width: 40rem) {
   .js .fig:not(.is-mounted):not(.is-failed) { padding-bottom: var(--rsv-extra-c, var(--rsv-extra, 0px)); }
+}
+@container fig (min-width: 600px) and (max-width: 1151.98px) {
+  .js .fig:not(.is-mounted):not(.is-failed) > .fig__stage { aspect-ratio: var(--rsv-aspect-t, var(--fig-aspect, 16 / 9)); max-height: var(--rsv-hmax-t, none); }
 }
 /* An info card will sit beside the stage: give the stage its final (narrower) width now. */
 @container fig (min-width: 900px) {

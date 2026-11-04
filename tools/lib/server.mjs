@@ -56,7 +56,7 @@ export function startServer(root) {
 export const VIEWPORTS = {
   desktop: { width: 1440, height: 900 },
   laptop: { width: 1280, height: 800 },
-  tablet: { width: 820, height: 1180 },
+  tablet: { width: 768, height: 1024 },   // the Focus tablet width (FOCUS-PASS: 600–1151 px layouts)
   mobile: { width: 390, height: 844, isMobile: true, hasTouch: true },
   small: { width: 360, height: 740, isMobile: true, hasTouch: true },
 };

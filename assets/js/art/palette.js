@@ -199,13 +199,15 @@ export function resolve(c) {
 }
 
 /**
- * Which art stage to use for a figure element: 'dark' on dark stages, and on light-stage
- * figures when the page theme is dark (light stages follow the page theme, so their
- * surface turns dark too). Re-render on ctx.onThemeChange for light-stage figures.
+ * Which art stage to use for a figure element: 'dark' on dark stages, 'light' on Focus
+ * stages (the cream plate is the same in both themes), and on light-stage figures the
+ * page theme (light stages follow it, so their surface turns dark too). Re-render on
+ * ctx.onThemeChange for light-stage figures.
  */
 export function stageFor(el) {
   const holder = el && el.closest ? el.closest('[data-stage]') : null;
   if (holder && holder.getAttribute('data-stage') === 'dark') return 'dark';
+  if (holder && holder.getAttribute('data-stage') === 'focus') return 'light';   // the cream plate, in both themes
   if (typeof document === 'undefined') return 'light';
   const t = document.documentElement.getAttribute('data-theme');
   if (t === 'dark') return 'dark';

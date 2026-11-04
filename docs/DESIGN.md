@@ -1,15 +1,15 @@
 # Design system
 
-The site is a calm, editorial reading experience: warm paper, impeccable long-form type, generous whitespace. Its figures are windows into a glowing microscopic world. This document lists the tokens and every component with copy-paste markup, says when to use which, and gives visual rules for figure authors. The CSS lives in `assets/css/`:
+The site is a calm, editorial reading experience: warm paper, impeccable long-form type, generous whitespace. Its figures are plates: exact, flat drawings on cream, in the Focus language. This document lists the tokens and every component with copy-paste markup, says when to use which, and gives visual rules for figure authors. The CSS lives in `assets/css/`:
 
 | File | Contents |
 |---|---|
-| `fonts.css` | `@font-face` for Fraunces, Source Serif 4, Inter (self-hosted variable woff2, latin + latin-ext) |
-| `tokens.css` | every color, size, duration; dark theme |
+| `fonts.css` | `@font-face` for Fraunces, Source Serif 4, Inter (self-hosted variable woff2, latin + latin-ext), and Jost with Didact Gothic (Greek only) for Focus stages |
+| `tokens.css` | every color, size, duration; dark theme; the Focus plate and palette |
 | `base.css` | reset, body, long-form typography (`.prose`) |
 | `layout.css` | header, progress bar, chapter menu, hero, content grid, TOC, sources, pager, footer |
 | `components.css` | callouts, Go deeper, takeaways, quiz, glossary terms, citations, popover, buttons, slider, switch, segmented, legend, stat, step dots |
-| `figures.css` | figure frame, dark/light stages, in-figure text classes, controls bar, captions |
+| `figures.css` | figure frame, stages (the Focus plate, plus dark and light), in-figure text classes (`fk-*` on the plate), controls bar, captions |
 | `chapters/chNN.css` | optional per-chapter additions (owned by chapter builders; linked automatically by the build) |
 
 Rule of thumb: **use tokens, never raw values.** If you need a value that doesn't exist, ask for a token.
@@ -19,10 +19,10 @@ Rule of thumb: **use tokens, never raw values.** If you need a value that doesn'
 ## 1. Principles
 
 1. **Reading first.** The text column is sacred: about 68 characters per line, 18–20px serif, nothing animated next to it.
-2. **Figures are windows.** The dark stage is the "luminous microscope": deep navy, soft glow, a vignette. Light stages are for charts, timelines and schematics.
+2. **Figures are plates.** Every figure, chart and hero is drawn in Focus on a cream plate with a hairline frame: flat shapes with one step of form shading, the Polychromie palette, Jost type. In each state the subject is deep and saturated and the context pale.
 3. **Quiet chrome.** UI is Inter, small, gray, and gets out of the way. Accent indigo marks only links, labels and the current state.
-4. **Calm motion.** Slow, physical easing; nothing flashes; everything respects reduced motion and pauses off-screen.
-5. **Two themes, equal care.** Every component is designed for both. The dark stage is identical in both themes.
+4. **Calm motion.** Figures move only when the reader acts, on springs; nothing flashes; everything respects reduced motion and does no work off-screen.
+5. **Two themes, equal care.** Every component is designed for both. The Focus plate is identical in both themes.
 
 ---
 
@@ -42,23 +42,27 @@ Rule of thumb: **use tokens, never raw values.** If you need a value that doesn'
 | `--accent-soft`, `--accent-line` | translucent accent | | hover fills, underlines |
 | `--success`, `--danger` (+ `-soft`) | | | quiz feedback only |
 | `--key`, `--clinic`, `--note` (+ `-ink`, `-tint`) | indigo, teal, bronze | | callout identities |
-| `--chart-1…5`, `--chart-muted`, `--chart-grid`, `--chart-axis` | | | data series on light stages |
+| `--chart-1…5`, `--chart-muted`, `--chart-grid`, `--chart-axis` | | | data series (print inks on a Focus plate) |
 
 ### Cell & molecule palette (both themes, PLAN §4)
-`--c-healthy #E9C9A1` · `--c-cancer #B65FD8` · `--c-cd8 #4C8DFF` · `--c-cd4 #2EC4C9` · `--c-treg #8C95C9` · `--c-bcell #F2B33D` · `--c-antibody #F2B33D` · `--c-nk #FF8A3D` · `--c-macrophage #FF7A6B` · `--c-m2 #B7727E` · `--c-dc #4FD18B` · `--c-neutrophil #F4A6C8` · `--c-mdsc #A7A35A` · `--c-fibroblast #9C8F80` · `--c-bacteria #B5D94A` · `--c-virus #FF4D5E` · `--c-mhc #D9DEEA` · `--c-self-peptide #E9C9A1` · `--c-neo-peptide #FF3D7F` · `--c-inhibit #E5484D` · `--c-activate #3DDC97` · `--c-drug #F2B33D` (+ `--c-drug-outline #FFF`) · `--c-mast #C9C2D6` (mast cell; `--c-mast-deep #6E6680`, 5.1:1 on paper; granules `--c-mast-granule #5B5FA8`; in JS `ctx.colors.mast`, `ctx.colors.deep.mast`, `ctx.colors.stroke.mast`, `ctx.colors.mastGranule`).
+The Polychromie entity palette. `tokens.css` defines it on `.fig[data-stage="focus"]`, so a Focus figure and its HTML chrome (legend swatches, chips, info cards, badges) read it in both themes; `:root` holds the palette of the dark and light stages. Figures draw with the kit's `PALETTE`, `ROLE` and `tone()` (`assets/js/focus/tokens.js`), which hold the same anchors; keep the two in sync.
 
-Each has a `-deep` twin (e.g. `--c-cd8-deep #3C6EC5`) with ≥ 4.6:1 contrast on paper: use it for strokes and text on **light** stages in the light theme, and the base color for fills. Light stages turn dark in the dark theme, where the base colors read best. In JS, `ctx.colors.stroke.cd8` picks the right one for you (`ctx.colors.cd8` and `ctx.colors.deep.cd8` are the raw values).
+`--c-healthy #D0C2AF` · `--c-cancer #74417C` · `--c-cd8 #366C97` · `--c-cd4 #74A8B8` · `--c-treg #7D839D` · `--c-bcell #EDB87A` · `--c-antibody #EDB87A` · `--c-nk #B6744C` · `--c-macrophage #E58B55` · `--c-m2 #C0869C` · `--c-dc #3E6F54` · `--c-neutrophil #E6C8CE` · `--c-mast #B5A7B9` (granules `--c-mast-granule #454482`) · `--c-mdsc #7C813E` · `--c-fibroblast #BFB6AE` · `--c-bacteria #A6C15E` · `--c-virus #DA553A` · `--c-mhc #E7E4DD` · `--c-self-peptide #A79A91` · `--c-neo-peptide #DA553A` · `--c-inhibit #971140` · `--c-activate #49988B` · `--c-drug #EDB87A` (+ `--c-drug-outline #1D1C1A`: the drug's outline is ink).
+
+Each has a `-deep` twin (e.g. `--c-cd4-deep #3D7281`): the identity tone darkened to at least 4.6:1 on the plate, for lines and text in that colour. Use the base colour for fills. In JS, `ctx.colors.stroke.<name>` gives the `-deep` value on a Focus stage (`ctx.colors.<name>` and `ctx.colors.deep.<name>` are the raw values), and so does the chart kit's `C.stroke(name)` on a Focus plate, in both page themes.
 
 ### Stage tokens
-`--stage-dark-a #0B1024` (edge) → `--stage-dark-b #131B36` (center glow), `--stage-dark-ink #E9ECF6`, `--stage-dark-ink-2 #A9B1CC`, `--stage-dark-ink-3`, `--stage-dark-line`, `--stage-dark-grid`, `--stage-dark-border`.
-Inside any `.fig__stage` use the **stage-aware** variables, which switch between dark and light stages: `--fg`, `--fg-2`, `--fg-3`, `--line`, `--grid`, `--halo` (a background-colored outline for text), `--stage-focus`.
+**The Focus plate** (the same in both themes; the kit's `INK` holds the same values): `--fk-plate #F4EDE2` (the plate), `--fk-paper #F8F4EA` (cream stock: loupe interiors, the gaps between cells), `--fk-frame #D5CCC1` (the hairline frame), `--fk-type #1D1C1A` (type, 14.6:1), `--fk-type-2 #4E4941` (glosses, 7.7:1), `--fk-type-3 #645E55` (context labels, 5.5:1), `--fk-lead #90847A` (leaders, rims, ticks).
+Inside any `.fig__stage` use the **stage-aware** variables: `--fg`, `--fg-2`, `--fg-3`, `--line`, `--grid`, `--halo` (a background-coloured outline for text), `--stage-focus`. On a Focus stage they are the `--fk-*` inks, and the page tokens a stage can read (ink, paper, surface, rule, accent, the outcome colours and the chart colours) are fixed to their light values, so nothing from the dark page theme lands on the cream.
+The dark stage's tokens (`--stage-dark-a`, `-b`, `-ink`, `-ink-2`, `-ink-3`, `-line`, `-grid`, `-border`) serve `stage: dark`.
 
 ### Type
 | Token | Value | Use |
 |---|---|---|
 | `--font-display` | Fraunces | titles, headings, key ideas, pull quotes |
 | `--font-body` | Source Serif 4 | reading text, captions |
-| `--font-ui` | Inter | UI, labels, figure text |
+| `--font-ui` | Inter | UI, labels, controls |
+| `--font-focus` | Jost, with Didact Gothic for Greek | all type inside a Focus stage |
 | `--text-body` | 18 → 20px | body |
 | `--text-lead` | 20 → 24px | first paragraph |
 | `--text-sm` | 16–17px | captions, notes, sources |
@@ -147,7 +151,7 @@ The easiest way to get the exact header and footer is to copy them from `_sample
 * Every direct child sits in `content` by default.
 * `.is-wide` / `.fig--wide` → up to `--wide` (72rem). `.is-full` / `.fig--full` → edge to edge.
 * On phones every column collapses to the screen minus 16px gutters. Nothing may overflow horizontally (`tools/check.mjs` tests 390px).
-* **Hero** (`.hero`): kicker (Part), numeral, label ("Chapter 4"), title, dek, meta (reading time, figure count). Optional hero figure (frontmatter `hero: <figure-id>` → `.hero--art .hero__art > .fig.fig--hero`): a round "lens" into the microscope beside the title on wide screens (≥ 75rem; crisp edge with a soft shadow in the light theme, feathered into the page in the dark theme, via `--lens-feather` / `--lens-shadow`), a soft-edged 2:1 band under the dek on narrower screens. With a lens, the title and dek share a 28.5rem column (`--hero-text-w`) and the title's size is capped by its longest word (`--title-longest`, emitted by the build), so a title of any length wraps beside the lens and never runs under it (checked for every chapter from 360 to 2560 px wide). Minimal frame: no number, title, controls or caption. Reference pages (glossary, sources) use the quieter `.hero--page`.
+* **Hero** (`.hero`): kicker (Part), numeral, label ("Chapter 4"), title, dek, meta (reading time, figure count). Optional hero figure (frontmatter `hero: <figure-id>` and `hero_stage: focus` → `.hero--art .hero__art > .fig.fig--hero`): a round lens beside the title on wide screens (≥ 75rem), a crisp cream disc with the hairline ring, and a square 2:1 band with the hairline frame under the dek on narrower screens; both the same in either theme. With a lens, the title and dek share a 28.5rem column (`--hero-text-w`) and the title's size is capped by its longest word (`--title-longest`, emitted by the build), so a title of any length wraps beside the lens and never runs under it (checked for every chapter from 360 to 2560 px wide). Minimal frame: no number, title, controls or caption. Reference pages (glossary, sources) use the quieter `.hero--page`.
 * **TOC** (`details.toc`): the build lists every `h2` (+ Takeaways, Sources). Below 75rem it's a collapsed "In this chapter" disclosure at the top of the article. From 75rem up it becomes a fixed rail in the left margin that appears after the hero and fades away whenever a wide figure passes behind it. Scroll-spy marks the current section (`aria-current`).
 * **Chapter end** (build, POLISH S3): after the takeaways comes a **Next card** (`nav.next-chapter > a.next-card`). It shows the next chapter's label, title, the first sentence of its subtitle, its reading time and a small round lens with that chapter's live hero figure (`.fig--hero.fig--lens`, lazy-loaded like any figure). Then **Sources**, collapsed (`details.sources-block` with the "Sources (N)" heading in its summary). `site.js` opens it before any jump to `#src-n` or `#sources`, and each cited source ends with a ↩ link to its first citation (`a.src-up`). Last comes the **pager** (`nav.pager`), which keeps only "Previous" on chapters, because Next is the card above. The last chapter shows an **end-of-book panel** (`section.book-end`) instead of a Next card: the frontmatter `coda:` text plus Glossary, All sources, About and Start again (Chapter 1).
 * **Pull quote** (`blockquote.pullquote`, written as HTML in a draft, `aria-hidden` because it repeats the text): a quiet epigraph, not a heading. It is centered in a 28rem column under a short accent rule, in light Fraunces at about 1.25–1.5rem in `--ink-2`, with less space below than above.
@@ -242,7 +246,7 @@ Draft: `{{mhc|MHC molecules}}` (or `{{mhc}}` to use the glossary's term name, lo
 Hovering or focusing a citation previews the source. Clicking jumps to it, highlights it (`:target`), and adds a "↩ Back to text" link. The build turns `doi:…` and `PMID …` into links.
 
 ### Figure frame
-See `docs/FIGURES.md` §2 for the full markup. Classes: `.fig` (`--wide`, `--full`, `--hero`), `.fig__head`, `.fig__label`, `.fig__title`, `.fig__stage[data-stage="dark|light"]`, `.fig__fallback`, `.fig__controls`, `.fig__caption`, `.fig__steps > .fig__step(.is-active)`. States: `.is-loading`, `.is-mounted`, `.is-failed`, `.is-compact`, `.is-offscreen`.
+See `docs/FIGURES.md` §2 for the full markup. Classes: `.fig` (`--wide`, `--full`, `--hero`), `.fig__head`, `.fig__label`, `.fig__title`, `.fig__stage[data-stage="focus|dark|light"]`, `.fig__fallback`, `.fig__controls`, `.fig__caption`, `.fig__steps > .fig__step(.is-active)`. States: `.is-loading`, `.is-mounted`, `.is-failed`, `.is-compact`, `.is-offscreen`.
 
 ### Controls
 Built by `ctx.ui.*` (see FIGURES.md §6). The markup is also usable on hand-written pages:
@@ -276,8 +280,8 @@ Step dots: `.step-dots > button.step-dot[aria-current="step"|.is-done][data-tip]
 Built by `ctx.ui.chips`, `ctx.ui.infoCard`, `ctx.ui.badge` / `badgeHTML`, `ctx.badgeSVG`, `ctx.tag`, `ctx.ui.clock` (API: FIGURES.md §6b). When to use which:
 * **Chips** (`.chips` › `.chip[aria-pressed]`, `variant: 'card'` for tiles with a description line): choosing *things* (targets, therapies, cell types), single or multi. Use a segmented control for 2–4 mutually exclusive *modes*, and a switch for on/off.
 * **Info card** (`.info-card`): the details of the current selection. It sits beside the stage on wide figures (`fig__main.has-side`, ≥ 900px) and becomes an inline panel under the stage on phones. Never a modal or bottom sheet.
-* **Outcome badges** (`.badge--yes|partial|no|varies`, glyphs ✓ ≈ ✕ ~; tokens `--yes --partial --no --varies`, brighter inside dark stages): the verdict of a recognition, test or treatment. Shape and color always travel together.
-* **Stage HUD** (`.fig__hud`): corner stacks over the stage. **Tags** (`.fig-tag-caps`: "Illustrative", "Not to scale", "Time compressed", top right, two at most) and the **clock** (`.fig-clock`: clock icon + tabular time, top left). Both are quiet, small-caps or tabular Inter, and never interactive.
+* **Outcome badges** (`.badge--yes|partial|no|varies`, glyphs ✓ ≈ ✕ ~; tokens `--yes --partial --no --varies`, fixed to their light values on a Focus plate): the verdict of a recognition, test or treatment. Shape and color always travel together.
+* **Stage HUD** (`.fig__hud`): corner stacks over the stage. **Tags** (`.fig-tag-caps`: "Illustrative", "Not to scale", "Time compressed", top right, two at most) and the **clock** (`.fig-clock`: clock icon + tabular time, top left). Both are quiet, in small caps or tabular figures (Jost on a Focus plate, where the clock sits on a cream chip with a hairline), and never interactive.
 
 ### Popover
 `.popover` (+ `.popover--tip` for small figure tooltips) is a single floating element managed by `ui/popover.js` (`new Floating().show(anchor, html)`). Don't build other tooltip systems.
@@ -291,7 +295,7 @@ Built by `ctx.ui.chips`, `ctx.ui.infoCard`, `ctx.ui.badge` / `badgeHTML`, `ctx.b
 
 | Draft | Page |
 |---|---|
-| frontmatter `title`, `subtitle`, `part`, `reading_time`, `hero` | hero |
+| frontmatter `title`, `subtitle`, `part`, `reading_time`, `hero`, `hero_stage` | hero |
 | first paragraph | `.lead` with drop cap |
 | `## Heading` / `### Sub` | `h2`/`h3` with ids and anchor links; h2s feed the TOC |
 | `{{id|text}}`, `{{id}}` | glossary term link |
@@ -306,51 +310,61 @@ Built by `ctx.ui.chips`, `ctx.ui.infoCard`, `ctx.ui.badge` / `badgeHTML`, `ctx.b
 
 ## 8. Visual guidance for figure authors
 
+The binding rules are FIGURE-AUDIT §4; how each part is drawn is in the kit's `assets/js/focus/README.md`; the builder's workflow is `docs/BUILD.md`. This section is the short version.
+
 ### Stages
-* **Dark stage** (`stage: dark`): biology. Deep navy radial gradient, fine grain, vignette. Cells glow softly. Identical in both page themes. Labels in `--fg` (near white), secondary in `--fg-2`.
-* **Light stage** (`stage: light`): charts, timelines, schematics, maps. Paper/surface background with ink lines; follows the page theme. Use `-deep` palette variants for strokes and text, base colors for fills, and `--chart-*` tokens for data series.
-* One stage per figure. Don't put dark panels inside light stages or the reverse.
+* **The Focus plate** (`stage: focus`) holds every figure, chart and hero: `--fk-plate` cream, square corners, a 1 px hairline frame drawn above the drawing (so art that runs to the edge keeps it), no shadow, no dust. It is identical in both page themes. The kit draws into it with `focusStage`.
+* One stage per figure: no panels of another stage inside it. Charts inside a scene sit on the same plate.
+* `figures.css` also styles `stage: dark` (deep navy, identical in both themes) and `stage: light` (paper, follows the page theme), which the dev samples use.
 
 ### Composition
-* One idea per figure. One focal point per step. Use motion to direct the eye, not to decorate.
-* Leave air: ~6–8% of the stage width as a margin around the main subject, and keep labels clear of the rounded corners.
-* Depth: subject in full color and glow; context (neighboring cells, tissue) at 5–15% opacity, out of focus.
-* No faces or eyes on cells. Recognizable by silhouette, texture, color, and always a label.
+* One idea per figure. One subject per state, deep and saturated (`emph: 'subject'`); context pale (`'context'`); background faint (`'faint'`). To point at something, make it the subject: never a new hue, a glow or a flash.
+* Few objects. Stage the "why": show the mechanism, count the outcome, and name what changed where it changed.
+* Flat shapes with one step of form shading, lit from the upper left. No glow, blur, gradients, noise or fog.
+* Leave air: about 6–8 % of the stage width round the subject. Fills that should reach the plate's edges (a cytoplasm wash, a membrane) run from `L.x0` to `L.x1`.
+* No faces or eyes on cells. A cell is known by its silhouette and nucleus, its tone, and its name.
 
 ### Labels inside figures
-| Class | Size (user units) | Rendered floor | Use |
-|---|---|---|---|
-| `t-title` | 18 | 15px | rare in-figure headings |
-| `t-label` | 15, weight 560 | 13px | names of things |
-| `t-small` | 13, `--fg-2` | 12px | secondary annotations, values |
-| `t-caps` | 12 uppercase | 11px | axis titles, region names |
+| Class | Size, weight | Use |
+|---|---|---|
+| `fk-name` | 15, 600 | names of things |
+| `fk-gloss` | 13, 450 | gloss lines under a name |
+| `fk-ctx` | 12.5, 500 | context labels |
+| `fk-head` | 17, 600 | in-stage headings |
+| `fk-caps` | 12, 600, uppercase, tracked | region names, axis titles |
+| `fk-zone` | 13, 500 (650 when active) | readout zones |
+| `fk-dom` | 12, 600 | domain names on molecules |
+| `fk-key`, `fk-note` | 12, 700 / 12 italic | badge numbers / short notes |
+| `fk-read` | 40, 500, tabular | large readouts |
+| `fk-body`, `fk-body-l` | 15 / 17, 450, line height 1.45 | short in-stage prose, in SVG or in HTML over the stage |
 
-* Labels sit horizontally, never rotated. Connect them with thin leader lines (`.leader`, 1px non-scaling, `--line`) ending in a 2–3px dot (`.leader-dot`).
-* Add `t-halo` when a label crosses a busy background.
-* Keep in-figure text short (1–4 words). Explanations belong in the HTML caption.
-* Numbers in charts: `t-num` (tabular).
+* Sizes are SVG user units, and a Focus layout is drawn at 1 unit = 1 CSS px at the narrowest stage it serves (`desktop` 1152, `tablet` 600, `compact` 328), so they are the rendered sizes: at least 12 px at every width from 360 to 1600 px. `fk-num` sets tabular figures.
+* The site's `.t-*` classes scale with the stage. Inside a Focus stage they belong to charts only, where they render in Jost.
+* Labels sit horizontally, never rotated. A leader (`fk-lead`, 1 px) leaves the side of the label that faces its target and ends on a dot. Labels never overlap, never sit on drawn art, and leaders never cross: the kit's `audit()` checks all three.
+* A label is a name and at most a few short gloss lines. Explanations belong in the caption. Entities a reader may ask about are named on hover, tap or keyboard (`namer()`), in a card inside the plate.
+* The kit sets text colour inline (`tone(…).text`, at least 4.6:1 on the plate).
 
 ### Color
-* Use the entity palette consistently: a CD8 T cell is always `--c-cd8`, wherever it appears on the site.
-* Inhibitory signals: `--c-inhibit` **plus** a minus/bar glyph. Activating: `--c-activate` **plus** a plus/arrow glyph. Never color alone.
-* Highlights: brighten (white core, stronger glow) rather than introducing new hues.
+* One palette everywhere: a killer T cell is always the `cd8` tone; molecules take the kit's roles (`ROLE`).
+* Inhibitory signals are a carmine "−" chip, activating ones a viridian "+" chip; a chip is on, silent or off. Never colour alone.
+* Highlight by emphasis, never by a new hue.
 
-### Phones
-* Prefer **re-layout over shrinking**: switch to a portrait viewBox (~400 units wide, aspect 4:5 or 5:7) below 600px of stage width. Stack side-by-side scenes vertically and move legends below the stage.
-* Rendered text ≥ 13px for labels (automatic with the `.t-*` classes when `ctx.createSVG` is used).
-* Touch targets ≥ 40px. Never hide information behind hover only.
+### Phones and tablets
+* **Re-layout, don't shrink.** The kit picks `compact` below 600 px of stage width, otherwise the widest layout the stage can hold at scale 1 (`tablet` from 600, `desktop` from 1152). Stack side-by-side scenes vertically; move keys below the stage or into the name card.
+* The compact layout fits in about 1.3 screens of height.
+* Tap targets for controls are at least 44 px; the kit pads thin molecules to a hit area of at least 24 px. Never hide information behind hover alone: naming works on tap and keyboard too.
 
 ### Motion
-* Durations 0.6–1.8s for meaningful moves, 0.3–0.5s for fades. Easing `so.inOut`, arrivals `so.out`.
-* Idle motion is subtle (scale ≤ 1.5%, rotation ≤ 4°) and always via `ctx.ambient`.
-* Nothing flashes or strobes, and loops never run off-screen.
+* Nothing moves on its own: no ambient loops, idle breathing or drift. Motion follows a step or a control.
+* Steps ease with `F.EASE.move` (positions and turns, 0.9 s) and `F.EASE.fade` (opacity, 0.45 s); controls and drags drive springs (`F.settle`).
+* Reduced motion lands on end states. Nothing flashes or strobes, and nothing runs off-screen.
 
 ---
 
 ## 9. Accessibility rules (whole site)
 
 * Semantic HTML: one `h1`, ordered headings, lists for lists, `button` for actions, `a` for navigation.
-* Visible focus everywhere (`:focus-visible` ring in accent; on dark stages `--stage-focus`).
+* Visible focus everywhere (`:focus-visible` ring in accent; inside stages `--stage-focus`).
 * Text contrast ≥ 4.5:1 (tokens are tuned for it; check new combinations).
 * Figures: description via alt text, keyboard-operable controls, announcements via `aria-live`.
 * `prefers-reduced-motion` honored by CSS (durations → 0, smooth scrolling off) and JS (`ctx.reducedMotion`).

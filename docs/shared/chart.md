@@ -31,7 +31,7 @@ The kit does **not** own the stage, the stepper or the controls: you still call 
 ### Themes
 `chartRoot(parent, { theme })` creates the `<g class="ck ck--light|ck--dark">` that every chart should live in. `theme: 'auto'` (default) reads the enclosing stage: `data-stage="dark"` → `'stage-dark'`, else `'light'`. All `C.*` tokens resolve inside it:
 
-| Token | Light stage (follows page theme) | `stage-dark` (FIGURE-AUDIT §4.1) |
+| Token | Light stage (follows page theme) | `stage-dark` (dark stages) |
 |---|---|---|
 | `C.s1 … C.s5`, `C.series(i)` | `--chart-1…5` | dark-theme chart ramp (same hues, lifted) |
 | `C.ink`, `C.ink2`, `C.ink3` | `--fg`, `--fg-2`, `--fg-3` | stage-dark inks |
@@ -39,10 +39,12 @@ The kit does **not** own the stage, the stepper or the controls: you still call 
 | `C.surface` | stage background (`--halo`): marker rings, label halos | |
 | `C.accent` | `--accent` | stage focus blue |
 | `C.hover` | 5 % ink wash (row hover / selection band) | |
-| `C.stroke(name)` | entity line/text color: `-deep` variant in the light page theme, base in the dark theme (e.g. `C.stroke('virus')`) | base color |
+| `C.stroke(name)` | entity line/text color: `-deep` variant in the light page theme, base in the dark theme; `-deep` in both themes on a Focus plate (e.g. `C.stroke('virus')`) | base color |
 | `C.fill(name)` | entity fill (`--c-<name>`) | same |
 
 Entity names are the palette keys in kebab case (`cd8`, `virus`, `neo-peptide`, …). FIGURE-AUDIT §4.20: series use `C.s1…5` unless the series *is* an entity.
+
+**On a Focus stage** (every chart in the guide, FIGURE-AUDIT §4 rule 1), `'auto'` gives `'light'`. The plate fixes the tokens these resolve to (`--fg*`, `--grid`, `--halo`, `--accent`, and `--chart-*` as print inks for the cream) to the same values in both page themes, `C.fill` reads the Focus palette, and the `.t-*` text classes render in Jost. So a chart on the plate looks the same in both themes.
 
 If you also draw with `ctx.colors` (canvas, gradients), redraw in `ctx.onThemeChange`. Kit marks themselves need no redraw.
 

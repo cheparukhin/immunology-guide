@@ -5,6 +5,7 @@ subtitle: Nearly every cell in your body displays a continuous sample of the pro
 part: I
 reading_time: 26
 hero: ch04-hero
+hero_stage: focus
 ---
 
 In the early 1980s, Alain Townsend and colleagues were working out what killer T cells recognize on cells infected with influenza. A major share of the T cells targeted the virus's nucleoprotein,[^42] which coats the viral genetic material inside the infected cell, where the {{antibody|antibodies}} of [Chapter 3](03-adaptive.html) cannot reach it. In 1986 the group showed that these T cells would attack uninfected cells that had only been bathed in a short synthetic fragment of the nucleoprotein.[^2]

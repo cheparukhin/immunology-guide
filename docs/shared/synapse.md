@@ -74,7 +74,7 @@ ctx.ui.stepper({ steps: [
 
 ## Notes
 
-* Labels are the figure's job; use `point()` for leader targets. Keep molecular names in a toggle or "i" chips (rule 22).
+* Labels are the figure's job; use `point()` for leader targets. Name molecules as FIGURE-AUDIT §4 rule 22 says.
 * Glyph sizes ≥ 24 give high detail; at the default 40 the CDR loops, sockets and plugs read clearly.
 * Light stages: pass `stage: ctx.artStage` and rebuild on theme change.
 * The scene draws at most ~40 molecule glyphs; fine for SVG.

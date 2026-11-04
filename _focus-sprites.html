@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Focus sprites (dev) · Self &amp; Other</title>
+  <meta name="robots" content="noindex">
+  <meta name="description" content="Developer page: a crowd of about 400 Focus cells drawn on canvas from the kit's own glyphs, responding to the reader.">
+  <script>document.documentElement.classList.add('js');</script>
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/css/fonts.css">
+  <link rel="stylesheet" href="assets/css/tokens.css">
+  <link rel="stylesheet" href="assets/css/base.css">
+  <link rel="stylesheet" href="assets/css/components.css">
+  <link rel="stylesheet" href="assets/css/figures.css">
+  <style>
+    body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--font-ui); }
+    main { max-width: 1184px; margin: 0 auto; padding: 28px 16px 72px; }
+    h1 { font-family: var(--font-display); font-weight: 520; font-size: 1.8rem; margin: 0 0 6px; }
+    h2 { font-size: 1.05rem; font-weight: 650; margin: 36px 0 8px; }
+    .lede { color: var(--ink-2); margin: 0 0 8px; max-width: 70ch; line-height: 1.5; }
+    .lede code { font-size: 0.85em; }
+    .fig { margin-block: 18px 24px; }
+    #perf, #audit { font: 12.5px/1.5 ui-monospace, Menlo, monospace; white-space: pre-wrap; overflow-wrap: anywhere; margin: 0; color: var(--ink-2); background: var(--paper-2); box-shadow: inset 0 0 0 1px var(--rule); padding: 12px 14px; }
+    .spacer { height: 140vh; display: grid; place-items: center; color: var(--ink-3); font-size: var(--text-xs); }
+  </style>
+</head>
+<body>
+<main>
+  <h1>Focus sprites</h1>
+  <p class="lede">Development page for <code>assets/js/focus/sprites.js</code> (API: the kit's <code>README.md</code>, "Canvas sprites"). About 400 cells drawn on a canvas from the kit's own glyphs: one bitmap per kind, variant, direction and emphasis, at the stage's pixel density. Nothing moves until you act: drag through the crowd, or pick the subject. Hover or tap names a cell; Tab reaches one of each kind and the arrow keys move between cells. <code>?n=</code> sets the number of cells.</p>
+
+  <figure class="fig" id="d-crowd" data-fk-demo="d-crowd">
+    <header class="fig__head"><span class="fig__title">A crowd in a lymph node's T-cell zone (<code>crowd</code>)</span></header>
+    <div class="fig__stage" data-stage="focus"></div>
+    <div class="fig__controls"></div>
+    <figcaption class="fig__caption"><p>The three dendritic cells are SVG in the root, above the canvas, and are named by the namer as usual; every lymphocyte is a canvas sprite. The cells spring back once you let go, and the loop stops when they settle.</p></figcaption>
+  </figure>
+
+  <h2>Frame rate</h2>
+  <pre id="perf">Drag through the crowd, or press “Measure”.</pre>
+
+  <h2>Audit</h2>
+  <pre id="audit"></pre>
+
+  <div class="spacer">Below the fold: the crowd stops drawing while it is off-screen (see <code>stats.skipped</code>).</div>
+</main>
+<script type="module" src="assets/js/focus/dev/sprites-demo.js"></script>
+</body>
+</html>

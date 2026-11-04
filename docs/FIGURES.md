@@ -1,6 +1,6 @@
 # Building figures: the module contract
 
-Every interactive figure on the site is one ES module, `assets/js/figures/<figure-id>.js`, loaded only when the reader scrolls near it. This document is the contract between those modules and the page. The reference implementations are worth reading in full before you start:
+Every interactive figure on the site is one ES module, `assets/js/figures/<figure-id>.js`, loaded only when the reader scrolls near it. This document is the contract between those modules and the page. Every figure in the guide is drawn in Focus on the kit in `assets/js/focus/` (API and conventions: its `README.md`); the builder's workflow is `docs/BUILD.md`, and the reference Focus figures are `ch05-thymus`, `ch07-tme` and `ch08-blockade` (and `ch04-hero` for a hero). The demo modules below show the rest of the contract (stepper, canvas, charts, the UI kit) on the dark and light stages of the sample page:
 
 | File | Shows |
 |---|---|
@@ -10,7 +10,7 @@ Every interactive figure on the site is one ES module, `assets/js/figures/<figur
 | `assets/js/figures/demo-kit.js` | The **UI kit** (§6b) in an explorer: card chips, a multi-select chip tray, `infoCard` beside/under the stage, ✓ ≈ ✕ ~ badges (card + on stage), `ctx.tag`, art cells with signal icons and drug antibodies. `demo-sim.js` also shows `ctx.ui.clock`, two stage tags and `playPause({ loop })` |
 | `assets/js/figures/demo-hero.js` | A chapter **hero** figure drawn entirely with the art library (`tissueField`, `macrophage`, `bacterium`, `neutrophil`), with art animation helpers registered via `ctx.track` |
 
-All of them run on `_sample.html` (built from `content/drafts/_sample.md`). Visual rules (stage types, colors, label sizes, phones) are in `docs/DESIGN.md` §8. Cells and molecules come from the illustration library in `assets/js/art/`, documented in `docs/ART.md` (see §14 below). `demo-stepper` draws its macrophage by hand only because its membrane morphs procedurally; use the library for everything it covers.
+All of them run on `_sample.html` (built from `content/drafts/_sample.md`). Visual rules (stages, colors, label sizes, phones) are in `docs/DESIGN.md` §8 and, binding, in `docs/aggregate/FIGURE-AUDIT.md` §4. Cells and molecules come from the Focus kit (§14).
 
 ---
 
@@ -32,6 +32,8 @@ export default function mount(fig, ctx) {
 }
 ```
 
+A Focus figure starts instead from the kit's quick start (`assets/js/focus/README.md`): `focusStage(ctx, { layouts, draw })` creates the SVG, picks and fits a layout and sets the aspect.
+
 Then:
 
 ```bash
@@ -49,7 +51,7 @@ Writers declare figures in their draft (`content/drafts/NN-slug.md`, format in P
 :::figure ch04-mhc1-pathway
 title: The shop window
 kind: stepper
-stage: dark
+stage: focus
 steps:
   1. **Make** — The cell builds proteins from its genes.
   2. **Chop** — The proteasome cuts some of them into short peptides.
@@ -60,13 +62,13 @@ alt: A cell shown in cross-section…
 The build (`tools/build-content.mjs`) turns that into:
 
 ```html
-<figure class="fig fig--wide" id="fig-4-2" data-figure="ch04-mhc1-pathway" data-stage="dark"
+<figure class="fig fig--wide" id="fig-4-2" data-figure="ch04-mhc1-pathway" data-stage="focus"
         data-kind="stepper" aria-labelledby="fig-4-2-title" aria-describedby="fig-4-2-desc">
   <header class="fig__head">
     <span class="fig__label">Figure 4.2</span>
     <span class="fig__title" id="fig-4-2-title">The shop window</span>
   </header>
-  <div class="fig__stage" data-stage="dark">
+  <div class="fig__stage" data-stage="focus">
     <div class="fig__fallback" id="fig-4-2-desc"><p>…alt text…</p></div>
   </div>
   <div class="fig__controls"></div>
@@ -78,15 +80,15 @@ The build (`tools/build-content.mjs`) turns that into:
 | Draft field | Where it goes |
 |---|---|
 | `title` | figure header (and `ctx.title`) |
-| `stage` | `data-stage` → dark or light stage styling |
+| `stage` | `data-stage`: `focus` (the Focus plate, the same in both themes; every guide figure), `dark` (the same in both themes) or `light` (follows the page theme). Default `dark` |
 | `alt` | the fallback text. It is shown if JS fails, and is the screen-reader description once mounted |
-| `steps` | `ctx.steps`: `[{ title, html, text }]`. Use them verbatim as stepper captions (`**Title** — caption` gives a title) |
+| `steps` | `ctx.steps`: `[{ title, html, text }]`. Use them verbatim as stepper captions (`**Title** — caption` gives a title). A caption change is made here, never in the module |
 | `caption` *(optional)* | a static caption paragraph under the figure |
 | `width` *(optional)* | `wide` (default, up to 72rem), `text` (column width) or `full` (edge to edge) |
 | `aspect` *(optional)* | initial stage aspect, e.g. `aspect: 16:9 4:5` (desktop, phone). Prevents layout shift before mount |
 | `goal`, `spec`, `data`, `kind` | for you, the builder. `spec`, `goal` and `data` never reach the page |
 
-Hero figures: frontmatter `hero: <figure-id>` puts a figure under the chapter title. If a `:::figure` block with that id exists, its alt text is used. Otherwise the hero is decorative (`aria-hidden`), so it must not contain controls.
+Hero figures: frontmatter `hero: <figure-id>` puts a figure under the chapter title, and `hero_stage:` sets its stage (`focus`, or the default `dark`) both there and in the previous chapter's Next card; a hero `:::figure` block's own `stage:` wins. If a `:::figure` block with that id exists, its alt text is used. Otherwise the hero is decorative (`aria-hidden`), so it must not contain controls.
 
 Never hand-edit the generated HTML. If you need per-chapter CSS, create `assets/css/chapters/chNN.css` (the interlude uses `chapters/interlude-history.css`) and re-run the build. It gets linked automatically, and `tools/check.mjs` warns if it isn't.
 
@@ -128,9 +130,9 @@ export default function mount(figureEl, ctx) → api | Promise<api> | undefined
 | `ctx.compact` | stage narrower than 600px → use your phone layout |
 | `ctx.width`, `ctx.height` | stage size in CSS px |
 | `ctx.visible` | any part of the figure on screen |
-| `ctx.theme` | page theme `'light' \| 'dark'` (the dark stage looks the same in both) |
+| `ctx.theme` | page theme `'light' \| 'dark'` (the Focus plate and the dark stage look the same in both) |
 | `ctx.colors` | palette read from CSS tokens (see below) |
-| `ctx.artStage` | `'dark' \| 'light'`: the `stage` option for art-library factories (= `stageFor(fig)`; follows the page theme on light stages) |
+| `ctx.artStage` | `'dark' \| 'light'`: the `stage` option for art-library factories: `'dark'` on a dark stage, `'light'` on a Focus stage, the page theme on a light stage |
 | `ctx.hero` | `true` for a chapter-hero figure (§13) |
 
 ### Drawing helpers
@@ -140,17 +142,17 @@ export default function mount(figureEl, ctx) → api | Promise<api> | undefined
 | `ctx.svg(tag, attrs, parent)` | create an SVG element. camelCase attrs become kebab-case (`strokeWidth` → `stroke-width`), and `text:` sets textContent |
 | `ctx.h(tag, attrs, ...children)` | create an HTML element (`onClick`, `class`, `style`, `dataset`, `html`, `text`) |
 | `ctx.radialGradient(svg, stops, opts)` / `ctx.linearGradient(...)` | returns `url(#id)`. `stops: [[offset, color, opacity?], …]` |
-| `ctx.glowFilter(svg, { blur, strength })` | returns `url(#id)` for a soft glow. Use it on a few elements; prefer gradient halos for crowds |
+| `ctx.glowFilter(svg, { blur, strength })` | returns `url(#id)` for a soft glow (dark stages only; a Focus stage has no glow or gradients). Use it on a few elements; prefer gradient halos for crowds |
 | `ctx.canvas({ maxDpr = 2 })` | `{ el, g, width, height, dpr, clear(), fit() }`: canvas filling the stage, DPR ≤ 2, auto-resized before your `onResize` handlers. Draw in CSS px |
 | `ctx.setAspect(desktop, compact?)` | stage aspect: numbers or `'16/9'`. `'auto'` = height from content |
-| `ctx.addDust()` | faint drifting dust behind the drawing (dark stages); off for reduced motion and off-screen. **Heavy on full-width (`fig--full`) and very tall stages** (one large animated layer): use it on wide/text figures only, and skip it when the art library's `tissueField` / `particleField` already provides texture |
+| `ctx.addDust()` | faint drifting dust behind the drawing (dark stages; hidden on a Focus stage); off for reduced motion and off-screen. **Heavy on full-width (`fig--full`) and very tall stages** (one large animated layer): use it on wide/text figures only, and skip it when the art library's `tissueField` / `particleField` already provides texture |
 | `ctx.pxPerUnit(svg)` | rendered CSS px per SVG user unit |
 | `ctx.refreshTextScale()` | call after changing an SVG's viewBox outside `onResize` |
 | `ctx.alpha(color, a)`, `ctx.mix(hexA, hexB, t)` | color helpers |
 | `ctx.random(seed)` | seeded PRNG: `r()`, `r.range(a,b)`, `r.int(a,b)`, `r.pick(arr)`, `r.gauss()` |
 | `ctx.clamp(v, a, b)` | |
 | `ctx.gsap` | GSAP with MotionPath, MorphSVG, DrawSVG, CustomEase registered (§7) |
-| `ctx.tooltip.show(html, elementOrPoint)` / `.hide()` | small floating tooltip, viewport-clamped. `point` = `{ x, y }` in viewport px |
+| `ctx.tooltip.show(html, elementOrPoint)` / `.hide()` | small floating tooltip, viewport-clamped. `point` = `{ x, y }` in viewport px. A Focus figure names entities with the kit's `namer()` instead, whose card stays inside the plate |
 
 ### Lifecycle
 | | |
@@ -160,7 +162,7 @@ export default function mount(figureEl, ctx) → api | Promise<api> | undefined
 | `ctx.onceVisible(fn, ratio = 0.35)` | first time ≥ ratio of the stage is visible (start intro animations here) |
 | `ctx.onThemeChange(theme => …)` | page theme changed (re-render canvases that read `ctx.colors`) |
 | `ctx.loop((dt, t) => …, { autoplay })` | rAF loop → `{ play(), pause(), toggle(on?), tick(dt?), playing, running, time }`. Runs only while visible and the tab is shown. `autoplay` defaults to `!reducedMotion`. `dt` is in seconds, capped at 0.05 |
-| `ctx.ambient(tween)` | register an idle GSAP loop (`repeat: -1`): paused off-screen, never runs under reduced motion, and its targets get `data-ambient` (QA tools ignore them) |
+| `ctx.ambient(tween)` | register an idle GSAP loop (`repeat: -1`): paused off-screen, never runs under reduced motion, and its targets get `data-ambient` (QA tools ignore them). Not used on a Focus stage, where nothing moves on its own |
 | `ctx.track(handle)` | register any handle with `pause()/resume()/stop()` (e.g. the art library's `breathe`, `drift`, `crawl`, `jitter`): paused off-screen, in hidden tabs and under reduced motion, resumed when visible, stopped on destroy. Returns the handle |
 | `ctx.on(target, type, fn, opts)` | event listener removed on destroy |
 | `ctx.cleanup(fn)` | teardown hook |
@@ -169,10 +171,10 @@ export default function mount(figureEl, ctx) → api | Promise<api> | undefined
 | `ctx.ui` | control factories (§6) |
 
 ### `ctx.colors`
-Cell & molecule palette (PLAN §4), always the same: `healthy, cancer, cd8, cd4, treg, bcell, antibody, nk, macrophage, m2, dc, neutrophil, mdsc, fibroblast, bacteria, virus, mhc, selfPeptide, neoPeptide, inhibit, activate, drug, drugOutline`.
-`ctx.colors.deep.<name>` gives darker variants (≥ 4.6:1 on paper). **`ctx.colors.stroke.<name>`** is the right color for *lines and text* of an entity on this stage in the current theme: the deep variant on a light stage in the light theme, the base color otherwise. A light stage turns dark in the dark theme, so always use `stroke.*` (and re-draw in `ctx.onThemeChange`).
-Stage-aware: `fg, fg2, fg3, line, grid, halo` (light on the dark stage, ink on the light stage).
-Page: `paper, surface, ink, ink2, ink3, rule, accent, success, danger, stageA, stageB`, plus charts: `chart[0..4], chartMuted, chartGrid, chartAxis`.
+Cell & molecule palette (PLAN §4), read from the stage's CSS tokens: `healthy, cancer, cd8, cd4, treg, bcell, antibody, nk, macrophage, m2, dc, neutrophil, mdsc, fibroblast, bacteria, virus, mhc, selfPeptide, neoPeptide, inhibit, activate, drug, drugOutline`. A Focus figure reads the Polychromie palette (`tokens.css` defines it on `.fig[data-stage="focus"]`); a figure on a dark or light stage reads the `:root` palette. Inside its drawing a Focus figure takes colour from the kit (`PALETTE`, `ROLE`, `tone()`), and `ctx.colors` serves its HTML chrome (legends, chips, info cards).
+`ctx.colors.deep.<name>` gives darker variants (at least 4.6:1 on the stage's background). **`ctx.colors.stroke.<name>`** is the right color for *lines and text* of an entity on this stage: the deep variant on a Focus stage (in both themes) and on a light stage in the light theme, the base color otherwise. A light stage turns dark in the dark theme, so there always use `stroke.*` and redraw in `ctx.onThemeChange`; a Focus stage never changes.
+Stage-aware: `fg, fg2, fg3, line, grid, halo` (the Focus inks on a Focus stage, light on the dark stage, ink on the light stage).
+Page: `paper, surface, ink, ink2, ink3, rule, accent, success, danger, stageA, stageB`, plus charts: `chart[0..4], chartMuted, chartGrid, chartAxis`. On a Focus stage these are fixed to their light-theme values (the charts' are print inks for the cream).
 
 In SVG, prefer CSS variables so themes switch for free: `fill="var(--fg)"` won't work as an attribute, but `style="fill: var(--fg)"` or the `.t-*` / `.leader` classes will.
 
@@ -221,9 +223,9 @@ What the reader gets: ‹ Back, step dots with titles (a "2 / 5" counter on phon
 1. **Use `tl.to`, `tl.fromTo`, `tl.set` only. Never `tl.from`.** A `from()` records the wrong end state when a step is rebuilt or jumped to (you'll get a console warning).
 2. **One driver per element and property.** Don't mix GSAP transform props (`x`, `scale`, `rotation`) and `attr: { transform: '…' }` on the same element. Nest groups instead: an outer `<g>` positioned by attr-transform strings, and an inner `<g>` scaled by GSAP (see `demo-stepper.js`).
 3. **Keep attr-transform strings structurally identical** across tweens (`'translate(a b) rotate(c) scale(d)'` everywhere) so GSAP can interpolate every number.
-4. **No infinite repeats in steps.** Idle motion goes in `ctx.ambient(gsap.to(wrapper, { …, repeat: -1, yoyo: true }))` on a wrapper the steps never touch.
+4. **No infinite repeats in steps.** A Focus figure has no idle motion at all. On a dark or light stage, idle motion goes in `ctx.ambient(gsap.to(wrapper, { …, repeat: -1, yoyo: true }))` on a wrapper the steps never touch.
 5. **No state in `tl.call()`.** Callbacks also fire during seeks. If something isn't tweenable (text content, which canvas mode to draw), derive it from the index in `onChange(i)`, or tween a plain object that your renderer reads (`tl.to(state, { t: 1 })` + `ctx.loop` or `onUpdate`).
-6. Use the writer's captions verbatim (`ctx.steps`). If your step count differs, you'll see a console warning: tell the supervisor rather than inventing captions.
+6. Use the captions verbatim (`ctx.steps`). If your step count differs, you'll see a console warning: change the `steps:` in the draft's `:::figure` block (and say so in your report), never write captions in the module.
 
 ### Re-layout and variants
 When the layout or a variant toggle changes what `enter()` draws, call `stepper.rebuild()`. It reverts the old timeline, calls your `reset()` (redraw for the new layout), rebuilds, and restores the current step:
@@ -342,7 +344,7 @@ Small caps, `--fg-3`, overlaid on the stage (no pointer events). Two at most per
 ### Clock HUD (`ctx.ui.clock`): time/phase badge, top-left of the stage
 ```js
 const clock = ctx.ui.clock({ value: 'Day 0', icon: 'clock', corner: 'top-left' });   // parent: the stage overlay
-clock.set('Day 12');        // any string or number; tabular Inter
+clock.set('Day 12');        // any string or number; tabular figures
 // → { el, set(value), value }
 ```
 Use phrases ("Hours", "Day 3", "Week 6") and pair with `ctx.tag('Time compressed')` when time is compressed. Never count backward (§4 rule 16).
@@ -374,7 +376,7 @@ Larger building blocks shared by many figures live in `assets/js/figures/shared/
 | [`synapse.md`](shared/synapse.md) | `shared/synapse.js` | the molecular gap between two cells (TCR–MHC, PD-1–PD-L1, CD28–B7…) |
 | [`cycle-wheel.md`](shared/cycle-wheel.md) | `shared/cycle-wheel.js` + `cycle-data.js` | the cancer-immunity cycle wheel and its shared data/status strings |
 
-Their APIs are frozen once published; request changes rather than forking.
+Their APIs are frozen once published; request changes rather than forking. The modules that draw with the art library (`cell-actions`, `activity-meter`, `synapse`, `hero-kit`, and the sprites and effects of `agents`) belong to the dark and light stages. A Focus figure takes those parts from the kit (`docs/shared/README.md`, FIGURE-AUDIT §3) and uses `chart.js`, `unit-grid.js`, `cycle-data.js` and the seeded helpers of `agents.js` as they are.
 
 ---
 
@@ -386,7 +388,7 @@ Vendored GSAP 3.15 (ES modules, minified per file) lives in `assets/vendor/gsap/
 * Direct import, same instance: `import { gsap, MorphSVGPlugin } from '../../vendor/gsap/index.js';`
 * Also vendored (import and register them yourself): `Draggable.js`, `InertiaPlugin.js`, `Flip.js`, `TextPlugin.js`, `EasePack.js`, e.g. `import { Draggable } from '../../vendor/gsap/Draggable.js'; ctx.gsap.registerPlugin(Draggable);`
 * SVG transforms: use `svgOrigin: 'x y'` (in the element's own user space) or `transformOrigin: '50% 50%'` (bounding-box center).
-* Motion feel: slow-ish, physical, calm. Typical durations 0.6–1.8 s; never flash or bounce hard (`back.out(2)` for small pops at most).
+* Motion feel: physical and calm. A Focus figure eases with the kit's springs (`F.EASE.move`, `F.EASE.fade`, `F.DUR`); never flash or bounce hard.
 * Kill your own non-ambient tweens in `destroy()` if they can outlive the figure.
 
 ---
@@ -395,9 +397,10 @@ Vendored GSAP 3.15 (ES modules, minified per file) lives in `assets/vendor/gsap/
 
 | Situation | What you do |
 |---|---|
-| Idle motion (breathing membranes, jiggling bacteria) | `ctx.ambient(tween)` on wrapper groups. It stops off-screen and never runs under reduced motion. |
-| Continuous simulation | `ctx.loop(fn)`. It doesn't autoplay under reduced motion; render one static frame with `loop.tick(0)` or your own `render()`, and let the reader press Play (user-initiated motion is fine). |
+| Idle motion (breathing membranes, jiggling bacteria) | None on a Focus stage: nothing moves on its own. On dark and light stages, `ctx.ambient(tween)` on wrapper groups; it stops off-screen and never runs under reduced motion. |
+| Continuous simulation | `ctx.loop(fn, { autoplay: false })`, or the kit's `crowd()` for crowds, started by the reader's Play: on a Focus stage nothing starts on its own. Render one static frame with `loop.tick(0)` or your own `render()`. |
 | Step animations | Automatic: the stepper jumps straight to end states when `ctx.reducedMotion`. |
+| Reader-driven motion (drags, controls, hero gestures) | The kit's springs (`F.settle`, `F.Spring`): they run on `ctx.loop` only while one moves, and snap under reduced motion. |
 | CSS animations inside the stage | Pause them under `.fig.is-offscreen` and `@media (prefers-reduced-motion: reduce)`. |
 | Your own timers | Pause in `api.pause()`, resume in `api.resume()`. |
 
@@ -405,21 +408,19 @@ Nothing may animate while off-screen or in a hidden tab.
 
 ---
 
-## 9. Layout on phones
+## 9. Layout on phones and tablets
 
-* Call `ctx.setAspect(desktop, compact)`. Common pairs: `16/9 + 4/5` (scenes), `16/9 + 1` (charts), `21/9 + 4/3` (wide timelines).
-* **Re-layout, don't shrink.** Switch to a portrait arrangement in `ctx.onResize(({ compact }) => …)`. The cheapest trick is in `demo-stepper.js`: draw biology in a local frame and rotate/scale the whole frame, while labels stay horizontal with their own per-layout positions.
-* SVG text: use the classes `t-title` (18u), `t-label` (15u), `t-small` (13u), `t-caps` (12u), plus modifiers `t-mid`, `t-end`, `t-halo` (outline for busy backgrounds), `t-muted`, `t-num`, `t-serif`. They grow automatically when the stage shrinks, so text never renders below ~13px (labels). Design the viewBox so that 1 unit ≈ 1 CSS px at full width (e.g. 960 wide for wide figures, ~400 wide for phone layouts).
-* Leader lines: `class="leader"` (non-scaling 1px) and `class="leader-dot"`.
-* Touch: tap targets ≥ 40px. Make hit areas generous (`<circle r="24" fill="transparent" data-hit>` over small art) and never rely on hover alone.
+* **A Focus figure** passes `layouts` to `focusStage`: `desktop` 1152 units wide, `tablet` 600 and `compact` 328, at 1 unit = 1 CSS px. The kit picks `compact` below 600 px of stage width and otherwise the widest layout the stage can hold at scale 1, lets it grow up to ×1.5, sets the stage's aspect, and redraws when the layout changes (`draw(root, L)`, with `L.name`). Re-layout per `L.name`; don't shrink. The kit's `fk-*` type classes are then the rendered sizes, all at least 12 px (`assets/js/focus/README.md`, Conventions).
+* **On dark and light stages,** call `ctx.setAspect(desktop, compact)` (common pairs: `16/9 + 4/5` for scenes, `16/9 + 1` for charts, `21/9 + 4/3` for wide timelines) and switch to a portrait arrangement in `ctx.onResize(({ compact }) => …)`; `demo-stepper.js` draws biology in a local frame and rotates or scales the whole frame while labels keep their own per-layout positions. SVG text uses the classes `t-title` (18u), `t-label` (15u), `t-small` (13u), `t-caps` (12u), plus modifiers `t-mid`, `t-end`, `t-halo`, `t-muted`, `t-num`, `t-serif`; they grow when the stage shrinks, so labels never render below about 13 px. Leader lines: `class="leader"` (non-scaling 1 px) and `class="leader-dot"`.
+* Touch: tap targets for controls at least 44 px. Make hit areas generous (the kit's `namer()` pads thin molecules; elsewhere `<circle r="24" fill="transparent" data-hit>` over small art) and never rely on hover alone.
 
 ### No layout shift
 Figures load lazily, so the page must not jump when they mount. The build reserves each figure's mounted shape before its module loads:
-1. **Stage aspect:** taken from your module's first literal `ctx.setAspect(a, b)` call (numbers or simple arithmetic such as `16 / 9, 400 / 640`). If your aspect is computed at runtime, it comes from the measurements in step 3. Otherwise the draft's `aspect:` applies, else defaults (dark 16:9 / 4:5 on phones).
+1. **Stage aspect:** taken from your module's first literal `ctx.setAspect(a, b)` call (numbers or simple arithmetic such as `16 / 9, 400 / 640`), or, in a Focus module, from its `layouts` literal: `desktop` (else the first layout not named `compact`) for wide stages, `tablet` for stages 600–1151 px wide, and `compact` for narrow ones. So write the layouts as a literal of `{ w: N, h: N }` entries (numeric `from` and `max` may follow `h`; a computed entry falls back to the defaults). If your aspect is computed at runtime, it comes from the measurements in step 3. Otherwise the draft's `aspect:` applies, else defaults (focus 16:10 / 1:2 on phones, dark 16:9 / 4:5, light 16:9).
 2. **Steppers:** the stepper row is reserved, and the writer's first step caption is pre-rendered (all captions are in the HTML for no-JS readers and print). On mount, the stepper takes over that space (§5: caption placement and height).
-3. **Everything else** (extra control rows, legends, info cards below the stage, computed aspects) is **measured**: `node tools/measure-figures.mjs <page>.html` records each mounted figure's stage aspect and its extra height at desktop and phone widths in `assets/data/figure-sizes.json`. The build turns that into reserved space.
+3. **Everything else** (extra control rows, legends, info cards below the stage, computed aspects) is **measured**: `node tools/measure-figures.mjs <page>.html` records each mounted figure's stage aspect and its extra height at desktop (1440), tablet (768) and phone (390) widths in `assets/data/figure-sizes.json` (the tablet values are used for Focus figures, whose tablet layout holds across 600–1151 px stages; other figures reserve their desktop shape there). The build turns that into reserved space.
 
-When your figure's layout is final: `node tools/measure-figures.mjs NN-slug.html && node tools/build-content.mjs --only NN`. Keep `ctx.setAspect` near the top of `mount` (before any `await`).
+Measurements, when present, win over all of these. When your figure's layout is final: `node tools/measure-figures.mjs NN-slug.html && node tools/build-content.mjs --only NN`. Keep `ctx.setAspect` near the top of `mount` (before any `await`).
 
 ---
 
@@ -434,89 +435,64 @@ When your figure's layout is final: `node tools/measure-figures.mjs NN-slug.html
 
 ## 11. Performance
 
-* SVG for most figures; Canvas when more than ~150 things move. Pre-render glows into sprites (`demo-sim.js`).
+* SVG for most figures; canvas when more than ~150 things move. A Focus figure's crowds go through the kit's `crowd()`, which pre-draws each glyph into bitmaps (`_focus-sprites.html`).
 * No work while hidden (`ctx.loop`/`ctx.ambient` handle it). No layout reads inside animation loops.
-* Few blur filters: one `ctx.glowFilter` on a handful of nodes is fine, not on hundreds.
+* No filters on a Focus stage. On a dark stage, one `ctx.glowFilter` on a handful of nodes is fine, not on hundreds.
 * Keep modules small. Import only the GSAP plugins you use beyond the default four.
 
 ---
 
 ## 12. Testing: the builder checklist
 
-Run these before you report a figure as done:
+The full loop for a Focus figure is in `docs/BUILD.md` (Verify). Before you report a figure as done:
 
 ```bash
-# 1. Desktop + phone, light + dark page themes (the dark stage must look identical in both)
-node tools/shot.mjs --page 04-presentation.html --figure ch04-mhc1-pathway --viewport desktop,mobile --theme light,dark
-# 2. Step through (screenshot after each click; use a --wait longer than your longest step)
-node tools/shot.mjs --page 04-presentation.html --figure ch04-mhc1-pathway --click next --times 4 --wait 3000
+# 1. Every state at 1440, 768, 390 and 360 px, light + dark page themes (the plate must look identical in both);
+#    each shot runs the kit's label audit (states file format: tools/README.md)
+node tools/shot.mjs --figure ch04-mhc1-pathway --states tools/states/ch04-mhc1-pathway.json --viewport all,small --theme light,dark
+# 2. The same, side by side with main
+node tools/shot.mjs --figure ch04-mhc1-pathway --states tools/states/ch04-mhc1-pathway.json --compare --viewport all --theme light,dark
 # 3. Stepper state consistency (Back, dot jumps, rapid clicks, reduced motion)
 node tools/stepper-check.mjs --page 04-presentation.html --figure ch04-mhc1-pathway
-# 4. Reduced motion
-node tools/shot.mjs --page 04-presentation.html --figure ch04-mhc1-pathway --reduced-motion
-# 5. Keyboard focus
+# 4. Keyboard focus
 node tools/shot.mjs --page 04-presentation.html --figure ch04-mhc1-pathway --focus next --key ArrowRight --times 2
-# 6. Whole page
+# 5. Whole page
 node tools/check.mjs 04-presentation.html
-# 7. Reserve its space so the page doesn't jump while figures load (§9), then rebuild
+# 6. Reserve its space so the page doesn't jump while figures load (§9), then rebuild
 node tools/measure-figures.mjs 04-presentation.html && node tools/build-content.mjs --only 04
 ```
 
-- [ ] Looks right at 1440px and 390px wide, in light and dark page themes. Labels are readable on a phone (≥ 13px), nothing is clipped, and there is no horizontal scroll.
-- [ ] Teaches the draft's `goal`, and follows its `spec`. Step captions are the writer's, verbatim.
+- [ ] Every state looks right at 1440, 768, 390 and 360 px wide, in light and dark page themes. Nothing is clipped, and there is no horizontal scroll.
+- [ ] The label audit passes everywhere: text at least 12 px, no overlaps, no text off the stage or on drawn art, no crossing leaders (`shot.mjs` JSON `"ok": true`; details with `window.__fk.audit()` in the page).
+- [ ] Teaches the draft's `goal`, and follows its `spec`. Step captions come from the draft, verbatim.
 - [ ] `stepper-check` says "All paths agree" (steppers).
-- [ ] Reduced motion: no ambient motion and no autoplaying loops, but the figure is still complete and usable.
+- [ ] Every control tested with real clicks, taps and keys, with motion on and under reduced motion. Nothing moves on its own, and reduced motion lands on end states.
 - [ ] Keyboard: every control is reachable, with visible focus. Arrows step through steppers.
-- [ ] No console errors or warnings, and no failed requests (`shot.mjs` JSON `"ok": true`).
-- [ ] Colors from `ctx.colors` / CSS tokens only. Meaning never relies on color alone.
-- [ ] Off-screen: nothing animates (scroll away and check `ctx.loop`/`ctx.ambient` usage).
-- [ ] Art comes from `assets/js/art/` where an entity exists, without restyling it.
+- [ ] No console errors or warnings, and no failed requests.
+- [ ] Drawing comes from the kit where it has the part, without restyling it; colours from the kit's palette and roles. Meaning never relies on color alone.
+- [ ] Off-screen: nothing runs.
 
 ---
 
 ## 13. Hero figures
 
-Frontmatter `hero: <figure-id>` puts an **ambient** figure in the chapter hero: a round lens beside the title on wide screens (≥ 75rem), and a soft 2:1 band under the dek on phones. If the draft also has a `:::figure <same id>` block, its alt text describes the hero; otherwise the hero is decorative (`aria-hidden`).
+Frontmatter `hero: <figure-id>` puts a figure in the chapter hero, and `hero_stage: focus` puts it on the Focus plate: a round lens beside the title on wide screens (≥ 75rem), a 2:1 band under the dek on narrower ones, and a small round thumb in the previous chapter's Next card. If the draft also has a `:::figure <same id>` block, its alt text describes the hero; otherwise the hero is decorative (`aria-hidden`).
 
-* No controls, no captions, no steps: `ctx.ui.*` controls would be hidden anyway. Motion is ambient (`ctx.track` / `ctx.ambient` / `ctx.loop`).
-* **CSS decides the shape.** Don't call `ctx.setAspect`; redraw in `ctx.onResize(({ width, height }) => …)` with a viewBox matching `width / height`. Keep the subject near the center (the lens is a circle; corners are cut).
+* One still picture of the chapter's idea: no text, no controls, no captions, no steps (`ctx.ui.*` controls would be hidden anyway). **Nothing moves unless the reader acts:** a hero may have one gesture (hovering or tapping the plate, or hovering or focusing the Next card) that moves the scene on springs; leaving returns to the key picture, which is also what reduced motion shows.
+* **CSS decides the shape.** Don't call `ctx.setAspect`. The kit's `focusHero` (`assets/js/focus/hero.js`) draws the lens, band and thumb from one module at 1 unit = 1 CSS px, redraws on every size change, and keeps the subject whole in each.
 * `ctx.hero` is `true`, so one module can serve both as a hero and as a normal figure.
-* Reference: `demo-hero.js` (the `_sample.html` hero).
+* Reference: `ch04-hero.js`. The vignettes are in FIGURE-AUDIT §6.
 
 ---
 
-## 14. Using the art library in a figure
+## 14. Using the Focus kit in a figure
 
-Cells, molecules, pathogens and scenes come from `assets/js/art/` (`docs/ART.md`, live gallery `art-gallery.html`). It works directly with `ctx`:
+Cells, molecules, pathogens, marks, labels, readouts, motion, canvas crowds and heroes come from `assets/js/focus/`. Its `README.md` is the reference: the quick start, the conventions (layouts, the value rule, colour, light, ids, fonts), the API, the stepper pattern ("With the site's stepper and controls") and the decisions the figures share. The dev pages show every part live: `_focus-kit.html`, `_focus-roster.html` (every entity at three emphases) and `_focus-sprites.html`.
 
-```js
-import { tCell, cancerCell, tissueField, breathe, label } from '../art/index.js';
-
-export default function mount(fig, ctx) {
-  ctx.setAspect(16 / 9, 4 / 5);
-  const svg = ctx.createSVG({ viewBox: '0 0 960 540' });
-  const draw = () => {
-    for (const n of [...svg.children]) if (n !== svg.defs) n.remove();
-    const stage = ctx.artStage;                                   // 'dark' | 'light'
-    svg.append(tissueField({ width: 960, height: 540, seed: 2, stage }));
-    const killer = tCell({ variant: 'cd8', r: 40, state: 'activated', polarity: 0, seed: 3, stage });
-    const tumor = cancerCell({ r: 70, pdl1: true, seed: 8, stage });
-    ctx.gsap.set(killer, { x: 330, y: 270 });
-    ctx.gsap.set(tumor, { x: 600, y: 270 });
-    svg.append(killer, tumor, label({ x: 600, y: 380, text: 'Cancer cell', anchor: 'middle', stage }));
-    ctx.track(breathe(killer));                                   // pauses off-screen, stops on destroy
-    ctx.track(breathe(tumor));
-  };
-  draw();
-  ctx.onThemeChange(draw);                                         // light stages follow the page theme
-}
-```
-
-* **Stage:** pass `stage: ctx.artStage` to every factory. On light stages, redraw in `ctx.onThemeChange`; dark stages never change.
-* **Animation helpers** (`breathe`, `wobble`, `drift`, `jitter`, `crawl`, `glowPulse`, `apoptosis`) already pause off-screen and in hidden tabs, and do nothing under reduced motion. Still wrap long-running ones in `ctx.track(...)`, so they stop on destroy and also pause when the figure's `pause()` runs.
-* **GSAP + art:** never let two systems drive the same attribute. `crawl()` owns a cell's `transform`; position other cells with `ctx.gsap.set(cell, { x, y })`; wrap in a `<g>` when both are needed. In steppers, animate art nodes with `to`/`fromTo` like any other node. State changes are rebuilds with the same seed plus a crossfade (ART.md §9 recipe B), which you can express as `tl.fromTo(next, { opacity: 0 }, { opacity: 1 })` / `tl.to(old, { opacity: 0 })` inside an `enter()`.
-* **Canvas crowds:** `await preloadSprites([...])` inside an `async mount`, then `drawSprite(cv.g, img, x, y, { rotation, scale })` each frame (`demo-sim.js`).
-* **Labels:** the library's `label()` and the `.t-label` classes are interchangeable. Either way keep text ≥ 13px rendered.
+* **Import** `* as F from '../focus/index.js'`, plus `../focus/sprites.js` for crowds and `../focus/hero.js` for heroes. Not `../art/`.
+* **Draw inside `focusStage({ draw })`.** A layout change clears and redraws the root, so keep references to the elements a step animates in variables that `draw()` refills, and rebuild the stepper from `onLayout`.
+* **Steps** use `tl.to` / `fromTo` / `set` with `F.EASE.move` and `F.fade` (§5 rules hold). **Controls** come from `ctx.ui`, so they keep the site's look.
+* **Labels and names:** the kit's `label()` (leaders included) for the labels a state needs, `namer()` for the rest. Both are audited.
 
 ---
 
@@ -525,5 +501,5 @@ export default function mount(fig, ctx) {
 * **The scene "snaps" when going back.** That's expected: Back and dot jumps veil the scene for 0.15 s, seek to the end of the previous step, then play the target step's animation.
 * **Element screenshots and smooth scrolling.** `tools/shot.mjs` disables smooth scrolling and hides fixed chrome during captures. Use `--figure`/`--selector` rather than writing your own Playwright clip.
 * **`ctx.colors` on canvas** is read once and cached until the theme changes. Re-render in `ctx.onThemeChange`.
-* **Text in canvas** must use `13px+` and the page font: `g.font = '600 13px Inter, system-ui, sans-serif'`.
-* **IDs inside SVG** must be unique on the page. Use `ctx.radialGradient` & co (they generate ids) or `ctx.uid('kind')` instead of hard-coding `id="glow"` or keeping a module-level counter (ids that depend on load order make stepper-check fail).
+* **Text in canvas:** a Focus figure puts no text on a canvas (the kit's sprites carry none, and the audit sees only SVG); label crowd cells in the SVG above, clear of the crowd. On other stages, use `13px+` and the page font: `g.font = '600 13px Inter, system-ui, sans-serif'`.
+* **IDs inside SVG** must be unique on the page. The kit stamps stable ids under its root; elsewhere use `ctx.uid('kind')` instead of hard-coding an id or keeping a module-level counter (ids that depend on load order make stepper-check fail).

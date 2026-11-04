@@ -1,33 +1,56 @@
-# Builder brief (read before building any figure or shared component)
+# Builder brief (read before building any figure)
 
-You are building part of "Self & Other", a premium interactive science site (see `docs/PLAN.md`). The figures are the heart of the site: each must teach one idea beautifully and correctly.
+You are building one figure of "Self & Other", an illustrated, interactive guide to immunology and cancer immunotherapy for curious, engineer-minded adults with no biology training (`docs/PLAN.md`). Every figure is drawn in the **Focus** language: flat shapes with one step of form shading, the Polychromie palette and Jost type, on a cream plate with a hairline frame. A figure teaches one idea, correctly, and must be clearly more legible than the figure it replaces.
 
 ## Read first
-1. `docs/PLAN.md` — vision, audience (curious, science-interested lay adults), art direction (§4).
-2. `docs/aggregate/FIGURE-AUDIT.md` — **§4 Visual-vocabulary rules are binding** (they override individual specs). §2 says which figure owns which idea; §3 lists shared components and their APIs.
-3. `docs/DESIGN.md`, `docs/FIGURES.md` (figure module contract, `ctx` API, stepper, art-library integration, `ctx.track`), `docs/ART.md` (cells, molecules, scenes, animation helpers, sprites).
-4. Your figure's spec: the `:::figure <id>` block in `content/drafts/NN-*.md` (title, goal, spec, steps, data, alt) **and the surrounding chapter text**, so the figure matches the narrative. `steps` captions are shown to readers verbatim — never rewrite them in code; they arrive via ctx.
-5. Reference implementations: `assets/js/figures/demo-*.js`, `assets/js/figures/home-*.js`.
+1. `docs/PLAN.md` §1–2 (audience, voice) and §4 (art direction).
+2. `docs/aggregate/FIGURE-AUDIT.md`. **§4 is binding** and overrides individual specs. §2 says which figure owns which idea, §3 lists the shared parts, §7 the honesty red flags.
+3. `assets/js/focus/README.md`, in full: its conventions, the API, "With the site's stepper and controls", and the decisions the figures share. Then the dev pages at the repo root: `_focus-kit.html` (every glyph, readout and helper on a live stage), `_focus-roster.html` (every entity at subject, context and faint emphasis) and `_focus-sprites.html` (canvas crowds).
+4. `docs/FIGURES.md` (the module contract, `ctx`, the stepper) and `docs/DESIGN.md` §8.
+5. Your figure's `:::figure <id>` block in `content/drafts/NN-*.md` (title, goal, spec, steps, data, alt) **and the chapter text around it**, so the figure matches the narrative. If a content packet exists (`CONTENT.md`: the steps, captions, facts, controls and states), read it too.
+6. The figure on `main` (`git show main:assets/js/figures/<id>.js`, and its page), only to learn its behaviour: what each step and control does and how it uses `ctx`. Don't copy its drawing or layout.
+7. The reference Focus figures: `ch05-thymus`, `ch07-tme` and `ch08-blockade`; `ch04-hero` for a hero.
 
 ## Rules
-- Module: `assets/js/figures/<id>.js`, default export `mount(fig, ctx)`. Import only from `../art/index.js`, `./shared/*`, `../vendor/gsap/…` (or `ctx.gsap`) and `ctx`. No new dependencies.
-- Figure CSS lives inside the module (one `<style>` scoped by `[data-figure="<id>"]`, injected once). Never create or edit shared CSS files, `assets/css/chapters/*`, drafts, or generated HTML pages.
-- Never edit files you don't own. Shared components belong to their platform task; art to the art agent; `ctx`/UI to the foundation agent. If you need something missing, implement a local fallback and list the request in your report (multi-use art must eventually come from the library).
-- If the spec conflicts with FIGURE-AUDIT §4, follow §4 and say so in your report. If the spec is scientifically doubtful or infeasible, keep the learning goal, simplify honestly, and report it.
-- Stepper-driven figures use `ctx.ui.stepper` (no hand-rolled steppers); every step must be reachable by Back and by dot-jump with an identical end state (`node tools/stepper-check.mjs`).
-- Mobile (390px) must be genuinely good: re-layout rather than shrink; in-figure text ≥ ~13px rendered; tap targets ≥ 44px; no horizontal overflow.
-- Light-stage figures must look right in both page themes (re-render on theme change). Dark stages look the same in both.
-- `prefers-reduced-motion`: no ambient loops; steppers jump to end states; simulations show a meaningful still or step manually.
-- Performance: no work while off-screen (`ctx.loop`, `ctx.track`); ≤ ~60 animated SVG cells or use canvas sprites; no layout thrash; 60fps on a laptop.
-- Accessibility: keyboard-operable controls, aria labels, live captions; never encode meaning by color alone.
-- Invented/stylized quantities carry an on-stage "Illustrative" tag (§4 rule 17/19). Real data shows its source line.
+- **Parity.** Every step, control, caption and fact of the figure on `main` works in yours, including any tap or hover identification and every readout. Stage the "why" in the picture: show the mechanism, count the outcome, and name what changed where it changed.
+- **What you own:** `assets/js/figures/<id>.js`, `tools/states/<id>.json`, and your figure's `:::figure` block in the draft (nothing else in the draft). Never edit the kit, shared CSS, shared modules, other figures or generated HTML pages. If you need a change elsewhere, write a local fallback in your module and list the request in your report.
+- **Imports:** `../focus/index.js` (plus `../focus/sprites.js` for crowds, `../focus/hero.js` for heroes), the modules in `./shared/` that a Focus figure uses as they are (`chart.js`, `unit-grid.js`, `cycle-data.js`, the seeded helpers in `agents.js`; `docs/shared/README.md`), GSAP through `ctx.gsap`, and `ctx`. Nothing from `../art/`. No new dependencies.
+- **The kit comes first.** If the kit has a part, use it as it is: no local copy, no restyle. A part it lacks is drawn in your module with the kit's grammar (`solid`, `ROLE`, `tone()`, the value rule) and listed in your report as a kit request.
+- **Captions live in the draft.** They reach the module as `ctx.steps` and appear verbatim; no caption or step text in JS strings. A caption or accuracy change goes into the `:::figure` block, then `node tools/build-content.mjs --only NN`.
+- **The value rule.** One subject per state, deep and saturated; context pale; few objects. Show the labels a state needs and name the rest on hover, tap or keyboard with `namer()` (a name and one to three short gloss lines). Gloss every technical term.
+- **Layouts.** Design `desktop` 1152 units wide, `tablet` 600 and `compact` 328, at 1 unit = 1 CSS px. Write them as a literal of `{ w, h }` entries (numeric `from` and `max` are fine): the build reads `desktop`, `tablet` and `compact` from it to reserve the stage's shape at each width. The compact layout fits in about 1.3 phone screens.
+- **Text** is at least 12 px rendered at every width from 360 to 1600 px, in the kit's `fk-*` classes (not the site's `.t-*`). No label on drawn art, no overlaps, no crossing leaders. Mark region fills that carry their own names (a cortex, a lumen) with `fk-ground`.
+- **One sign, one meaning** (FIGURE-AUDIT §4 rule 10): within a figure, no mark stands for two things.
+- **Motion.** Nothing moves on its own: no `ctx.ambient`, no idle loops. Steps run through `ctx.ui.stepper` and ease with `F.EASE.move` and `F.fade`; controls drive springs with `F.settle`. Reduced motion lands on end states. Nothing runs off-screen.
+- **Performance:** up to about 60 SVG cells; crowds go on canvas with the kit's `crowd()`. 60 fps on a laptop.
+- **Accessibility:** controls from `ctx.ui`, keyboard-operable; tap targets for controls at least 44 px; `ctx.announce` for changes the screen does not say; never meaning by colour alone.
+- **Honesty.** Invented or stylized quantities carry an on-stage "Illustrative" tag (§4 rules 17 and 19); real data shows its source line.
+- **Conflicts.** If the spec conflicts with §4, follow §4 and say so in your report. If the spec is scientifically doubtful or infeasible, keep the learning goal, simplify honestly, and report it.
 
-## Build & QA loop (iterate until it's genuinely beautiful and correct)
-- Rebuild the page: `node tools/build-content.mjs --only NN` (safe to run concurrently).
-- Screenshot: `node tools/shot.mjs --page NN-slug.html --figure <id> --viewport desktop,mobile --theme light,dark [--click next --times N] [--reduced-motion]` (see `tools/README.md`). **Read the PNGs** and critique them like an art director and a scientist: composition, hierarchy, legibility, color, motion timing, does it teach the goal at a glance? Do at least 3 improvement rounds.
-- `node tools/stepper-check.mjs --page NN-slug.html --figure <id>` for steppers; `node tools/check.mjs` must show no errors for your page (other figures may still be pending).
-- Check the console output of shot.mjs (no errors/warnings from your module).
-- Keep scratch files (screenshots, experiments) in a temporary folder outside the repository, or under `tools/out/`, which is git-ignored.
+## Verify (loop until it is right)
+1. Rebuild the page: `node tools/build-content.mjs --only NN` (safe to run concurrently).
+2. Write or extend `tools/states/<id>.json` so it covers every state: each step, each control setting, a naming card, and the moves back. The format is in `tools/README.md` (States files).
+3. Shoot every state at 1440, 768 and 390 px, and at 360, in both themes, as the whole figure and as the stage alone:
+   ```bash
+   node tools/shot.mjs --figure <id> --states tools/states/<id>.json --viewport all,small --theme light,dark
+   node tools/shot.mjs --figure <id> --states tools/states/<id>.json --viewport all --theme light,dark --crop stage
+   ```
+   Every shot runs the kit's label audit, and the JSON summary's `ok` must be true for all of them. For the details of a failure, run `window.__fk.audit()` in the page. **Look at every shot**, as an art director and as a scientist: does each state teach its point at a glance?
+4. Compare with `main`: the same command with `--compare`. These pairs are what the judges see.
+5. Test every control with real clicks, taps and keys, with motion on (`--motion`), then under reduced motion. The console stays clean.
+6. Steppers: `node tools/stepper-check.mjs --page NN-slug.html --figure <id>`, and again with `--viewport mobile`. Then `node tools/check.mjs NN-slug.html`, with no errors.
+7. When the layout is final, reserve its space: `node tools/measure-figures.mjs NN-slug.html && node tools/build-content.mjs --only NN`.
 
-## Final report (under 150 words)
-Figures/components built; deviations from spec (and why); requests for shared code/art; known limitations. No code in the report.
+Scratch files go under `tools/out/`, which is git-ignored.
+
+## Fixing an accuracy review
+Apply every MUST-FIX and SHOULD-FIX item, picture and labels alike; caption changes go into the draft. If you think an item is wrong, say why instead of applying it. Then repeat the verify loop on the changed states.
+
+## Final report (under 250 words)
+- What you built: the files, the module's line count, and the time taken.
+- The states file and the shot folders.
+- The checks: the audit at every width in both themes, `stepper-check`, `check.mjs`, the console, and the controls tested.
+- Caption changes made in the draft, and any deviation from the spec or from the figure on `main`, with the reason.
+- For a fix pass: each review item and what you did about it.
+- Kit requests (parts you drew locally) and requests to other owners.
+- Known issues.

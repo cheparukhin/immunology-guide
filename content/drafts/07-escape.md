@@ -601,103 +601,20 @@ Some resistance comes from the same mutations that make a cell cancerous ([Chapt
 title: Inside the tumor microenvironment
 goal: After using this, the reader can tell inflamed, excluded and desert tumors apart by where the T cells are, and understands why a PD-1-blocking drug helps mainly when T cells are already inside the tumor.
 kind: explorer
-stage: dark
+stage: focus
 spec: |
-  ROUND 2 CHANGES (FIGURE-AUDIT §2C, §4): (a) PD-1 = library pd1 (crimson stalk, socket head) on T cells only; PD-L1 =
-  library pdl1 (light crimson, plug head) on cancer cells and macrophages; an engaged pair shows interlocked heads plus
-  one crimson "−" disc on the T-cell side. The ⊣ glyph never stands for PD-L1 (§4.7). (b) IFN-γ = hollow blue rings
-  (§4.12). (c) The "brief flash" on killing becomes a recognition ring, then the shared kill grammar (setDying:
-  shrink, blebs, fragments; never a flash or explosion, §4.6). (d) Info cards use ctx.ui.infoCard, not a bottom sheet.
-  (e) Stage tags: "Not to scale" and "Illustrative" (the drug outcomes are stylized, §4.17). (f) Tumor-associated
-  macrophages are macrophage({ variant:'tam' }) and are never labeled "M2" (§4.2). (g) The Excluded fibroblast ring
-  and the empty Desert field are the reference look that ch12-resistance vignettes 5 and 6 copy (§2C). (h) MHC cups
-  ≥14 px wherever the Hiding chip is on (§4.3). Labels: inflamed / excluded / desert only (EDITOR A).
-
-  PURPOSE. A cross-section of a tumor "neighborhood". The PRIMARY path is simple: switch between three immune
-  profiles (Inflamed / Excluded / Desert) and test a PD-1-blocking drug in each. A SECONDARY, optional layer ("Who
-  lives here?") reveals the suppressive players described in the text.
-
-  LAYOUT (desktop ~880 x 520 SVG, dark stage): the scene fills the stage. Above it: a segmented control
-  "Inflamed | Excluded | Desert" (default Inflamed). Below it: a gold button "Add a PD-1 blocker" and a "Reset" link.
-  An always-on three-item legend in the stage's top-left corner (Inter 12 px, with mini glyphs): "Cancer cell",
-  "Killer T cell", "Wall (fibroblasts and collagen)". Caption area under the controls (aria-live): the mode caption
-  (steps 1–3) or the latest drug caption (steps 4–6), verbatim. Below that, a quiet text button "Who lives here?" that
-  expands the secondary layer.
-  MOBILE (< 600 px): portrait scene (~360 x 560 viewBox) with the same elements, tumor nest centered, vessel along the
-  bottom edge; segmented control full width; legend as a single line above the scene; secondary chips wrap into two
-  rows; info cards appear inline under the stage (infoCard).
-
-  SCENE ELEMENTS (shared art-library silhouettes; sizes relative to a killer T cell of radius r ≈ 9 px):
-  - Tumor nest: an irregular cluster of ~28 cancer cells (violet-magenta #B65FD8, lumpy membranes, large misshapen
-    nuclei, radius ~1.7r), center-left.
-  - Stroma ring around the nest: cancer-associated fibroblasts (gray-beige #9C8F80, spindle-shaped, ~4r long) and
-    collagen fibers (thin beige curved lines, roughly parallel to the nest's edge). Thickness depends on mode.
-  - Blood vessel: a tube entering from the right edge (desktop) / bottom edge (mobile), soft rose-gray outline with a
-    faint lumen; T cells come out of it.
-  - Killer T cells: electric blue #4C8DFF, radius r, fine fuzz; each carries a small library pd1 glyph.
-  - Regulatory T cells: slate-lavender #8C95C9, radius r.
-  - MDSCs: muted olive #A7A35A, small irregular cells, radius ~1.25r (about neutrophil size, slightly larger than a
-    T cell).
-  - Tumor-associated macrophages: dusky rose #B7727E, large amoeboid cells with ruffled edges, ~2.2r.
-  - Dendritic cells: green #4FD18B, star-shaped with long dendrites, ~1.6r.
-  - PD-L1: library pdl1 glyphs (light crimson, plug head) on cancer-cell (and some macrophage) membranes. Where a
-    T cell touches a PD-L1-bearing cell, draw the engaged pair with one crimson "−" disc on the T-cell side.
-  - MHC cups: small silver #D9DEEA cups on cancer cells; "hiding" cells lack them.
-  - Poisoned-air overlays (secondary layer only): a soft dark-violet radial gradient darkening the nest core, labeled
-    "low oxygen"; tiny pale drifting dots in the nest, labeled "lactate · adenosine"; a faint gray-beige haze over
-    the stroma, labeled "TGF-β".
-  Labels (Inter 13 px, thin leader lines) appear only for the active chip or a tapped element, to keep the scene calm.
-
-  MODES (switching animates over ~1.2 s with GSAP: T cells glide to new positions, the stroma ring thickens or thins,
-  other cells fade in or out):
-  - INFLAMED: ~16 killer T cells inside and around the nest, several touching cancer cells; small hollow blue IFN-γ rings near
-    them; many PD-L1 glyphs on cancer cells, clustered next to T cells (adaptive resistance); 2–3 cancer cells without
-    MHC cups (hiders selected by the T-cell attack); thin stroma (one layer of fibroblasts); 3 Tregs; 2 macrophages;
-    2 dendritic cells at the nest edge. Optional: a small tertiary lymphoid structure at the lower edge (~6 gold
-    B cells ringed by blue and teal T cells), labeled only in the secondary layer.
-  - EXCLUDED: ~14 killer T cells crowded within the stroma ring and along the fibers, at most 1–2 inside the nest;
-    thick stroma (3–4 layers of fibroblasts, dense collagen); few PD-L1 glyphs inside the nest (no T cells there to
-    trigger them); 2 Tregs; 3 macrophages.
-  - DESERT: 0–2 killer T cells, near the vessel only; 1 immature dendritic cell (shorter, retracted dendrites);
-    4 MDSCs and 3 macrophages; moderate stroma; generally few MHC cups on all cancer cells (no IFN-γ around to raise
-    them); almost no PD-L1.
-  Ambient motion (not under reduced motion): T cells drift slowly; in Excluded, T cells that wander inward bounce gently
-  off the inner edge of the stroma.
-
-  "ADD A PD-1 BLOCKER" (one run per mode until Reset):
-  - Small gold Y-shaped antibody glyphs with a white outline (symbolic: real antibodies are about 1,000 times smaller
-    than a cell) drift in from the vessel and attach to the PD-1 glyphs on nearby T cells.
-  - Inflamed: brakes released — the "−" discs fade, T cells touching cancer cells show a recognition ring, and 6–10
-    cancer cells die by the shared kill grammar (shrink, blebs, fragments) over ~3 s; the nest visibly shrinks but does
-    not vanish. Show caption 4.
-  - Excluded: antibodies reach the T cells in the stroma, but the walls stay; at most one cancer cell dies. Show
-    caption 5.
-  - Desert: antibodies drift in and find almost nothing to bind. Show caption 6.
-
-  SECONDARY LAYER "Who lives here?" (collapsed by default). Five toggle chips, in the order the text introduces them:
-  Hiding · Brakes · Corrupt guards · Walls · Poisoned air. Each highlights its elements with labels, dims everything
-  else to 50%, and shows its card (verbatim):
-  - Hiding: "Hiding. Some cancer cells stop displaying MHC class I, so killer T cells cannot see them. NK cells, which look for missing MHC, can still catch some of them."
-  - Brakes: "Brakes. Cancer cells and macrophages display PD-L1, which dampens T cells carrying PD-1. Much of it appears only after T cells arrive and release interferon-gamma, so brakes are often a sign that an attack was underway."
-  - Corrupt guards: "Corrupt guards. Regulatory T cells, myeloid-derived suppressor cells and wound-healing macrophages calm the immune response. They are doing their normal jobs; the tumor exploits them."
-  - Walls: "Walls. Cancer-associated fibroblasts lay down dense collagen, and TGF-β helps keep T cells out. In excluded tumors, T cells pile up at these walls."
-  - Poisoned air: "Poisoned air. Low oxygen, lactic acid, adenosine and TGF-β make the tumor a hostile place for T cells."
-  Under the chips, one line of small text: "The sixth escape route, going deaf, happens inside cancer cells and can't be
-  seen at this scale." Tapping any single cell (in either layer) opens a mini-card with its name and role, e.g.
-  "Killer T cell — searching for its target peptide"; "Regulatory T cell — damps nearby killer T cells";
-  "Tumor-associated macrophage — helps the tumor build vessels and calm immune attack"; "MDSC — starves and silences
-  T cells"; "Cancer-associated fibroblast — builds the collagen walls"; "Dendritic cell — collects antigen and carries
-  it to a lymph node".
-
-  SCIENTIFIC CARE.
-  - Not to scale, but keep relative sizes as given (macrophages > cancer cells > MDSCs > T cells).
-  - PD-1 is on T cells; PD-L1 is on cancer cells and some immune cells (especially macrophages). Never draw PD-1 on
-    cancer cells.
-  - Excluded mode: PD-L1 sparse inside the nest. Inflamed mode: PD-L1 concentrated next to T cells (the visual point of
-    adaptive resistance).
-  - The drug outcomes illustrate tendencies, not guarantees: keep the inflamed response partial, and let the captions
-    carry the caveats.
-  - Reduced motion: no drift; mode switches and drug outcomes jump to their end states.
+  A tumor in cross-section beside a panel. The section: one nest of 28 cancer cells, a stroma ring of cancer-associated fibroblasts and collagen with a blood vessel in it, two regulatory T cells, an MDSC, a tumor-associated macrophage and a dendritic cell. The panel: a loupe on the place the mechanism lives, a one-line statement, and the readout "Cancer cells destroyed" (one tile per cancer cell).
+  PROFILES (Inflamed · Excluded · Desert above the stage; captions 1–3). Inflamed: ten killer T cells in the nest, each against a cancer cell; their interferon-gamma raises PD-L1 all round the cancer cells near them (their targets and a few neighbours), so PD-L1 is not confined to the contact. Excluded: the T cells sit in a thickened collagen barrier; one is inside the nest. Desert: two T cells, by the vessel. Three cancer cells display no MHC class I (no MHC at all, never empty MHC) and are no T cell's target.
+  DRUG ("Add a PD-1 blocker", then Reset; captions 4–6). Drug antibodies leave the vessel and cap PD-1 on every T cell; freed T cells kill the cancer cells they touch: 10 / 28 inflamed, 1 / 28 excluded, 0 / 28 desert. Badges: Partial response, Little response, No response. Outcomes are illustrative.
+  LOUPES. Inflamed: "PD-1 bound to PD-L1 is a brake. The T cell recognizes its target, but its granules mostly stay inside: few or no kills." With the drug: "Brake released: killing resumes." Excluded: "Collagen keeps the T cells out. Killer T cells pile up at the barrier; the cancer cells inside rarely meet them." With the drug: "Brakes released, barrier intact." Desert: "Almost no T cells arrived. The cancer cells may display mutated peptides, but almost no killer T cell comes to read them." With the drug: "Little for the drug to act on" (the drug: "no T cell here to bind").
+  ESCAPE ROUTES (optional layer; each chip lights its cells and shows its card and a key):
+  - Hiding: "Some cancer cells stop displaying MHC class I, so killer T cells cannot detect them. NK cells, which detect missing MHC class I, can still kill some of them."
+  - Brakes: "Cancer cells and macrophages express PD-L1, which inhibits T cells that express PD-1. Much of it appears only after T cells arrive and secrete interferon-gamma, so brakes are often a sign that an attack was underway."
+  - Suppressor cells: "Regulatory T cells, myeloid-derived suppressor cells (MDSCs) and wound-healing macrophages suppress the immune response. Regulatory T cells and wound-healing macrophages are doing their normal jobs; MDSCs are immature white blood cells that the bone marrow releases in large numbers during cancer. The tumor exploits them all."
+  - Barriers: "Cancer-associated fibroblasts deposit dense collagen, and TGF-β helps keep T cells out. In excluded tumors, T cells pile up at these barriers."
+  - Suppressive molecules: "Low oxygen, lactic acid, adenosine and TGF-β make the tumor a hostile place for T cells."
+  In the keys, TGF-β "drives fibroblasts to lay down collagen and also suppresses T cells", and the tumor-associated macrophage is "often in a wound-healing state" (never labeled M2). Under the chips: "The sixth escape route, ignoring interferon, happens inside cancer cells and can't be seen at this scale."
+  Hover, tap or keyboard names any cell, by state (a braked T cell "recognizes the cancer cell it touches, but PD-L1 brakes it"). PD-1 is on T cells only. Relative sizes: macrophages > cancer cells > MDSCs > T cells; "Not to scale; illustrative" on the stage.
 steps:
   1. Inflamed. Killer T cells are inside, among the cancer cells, but the cancer cells express PD-L1 and other brakes, often in direct response to their attack. Tumors like this are the most likely to respond to checkpoint inhibitors.
   2. Excluded. T cells arrived but are stuck at the edges, held back by dense collagen and the fibroblasts that deposit it. Inside, the cancer cells meet almost no T cells.

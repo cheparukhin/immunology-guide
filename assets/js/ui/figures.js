@@ -1,6 +1,6 @@
 // Figure lazy-loader and the `ctx` object handed to every figure module.
 //
-//   <figure class="fig" data-figure="ch04-mhc1-pathway" data-stage="dark"> … </figure>
+//   <figure class="fig" data-figure="ch04-mhc1-pathway" data-stage="dark|light|focus"> … </figure>
 //   → when it nears the viewport: import('assets/js/figures/ch04-mhc1-pathway.js')
 //   → await module.default(figureEl, ctx)  → optional { destroy, pause, resume }
 //
@@ -178,8 +178,12 @@ function readColors(stage) {
   const names = ['healthy', 'cancer', 'cd8', 'cd4', 'treg', 'bcell', 'antibody', 'nk', 'macrophage', 'm2', 'dc',
     'neutrophil', 'mast', 'mdsc', 'fibroblast', 'bacteria', 'virus', 'mhc', 'self-peptide', 'neo-peptide', 'inhibit', 'activate', 'drug'];
   // stroke.<name>: the right color for LINES and TEXT of an entity on this stage:
-  // the -deep variant on a light stage in the light theme, the base color otherwise.
-  const lightSurface = stage.dataset.stage === 'light' && currentTheme() === 'light';
+  // the -deep variant on a Focus stage (cream in both themes) and on a light stage in the
+  // light theme, the base color otherwise. A Focus figure reads the Focus palette (tokens.css
+  // scopes it to .fig[data-stage="focus"]), and its page tokens (ink, paper, chart…) are
+  // pinned to their light values on the stage (figures.css), so nothing here follows the theme.
+  const type = stage.dataset.stage;
+  const lightSurface = type === 'focus' || (type === 'light' && currentTheme() === 'light');
   const colors = { deep: {}, stroke: {} };
   for (const n of names) {
     colors[camel(n)] = v(`--c-${n}`);
@@ -189,7 +193,7 @@ function readColors(stage) {
   Object.assign(colors, {
     drugOutline: v('--c-drug-outline'),
     mastGranule: v('--c-mast-granule'),
-    // stage-aware (dark stage values on a dark stage, page values on a light stage)
+    // stage-aware (dark stage values on a dark stage, Focus inks on a Focus stage, page values on a light stage)
     fg: v('--fg'), fg2: v('--fg-2'), fg3: v('--fg-3'), line: v('--line'), grid: v('--grid'), halo: v('--halo'),
     // page
     paper: v('--paper'), surface: v('--surface'), ink: v('--ink'), ink2: v('--ink-2'), ink3: v('--ink-3'),
@@ -466,8 +470,9 @@ function createContext(fig, { stage, controls, caption }, gsap, uiLib) {
     get height() { return size.height; },
     get visible() { return visible; },
     get colors() { return (colorsCache ||= readColors(stage)); },
-    /** 'dark' | 'light': the `stage` option for art-library factories (same as stageFor(fig)). */
-    get artStage() { return stage.dataset.stage === 'dark' ? 'dark' : currentTheme(); },
+    /** 'dark' | 'light': the `stage` option for art-library factories (art/palette.js stageFor(fig) should agree).
+     *  A Focus stage is a light surface in both themes. */
+    get artStage() { const t = stage.dataset.stage; return t === 'dark' ? 'dark' : t === 'focus' ? 'light' : currentTheme(); },
     /** true for the ambient figure in a chapter hero (no controls, no captions, any aspect). */
     hero: fig.classList.contains('fig--hero'),
 

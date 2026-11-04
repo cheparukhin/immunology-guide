@@ -131,13 +131,13 @@ Each chapter may assume everything in earlier chapters. Brief recaps ("Remember 
 **Ch 12 — The Frontier.** Primary vs acquired resistance (antigen loss, B2M/MHC loss, JAK1/2 loss, exclusion); turning cold tumors hot (radiation, some chemotherapies, STING agonists, oncolytics); combinations (and why many fail); **neoadjuvant immunotherapy** — treating before surgery (e.g., NADINA trial in melanoma, NEJM 2024; dostarlimab in dMMR rectal cancer, Cercek et al. NEJM 2022 and later updates — verify); the gut microbiome & response (FMT trials, Baruch 2021, Davar 2021 Science); biomarkers, liquid biopsy (ctDNA) & AI; next-gen targets (myeloid cells, CD47 — and why magrolimab failed; NK engagers; cytokine engineering); cost and access; closing: questions a patient or family might ask a doctor, clinical trials (clinicaltrials.gov), warning about clinics selling unproven "immunotherapies". End on honest hope.
 *Figures:* ch12-combinations (reuse the cancer-immunity cycle; select therapies and see which steps each boosts; flag known synergies); ch12-neoadjuvant (compare before-surgery vs after-surgery treatment: why the tumor in place acts as a vaccine — T-cell clone expansion visualization); ch12-resistance (map of resistance mechanisms; click to see how each breaks a step).
 
-**Home (`index.html`).** Hero with an ambient animated scene (T cells patrolling tissue, one recognizing and killing a cancer cell); headline + one-paragraph pitch; "the big idea in 30 seconds" (a 3-step mini interactive: self vs non-self → cancer hides → therapy reveals); three Part sections with chapter cards; "How to read this guide" (layers); credits/disclaimer link.
+**Home (`index.html`).** Hero with a scene of T cells patrolling tissue, one recognizing and killing a cancer cell (still until the reader acts, §4); headline + one-paragraph pitch; "the big idea in 30 seconds" (a 3-step mini interactive: self vs non-self → cancer hides → therapy reveals); three Part sections with chapter cards; "How to read this guide" (layers); credits/disclaimer link.
 
 ---
 
 ## 4. Art direction
 
-**Concept: "the luminous microscope".** The page is warm paper; figures are windows into a living, glowing microscopic world. Elegant, calm, scientific — not cartoonish. **No faces or eyes on cells.** Cells are recognizable by silhouette, texture and color, always with labels.
+**Concept: "Focus".** The page is warm paper; each figure is a plate: an exact, flat drawing on cream, framed by a hairline. Flat shapes with one step of form shading, the Polychromie palette (a mid-century palette of chalky tints and deep identity tones), Jost type. Few objects, one subject per state: the subject deep and saturated, the context pale. Molecules are drawn by their architecture, cells by their silhouette and nucleus. Elegant, calm, scientific, never cartoonish. **No faces or eyes on cells.** The binding rules are `docs/aggregate/FIGURE-AUDIT.md` §4; the drawing kit is `assets/js/focus/` (`README.md`).
 
 ### Page palette (light theme)
 - Paper `#FAF7F2`, surface `#FFFFFF`, ink `#1B1F2A`, ink-2 (secondary text) `#4A5163`, ink-3 (muted) `#7A8194`, rule `#E6E0D6`.
@@ -145,46 +145,49 @@ Each chapter may assume everything in earlier chapters. Brief recaps ("Remember 
 - Dark theme: deep ink background (`#0E121B`), light text; the page must look equally good in both.
 
 ### Figure stages
-- **Dark stage** (default for biology scenes): deep navy radial gradient `#0B1024 → #131B36`, subtle vignette, optional faint particle drift. Cells glow softly.
-- **Light stage** (charts, timelines, schematics): paper/surface background with ink lines.
-- Labels: Inter (or chosen UI sans), small caps optional, with thin leader lines. Keep in-SVG text minimal and large; long explanations go in the HTML caption below the stage.
+- **One stage: the Focus plate.** Cream `#F4EDE2` with square corners and a 1 px hairline frame (`#D5CCC1`), type in near-black `#1D1C1A`. Every figure, chart and hero sits on it, and it looks the same in both page themes.
+- Flat fills with one step of form shading, lit from the upper left. No glow, blur, gradients, noise or fog.
+- Labels: Jost, horizontal, at least 12 px rendered at every width, with thin leaders. Keep in-stage text short; long explanations go in the HTML caption below the stage.
 
-### Cell & molecule palette (fluorescent on dark; must also read on light)
-| Entity | Color | Silhouette cues |
+### Cell & molecule palette (Polychromie, on cream)
+| Entity | Identity tone | Silhouette cues |
 |---|---|---|
-| Healthy body cell | sand `#E9C9A1` | calm rounded polygon, neat round nucleus |
-| Cancer cell | violet-magenta `#B65FD8` | irregular, lumpy membrane, large misshapen nucleus, sometimes 2 nuclei |
-| CD8 killer T cell | electric blue `#4C8DFF` | round, small, fine microvilli fuzz, visible TCR glyphs |
-| CD4 helper T cell | teal `#2EC4C9` | like CD8 but teal |
-| Regulatory T cell | slate-lavender `#8C95C9` | like T cell, desaturated |
-| B cell / plasma cell / antibodies | amber-gold `#F2B33D` | round with Y-shaped receptors; antibodies as gold Ys |
-| NK cell | orange `#FF8A3D` | round, visible granules |
-| Macrophage | coral `#FF7A6B` (M1) / dusky rose `#B7727E` (M2/TAM) | large, amoeboid, ruffled edges, vacuoles |
-| Dendritic cell | green `#4FD18B` | star-shaped with long, waving dendrites |
-| Neutrophil | pale pink `#F4A6C8` | round with multi-lobed nucleus, granules |
-| MDSC | muted olive `#A7A35A` | small, irregular |
-| Fibroblast / stroma | gray-beige `#9C8F80` | spindle-shaped |
-| Bacteria | chartreuse `#B5D94A` | rods/cocci |
-| Virus | red-coral `#FF4D5E` | small icosahedral with spikes |
-| MHC molecule | pale silver `#D9DEEA` | small cup on the membrane |
-| Self peptide | sand `#E9C9A1` | small bead held in MHC cup |
-| Foreign / neo-peptide | hot pink `#FF3D7F` | bead held in MHC cup, glowing |
-| Cytokines / signals | color of the sending cell | small glowing dots, drifting |
-| Inhibitory signal (brakes) | crimson-red accent `#E5484D` + a "minus"/bar icon | never rely on color alone |
-| Activating signal | bright green-cyan `#3DDC97` + a "plus"/arrow icon | never rely on color alone |
-| Drugs (antibody-based) | gold (antibody family) with a white outline highlight | |
+| Healthy body cell | sand `#D0C2AF` | rounded polygon, round central nucleus with a nucleolus |
+| Cancer cell | plum `#74417C` | irregular outline, large nucleus; pinched in two when dividing |
+| Killer (CD8) T cell | Prussian blue `#366C97` | small round lymphocyte, nearly all nucleus; lytic granules |
+| Helper (CD4) T cell | cerulean `#74A8B8` | like the killer, without granules |
+| Regulatory T cell | slate violet `#7D839D` | like a T cell, with FOXP3 marks on the chromatin |
+| B cell / plasma cell / antibodies | ochre `#EDB87A` | lymphocyte with antibody receptors (Ys, arms out); the plasma cell an oval with its nucleus at one end |
+| NK cell | orange ochre `#B6744C` | larger lymphocyte, indented nucleus, big granules |
+| Macrophage | coral `#E58B55`; tumour-associated: old rose `#C0869C` | large, kidney-shaped nucleus, vacuoles; ruffled all round when fighting, smoother and drawn out in a tumour |
+| Dendritic cell | English green `#3E6F54` | star of processes: long and thin when mature, short and thick when immature |
+| Neutrophil | pale rose `#E6C8CE` | three to five nuclear lobes joined by strands, fine granules |
+| Mast cell | rose lilac `#B5A7B9` | packed with indigo granules round a round nucleus |
+| MDSC | olive `#7C813E` | small, horseshoe nucleus |
+| Fibroblast / stroma | pale umber `#BFB6AE` | spindle |
+| Red blood cell | oxide red `#9F4A41` | disc with no nucleus, paler centre |
+| Bacteria | yellow green `#A6C15E` | rods or cocci, a cased wall, flagella |
+| Virus | vermilion `#DA553A` | hexagonal capsid in a spiked envelope |
+| MHC molecule | pale stone `#E7E4DD` | its domains at molecular scale; a pin with a bead at cell scale |
+| Self peptide | grey umber `#A79A91` | a bead string held in the MHC groove |
+| Foreign / neo-peptide | vermilion `#DA553A` | the same, in the colour of what is recognized |
+| Cytokines / signals | the sending cell's tone | small dots |
+| Inhibitory signal (brakes) | carmine `#971140` + a "−" chip | PD-L1 in light carmine |
+| Activating signal | viridian `#49988B` + a "+" chip | CD28 in viridian |
+| Drugs (antibody-based) | the antibody's sand with an ink outline | |
 
-Colorblind safety: every distinction carried by color must also be carried by shape, icon, label or position.
+Colorblind safety: every distinction carried by color must also be carried by shape, sign, label or position. A new tone passes the kit's palette check before it is used.
 
 ### Motion
-- Purposeful, physical, slow-ish easing (ease-in-out, gentle springs). Membranes may breathe subtly. Nothing flashes.
-- Every animated figure honors `prefers-reduced-motion` (jump to end states; no ambient loops).
-- Animations pause when off-screen and when the tab is hidden.
+- Nothing moves on its own: no ambient loops, idle breathing or drift. Motion follows the reader's step or control and is spring-damped. Nothing flashes.
+- Every animated figure honors `prefers-reduced-motion` (jump to end states).
+- Nothing runs while off-screen or while the tab is hidden.
 
 ### Typography (foundation finalizes)
 - Display: **Fraunces** (soft optical serif) for titles.
 - Body: **Source Serif 4** (or Newsreader) at ~19–20px, line-height ~1.6, measure ~68ch.
-- UI/labels/figures: **Inter**.
+- UI and controls: **Inter**.
+- Inside figure stages: **Jost**, with **Didact Gothic** for Greek letters.
 - Self-host fonts (woff2) under `assets/fonts/` so the site works offline.
 
 ---
@@ -193,10 +196,10 @@ Colorblind safety: every distinction carried by color must also be carried by sh
 
 - **Static site, no build step.** Plain HTML + CSS + native ES modules. Must work served from any static host, from a subpath (e.g., GitHub Pages `/repo/`). → **All paths are relative. All HTML pages live at the repo root.**
 - **Vendored libraries only** (no CDN at runtime): GSAP 3 (free, incl. plugins like MotionPath, MorphSVG, DrawSVG) under `assets/vendor/gsap/` for timelines/tweens. Everything else hand-written. No frameworks.
-- SVG for most figures; Canvas 2D for crowds/particle simulations (>~150 moving objects). DPR-aware canvases, capped at 2×.
+- SVG for most figures; Canvas 2D for crowds/particle simulations (>~150 moving objects), drawn with the Focus kit's glyphs. DPR-aware canvases, capped at 2×.
 - Figures are **lazy-loaded** modules: `<figure class="fig" data-figure="ch04-mhc1-pathway">` → `assets/js/figures/ch04-mhc1-pathway.js` is imported when the figure nears the viewport; it exports a `mount()` function (exact contract defined by the foundation in `docs/FIGURES.md`).
 - A no-JS / failure fallback: each figure contains a short text description (also used as screen-reader description).
-- Responsive: phone (360px) to wide desktop. On narrow screens figures must stay legible — re-layout (portrait viewBox) instead of shrinking text to unreadable sizes. No horizontal page scroll. 16px side gutter on phones.
+- Responsive: phone (360px) to wide desktop. Figures stay legible at every width — a desktop, a tablet and a compact layout instead of shrinking text below 12px. No horizontal page scroll. 16px side gutter on phones.
 - Theming: CSS custom properties on `:root`; dark theme defined under `@media (prefers-color-scheme: dark)` guarded by `:root:not([data-theme="light"])`, and again under `:root[data-theme="dark"]`; `body` has an explicit background. A theme toggle sets `data-theme` on `<html>`.
 - Accessibility: semantic HTML, keyboard-operable controls, visible focus, ARIA live regions for step captions, contrast ≥ 4.5:1 for text, `prefers-reduced-motion` honored.
 - Performance: no figure runs animation loops while off-screen; total JS per page small; images are SVG.
@@ -207,7 +210,8 @@ index.html, 01-cells.html … 12-frontier.html, interlude-history.html, glossary
 assets/css/        tokens.css, base.css, layout.css, components.css, figures.css (+ optional per-chapter css)
 assets/js/site.js  page bootstrap: nav, TOC, progress, theme, glossary popovers, figure lazy-loader, quizzes
 assets/js/ui/      reusable UI components (stepper, slider, toggle, segmented control, tooltip, …)
-assets/js/art/     illustration library: parametric SVG cells & molecules (see docs/ART.md)
+assets/js/focus/   the Focus kit: stage, cells, molecules, marks, labels, readouts, motion, sprites, heroes (see its README.md)
+assets/js/art/     the illustration library of the dark and light stages (see docs/ART.md)
 assets/js/figures/ one module per figure: <figure-id>.js
 assets/data/       glossary.json, chapters.json (site map), sources.json
 assets/vendor/     gsap
@@ -219,9 +223,10 @@ tools/             dev-only QA tooling (Playwright screenshots etc.); not part o
 
 ### File ownership (many agents work in parallel — respect this strictly)
 - Foundation agent owns: `assets/css/*`, `assets/js/site.js`, `assets/js/ui/*`, `assets/vendor/*`, `assets/fonts/*`, `assets/data/chapters.json`, `docs/DESIGN.md`, `docs/FIGURES.md`, `tools/*`, page template.
+- Kit owner owns: `assets/js/focus/*` (with its `README.md`), the dev pages `_focus-kit.html`, `_focus-roster.html`, `_focus-sprites.html`.
 - Art agent owns: `assets/js/art/*`, `docs/ART.md`, `art-gallery.html` (dev page).
-- Chapter writer for chapter N owns: `content/drafts/NN-*.md` only.
-- Chapter builder for chapter N owns: `NN-*.html`, `assets/js/figures/chNN-*.js`, optional `assets/css/chapters/chNN.css`.
+- Chapter writer for chapter N owns: `content/drafts/NN-*.md` only, sharing each `:::figure` block with that figure's builder.
+- Figure builder owns: `assets/js/figures/<id>.js`, `tools/states/<id>.json`, and that figure's `:::figure` block in the draft (`docs/BUILD.md`). Pages are rebuilt from the drafts, never edited by hand.
 - Never edit files you don't own. If you need a change in a shared file, describe it precisely in your final report; the supervisor will route it.
 
 ---

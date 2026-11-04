@@ -1,0 +1,76 @@
+// Focus kit · SVG primitives and geometry. No colour here (tokens.js), no glyphs (glyphs.js).
+export const NS = 'http://www.w3.org/2000/svg';
+export const D2R = Math.PI / 180;
+export const fx = (v) => Math.round(v * 100) / 100;
+export const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
+export const lerp = (a, b, t) => a + (b - a) * t;
+
+/** Create an SVG element. attrs: plain attributes, plus `text` (textContent) and `style` (object). */
+export function el(tag, attrs = {}, parent = null) {
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) {
+    const v = attrs[k];
+    if (v === undefined || v === null || v === false) continue;
+    if (k === 'text') e.textContent = v;
+    else if (k === 'style' && typeof v === 'object') Object.assign(e.style, v);
+    else e.setAttribute(k, typeof v === 'number' ? fx(v) : v);
+  }
+  if (parent) parent.appendChild(e);
+  return e;
+}
+export const g = (parent, attrs = {}) => el('g', attrs, parent);
+
+// ------------------------------------------------------------------ ids
+// clipPath ids must be unique on the page and must not depend on which figure loaded first. A root
+// made by focusStage() carries data-fk-ids="<figure-id>-fk-1" and its own counter; anything else
+// (kit.html, detached groups) falls back to a page-wide counter.
+const counters = new WeakMap();
+let pageCount = 0;
+export function uid(node, kind = 'c') {
+  let n = node;
+  while (n && !(n.dataset && n.dataset.fkIds)) n = n.parentNode;
+  if (!n || !n.dataset) return `fk-${kind}${++pageCount}`;
+  const c = (counters.get(n) || 0) + 1;
+  counters.set(n, c);
+  return `${n.dataset.fkIds}-${kind}${c}`;
+}
+/** Reset a root's id counter (call after clearing it, so a redraw reuses the same ids). */
+export const resetIds = (root) => counters.delete(root);
+
+// ------------------------------------------------------------------ paths
+const P = (q) => `${fx(q[0])},${fx(q[1])}`;
+export const polyD = (pts, close = false) => pts.map((q, i) => (i ? 'L' : 'M') + P(q)).join('') + (close ? 'Z' : '');
+export const circleD = (cx, cy, r) => `M${fx(cx - r)},${fx(cy)}a${fx(r)},${fx(r)} 0 1 0 ${fx(2 * r)},0a${fx(r)},${fx(r)} 0 1 0 ${fx(-2 * r)},0Z`;
+export const ellipseD = (cx, cy, rx, ry) => `M${fx(cx - rx)},${fx(cy)}a${fx(rx)},${fx(ry)} 0 1 0 ${fx(2 * rx)},0a${fx(rx)},${fx(ry)} 0 1 0 ${fx(-2 * rx)},0Z`;
+/** rounded rectangle centred on (cx, cy) */
+export function rrect(cx, cy, w, h, r) {
+  r = Math.max(0, Math.min(r, w / 2, h / 2));
+  const x = cx - w / 2, y = cy - h / 2;
+  if (!r) return `M${fx(x)},${fx(y)}H${fx(x + w)}V${fx(y + h)}H${fx(x)}Z`;
+  return `M${fx(x + r)},${fx(y)}H${fx(x + w - r)}A${fx(r)},${fx(r)} 0 0 1 ${fx(x + w)},${fx(y + r)}V${fx(y + h - r)}A${fx(r)},${fx(r)} 0 0 1 ${fx(x + w - r)},${fx(y + h)}H${fx(x + r)}A${fx(r)},${fx(r)} 0 0 1 ${fx(x)},${fx(y + h - r)}V${fx(y + r)}A${fx(r)},${fx(r)} 0 0 1 ${fx(x + r)},${fx(y)}Z`;
+}
+/** point at distance r from (cx, cy) in direction deg (0 = east, 90 = south: screen angles) */
+export const polar = (cx, cy, r, deg) => [cx + r * Math.cos(deg * D2R), cy + r * Math.sin(deg * D2R)];
+/** closed outline from a radial function R(t), t in radians; smooth: quadratic midpoints */
+export function blobD(cx, cy, R, { n = 64, smooth = true } = {}) {
+  const pts = [];
+  for (let i = 0; i < n; i++) { const t = (i / n) * 2 * Math.PI, r = R(t); pts.push([cx + r * Math.cos(t), cy + r * Math.sin(t)]); }
+  if (!smooth) return polyD(pts, true);
+  const mid = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+  let d = `M${P(mid(pts[n - 1], pts[0]))}`;
+  for (let i = 0; i < n; i++) d += `Q${P(pts[i])} ${P(mid(pts[i], pts[(i + 1) % n]))}`;
+  return d + 'Z';
+}
+/** the outer tangents of two circles: [[p1, p2], [q1, q2]] (each pair: point on circle a, on circle b) */
+export function tangents(ax, ay, ar, bx, by, br) {
+  const dx = bx - ax, dy = by - ay, d = Math.hypot(dx, dy);
+  if (d <= Math.abs(ar - br)) return [];
+  const phi = Math.atan2(dy, dx), beta = Math.acos((ar - br) / d);
+  return [1, -1].map((s) => { const t = phi + s * beta, c = Math.cos(t), si = Math.sin(t); return [[ax + ar * c, ay + ar * si], [bx + br * c, by + br * si]]; });
+}
+
+/** deterministic PRNG (mulberry32): the same shapes on every load */
+export function rng(seed = 1) {
+  let s = seed >>> 0;
+  return () => { s = (s + 0x6d2b79f5) >>> 0; let t = s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+}

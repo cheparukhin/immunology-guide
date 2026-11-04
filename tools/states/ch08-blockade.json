@@ -1,0 +1,18 @@
+[
+  {"name": "default", "actions": [], "wait": 1200},
+  {"name": "anti-pd1", "actions": [{"click": "Anti-PD-1"}], "wait": 1500},
+  {"name": "anti-pdl1", "actions": [{"click": "Anti-PD-L1"}], "wait": 1500},
+  {"name": "no-neoantigen", "actions": [{"click": "Cancer cell displays its neoantigen"}], "wait": 1500},
+  {"name": "pd1-no-neoantigen", "actions": [{"click": "Anti-PD-1", "wait": 800}, {"click": "Cancer cell displays its neoantigen"}], "wait": 1500},
+  {"name": "pdl1-no-neoantigen", "actions": [{"click": "Anti-PD-L1", "wait": 800}, {"click": "Cancer cell displays its neoantigen"}], "wait": 1500},
+  {"name": "pd1-to-pdl1", "actions": [{"click": "Anti-PD-1", "wait": 800}, {"click": "Anti-PD-L1"}], "wait": 1500},
+  {"name": "pd1-back-to-none", "actions": [{"click": "Anti-PD-1", "wait": 800}, {"click": "None"}], "wait": 1500},
+  {"name": "neoantigen-back-on", "actions": [{"click": "Cancer cell displays its neoantigen", "wait": 800}, {"click": "Cancer cell displays its neoantigen"}], "wait": 1500},
+  {"name": "identify-pd1", "actions": [{"eval": "fig.querySelector(\"[data-hit='pd1'][tabindex]\")?.dispatchEvent(new MouseEvent('click', { bubbles: true }))"}], "wait": 800},
+  {"name": "identify-drug", "actions": [{"click": "Anti-PD-1", "wait": 800}, {"eval": "fig.querySelector(\"[data-hit='drugA'][tabindex]\")?.dispatchEvent(new MouseEvent('click', { bubbles: true }))"}], "wait": 800},
+  {"name": "identify-tcr", "actions": [{"eval": "fig.querySelector(\"[data-hit='tcr'][tabindex]\")?.dispatchEvent(new MouseEvent('click', { bubbles: true }))"}], "wait": 800},
+  {"name": "identify-mhc", "actions": [{"eval": "fig.querySelector(\"[data-hit='mhc'][tabindex]\")?.dispatchEvent(new MouseEvent('click', { bubbles: true }))"}], "wait": 800},
+  {"name": "identify-pdl1", "actions": [{"eval": "fig.querySelector(\"[data-hit='pdl1'][tabindex]\")?.dispatchEvent(new MouseEvent('click', { bubbles: true }))"}], "wait": 800},
+  {"name": "identify-pd1-no-neoantigen", "actions": [{"click": "Cancer cell displays its neoantigen", "wait": 800}, {"eval": "fig.querySelector(\"[data-hit='pd1'][tabindex]\")?.dispatchEvent(new MouseEvent('click', { bubbles: true }))"}], "wait": 800},
+  {"name": "key-name-pdl1", "actions": [{"key": "Enter", "focus": "[data-hit=\"pdl1\"][tabindex]"}], "wait": 900}
+]

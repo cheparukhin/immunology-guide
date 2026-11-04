@@ -1,6 +1,8 @@
 # `shared/hero-kit.js`: chapter hero vignettes
 
-Owner: **H**. The frame that every chapter hero (`chNN-hero`, `int-hero`) is built on (FIGURE-AUDIT §6). A hero is an ambient, decorative window into the microscope: a dark lens with no labels and no controls (`aria-hidden`), where a few cells live calmly and one quiet event happens every 20–40 s. Wire it with frontmatter `hero: <figure-id>` (docs/FIGURES.md §13).
+Owner: **H**. The frame for chapter heroes on the dark stage: an ambient, decorative window with no labels and no controls (`aria-hidden`), where a few cells live calmly and one quiet event happens every 20–40 s. Wire it with frontmatter `hero: <figure-id>` (docs/FIGURES.md §13).
+
+**A Focus hero** (`hero_stage: focus`, the vignettes of FIGURE-AUDIT §6) is built on the kit's `assets/js/focus/hero.js` instead (`assets/js/focus/README.md`, Heroes; reference `ch04-hero`): a still picture that moves only on the reader's gesture, with no scheduled events and no tissue background.
 
 ```js
 import { heroScene, HERO_R, poseOf, setPose, poseIn, glide, capPose, settle } from './shared/hero-kit.js';
@@ -64,5 +66,5 @@ export default function mount(fig, ctx) {
 ## Notes
 * **Never repeat the home hero** (patrol and kill). Each chapter's vignette is listed in FIGURE-AUDIT §6.
 * **Reduced motion:** no loops, no events. `still()` shows the key moment.
-* **Theme:** heroes are dark stages, so they look the same in both page themes.
+* **Theme:** these heroes are dark stages, so they look the same in both page themes.
 * **Performance:** ≤ ~10 animated cells. `breathe` only on the 1–3 subjects.

@@ -510,6 +510,10 @@ main { display: block; }
     font-size: min(var(--text-h1), calc(var(--hero-text-w) / (var(--title-longest, 10) * 0.58)));
   }
   .hero--art .hero__dek { max-width: var(--hero-text-w); }
+  /* A Focus hero answers the pointer on its own stage (assets/js/focus/hero.js): lift its lens above
+     the title block, whose boxes reach under the lens (the text itself ends before it). Other heroes
+     keep the lens under the title. */
+  .hero--art:has(.fig__stage[data-stage="focus"]) .hero__art { z-index: 0; }
 }
 
 /* Phones (POLISH S5): no big blank band between the hero lens, the "In this chapter"
@@ -787,6 +791,9 @@ html:not(.js) [data-menu-toggle] { display: none; }
   -webkit-mask-image: radial-gradient(closest-side, #000 86%, transparent 100%);
   mask-image: radial-gradient(closest-side, #000 86%, transparent 100%);
 }
+/* The next chapter's hero on a Focus plate: a crisp cream disc with its hairline ring. */
+.next-card__lens:has(.fig__stage[data-stage="focus"]) { background: var(--fk-plate); box-shadow: 0 0 0 1px var(--rule); }
+.next-card__lens .fig--lens .fig__stage[data-stage="focus"] { border-radius: 50%; -webkit-mask-image: none; mask-image: none; }
 .next-card__body { display: flex; flex-direction: column; gap: 0.3rem; min-width: 0; }
 .next-card__dir {
   font-family: var(--font-ui);

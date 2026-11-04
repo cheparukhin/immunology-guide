@@ -6,7 +6,7 @@
 //   node tools/measure-figures.mjs 05-t-cells.html       # one or more pages
 //   then: node tools/build-content.mjs [--only 05]       # the build reads the measurements
 //
-// For each figure, at desktop (1440) and phone (390) widths, it records:
+// For each figure, at desktop (1440), tablet (768) and phone (390) widths, it records:
 //   aspect  the mounted stage's width / height
 //   extra   px the figure grows on mount outside its stage (rows above/below, captions, cards)
 //   side    px of width an info card beside the stage takes (desktop), if any
@@ -23,7 +23,7 @@ const OUT = path.join(ROOT, 'assets/data/figure-sizes.json');
 let pages = process.argv.slice(2).filter((a) => !a.startsWith('--'));
 if (!pages.length) pages = fs.readdirSync(ROOT).filter((f) => f.endsWith('.html') && !f.startsWith('_preview-') && !['glossary.html', 'sources.html', '_dev.html'].includes(f)).sort();
 
-const VIEWPORTS = { desktop: { width: 1440, height: 900 }, mobile: { width: 390, height: 844, isMobile: true, hasTouch: true } };
+const VIEWPORTS = { desktop: { width: 1440, height: 900 }, tablet: { width: 768, height: 1024, hasTouch: true }, mobile: { width: 390, height: 844, isMobile: true, hasTouch: true } };
 const probe = () => [...document.querySelectorAll('figure.fig[data-figure]:not(.fig--hero)')].map((f) => {
   const st = f.querySelector('.fig__stage');
   const fr = f.getBoundingClientRect();
@@ -46,7 +46,7 @@ try {
       await page.addInitScript((src) => {
         addEventListener('DOMContentLoaded', () => {
           const st = document.createElement('style');
-          st.textContent = '.fig{--rsv-extra:0px!important;--rsv-extra-c:0px!important}html{scroll-behavior:auto!important}*,*::before,*::after{backdrop-filter:none!important}';
+          st.textContent = '.fig{--rsv-extra:0px!important;--rsv-extra-c:0px!important;--rsv-extra-t:0px!important}html{scroll-behavior:auto!important}*,*::before,*::after{backdrop-filter:none!important}';
           document.head.append(st);
           document.fonts.ready.then(() => { window.__pre = (0, eval)(src)(); });
         });

@@ -1,0 +1,334 @@
+// Focus kit · small signs at cell scale: surface pins that repeat the molecular fit, signals, the
+// killer T cell's payload, cytokines and collagen. ang is the outward direction in screen degrees
+// (0 east, 90 south), as cells' edge() returns it.
+import { el, g, fx, D2R, circleD, rrect, polar, polyD } from './svg.js';
+import { INK, ROLE, roleOf, ramp, mix, tone } from './tokens.js';
+import { solid, dot } from './glyphs.js';
+
+/** MHC pin: a self-line stalk topped by its peptide bead (role 'pep' self, 'hot' recognized) */
+export function mhcPin(p, { x, y, ang, len = 6, r = 3, role = 'pep' }) {
+  const grp = g(p);
+  const [x2, y2] = polar(x, y, len, ang);
+  el('line', { x1: x, y1: y, x2, y2, stroke: ROLE.self.line, 'stroke-width': Math.max(1.2, r * 0.42) }, grp);
+  const [bx, by] = polar(x, y, len + r - 0.6, ang);
+  dot(grp, bx, by, r, role);
+  return { grp, tip: polar(x, y, len + 2 * r, ang), head: [bx, by] };
+}
+
+/** receptor pin: an ink stalk topped by an ochre cup opening outward (a T-cell receptor at cell scale) */
+export function tcrPin(p, { x, y, ang, len = 11, cup = 4.2 }) {
+  const grp = g(p);
+  const [x2, y2] = polar(x, y, len, ang);
+  el('line', { x1: x, y1: y, x2, y2, stroke: ROLE.ink.lit, 'stroke-width': Math.max(1.4, cup * 0.42) }, grp);
+  const [a1, b1] = polar(x2, y2, cup, ang - 90), [a2, b2] = polar(x2, y2, cup, ang + 90);
+  const [c1, d1] = polar(a1, b1, cup * 1.07, ang), [c2, d2] = polar(a2, b2, cup * 1.07, ang);
+  el('path', { d: polyD([[c1, d1], [a1, b1], [a2, b2], [c2, d2]]), fill: 'none', stroke: ROLE.gold.lit, 'stroke-width': Math.max(1.8, cup * 0.57), 'stroke-linejoin': 'round' }, grp);
+  return { grp, tip: polar(x, y, len + cup, ang) };
+}
+
+/**
+ * PD-L1 pin, drawn by its architecture: a short carmine stalk and two stacked domains (IgC by the
+ * membrane, IgV outside). Its head is a two-block stack, never a round bead, so it never reads as an
+ * MHC class I pin. → { grp, tip, head } (head: the outer block's centre)
+ */
+export function pdl1Pin(p, { x, y, ang, len = 7, r = 2.9 }) {
+  return stackPin(p, { x, y, ang, len, r, fill: ROLE.brake.lit, line: ROLE.pdl1.line });
+}
+/** B7 (CD80 / CD86) pin: the same two-domain stack as PD-L1 (both are B7-family proteins), in pale mint */
+export function b7Pin(p, { x, y, ang, len = 7, r = 2.9 }) {
+  return stackPin(p, { x, y, ang, len, r, fill: ROLE.b7.lit, line: ROLE.b7.line });
+}
+function stackPin(p, { x, y, ang, len, r, fill, line }) {
+  const grp = g(p);
+  const st = len * 0.36, dh = r * 1.3, dw = r * 1.85, gap = r * 0.18;
+  const [sx, sy] = polar(x, y, st + 0.4, ang);
+  el('line', { x1: x, y1: y, x2: sx, y2: sy, stroke: line, 'stroke-width': 1.6 }, grp);
+  let head = null;
+  for (const k of [0, 1]) {
+    const [cx, cy] = polar(x, y, st + dh / 2 + k * (dh + gap), ang);
+    el('path', { d: rrect(cx, cy, dh, dw, Math.min(dh, dw) * 0.42), fill, stroke: line, 'stroke-width': 0.8, transform: `rotate(${fx(ang)} ${fx(cx)} ${fx(cy)})` }, grp);
+    head = [cx, cy];
+  }
+  return { grp, tip: polar(x, y, st + 2 * dh + gap, ang), head };
+}
+
+/** stress-ligand pin (MICA / MICB, what a stressed cell raises for NK cells): a stalk topped by a flat,
+ *  empty platform (an MHC-like groove with no peptide), in pale gold */
+export function stressPin(p, { x, y, ang, len = 6, r = 3 }) {
+  const grp = g(p);
+  const [x2, y2] = polar(x, y, len, ang);
+  el('line', { x1: x, y1: y, x2, y2, stroke: ROLE.self.line, 'stroke-width': Math.max(1.2, r * 0.42) }, grp);
+  const [cx, cy] = polar(x, y, len + r * 0.45, ang);
+  el('path', { d: rrect(cx, cy, r * 0.95, r * 2.9, r * 0.32), fill: ROLE.alarm.lit, stroke: ROLE.alarm.line, 'stroke-width': 0.9, transform: `rotate(${fx(ang)} ${fx(cx)} ${fx(cy)})` }, grp);
+  return { grp, tip: polar(x, y, len + r, ang), head: [cx, cy] };
+}
+
+/** B-cell receptor pin: an antibody anchored by its stem, arms opening outward (sand cased in umber) */
+export function bcrPin(p, { x, y, ang, size = 6 }) {
+  const grp = g(p, { transform: `translate(${fx(x)},${fx(y)}) rotate(${fx(ang - 90)})` });
+  const s = size / 6;
+  const d = `M0,0V${fx(3.4 * s)}M0,${fx(3.4 * s)}L${fx(-3.2 * s)},${fx(7 * s)}M0,${fx(3.4 * s)}L${fx(3.2 * s)},${fx(7 * s)}`;
+  el('path', { d, fill: 'none', stroke: ROLE.ab.line, 'stroke-width': 3.6 * s, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, grp);
+  el('path', { d, fill: 'none', stroke: ROLE.ab.lit, 'stroke-width': 1.7 * s, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, grp);
+  return { grp, tip: polar(x, y, size * 1.2, ang) };
+}
+
+/** CAR pin: a grey hinge topped by an scFv (the antibody's two variable domains side by side: sand, ink outline) */
+export function carPin(p, { x, y, ang, size = 7 }) {
+  const grp = g(p);
+  const st = size * 0.55, h = size * 0.5, w = size * 0.34;
+  const [sx, sy] = polar(x, y, st, ang);
+  el('line', { x1: x, y1: y, x2: sx, y2: sy, stroke: ROLE.linker.line, 'stroke-width': Math.max(1.3, size * 0.2) }, grp);
+  for (const [side, role] of [[-1, 'drug'], [1, 'drugL']]) {
+    const [cx, cy] = polar(...polar(x, y, st + h / 2, ang), (w / 2 + 0.3) * side, ang + 90);
+    el('path', { d: rrect(cx, cy, h, w, w * 0.42), fill: ROLE[role].lit, stroke: INK.type, 'stroke-width': 0.9, transform: `rotate(${fx(ang)} ${fx(cx)} ${fx(cy)})` }, grp);
+  }
+  return { grp, tip: polar(x, y, st + h, ang) };
+}
+
+/** surface antigen pin (a CAR, antibody or engager target such as CD19 or HER2): a stalk with a lavender
+ *  head whose shape is its identity. shape 'circle' | 'diamond' | 'square' | 'triangle' */
+export function antigenPin(p, { x, y, ang, len = 6, r = 3.2, shape = 'circle' }) {
+  const grp = g(p);
+  const [x2, y2] = polar(x, y, len, ang);
+  el('line', { x1: x, y1: y, x2, y2, stroke: ROLE.antigen.line, 'stroke-width': Math.max(1.2, r * 0.38) }, grp);
+  const [cx, cy] = polar(x, y, len + r * 0.9, ang);
+  el('path', { d: shapeD(shape, cx, cy, r, ang), fill: ROLE.antigen.lit, stroke: ROLE.antigen.line, 'stroke-width': 0.9, 'stroke-linejoin': 'round' }, grp);
+  return { grp, tip: polar(x, y, len + 2 * r, ang), head: [cx, cy] };
+}
+/** a head shape centred on (x, y), its point (diamond, triangle) facing ang */
+export function shapeD(shape, x, y, r, ang = -90) {
+  if (shape === 'circle') return circleD(x, y, r);
+  if (shape === 'square') return polyD([45, 135, 225, 315].map((a) => polar(x, y, r * 1.18, ang + a)), true);
+  if (shape === 'diamond') return polyD([0, 90, 180, 270].map((a) => polar(x, y, r * 1.22, ang + a)), true);
+  if (shape === 'triangle') return polyD([0, 120, 240].map((a) => polar(x, y, r * 1.3, ang + a)), true);
+  throw new Error(`focus: no antigen shape "${shape}"`);
+}
+
+/** PD-1 pin: an ink stalk with a square head (on a T cell); capped: a drug Y sits on it */
+export function pd1Pin(p, { x, y, ang, len = 6, r = 2.6 }) {
+  const grp = g(p);
+  const [x2, y2] = polar(x, y, len, ang);
+  el('line', { x1: x, y1: y, x2, y2, stroke: ROLE.ink.lit, 'stroke-width': 1.6 }, grp);
+  el('path', { d: rrect(x2, y2, 2 * r, 2 * r, r * 0.5), fill: ROLE.ink.lit, transform: `rotate(${fx(ang)} ${fx(x2)} ${fx(y2)})` }, grp);
+  return { grp, tip: polar(x, y, len + r, ang), head: [x2, y2] };
+}
+
+/**
+ * Y: an antibody at cell scale. (x, y) is its hinge: the two arms (what binds) reach back toward the
+ * cell by 6/7 of size, the stem (Fc) points out along ang. Place the hinge at edge(deg, len + size).
+ * variant 'drug' (sand cased in ink, the medicine) | 'antibody' (cased in umber).
+ */
+export function yPin(p, { x, y, ang, size = 7, variant = 'drug' }) {
+  const R = roleOf(variant === 'drug' ? 'drug' : 'ab');
+  const grp = g(p, { transform: `translate(${fx(x)},${fx(y)}) rotate(${fx(ang + 90)})` });
+  const s = size / 7;
+  const d = `M0,${fx(-7 * s)}V0M0,0L${fx(-5.5 * s)},${fx(6 * s)}M0,0L${fx(5.5 * s)},${fx(6 * s)}`;
+  el('path', { d, fill: 'none', stroke: R.line, 'stroke-width': 4.6 * s, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, grp);
+  el('path', { d, fill: 'none', stroke: R.lit, 'stroke-width': 2.4 * s, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, grp);
+  return { grp };
+}
+
+// ------------------------------------------------------------------ signals
+/**
+ * a signal chip. sign +1: recognition or co-stimulation (viridian '+'); -1: a brake (carmine '-').
+ *   state 'on'      a filled disc: the signal is sent
+ *         'silent'  a hollow ring with its sign, in the signal's colour: engaged but sending nothing
+ *                   (PD-1 bound to PD-L1 when there is no recognition signal to hold back)
+ *         'off'     an empty dashed ring: no signal (blocked, or nothing bound)
+ *   on: true | false is the older form of 'on' | 'off'.
+ */
+export function chip(p, { x, y, r = 11, sign = 1, on = true, state = null }) {
+  const st = state || (on ? 'on' : 'off');
+  const grp = g(p);
+  const col = sign > 0 ? ROLE.go.lit : ROLE.brake.lit;
+  const a = r * 0.5, w = Math.max(1.6, r * 0.22);
+  if (st === 'off') {
+    el('circle', { cx: x, cy: y, r, fill: 'none', stroke: INK.lead, 'stroke-width': 1.2, 'stroke-dasharray': '3 3' }, grp);
+    return grp;
+  }
+  const ink = st === 'on' ? INK.white : col;
+  if (st === 'on') el('circle', { cx: x, cy: y, r, fill: col }, grp);
+  else el('circle', { cx: x, cy: y, r: r - w / 2, fill: INK.paper, stroke: col, 'stroke-width': w }, grp);
+  el('line', { x1: x - a, y1: y, x2: x + a, y2: y, stroke: ink, 'stroke-width': w }, grp);
+  if (sign > 0) el('line', { x1: x, y1: y - a, x2: x, y2: y + a, stroke: ink, 'stroke-width': w }, grp);
+  return grp;
+}
+
+/**
+ * The recognition ring (docs/aggregate/FIGURE-AUDIT.md §4 rule 5): a hairline ring in the recognizing
+ * cell's line colour round a recognition contact, with the activating "+" chip beside it. Only
+ * recognition pairs (TCR–MHC, CAR–antigen) get it.
+ *   (x, y)  the contact (the peptide's head, say); r the ring's radius
+ *   line    the recognizing cell's entity ('cd8', 'cd4', 'nk', ...: its tone's line) or a colour
+ *   chip    true, or false to leave the chip out (a hero thumbnail); chipR its radius (default
+ *           max(6, 0.8 r)); ang where it sits round the ring (screen degrees; default -45, upper right)
+ * → { grp, ring, chip, place(ang) }: chip is the chip's group (null without one); place(ang) moves it
+ *   round the ring without a redraw (a contact that moves, a chip that keeps clear of the cells).
+ */
+export function recognition(p, { x, y, r = 8, line = 'cd8', lw = 1.5, chip: withChip = true, chipR = null, ang = -45, gap = 4 }) {
+  const grp = g(p, { class: 'fk-recognition' });
+  const col = line[0] === '#' ? line : tone(line).line;
+  const ring = el('circle', { cx: x, cy: y, r, fill: 'none', stroke: col, 'stroke-width': lw }, grp);
+  if (!withChip) return { grp, ring, chip: null, place() {} };
+  const cr = chipR ?? Math.max(6, r * 0.8);
+  const chipG = g(grp);
+  chip(chipG, { x: 0, y: 0, r: cr, sign: 1, state: 'on' });
+  const place = (a) => {
+    const [cx, cy] = polar(x, y, r + cr + gap, a);
+    chipG.setAttribute('transform', `translate(${fx(cx)} ${fx(cy)})`);
+  };
+  place(ang);
+  return { grp, ring, chip: chipG, place };
+}
+
+/** an arrow along pts (px) with an open or solid head; color defaults to the leader ink */
+export function arrow(p, pts, { color = INK.lead, w = 1, head = 6, solidHead = false } = {}) {
+  const grp = g(p);
+  el('path', { d: polyD(pts), fill: 'none', stroke: color, 'stroke-width': w }, grp);
+  const [a, b] = [pts[pts.length - 2], pts[pts.length - 1]];
+  const ang = Math.atan2(b[1] - a[1], b[0] - a[0]) / D2R;
+  const l = polar(b[0], b[1], head, ang + 150), r = polar(b[0], b[1], head, ang - 150);
+  el('path', { d: polyD(solidHead ? [l, b, r] : [l, b, r], solidHead), fill: solidHead ? color : 'none', stroke: color, 'stroke-width': w }, grp);
+  return grp;
+}
+
+// ------------------------------------------------------------------ the killer T cell's payload
+/**
+ * lytic granule: a payload-green sphere. docked: fused with the membrane at (x, y), drawn as a dome
+ * inside the T cell whose open side faces the cleft (dir: the side the cleft is on, +1 below).
+ */
+export function granule(p, { x, y, r = 12, docked = false, dir = 1 }) {
+  if (!docked) return solid(p, circleD(x, y, r), 'pay', { size: 2 * r }).grp;
+  const d = `M${fx(x - r)},${fx(y)}A${fx(r)},${fx(r)} 0 0 ${dir > 0 ? 1 : 0} ${fx(x + r)},${fx(y)}Z`;
+  return solid(p, d, 'pay', { size: r, e: Math.max(1.4, r * 0.12) }).grp;
+}
+/** perforin: a rod (a pore is a gap in a membrane lined by these) */
+export function perforin(p, { x, y, ang = 0, s = 1 }) {
+  return solid(p, rrect(x, y, 3.6 * s, 11 * s, 1.8 * s), 'pay', { size: 4 * s, e: 1, rot: ang, attrs: ang ? { transform: `rotate(${fx(ang)} ${fx(x)} ${fx(y)})` } : {} }).grp;
+}
+/** granzyme: a diamond */
+export function granzyme(p, { x, y, s = 1 }) {
+  const a = 5 * s;
+  return solid(p, `M${fx(x)},${fx(y - a)}L${fx(x + a)},${fx(y)}L${fx(x)},${fx(y + a)}L${fx(x - a)},${fx(y)}Z`, 'pay', { size: 2 * a, e: 1.2 }).grp;
+}
+/** perforin rods and granzyme diamonds crossing the cleft from (x, y), going dir (+1 down) */
+export function payload(p, { x, y, s = 1, dir = 1 }) {
+  const grp = g(p);
+  const pts = [[-10, 0, 'rod', 20], [6, 14, 'dia'], [-4, 32, 'dia'], [10, 46, 'rod', -15], [-8, 62, 'dia'], [4, 80, 'rod', 10]];
+  for (const [dx, dy, k, a] of pts) {
+    const cx = x + dx * s, cy = y + dir * dy * s;
+    if (k === 'rod') perforin(grp, { x: cx, y: cy, ang: a, s }); else granzyme(grp, { x: cx, y: cy, s });
+  }
+  return grp;
+}
+
+// ------------------------------------------------------------------ cytokines and matrix
+/** interferon-gamma: a dimer of two small spheres (the T cell's tint) */
+export function ifng(p, { x, y, r = 5 }) {
+  const grp = g(p);
+  solid(grp, circleD(x - r * 0.8, y, r), 'tint', { size: 2 * r, e: 1.4 });
+  solid(grp, circleD(x + r * 0.8, y, r), 'tint', { size: 2 * r, e: 1.4 });
+  return grp;
+}
+/** TGF-beta: a pair of small diamonds (olive, from the suppressive palette) */
+export function tgfb(p, { x, y, a = 3.2, color = '#4a4d05' }) {
+  const grp = g(p);
+  for (const dx of [-a, a]) el('rect', { x: x + dx - a * 0.94, y: y - a * 0.94, width: a * 1.88, height: a * 1.88, fill: color, transform: `rotate(45 ${fx(x + dx)} ${fx(y)})` }, grp);
+  return grp;
+}
+/**
+ * collagen: n wavy fibres along the segment (x0, y0) → (x1, y1), spaced `gap` px apart across it.
+ * dense: the barrier of an excluded tumour (darker, thicker fibres).
+ */
+export function collagen(p, { x0, y0, x1, y1, n = 6, gap = 10, amp = 3.2, wave = 13, dense = false, color = null }) {
+  const grp = g(p);
+  const L = Math.hypot(x1 - x0, y1 - y0), ux = (x1 - x0) / L, uy = (y1 - y0) / L, nx = -uy, ny = ux;
+  const c = color || (dense ? '#6f6055' : '#b3a598');
+  for (let i = 0; i < n; i++) {
+    const off = (i - (n - 1) / 2) * gap, pts = [];
+    for (let t = 0; t <= L; t += 4) { const w = amp * Math.sin(t / wave + i * 0.9); pts.push([x0 + ux * t + nx * (off + w), y0 + uy * t + ny * (off + w)]); }
+    el('path', { d: polyD(pts), fill: 'none', stroke: c, 'stroke-width': dense ? 3 : 1.6, 'stroke-linecap': 'round', opacity: dense ? 1 : 0.85 }, grp);
+  }
+  return grp;
+}
+
+// ------------------------------------------------------------------ the tumour's suppressive molecules
+/** lactic acid, which cancer cells release: small plum dots (n of them, clustered round (x, y)) */
+export function lactate(p, { x, y, r = 3.4, n = 1 }) {
+  const grp = g(p);
+  const at = n === 1 ? [[0, 0]] : [[-7, 3], [4, -5], [6, 6], [-3, -8], [9, -1]].slice(0, n).map(([u, v]) => [u * r / 3.4, v * r / 3.4]);
+  for (const [u, v] of at) dot(grp, x + u, y + v, r, 'plum');
+  return grp;
+}
+/** adenosine, which slows T cells down: a small dark triangle */
+export function adenosine(p, { x, y, a = 4.4 }) {
+  return el('path', { d: polyD([[x, y - a], [x + a * 0.9, y + a * 0.6], [x - a * 0.9, y + a * 0.6]], true), fill: INK.cond }, p);
+}
+/**
+ * low oxygen (hypoxia): a regular stipple of fine dots over the region far from the blood supply, a
+ * flat screen tone that marks a condition of the place. Regular, so it never reads as molecules (the
+ * scattered lactate dots and adenosine triangles drawn in the same region), and without an outline,
+ * so it never reads as the off chip's dashed ring.
+ * Pass pts (a closed polygon) or x, y, r for a disc (a key icon). compact: the phone layout's finer
+ * pitch. pitch, dot: the grid spacing and dot radius (px), to override.
+ * → the stipple's group (class fk-ground, data-fk-ground: ground, for the label audit)
+ */
+export function lowOxygen(p, { pts = null, x = 0, y = 0, r = 13, compact = false, pitch = null, dot: dr = null, color = INK.type3 } = {}) {
+  const icon = !pts;
+  const P = pitch ?? (icon ? Math.max(3.6, r / 3.2) : compact ? 6 : 9);
+  const R = dr ?? (icon ? Math.max(0.75, P * 0.22) : compact ? 0.8 : 1.15);
+  const poly = pts || null;
+  const inside = poly
+    ? (px, py) => {   // even-odd ray test
+      let c = false;
+      for (let a = 0, b = poly.length - 1; a < poly.length; b = a++) {
+        const [xa, ya] = poly[a], [xb, yb] = poly[b];
+        if ((ya > py) !== (yb > py) && px < ((xb - xa) * (py - ya)) / (yb - ya) + xa) c = !c;
+      }
+      return c;
+    }
+    : (px, py) => Math.hypot(px - x, py - y) <= r - R;
+  const xs = poly ? poly.map((q) => q[0]) : [x - r, x + r], ys = poly ? poly.map((q) => q[1]) : [y - r, y + r];
+  const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
+  // a hex grid (rows offset by half a pitch), anchored on the region's centre so it sits symmetrically
+  const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, rowH = P * 0.866;
+  let d = '';
+  for (let k = Math.floor((y0 - cy) / rowH); cy + k * rowH <= y1; k++) {
+    const py = cy + k * rowH, off = (k & 1) ? P / 2 : 0;
+    for (let m = Math.floor((x0 - cx - off) / P); cx + off + m * P <= x1; m++) {
+      const px = cx + off + m * P;
+      if (inside(px, py)) d += circleD(px, py, R);
+    }
+  }
+  const grp = g(p, { class: 'fk-ground fk-lowo2', 'data-fk-ground': '' });
+  if (d) el('path', { d, fill: color }, grp);
+  return grp;
+}
+
+// ------------------------------------------------------------------ messengers and alarms
+/**
+ * cytokine: a small signalling protein, a faceted dot in its sender's colour.
+ * from: the sending cell's entity ('cd4', 'm1', 'dc', ...) or a hex.
+ */
+export function cytokine(p, { x, y, r = 3, from = 'cd4' }) {
+  const base = from[0] === '#' ? from : ramp(from).mid;
+  return dot(p, x, y, r, { lit: base, sh: mix(base, INK.type, 0.3) });
+}
+/** danger signal (a DAMP, released by cells that die messily): a four-point star in pale gold */
+export function danger(p, { x, y, r = 6, rot = 0 }) {
+  const pts = [];
+  for (let i = 0; i < 8; i++) pts.push(polar(x, y, i % 2 ? r * 0.36 : r, rot - 90 + i * 45));
+  return solid(p, polyD(pts, true), 'alarm', { size: r, e: Math.max(0.8, r * 0.14), line: true, lw: 0.9 }).grp;
+}
+/** perforin pore seen from above: a ring of perforin subunits round an open channel through the membrane */
+export function pore(p, { x, y, r = 10, n = 10 }) {
+  const grp = g(p);
+  el('circle', { cx: x, cy: y, r: r * 0.52, fill: INK.paper, stroke: ROLE.pay.line, 'stroke-width': 1 }, grp);
+  for (let i = 0; i < n; i++) {
+    const a = (i * 360) / n, [cx, cy] = polar(x, y, r * 0.78, a);
+    const w = r * 0.42, h = Math.min(r * 0.34, (2 * Math.PI * r * 0.78) / n - 0.8);
+    solid(grp, rrect(cx, cy, w, h, h * 0.45), 'pay', { size: h, e: Math.max(0.7, h * 0.18), rot: a, attrs: { transform: `rotate(${fx(a)} ${fx(cx)} ${fx(cy)})` } });
+  }
+  return grp;
+}

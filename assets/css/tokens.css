@@ -137,6 +137,16 @@
   --stage-dark-line: rgb(169 177 204 / 0.42);
   --stage-dark-grid: rgb(169 177 204 / 0.08);
   --stage-dark-border: rgb(140 160 255 / 0.12);
+  /* Focus plate (docs/FOCUS-PASS.md) — identical in both page themes. The kit's INK
+     (assets/js/focus/tokens.js) holds the same values for drawing; keep them in sync. */
+  --fk-paper: #F8F4EA;       /* cream stock: loupe interiors, gaps between cells */
+  --fk-plate: #F4EDE2;       /* the stage plate */
+  --fk-frame: #D5CCC1;       /* hairline frame round the plate */
+  --fk-type: #1D1C1A;        /* in-stage type      14.6:1 on the plate */
+  --fk-type-2: #4E4941;      /* glosses             7.7:1 */
+  --fk-type-3: #645E55;      /* context labels      5.5:1 */
+  --fk-lead: #90847A;        /* leaders, rims, ticks */
+  --font-focus: "Jost", "Didact Gothic", "Helvetica Neue", Arial, sans-serif;
 
   /* ---- Cell & molecule palette (PLAN §4) — same in both themes ------ */
   /* Base colors glow on the dark stage. On light stages use the *-deep
@@ -177,6 +187,44 @@
   --chart-muted: #A39C91;
   --chart-grid: rgb(27 31 42 / 0.08);
   --chart-axis: rgb(27 31 42 / 0.45);
+}
+
+/* ---------------------------------------------------------------------
+   Focus figures: the new entity palette (round 6 palette test), scoped to
+   <figure data-stage="focus"> so a redrawn figure's chrome (legend swatches,
+   chips, info cards, badges) matches its plate, while figures not yet redrawn
+   keep the palette above. Same in both themes. -deep is the identity tone
+   darkened to ≥ 4.6:1 on the cream plate, for lines and text in that colour.
+   WHEN THE FOCUS PASS MERGES: move these --c-* values into the "Cell &
+   molecule palette" block of :root above (the dark-theme blocks below do not
+   redefine --c-*), then delete this rule.
+   --------------------------------------------------------------------- */
+.fig[data-stage="focus"] {
+  --c-healthy: #D0C2AF;      --c-healthy-deep: #776955;
+  --c-cancer: #74417C;       --c-cancer-deep: #74417C;
+  --c-cd8: #366C97;          --c-cd8-deep: #366C97;
+  --c-cd4: #74A8B8;          --c-cd4-deep: #3D7281;
+  --c-treg: #7D839D;         --c-treg-deep: #676D87;
+  --c-bcell: #EDB87A;        --c-bcell-deep: #936525;
+  --c-antibody: #EDB87A;     --c-antibody-deep: #936525;
+  --c-nk: #B6744C;           --c-nk-deep: #9C5D36;
+  --c-macrophage: #E58B55;   --c-macrophage-deep: #A75722;
+  --c-m2: #C0869C;           --c-m2-deep: #925D72;
+  --c-dc: #3E6F54;           --c-dc-deep: #3E6F54;
+  --c-neutrophil: #E6C8CE;   --c-neutrophil-deep: #82656B;
+  --c-mast: #B5A7B9;         --c-mast-deep: #77697B;
+  --c-mast-granule: #454482;
+  --c-mdsc: #7C813E;         --c-mdsc-deep: #6D712D;
+  --c-fibroblast: #BFB6AE;   --c-fibroblast-deep: #75695F;
+  --c-bacteria: #A6C15E;     --c-bacteria-deep: #60761C;
+  --c-virus: #DA553A;        --c-virus-deep: #BC462D;
+  --c-mhc: #E7E4DD;          --c-mhc-deep: #6F6B61;
+  --c-self-peptide: #A79A91; --c-self-peptide-deep: #786A60;
+  --c-neo-peptide: #DA553A;  --c-neo-peptide-deep: #BC462D;
+  --c-inhibit: #971140;      --c-inhibit-deep: #971140;
+  --c-activate: #49988B;     --c-activate-deep: #257A6E;
+  --c-drug: #EDB87A;         --c-drug-deep: #936525;
+  --c-drug-outline: #1D1C1A; /* the drug's outline is ink on cream (white on the dark stage) */
 }
 
 /* ---------------------------------------------------------------------

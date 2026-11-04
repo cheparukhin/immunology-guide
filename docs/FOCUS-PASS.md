@@ -4,9 +4,9 @@ This plan redraws every figure stage in the Focus language (Polychromie palette,
 
 **The bar:** the three pilots (Figures 5.1, 7.4 and 8.1) met it, and every figure must too. A figure is more legible than the live one, clearly, in blind judging.
 
-The evidence and the kit live in `explorations/round6/focus-build/` (`NOTES.md`, `assets/js/focus/README.md`), which is untracked.
+The evidence lives in `explorations/round6/focus-build/` (`NOTES.md`), which is untracked. The kit is `assets/js/focus/` (API: its `README.md`; dev pages `_focus-kit.html`, `_focus-roster.html`, `_focus-sprites.html`), and the builder brief is `docs/BUILD.md`.
 
-This is a working plan. When the pass merges, its lasting rules will already be in `PLAN.md` §4, `DESIGN.md`, `ART.md` and `FIGURE-AUDIT.md` §4, and this file is deleted.
+This is a working plan. When the pass merges, its lasting rules will already be in `PLAN.md` §4, `DESIGN.md`, `ART.md`, `FIGURES.md`, `BUILD.md` and `FIGURE-AUDIT.md` §4, and this file is deleted.
 
 ## Decisions
 
@@ -24,54 +24,47 @@ Each has a default, which applies unless changed:
 |---|---|---|---|
 | Illustrated figures | 38 | listed under Batches | redraw from scratch |
 | Charts | 10 | `ch01-census`, `ch03-numbers`, `ch06-antigen-kinds`, `ch06-tmb`, `ch07-evidence`, `ch08-tail`, `ch08-side-effects`, `ch11-hpv`, `ch12-ctdna`, `int-timeline` | restyle through `shared/chart.js` and the chart tokens, checked one by one; `ch06-antigen-kinds` draws cells, so its packet decides whether it needs a redraw |
-| Heroes | 13 | `ch01-hero` … `ch12-hero`, `int-hero` (each is placed twice and built once) | redraw on a Focus hero kit |
+| Heroes | 13 | `ch01-hero` … `ch12-hero`, `int-hero` (each is placed twice and built once) | redraw on the kit's `hero.js`; `ch04-hero` was its prototype |
 | Home page | 4 | `home-hero`, `home-big-idea`, `home-vignette`, `home-window` | redraw |
-| Already built | 3 | `ch05-thymus`, `ch07-tme`, `ch08-blockade` | port in Phase 0 |
+| Pilots | 3 | `ch05-thymus`, `ch07-tme`, `ch08-blockade` | ported in Phase 0 |
 
 **Two kinds of figure won't fit the measured hour per figure:**
-- **Canvas figures,** which need a Focus sprite path: `ch04-lymph-node-search`, `ch06-clonal-evolution`, `ch06-antigen-kinds`, `ch07-immunoediting`, `ch10-crs`, `ch11-oncolytic`, `home-hero`.
+- **Canvas figures,** which draw their crowds with the kit's `crowd()` (`sprites.js`): `ch04-lymph-node-search`, `ch06-clonal-evolution`, `ch06-antigen-kinds`, `ch07-immunoediting`, `ch10-crs`, `ch11-oncolytic`, `home-hero`.
 - **The largest modules:** `ch01-scale` (1,856 lines) and `ch06-clonal-evolution` (1,722).
 
 ## Phase 0: foundation (once, on the branch)
 
-**Kit,** moved from `explorations/round6/focus-build/assets/js/focus/` to `assets/js/focus/`:
-- **Complete the roster.** The kit has 12 cell factories; the guide uses about 20 cell types and 24 molecule families. Add the missing ones, then draw a roster sheet and check it against the palette test (`explorations/round6/palette-test/`).
-- **A canvas sprite path** for crowds, drawn with the same flat glyphs.
-- **A hero kit.** Prototype one hero first.
-- **What the pilot builders asked for:**
-  - a tablet layout for 600–1151 px;
-  - settable `dial`, `bar` and `tally`;
-  - a leader-target chooser;
-  - a hover/tap naming helper;
-  - an animatable `tcr` lift;
-  - loupe labels at fixed pixel offsets;
-  - a distinct PD-L1 head;
-  - a hollow "−" chip.
-- **Audit:** add the 768 px width, and catch text that sits on membranes or molecules.
+**Kit** in `assets/js/focus/`, moved from `explorations/round6/focus-build/assets/js/focus/`:
+- **The roster:** the guide's cell types, pathogens, compartments, molecule families and cell-scale signs, each at subject, context and faint emphasis on the roster sheet (`_focus-roster.html`), with the palette test ported as `dev/palcheck.js`. Parts it defers (clone keys, DNA and RNA, TAP, PAMPs, TLRs, NK receptors, Fas, BiTE) are added by the first batch that needs them, at kit curation.
+- **Canvas sprites** for crowds, drawn with the same flat glyphs (`sprites.js`, `_focus-sprites.html`).
+- **The hero kit** (`hero.js`), prototyped on `ch04-hero`.
+- **What the pilot builders asked for:** tablet layouts (`desktop` 1152, `tablet` 600, `compact` 328), settable `dial`, `bar` and `tally`, a leader-target chooser (`nearestClear`), a naming helper (`namer()`), an animatable `tcr` lift (`setLift`), loupe labels at fixed pixel offsets, two-domain PD-L1 and B7 pins, and a silent chip.
+- **Audit:** run at 768 px too, and `onArt` catches text on membranes, molecules and cells.
 
 **Site:**
-- Jost and Didact Gothic go into `assets/fonts/`.
-- The entity palette goes into `tokens.css`, both themes.
-- The plate and hairline frame and the Jost type classes go into `figures.css`.
-- `chart.js` gets the new palette and type.
+- Jost and Didact Gothic (with their OFL texts) are in `assets/fonts/`, declared in `fonts.css`.
+- `tokens.css` holds the plate inks (`--fk-*`, `--font-focus`) and the Focus entity palette, scoped to `.fig[data-stage="focus"]` so figures not yet redrawn keep theirs.
+- `figures.css` has the plate, the hairline frame, the `fk-*` type classes, and page tokens fixed to their light values on the plate.
+- The build takes `stage: focus` and the front matter key `hero_stage:`, and reserves a Focus module's shape from its `layouts`.
+- Charts take the plate's print inks and Jost through the chart tokens and `figures.css`.
 
 **Pilots:**
-- Port the three modules into `assets/js/figures/`.
-- Their caption and accuracy changes go into the `:::figure` blocks in `content/drafts/NN-*.md`, not into JS strings. Pages are built from the drafts by `tools/build-content.mjs`.
-- Rebuild the three pages.
+- The three modules are ported into `assets/js/figures/`, with their states files in `tools/states/<id>.json`.
+- Their caption and accuracy changes are in the `:::figure` blocks in `content/drafts/NN-*.md`, not in JS strings. Pages are built from the drafts by `tools/build-content.mjs`.
+- The three pages are rebuilt.
 
 **Documents, amended in place:**
-- `aggregate/FIGURE-AUDIT.md` §4 is binding and mostly about style (dark stages, glow, hex colours). Keep its content rules:
+- `aggregate/FIGURE-AUDIT.md` §4 is binding. It keeps its content rules:
   - a hidden cell shows no MHC cups, rather than empty cups on its surface;
   - the recognition ring;
   - attrition is shown in the scene;
   - real numbers are kept apart from stylized ones.
 
-  Restate the style rules for Focus.
-- `BUILD.md`: its builder brief allows imports only from `../art/`. Rewrite it as the Focus builder brief, adapted from the pilot workflow prompts.
-- `PLAN.md` §4, `DESIGN.md` §2 and §8, and `ART.md`, which points to the kit reference. Change `FIGURES.md` only if `ctx` changes.
+  The style rules are restated for Focus, as are §3 (shared parts) and §6 (heroes).
+- `BUILD.md` is the Focus builder brief, adapted from the pilot workflow prompts.
+- `PLAN.md` §4, `DESIGN.md` §2 and §8, `ART.md` (which points to the kit reference), and `FIGURES.md` where `ctx` and the stage contract changed.
 
-**Tools:** `tools/shot.mjs` gains the kit's label audit and the 768 px width, plus a live-vs-build compare mode.
+**Tools:** `tools/shot.mjs` has the tablet viewport (768 × 1024; `--viewport all` is desktop, tablet and mobile), named states (`--states`, `--state`), `--crop figure|stage`, a compare mode against `main` (`--compare [ref]`), and the kit's label audit on every Focus figure.
 
 **Gate:** the three ported figures pass the audit in the real chapter pages, at 390, 768 and 1440 px, in both themes, and the roster sheet reads cleanly. Run `codex-review` on the kit and the ports, then commit.
 
@@ -79,10 +72,10 @@ Each has a default, which applies unless changed:
 
 | Step | Who | Output |
 |---|---|---|
-| 1. Content packet | Opus, medium | `explorations/redraw/<id>/CONTENT.md`: steps, verbatim captions, facts, controls and states, taken from the draft's `:::figure` block, the surrounding prose and the live module. Design-neutral; plus `states.json` |
+| 1. Content packet | Opus, medium | `explorations/redraw/<id>/CONTENT.md`: steps, verbatim captions, facts, controls and states, taken from the draft's `:::figure` block, the surrounding prose and the live module. Design-neutral; plus the states file `tools/states/<id>.json` |
 | 2. Prototype | Opus, medium | static key states at desktop and phone width, designed from the packet without seeing the live drawing |
 | 3. Check | supervisor | compared with the live shots; one redo if the staging is weak |
-| 4. Build | Opus, xhigh | `assets/js/figures/<id>.js` on the kit; shots; audit |
+| 4. Build | Opus, xhigh | `assets/js/figures/<id>.js` on the kit, per `docs/BUILD.md`; shots, compare shots against `main`, audit |
 | 5. Accuracy review | Opus, immunologist | `explorations/redraw/<id>/ACCURACY.md` |
 | 6. Fix | Opus, xhigh | fixes in the module; caption changes in the draft |
 | 7. Verify | supervisor | the checks under "Done for a figure" below |
@@ -129,6 +122,7 @@ Three figures run in parallel per batch, which is the measured unit. After each 
 **Prose colour pass:** once a chapter's figures are done, one agent updates that chapter's draft. The drafts name colours about 450 times, and those names must match the new palette.
 
 **Before the merge:**
+- move the Focus palette from `.fig[data-stage="focus"]` to `:root` in `tokens.css` (its comment says how);
 - full-site QA with `tools/check.mjs` and shots of every page in both themes;
 - one blind judge pair on a sample of figures across the chapters;
 - the documents checked against what was built.

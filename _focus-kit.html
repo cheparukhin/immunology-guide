@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Focus kit (dev) · Self &amp; Other</title>
+  <meta name="robots" content="noindex">
+  <script>document.documentElement.classList.add('js');</script>
+  <link rel="stylesheet" href="assets/css/fonts.css">
+  <link rel="stylesheet" href="assets/css/tokens.css">
+  <link rel="stylesheet" href="assets/css/base.css">
+  <link rel="stylesheet" href="assets/css/components.css">
+  <link rel="stylesheet" href="assets/css/figures.css">
+  <style>
+    body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--font-ui); }
+    main { max-width: 1184px; margin: 0 auto; padding: 28px 16px 72px; }
+    h1 { font-family: var(--font-display); font-weight: 520; font-size: 1.8rem; margin: 0 0 6px; }
+    .lede { color: var(--ink-2); margin: 0 0 8px; max-width: 70ch; line-height: 1.5; }
+    h2 { font-size: 1.05rem; font-weight: 650; margin: 40px 0 0; }
+    .fig { margin-block: 18px 30px; }
+    .fig__head code, .fk-dev-h span, .lede code { font-size: 0.85em; }
+    .fk-dev-out { margin: 0; font-size: var(--text-xs); color: var(--ink-3); }
+    .fk-dev-pre, #audit { font: 12.5px/1.5 ui-monospace, Menlo, monospace; white-space: pre-wrap; overflow-wrap: anywhere; margin: 0; color: var(--ink-2); }
+    #audit { background: var(--paper-2); box-shadow: inset 0 0 0 1px var(--rule); padding: 12px 14px; }
+    .fk-dev-h { font-size: 13px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-2); margin: 32px 0 10px; }
+    .fk-dev-h span { font-weight: 450; letter-spacing: 0; text-transform: none; color: var(--ink-3); margin-left: 10px; }
+    .fk-dev-scroll { overflow-x: auto; max-width: 100%; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>Focus kit</h1>
+  <p class="lede">Development page for <code>assets/js/focus/</code> (API: its <code>README.md</code>). Each figure below demonstrates one kit feature on a real Focus stage, at 1 user unit = 1 CSS px; resize the window to see the layouts change. The sheet after them draws every glyph. The audit at the end runs over every panel except the one with deliberate faults.</p>
+
+  <h2>Kit features</h2>
+  <figure class="fig" id="d-stage" data-fk-demo="d-stage">
+    <header class="fig__head"><span class="fig__title">Layouts: desktop, tablet and compact (<code>focusStage</code>)</span></header>
+    <div class="fig__stage" data-stage="focus"></div><div class="fig__controls"></div>
+    <figcaption class="fig__caption"><p>Each layout is drawn at the narrowest stage it serves and never below scale 1. A wider stage scales it up to ×1.5, then centres it; the full-bleed fill runs from <code>L.x0</code> to <code>L.x1</code>.</p></figcaption>
+  </figure>
+  <figure class="fig" id="d-fallback" data-fk-demo="d-fallback">
+    <header class="fig__head"><span class="fig__title">No tablet layout: the fallback</span></header>
+    <div class="fig__stage" data-stage="focus"></div><div class="fig__controls"></div>
+    <figcaption class="fig__caption"><p>With only desktop and compact, a stage of 600 to 1,151 px shows compact, fitted and centred, so no text falls below 12 px.</p></figcaption>
+  </figure>
+  <figure class="fig" id="d-readouts" data-fk-demo="d-readouts">
+    <header class="fig__head"><span class="fig__title">Settable readouts (<code>dial</code>, <code>bar</code>, <code>tally</code>)</span></header>
+    <div class="fig__stage" data-stage="focus"></div><div class="fig__controls"></div>
+    <figcaption class="fig__caption"><p>Drawn once; springs drive <code>needle.set</code>, <code>bar.set</code> and <code>tally.set</code>. Under reduced motion they jump.</p></figcaption>
+  </figure>
+  <figure class="fig" id="d-labels" data-fk-demo="d-labels">
+    <header class="fig__head"><span class="fig__title">Labels: measure, choose a target, retarget</span></header>
+    <div class="fig__stage" data-stage="focus"></div><div class="fig__controls"></div>
+    <figcaption class="fig__caption"><p>The dashed frame is the measured box; the dotted line is the plain nearest target, rejected because its leader would cross a cancer cell.</p></figcaption>
+  </figure>
+  <figure class="fig" id="d-names" data-fk-demo="d-names">
+    <header class="fig__head"><span class="fig__title">Naming (<code>namer</code>)</span></header>
+    <div class="fig__stage" data-stage="focus"></div><div class="fig__controls"></div>
+    <figcaption class="fig__caption"><p>A ring and a paper name card in the stage. Hover previews, a tap pins, Tab reaches one of each kind.</p></figcaption>
+  </figure>
+  <figure class="fig" id="d-loupe" data-fk-demo="d-loupe">
+    <header class="fig__head"><span class="fig__title">Loupe labels at fixed pixel offsets</span></header>
+    <div class="fig__stage" data-stage="focus"></div><div class="fig__controls"></div>
+    <figcaption class="fig__caption"><p>The scene is magnified three times inside the loupe; labels and badges keep their size.</p></figcaption>
+  </figure>
+  <figure class="fig" id="d-motion" data-fk-demo="d-motion">
+    <header class="fig__head"><span class="fig__title">Motion: <code>fade</code>, <code>move</code>, <code>EASE</code></span></header>
+    <div class="fig__stage" data-stage="focus"></div><div class="fig__controls"></div>
+    <figcaption class="fig__caption"></figcaption>
+  </figure>
+  <figure class="fig" id="d-audit" data-fk-demo="d-audit" data-fk-expect="fail">
+    <header class="fig__head"><span class="fig__title">Audit: text on art</span></header>
+    <div class="fig__stage" data-stage="focus"></div><div class="fig__controls"></div>
+    <figcaption class="fig__caption"></figcaption>
+  </figure>
+
+  <h2>Kit sheet</h2>
+  <div id="sheet"></div>
+
+  <h2>Audit</h2>
+  <pre id="audit">running…</pre>
+</main>
+<script type="module" src="assets/js/focus/dev/main.js"></script>
+</body>
+</html>

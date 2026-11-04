@@ -52,6 +52,8 @@ const CSS = `
 }
 :root[data-theme="dark"] .ck--light { ${strokeVars(false)} }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .ck--light { ${strokeVars(false)} } }
+/* A Focus plate is cream in both page themes: its charts keep the deep strokes in the dark theme too. */
+.fig__stage[data-stage="focus"] .ck.ck--light { ${strokeVars(true)} }
 .ck.ck--dark {
   --ck-1: #8EA2FF; --ck-2: #4CC9C0; --ck-3: #E8A65A; --ck-4: #C78BE6; --ck-5: #FF7C80; --ck-muted: #6C7385;
   --ck-axis: rgb(233 236 246 / 0.42); --ck-accent: #A3B2FF;

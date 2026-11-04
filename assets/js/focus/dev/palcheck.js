@@ -1,0 +1,132 @@
+// Focus kit · palette separation checks: a port of explorations/round6/palette-test/tools/palcheck.py
+// (the "new" arm) run on the kit's own tokens, plus the sets the roster added. No DOM: it runs in the
+// roster page (_focus-roster.html) and from node:
+//   node -e "import('./assets/js/focus/dev/palcheck.js').then((m) => m.printReport())"
+// Checks, thresholds as in palcheck.py:
+//   C1 an anchor's rim against the stage stock >= 3:1
+//   C2 pairs that share a scene: OKLab dE >= 0.10 on the better of body / nucleus (anchor) / rim
+//   C3 the same pairs under deuteranopia and protanopia (Machado 2009, severity 1): dE >= 0.05
+//   C4 pairs within a family: dE >= 0.08 (kill set 0.10, warm run 0.12)
+// The roster adds five scenes of cell anchors (C2/C3) and three scenes of molecular roles (C3/C4 on
+// ROLE { lit, sh, line }) for the roles it introduced.
+import { PALETTE, ROLE, ramp, mix, oklab, hexToRgb, rgbToHex, contrast } from '../tokens.js';
+
+const STAGE = '#F8F4EA';
+const lin = (c) => { c /= 255; return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); };
+const unlin = (c) => { c = Math.min(1, Math.max(0, c)); return 255 * (c <= 0.0031308 ? 12.92 * c : 1.055 * Math.pow(c, 1 / 2.4) - 0.055); };
+const MACHADO = {
+  deutan: [[0.367322, 0.860646, -0.227968], [0.280085, 0.672501, 0.047413], [-0.01182, 0.04294, 0.968881]],
+  protan: [[0.152286, 1.052583, -0.204868], [0.114503, 0.786281, 0.099216], [-0.003882, -0.048116, 1.051998]],
+};
+export function cvd(hex, kind) {
+  const v = hexToRgb(hex).map(lin), M = MACHADO[kind];
+  return rgbToHex(M.map((row) => unlin(row[0] * v[0] + row[1] * v[1] + row[2] * v[2])));
+}
+export const dE = (a, b) => { const A = oklab(a), B = oklab(b); return Math.hypot(A[0] - B[0], A[1] - B[1], A[2] - B[2]); };
+
+// the entities palcheck.py scores, keyed as there (splinter: the kit draws it from the payload anchor)
+const ANCHORS = { ...PALETTE, foreignPeptide: PALETTE.foreignPeptide, pdl1: mix(PALETTE.inhibitory, '#FFFFFF', 0.32), splinter: PALETTE.payload };
+const tones = (k) => { const R = ramp(ANCHORS[k]); return [R.body, ANCHORS[k].toUpperCase(), R.rim]; };
+
+const TME = ['cancer', 'cd8', 'treg', 'm2', 'mdsc', 'dendritic', 'fibroblast', 'endothelium', 'rbc', 'inhibitory', 'pdl1', 'foreignPeptide', 'mhc', 'bCell'];
+const FAMILIES = {
+  lymphoid: ['cd8', 'cd4', 'treg', 'bCell', 'nk'],
+  myeloid: ['m1', 'm2', 'dendritic', 'neutrophil', 'mdsc', 'mast'],
+  'warm reds': ['virus', 'inhibitory', 'rbc', 'm1', 'm2', 'nk', 'neutrophil', 'cancer'],
+  molecules: ['mhc', 'selfPeptide', 'foreignPeptide', 'inhibitory', 'activating', 'bCell', 'antigen', 'b7', 'pdl1'],
+  body: ['healthy', 'cancer', 'fibroblast', 'endothelium', 'rbc', 'platelet'],
+  'warm run': ['m1', 'm2', 'cancer', 'virus', 'rbc'],
+  lilacs: ['treg', 'mast', 'platelet', 'antigen', 'pdl1'],
+  kill: ['cd8', 'cytotoxic', 'cancer', 'inhibitory', 'foreignPeptide', 'mhc', 'activating', 'healthy', 'pdl1'],
+};
+const FAMILY_MIN = { 'warm run': 0.12, kill: 0.10 };
+// scenes the roster's new cells live in (C2 and C3, like the tumour scene). These pair anchors the
+// palette test fitted but never scored together: their fails are reported, not fixed here.
+const SCENES = {
+  'inflammation (ch02)': ['neutrophil', 'm1', 'mast', 'mastGranule', 'bacteria', 'rbc', 'endothelium', 'healthy', 'platelet', 'splinter', 'danger', 'fibroblast'],
+  'NK and missing self (ch02)': ['nk', 'healthy', 'cancer', 'virus', 'mhc', 'danger', 'activating', 'inhibitory', 'cytotoxic'],
+  'B cells and antibodies (ch03)': ['bCell', 'cd4', 'dendritic', 'virus', 'bacteria', 'm1'],
+  'antibody-drug conjugate (ch09)': ['cancer', 'healthy', 'antigen', 'bCell', 'payload', 'linker'],
+  'CAR T cells (ch10)': ['cd8', 'cd4', 'cancer', 'healthy', 'antigen', 'bCell', 'linker', 'activating'],
+};
+// molecular roles by the scenes they share; only pairs with a role the roster added are checked
+const ROLE_SCENES = {
+  synapse: ['ink', 'tint', 'rcpt', 'corec', 'self', 'pep', 'hot', 'gold', 'pay', 'pdl1', 'brake', 'go', 'plum', 'drug', 'drugL', 'cd28', 'b7', 'antigen', 'linker', 'warhead'],
+  'B cell': ['ab', 'abL', 'cd79', 'hot', 'self', 'pep', 'gold', 'virus'],
+  'danger and stress': ['alarm', 'self', 'pep', 'hot', 'virus', 'pay', 'go', 'brake', 'granM', 'ab', 'abL', 'rcpt'],
+};
+const NEW_ROLES = new Set(['cd28', 'b7', 'antigen', 'alarm', 'warhead', 'linker', 'cd79', 'virus', 'granM']);
+// pairs drawn alike on purpose, told apart by something other than colour (listed, not failed)
+const SAME_BY_DESIGN = {
+  'go|cd28': 'CD28 is the go co-receptor; its chip carries the sign',
+  'hot|virus': 'a virus and its peptides are both what is foreign',
+};
+
+function pairDE(A, B, kind = null) {
+  const f = kind ? (h) => cvd(h, kind) : (h) => h;
+  let m = 0;
+  for (let i = 0; i < A.length; i++) m = Math.max(m, dE(f(A[i]), f(B[i])));
+  return m;
+}
+const combos = (ks) => { const out = []; for (let i = 0; i < ks.length; i++) for (let j = i + 1; j < ks.length; j++) out.push([ks[i], ks[j]]); return out; };
+const skip = (a, b) => (a === 'inhibitory' && b === 'pdl1') || (a === 'pdl1' && b === 'inhibitory') || ((a === 'virus' && b === 'foreignPeptide') || (a === 'foreignPeptide' && b === 'virus'));
+
+export function palcheck() {
+  const T = Object.fromEntries(Object.keys(ANCHORS).map((k) => [k, tones(k)]));
+  const fails = [], scenes = {}, families = {};
+  for (const k of Object.keys(ANCHORS)) { const c = contrast(T[k][2], STAGE); if (c < 3) fails.push(`C1 rim ${k} ${c.toFixed(2)}:1`); }
+  const scene = (name, ks) => {
+    let mn = Infinity, mc = Infinity, worst = '', worstC = '';
+    for (const [a, b] of combos(ks)) {
+      if (skip(a, b)) continue;
+      const n = pairDE(T[a], T[b]), d = pairDE(T[a], T[b], 'deutan'), p = pairDE(T[a], T[b], 'protan');
+      if (n < mn) { mn = n; worst = `${a}/${b}`; }
+      if (Math.min(d, p) < mc) { mc = Math.min(d, p); worstC = `${a}/${b}`; }
+      if (n < 0.10) fails.push(`C2 ${name}: ${a}/${b} ${n.toFixed(3)}`);
+      if (Math.min(d, p) < 0.05) fails.push(`C3 ${name}: ${a}/${b} deutan ${d.toFixed(3)} protan ${p.toFixed(3)}`);
+    }
+    scenes[name] = { min: +mn.toFixed(3), minPair: worst, minCvd: +mc.toFixed(3), minCvdPair: worstC };
+  };
+  scene('tumour (palette test)', TME);
+  for (const [name, ks] of Object.entries(SCENES)) scene(name, ks);
+  for (const [fam, ks] of Object.entries(FAMILIES)) {
+    let mn = Infinity, worst = '';
+    for (const [a, b] of combos(ks)) {
+      if (skip(a, b)) continue;
+      const n = pairDE(T[a], T[b]);
+      if (n < mn) { mn = n; worst = `${a}/${b}`; }
+      if (n < (FAMILY_MIN[fam] ?? 0.08)) fails.push(`C4 ${fam}: ${a}/${b} ${n.toFixed(3)}`);
+    }
+    families[fam] = { min: +mn.toFixed(3), minPair: worst };
+  }
+  // molecular roles: lit / sh / line, plain and under CVD, within each role scene
+  const RT = (k) => [ROLE[k].lit, ROLE[k].sh, ROLE[k].line];
+  for (const [name, ks] of Object.entries(ROLE_SCENES)) {
+    let rmin = Infinity, rminPair = '', rcvd = Infinity, rcvdPair = '';
+    const byDesign = [];
+    for (const [a, b] of combos(ks)) {
+      if (!NEW_ROLES.has(a) && !NEW_ROLES.has(b)) continue;
+      const why = SAME_BY_DESIGN[`${a}|${b}`] || SAME_BY_DESIGN[`${b}|${a}`];
+      const n = pairDE(RT(a), RT(b)), c = Math.min(pairDE(RT(a), RT(b), 'deutan'), pairDE(RT(a), RT(b), 'protan'));
+      if (why) { byDesign.push(`${a}/${b} ${n.toFixed(3)}: ${why}`); continue; }
+      if (n < rmin) { rmin = n; rminPair = `${a}/${b}`; }
+      if (c < rcvd) { rcvd = c; rcvdPair = `${a}/${b}`; }
+      if (n < 0.08) fails.push(`C4 roles, ${name}: ${a}/${b} ${n.toFixed(3)}`);
+      if (c < 0.05) fails.push(`C3 roles, ${name}: ${a}/${b} under CVD ${c.toFixed(3)}`);
+    }
+    families[`roles: ${name}`] = { min: +rmin.toFixed(3), minPair: rminPair, minCvd: +rcvd.toFixed(3), minCvdPair: rcvdPair, byDesign };
+  }
+  return { fails, scenes, families };
+}
+
+export function printReport() {
+  const r = palcheck();
+  const lines = [];
+  for (const [k, v] of Object.entries(r.scenes)) lines.push(`scene  ${k}: min dE ${v.min} (${v.minPair}), under CVD ${v.minCvd} (${v.minCvdPair})`);
+  for (const [k, v] of Object.entries(r.families)) lines.push(`family ${k}: min dE ${v.min} (${v.minPair})${v.minCvd != null ? `, under CVD ${v.minCvd} (${v.minCvdPair})` : ''}`);
+  for (const v of Object.values(r.families)) for (const b of v.byDesign || []) lines.push(`  same by design: ${b}`);
+  lines.push(`${r.fails.length} fails`);
+  for (const f of r.fails) lines.push(`  ${f}`);
+  console.log(lines.join('\n'));
+  return r;
+}

@@ -1,41 +1,16 @@
 # Self & Other — Illustration Library (`assets/js/art/`)
 
-The shared, dependency-free library of cells, molecules, pathogens and scenes used by every
-figure on the site. It produces **SVG DOM elements** (and cached bitmaps for canvas crowds) in
-the "luminous microscope" style of PLAN §4.
+A dependency-free library of cells, molecules, pathogens and scenes in the style of the dark and light stages: luminous on navy, or crisp ink on paper. It produces **SVG DOM elements** (and cached bitmaps for canvas crowds).
+
+**Guide figures are drawn with the Focus kit, not with this library.** The kit is `assets/js/focus/`; its `README.md` is the API reference, and its dev pages are `_focus-kit.html`, `_focus-roster.html` (every entity at three emphases) and `_focus-sprites.html` (canvas crowds). The binding vocabulary is FIGURE-AUDIT §4, and the builder brief `docs/BUILD.md`. A Focus module imports nothing from `../art/`.
+
+**What uses this library:** the shared modules that draw with it (`shared/cell-actions.js`, `agents.js` for its sprites and effects, `activity-meter.js`, `synapse.js`, `hero-kit.js`, `exhaustion-marks.js`; `docs/shared/README.md` says what a Focus figure uses instead), figures on a dark or light stage, and the dev pages `_sample.html`, `_kit-demo.html` and `art-gallery.html`. The rest of this document is its reference.
 
 * **Live gallery (dev only):** `art-gallery.html` at the repo root — every factory, every state,
   both stages, sizes, molecules on membranes, scenes, motion, sprites, plus a color-vision
-  simulator. Each caption is the exact call that drew it. **Look there first.**
-* Owner: the art agent. Figure builders consume; never fork or restyle the library inside a figure.
-  If you need a new entity or state, request it (describe it precisely in your report).
-
-### What's new (platform task P2 — FIGURE-AUDIT §3 art additions)
-| # | Addition | Section |
-|---|---|---|
-| ① | `setDying(cell, p)` / `dyingState(cell)` — seekable, stepper-safe apoptosis (tween it with GSAP) | §9 |
-| ② | `interferon()` — hollow ring in the sender's color; `cytokineCloud({ kind:'interferon' })` | §5 |
-| ③ | `dangerSpark()` — pale-gold four-point star (DAMPs / alarm); `cytokineCloud({ kind:'danger' })` | §5 |
-| ④ | `tcrKey()` / `epitopeKey()` / `keyChip()` — clone identity (46 seeded notches + 'triangle'·'star'·'diamond'); `tCell({ tcrKey })`, `tcr({ key })`, `mhc1({ key })` | §5b |
-| ⑤ | `lymphNodeField()` — lymph-node interior (reticular mesh, T zone, follicles) | §8 |
-| ⑥ | `mhc1({ pockets, anchors })` + `mhcGroove({ view, pockets, ridge, peptide })`, `anchorFits()`, `peptideFits()` | §5c |
-| ⑦ | `vesicle({ kind:'endosome'|'lysosome'|'er' })`, `tapGate({ state })` | §5d |
-| ⑧ | `mastCell({ release })` + `setDegranulation(cell, p)`; palette `mast`, `mastGranule` | §4 |
-| ⑨ | `macrophage({ polarization: 0..1 })` — continuous fight ↔ repair morph | §4 |
-| ⑩ | `bodyMap({ organs })` + `organIcon(name)` — gender-neutral silhouette, organ glyphs, anchors | §8b |
-| + | `DOCK_GAP`, `HEAD_Y`, `antibodyTips()` — engaged-pair geometry for synapses and drug docking | §6 |
-
-### What's new (task H — builder requests)
-| Addition | Section |
-|---|---|
-| `setNecrotic(cell, p)` / `necrosisState(cell)` + `state: 'necrotic'` on `healthyCell` / `cancerCell` — messy, inflammatory death (swell → tear → spill + danger sparks), seekable | §9 |
-| `setDying(cell, 0)` now resets fragment / body transforms too; virions, blebs and the Golgi fade with the dying cell | §9 |
-| `pamp({ kind: 'lps'|'flagellin'|'dna'|'rna'|'atp'|'uricAcid' })` — pattern tokens (PAMPs / DAMPs) | §5 |
-| `lfa1({ state })`, `icam1()`, `cd8()`, `cd4()` — adhesion and coreceptor glyphs; `DOCK_GAP['lfa1-icam1']` | §5 |
-| `neutrophil({ state: 'crawling' })` redrawn: broad ruffled lamellipodium in front, round body, small uropod knob behind (no longer lemon-shaped) | §4 |
-| `dendriticCell({ maturity: 0..1 })` — continuous maturation (processes lengthen and branch, MHC-II + B7 appear) | §4 |
-| `bCell({ key })` — B-cell clones with keyed receptor tips | §4 / §5b |
-| Hero kit for chapter vignettes: `docs/shared/hero-kit.md` | — |
+  simulator. Each caption is the exact call that drew it.
+* Owner: the art agent. Consumers never fork or restyle the library; request new entities or
+  states from its owner.
 
 ---
 
@@ -120,7 +95,8 @@ Any `color` option accepts a palette key (`'cd4'`) or a hex.
 
 **Stages.** `STAGES.dark = { bg '#0B1024', bg2 '#131B36', ink … }`, `STAGES.light = { bg '#FAF7F2', bg2 '#FFFFFF', ink '#1B1F2A', ink2, ink3, rule }`.
 Light-stage figures follow the page theme (their surface turns dark in dark mode), so pick the
-art stage at runtime and re-render on theme change:
+art stage at runtime and re-render on theme change (`stageFor` returns `'dark'` on a dark stage,
+`'light'` on a Focus stage in both themes, and the page theme on a light stage):
 
 ```js
 import { stageFor } from '../art/index.js';

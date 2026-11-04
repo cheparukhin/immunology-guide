@@ -39,68 +39,19 @@ A checkpoint inhibitor adds no activating signal of its own and gives T cells no
 title: Blocking PD-1 or PD-L1
 goal: After using this, the reader understands that a checkpoint inhibitor physically covers one partner of the PD-1–PD-L1 handshake so the brake signal cannot be sent — and that this matters only when the T cell recognizes something on the cancer cell.
 kind: explorer
-stage: dark
+stage: focus
 spec: |
-  ROLE. The book's only drug close-up (FIGURE-AUDIT §2A). Build it on the shared `synapse` scene
-  (`synapseScene` with pairs tcr-mhc ×1 and pd1-pdl1 ×4; `cap()` for antibodies; `pulses()`; `setDisplay()`) and the
-  shared `activity-meter` (gauge mode). Follow FIGURE-AUDIT §4 rules exactly; where this spec and §4 differ, §4 wins.
-  Stage tags (top right, t-caps): "Not to scale" and "Illustrative" — both always visible, including on phones.
-
-  LAYOUT (desktop, ~16:9). Top ~30% of the stage: the underside of a killer T cell (`tCell`, canonical blue, fine
-  microvilli fuzz), labeled "Killer T cell". Bottom ~30%: the top of a cancer cell (`cancerCell`, lumpy membrane),
-  labeled "Cancer cell". Between them, a dark gap. At the right edge, a vertical gauge labeled "T-cell activity".
-
-  MOLECULES IN THE GAP (all from the art library):
-  - Center: one TCR (`tcr`) meeting one MHC class I cup (`mhc1({ peptide })`) head to head; the peptide is hot pink with
-    a glow (a neoantigen). Label: "TCR recognizes a neoantigen". While engaged, show the recognition ring
-    (`recognize()`) plus a green-cyan "+" disc at the contact.
-  - On each side of the center: 2 PD-1 receptors (library `pd1`: crimson stalk, socket head) hanging from the T cell
-    only, each facing a PD-L1 (library `pdl1`: light crimson stalk, plug head) rising from the cancer cell. Label one
-    of each. An engaged pair shows interlocked heads plus one crimson "−" disc on the T-cell side.
-  - Antibody (only when a drug is selected): `antibody({ variant:'therapeutic' })` — gold with a white outline, about
-    2–3× the height of a PD-1 stalk. One arm tip caps the head of its target; the Fc stem points away from every other
-    molecule and engages nothing.
-
-  SIGNALS (shape carries meaning, not only color):
-  - While the TCR is engaged, small green-cyan "+" discs travel up into the T cell toward the gauge (`pulseAlong`, sign +),
-    about one every 0.6 s.
-  - Each engaged PD-1–PD-L1 pair sends crimson "−" bar discs inward. Where a "−" meets a "+", the "+" fades (damping).
-  - Pairs are dynamic (`life:[2, 4]` s): each separates and re-forms at random, so at any moment most, not all, are
-    paired. A capped molecule can never pair. Antibodies, once docked, stay put.
-
-  GAUGE (shared `activity-meter`, gauge mode, tag "Illustrative"). Three zones, low to high: "alert", "multiplying",
-  "killing". No drug: the needle sits in "alert". Either drug (with the neoantigen displayed): it rises to "killing".
-  Neoantigen not displayed: it falls to the bottom, whatever the drug. Tween changes over ~0.8 s.
-  At "killing", show granules gathering toward the contact (`polarize`) and, after ~1 s, the cancer-cell membrane
-  segment under the contact begins to bleb (`setDying` partial, held at ~0.3; the cell is mostly off-stage, so no full
-  death animation). Nothing flashes. Never show any killing step when the neoantigen is not displayed.
-
-  CONTROLS (below the stage):
-  1. Segmented control "Drug": None · Anti-PD-1 · Anti-PD-L1. Choosing a drug makes antibodies drift in from the side
-     edges and dock one by one over ~1.5 s: onto PD-1 (T-cell side) for anti-PD-1, onto PD-L1 (cancer-cell side) for
-     anti-PD-L1. Switching drugs undocks the old antibodies (they drift out) and docks the new ones.
-  2. Toggle "Cancer cell displays its neoantigen": On (default) / Off. Off removes the MHC cups from the cancer-cell
-     surface entirely (a shuttered window is absent cups, never empty cups — §4 rule 3). No "+" discs are made, and the
-     "−" discs have nothing to damp.
-
-  CAPTIONS (reader-facing, verbatim; show the matching one in an ARIA live region under the stage):
-  - None, displayed: "The T cell recognizes the cancer cell, but every PD-1–PD-L1 handshake sends a stop signal, holding the attack below the level needed to kill."
-  - Anti-PD-1, displayed: "Antibodies cover PD-1 on the T cell, so PD-L1 has nothing to grab. With the brake silenced, the recognition signal gets through, and the T cell attacks."
-  - Anti-PD-L1, displayed: "This time the antibodies cover PD-L1 on the cancer cell. The handshake is blocked from the other side, with the same result."
-  - Any drug, not displayed: "With no neoantigen on display, there is nothing to unleash. Releasing the brake cannot help a T cell that cannot see the cancer."
-  - None, not displayed: "This cancer cell has stopped displaying its neoantigen. The T cell has no reason to attack, brake or no brake."
-
-  SCIENTIFIC GUARDRAILS. Anti-PD-1 binds only PD-1 (on the T cell). Anti-PD-L1 binds only PD-L1 — in this scene, on the
-  cancer cell (in patients, PD-L1 on nearby immune cells matters too). Antibodies never bind the TCR or MHC, carry
-  nothing, and never damage the cancer cell themselves; any harm comes from the T cell. The real gap at a T-cell
-  contact is about 15 nm; drawing it wider so the antibodies fit is an acceptable simplification. Never draw PD-1 on
-  the cancer cell. No "accelerator" artwork here (that belongs to CD28).
-
-  MOBILE (<600 px). Portrait viewBox: T-cell band at top, cancer band at bottom, the TCR–MHC pair plus 2 PD-1–PD-L1
-  pairs. The gauge becomes a horizontal bar under the stage with the same three zones and its "Illustrative" tag.
-  Controls stack full width. Labels ≥14 px.
-
-  REDUCED MOTION. No pulses or drifting: show static "+" and "−" discs, dock antibodies instantly, jump the gauge.
+  The book's only drug close-up, drawn at molecular scale: the gap between a killer T cell (top band) and a cancer cell (bottom band). One TCR (with CD3) reads a neoantigen on one MHC class I; PD-1–PD-L1 pairs stand on either side (four on desktop, two on narrower stages). PD-1 is on the T cell only, PD-L1 on the cancer cell. Each contact sends its signal up its own tail as a chip: "+" for recognition, "−" for a brake. A tally counts the chips.
+  ACTIVITY BAR. Three zones, resting · held back · attacking, with a "needed to kill" mark where attacking starts: killing needs less TCR signal than proliferation, so the bar names no division zone (docs/reviews/08-clarity.md item 15). No drug: held back. Either drug: attacking, and the granules dock and release perforin and granzymes across the gap. Neoantigen not displayed: resting, whatever the drug. Illustrative levels.
+  CONTROLS. "Drug": None · Anti-PD-1 · Anti-PD-L1. Toggle "Cancer cell displays its neoantigen" (on). Anti-PD-1 binds only PD-1, anti-PD-L1 only PD-L1. The drug IgG covers its target's binding face and its partner slides aside; its Fc lies in the cleft, clear of both membranes, so it never bridges the two cells and touches neither the TCR nor MHC. Without the neoantigen the groove holds self peptides, the TCR draws back and sends no "+"; the brakes stay bound but send nothing (hollow "−" chips: engaged, nothing to hold back), because PD-1 signals only while the TCR does.
+  CAPTIONS are the steps below, one per state: no drug, anti-PD-1, anti-PD-L1 (neoantigen displayed); any drug, then no drug (not displayed).
+  Molecules are drawn by their architecture: TCR α and β with six CDR loops; MHC class I whose α3 alone crosses the membrane, β2-microglobulin beside it; PD-1 one IgV domain on a stalk; PD-L1 IgC and IgV; the drug an IgG drawn smaller than domain scale ("Not to scale; illustrative" on the stage). Hover, tap or keyboard names each molecule.
+steps:
+  1. The T cell recognizes the cancer cell, but every PD-1–PD-L1 contact sends an inhibitory (brake) signal, holding the attack below the level needed to kill.
+  2. Antibodies bind PD-1 on the T cell, so PD-L1 cannot bind it. With the brake blocked, the recognition signal gets through, and the T cell attacks.
+  3. This time the antibodies bind PD-L1 on the cancer cell. The contact is blocked from the other side, with the same result.
+  4. With no neoantigen on display, blocking the brake changes nothing: releasing it cannot help a T cell that cannot recognize the cancer.
+  5. This cancer cell has stopped displaying its neoantigen. The T cell has no reason to attack, brake or no brake.
 alt: A close-up of the gap between a killer T cell and a cancer cell. The T cell's receptor recognizes a mutated peptide presented on MHC class I by the cancer cell, but PD-1 on the T cell binds PD-L1 on the cancer cell and sends an inhibitory signal that keeps the T cell's activity low. When antibodies bind PD-1, or PD-L1, the two cannot bind each other and the T cell's activity rises high enough to attack. If the cancer cell stops displaying its peptide, blocking the brake makes no difference.
 :::
 
