@@ -465,6 +465,7 @@ function tumourScene(root, { ox, oy, S, labels, names, its }) {
     const d = dockAt(c4, fa, rT);
     const wrap = g(art);
     const t = F.tCell(wrap, { x: d.x, y: d.y, r: rT, kind: 'cd8', state: 'activated', polarity: fa + 180, emph: 'subject' });
+    tox(wrap, t);   // the reserve's daughters stay in the exhausted family (ch05-exhaustion: "TOX+")
     ring(wrap, d.contact);
     const [fx0, fy0, fn] = t.edge(fa + 180 - 110);
     const fp = F.pd1Pin(wrap, { x: fx0, y: fy0, ang: fn, len: 5.5 * S, r: Math.max(2.2, 2.8 * S) });
