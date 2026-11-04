@@ -990,8 +990,8 @@ export default async function mount(fig, ctx) {
       F.text(g, Q.cx + xs[1], yG, 'CD28 · B7', 'fk-gloss', { anchor: 'middle', fill: INK.type2 });
       F.text(g, Q.cx + xs[2], yG, 'CD40L · CD40', 'fk-gloss', { anchor: 'middle', fill: INK.type2 });
       if (!W) Q.drugY = yG + 20;
-      if (G.name === 'tablet') F.label(g, { x: 16, y: Q.cy + 30, name: 'Anti-CTLA-4', gloss: ['blocks CTLA-4, B7’s', 'competitor · Chapter 8'], fill: INK.type2, to: [Q.cx + xs[1] - 2.6 * s, Q.cy + yC + 8] });
-      else drugLine(g, Q, ['Anti-CTLA-4', 'blocks CTLA-4, B7’s', 'competitor · Chapter 8'], [Q.cx + xs[1] - 2.6 * s, yG + 14], -1);
+      if (G.name === 'tablet') F.label(g, { x: 16, y: Q.cy + 30, name: 'Anti-CTLA-4', gloss: ['blocks CTLA-4, CD28’s', 'rival for B7 · Chapter 8'], fill: INK.type2, to: [Q.cx + xs[1] - 2.6 * s, Q.cy + yC + 8] });
+      else drugLine(g, Q, ['Anti-CTLA-4', 'blocks CTLA-4, CD28’s', 'rival for B7 · Chapter 8'], [Q.cx + xs[1] - 2.6 * s, yG + 14], -1);
     });
     // step 6: the killer's receptor on viral peptide–MHC I, with CD8
     mk(6, e.contact6, ['cd8', 'Killer T cell'], ['healthy', 'Infected cell'], ({ g, I, Q, s, yTf, yCf, yG }) => {

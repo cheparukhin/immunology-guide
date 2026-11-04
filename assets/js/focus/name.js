@@ -94,12 +94,7 @@ export function namer(ctx, { onChange = null, chars = null, pad = 4, minHit = 24
       rec.box = localBox(node);
       node.classList.add('fk-hit');   // figures.css gives it the pointer cursor
       node.setAttribute('data-fk-name', id);
-      if (node.tagName.toLowerCase() === 'g' && rec.box) {
-        // 'visible': the pad's whole box is a target, unpainted as it is, but only while the entity is
-        // shown ('all' would let a faded-out entity, under visibility: hidden, answer hover and tap)
-        rec.hit = el('rect', { fill: 'none', 'pointer-events': 'visible', class: 'fk-hitpad' }, node);
-        placePad(rec);
-      }
+      if (rec.box) { makePad(rec); placePad(rec); }
       recs.set(id, rec);
       return rec;
     },
@@ -230,7 +225,14 @@ export function namer(ctx, { onChange = null, chars = null, pad = 4, minHit = 24
     const b = shownBox(rec.node);
     if (!b) return;
     rec.box = b;
+    makePad(rec);   // an entity named before it was drawn gets its pad at its first fit
     placePad(rec);
+  }
+  function makePad(rec) {
+    if (rec.hit || rec.node.tagName.toLowerCase() !== 'g') return;
+    // 'visible': the pad's whole box is a target, unpainted as it is, but only while the entity is
+    // shown ('all' would let a faded-out entity, under visibility: hidden, answer hover and tap)
+    rec.hit = el('rect', { fill: 'none', 'pointer-events': 'visible', class: 'fk-hitpad' }, rec.node);
   }
   function placePad(rec) {
     if (!rec.hit) return;
