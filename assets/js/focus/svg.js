@@ -61,6 +61,37 @@ export function blobD(cx, cy, R, { n = 64, smooth = true } = {}) {
   for (let i = 0; i < n; i++) d += `Q${P(pts[i])} ${P(mid(pts[i], pts[(i + 1) % n]))}`;
   return d + 'Z';
 }
+/**
+ * A smooth curve through control points (Catmull-Rom), sampled by arc length, for anything drawn along
+ * a path (vesselAlong(), a route): → { pts: n + 1 points [x, y, deg], at(t) → [x, y, deg], len }.
+ * t runs 0..1 along the length; deg is the heading there (screen degrees).
+ */
+export function spline(ctrl, n = 120) {
+  const P = ctrl;
+  const cr = (p0, p1, p2, p3, t) => {
+    const t2 = t * t, t3 = t2 * t;
+    return [0, 1].map((k) => 0.5 * ((2 * p1[k]) + (-p0[k] + p2[k]) * t + (2 * p0[k] - 5 * p1[k] + 4 * p2[k] - p3[k]) * t2 + (-p0[k] + 3 * p1[k] - 3 * p2[k] + p3[k]) * t3));
+  };
+  const dense = [];
+  for (let i = 0; i < P.length - 1; i++) {
+    const p0 = P[Math.max(0, i - 1)], p1 = P[i], p2 = P[i + 1], p3 = P[Math.min(P.length - 1, i + 2)];
+    for (let k = 0; k < 24; k++) dense.push(cr(p0, p1, p2, p3, k / 24));
+  }
+  dense.push(P[P.length - 1]);
+  const cum = [0];
+  for (let i = 1; i < dense.length; i++) cum.push(cum[i - 1] + Math.hypot(dense[i][0] - dense[i - 1][0], dense[i][1] - dense[i - 1][1]));
+  const len = cum[cum.length - 1];
+  const at = (t) => {
+    const d = clamp(t, 0, 1) * len;
+    let i = 1;
+    while (i < cum.length - 1 && cum[i] < d) i++;
+    const k = (d - cum[i - 1]) / ((cum[i] - cum[i - 1]) || 1);
+    const a = dense[i - 1], b = dense[i];
+    return [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, Math.atan2(b[1] - a[1], b[0] - a[0]) / D2R];
+  };
+  const pts = Array.from({ length: n + 1 }, (_, i) => at(i / n));
+  return { pts, at, len };
+}
 /** the outer tangents of two circles: [[p1, p2], [q1, q2]] (each pair: point on circle a, on circle b) */
 export function tangents(ax, ay, ar, bx, by, br) {
   const dx = bx - ax, dy = by - ay, d = Math.hypot(dx, dy);

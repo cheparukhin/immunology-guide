@@ -13,7 +13,7 @@ import { INK } from './tokens.js';
 import { text, lines, wrap as wrapText } from './labels.js';
 
 /**
- * const names = namer(ctx, { onChange, chars, pad, minHit, ring })
+ * const names = namer(ctx, { onChange, chars, pad, minHit, ring, order })
  * Pass it to focusStage({ names }), which mounts it on the root, clears it before every draw and
  * syncs it after. Register entities inside draw():
  *   names.add(node, { kind, name, gloss, fill, label, at, pad })
@@ -26,7 +26,12 @@ import { text, lines, wrap as wrapText } from './labels.js';
  *     pad    px added round the node's box for a hit target (default 4; never under minHit across)
  * Behaviour: a mouse hover previews; a tap or click pins (again to unpin); Tab reaches one entity of
  * each kind, focus previews and announces it, Enter or Space pins; Escape, a tap elsewhere or
- * leaving the entity clears. A redraw clears every registration. An entity that is not shown
+ * leaving the entity clears.
+ * order: the Tab order, as kinds: an array, or a function () => array read whenever Tab moves (so it can
+ * follow the step). Stops of the kinds listed come first, in that order, then the rest in document
+ * order; Tab and Shift+Tab walk them so and then leave the figure, and Tab into the figure lands on the
+ * first (Shift+Tab, on the last). Without it, Tab follows the document (drawing) order, which puts
+ * the ground's context cells first. A redraw clears every registration. An entity that is not shown
  * (display none, visibility hidden, or opacity under 0.05 on it or an ancestor) answers nothing: its
  * hit pad follows visibility, and show() refuses it. The hit pad and the ring fit what is shown inside
  * the node (its hidden parts and moved children do not count): sync() refits every pad, show() the
@@ -42,9 +47,10 @@ import { text, lines, wrap as wrapText } from './labels.js';
  *              or back (read api.pinned in it); e.g. to fade the figure's labels
  * The card layer carries data-fk-for (the entity's data-fk-name) and data-fk-pinned while it is open.
  */
-export function namer(ctx, { onChange = null, chars = null, pad = 4, minHit = 24, ring: ringInk = INK.type } = {}) {
+export function namer(ctx, { onChange = null, chars = null, pad = 4, minHit = 24, ring: ringInk = INK.type, order = null } = {}) {
   let root = null, st = null, layer = null, seq = 0;
   let current = null, pinned = false, still = null;
+  let tabDir = 0;   // +1 / -1 while a Tab / Shift+Tab is moving the focus (order only)
   const recs = new Map();
   const api = {
     get current() { return current; },
@@ -70,6 +76,7 @@ export function namer(ctx, { onChange = null, chars = null, pad = 4, minHit = 24
         else show(rec, { pin: true, say: true });
       });
       ctx.on(root, 'keydown', (e) => {
+        if (e.key === 'Tab') { if (order) tabMove(e); return; }
         if (e.key === 'Escape') { if (current) { hide(); e.stopPropagation(); } return; }
         if (e.key !== 'Enter' && e.key !== ' ') return;
         const rec = recFrom(e.target);
@@ -77,13 +84,21 @@ export function namer(ctx, { onChange = null, chars = null, pad = 4, minHit = 24
         e.preventDefault();
         if (rec === current && pinned) hide(); else show(rec, { pin: true, say: true });
       });
-      ctx.on(root, 'focusin', (e) => { const rec = recFrom(e.target); if (rec && rec !== current) show(rec, { say: true }); });
+      ctx.on(root, 'focusin', (e) => {
+        const rec = recFrom(e.target);
+        if (!rec || (order && tabDir && enter(rec, e))) return;
+        if (rec !== current) show(rec, { say: true });
+      });
       ctx.on(root, 'focusout', (e) => {
         const rec = recFrom(e.target);
         if (rec && rec === current && !(e.relatedTarget && recFrom(e.relatedTarget) === rec)) hide();
       });
       ctx.on(document, 'pointerdown', (e) => { if (current && !(root.contains(e.target) && shownFrom(e.target))) hide(); });
       ctx.on(document, 'keydown', (e) => { if (e.key === 'Escape' && current) hide(); });
+      if (order) {
+        // which way a Tab moves the focus, seen before the browser moves it (capture), until it has
+        ctx.on(document, 'keydown', (e) => { if (e.key === 'Tab') { tabDir = e.shiftKey ? -1 : 1; setTimeout(() => { tabDir = 0; }, 0); } }, { capture: true });
+      }
       return api;
     },
     reset() { hide(); recs.clear(); layer = null; stopStill(); },
@@ -105,7 +120,8 @@ export function namer(ctx, { onChange = null, chars = null, pad = 4, minHit = 24
       for (const rec of recs.values()) {
         const vis = visible(rec.node);
         fit(rec);   // hidden entities too, so a pad depends on the state, not on the path to it
-        if (vis && !seen.has(rec.kind ?? rec.id)) {
+        rec.stop = vis && !seen.has(rec.kind ?? rec.id);
+        if (rec.stop) {
           seen.add(rec.kind ?? rec.id);
           rec.node.setAttribute('tabindex', '0');
           rec.node.setAttribute('role', 'button');
@@ -137,6 +153,36 @@ export function namer(ctx, { onChange = null, chars = null, pad = 4, minHit = 24
     refresh() { if (current) draw(current); return api; },
   };
   function stopStill() { still?.(); still = null; }
+
+  // ---------------------------------------------------------------- the Tab order (with `order`)
+  /** the keyboard stops in Tab order: the kinds `order` lists first, in its order, then the document's */
+  function stops() {
+    const o = typeof order === 'function' ? order() : order;
+    const ko = Array.isArray(o) ? o : [];
+    const rank = (r) => { const i = ko.indexOf(r.kind); return i < 0 ? ko.length : i; };
+    return [...recs.values()].filter((r) => r.stop && r.node.isConnected)
+      .sort((a, b) => rank(a) - rank(b) || (a.node.compareDocumentPosition(b.node) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1));
+  }
+  /** Tab on a stop: the next stop in order, or out of the figure past the other stops */
+  function tabMove(e) {
+    const rec = recFrom(e.target);
+    if (!rec?.stop || e.target !== rec.node) return;
+    const list = stops(), i = list.indexOf(rec), j = i + (e.shiftKey ? -1 : 1);
+    if (i < 0) return;
+    if (j >= 0 && j < list.length) { e.preventDefault(); list[j].node.focus(); return; }
+    // the browser moves on from here: take the other stops out of the sequence until it has
+    const others = list.filter((r) => r !== rec);
+    for (const r of others) r.node.setAttribute('tabindex', '-1');
+    setTimeout(() => { for (const r of others) if (r.stop) r.node.setAttribute('tabindex', '0'); }, 0);
+  }
+  /** Tab into the figure: land on the first stop in order (Shift+Tab: the last). → true if it moved */
+  function enter(rec, e) {
+    if (e.relatedTarget && recFrom(e.relatedTarget)) return false;   // between stops
+    const list = stops(), want = tabDir > 0 ? list[0] : list[list.length - 1];
+    if (!want || want === rec) return false;
+    want.node.focus();
+    return true;
+  }
 
   const read = (v) => (typeof v === 'function' ? v() : v);
   function recFrom(node) {
@@ -210,7 +256,10 @@ export function namer(ctx, { onChange = null, chars = null, pad = 4, minHit = 24
       [hit.x1 + gap, hit.y0 - gap - h], [hit.x0 - gap - w, hit.y0 - gap - h], [hit.x1 + gap, hit.y1 + gap], [hit.x0 - gap - w, hit.y1 + gap],
     ];
     const fits = ([x, y]) => x >= box.x0 && y >= box.y0 && x + w <= box.x1 && y + h <= box.y1;
-    let [bx, by] = cands.find(fits) || cands[0];
+    // the figure's HTML overlays (the HUD's clock and tags) sit over the stage: keep the card off them
+    const over = overlays();
+    const clear = ([x, y]) => !over.some((o) => x < o.x1 && x + w > o.x0 && y < o.y1 && y + h > o.y0);
+    let [bx, by] = cands.find((c) => fits(c) && clear(c)) || cands.find(fits) || cands[0];
     bx = clamp(bx, box.x0, Math.max(box.x0, box.x1 - w)); by = clamp(by, box.y0, Math.max(box.y0, box.y1 - h));
     plate.setAttribute('x', fx(bx)); plate.setAttribute('y', fx(by)); plate.setAttribute('width', fx(w)); plate.setAttribute('height', fx(h));
     tg.setAttribute('transform', `translate(${fx(bx + P - bb.x)},${fx(by + P - 1 - bb.y)})`);
@@ -220,6 +269,22 @@ export function namer(ctx, { onChange = null, chars = null, pad = 4, minHit = 24
     if (Math.hypot(q[0] - px, q[1] - py) > 4 && !(px > hit.x0 && px < hit.x1 && py > hit.y0 && py < hit.y1)) el('path', { d: polyD([[px, py], q]), class: 'fk-lead' }, layer);
   }
 
+  /** the boxes (root units, with a 2 px margin) of the HTML the figure lays over its stage: the HUD's
+   *  corners (ctx.tag, ctx.ui.clock) and HTML labels (.fig__layer); a box includes its padding */
+  function overlays() {
+    const stage = root.parentElement, m = root.getScreenCTM?.();
+    if (!stage || !m) return [];
+    const inv = m.inverse(), out = [];
+    for (const n of stage.querySelectorAll(':scope > .fig__hud .fig__hud-slot > *, :scope > .fig__layer > *')) {
+      const r = n.getBoundingClientRect();
+      if (!r.width || !r.height) continue;
+      const cs = getComputedStyle(n);
+      if (cs.display === 'none' || cs.visibility === 'hidden' || parseFloat(cs.opacity) < 0.05) continue;
+      const a = new DOMPoint(r.left, r.top).matrixTransform(inv), b = new DOMPoint(r.right, r.bottom).matrixTransform(inv);
+      out.push({ x0: Math.min(a.x, b.x) - 2, y0: Math.min(a.y, b.y) - 2, x1: Math.max(a.x, b.x) + 2, y1: Math.max(a.y, b.y) + 2 });
+    }
+    return out;
+  }
   /** refit the entity's box (and its hit pad) to what is shown inside it now */
   function fit(rec) {
     const b = shownBox(rec.node);

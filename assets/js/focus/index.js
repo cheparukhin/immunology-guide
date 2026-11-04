@@ -17,7 +17,7 @@ export * from './places.js';
 export * from './sprites.js';
 export * from './hero.js';
 export { loupe } from './loupe.js';
-export { text, lines, caps, note, leader, label, measureLabel, leaderFrom, nearestTarget, nearestClear, badge, key, wrap } from './labels.js';
+export { text, lines, caps, note, clock, leader, label, measureLabel, leaderFrom, nearestTarget, nearestClear, badge, key, wrap } from './labels.js';
 export { audit } from './audit.js';
 export { tally, dial, bar } from './readouts.js';
 export { Spring, springStep, springEase, seg, smooth, settle, EASE, DUR, fade, move, setAlpha } from './motion.js';

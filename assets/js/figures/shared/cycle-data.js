@@ -6,7 +6,9 @@
 // status lives here. Figures import it; they never retype it.
 //
 // Sources in the drafts (October 2026):
-//   steps & therapy table ............. content/drafts/07-escape.md, figure ch07-cycle (verbatim)
+//   steps & therapy table ............. content/drafts/07-escape.md, figure ch07-cycle, with the figure's
+//                                       accuracy review: step 4 and 7 cards, anti-PD-1 at 7 (also 3), the
+//                                       engager family's name
 //   anti-CTLA-4 at priming, anti-PD-1 . 07-escape.md "The cancer-immunity cycle"; 08-checkpoints.md; 12-frontier.md
 //   CAR-T / satri-cel ................. 10-cell-therapy.md; NMPA approval June 2026 (supervisor-verified, not "conditional")
 //   TIL (lifileucel), TCR-T (afami-cel) 10-cell-therapy.md
@@ -76,7 +78,8 @@ export const STEPS = freeze([
   {
     n: 4, id: 'trafficking', short: 'Trafficking', name: 'Trafficking to the tumor',
     location: 'blood', where: 'Blood',
-    what: 'Activated T cells leave the lymph node, travel in the blood, and leave the blood where the tumor’s vessel walls display the right adhesion molecules and chemokines.',
+    // ends where the T cell stops: leaving the blood (extravasation) is step 5
+    what: 'Activated T cells leave the lymph node, travel in the blood, and stop where the tumor’s vessel walls display the right adhesion molecules and chemokines.',
     breaks: 'Some tumors silence the [[chemokines|Small signaling proteins that make passing T cells stop, then guide them through the tissue along concentration gradients]] that would recruit T cells, strip their vessel walls of the adhesion molecules T cells need to stop, and grow leaky, chaotic vessels that are hard to cross.',
     escapes: ['Build barriers'], chapter: 7,
   },
@@ -97,8 +100,10 @@ export const STEPS = freeze([
   {
     n: 7, id: 'killing', short: 'Killing', name: 'Killing of cancer cells',
     location: 'tumor', where: 'Tumor',
-    what: 'T cells kill matching cancer cells, releasing more antigen and turning the cycle again.',
-    breaks: 'Brakes and suppression. PD-L1 inhibits T cells, suppressor cells and suppressive molecules wear them down, and some cancer cells [[ignore interferon|They lose JAK1 or JAK2 and stop responding to interferon-gamma]].',
+    // a kill can feed another round (it need not); a cancer cell that ignores interferon escapes its
+    // effects rather than stopping the kill
+    what: 'T cells kill matching cancer cells; the antigen released can feed another round.',
+    breaks: 'Brakes and suppression. PD-L1 inhibits T cells, and suppressor cells and suppressive molecules wear them down. Some cancer cells also [[ignore interferon|They lose JAK1 or JAK2 and stop responding to interferon-gamma]], escaping its growth-halting effects and no longer raising MHC class I.',
     escapes: ['Brake', 'Recruit suppressor cells', 'Release suppressive molecules', 'Ignore interferon'], chapter: 7,
   },
 ]);
@@ -151,8 +156,9 @@ export const STATUS = freeze(STATUS_);
 // acts: main sites (full gold ring) · also: secondary sites (thin ring; "also acts here") ·
 // skips: steps it makes unnecessary · replaces: steps it performs by an engineered route
 // (no MHC display needed) · entersAt: where its ready-made killers join the cycle.
-// Anti-PD-1 follows the science review (SCIENCE-REVIEW M1; Chapter 8): mainly the effector
-// end (6–7), also priming/expansion (3) via the stem-like reserve in lymph nodes and blood.
+// Anti-PD-1 follows the science review (SCIENCE-REVIEW M1; Chapter 8) and the figure's accuracy
+// review: mainly killing (7: Chen & Mellman place it there), also priming/expansion (3) via the
+// stem-like reserve in lymph nodes and blood.
 // RULE: nothing skips or replaces steps 4, 5 or 7 (checked below).
 // Tebentafusp (Chapter 9) is a T-cell engager that still needs HLA display: if it is
 // ever added, give it replaces: [].
@@ -185,7 +191,7 @@ export const THERAPIES = freeze([
   T({ id: 'tgfb-block', label: 'TGF-β blockers', ch07: true, family: 'walls', acts: [5],
     how: 'Aim to lower the barriers by blocking the cytokine that helps keep T cells out.',
     status: 'tgfb-block', chapters: [12] }),
-  T({ id: 'anti-pd1', label: 'Anti-PD-1 / PD-L1', ch07: true, family: 'brakes', acts: [6, 7], also: [3],
+  T({ id: 'anti-pd1', label: 'Anti-PD-1 / PD-L1', ch07: true, family: 'brakes', acts: [7], also: [3],
     how: 'Releases the PD-1 brake on T cells in the tumor, and refuels the response from a reserve of stem-like T cells in lymph nodes and blood.',
     status: 'anti-pd1', chapters: [8] }),
   T({ id: 'anti-lag3', label: 'Anti-LAG-3', family: 'brakes', acts: [7],
@@ -220,12 +226,13 @@ export const therapy = (id) => THERAPIES.find((t) => t.id === id);
 /** statusOf('car-t' | therapyEntry) → { tag, text, chapter } */
 export const statusOf = (t) => STATUS[(typeof t === 'string' ? therapy(t) : t)?.status];
 
-/** Chapter 7 treatment tray: four labeled families, seven chips. */
+/** Chapter 7 treatment tray: four labeled families, seven chips. Engagers bring no cells of their
+ *  own (they redirect the patient's T cells), hence "or redirected". */
 export const FAMILIES = freeze([
   { id: 'start', label: 'Start the cycle', therapies: ['radiation', 'vaccine'] },
   { id: 'brakes', label: 'Release the brakes', therapies: ['anti-ctla4', 'anti-pd1'] },
   { id: 'walls', label: 'Lower the barriers', therapies: ['tgfb-block'] },
-  { id: 'byo', label: 'Bring your own killers', therapies: ['car-t', 'bispecific'] },
+  { id: 'byo', label: 'Ready-made or redirected killers', therapies: ['car-t', 'bispecific'] },
 ]);
 
 // ------------------------------------------------------------------ Chapter 7 rule
@@ -447,7 +454,12 @@ export function selfTest() {
   // Chapter 7 previews
   want('CAR-T preview skips 1-3, no MHC at 6, joins at 4', therapyPreview('car-t'), (() => { const p = therapyPreview('car-t'); return p.states.length === 4 && p.rings.entersAt[0] === 4 && p.needs.join() === '4,5,7'; })());
   want('TIL needs MHC display', therapyPreview('til-tcrt').needs, therapyPreview('til-tcrt').needs.join() === '4,5,6,7');
-  want('anti-PD-1 rings 6,7 + also 3', therapyPreview('anti-pd1').rings, therapyPreview('anti-pd1').rings.acts.join() === '6,7' && therapyPreview('anti-pd1').rings.also.join() === '3');
+  want('anti-PD-1 rings 7 + also 3', therapyPreview('anti-pd1').rings, therapyPreview('anti-pd1').rings.acts.join() === '7' && therapyPreview('anti-pd1').rings.also.join() === '3');
+  want('anti-PD-1 detail', therapyPreview('anti-pd1').detail, therapyPreview('anti-pd1').detail === 'It acts mainly at step 7, Killing, and also at step 3, Priming.');
+  want('ch12 PD-1 rings follow the therapy', PD1_RINGS, PD1_RINGS.acts.join() === '7' && PD1_RINGS.also.join() === '3');
+  want('step 4 stops at the vessel wall (leaving it is step 5)', step(4).what, /\bstop where\b/.test(step(4).what) && !/leave the blood/.test(step(4).what));
+  want('step 7: a kill can feed another round', step(7).what, /can feed another round/.test(step(7).what));
+  want('engagers redirect, they bring no cells', FAMILIES.find((f) => f.id === 'byo').label, FAMILIES.find((f) => f.id === 'byo').label === 'Ready-made or redirected killers');
   want('anti-CTLA-4 at priming', therapyPreview('anti-ctla4').rings.acts, therapyPreview('anti-ctla4').rings.acts.join() === '3');
   return fails;
 }

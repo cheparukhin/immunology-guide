@@ -98,18 +98,7 @@ Three figures run in parallel per batch, which is the measured unit. After each 
 4. Merge `main` into the branch.
 5. Check usage before the next launch.
 
-**Kit backlog** (asked for by builders; lands at the next curation, and the item leaves this list):
-- The exhaustion marks: TOX, TCF1 and the padlock, drawn in `ch05-exhaustion`. `ch08-two-brakes` adopts them.
-- A dividing T cell: `ch05-exhaustion` and `ch07-cycle` each draw one.
-- A vessel drawn along its length, with its `curve()` helper: `ch05-whole-team`'s `vesselAlong`.
-- The type I interferon sign: `ch05-whole-team`'s `ifn1`.
-- ✓, ≈ and ✕ as paths, drawn in `ch05-exhaustion`.
-- `arcMembrane` and `bands`, copied from `ch08-two-brakes` into `ch07-cycle`.
-- The T-cell engager, which the roster deferred: `ch07-cycle`'s `engagerMol`.
-- `ch05-exhaustion` draws its time chart locally; port it to `shared/chart.js`.
-- Name cards and HTML overlays: `ctx.ui.clock` covers name cards, so `ch05-exhaustion` draws its clock in the stage.
-- `ch07-cycle` overrides text and anti-PD-1's steps from `shared/cycle-data.js` (`STEP_TEXT`, `FAMILY_LABEL`, `OVERRIDE`); the data should carry them, and its other users agree.
-- Tab order: the first Tab stop is a context cell in `ch05-exhaustion` and `ch05-whole-team`.
+**Kit backlog** (asked for by builders; lands at the next curation, and the item leaves this list): empty.
 
 **Order:** the chapters around the pilots come first, because the kit already has their vocabulary. Then chapters 4 → 1, which extend the kit from molecules out to the cell roster. Then the rest.
 

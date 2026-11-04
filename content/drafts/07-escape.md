@@ -330,7 +330,7 @@ Escape is easiest to describe against what a successful anti-tumor response requ
 1. **Release.** Cancer cells die and spill their proteins, including neoantigens.
 2. **Presentation.** {{dendritic-cell|Dendritic cells}} in the tumor take up this debris ([Chapter 4](04-presentation.html)). If danger signals are present, they mature and carry the antigens to a nearby {{lymph-node|lymph node}}; without danger signals, they induce tolerance instead.
 3. **{{priming|Priming}}.** In the lymph node, the rare T cells with matching receptors receive signals 1 and 2 and multiply into a large clone of effector cells (Chapters 4 and 5).
-4. **Trafficking.** The new killer T cells circulate throughout the body but leave the blood only where a vessel wall displays the right {{adhesion-molecule|adhesion molecules}} (selectins and integrin ligands) and {{chemokine|chemokines}}, as vessels in inflamed tissue do (Chapters 2 and 4).
+4. **Trafficking.** The new killer T cells circulate throughout the body but stop only where a vessel wall displays the right {{adhesion-molecule|adhesion molecules}} (selectins and integrin ligands) and {{chemokine|chemokines}}, as vessels in inflamed tissue do (Chapters 2 and 4).
 5. **Infiltration.** They cross the vessel wall, a step called {{extravasation|extravasation}}, and follow chemokine gradients through the tissue toward the cancer cells.
 6. **Recognition.** Each T cell checks the peptides on cancer cells' MHC class I molecules for its one target.
 7. **Killing.** It kills matching cells with perforin and {{granzyme|granzymes}} ([Chapter 5](05-t-cells.html)).
@@ -343,7 +343,7 @@ Killing restarts the cycle. Cells killed by T cells die by {{apoptosis|apoptosis
 
 The steps work in series: a strong T-cell response achieves nothing if the cells cannot enter the tumor, and a tumor full of T cells is safe if it displays nothing they recognize. The weakest step limits the whole response.
 
-Each {{immunotherapy|immunotherapy}} in Part III acts at one or more of these steps. Some repair a step: among the {{checkpoint|checkpoint}} inhibitors, anti-CTLA-4 acts mainly at priming. Anti-PD-1 acts mainly at the last steps, freeing T cells in the tumor to recognize and kill, but it also replenishes the response from a reserve of stem-like T cells in lymph nodes and blood, feeding new rounds of priming and expansion (Chapters 5 and 8).[^14] Vaccines boost presentation and priming ([Chapter 11](11-vaccines.html)).
+Each {{immunotherapy|immunotherapy}} in Part III acts at one or more of these steps. Some repair a step: among the {{checkpoint|checkpoint}} inhibitors, anti-CTLA-4 acts mainly at priming. Anti-PD-1 acts mainly at the last step, freeing T cells in the tumor to kill, but it also replenishes the response from a reserve of stem-like T cells in lymph nodes and blood, feeding new rounds of priming and expansion (Chapters 5 and 8).[^14] Vaccines boost presentation and priming ([Chapter 11](11-vaccines.html)).
 
 Other treatments make steps unnecessary. T cells engineered outside the body supply ready-made killer cells, and {{t-cell-engager|T-cell engagers}}, antibodies that bridge any T cell to a cancer cell, let T cells kill without first being primed against the tumor; both skip the first three steps. The best-known engineered T cells, {{car-t|CAR-T cells}}, carry a synthetic receptor, and they and most engagers also replace step 6: they bind a surface protein on the cancer cell without needing MHC class I. But all of them must still reach the tumor, get in and kill (Chapters 9 and 10).
 
@@ -456,7 +456,7 @@ spec: |
       shared/cycle-data.js (FIGURE-AUDIT §2B) — not a ch07-specific data file. Reader-facing status text comes only
       from cycle-data STATUS (one string per claim, FIGURE-AUDIT §7).
   (b) Anti-PD-1 / PD-L1 mapping: acts (main site) at 7; also (secondary site) at 3 (Chen & Mellman place it at
-      killing; shared/cycle-data.js still lists acts 6 and 7, so the figure overrides it until the data changes). One-line
+      killing). One-line
       how: "Releases the PD-1 brake on T cells in the tumor, and refuels the response from a reserve of stem-like T
       cells in lymph nodes and blood." Anti-CTLA-4 stays acts 3 ("mainly during priming"). (SCIENCE-REVIEW M1.)
   (c) Explore mode no longer has a repair game (EDITOR Ch 7 #4; that game belongs to ch12-combinations). Treatment
@@ -506,10 +506,10 @@ spec: |
   TREATMENT PREVIEWS (explore mode; display-only). A collapsed row headed "Where Part III treatments act" with a small
   "Part III" tag; it opens after the tour ends or when tapped. Seven chips in four labeled families (cycle-data
   FAMILIES): Start the cycle: Radiation · Cancer vaccines | Release the brakes: Anti-CTLA-4 · Anti-PD-1 / PD-L1 |
-  Lower the walls: TGF-β blockers | Bring your own killers: CAR-T cells · T-cell engagers.
+  Lower the walls: TGF-β blockers | Ready-made or redirected killers: CAR-T cells · T-cell engagers.
   Tapping a chip (one at a time) only SHOWS where it acts; it never clears a break:
   - Repairers: full gold ring on "acts" steps, thin gold ring on "also" steps; panel line "<label>: <how>".
-  - Bring your own killers: a gold ring on step 4 labeled "joins here"; steps 1–3 dim with a "not needed" tag; step 6
+  - Ready-made or redirected killers: a gold ring on step 4 labeled "joins here"; steps 1–3 dim with a "not needed" tag; step 6
     gets a small "no MHC needed" badge (CAR-T, T-cell engagers); steps 4, 5 and 7 stay bright with the line "Its
     killers still have to travel, get in and kill." Panel line: cycle-data `bypass` text.
   - Each chip's panel row shows its STATUS tag and a "→ Chapter X" link.
@@ -556,7 +556,7 @@ spec: |
   il2 | Interleukin-2 | false | 3 | — | — | — | — | A growth signal that drives T cells to multiply. | il2 | Ch 12
   anti-vegf | Anti-VEGF drugs | false | 4, 5 | — | — | — | — | Can calm the tumor's chaotic blood vessels, which may help T cells find and cross them. | anti-vegf | Ch 12
   tgfb-block | TGF-β blockers | true | 5 | — | — | — | — | Aim to lower the walls by blocking the signal that helps keep T cells out. | tgfb-block ("In trials; early attempts failed") | Ch 12
-  anti-pd1 | Anti-PD-1 / PD-L1 | true | 6, 7 | 3 | — | — | — | Releases the PD-1 brake on T cells in the tumor, and refuels the response from a reserve of stem-like T cells in lymph nodes and blood. | anti-pd1 | Ch 8
+  anti-pd1 | Anti-PD-1 / PD-L1 | true | 7 | 3 | — | — | — | Releases the PD-1 brake on T cells in the tumor, and refuels the response from a reserve of stem-like T cells in lymph nodes and blood. | anti-pd1 | Ch 8
   anti-lag3 | Anti-LAG-3 | false | 7 | — | — | — | — | Releases a second brake, used together with anti-PD-1. | anti-lag3 | Ch 8
   ido-inhib | IDO inhibitors | false | 7 | — | — | — | — | Block an enzyme that starves T cells of tryptophan. | ido-inhib ("Failed in a phase 3 trial") | Ch 8
   car-t | CAR-T cells | true | — | — | 1, 2, 3 | 6 | 4 | Ready-made T cells with a synthetic receptor that recognizes a surface protein without needing MHC. They still have to travel, get in and kill. | car-t | Ch 10

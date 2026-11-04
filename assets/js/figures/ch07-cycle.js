@@ -22,21 +22,21 @@
 //             the joining killer (F.namer). Medallions are step buttons, not named entities.
 // Accuracy (CONTENT.md doubts, ACCURACY.md): anti-PD-1 acts mainly at step 7 and also at step 3;
 // crossing the vessel wall is drawn only at step 5; the engager gloss says most engagers need no MHC
-// (tebentafusp does); captions 7–9 are amended in the draft. Four corrections that belong in
-// cycle-data.js are applied locally until its owner makes them (requests): OVERRIDE (anti-PD-1's
-// sites), STEP_TEXT (the step 4 and step 7 cards) and FAMILY_LABEL (the engager family's name).
-// Captions are the draft's steps (content/drafts/07-escape.md), through the site stepper. Otherwise
-// step text, therapy lines and status strings come verbatim from shared/cycle-data.js.
+// (tebentafusp does); captions 7–9 are amended in the draft. Captions are the draft's steps
+// (content/drafts/07-escape.md), through the site stepper. Step text, therapy sites and lines, family
+// names and status strings come verbatim from shared/cycle-data.js, which carries the review's
+// corrections (anti-PD-1's sites, the step 4 and step 7 cards, the engager family's name).
 // Motion: every state is a set of opacities (and the selected medallion's scale). The stepper's steps
 // fade from one state to the next; a break or a preview rebuilds the timeline and fades from what was
 // on screen to the rebuilt state. Reduced motion lands on end states.
 //
-// Parts the kit lacks, drawn below in its grammar (kit requests): dividingT (a T cell dividing),
-// blockMark (⊣ across a step's arrow), siteArc (a treatment site beside the road), wallBand (a strip of
-// vessel wall at cell scale), adhesionPin (an adhesion molecule on the vessel wall), beam (radiation),
-// engagerCell / engagerMol (a CD3 T-cell engager at cell and molecular scale).
+// From the kit: the dividing T cell (tCell state 'dividing'), the T-cell engager (engagerBridge at cell
+// scale, engager at molecular scale), arcMembrane and synapseBands. Parts the kit lacks, drawn below in
+// its grammar: blockMark (⊣ across a step's arrow), siteArc (a treatment site beside the road), wallBand
+// (a strip of vessel wall at cell scale), adhesionPin (an adhesion molecule on the vessel wall), beam
+// (radiation).
 import * as F from '../focus/index.js';
-import { STEPS, FAMILIES, therapy, therapyPreview, statusOf, chapterLink, richText, plainText, step as stepOf } from './shared/cycle-data.js';
+import { STEPS, FAMILIES, therapy, therapyPreview, statusOf, chapterLink, richText, plainText } from './shared/cycle-data.js';
 
 const ID = 'ch07-cycle';
 const { INK, ROLE } = F;
@@ -48,34 +48,7 @@ const fx = F.fx;
 // compact h leaves room for the anti-PD-1 key's three-line first item (the anti-PD-L1 note folds into it)
 const LAYOUTS = { desktop: { w: 1152, h: 640 }, tablet: { w: 600, h: 836 }, compact: { w: 328, h: 1040 } };
 
-// ------------------------------------------------------------------ therapy previews
-// Anti-PD-1 acts mainly at step 7 and also at step 3 (Chen & Mellman place it at killing; the
-// stem-like reserve refuels priming). cycle-data.js still lists acts [6, 7]: a request to its owner.
-const OVERRIDE = { 'anti-pd1': { acts: [7], also: [3] } };
-const and = (a) => (a.length > 1 ? `${a.slice(0, -1).join(', ')} and ${a[a.length - 1]}` : String(a[0]));
-const listSteps = (arr) => (arr.length > 1 ? `steps ${and(arr)} (${and(arr.map((n) => stepOf(n).short))})` : `step ${arr[0]}, ${stepOf(arr[0]).short}`);
-function preview(id) {
-  const pv = therapyPreview(id);
-  const o = OVERRIDE[id];
-  if (!o) return pv;
-  const parts = [`It acts mainly at ${listSteps(o.acts)}`];
-  if (o.also.length) parts.push(`also at ${listSteps(o.also)}`);
-  return { ...pv, therapy: { ...pv.therapy, acts: o.acts.slice(), also: o.also.slice() }, rings: { ...pv.rings, acts: o.acts.slice(), also: o.also.slice() }, detail: `${parts.join(', and ')}.` };
-}
 const BYO = new Set(['car-t', 'bispecific']);
-// Step cards corrected by the accuracy review (cycle-data.js STEPS[3] and STEPS[6]: requests to its owner).
-// Step 4 ends where the T cell stops; leaving the blood is step 5. Step 7's kills can feed another round,
-// and a cancer cell that ignores interferon escapes its effects rather than stopping the kill.
-const STEP_TEXT = {
-  4: { what: 'Activated T cells leave the lymph node, travel in the blood, and stop where the tumor’s vessel walls display the right adhesion molecules and chemokines.' },
-  7: {
-    what: 'T cells kill matching cancer cells; the antigen released can feed another round.',
-    breaks: 'Brakes and suppression. PD-L1 inhibits T cells, and suppressor cells and suppressive molecules wear them down. Some cancer cells also [[ignore interferon|They lose JAK1 or JAK2 and stop responding to interferon-gamma]], escaping its growth-halting effects and no longer raising MHC class I.',
-  },
-};
-const stepText = (s, key) => STEP_TEXT[s.n]?.[key] ?? s[key];
-// Engagers bring no cells: they redirect the patient's own T cells (cycle-data.js FAMILIES: a request).
-const FAMILY_LABEL = { byo: 'Ready-made or redirected killers' };
 
 // ------------------------------------------------------------------ names (hover, tap, keyboard)
 const NAMES = {
@@ -171,20 +144,6 @@ function loop(W) {
 }
 
 // ------------------------------------------------------------------ local parts (kit requests)
-/** a T cell dividing: the lymphocyte pinched in two, a nucleus in each half (cancerCell's 'dividing'
- *  grammar in the T cell's tone). Kit request: tCell({ state: 'dividing' }). */
-function dividingT(p, { x, y, r = 16, ang = -30, emph = 'subject' }) {
-  const t = F.tone('cd8', emph), grp = F.g(p, { class: 'fk-t fk-t-dividing' });
-  const ax = ang * D2R;
-  const R = (a) => r * (0.74 + 0.36 * Math.cos(2 * (a - ax)));
-  F.cellBody(grp, F.blobD(x, y, R, { n: 96 }), t, { size: 1.4 * r, lw: emph === 'faint' ? 1.3 : 1.8 });
-  for (const sg of [-1, 1]) {
-    const nx = x + sg * Math.cos(ax) * r * 0.52, ny = y + sg * Math.sin(ax) * r * 0.52;
-    F.solid(grp, F.circleD(nx, ny, r * 0.36), { lit: t.nuc, sh: t.nucSh }, { size: r * 0.72, line: emph === 'faint' ? null : F.mix(t.line, t.nuc, 0.45), lw: 1 });
-  }
-  return { grp, x, y, r };
-}
-
 /** ⊣ in carmine across the loop just after a broken step: a stem along the loop ending in a bar.
  *  (x, y) the bar's centre; dir the loop's heading there (deg). Kit request: a blocked-step mark. */
 function blockMark(p, { x, y, dir, len = 20, stem = 14, w = 3.2 }) {
@@ -246,43 +205,6 @@ function beam(p, { x0, y0, x1, y1, n = 3, gap = 9 }) {
   return grp;
 }
 
-/** a CD3 T-cell engager at cell scale: two single-chain antibody blocks (scFv: drug sand, ink outline)
- *  on a short linker, from (x1, y1) on the T cell to (x2, y2) on the target's surface protein. */
-function engagerCell(p, { x1, y1, x2, y2, h = 7 }) {
-  const grp = F.g(p, { class: 'c7-engager' });
-  const ang = Math.atan2(y2 - y1, x2 - x1) / D2R;
-  const L = Math.hypot(x2 - x1, y2 - y1), bw = L * 0.4;
-  F.el('line', { x1, y1, x2, y2, stroke: ROLE.linker.line, 'stroke-width': 1.6 }, grp);
-  for (const [t, role] of [[0.22, 'drug'], [0.78, 'drugL']]) {
-    const cx = x1 + (x2 - x1) * t, cy = y1 + (y2 - y1) * t;
-    F.el('path', { d: F.rrect(cx, cy, bw, h, h * 0.42), fill: ROLE[role].lit, stroke: INK.type, 'stroke-width': 1.1, transform: `rotate(${fx(ang)} ${fx(cx)} ${fx(cy)})` }, grp);
-  }
-  return grp;
-}
-
-/** a CD3 T-cell engager at molecular scale: two scFvs (VH beside VL, drug sand) in tandem on a short
- *  linker. The upper one's face meets CD3ε at `top`; the lower one's face meets the antigen at `bot`.
- *  s px per nm. */
-function engagerMol(p, { top, bot, s }) {
-  const grp = F.g(p, { class: 'c7-engager-mol' });
-  const w = F.IG.w * 0.8 * s, h = F.IG.h * 0.8 * s;
-  const lw = Math.max(1, Math.min(1.5, 0.1 * s));
-  const upper = [top[0], top[1] + h / 2], lower = [bot[0], bot[1] - h / 2];
-  F.chain(grp, upper[0], upper[1] + h / 2, lower[0], lower[1] - h / 2, ROLE.linker.line, Math.max(1, 0.22 * s));
-  for (const [c, roles] of [[upper, ['drug', 'drugL']], [lower, ['drugL', 'drug']]]) {
-    F.igDomain(grp, { cx: c[0] - w / 2 - 0.05 * s, cy: c[1], w, h, role: roles[0], line: true, lw });
-    F.igDomain(grp, { cx: c[0] + w / 2 + 0.05 * s, cy: c[1], w, h, role: roles[1], line: true, lw });
-  }
-  return { grp, at: { upper, lower, mid: [(upper[0] + lower[0]) / 2, (upper[1] + lower[1]) / 2] } };
-}
-
-// the synapse of a molecular loupe (ch08-two-brakes' bands): the T cell's membrane above, the other cell's
-// below, their outer faces SYN.gap apart
-function bands(u, s) {
-  const th = F.SYN.th * s;
-  const yT = -F.SYN.gap * s / 2 - th / 2, yB = F.SYN.gap * s / 2 + th / 2;
-  return { th, yT, yB, yTf: yT + th / 2, yBf: yB - th / 2, yChip: yT - th / 2 - 2.8 * s };
-}
 const YANG = 38;   // half-angle of a bivalent drug Y's arms
 const IGW = 2 * 6.22 * Math.sin(YANG * D2R);   // nm between its two tips (hinge to Fab tip 6.22 nm at k 0.6)
 const chipR = (s) => Math.max(7, 1.45 * s);
@@ -309,7 +231,7 @@ function emblem(p, k, x, y, u, variant) {
     if (broken) {
       F.tCell(p, { x: x + 10 * u, y: y - 10 * u, r: 10 * u, state: 'naive' });
       F.regT(p, { x: x + 14 * u, y: y + 15 * u, r: 9 * u, emph: 'subject' });
-    } else dividingT(p, { x: x + 10 * u, y: y - 4 * u, r: 14 * u, ang: -35 });
+    } else F.tCell(p, { x: x + 10 * u, y: y - 4 * u, r: 14 * u, kind: 'cd8', state: 'dividing', ang: -35 });
   } else if (k === 4) {
     F.vessel(p, { x, y, rx: 36 * u, ry: 36 * u, wall: 8 * u, rbc: 2, seed: 3, emph: 'context' });
     if (broken) T({ x: x + 2 * u, y: y + 2 * u, r: 10 * u, state: 'resting' });
@@ -545,7 +467,7 @@ function presentation(p, T, nm, v) {
   if (v === 'vaccine') {
     // the dendritic cell primes T cells beside it (step 3)
     const tw = wrapG(p, nm, 'clone', { fill: tx('cd8') });
-    dividingT(tw, { x: X(300), y: Y(110), r: S(24), ang: -30 });
+    F.tCell(tw, { x: X(300), y: Y(110), r: S(24), kind: 'cd8', state: 'dividing', ang: -30 });
     for (const [x, y] of [[352, 176], [292, 214]]) F.tCell(tw, { x: X(x), y: Y(y), r: S(19), state: 'activated', polarity: 20 });
     F.arrow(p, [[X(214), Y(152)], [X(262), Y(140)]], { color: INK.lead, w: 1.4, head: 6 });
     pts.tcell = [X(352), Y(176 - 22)];
@@ -579,7 +501,7 @@ function priming(p, T, nm, v) {
     pts.treg = [X(112 - 18), Y(246 + 12)];
   } else {
     const cw = wrapG(p, nm, 'clone', { fill: tx('cd8') });
-    dividingT(cw, { x: X(286), y: Y(96), r: S(26), ang: -30 });
+    F.tCell(cw, { x: X(286), y: Y(96), r: S(26), kind: 'cd8', state: 'dividing', ang: -30 });
     for (const [x, y] of [[352, 168], [300, 212], [360, 252], [236, 238]]) F.tCell(cw, { x: X(x), y: Y(y), r: S(20), state: 'activated', polarity: 20 });
     F.arrow(p, [[X(200), Y(118)], [X(246), Y(102)]], { color: INK.lead, w: 1.4, head: 6 });
     pts.clone = [X(352 + 14), Y(168 - 14)];
@@ -781,7 +703,7 @@ function loupeFrame(p, T, L, { from }) {
   const r = S(142);
   const lp = F.loupe(p, { cx: X(274), cy: Y(156), r, from, k: 1, layout: L });
   const u = r / 200, s = 8.4 * u;
-  return { lp, u, s, B: bands(u, s), R: lp.R, m: (q) => lp.map(q[0], q[1]) };
+  return { lp, u, s, B: F.synapseBands(s), R: lp.R, m: (q) => lp.map(q[0], q[1]) };
 }
 function cellWash(I, R, y0, y1, entity) {
   F.el('rect', { x: -R, y: y0, width: 2 * R, height: y1 - y0, fill: F.tone(entity).wash, class: 'fk-ground' }, I);
@@ -805,7 +727,7 @@ function cellPair(p, T, nm, { top = 'tcell', bottom = 'cancer', car = false, dc 
   if (engager) {
     const [bx, by] = t.edge(90, 0);
     const ew = wrapG(p, nm, 'engager', { fill: ROLE.drug.text, pad: 6 });
-    engagerCell(ew, { x1: bx, y1: by + 1, x2: ex, y2: ey - 1, h: S(6) });
+    F.engagerBridge(ew, { x1: bx, y1: by + 1, x2: ex, y2: ey - 1, h: S(6) });
     src = [(bx + ex) / 2, (by + ey) / 2];
   }
   return { c, t, src, top: [ex, ey - 2 * tr - gapY - S(16)], bottomCaps: [X(58), Y(270)] };
@@ -822,7 +744,7 @@ function loupePd1(p, T, nm, L) {
   const xk = -14 * u, ra = 84 * u, acy = B.yB + ra;
   F.el('path', { d: `M${fx(-R)},${fx(B.yB)}L${fx(xk)},${fx(B.yB)}A${fx(ra)},${fx(ra)} 0 0 1 ${fx(xk + ra)},${fx(acy)}L${fx(xk + ra)},${fx(R + 4)}L${fx(-R)},${fx(R + 4)}Z`, fill: F.tone('cancer').wash, class: 'fk-ground' }, I);
   F.membrane(I, -R, xk, B.yB, B.th, F.membraneTone('cancer', 'subject'));
-  arcMembrane(I, xk, acy, ra, -90, 0, B.th, F.membraneTone('cancer', 'subject'));
+  F.arcMembrane(I, xk, acy, ra, -90, 0, B.th, F.membraneTone('cancer', 'subject'));
   const mol = F.g(I), sig = F.g(I);
   const xt = -96 * u, xs = [-158 * u, -34 * u], xp = [82 * u, 82 * u + IGW * s];
   const tcrG = wrapG(mol, nm, 'tcr', { fill: tx('cd8'), pad: 4 });
@@ -858,7 +780,7 @@ function loupeCtla4(p, T, nm, L) {
   const xk = 4 * u, ra = 80 * u, acy = B.yB + ra;
   F.el('path', { d: `M${fx(-R)},${fx(B.yB)}L${fx(xk)},${fx(B.yB)}A${fx(ra)},${fx(ra)} 0 0 1 ${fx(xk + ra)},${fx(acy)}L${fx(xk + ra)},${fx(R + 4)}L${fx(-R)},${fx(R + 4)}Z`, fill: F.tone('dc').wash, class: 'fk-ground' }, I);
   F.membrane(I, -R, xk, B.yB, B.th, F.membraneTone('dc', 'subject'));
-  arcMembrane(I, xk, acy, ra, -90, 0, B.th, F.membraneTone('dc', 'subject'));
+  F.arcMembrane(I, xk, acy, ra, -90, 0, B.th, F.membraneTone('dc', 'subject'));
   const mol = F.g(I), sig = F.g(I);
   // the receptor on MHC (signal 1), CD28 on B7 (signal 2, +), CTLA-4 capped by the drug, so B7 stays with CD28
   const xt = -112 * u, xc = -36 * u, xa = 98 * u, xb = xa + IGW * s;
@@ -933,37 +855,11 @@ function loupeEngager(p, T, nm, L) {
   F.antigen(agG, { x: 122 * u, y: B.yBf, s, dir: -1, labels: false });
   const engG = wrapG(mol, nm, 'engager', { fill: ROLE.drug.text, pad: 4 });
   const top = [tc.at.cd3R[0] + 0.7 * s, tc.at.cd3R[1] + 1.0 * s];
-  const en2 = engagerMol(engG, { top, bot: ag.at.face, s });
+  const en2 = F.engager(engG, { top, bot: ag.at.face, s });
   F.chip(sig, { x: xt, y: B.yChip, r: chipR(s), sign: 1, state: 'on' });
   pts.engager = m([en2.at.lower[0] + 2.2 * s, en2.at.lower[1]]);
   pts.antigen = m([122 * u + 1.9 * s, B.yBf - 5.9 * s]);
   return { pts, caps: [[pair.top, 'T cell', tx('cd8')], [pair.bottomCaps, 'Cancer cell', tx('cancer')]] };
-}
-
-// a curved stretch of membrane (ch08-two-brakes' arcMembrane): heads, core and tails along an arc
-function arcMembrane(p, cx, cy, rad, a0, a1, th, tone) {
-  const grp = F.g(p);
-  const r = th * 0.14, step = 2 * r * 1.22;
-  const ri = rad - th / 2 + r, ro = rad + th / 2 - r;
-  const n = Math.ceil((Math.abs(a1 - a0) * D2R * rad) / step) + 1;
-  const arcD = (rr) => { const [ax, ay] = F.polar(cx, cy, rr, a0), [bx, by] = F.polar(cx, cy, rr, a1); return `M${fx(ax)},${fx(ay)}A${fx(rr)},${fx(rr)} 0 0 ${a1 > a0 ? 1 : 0} ${fx(bx)},${fx(by)}`; };
-  F.el('path', { d: arcD(rad), fill: 'none', stroke: tone.core, 'stroke-width': ro - ri }, grp);
-  let tl = '', hd = '';
-  const tlen = (ro - ri) / 2 - r * 0.55;
-  for (let i = 0; i < n; i++) {
-    const a = a0 + ((a1 - a0) * i) / Math.max(1, n - 1);
-    for (const off of [-0.32, 0.32]) {
-      const da = (off * r) / rad / D2R;
-      const [x1, y1] = F.polar(cx, cy, ri + r * 0.6, a + da), [x2, y2] = F.polar(cx, cy, ri + r * 0.6 + tlen, a + da);
-      const [x3, y3] = F.polar(cx, cy, ro - r * 0.6, a + da), [x4, y4] = F.polar(cx, cy, ro - r * 0.6 - tlen, a + da);
-      tl += `M${fx(x1)},${fx(y1)}L${fx(x2)},${fx(y2)}M${fx(x3)},${fx(y3)}L${fx(x4)},${fx(y4)}`;
-    }
-    const [hx, hy] = F.polar(cx, cy, ri, a), [ox, oy] = F.polar(cx, cy, ro, a);
-    hd += F.circleD(hx, hy, r) + F.circleD(ox, oy, r);
-  }
-  F.el('path', { d: tl, fill: 'none', stroke: tone.tail, 'stroke-width': Math.max(0.7, r * 0.22) }, grp);
-  F.el('path', { d: hd, fill: tone.head }, grp);
-  return grp;
 }
 
 // ------------------------------------------------------------------ module CSS (the HTML card and tray)
@@ -1049,7 +945,7 @@ export default async function mount(fig, ctx) {
   // tour index i (0 overview, 1–7 a step, 8 your turn) → the look of every part
   function look(i) {
     const sel = i >= 1 && i <= 7 ? i : null;
-    const b = S.broken, pv = S.pv ? preview(S.pv) : null;
+    const b = S.broken, pv = S.pv ? therapyPreview(S.pv) : null;
     const byo = !!(pv && BYO.has(S.pv));
     const acts = new Set(pv && !byo ? pv.rings.acts : []), also = new Set(pv && !byo ? pv.rings.also : []);
     const skip = new Set(byo ? pv.therapy.skips : []), repl = new Set(byo ? pv.therapy.replaces : []);
@@ -1184,7 +1080,7 @@ export default async function mount(fig, ctx) {
     for (const s of STEPS) {
       const k = s.n, [x, y] = Lp.at(k - 1), M = e.med[k];
       M.x = x; M.y = y; M.origin = `${fx(x)} ${fx(y)}`;
-      const btn = F.g(meds, { class: 'cw-node', 'data-step': k, role: 'button', tabindex: '0', 'aria-label': `Step ${k}, ${s.short}: ${plainText(stepText(s, 'what'))}` });
+      const btn = F.g(meds, { class: 'cw-node', 'data-step': k, role: 'button', tabindex: '0', 'aria-label': `Step ${k}, ${s.short}: ${plainText(s.what)}` });
       M.btn = btn;
       M.scaleG = F.g(btn);
       F.el('circle', { cx: x, cy: y, r: W.mr, fill: INK.paper, stroke: INK.frame, 'stroke-width': 1.8 }, M.scaleG);
@@ -1218,7 +1114,7 @@ export default async function mount(fig, ctx) {
       F.arrow(cg, into(G.narrow ? 20 : 24), { color: INK.lead, w: 1.6, head: 7 });
       F.text(cg, jx + G.joinTxt[0], jy + G.joinTxt[1], 'joins here', 'fk-gloss', { anchor: 'middle', fill: INK.type2 });
       const ew = wrapG(eg, names, 'joinEng', { fill: ROLE.drug.text, pad: 6 });
-      engagerCell(ew, { x1: jx - 16, y1: jy + 8, x2: jx + 16, y2: jy - 8, h: 8 });
+      F.engagerBridge(ew, { x1: jx - 16, y1: jy + 8, x2: jx + 16, y2: jy - 8, h: 8 });
       F.arrow(eg, into(22), { color: INK.lead, w: 1.6, head: 7 });
       F.text(eg, jx + G.joinTxt[0], jy + G.joinTxt[1], 'joins here', 'fk-gloss', { anchor: 'middle', fill: INK.type2 });
       e.join = { car: cg, eng: eg };
@@ -1352,7 +1248,7 @@ export default async function mount(fig, ctx) {
     F.danger(dw, { x: X(48), y: y - 16 * sp, r: 5 });
     F.arrow(p, [[X(58), y], [X(104), y]], { w: 1.4, head: 6 });
     const cw = wrapG(p, names, 'clone', { fill: tx('cd8') });
-    dividingT(cw, { x: X(134), y, r: 16 * sp, ang: -30 });
+    F.tCell(cw, { x: X(134), y, r: 16 * sp, kind: 'cd8', state: 'dividing', ang: -30 });
     F.arrow(p, [[X(162), y], [X(206), y]], { w: 1.4, head: 6 });
     const kw = wrapG(p, names, 'killed', { fill: tx('cancer') });
     F.cancerCell(kw, { x: X(250), y: y + 2, r: 22 * sp, seed: 6, state: 'apoptotic' });
@@ -1394,7 +1290,7 @@ export default async function mount(fig, ctx) {
   }
   function setPreview(id) {
     change(() => { S.pv = id; });
-    if (id) { const pv = preview(id); ctx.announce(`${pv.therapy.label}. ${pv.detail}`); }
+    if (id) { const pv = therapyPreview(id); ctx.announce(`${pv.therapy.label}. ${pv.detail}`); }
   }
 
   // ---------------------------------------------------------------- the step card (HTML, under the caption)
@@ -1429,7 +1325,7 @@ export default async function mount(fig, ctx) {
   }
   function previewNode(withHead) {
     if (!S.pv) return null;
-    const pv = preview(S.pv), t = pv.therapy;
+    const pv = therapyPreview(S.pv), t = pv.therapy;
     const box = h('div', { class: 'c7-result' });
     if (withHead) box.append(h('p', { class: 'c7-result__head', html: `<span class="c7-part">Part III</span><span>${t.label}</span>` }));
     box.append(h('p', null, pv.line));
@@ -1449,8 +1345,8 @@ export default async function mount(fig, ctx) {
       const s = STEPS[sel - 1];
       card.append(headNode(s.where, `Step ${s.n} — ${s.name}`));
       card.append(h('div', { class: 'c7-card__cols' },
-        h('div', { class: 'c7-sec' }, h('p', { class: 'c7-h' }, 'What happens'), richNode(stepText(s, 'what'))),
-        h('div', { class: 'c7-sec' }, h('p', { class: 'c7-h' }, 'How tumors break it'), richNode(stepText(s, 'breaks')))));
+        h('div', { class: 'c7-sec' }, h('p', { class: 'c7-h' }, 'What happens'), richNode(s.what)),
+        h('div', { class: 'c7-sec' }, h('p', { class: 'c7-h' }, 'How tumors break it'), richNode(s.breaks))));
       const act = h('div', { class: 'c7-actions' }, breakButton(sel));
       if (S.broken && S.broken !== sel) act.append(brokenNote());
       card.append(act);
@@ -1460,7 +1356,7 @@ export default async function mount(fig, ctx) {
     }
     const final = i === 8;
     if (S.pv) {
-      const t = preview(S.pv).therapy;
+      const t = therapyPreview(S.pv).therapy;
       card.append(headNode('Where Part III treatments act', t.label));
       const note = brokenNote();
       if (note) card.append(note);
@@ -1496,7 +1392,7 @@ export default async function mount(fig, ctx) {
   const trayChips = [];
   for (const f of FAMILIES) {
     const chips = ctx.ui.chips({
-      label: FAMILY_LABEL[f.id] ?? f.label,
+      label: f.label,
       options: f.therapies.map((id) => ({ value: id, label: therapy(id).label })),
       parent: families,
       onChange: (v) => { for (const c of trayChips) if (c !== chips) c.set(null); setPreview(v); },

@@ -5,7 +5,7 @@
 //   • Seven mechanism chips (radiogroup). Titles, subtitles, wheel states and outcome badges
 //     come from shared/cycle-data.js MECHANISMS (single source); captions are the writer's.
 //   • One "Add anti-PD-1" switch (resets on every chip change): gold drug antibodies cap PD-1
-//     on T cells only; the wheel shows the anti-PD-1 rings (acts 6–7, also 3) from cycle-data.
+//     on T cells only; the wheel shows the anti-PD-1 rings (acts 7, also 3) from cycle-data.
 //   • Vignettes are small timelines built with shared/cell-actions (stepper-safe builders on
 //     our own GSAP timelines). Reduced motion: every vignette shows its final (or key) frame.
 //   • Vignette 2 is a short non-looping sequence with Replay; vignette 7 is a static icon trio.
@@ -1023,7 +1023,7 @@ export default function mount(fig, ctx) {
     badge.el.hidden = !drug;
     hint.hidden = drug;
   }
-  // what the gold rings on the wheel mean (anti-PD-1 acts mainly at 6–7; the thin ring at 3 is
+  // what the gold rings on the wheel mean (anti-PD-1 acts mainly at 7; the thin ring at 3 is
   // the stem-like reserve refuelling priming — Chapters 8 and 12), shown only while the drug is on
   const ringKey = h('p', { class: 'r12-note r12-ringkey' }, 'Gold rings: where anti-PD-1 acts (thin ring: it also helps refuel priming).');
   function paintKey() {

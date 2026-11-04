@@ -96,10 +96,11 @@ Left/right axis titles are placed **above** the axis, horizontally (DESIGN §8: 
 ## 3. Marks
 
 ```js
-line(g, pts, { curve = 'linear', color = C.s1, width = 2, dash, opacity, area, drawIn = false, className })
+line(g, pts, { curve = 'linear', color = C.s1, width = 2, dash, opacity, area, drawIn = false, wipe = true, className })
   // pts: [[x, y], …] or [{ x, y }, …] in px.  curve: 'linear' | 'monotone' | 'step'
   // area: { base: px, opacity = 0.1 } → a soft wash under the line (10 %, never a block)
   // drawIn: true → starts undrawn; reveal with handle.drawIn(opts) (solid: DrawSVG; dashed: a left-to-right clip wipe, so the dash survives)
+  // wipe: false → a dashed line gets no wipe clip (and so no drawIn): for a line whose points change after it is drawn
   → { el, path, area, d, set(pts, anim), drawIn(anim = { duration: 1.4 }) }
 
 pathD(pts, curve) → 'M…'    // the path string, for your own tweens (e.g. MorphSVG)
@@ -202,6 +203,8 @@ const cur = cursor(ctx, g, {
   label = 'Cursor',          // aria-label
   format = String,           // aria-valuetext and announcements: (v) → 'Day 12'
   onMove,                    // (value, { source: 'pointer' | 'key' | 'api', clientPoint }) → void
+  interactive = true,        // false: the rule alone, display only (no hit area, role, tab stop or keys),
+                             //   a playhead the figure moves with set(v)
 });
 // → { el, rule, value, set(v, { silent }), show(), hide() }
 ```

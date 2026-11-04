@@ -268,7 +268,7 @@ export default async function mount(fig, ctx) {
     e.mac = F.g(p);
     tipOn(F.macrophage(e.mac, { x: mx, y: my, r: mr, seed: 4 }).grp, TIP.mac);
     e.macEat = F.g(p);
-    tipOn(F.macrophage(e.macEat, { x: mx, y: my, r: mr, seed: 4, engulfed: true }).grp, TIP.mac);
+    tipOn(F.macrophage(e.macEat, { x: mx, y: my, r: mr, seed: 4, engulfed: { entity: 'thymocyte' } }).grp, TIP.mac);
     // the dock: the thymocyte held on the tip of the upper-right process
     const [tx, ty, n] = epi.edge(C.epi.ang, 0);
     const R = C.thyR;

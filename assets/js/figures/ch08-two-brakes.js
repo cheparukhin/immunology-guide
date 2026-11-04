@@ -104,8 +104,9 @@ function injectCSS() {
 
 // ================================================================== local parts (kit requests)
 // Drawn in the kit's grammar (solid, ROLE, tone(), the value rule): the clone key on a receptor
-// and on its peptide, CD28 / CTLA-4 at cell scale, the tumour's ground, and a membrane bent round a
-// cell's edge at molecular scale.
+// and on its peptide, CD28 / CTLA-4 at cell scale and the tumour's ground. The exhausted cells carry
+// ch05-exhaustion's marks, from the kit: TOX (toxMark) on every exhausted-family cell, TCF1
+// (tcf1Mark) on the stem-like cell, the padlock (lockMark) on the terminal cells.
 
 /** a clone key: an ochre shape (the receptor's) or a peptide's, in role (the kit's shapeD()) */
 function keyMark(p, x, y, shape, r, a = -90, role = 'gold') {
@@ -153,32 +154,6 @@ function tumourField(p, { x, y, w, h, rx }) {
   el('rect', { x, y, width: w, height: h, rx, fill: F.tone('cancer').wash, 'data-fk-ground': '' }, grp);
   return grp;
 }
-/** a bilayer bent round an arc (centre cx, cy; centre-line radius rad; a0..a1 deg), as membrane() draws it */
-function arcMembrane(p, cx, cy, rad, a0, a1, th, tone) {
-  const grp = g(p);
-  const r = th * 0.14, step = 2 * r * 1.22;
-  const ri = rad - th / 2 + r, ro = rad + th / 2 - r;
-  const n = Math.ceil((Math.abs(a1 - a0) * F.D2R * rad) / step) + 1;
-  const arcD = (rr) => { const [ax, ay] = polar(cx, cy, rr, a0), [bx, by] = polar(cx, cy, rr, a1); return `M${F.fx(ax)},${F.fx(ay)}A${F.fx(rr)},${F.fx(rr)} 0 0 ${a1 > a0 ? 1 : 0} ${F.fx(bx)},${F.fx(by)}`; };
-  el('path', { d: arcD(rad), fill: 'none', stroke: tone.core, 'stroke-width': ro - ri }, grp);
-  let tl = '', hd = '';
-  const tlen = (ro - ri) / 2 - r * 0.55;
-  for (let i = 0; i < n; i++) {
-    const a = a0 + ((a1 - a0) * i) / Math.max(1, n - 1);
-    for (const off of [-0.32, 0.32]) {
-      const da = (off * r) / rad / F.D2R;
-      const [x1, y1] = polar(cx, cy, ri + r * 0.6, a + da), [x2, y2] = polar(cx, cy, ri + r * 0.6 + tlen, a + da);
-      const [x3, y3] = polar(cx, cy, ro - r * 0.6, a + da), [x4, y4] = polar(cx, cy, ro - r * 0.6 - tlen, a + da);
-      tl += `M${F.fx(x1)},${F.fx(y1)}L${F.fx(x2)},${F.fx(y2)}M${F.fx(x3)},${F.fx(y3)}L${F.fx(x4)},${F.fx(y4)}`;
-    }
-    const [hx, hy] = polar(cx, cy, ri, a), [ox, oy] = polar(cx, cy, ro, a);
-    hd += F.circleD(hx, hy, r) + F.circleD(ox, oy, r);
-  }
-  el('path', { d: tl, fill: 'none', stroke: tone.tail, 'stroke-width': Math.max(0.7, r * 0.22) }, grp);
-  el('path', { d: hd, fill: tone.head }, grp);
-  return grp;
-}
-
 // ================================================================== state machinery
 // Each scene lists what it drew as items: { el, a(state) → autoAlpha, xy(state) → [dx, dy], t(state)
 // → delay into that state, d (fade s), tm (extra move delay), dm (move s) }. setState() writes a state
@@ -419,13 +394,26 @@ function tumourScene(root, { ox, oy, S, labels, names, its }) {
   const brakeChip = (p, t, a) => { const [x, y] = polar(t.x, t.y, t.r * 0.5, a); F.chip(p, { x, y, r: Math.max(6, 7.5 * S), sign: -1, state: 'on' }); };
   const ring = (p, at, emph = 'subject') => el('circle', { cx: at[0], cy: at[1], r: Math.max(7, 10 * S), fill: 'none', stroke: F.tone('cd8', emph).line, 'stroke-width': 1.4 }, p);
 
-  // the terminally exhausted cells, docked: braked in t3 / none / ctla4, capped with anti-PD-1
-  const terminal = (c, a, seed) => {
+  // the exhaustion marks (ch05-exhaustion's): TOX on the chromatin; the padlock just outside the
+  // membrane at gap, an angle between two PD-1 pins (the kit's eight sit at 12° + 45° k, so the gaps
+  // at 34.5° + 45° k)
+  const tox = (p, t) => F.toxMark(p, { x: t.at.nucleus[0], y: t.at.nucleus[1], r: t.r });
+  const lock = (p, t, gap) => {
+    const k = Math.max(4.6, t.r * 0.27);
+    const [lx, ly] = t.edge(gap, k + 3);
+    F.lockMark(p, { x: lx, y: ly, k });
+  };
+  // the terminally exhausted cells, docked: braked in t3 / none / ctla4, capped with anti-PD-1; the
+  // padlock's gap keeps it clear of the drug Ys, the label's leader and the loupe's connectors
+  const terminal = (c, a, seed, lockGap) => {
     const { x, y, contact: k } = dockAt(c, a, rT);
     const wrap = g(art);
     const lo = g(wrap), hi = g(wrap);
     const t = F.tCell(lo, { x, y, r: rT, kind: 'cd8', state: 'exhausted', emph: 'context', pd1: 8, seed });
-    F.tCell(hi, { x, y, r: rT, kind: 'cd8', state: 'exhausted', emph: 'subject', pd1: 8, seed });
+    tox(lo, t);
+    const th = F.tCell(hi, { x, y, r: rT, kind: 'cd8', state: 'exhausted', emph: 'subject', pd1: 8, seed });
+    tox(hi, th);
+    lock(wrap, t, lockGap);
     ring(wrap, k, 'context');
     const pd = g(wrap);
     const [px, py, pn] = c.edge(a + 22);
@@ -441,14 +429,16 @@ function tumourScene(root, { ox, oy, S, labels, names, its }) {
     its.add(caps, { a: (s) => one(s, ['pd1', 'both']), t: () => 0.2 });
     return { t, x, y, contact: k };
   };
-  const T1 = terminal(c3, 192, 31);
-  const T2 = terminal(c4, -12, 32);
+  const T1 = terminal(c3, 192, 31, 304.5);
+  const T2 = terminal(c4, -12, 32, 259.5);
   out.cells.T1 = T1; out.cells.T2 = T2;
 
   // the stem-like reserve (TCF1 on, one PD-1): divides once in t3 (its daughter dims); makes a fresh killer with anti-PD-1
   const [sx, sy] = P(472, 298);
   const stemG = g(art);
   const stem = F.tCell(stemG, { x: sx, y: sy, r: rT, kind: 'cd8', state: 'resting', emph: 'subject' });
+  tox(stemG, stem);
+  F.tcf1Mark(stemG, { x: stem.at.nucleus[0], y: stem.at.nucleus[1], r: rT });
   const [p1x, p1y, p1n] = stem.edge(-20);
   const p1 = F.pd1Pin(stemG, { x: p1x, y: p1y, ang: p1n, len: 5.5 * S, r: Math.max(2.2, 2.8 * S) });
   const stemCap = g(stemG);
@@ -460,8 +450,8 @@ function tumourScene(root, { ox, oy, S, labels, names, its }) {
     const [dx, dy] = P(418, 390);
     const wrap = g(art);
     const bright = g(wrap), dim = g(wrap);
-    F.tCell(bright, { x: dx, y: dy, r: rT, kind: 'cd8', state: 'resting', emph: 'subject' });
-    F.tCell(dim, { x: dx, y: dy, r: rT, kind: 'cd8', state: 'exhausted', emph: 'context', pd1: 6, seed: 41 });
+    tox(bright, F.tCell(bright, { x: dx, y: dy, r: rT, kind: 'cd8', state: 'resting', emph: 'subject' }));
+    tox(dim, F.tCell(dim, { x: dx, y: dy, r: rT, kind: 'cd8', state: 'exhausted', emph: 'context', pd1: 6, seed: 41 }));
     names.add(wrap, { kind: 'daughter', name: NAMES.daughter[0], gloss: NAMES.daughter[1], fill: T('cd8') });
     its.add(wrap, { a: (s) => (s === 't0' ? 0 : 1), xy: (s) => (s === 't0' ? [sx - dx, sy - dy] : [0, 0]), t: () => 0.9, d: 0.3, dm: 1.0 });
     its.add(bright, { a: (s) => (s === 't0' ? 1 : 0), t: () => 2.2, d: 0.9 });
@@ -557,12 +547,7 @@ const xy = ([x, y]) => ({ x, y });
 
 // ================================================================== loupes (molecular scale)
 // Local units for a loupe of r = 200 at 8 px/nm, scaled by u = r / 200 (s = 8u): the same picture at
-// every size. The cleft is SYN.gap (18 nm); faces at ±9 nm.
-function bands(I, u, s) {
-  const th = F.SYN.th * s, R = 200 * u;
-  const yT = -F.SYN.gap * s / 2 - th / 2, yB = F.SYN.gap * s / 2 + th / 2;
-  return { th, R, yT, yB, yTf: yT + th / 2, yBf: yB - th / 2, yChip: yT - th / 2 - 2.8 * s };
-}
+// every size. The cleft is SYN.gap (18 nm), its membranes F.synapseBands(s); faces at ±9 nm.
 const LIFT = 5;         // nm the Treg draws back once its CTLA-4 is capped and lets go of B7
 const YANG = 38;        // half-angle of a bivalent drug Y's arms: tips IGW apart
 const IGL = 6.22;       // nm, hinge to a Fab tip at k = 0.6 (igg: off + 2 h + gap)
@@ -575,7 +560,7 @@ function nodeLoupe(root, { cx, cy, r, from, layout, its, names, small = false })
   const lp = F.loupe(root, { cx, cy, r, from, k: 1, layout });
   lp.labels.classList.add('tb-labels'); lp.labels.style.pointerEvents = 'none';
   const I = lp.inner, R = lp.R;
-  const B = bands(I, u, s);
+  const B = F.synapseBands(s);
   const split = -10 * u, gap = 6 * u;
   // the dendritic cell, bottom
   el('rect', { x: -R, y: B.yB, width: 2 * R, height: R, fill: F.tone('dc').wash, class: 'fk-ground' }, I);
@@ -646,7 +631,7 @@ function tumourLoupe(root, { cx, cy, r, from, layout, kind, its, names, chipsOn 
   const lp = F.loupe(root, { cx, cy, r, from, k: 1, layout });
   lp.labels.classList.add('tb-labels'); lp.labels.style.pointerEvents = 'none';
   const I = lp.inner, R = lp.R;
-  const B = bands(I, u, s);
+  const B = F.synapseBands(s);
   // the T cell, top
   el('rect', { x: -R, y: -R, width: 2 * R, height: R + B.yT, fill: F.tone('cd8').wash, class: 'fk-ground' }, I);
   F.membrane(I, -R, R, B.yT, B.th, F.membraneTone('cd8', kind === 'brake' ? 'context' : 'subject'));
@@ -656,7 +641,7 @@ function tumourLoupe(root, { cx, cy, r, from, layout, kind, its, names, chipsOn 
   el('path', { d: wash, fill: F.tone('cancer').wash, class: 'fk-ground' }, I);
   const mt = F.membraneTone('cancer', 'subject');
   F.membrane(I, -R, xk, B.yB, B.th, mt);
-  arcMembrane(I, acx, acy, ra, -90, 0, B.th, mt);
+  F.arcMembrane(I, acx, acy, ra, -90, 0, B.th, mt);
   const mol = g(I), sig = g(I);
   const pt = {};
   const xt = -86 * u, xs = [-150 * u, -26 * u], xp = [64 * u, 64 * u + IGW * s];

@@ -20,12 +20,14 @@
 //   ctx.loop (8 days/s); under reduced motion it steps through the keyframes as still snapshots.
 //
 // Cells match ch08-two-brakes, which reuses this figure's vocabulary: a stem-like cell is the kit's
-// resting killer with one PD-1 pin, a terminal cell its exhausted killer (eight PD-1 pins). This
-// figure adds the marks (local parts, kit requests): TOX as dark squares on the chromatin, TCF1 as
-// a pale diamond on it, the padlock beside the cell and the PD-1 brake chip ('on' / 'off').
-// Captions are the draft's steps (content/drafts/05-t-cells.md), through the site stepper. Hover,
-// tap or keyboard names any cell (F.namer); the four functions are in its card and in the ledger.
+// resting killer with one PD-1 pin, a terminal cell its exhausted killer (eight PD-1 pins). The marks
+// are the kit's: TOX (F.toxMark) as paper squares on the chromatin, TCF1 (F.tcf1Mark) as a paper
+// diamond on it, the padlock (F.lockMark) beside the cell, and the PD-1 brake chip ('on' / 'off').
+// The chart is shared/chart.js on the plate. Captions are the draft's steps
+// (content/drafts/05-t-cells.md), through the site stepper. Hover, tap or keyboard names any cell
+// (F.namer; Tab starts at the T cells); the four functions are in its card and in the ledger.
 import * as F from '../focus/index.js';
+import { scale as ckScale, chartRoot, axis as ckAxis, line as ckLine, pathD, band as ckBand, cursor as ckCursor, directLabel } from './shared/chart.js';
 
 const ID = 'ch05-exhaustion';
 const { g, el, polar, INK, ROLE } = F;
@@ -64,6 +66,8 @@ const POP = {
   noreserve: [...POPC.slice(0, -1), [35, [0.24, 0.5]], [36.5, [0.03, 0.5]], [45, [0.03, 0.52]], [60, [0.02, 0.4]]],
 };
 const popWord = (p) => (p < 0.03 ? 'none' : p < 0.2 ? 'few' : p < 0.55 ? 'some' : 'many');
+// the keyboard's order (F.namer order): T-cell kinds first, the one each step introduces leading
+const TAB = ['new', 'div', 'naive', 'eff', 'mem', 'worn', 'stem', 'term'];
 
 /** a keyframe list [[day, v], ...] at day d, monotone cubic (Fritsch–Carlson; no overshoot); null before its first key */
 function sample(keys, d) {
@@ -109,6 +113,8 @@ function model(scen, day) {
 // A slot's schedule is a list of [day, look] (look null: absent). Consecutive looks cross-fade over
 // XF days from their day; no boundary sits within XF before a step's end day (20, 27, 35, 45, 60).
 const XF = 1.6;
+// a dividing cell's radius, as a share of the T-cell radius (the kit's dividing T cell is 2.2 r long)
+const DIV_R = 1.4;
 function looksAt(segs, d) {
   const out = {};
   for (let i = 0; i < segs.length; i++) {
@@ -293,61 +299,14 @@ const CARD = {
   healthy: { name: 'Healthy cell', gloss: ['The infection is cleared here.'] },
 };
 
-// ================================================================== local parts (kit requests)
+// ================================================================== local parts
 // Drawn in the kit's grammar (solid, ROLE, tone(), the value rule).
 
-/** TOX on the chromatin: three small paper squares (light, so they read on the killer's dark nucleus) */
-function toxMark(p, nx, ny, r) {
-  const grp = g(p);
-  const h = Math.max(3.2, r * 0.17);
-  for (const [u, v] of [[-0.3, -0.2], [0.1, -0.34], [-0.06, 0.12]]) {
-    el('path', { d: F.rrect(nx + u * r, ny + v * r, h, h, h * 0.2), fill: INK.paper }, grp);
-  }
-  return grp;
-}
-/** TCF1 on the chromatin: one larger paper diamond, outlined */
-function tcf1Mark(p, nx, ny, r) {
-  const k = Math.max(3.8, r * 0.21);
-  const grp = g(p);
-  el('path', { d: F.shapeD('diamond', nx + 0.3 * r, ny + 0.26 * r, k), fill: INK.paper, stroke: INK.type, 'stroke-width': 0.9 }, grp);
-  return grp;
-}
-/** the padlock "terminal (TCF1 lost)": a shackle and a body, at (x, y) (its body's centre) */
-function lockMark(p, x, y, k = 5.5) {
-  const grp = g(p);
-  el('path', { d: `M${r2(x - k * 0.52)},${r2(y - k * 0.2)}V${r2(y - k * 0.75)}A${r2(k * 0.52)},${r2(k * 0.52)} 0 0 1 ${r2(x + k * 0.52)},${r2(y - k * 0.75)}V${r2(y - k * 0.2)}`, fill: 'none', stroke: INK.type2, 'stroke-width': Math.max(1.4, k * 0.26) }, grp);
-  F.solid(grp, F.rrect(x, y + k * 0.32, k * 1.7, k * 1.25, k * 0.22), { lit: F.mix(INK.type2, INK.plate, 0.25), sh: INK.type2, line: INK.type }, { size: k * 1.7, e: Math.max(0.8, k * 0.16), line: true, lw: 0.9 });
-  el('circle', { cx: x, cy: y + k * 0.28, r: Math.max(0.9, k * 0.16), fill: INK.plate }, grp);
-  return grp;
-}
-/** a T cell dividing: two lobes pinched at the furrow, a nucleus in each. → { grp, a, b } */
-function dividingT(p, { x, y, r, ang = 0, emph = 'subject' }) {
-  const grp = g(p);
-  const t = F.tone('cd8', emph), d = 1.3 * r, h = Math.sqrt(r * r - (d / 2) ** 2);
-  const [ax, ay] = polar(x, y, d / 2, ang + 180), [bx, by] = polar(x, y, d / 2, ang);
-  const [p1x, p1y] = polar(x, y, h, ang - 90), [p2x, p2y] = polar(x, y, h, ang + 90);
-  const body = `M${r2(p1x)},${r2(p1y)}A${r2(r)},${r2(r)} 0 1 1 ${r2(p2x)},${r2(p2y)}A${r2(r)},${r2(r)} 0 1 1 ${r2(p1x)},${r2(p1y)}Z`;
-  F.cellBody(grp, body, t, { size: 2 * r, lw: Math.max(1.6, r * 0.12) });
-  const nr = r * 0.56, nuc = { lit: t.nuc, sh: t.nucSh, line: t.line };
-  const na = polar(ax, ay, r * 0.1, ang + 180), nb = polar(bx, by, r * 0.1, ang);
-  F.solid(grp, F.circleD(na[0], na[1], nr), nuc, { size: 2 * nr });
-  F.solid(grp, F.circleD(nb[0], nb[1], nr), nuc, { size: 2 * nr });
-  return { grp, a: { x: ax, y: ay, r: r * 0.9, nuc: na }, b: { x: bx, y: by, r: r * 0.9, nuc: nb } };
-}
 /** the infected tissue / tumour patch: a pale sand wash (ground; its name sits on it) */
 function tissueField(p, { x, y, w, h }) {
   const grp = g(p, { class: 'fk-ground', 'data-fk-ground': '' });
   el('rect', { x, y, width: w, height: h, rx: 18, fill: F.mix(F.tone('healthy', 'faint').wash, INK.plate, 0.25), 'data-fk-ground': '' }, grp);
   return grp;
-}
-/** ✓ ≈ ✕ as paths (rule 10), centred at (x, y), size s */
-function sign(p, x, y, kind, s = 10) {
-  const col = kind === 'no' ? INK.type3 : INK.type;
-  const a = { fill: 'none', stroke: col, 'stroke-width': 1.8, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' };
-  if (kind === 'yes') return el('path', { ...a, d: `M${r2(x - s * 0.45)},${r2(y + s * 0.02)}L${r2(x - s * 0.12)},${r2(y + s * 0.36)}L${r2(x + s * 0.5)},${r2(y - s * 0.42)}` }, p);
-  if (kind === 'no') return el('path', { ...a, d: `M${r2(x - s * 0.36)},${r2(y - s * 0.36)}L${r2(x + s * 0.36)},${r2(y + s * 0.36)}M${r2(x + s * 0.36)},${r2(y - s * 0.36)}L${r2(x - s * 0.36)},${r2(y + s * 0.36)}` }, p);
-  const w = (dy) => `M${r2(x - s * 0.48)},${r2(y + dy)}C${r2(x - s * 0.22)},${r2(y + dy - s * 0.3)} ${r2(x + s * 0.0)},${r2(y + dy + s * 0.12)} ${r2(x + s * 0.02)},${r2(y + dy)}S${r2(x + s * 0.3)},${r2(y + dy - s * 0.26)} ${r2(x + s * 0.48)},${r2(y + dy - s * 0.04)}`;
-  return el('path', { ...a, 'stroke-width': 1.6, d: w(-s * 0.18) + w(s * 0.2) }, p);
 }
 /** a seek-safe tween of fn(p), p 0 → 1: the proxy's setter calls fn on every render, suppressed-event seeks included */
 function drive(tl, fn, { duration = 1, ease = 'none', pos } = {}) {
@@ -375,8 +334,9 @@ export default async function mount(fig, ctx) {
 
   let E = null;          // what draw() drew for the current layout
   let stepper = null;
-  // labels step back while a name card is open (their leaders would cross it)
-  const names = F.namer(ctx, { chars: 44, onChange: (rec) => E?.labs.classList.toggle('is-off', !!rec) });
+  // labels step back while a name card is open (their leaders would cross it); Tab starts at the T
+  // cells (the subject in every step: the newest kind first), the infected cells after them
+  const names = F.namer(ctx, { chars: 44, order: TAB, onChange: (rec) => E?.labs.classList.toggle('is-off', !!rec) });
 
   // ---------------------------------------------------------------- attribute cache (render runs every frame in free play)
   const setA = (node, name, v) => {
@@ -503,12 +463,10 @@ export default async function mount(fig, ctx) {
       alpha(ann, 0);
     }
 
-    // the HUD and the stage tags, in the stage (an HTML pill would cover the name cards)
+    // the HUD and the stage tags, in the stage (the kit's clock: the audit reads it)
     {
       const [hx, hy] = G.hud;
-      el('circle', { cx: hx + 7, cy: hy - 5, r: 7, fill: 'none', stroke: INK.type2, 'stroke-width': 1.4 }, read);
-      el('path', { d: `M${hx + 7},${hy - 9.5}V${hy - 5}H${hx + 10.5}`, fill: 'none', stroke: INK.type2, 'stroke-width': 1.4, 'stroke-linecap': 'round' }, read);
-      e.hud = F.text(read, hx + 22, hy, 'Day 0', 'fk-name fk-num', { fill: INK.type });
+      e.hud = F.clock(read, { x: hx, y: hy, value: 'Day 0' });
       const [tx, ty, step] = G.tags;
       F.caps(read, tx, ty, 'Illustrative', { anchor: 'end', fill: INK.type2 });
       F.caps(read, tx, ty + step, 'Time compressed', { anchor: 'end', fill: INK.type2 });
@@ -574,10 +532,11 @@ export default async function mount(fig, ctx) {
       out.on = F.chip(p, { x: cx, y: cy, r: cr, sign: -1, state: 'on' });
       out.off = F.chip(p, { x: cx, y: cy, r: cr, sign: -1, state: 'off' });
     };
-    const lock = (c, a) => { const k = Math.max(4.6, r * 0.27); const [lx, ly] = c.edge(a, k + 3); out.lock = lockMark(p, lx, ly, k); };
+    const lock = (c, a) => { const k = Math.max(4.6, r * 0.27); const [lx, ly] = c.edge(a, k + 3); out.lock = F.lockMark(p, { x: lx, y: ly, k }); };
     const nucMarks = (c, { tcf1 = false } = {}) => {
-      out.tox = toxMark(p, c.at.nucleus[0], c.at.nucleus[1], c.r);
-      if (tcf1) out.tcf1 = tcf1Mark(p, c.at.nucleus[0], c.at.nucleus[1], c.r);
+      const [nx, ny] = c.at.nucleus;
+      out.tox = F.toxMark(p, { x: nx, y: ny, r: c.r });
+      if (tcf1) out.tcf1 = F.tcf1Mark(p, { x: nx, y: ny, r: c.r });
     };
     switch (look) {
       case 'naive': out.cell = F.tCell(p, { x, y, r, kind: 'cd8', state: 'naive', emph: 'subject', granules: false }); break;
@@ -621,18 +580,20 @@ export default async function mount(fig, ctx) {
         break;
       }
       case 'div': {
-        const d = dividingT(p, { x, y, r: r * 0.95, ang });
-        out.halves = d;
+        // the kit's dividing T cell, pinched along ang: daughter a (toward ang + 180) stays, b leaves
+        const c = F.tCell(p, { x, y, r: r * DIV_R, kind: 'cd8', state: 'dividing', ang, emph: 'subject' });
+        const [a, b] = c.at.halves;
+        out.halves = { a, b };
         // TOX in both daughters (both stay in the exhausted family); TCF1 only in the one that stays
         // (a): the one that leaves (b) loses it and becomes an effector-like cell
         out.tox = g(p);
-        for (const h of [d.a, d.b]) out.tox.append(toxMark(p, h.nuc[0], h.nuc[1], h.r));
-        out.tcf1 = tcf1Mark(p, d.a.nuc[0], d.a.nuc[1], d.a.r);
-        const hh = r * 0.95 * 0.76;
-        const [cx, cy] = polar(x, y, hh + cr + 2, ang - 90);
+        for (const h of [a, b]) out.tox.append(F.toxMark(p, { x: h.nuc[0], y: h.nuc[1], r: h.r }));
+        out.tcf1 = F.tcf1Mark(p, { x: a.nuc[0], y: a.nuc[1], r: a.r });
+        // the brake chip just outside the pinch
+        const [cx, cy] = c.edge(ang - 90, cr + 2);
         out.on = F.chip(p, { x: cx, y: cy, r: cr, sign: -1, state: 'on' });
         out.off = F.chip(p, { x: cx, y: cy, r: cr, sign: -1, state: 'off' });
-        out.cell = { x, y, r, edge: (a, o = 0) => [...polar(x, y, r * 1.3 + o, a), a] };
+        out.cell = c;
         break;
       }
       default:
@@ -734,7 +695,7 @@ export default async function mount(fig, ctx) {
         const yy = y0 + i * rowH;
         el('line', { x1: R.x, x2: R.x + R.w, y1: yy - rowH + 8, y2: yy - rowH + 8, stroke: INK.frame, 'stroke-width': 1 }, q);
         F.text(q, R.x, yy, f, 'fk-gloss', { fill: INK.type });
-        cols.forEach(([k], j) => sign(q, cx(j), yy - 4.5, FUN[k][i], 10));
+        cols.forEach(([k], j) => F.verdictMark(q, { x: cx(j), y: yy - 4.5, kind: FUN[k][i], s: 10 }));
       });
       alpha(q, 0);
       e.ledger[v] = q;
@@ -790,10 +751,10 @@ export default async function mount(fig, ctx) {
       mem: ['Memory T cell', 'the hairline ring', ['Memory', 'T cell'], (q, x, y) => cellAt(q, x, y, 'memory')],
       brakeOn: ['PD-1 brake on', 'an inhibitory signal', ['PD-1 brake', 'on'], (q, x, y) => F.chip(q, { x, y, r: 8, sign: -1, state: 'on' })],
       brakeOff: ['PD-1 brake released', 'until treatment stops, day 50', ['PD-1 brake', 'released'], (q, x, y) => F.chip(q, { x, y, r: 8, sign: -1, state: 'off' }), ['until treatment', 'stops, day 50']],
-      tox: ['TOX', 'every exhausted-family cell', ['TOX'], (q, x, y) => { const c = cellAt(q, x, y); toxMark(q, c.at.nucleus[0], c.at.nucleus[1], rT * 1.2); }],
+      tox: ['TOX', 'every exhausted-family cell', ['TOX'], (q, x, y) => { const c = cellAt(q, x, y); F.toxMark(q, { x: c.at.nucleus[0], y: c.at.nucleus[1], r: rT * 1.2 }); }],
       // the gloss names the reserve only once step 4 does (render switches it)
-      tcf1: ['TCF1', 'kept by the reserve', ['TCF1'], (q, x, y) => { const c = cellAt(q, x, y); tcf1Mark(q, c.at.nucleus[0], c.at.nucleus[1], rT * 1.2); }],
-      lock: ['terminal (TCF1 lost)', '', ['terminal', '(TCF1 lost)'], (q, x, y) => lockMark(q, x, y - 1, 6)],
+      tcf1: ['TCF1', 'kept by the reserve', ['TCF1'], (q, x, y) => { const c = cellAt(q, x, y); F.tcf1Mark(q, { x: c.at.nucleus[0], y: c.at.nucleus[1], r: rT * 1.2 }); }],
+      lock: ['terminal (TCF1 lost)', '', ['terminal', '(TCF1 lost)'], (q, x, y) => F.lockMark(q, { x, y: y - 1, k: 6 })],
     };
     for (const [k, [name, gloss, two, icon, glossTwo]] of Object.entries(D)) {
       const q = g(p);
@@ -809,64 +770,58 @@ export default async function mount(fig, ctx) {
     }
   }
 
-  // ---------------------------------------------------------------- the chart (drawn on the plate, kit grammar)
+  // ---------------------------------------------------------------- the chart (shared/chart.js, on the plate)
   function drawChart(e, p) {
     const { G } = e, C = G.chart, cmp = C.compact;
+    const ck = chartRoot(p);
     const cd8 = F.tone('cd8', 'subject');
     const ghostCol = F.tone('cd8', 'context').line;
     const SER = [
-      { id: 'A', name: 'Antigen', color: ROLE.hot.lit, text: ROLE.hot.text, dash: '8 6', w: 2.6 },
-      { id: 'T', name: 'Specific T cells', color: cd8.line, text: cd8.text, dash: null, w: 2.8 },
-      { id: 'F', name: 'Function per cell', color: INK.type2, text: INK.type2, dash: '0.1 6', w: 3.2 },
+      { id: 'A', name: 'Antigen', color: ROLE.hot.lit, dash: '8 6', w: 2.6 },
+      { id: 'T', name: 'Specific T cells', color: cd8.line, dash: null, w: 2.8 },
+      { id: 'F', name: 'Function per cell', color: INK.type2, dash: '0.1 6', w: 3.2 },
     ];
-    // header: the y title and a legend in a row of its own (each name has its own room)
+    // header: the y title and a legend in a row of its own (each name has its own room); a key is the
+    // series' own line, its name in ink (chart.js: only the key carries the series colour)
     F.caps(p, C.x, C.y + 12, 'Relative level', { fill: INK.type2 });
-    const legend = [...SER, { id: 'g1', name: cmp ? 'no release' : 'T cells, no release', color: ghostCol, text: INK.type3, dash: null, w: 2.2, ghost: 'release' }, { id: 'g2', name: cmp ? 'with the reserve' : 'T cells, with the reserve', color: ghostCol, text: INK.type3, dash: null, w: 2.2, ghost: 'noreserve' }];
+    const legend = [...SER, { id: 'g1', name: cmp ? 'no release' : 'T cells, no release', color: ghostCol, dash: null, w: 2.2, ghost: 'release' }, { id: 'g2', name: cmp ? 'with the reserve' : 'T cells, with the reserve', color: ghostCol, dash: null, w: 2.2, ghost: 'noreserve' }];
     e.legendGhost = {};
     let lx = C.x + (cmp ? 0 : C.mid ? 136 : 170), ly = C.y + 12;
     const colW = (C.w - 0) / 2;
     legend.forEach((s, i) => {
-      const q = g(p);
+      const q = g(ck);
       if (cmp) { const j = Math.min(i, 3); lx = C.x + (j % 2) * colW; ly = C.y + 32 + Math.floor(j / 2) * 19; }
       else if (C.mid && i >= 3) { lx = C.x; ly = C.y + 34; }
-      el('line', { x1: lx, x2: lx + 24, y1: ly - 4.5, y2: ly - 4.5, stroke: s.color, 'stroke-width': s.w, 'stroke-dasharray': s.dash, 'stroke-linecap': 'round' }, q);
-      const t = F.text(q, lx + 31, ly, s.name, 'fk-gloss', { fill: s.ghost ? INK.type3 : s.text });
+      ckLine(q, [[lx, ly - 4.5], [lx + 24, ly - 4.5]], { color: s.color, width: s.w, dash: s.dash, wipe: false });
+      const t = directLabel(q, { x: lx + 24, y: ly, dx: 7, text: s.name, className: 't-small', halo: false }).text;
       if (s.ghost) { e.legendGhost[s.ghost] = q; alpha(q, 0); }
       if (!cmp && i < 3) lx += 31 + measure(t) + 26;
     });
     const top = C.y + (cmp ? 64 : C.mid ? 70 : 50);
     const x0 = C.x + (cmp ? 6 : 16), x1 = C.x + C.w - (cmp ? 10 : 18), y0 = top + (cmp ? 20 : 26), y1 = C.y + C.h - 24;
-    const X = (d) => x0 + ((x1 - x0) * d) / 60, Y = (v) => y1 - (y1 - y0) * v;
+    const X = ckScale({ domain: [0, 60], range: [x0, x1] }), Y = ckScale({ domain: [0, 1], range: [y1, y0] });
     e.X = X; e.Y = Y; e.y0 = y0; e.y1 = y1;
-    // bands (behind): the release, named in the strip above the curves
+    // bands (behind): the release, named inside its top edge (on phones from its end: it is narrow)
     e.bands = {};
     const bandW = F.mix(F.ramp('lymph').wash, INK.plate, 0.35);
-    // the release band says why it ends (treatment stops), shortened to fit narrower plates
     const BAND = {
-      release: cmp ? ['Released to day 50'] : [C.mid ? 'Released' : 'PD-1 brake released', ' until day 50 (treatment stops)'],
-      noreserve: cmp ? ['No reserve'] : ['Released, no reserve', ', until day 50'],
+      release: cmp || C.mid ? 'Released to day 50' : 'PD-1 brake released to day 50',
+      noreserve: cmp ? 'No reserve' : C.mid ? 'No reserve, to day 50' : 'No reserve, released to day 50',
     };
-    for (const [k, [name, rest]] of Object.entries(BAND)) {
-      const q = g(p);
-      el('rect', { x: X(35), y: top, width: X(50) - X(35), height: y1 - top, fill: bandW, class: 'fk-ground', 'data-fk-ground': '' }, q);
-      if (cmp) F.text(q, X(35) - 5, top + 13, name, 'fk-gloss', { fill: INK.type2, anchor: 'end' });
-      else F.text(q, X(35) + 7, top + 15, [[name, 'fk-gloss', INK.type2], [rest, 'fk-gloss', INK.type3]], 'fk-gloss');
-      alpha(q, 0);
-      e.bands[k] = q;
+    for (const [k, label] of Object.entries(BAND)) {
+      const b = ckBand(ck, { x0: X(35), x1: X(50), y0: top, y1, color: bandW, opacity: 1, label, labelPos: cmp ? 'top-end' : 'top-start' });
+      b.el.classList.add('fk-ground'); b.el.setAttribute('data-fk-ground', '');
+      alpha(b.el, 0);
+      e.bands[k] = b.el;
     }
     // axes: no numbers on y; day ticks
-    el('line', { x1: x0, y1: top, x2: x0, y2: y1, stroke: INK.lead, 'stroke-width': 1 }, p);
-    el('line', { x1: x0, y1, x2: x1, y2: y1, stroke: INK.lead, 'stroke-width': 1 }, p);
-    for (let d = 0; d <= 60; d += cmp ? 20 : 10) {
-      el('line', { x1: X(d), y1, x2: X(d), y2: y1 + 4, stroke: INK.lead, 'stroke-width': 1 }, p);
-      F.text(p, X(d), y1 + 18, d === 60 ? 'Day 60' : String(d), 'fk-gloss fk-num', { fill: INK.type3, anchor: d === 60 ? 'end' : d === 0 ? 'start' : 'middle' });
-    }
-    // the comparison curve, then the three series, then the playhead
-    e.ghost = el('path', { d: '', fill: 'none', stroke: ghostCol, 'stroke-width': 2.2, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, p);
-    e.series = SER.map((s) => ({ ...s, path: el('path', { d: '', fill: 'none', stroke: s.color, 'stroke-width': s.w, 'stroke-dasharray': s.dash, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, p) }));
-    // the playhead: a rule from the curves' top down (the band's name strip above stays clear)
-    e.head = g(p);
-    el('line', { x1: 0, y1: y0 - 4, x2: 0, y2: y1, stroke: INK.type2, 'stroke-width': 1.2 }, e.head);
+    ckAxis(ck, { scale: Y, orient: 'left', at: x0, ticks: [], tickSize: 0 });
+    ckAxis(ck, { scale: X, orient: 'bottom', at: y1, ticks: cmp ? [0, 20, 40, 60] : [0, 10, 20, 30, 40, 50, 60], format: (d) => (d === 60 ? 'Day 60' : String(d)), tickSize: 4 });
+    // the comparison curve, then the three series (their points change every frame: no clip wipe),
+    // then the playhead: a cursor that follows the day, display only
+    e.ghost = ckLine(ck, [], { color: ghostCol, width: 2.2 }).path;
+    e.series = SER.map((s) => ({ ...s, path: ckLine(ck, [], { color: s.color, width: s.w, dash: s.dash, wipe: false }).path }));
+    e.head = ckCursor(ctx, ck, { scale: X, domain: [0, 60], step: 0.01, value: 0, y0: y0 - (cmp ? 0 : 4), y1, interactive: false });
   }
   const measure = (t) => { try { return t.getComputedTextLength(); } catch { return t.textContent.length * 7; } };
 
@@ -880,7 +835,7 @@ export default async function mount(fig, ctx) {
     if (!E) return;
     const M = model(S.scen, S.day);
     const { G } = E, rv = S.rv, d = S.day, scen = S.scen;
-    textOf(E.hud, `Day ${Math.floor(d + 1e-6)}`);
+    E.hud.set(`Day ${Math.floor(d + 1e-6)}`);
     alpha(E.scene, 1 - S.veil);
     alpha(E.tissueCap.acute, scen === 'acute' ? 1 - S.veil : 0);
     alpha(E.tissueCap.chronic, scen === 'acute' ? 0 : 1 - S.veil);
@@ -1058,17 +1013,17 @@ export default async function mount(fig, ctx) {
     };
     for (const s of E.series) {
       const p = d > 0.01 ? pts(C[s.id], 0, d) : [];
-      setA(s.path, 'd', p.length > 1 ? F.polyD(p) : '');
+      setA(s.path, 'd', p.length > 1 ? pathD(p) : '');
     }
     const gs = S.scen === 'release' ? 'chronic' : S.scen === 'noreserve' ? 'release' : null;
     const gOn = gs && d >= 35 - 1e-6;
-    setA(E.ghost, 'd', gOn ? F.polyD(pts(CURVE[gs].T, 35, 60)) : '');
+    setA(E.ghost, 'd', gOn ? pathD(pts(CURVE[gs].T, 35, 60)) : '');
     alpha(E.legendGhost.release, S.scen === 'release' && gOn ? 1 : 0);
     alpha(E.legendGhost.noreserve, S.scen === 'noreserve' && gOn ? 1 : 0);
     alpha(E.bands.release, S.scen === 'release' && gOn ? 1 : 0);
     alpha(E.bands.noreserve, S.scen === 'noreserve' && gOn ? 1 : 0);
     for (const s of E.series) alpha(s.path, 1 - S.veil);
-    setA(E.head, 'transform', `translate(${r2(E.X(d))} 0)`);
+    E.head.set(d, { silent: true });
   }
 
   // ================================================================ guided steps

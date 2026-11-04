@@ -71,7 +71,7 @@ spec: |
   WHEEL: broken = crimson ⊣ and outline; weak = dashed crimson outline + the word "weak"; flow dots stop before the
   first broken step; center text "Stalled at step N: <name>".
   ANTI-PD-1 SWITCH: resets to OFF on every chip change. When ON: gold therapeutic antibodies (white outline) cap PD-1
-  on T cells only; on the wheel, a full gold ring marks steps 6–7 and a thin ring marks step 3 ("also acts here"),
+  on T cells only; on the wheel, a full gold ring marks step 7 and a thin ring marks step 3 ("also acts here"),
   as in cycle-data THERAPIES. OUTCOME BADGE (foundation badge vocabulary ✓ ≈ ✕ ~; icon + words, never color alone):
   1 "✓ Fixed — the T cell kills" (step 7 un-breaks; flow resumes)
   2 "✕ Not fixed — little to recognize"
@@ -212,7 +212,7 @@ spec: |
      lost MHC class I."
   Tiles — subtitle — effect — side-effect points (ch07 THERAPIES ids in brackets):
    1 Anti-PD-1 — "Releases the PD-1 brake" — s7 +0.5 — 1 [anti-pd1]. Rings follow cycle-data: full gold ring at
-     steps 6–7, thin "also acts here" ring at step 3 (PD-1 blockade also frees some T cells being primed — too little
+     step 7, thin "also acts here" ring at step 3 (PD-1 blockade also frees some T cells being primed — too little
      in this model to repair missing priming).
    2 Anti-CTLA-4 — "Boosts priming in lymph nodes" — s3 +0.4 — 2 [anti-ctla4]
    3 Kill and alert — "Radiation, some chemotherapy, oncolytic viruses" — s1 +0.4, s2 +0.2 — 1.5 [radiation,

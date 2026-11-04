@@ -333,7 +333,11 @@ export function pathD(points, curve = 'linear') {
 }
 
 // ------------------------------------------------------------------ line
-export function line(g, pts, { curve = 'linear', color = C.s1, width = 2, dash, opacity, area, drawIn = false, className = '' } = {}) {
+// wipe (default true): a dashed line gets a clip rect sized to its first points, for drawIn's wipe.
+// wipe: false leaves it out, for a line whose points change after it is drawn (set(), or its path's d
+// written each frame): the clip would cut the parts outside its first points. Such a dashed line
+// has no drawIn.
+export function line(g, pts, { curve = 'linear', color = C.s1, width = 2, dash, opacity, area, drawIn = false, wipe: withWipe = true, className = '' } = {}) {
   ensureStyles();
   const el = S('g', { class: `ck-line ${className}`.trim() }, g);
   let areaEl = null;
@@ -351,7 +355,7 @@ export function line(g, pts, { curve = 'linear', color = C.s1, width = 2, dash, 
   // Dashed lines can't use DrawSVG (it owns stroke-dasharray): they reveal with a left-to-right clip wipe.
   let wipe = null;
   let wipeW = 0;
-  if (dash) {
+  if (dash && withWipe) {
     const p = pts.map(P);
     const xs = p.map((q) => q[0]); const ys = p.map((q) => q[1]);
     const x0 = Math.min(...xs) - width * 2; wipeW = Math.max(...xs) - x0 + width * 2;
@@ -765,16 +769,21 @@ export function rows(g, {
 }
 
 // ------------------------------------------------------------------ cursor
+// interactive (default true): an ARIA slider the reader drags or steps. interactive: false draws the
+// rule alone, display only (no hit area, role, tab stop or handlers): a playhead the figure moves with
+// set(v), e.g. one that follows a stepper's or a simulation's time.
 export function cursor(ctx, g, {
-  scale: sc, domain, step = 1, value = null, y0 = 0, y1 = 100, label = 'Cursor', format = String, onMove,
+  scale: sc, domain, step = 1, value = null, y0 = 0, y1 = 100, label = 'Cursor', format = String, onMove, interactive = true,
 } = {}) {
   ensureStyles();
   const [d0, d1] = domain || sc.domain;
   const lo = Math.min(d0, d1); const hi = Math.max(d0, d1);
   const snap = (v) => Math.min(hi, Math.max(lo, Math.round((v - lo) / step) * step + lo));
   const [r0, r1] = sc.range;
-  const el = S('g', { class: 'ck-cursor', role: 'slider', tabindex: 0, 'aria-label': label, 'aria-valuemin': lo, 'aria-valuemax': hi, 'aria-orientation': 'horizontal' }, g);
-  const hit = S('rect', { x: Math.min(r0, r1), y: Math.min(y0, y1), width: Math.abs(r1 - r0), height: Math.abs(y1 - y0), fill: 'transparent', 'data-hit': '', style: 'touch-action: pan-y' }, el);
+  const el = interactive
+    ? S('g', { class: 'ck-cursor', role: 'slider', tabindex: 0, 'aria-label': label, 'aria-valuemin': lo, 'aria-valuemax': hi, 'aria-orientation': 'horizontal' }, g)
+    : S('g', { class: 'ck-cursor ck-cursor--static', 'aria-hidden': 'true' }, g);
+  const hit = interactive ? S('rect', { x: Math.min(r0, r1), y: Math.min(y0, y1), width: Math.abs(r1 - r0), height: Math.abs(y1 - y0), fill: 'transparent', 'data-hit': '', style: 'touch-action: pan-y' }, el) : null;
   const rule = S('line', { class: 'ck-cursor__rule', y1: y0, y2: y1, opacity: 0 }, el);
   let cur = value;
   const root = g.ownerSVGElement;
@@ -795,6 +804,7 @@ export function cursor(ctx, g, {
     const x = sc(cur);
     rule.setAttribute('x1', x); rule.setAttribute('x2', x);
     rule.setAttribute('opacity', 1);
+    if (!interactive) return;
     el.setAttribute('aria-valuenow', cur);
     el.setAttribute('aria-valuetext', format(cur));
   };
@@ -806,6 +816,16 @@ export function cursor(ctx, g, {
     if (!silent && (changed || source !== 'pointer')) onMove?.(cur, { source, clientPoint: clientPoint() });
     if (source === 'key') ctx.announce(format(cur));
   };
+  if (cur != null && !interactive) render();
+  if (!interactive) {
+    return {
+      el, rule, hit, root,
+      get value() { return cur; },
+      set: (v, o = {}) => set(v, { source: 'api', ...o }),
+      show() { if (cur != null) rule.setAttribute('opacity', 1); },
+      hide() { rule.setAttribute('opacity', 0); },
+    };
+  }
   let dragging = false;
   ctx.on(hit, 'pointermove', (e) => {
     if (e.pointerType === 'mouse' || dragging) set(sc.invert(toLocal(e.clientX, e.clientY).x), { source: 'pointer' });

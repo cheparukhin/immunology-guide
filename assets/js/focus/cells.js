@@ -50,7 +50,9 @@ const T_KIND = {
  *   state    'resting' (default) | 'naive' (the nucleus fills it; never met its target) |
  *            'activated' (a blast: larger, crawling toward `polarity`, granules massed at the front) |
  *            'memory' (resting, with the guide's memory sign: a hairline ring outside the membrane) |
- *            'exhausted' (drained of colour, PD-1 pins all round, no granules)
+ *            'exhausted' (drained of colour, PD-1 pins all round, no granules) |
+ *            'dividing' (pinched in two along `ang`, a nucleus in each half: the grammar of the dividing
+ *            cancer cell; r is the mother's radius, the cell is 2.2 r long and about 1.05 r wide)
  *   granules 'auto' (killer T cells of r >= 20 that are resting, activated or memory) | true | false:
  *            lytic granules (payload green) in the cytoplasm, which tell a killer from a helper
  *   foxp3    'auto' (regulatory T cells of r >= 14) | true | false: FOXP3, the factor that makes a
@@ -58,10 +60,14 @@ const T_KIND = {
  *   pd1      exhausted cells: the number of PD-1 pins (8), or false
  *   car      true (8 pins) | [deg]: CAR pins on the membrane, for a CAR T cell
  *   polarity deg (screen): the way an activated cell crawls
+ *   ang      deg (screen): a dividing cell's axis, from the first daughter to the second
  * → { grp, x, y, r, edge, at: { nucleus, granules, pins }, pins: group | null }
+ *   dividing: at also has nuclei [a, b] and halves [a, b], each { x, y, r, nuc, nr } (a daughter's
+ *   centre and half-width, its nucleus centre and radius), for marks on either daughter
  */
-export function tCell(p, { x, y, r = 16, kind = 'cd8', state = 'resting', emph = 'subject', granules = 'auto', foxp3 = 'auto', pd1 = 8, car = false, polarity = -30, seed = 1, opacity } = {}) {
+export function tCell(p, { x, y, r = 16, kind = 'cd8', state = 'resting', emph = 'subject', granules = 'auto', foxp3 = 'auto', pd1 = 8, car = false, polarity = -30, ang = -30, seed = 1, opacity } = {}) {
   const K = T_KIND[kind] || T_KIND.cd8;
+  if (state === 'dividing') return dividingT(p, { x, y, r, ang, emph, opacity, K });
   let t = tone(K.entity, emph);
   if (state === 'exhausted') t = drained(t, emph === 'subject' ? 0.5 : 0.35);
   const grp = wrap(p, opacity, K.cls + (state !== 'resting' ? ` fk-t-${state}` : ''));
@@ -106,6 +112,20 @@ export function tCell(p, { x, y, r = 16, kind = 'cd8', state = 'resting', emph =
     for (const a0 of list) { const [px, py, a] = edge(a0); at.pins.push(carPin(pins, { x: px, y: py, ang: a, size: Math.max(6, r * 0.44) }).tip); }
   }
   return { grp, x, y, r, edge, at, pins };
+}
+// a T cell dividing: the lymphocyte pinched in two, a nucleus in each half (dividingCancer's grammar)
+function dividingT(p, { x, y, r, ang, emph, opacity, K }) {
+  const t = tone(K.entity, emph), grp = wrap(p, opacity, `${K.cls} fk-t-dividing`);
+  const ax = ang * D2R;
+  const R = (a) => r * (0.74 + 0.36 * Math.cos(2 * (a - ax)));
+  cellBody(grp, blobD(x, y, R, { n: 96 }), t, { size: 1.4 * r, lw: emph === 'faint' ? 1.3 : 1.8 });
+  const halves = [-1, 1].map((sg) => {
+    const nx = x + sg * Math.cos(ax) * r * 0.52, ny = y + sg * Math.sin(ax) * r * 0.52;
+    solid(grp, circleD(nx, ny, r * 0.36), { lit: t.nuc, sh: t.nucSh }, { size: r * 0.72, line: emph === 'faint' ? null : mix(t.line, t.nuc, 0.45), lw: 1 });
+    return { x: nx, y: ny, r: r * 0.55, nuc: [nx, ny], nr: r * 0.36 };
+  });
+  const nuclei = halves.map((h) => h.nuc);
+  return { grp, x, y, r, edge: radialEdge(x, y, R), at: { nucleus: nuclei[0], nuclei, halves, granules: [], pins: [] }, pins: null };
 }
 /** killer (CD8) T cell: tCell({ kind: 'cd8' }); Prussian blue at full strength, with granules from r = 20 */
 export function killerT(p, { r = 16, emph = 'subject', ...o } = {}) {

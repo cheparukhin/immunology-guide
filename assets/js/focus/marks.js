@@ -133,6 +133,67 @@ export function yPin(p, { x, y, ang, size = 7, variant = 'drug' }) {
   return { grp };
 }
 
+/**
+ * T-cell engager at cell scale (the bispecific antibody that bridges a T cell to a target's surface
+ * protein): two scFv blocks (drug sand, ink outline) on a short grey linker, from (x1, y1) on the
+ * T cell's membrane to (x2, y2) on the target's. h: the blocks' thickness. molecules.js engager() is the
+ * same molecule at molecular scale.
+ */
+export function engagerBridge(p, { x1, y1, x2, y2, h = 7 }) {
+  const grp = g(p, { class: 'fk-engager' });
+  const ang = Math.atan2(y2 - y1, x2 - x1) / D2R;
+  const L = Math.hypot(x2 - x1, y2 - y1), bw = L * 0.4;
+  el('line', { x1, y1, x2, y2, stroke: ROLE.linker.line, 'stroke-width': 1.6 }, grp);
+  for (const [t, role] of [[0.22, 'drug'], [0.78, 'drugL']]) {
+    const cx = x1 + (x2 - x1) * t, cy = y1 + (y2 - y1) * t;
+    el('path', { d: rrect(cx, cy, bw, h, h * 0.42), fill: ROLE[role].lit, stroke: INK.type, 'stroke-width': 1.1, transform: `rotate(${fx(ang)} ${fx(cx)} ${fx(cy)})` }, grp);
+  }
+  return grp;
+}
+
+// ------------------------------------------------------------------ exhaustion (chapter 5's vocabulary)
+// The marks of an exhausted killer T cell's family, drawn on the cell they describe. (x, y) for TOX and
+// TCF1 is the nucleus centre (a cell's at.nucleus, or a dividing cell's at.halves[i].nuc) and r the
+// cell's radius (a daughter's half-width), so they scale with the cell.
+/** TOX, the factor that commits a T cell to the exhausted family: three small paper squares on the
+ *  chromatin (light, so they read on the killer's dark nucleus) */
+export function toxMark(p, { x, y, r }) {
+  const grp = g(p);
+  const h = Math.max(3.2, r * 0.17);
+  for (const [u, v] of [[-0.3, -0.2], [0.1, -0.34], [-0.06, 0.12]]) el('path', { d: rrect(x + u * r, y + v * r, h, h, h * 0.2), fill: INK.paper }, grp);
+  return grp;
+}
+/** TCF1, kept by the stem-like reserve: one larger paper diamond on the chromatin, outlined */
+export function tcf1Mark(p, { x, y, r }) {
+  const grp = g(p);
+  el('path', { d: shapeD('diamond', x + 0.3 * r, y + 0.26 * r, Math.max(3.8, r * 0.21)), fill: INK.paper, stroke: INK.type, 'stroke-width': 0.9 }, grp);
+  return grp;
+}
+/** the padlock, "terminal (TCF1 lost)": a shackle and a body, beside the cell (out of its membrane);
+ *  (x, y) is the body's centre, k its size (about 0.27 of the cell's radius) */
+export function lockMark(p, { x, y, k = 5.5 }) {
+  const grp = g(p);
+  el('path', { d: `M${fx(x - k * 0.52)},${fx(y - k * 0.2)}V${fx(y - k * 0.75)}A${fx(k * 0.52)},${fx(k * 0.52)} 0 0 1 ${fx(x + k * 0.52)},${fx(y - k * 0.75)}V${fx(y - k * 0.2)}`, fill: 'none', stroke: INK.type2, 'stroke-width': Math.max(1.4, k * 0.26) }, grp);
+  solid(grp, rrect(x, y + k * 0.32, k * 1.7, k * 1.25, k * 0.22), { lit: mix(INK.type2, INK.plate, 0.25), sh: INK.type2, line: INK.type }, { size: k * 1.7, e: Math.max(0.8, k * 0.16), line: true, lw: 0.9 });
+  el('circle', { cx: x, cy: y + k * 0.28, r: Math.max(0.9, k * 0.16), fill: INK.plate }, grp);
+  return grp;
+}
+
+// ------------------------------------------------------------------ verdicts
+/**
+ * A verdict as a path (FIGURE-AUDIT §4 rule 10: never a glyph from a font): kind 'yes' (✓), 'partial'
+ * (≈) or 'no' (✕), centred on (x, y), s px across. color: default ink ('no' in type-3, so a column of
+ * them reads at a glance); w: the stroke. A function table's cells, or the sign inside a verdict disc.
+ */
+export function verdictMark(p, { x, y, kind = 'yes', s = 10, color = null, w = 1.8 }) {
+  const col = color || (kind === 'no' ? INK.type3 : INK.type);
+  const a = { fill: 'none', stroke: col, 'stroke-width': w, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' };
+  if (kind === 'yes') return el('path', { ...a, d: `M${fx(x - s * 0.45)},${fx(y + s * 0.02)}L${fx(x - s * 0.12)},${fx(y + s * 0.36)}L${fx(x + s * 0.5)},${fx(y - s * 0.42)}` }, p);
+  if (kind === 'no') return el('path', { ...a, d: `M${fx(x - s * 0.36)},${fx(y - s * 0.36)}L${fx(x + s * 0.36)},${fx(y + s * 0.36)}M${fx(x + s * 0.36)},${fx(y - s * 0.36)}L${fx(x - s * 0.36)},${fx(y + s * 0.36)}` }, p);
+  const wave = (dy) => `M${fx(x - s * 0.48)},${fx(y + dy)}C${fx(x - s * 0.22)},${fx(y + dy - s * 0.3)} ${fx(x + s * 0.0)},${fx(y + dy + s * 0.12)} ${fx(x + s * 0.02)},${fx(y + dy)}S${fx(x + s * 0.3)},${fx(y + dy - s * 0.26)} ${fx(x + s * 0.48)},${fx(y + dy - s * 0.04)}`;
+  return el('path', { ...a, 'stroke-width': w * (1.6 / 1.8), d: wave(-s * 0.18) + wave(s * 0.2) }, p);
+}
+
 // ------------------------------------------------------------------ signals
 /**
  * a signal chip. sign +1: recognition or co-stimulation (viridian '+'); -1: a brake (carmine '-');
@@ -236,6 +297,15 @@ export function ifng(p, { x, y, r = 5 }) {
   solid(grp, circleD(x - r * 0.8, y, r), 'tint', { size: 2 * r, e: 1.4 });
   solid(grp, circleD(x + r * 0.8, y, r), 'tint', { size: 2 * r, e: 1.4 });
   return grp;
+}
+/** type I interferon (IFN-α/β, the antiviral alarm): a small four-helix bundle seen as a rounded rhombus
+ *  in its sender's line (FIGURE-AUDIT §4 rule 12), its own sign: not a dot (a cytokine) and not a dimer
+ *  (IFN-γ). from: the sending cell's entity ('healthy', the infected body cell; 'dc', ...) */
+export function ifn1(p, { x, y, r = 5, ang = 20, from = 'healthy' }) {
+  const t = tone(from, 'subject');
+  const a = ang * D2R;
+  const pts = [[0, -r], [r * 0.85, 0], [0, r], [-r * 0.85, 0]].map(([u, v]) => [x + u * Math.cos(a) - v * Math.sin(a), y + u * Math.sin(a) + v * Math.cos(a)]);
+  return solid(p, polyD(pts, true), { lit: mix(t.line, t.lit, 0.35), sh: t.line }, { size: 2 * r, e: Math.max(0.9, r * 0.25) }).grp;
 }
 /** TGF-beta: a pair of small diamonds (olive, from the suppressive palette) */
 export function tgfb(p, { x, y, a = 3.2, color = '#4a4d05' }) {

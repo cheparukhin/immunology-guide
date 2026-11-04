@@ -1,9 +1,10 @@
 // Focus kit · places at tissue scale: the lymph node seen whole (capsule), cut open (interior), and
-// as a small sign on a route map. All fills are ground (`fk-ground`): names and cells may sit on them.
-import { el, g, fx, D2R, circleD, polyD, rng } from './svg.js';
+// as a small sign on a route map; a lymph or blood vessel seen along its length. All fills are ground
+// (`fk-ground`): names and cells may sit on them.
+import { el, g, fx, D2R, circleD, polyD, polar, rng } from './svg.js';
 import { INK, tone, ramp, mix } from './tokens.js';
 import { dot } from './glyphs.js';
-import { dendritic } from './cells.js';
+import { dendritic, redBloodCell } from './cells.js';
 
 /**
  * The bean outline: an ellipse pressed in at the hilum (where lymph and blood vessels leave), on the
@@ -91,4 +92,59 @@ export function lymphNodeIcon(p, { x, y, rx = 30, ry = 21, on = true, hilum = 0,
   const t = tone('cd8', on ? 'context' : 'faint');
   for (const [u, v] of [[-0.35, -0.1], [0.05, 0.25], [-0.05, -0.32]].slice(0, cells)) dot(grp, x + u * rx, y + v * ry, Math.max(1.6, ry * 0.16), t);
   return { grp, rim: b.rim, hilum: b.rim(hilum) };
+}
+
+/**
+ * vesselAlong(p, { c, w, kind: 'lymph' | 'blood', emph = 'context', valves = [], blind = false, rbc = [], seed = 3 })
+ * A vessel seen along its length (cells.js vessel() is the cross-section), on a curve c from spline()
+ * (svg.js), w px wide:
+ *   lymph  a thin-walled lymphatic: a pale lymph lumen between walls of flat endothelial cells (their
+ *          nuclei along the wall), valve leaflets pointing downstream at `valves` (t, 0..1 along c), and
+ *          a blind, rounded start where it begins in the tissue (`blind`)
+ *   blood  a venule: a thicker endothelial wall (a band and its line) and red blood cells in profile at
+ *          `rbc` (t)
+ * The lumen is ground (names may sit on it). → { grp, at(t) → [x, y, deg] } (c's at)
+ */
+export function vesselAlong(p, { c, w, kind = 'lymph', emph = 'context', valves = [], blind = false, rbc = [], seed = 3 }) {
+  const grp = g(p, { class: `fk-vessel-along fk-vessel-${kind}` });
+  const side = (d) => c.pts.map(([x, y, deg]) => polar(x, y, d, deg - 90));
+  const L = side(-w / 2), R = side(w / 2);
+  const en = tone('endothelium', emph === 'subject' ? 'context' : 'faint');
+  if (kind === 'lymph') {
+    const wash = mix(tone('lymph', emph).wash, INK.paper, 0.15);
+    el('path', { d: polyD([...L, ...[...R].reverse()], true), fill: wash, stroke: 'none', class: 'fk-ground' }, grp);
+    if (blind) {
+      el('path', { d: `M${fx(L[0][0])},${fx(L[0][1])}A${fx(w / 2)},${fx(w / 2)} 0 0 0 ${fx(R[0][0])},${fx(R[0][1])}Z`, fill: wash, stroke: 'none', class: 'fk-ground' }, grp);
+      el('path', { d: `M${fx(L[0][0])},${fx(L[0][1])}A${fx(w / 2)},${fx(w / 2)} 0 0 0 ${fx(R[0][0])},${fx(R[0][1])}`, fill: 'none', stroke: en.line, 'stroke-width': 2 }, grp);
+    }
+    for (const s of [L, R]) {
+      el('path', { d: polyD(s), fill: 'none', stroke: en.line, 'stroke-width': 2 }, grp);
+      for (let i = 5; i < s.length - 3; i += 10) {
+        const [x, y] = s[i], deg = c.pts[i][2];
+        el('ellipse', { cx: fx(x), cy: fx(y), rx: 5, ry: 1.7, transform: `rotate(${fx(deg)} ${fx(x)} ${fx(y)})`, fill: en.nuc || en.line, opacity: 0.75 }, grp);
+      }
+    }
+    for (const v of valves) {
+      const [x, y, deg] = c.at(v);
+      for (const sg of [-1, 1]) {
+        const [ax, ay] = polar(x, y, w / 2 - 1, deg + 90 * sg), [bx, by] = polar(x, y, 3, deg + 90 * sg);
+        const [tx, ty] = polar(bx, by, Math.min(9, w * 0.34), deg);
+        el('path', { d: `M${fx(ax)},${fx(ay)}Q${fx((ax + tx) / 2)},${fx((ay + ty) / 2)} ${fx(tx)},${fx(ty)}`, fill: 'none', stroke: en.line, 'stroke-width': 1.5 }, grp);
+      }
+    }
+  } else {
+    const b = tone('endothelium', emph);
+    el('path', { d: polyD([...L, ...[...R].reverse()], true), fill: mix(tone('rbc', 'faint').wash, INK.paper, 0.35), stroke: 'none', class: 'fk-ground' }, grp);
+    for (const s of [L, R]) {
+      el('path', { d: polyD(s), fill: 'none', stroke: b.lit, 'stroke-width': 5 }, grp);
+      el('path', { d: polyD(s), fill: 'none', stroke: b.line, 'stroke-width': 1.2 }, grp);
+    }
+    const q = rng(seed);
+    for (const t of rbc) {
+      const [x, y, deg] = c.at(t);
+      const [ox, oy] = polar(0, 0, (q() - 0.5) * w * 0.36, deg + 90);
+      redBloodCell(grp, { x: x + ox, y: y + oy, r: Math.min(8, w * 0.2), view: 'side', ang: deg + 90 + (q() - 0.5) * 50, emph: 'faint' });
+    }
+  }
+  return { grp, at: c.at };
 }

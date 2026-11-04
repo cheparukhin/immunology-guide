@@ -236,6 +236,34 @@ export async function drawSheet(into) {
     F.perforin(svg, { x: 920, y: 64, ang: 30 }); F.granzyme(svg, { x: 950, y: 64 });
   }
 
+  // ================================================================== chapter 5's signs, a clock, vessels along their length
+  {
+    const svg = panel('Exhaustion, division, verdicts', 'toxMark · tcf1Mark · lockMark · tCell dividing · verdictMark · clock · ifn1 · engagerBridge · vesselAlong', 1152, 220);
+    const y = 92;
+    const ex = F.tCell(svg, { x: 60, y, r: 24, state: 'exhausted', pd1: 8, seed: 3 });
+    F.toxMark(svg, { x: ex.at.nucleus[0], y: ex.at.nucleus[1], r: 24 });
+    const [lx, ly] = ex.edge(124.5, 9.5); F.lockMark(svg, { x: lx, y: ly, k: 6.5 });
+    const st = F.tCell(svg, { x: 150, y, r: 24, state: 'resting', granules: false });
+    F.toxMark(svg, { x: st.at.nucleus[0], y: st.at.nucleus[1], r: 24 }); F.tcf1Mark(svg, { x: st.at.nucleus[0], y: st.at.nucleus[1], r: 24 });
+    cap(svg, 105, y + 58, 'TOX, padlock · TOX, TCF1');
+    const dv = F.tCell(svg, { x: 290, y, r: 26, state: 'dividing', ang: -20 });
+    for (const h of dv.at.halves) F.toxMark(svg, { x: h.nuc[0], y: h.nuc[1], r: h.r });
+    cap(svg, 290, y + 58, "tCell({ state: 'dividing' })");
+    ['yes', 'partial', 'no'].forEach((kind, i) => F.verdictMark(svg, { x: 410 + i * 30, y: y - 4, kind, s: 12 }));
+    cap(svg, 440, y + 58, 'verdictMark()');
+    F.clock(svg, { x: 500, y: y + 4, value: 'Day 35' });
+    cap(svg, 545, y + 58, 'clock()');
+    F.ifn1(svg, { x: 630, y: y - 4, r: 7 }); F.ifn1(svg, { x: 656, y: y + 4, r: 7, ang: 50, from: 'dc' });
+    cap(svg, 643, y + 58, 'ifn1({ from })');
+    const tc = F.tCell(svg, { x: 740, y: y - 26, r: 18, state: 'resting', granules: false });
+    const cc = F.cancerCell(svg, { x: 740, y: y + 40, r: 30, seed: 4 });
+    F.engagerBridge(svg, { x1: 740, y1: tc.edge(90)[1] + 1, x2: 740, y2: cc.edge(-90)[1] - 1, h: 6 });
+    cap(svg, 740, y + 94, 'engagerBridge()');
+    F.vesselAlong(svg, { c: F.spline([[820, 40], [900, 70], [980, 60], [1060, 110], [1130, 120]]), w: 26, kind: 'lymph', valves: [0.4], blind: true });
+    F.vesselAlong(svg, { c: F.spline([[820, 160], [920, 140], [1020, 170], [1130, 150]]), w: 30, kind: 'blood', rbc: [0.25, 0.6, 0.85] });
+    cap(svg, 975, 205, "vesselAlong({ c: spline(pts), kind: 'lymph' | 'blood' })");
+  }
+
   // ================================================================== loupe
   {
     const W = 1152, H = 440;

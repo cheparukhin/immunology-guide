@@ -8,7 +8,7 @@
 //   membrane   molecular scale: two leaflets of head-group beads with paired tails;
 //              cell scale (cellBody): the bilayer reduced to a cased line
 // No gradients, blur, glow or noise anywhere in the kit.
-import { el, g, fx, rrect, circleD, D2R, uid } from './svg.js';
+import { el, g, fx, rrect, circleD, D2R, uid, polar } from './svg.js';
 import { INK, roleOf, luminance } from './tokens.js';
 
 /** nm sizes of the signs (scale them with s = px per nm) */
@@ -144,6 +144,36 @@ export function membrane(parent, x0, x1, y, th, tone) {
   el('path', { d: tl, fill: 'none', stroke: tone.tail, 'stroke-width': Math.max(0.7, r * 0.22) }, grp);
   let hd = '';
   for (let i = 0; i < n; i++) { const cx = x0 - step / 2 + i * step; hd += circleD(cx, top, r) + circleD(cx, bot, r); }
+  el('path', { d: hd, fill: tone.head }, grp);
+  return grp;
+}
+
+/**
+ * The same bilayer bent round an arc (a cell's edge at molecular scale, where it curves away from a
+ * contact): centre (cx, cy), centre-line radius rad, from a0 to a1 (screen degrees), thickness th.
+ * tone: membraneTone().
+ */
+export function arcMembrane(parent, cx, cy, rad, a0, a1, th, tone) {
+  const grp = g(parent);
+  const r = th * 0.14, step = 2 * r * 1.22;
+  const ri = rad - th / 2 + r, ro = rad + th / 2 - r;
+  const n = Math.ceil((Math.abs(a1 - a0) * D2R * rad) / step) + 1;
+  const arcD = (rr) => { const [ax, ay] = polar(cx, cy, rr, a0), [bx, by] = polar(cx, cy, rr, a1); return `M${fx(ax)},${fx(ay)}A${fx(rr)},${fx(rr)} 0 0 ${a1 > a0 ? 1 : 0} ${fx(bx)},${fx(by)}`; };
+  el('path', { d: arcD(rad), fill: 'none', stroke: tone.core, 'stroke-width': ro - ri }, grp);
+  let tl = '', hd = '';
+  const tlen = (ro - ri) / 2 - r * 0.55;
+  for (let i = 0; i < n; i++) {
+    const a = a0 + ((a1 - a0) * i) / Math.max(1, n - 1);
+    for (const off of [-0.32, 0.32]) {
+      const da = (off * r) / rad / D2R;
+      const [x1, y1] = polar(cx, cy, ri + r * 0.6, a + da), [x2, y2] = polar(cx, cy, ri + r * 0.6 + tlen, a + da);
+      const [x3, y3] = polar(cx, cy, ro - r * 0.6, a + da), [x4, y4] = polar(cx, cy, ro - r * 0.6 - tlen, a + da);
+      tl += `M${fx(x1)},${fx(y1)}L${fx(x2)},${fx(y2)}M${fx(x3)},${fx(y3)}L${fx(x4)},${fx(y4)}`;
+    }
+    const [hx, hy] = polar(cx, cy, ri, a), [ox, oy] = polar(cx, cy, ro, a);
+    hd += circleD(hx, hy, r) + circleD(ox, oy, r);
+  }
+  el('path', { d: tl, fill: 'none', stroke: tone.tail, 'stroke-width': Math.max(0.7, r * 0.22) }, grp);
   el('path', { d: hd, fill: tone.head }, grp);
   return grp;
 }

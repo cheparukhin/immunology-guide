@@ -29,6 +29,20 @@ export const caps = (p, x, y, str, { fill = INK.type2, anchor = null } = {}) => 
 /** a note such as "Not to scale; illustrative": 12 px italic, type-3 */
 export const note = (p, x, y, str, { anchor = null } = {}) => text(p, x, y, str, 'fk-note', { fill: INK.type3, anchor });
 
+/**
+ * An in-stage clock (a figure's HUD): the clock sign and a value in tabular name type, drawn in the stage
+ * so it never covers a name card and the audit reads it (ctx.ui.clock is an HTML pill over the stage).
+ * (x, y): the sign's left edge, on the value's baseline. → { grp, text, set(value) } (set writes the text
+ * only when it changes, so a frame loop can call it)
+ */
+export function clock(p, { x, y, value = '' }) {
+  const grp = g(p, { class: 'fk-clock' });
+  el('circle', { cx: x + 7, cy: y - 5, r: 7, fill: 'none', stroke: INK.type2, 'stroke-width': 1.4 }, grp);
+  el('path', { d: `M${fx(x + 7)},${fx(y - 9.5)}V${fx(y - 5)}H${fx(x + 10.5)}`, fill: 'none', stroke: INK.type2, 'stroke-width': 1.4, 'stroke-linecap': 'round' }, grp);
+  const t = text(grp, x + 22, y, String(value), 'fk-name fk-num', { fill: INK.type });
+  return { grp, text: t, set(v) { const s = String(v); if (t.textContent !== s) t.textContent = s; } };
+}
+
 /** a leader through pts (px); dot: a small dot on the last point. owner: the label id it belongs to (audit). */
 export function leader(p, pts, { dot = true, owner = null } = {}) {
   const path = el('path', { d: polyD(pts), class: 'fk-lead', 'data-fk-label': owner }, p);

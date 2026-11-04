@@ -13,6 +13,18 @@ import { shapeD } from './marks.js';
 
 /** synapse geometry (nm): the gap between the two membranes' outer faces, membrane thickness */
 export const SYN = Object.freeze({ gap: 18, th: 2.2, tcrTip: 10.25, mhcTop: 7.8, pdl1Top: 9.0, a3Mid: 2.55 });
+/**
+ * A synapse at s px per nm, centred on y = 0 (a molecular loupe's local units): the T cell's membrane
+ * above, the other cell's below, their outer faces SYN.gap apart.
+ * → { th (membrane thickness), yT, yB (the membranes' centre lines, for membrane()), yTf, yBf (their
+ *   outer faces: the feet of the molecules, dir +1 from yTf, -1 from yBf), yChip (the signal-chip row
+ *   inside the T cell, above its membrane) }
+ */
+export function synapseBands(s) {
+  const th = SYN.th * s;
+  const yT = -SYN.gap * s / 2 - th / 2, yB = SYN.gap * s / 2 + th / 2;
+  return { th, yT, yB, yTf: yT + th / 2, yBf: yB - th / 2, yChip: yT - th / 2 - 2.8 * s };
+}
 
 function frame({ x, y, s = 10, dir = 1, th = SYN.th }) {
   return { X: (n) => x + n * s, Y: (u) => y + dir * u * s, s, dir, th, lw: Math.max(1, Math.min(1.6, 0.1 * s)), cw: IG.chain * s };
@@ -386,6 +398,26 @@ export function car(parent, { costim = '41bb', labels = 'auto', tm = true, opaci
     at.cd3z = [X(0), Y((z0 + z1) / 2)];
   }
   return { grp, at };
+}
+
+/**
+ * T-cell engager (a bispecific antibody: CD3 on any T cell, a surface protein on the target), drawn as two
+ * scFvs in tandem (each VH beside VL, drug sand, ink outline) on a short grey linker. It floats in the
+ * cleft: the upper scFv's face meets CD3ε at `top` (e.g. a tcr()'s at.cd3R, nudged onto the domain), the
+ * lower one's meets the target at `bot` (an antigen()'s at.face). s px per nm.
+ * → { grp, at: { upper, lower, mid } } (the two scFvs' centres and the linker's middle)
+ */
+export function engager(parent, { top, bot, s = 10, opacity, emph } = {}) {
+  const grp = wrap(parent, opacity, emph);
+  const w = IG.w * 0.8 * s, h = IG.h * 0.8 * s;
+  const lw = Math.max(1, Math.min(1.5, 0.1 * s));
+  const upper = [top[0], top[1] + h / 2], lower = [bot[0], bot[1] - h / 2];
+  chain(grp, upper[0], upper[1] + h / 2, lower[0], lower[1] - h / 2, ROLE.linker.line, Math.max(1, 0.22 * s));
+  for (const [c, roles] of [[upper, ['drug', 'drugL']], [lower, ['drugL', 'drug']]]) {
+    igDomain(grp, { cx: c[0] - w / 2 - 0.05 * s, cy: c[1], w, h, role: roles[0], line: true, lw });
+    igDomain(grp, { cx: c[0] + w / 2 + 0.05 * s, cy: c[1], w, h, role: roles[1], line: true, lw });
+  }
+  return { grp, at: { upper, lower, mid: [(upper[0] + lower[0]) / 2, (upper[1] + lower[1]) / 2] } };
 }
 
 /**

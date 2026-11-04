@@ -2,7 +2,7 @@
 // ?labels=0 draws the same tiles numbered and unlabelled (for a blind naming test); window.__roster
 // holds the number → name key, the label audit and the palette checks for the shot script.
 // Imports the kit's modules directly (not index.js), so new factories show here before index.js exports them.
-import { el, g, circleD } from '../svg.js';
+import { el, g, circleD, spline } from '../svg.js';
 import { INK, EMPH, tone, membraneTone } from '../tokens.js';
 import { membrane, cellBody, solid } from '../glyphs.js';
 import * as C from '../cells.js';
@@ -58,6 +58,7 @@ const SECTIONS = [
     ['Activated T cell', "tCell({ state: 'activated' })", 100, (p, e, x, y) => C.tCell(p, { x: x + 3, y: y + 3, r: 23, state: 'activated', polarity: -35, emph: e })],
     ['Memory T cell', "tCell({ state: 'memory' })", 100, (p, e, x, y) => C.tCell(p, { x, y, r: 26, state: 'memory', emph: e })],
     ['Exhausted T cell', "tCell({ state: 'exhausted' })", 100, (p, e, x, y) => C.tCell(p, { x, y, r: 26, state: 'exhausted', emph: e })],
+    ['Dividing T cell', "tCell({ state: 'dividing' })", 100, (p, e, x, y) => C.tCell(p, { x, y, r: 26, state: 'dividing', ang: -30, emph: e })],
     ['CAR T cell', "carT()", 100, (p, e, x, y) => C.carT(p, { x, y, r: 26, emph: e })],
     ['Thymocyte (developing T cell)', "thymocyte({ pins: true })", 100, (p, e, x, y) => C.thymocyte(p, { x, y, r: 28, pins: true, emph: e })],
     ['Dying thymocyte', "thymocyte({ state: 'dying' })", 100, (p, e, x, y) => C.thymocyte(p, { x, y, r: 28, state: 'dying', emph: e })],
@@ -101,6 +102,8 @@ const SECTIONS = [
     ['Inside a lymph node', "lymphNodeInterior()", 100, (p, e, x, y) => PL.lymphNodeInterior(faded(p, e), { x: x - 46, y: y - 44, w: 92, h: 88, rx: 10 })],
     ['Lymph node, as a place sign', "lymphNodeIcon({ on })", 70, (p, e, x, y) => PL.lymphNodeIcon(p, { x, y, on: e !== 'faint' })],
     ['Lymph node sign with T cells', "lymphNodeIcon({ dc: false, cells: 3 })", 70, (p, e, x, y) => PL.lymphNodeIcon(p, { x, y, rx: 26, ry: 17, dc: false, cells: 3, on: e !== 'faint' })],
+    ['Lymph vessel along its length', "vesselAlong({ kind: 'lymph' })", 100, (p, e, x, y) => PL.vesselAlong(p, { c: spline([[x - 44, y - 30], [x - 6, y - 6], [x + 10, y + 24], [x + 44, y + 36]]), w: 24, kind: 'lymph', valves: [0.55], blind: true, emph: e })],
+    ['Blood vessel along its length', "vesselAlong({ kind: 'blood' })", 100, (p, e, x, y) => PL.vesselAlong(p, { c: spline([[x - 34, y + 24], [x - 8, y + 4], [x + 14, y - 6], [x + 34, y - 26]]), w: 26, kind: 'blood', rbc: [0.3, 0.7], emph: e })],
   ]],
   ['Compartments inside a cell', [
     ['Endosome (swallowed material)', "endosome()", 100, (p, e, x, y) => O.endosome(p, { x, y, r: 30, cargo: 5, tagged: 2, emph: e })],
@@ -127,6 +130,7 @@ const SECTIONS = [
     ['Antibody-drug conjugate', "adc({ dar: 4 })", 100, (p, e, x, y, b) => M.adc(p, { at: [x, b.y0 + 42], s: 7, dar: 4, emph: e })],
     ['CAR (chimeric antigen receptor)', "car()", 140, (p, e, x, y, b) => M.car(p, { x, y: memb(p, b.x0, b.y0 + 58, 5, 'cd8', e), s: 5, dir: -1, emph: e })],
     ['Tumor surface antigen (a CAR target)', "antigen({ shape: 'circle' })", 90, (p, e, x, y, b) => M.antigen(p, { x, y: memb(p, b.x0, b.y0 + b.h - 22, 7, 'cancer', e), s: 7, dir: -1, emph: e })],
+    ['T-cell engager (CD3 to a surface protein)', "engager({ top, bot })", 100, (p, e, x, y, b) => M.engager(p, { top: [x, b.y0 + 14], bot: [x, b.y0 + b.h - 14], s: 6.4, emph: e })],
     ['Proteasome', "proteasome()", 110, (p, e, x, y) => M.proteasome(p, { x, y, s: 4.2, emph: e })],
     ['Peptide', "peptide()", 60, (p, e, x, y) => { const q = faded(p, e); M.peptide(q, { x0: x - 40, x1: x + 40, y, r: 4.4, n: 9, kind: 'self' }); }],
     ['Receptor with its matching ligand', "receptor() + ligand()", 100, (p, e, x, y, b) => { const s = 7, f = memb(p, b.x0, b.y0 + b.h - 24, s, 'healthy', e); M.receptor(p, { x, y: f, s, dir: -1, profile: 'notch', emph: e }); M.ligand(p, { x, y: f, s, dir: -1, profile: 'notch', fit: 1, emph: e }); }],
@@ -148,6 +152,11 @@ const SECTIONS = [
     ['Brake engaged but silent', "chip({ sign: -1, state: 'silent' })", 70, (p, e, x, y) => K.chip(faded(p, e), { x, y, r: 15, sign: -1, state: 'silent' })],
     ['No signal (blocked)', "chip({ state: 'off' })", 70, (p, e, x, y) => K.chip(faded(p, e), { x, y, r: 15, sign: -1, state: 'off' })],
     ['Engaged, unsigned (CTLA-4 holding B7)', "chip({ sign: 0, state: 'silent' })", 70, (p, e, x, y) => K.chip(faded(p, e), { x, y, r: 15, sign: 0, state: 'silent' })],
+    ['TOX (the exhausted family)', "toxMark({ x, y, r })", 80, (p, e, x, y) => { const c = C.tCell(p, { x, y, r: 26, state: 'resting', granules: false, emph: e }); K.toxMark(faded(p, e), { x: c.at.nucleus[0], y: c.at.nucleus[1], r: 26 }); }],
+    ['TCF1 (the stem-like reserve)', "tcf1Mark({ x, y, r })", 80, (p, e, x, y) => { const c = C.tCell(p, { x, y, r: 26, state: 'resting', granules: false, emph: e }); const q = faded(p, e); K.toxMark(q, { x: c.at.nucleus[0], y: c.at.nucleus[1], r: 26 }); K.tcf1Mark(q, { x: c.at.nucleus[0], y: c.at.nucleus[1], r: 26 }); }],
+    ['Padlock: terminal, TCF1 lost', "lockMark({ x, y, k })", 80, (p, e, x, y) => { const c = C.tCell(p, { x: x - 8, y: y + 4, r: 24, state: 'exhausted', emph: e }); const [lx, ly] = c.edge(-55.5, 11); K.lockMark(faded(p, e), { x: lx, y: ly, k: 7 }); }],
+    ['Verdicts: yes, partly, no', "verdictMark({ kind })", 60, (p, e, x, y) => { const q = faded(p, e); ['yes', 'partial', 'no'].forEach((kind, i) => K.verdictMark(q, { x: x - 28 + i * 28, y, kind, s: 16, w: 2.4 })); }],
+    ['T-cell engager bridging two cells', "engagerBridge()", 90, (p, e, x, y, b) => { const t = C.tCell(p, { x, y: b.y0 + 22, r: 18, state: 'resting', granules: false, emph: e }); const ed = hostArc(p, b.x0, b.y0, b.h, 'cancer', e, { R: 64, top: 62 }); const [ex, ey] = ed(-90, 0.3); K.engagerBridge(faded(p, e), { x1: x, y1: t.edge(90)[1] + 1, x2: ex, y2: ey - 1, h: 6 }); }],
     ['Clone keys', "shapeD(shape)", 70, (p, e, x, y) => { const q = faded(p, e); ['circle', 'square', 'diamond', 'triangle', 'star', 'pentagon'].forEach((sh, i) => solid(q, K.shapeD(sh, x - 37 + (i % 3) * 37, y - 13 + Math.floor(i / 3) * 28, 7.5), 'gold', { size: 15, e: 1.6, line: true, lw: 0.9 })); }],
     ['Recognition ring', "recognition()", 80, (p, e, x, y, b) => { const ed = hostArc(p, b.x0, b.y0, b.h, 'healthy', e); const q = faded(p, e); let hot = null; pins3(q, ed, (r, px, py, a) => { const m = K.mhcPin(r, { x: px, y: py, ang: a, len: 8, r: 4, role: hot ? 'pep' : 'hot' }); hot ||= m.head; }, [-90, -64, -116]); K.recognition(q, { x: hot[0], y: hot[1], r: 8, chipR: 8, ang: -40 }); }],
     ['Lytic granule', "granule()", 70, (p, e, x, y) => { const q = faded(p, e); K.granule(q, { x: x - 18, y: y + 4, r: 12 }); K.granule(q, { x: x + 16, y: y - 6, r: 10 }); }],
@@ -156,6 +165,7 @@ const SECTIONS = [
     ['Granzyme', "granzyme()", 70, (p, e, x, y) => { const q = faded(p, e); for (const [dx, dy] of [[-20, 6], [2, -8], [22, 8]]) K.granzyme(q, { x: x + dx, y: y + dy, s: 1.6 }); }],
     ['Perforin pore, seen from above', "pore()", 80, (p, e, x, y) => K.pore(faded(p, e), { x, y, r: 26, n: 11 })],
     ['Interferon-γ', "ifng()", 70, (p, e, x, y) => { const q = faded(p, e); K.ifng(q, { x: x - 16, y: y - 6, r: 7 }); K.ifng(q, { x: x + 18, y: y + 10, r: 7 }); }],
+    ['Type I interferon', "ifn1({ from })", 70, (p, e, x, y) => { const q = faded(p, e); K.ifn1(q, { x: x - 16, y: y - 6, r: 8 }); K.ifn1(q, { x: x + 18, y: y + 10, r: 8, ang: 45, from: 'dc' }); }],
     ['Cytokine', "cytokine({ from: 'cd4' })", 70, (p, e, x, y) => { const q = faded(p, e); for (const [dx, dy] of [[-22, 4], [-6, -12], [10, 8], [26, -6]]) K.cytokine(q, { x: x + dx, y: y + dy, r: 4.4, from: 'cd4' }); }],
     ['TGF-β', "tgfb()", 70, (p, e, x, y) => { const q = faded(p, e); K.tgfb(q, { x: x - 14, y: y - 6, a: 5 }); K.tgfb(q, { x: x + 18, y: y + 10, a: 5 }); }],
     ['Lactic acid', "lactate({ n: 3 })", 70, (p, e, x, y) => { const q = faded(p, e); K.lactate(q, { x: x - 12, y, r: 4.6, n: 3 }); K.lactate(q, { x: x + 20, y: y + 4, r: 4.6, n: 1 }); }],

@@ -21,17 +21,17 @@
 // Under the map, the "Who's working" ribbon: five equal zones of stretched time, three overlapping
 // illustrative bands named on the bands, and a playhead. "Show molecular contacts" adds one loupe at
 // nm scale in steps 4, 6 and 7. Hover, tap or keyboard names any cell (F.namer); after step 8 a tapped
-// cell also opens the "Who did what" card under the stage, with a link to the chapter that introduced
-// it. Captions are the draft's steps (content/drafts/05-t-cells.md). Nothing moves on its own; steps are
-// spring-eased tweens on the stepper's timeline, and reduced motion lands on end states.
+// it. Tab starts at the step's subject. Captions are the draft's steps (content/drafts/05-t-cells.md).
+// Nothing moves on its own; steps are spring-eased tweens on the stepper's timeline, and reduced motion
+// lands on end states.
 //
 // The players are actors: a wrapper the steps move, holding one look per (state, emphasis) the plan
 // gives it, cross-faded between steps. PLAN below is the whole story, one column per state.
 //
-// Parts the kit lacks are drawn below with its grammar, as separate functions for kit curation:
-// vesselAlong (a lymph or blood vessel seen along its length), ifn1 (type I interferon's sign),
-// cd40Pair (CD40L–CD40 at nm scale), boneMarrow (a marrow pocket), wordChip (a word on a pill with its
-// signal chip) and ribbon (the "Who's working" bands).
+// From the kit: vesselAlong (a vessel along its length, on a spline()) and ifn1 (type I interferon's
+// sign). Parts the kit lacks are drawn below with its grammar: cd40Pair (CD40L–CD40 at nm scale),
+// boneMarrow (a marrow pocket), wordChip (a word on a pill with its signal chip) and ribbon (the
+// "Who's working" bands).
 import * as F from '../focus/index.js';
 
 const ID = 'ch05-whole-team';
@@ -108,34 +108,6 @@ const bandAt = (pts, u) => {
 
 // ================================================================== layouts (1 unit = 1 px)
 const LAYOUTS = { desktop: { w: 1152, h: 820 }, tablet: { w: 600, h: 912 }, compact: { w: 328, h: 872 } };
-
-/** a smooth curve through control points, sampled by arc length → { pts, at(t) → [x, y, deg], len } */
-function curve(ctrl, n = 120) {
-  const P = ctrl;
-  const cr = (p0, p1, p2, p3, t) => {
-    const t2 = t * t, t3 = t2 * t;
-    return [0, 1].map((k) => 0.5 * ((2 * p1[k]) + (-p0[k] + p2[k]) * t + (2 * p0[k] - 5 * p1[k] + 4 * p2[k] - p3[k]) * t2 + (-p0[k] + 3 * p1[k] - 3 * p2[k] + p3[k]) * t3));
-  };
-  const dense = [];
-  for (let i = 0; i < P.length - 1; i++) {
-    const p0 = P[Math.max(0, i - 1)], p1 = P[i], p2 = P[i + 1], p3 = P[Math.min(P.length - 1, i + 2)];
-    for (let k = 0; k < 24; k++) dense.push(cr(p0, p1, p2, p3, k / 24));
-  }
-  dense.push(P[P.length - 1]);
-  const cum = [0];
-  for (let i = 1; i < dense.length; i++) cum.push(cum[i - 1] + Math.hypot(dense[i][0] - dense[i - 1][0], dense[i][1] - dense[i - 1][1]));
-  const len = cum[cum.length - 1];
-  const at = (t) => {
-    const d = F.clamp(t, 0, 1) * len;
-    let i = 1;
-    while (i < cum.length - 1 && cum[i] < d) i++;
-    const k = (d - cum[i - 1]) / ((cum[i] - cum[i - 1]) || 1);
-    const a = dense[i - 1], b = dense[i];
-    return [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, Math.atan2(b[1] - a[1], b[0] - a[0]) / F.D2R];
-  };
-  const pts = Array.from({ length: n + 1 }, (_, i) => at(i / n));
-  return { pts, at, len };
-}
 
 /** each layout's places, its players' spots in the tissue, and where its labels sit */
 function geom(name) {
@@ -293,6 +265,9 @@ const PLAN = {
 };
 // rows of numbers are one-look actors (places, rings, groups) shown at that opacity
 const isAlphaRow = (row) => row.some((v) => typeof v === 'number');
+// the keyboard's order per state (F.namer order): the step's subjects first, then the drawing's order
+const TAB = [[], ['virus', 'lining'], ['ifn', 'mac', 'dc'], ['nk', 'dc', 'lining'], ['helper', 'killer', 'dc', 'bcell'],
+  ['clone', 'plasma', 'killer', 'antibody'], ['killer', 'antibody', 'mac'], ['killer', 'clone'], ['killer', 'killerNode', 'bcell', 'plasma', 'antibody']];
 
 // in-stage labels per state; with contacts on, CONTACT_LABELS swaps some (the loupe takes their place)
 const PLACES = ['pAir', 'pLym', 'pNode', 'pBlood'];
@@ -317,72 +292,6 @@ const CONTACT_LABELS = {
 const PLAIN_LABELS = { compact: { 4: { drop: ['pBlood'] } } };
 
 // ================================================================== parts the kit lacks
-/**
- * vesselAlong(p, { c, w, kind: 'lymph' | 'blood', emph, valves, blind, rbc, seed })
- * A vessel seen along its length (the kit's vessel() is a cross-section), on a curve from curve():
- *   lymph  a thin-walled lymphatic: a pale lymph lumen between walls of flat endothelial cells (their
- *          nuclei along the wall), valve leaflets pointing downstream at `valves` (t), and a blind,
- *          rounded start where it begins in the tissue (`blind`)
- *   blood  a venule: a thicker endothelial wall (a band and its line) and red blood cells in profile
- *          at `rbc` (t)
- * The lumen is ground (names may sit on it). → { grp, at(t) → [x, y, deg] }
- */
-function vesselAlong(p, { c, w, kind = 'lymph', emph = 'context', valves = [], blind = false, rbc = [], seed = 3 }) {
-  const grp = F.g(p, { class: `wt-vessel wt-${kind}` });
-  const side = (d) => c.pts.map(([x, y, deg]) => F.polar(x, y, d, deg - 90));
-  const L = side(-w / 2), R = side(w / 2);
-  const en = F.tone('endothelium', emph === 'subject' ? 'context' : 'faint');
-  if (kind === 'lymph') {
-    const wash = F.mix(F.tone('lymph', emph).wash, INK.paper, 0.15);
-    F.el('path', { d: F.polyD([...L, ...[...R].reverse()], true), fill: wash, stroke: 'none', class: 'fk-ground' }, grp);
-    if (blind) {
-      const [x, y, deg] = c.at(0);
-      const [bx, by] = F.polar(x, y, 0.5, deg + 180);
-      F.el('path', { d: `M${fx(L[0][0])},${fx(L[0][1])}A${fx(w / 2)},${fx(w / 2)} 0 0 0 ${fx(R[0][0])},${fx(R[0][1])}Z`, fill: wash, stroke: 'none', class: 'fk-ground' }, grp);
-      F.el('path', { d: `M${fx(L[0][0])},${fx(L[0][1])}A${fx(w / 2)},${fx(w / 2)} 0 0 0 ${fx(R[0][0])},${fx(R[0][1])}`, fill: 'none', stroke: en.line, 'stroke-width': 2 }, grp);
-      void bx; void by;
-    }
-    for (const s of [L, R]) {
-      F.el('path', { d: F.polyD(s), fill: 'none', stroke: en.line, 'stroke-width': 2 }, grp);
-      for (let i = 5; i < s.length - 3; i += 10) {
-        const [x, y] = s[i], deg = c.pts[i][2];
-        F.el('ellipse', { cx: fx(x), cy: fx(y), rx: 5, ry: 1.7, transform: `rotate(${fx(deg)} ${fx(x)} ${fx(y)})`, fill: en.nuc || en.line, opacity: 0.75 }, grp);
-      }
-    }
-    for (const v of valves) {
-      const [x, y, deg] = c.at(v);
-      for (const sg of [-1, 1]) {
-        const [ax, ay] = F.polar(x, y, w / 2 - 1, deg + 90 * sg), [bx, by] = F.polar(x, y, 3, deg + 90 * sg);
-        const [tx, ty] = F.polar(bx, by, Math.min(9, w * 0.34), deg);
-        F.el('path', { d: `M${fx(ax)},${fx(ay)}Q${fx((ax + tx) / 2)},${fx((ay + ty) / 2)} ${fx(tx)},${fx(ty)}`, fill: 'none', stroke: en.line, 'stroke-width': 1.5 }, grp);
-      }
-    }
-  } else {
-    const b = F.tone('endothelium', emph);
-    F.el('path', { d: F.polyD([...L, ...[...R].reverse()], true), fill: F.mix(F.tone('rbc', 'faint').wash, INK.paper, 0.35), stroke: 'none', class: 'fk-ground' }, grp);
-    for (const s of [L, R]) {
-      F.el('path', { d: F.polyD(s), fill: 'none', stroke: b.lit, 'stroke-width': 5 }, grp);
-      F.el('path', { d: F.polyD(s), fill: 'none', stroke: b.line, 'stroke-width': 1.2 }, grp);
-    }
-    const q = F.rng(seed);
-    for (const t of rbc) {
-      const [x, y, deg] = c.at(t);
-      const [ox, oy] = F.polar(0, 0, (q() - 0.5) * w * 0.36, deg + 90);
-      F.redBloodCell(grp, { x: x + ox, y: y + oy, r: Math.min(8, w * 0.2), view: 'side', ang: deg + 90 + (q() - 0.5) * 50, emph: 'faint' });
-    }
-  }
-  return { grp, at: c.at };
-}
-
-/** type I interferon: a small four-helix bundle seen as a rounded rhombus in the sender's (body cell's)
- *  line, its own sign (FIGURE-AUDIT §4 rule 12): not a dot (a cytokine) and not a dimer (IFN-γ) */
-function ifn1(p, { x, y, r = 5, ang = 20 }) {
-  const t = F.tone('healthy', 'subject');
-  const a = ang * F.D2R;
-  const pts = [[0, -r], [r * 0.85, 0], [0, r], [-r * 0.85, 0]].map(([u, v]) => [x + u * Math.cos(a) - v * Math.sin(a), y + u * Math.sin(a) + v * Math.cos(a)]);
-  return F.solid(p, F.polyD(pts, true), { lit: F.mix(t.line, t.lit, 0.35), sh: t.line }, { size: 2 * r, e: Math.max(0.9, r * 0.25) }).grp;
-}
-
 /** CD40L–CD40 (the helper's licensing contact) at nm scale: CD40L, a TNF-family trimer (a bell-shaped
  *  head on a stalk, in the helper's line) hanging from the T-cell membrane face at yT, meets CD40 (a rod
  *  of four cysteine-rich modules, in the dendritic cell's green) standing on the face at yA. s px/nm. */
@@ -510,6 +419,7 @@ export default async function mount(fig, ctx) {
   // ---------------------------------------------------------------- names and the "Who did what" card
   const card = ctx.ui.infoCard({ placement: 'below', empty: null, closable: true });
   const names = F.namer(ctx, {
+    order: () => TAB[stateNow()] || [],
     onChange(rec) {
       // an open card takes the place of the stage's own labels
       for (const n of E?.fades || []) n.classList.toggle('is-off', !!rec);
@@ -545,19 +455,19 @@ export default async function mount(fig, ctx) {
     const N = { ...G.node, ...F.lymphNode(nodeG, { ...G.node, emph: 'context' }) };
     const nodeSub = F.g(nodeG);
     F.lymphNode(nodeSub, { ...G.node, emph: 'subject' });
-    const lymphC = curve([...G.lymph.from, N.rim(G.lymph.toDeg)]);
-    const bloodC = curve(G.blood.ctrl);
+    const lymphC = F.spline([...G.lymph.from, N.rim(G.lymph.toDeg)]);
+    const bloodC = F.spline(G.blood.ctrl);
     // efferent lymph: from the hilum to the blood vessel's near wall
     const [hx, hy] = N.hilum;
     const bt = nearestT(bloodC, [hx, hy]);
     const [bx, by, bdeg] = bloodC.at(bt);
     const [wx, wy] = F.polar(bx, by, G.blood.w / 2 - 2, Math.atan2(hy - by, hx - bx) / F.D2R);
     void bdeg;
-    const effC = curve(G.wide ? [[hx - 4, hy - 8], [hx + 8, hy + 30], [wx, wy - 26], [wx, wy]] : [[hx + 8, hy], [hx - 14, hy + 10], [wx + 8, wy - 6], [wx, wy]]);
+    const effC = F.spline(G.wide ? [[hx - 4, hy - 8], [hx + 8, hy + 30], [wx, wy - 26], [wx, wy]] : [[hx + 8, hy], [hx - 14, hy + 10], [wx + 8, wy - 6], [wx, wy]]);
     const V = { lymph: lymphC, blood: bloodC, eff: effC };
-    vesselAlong(vesG, { c: bloodC, w: G.blood.w, kind: 'blood', rbc: G.blood.rbc });
-    vesselAlong(vesG, { c: lymphC, w: G.lymph.w, kind: 'lymph', valves: G.lymph.valves, blind: true });
-    vesselAlong(vesG, { c: effC, w: G.effW, kind: 'lymph', valves: [0.5] });
+    F.vesselAlong(vesG, { c: bloodC, w: G.blood.w, kind: 'blood', rbc: G.blood.rbc });
+    F.vesselAlong(vesG, { c: lymphC, w: G.lymph.w, kind: 'lymph', valves: G.lymph.valves, blind: true });
+    F.vesselAlong(vesG, { c: effC, w: G.effW, kind: 'lymph', valves: [0.5] });
     const marrowG = F.g(places);
     const M = boneMarrow(marrowG, G.marrow);
     void M;
@@ -655,7 +565,7 @@ export default async function mount(fig, ctx) {
     actor('ifn', [0, 0], {
       s: (p) => ifnPts.forEach(([x, y], k) => {
         const g = F.g(p);
-        ifn1(g, { x, y, r: G.wide ? 6 : 5, ang: 20 + k * 25 });
+        F.ifn1(g, { x, y, r: G.wide ? 6 : 5, ang: 20 + k * 25 });
         names.add(g, { kind: 'ifn', name: 'Type I interferon', gloss: 'The antiviral alarm: neighboring cells resist the virus.', fill: F.tone('healthy').text, pad: 6 });
       }),
     }, front, null);
