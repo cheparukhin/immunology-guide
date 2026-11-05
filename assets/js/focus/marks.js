@@ -109,6 +109,12 @@ export function shapeD(shape, x, y, r, ang = -90) {
   throw new Error(`focus: no antigen shape "${shape}"`);
 }
 
+/** clone key (rule 13): a receptor's key in gold, the antigen it fits in its own role ('hot', 'virus');
+ *  the same shape on both means they fit. A triangle points down by default, the rest up. → group */
+export function cloneKey(p, { x, y, r, shape, role = 'gold', ang = shape === 'triangle' ? 90 : -90 }) {
+  return solid(p, shapeD(shape, x, y, r, ang), role, { size: 2 * r, line: true }).grp;
+}
+
 /** PD-1 pin: an ink stalk with a square head (on a T cell); capped: a drug Y sits on it */
 export function pd1Pin(p, { x, y, ang, len = 6, r = 2.6 }) {
   const grp = g(p);

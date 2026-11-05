@@ -113,9 +113,9 @@ export function tCell(p, { x, y, r = 16, kind = 'cd8', state = 'resting', emph =
   }
   return { grp, x, y, r, edge, at, pins };
 }
-// a T cell dividing: the lymphocyte pinched in two, a nucleus in each half (dividingCancer's grammar)
+// a lymphocyte dividing (T cell, or B cell via K): pinched in two, a nucleus in each half (dividingCancer's grammar)
 function dividingT(p, { x, y, r, ang, emph, opacity, K }) {
-  const t = tone(K.entity, emph), grp = wrap(p, opacity, `${K.cls} fk-t-dividing`);
+  const t = tone(K.entity, emph), grp = wrap(p, opacity, `${K.cls} ${K.div || 'fk-t-dividing'}`);
   const ax = ang * D2R;
   const R = (a) => r * (0.74 + 0.36 * Math.cos(2 * (a - ax)));
   cellBody(grp, blobD(x, y, R, { n: 96 }), t, { size: 1.4 * r, lw: emph === 'faint' ? 1.3 : 1.8 });
@@ -146,10 +146,12 @@ export function carT(p, { car = true, ...o } = {}) {
 
 /**
  * B cell: a lymphocyte in ochre whose receptors are antibodies anchored in its membrane (BCR pins: a Y,
- * arms out). state 'resting' | 'memory' (the hairline ring) | 'activated' (a blast crawling to `polarity`).
- * bcr: 'auto' (8 pins from r = 13) | count | false.
+ * arms out). state 'resting' | 'memory' (the hairline ring) | 'activated' (a blast crawling to `polarity`) |
+ * 'dividing' (pinched in two along `ang`, a nucleus in each half, no pins: tCell's dividing grammar and
+ * return, in the B cell's tone). bcr: 'auto' (8 pins from r = 13) | count | false.
  */
-export function bCell(p, { x, y, r = 17, state = 'resting', bcr = 'auto', emph = 'subject', polarity = -30, opacity } = {}) {
+export function bCell(p, { x, y, r = 17, state = 'resting', bcr = 'auto', emph = 'subject', polarity = -30, ang = -30, opacity } = {}) {
+  if (state === 'dividing') return dividingT(p, { x, y, r, ang, emph, opacity, K: { entity: 'bCell', cls: 'fk-b-cell', div: 'fk-b-dividing' } });
   const t = tone('bCell', emph), grp = wrap(p, opacity, 'fk-b-cell');
   const pol = polarity * D2R, act = state === 'activated';
   const R = act ? crawlR(r * 1.18, pol, { lead: 0.14, ruffle: 0.03, uropod: 0.16 }) : () => r;

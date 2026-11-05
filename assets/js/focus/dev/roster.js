@@ -64,6 +64,7 @@ const SECTIONS = [
     ['Dying thymocyte', "thymocyte({ state: 'dying' })", 100, (p, e, x, y) => C.thymocyte(p, { x, y, r: 28, state: 'dying', emph: e })],
     ['B cell', "bCell()", 100, (p, e, x, y) => C.bCell(p, { x, y, r: 26, emph: e })],
     ['Memory B cell', "bCell({ state: 'memory' })", 100, (p, e, x, y) => C.bCell(p, { x, y, r: 26, state: 'memory', emph: e })],
+    ['Dividing B cell', "bCell({ state: 'dividing' })", 100, (p, e, x, y) => C.bCell(p, { x, y, r: 26, state: 'dividing', ang: -30, emph: e })],
     ['Plasma cell', "plasmaCell()", 100, (p, e, x, y) => C.plasmaCell(p, { x: x + 4, y, r: 28, ang: 200, emph: e })],
     ['NK cell', "nkCell()", 100, (p, e, x, y) => C.nkCell(p, { x, y, r: 30, emph: e })],
     ['Macrophage', "macrophage()", 100, (p, e, x, y) => C.macrophage(p, { x, y, r: 34, emph: e })],
