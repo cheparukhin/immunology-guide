@@ -101,10 +101,11 @@ Three figures run in parallel per batch, which is the measured unit. After each 
 
 **Kit backlog** (asked for by builders; an item lands at the curation before the first batch that needs it, then leaves this list):
 - **The receptor on the class I groove** (`ch04-peptide-plus-groove`): `tcrTop` (the receptor's diagonal footprint on a `grooveTop`) and `contactSide` (its three contacts from the side). Wanted by `ch06-typo-to-target`.
-- **Tumour cells with neoantigen pins** (`ch07-immunoediting`): 0–4 pins on MHC class I, a hidden (hatched) look, a dividing form, and `cancerCell({ state: 'dividing', ang })`. Wanted by `ch06-clonal-evolution` and `ch06-antigen-kinds`.
-- **Crowd naming** (`ch07-immunoediting`): several crowd kinds under one keyboard stop, with the name and gloss read per cell, and `names.remove(rec)`. Wanted by `ch04-lymph-node-search`.
-- **Small parts:** a hatch fill, a share meter and a movable loupe source (`ch07-immunoediting`); a cytokine receptor, an anergy pause badge and the signal 3 cytokine mark (`ch04-three-signals`).
-- **Namer issues** (`ch04-peptide-plus-groove`): a name card's hit pad over a seated peptide blocks the pockets under it; the browser's focus outline on an SVG group includes its hidden children.
+- **Tumour cells with neoantigen pins** (`ch07-immunoediting`): 0–4 pins on MHC class I, a hidden (hatched) look, a dividing form, and `cancerCell({ state: 'dividing', ang })`; a cell bursting, with debris shards (`ch04-cross-presentation`). Wanted by `ch06-clonal-evolution`, `ch06-antigen-kinds` and `ch11-oncolytic`.
+- **Antigen processing** (`ch04-mhc1-pathway`): TAP with a viral plug, a cytosolic peptidase, fragments as bead strings, and the ER lumen. Wanted by `ch06-typo-to-target`.
+- **Crowd tools** (`ch07-immunoediting`, `ch04-lymph-node-search`): several crowd kinds named under one keyboard stop, with the name and gloss read per cell, and `names.remove(rec)`; keep-out masks that hold the crowd clear of labels; a placement check that covers the canvas ground and crowd. Wanted by `ch03-clonal-selection` and `ch06-clonal-evolution`.
+- **Small parts:** a hatch fill, a share meter and a movable loupe source (`ch07-immunoediting`); a cytokine receptor, an anergy pause badge and the signal 3 cytokine mark (`ch04-three-signals`); a pause ring and a skipped-time mark (`ch04-lymph-node-search`); a loupe and magnifier connector that also works in column layouts (`ch04-mhc1-pathway`, `ch04-cross-presentation`); a seek-safe `drive()` and `resample()` for motion.js (`ch04-cross-presentation`).
+- **Namer issues:** a name card's hit pad over a seated peptide blocks the pockets under it, and the browser's focus outline on an SVG group includes its hidden children (`ch04-peptide-plus-groove`); a card picks its spot before it is pulled inside the stage, so it can land on the stage tags (`ch04-cross-presentation`, `ch04-lymph-node-search`).
 
 **Order:** the chapters around the pilots come first, because the kit already has their vocabulary. Then chapters 4 → 1, which extend the kit from molecules out to the cell roster. Then the rest.
 
@@ -150,7 +151,8 @@ Shares of one weekly limit (all models).
 - Batch 1 used about 20%: three figures through the whole pipeline (packets, prototypes with one redo, xhigh builds, accuracy reviews, fixes, a polish pass on the judges' points), six judges, supervision and `codex-review`.
 - Batch 2 used about 12.5%: packets and prototypes (about 3.5%), then three xhigh builds, accuracy reviews, fixes and one judge pair (about 9%), with supervision. No prototype needed a redo.
 - Batch 3 used about 8% after its packets and prototypes (prepared the week before): three xhigh builds, accuracy reviews, fixes and one judge pair (about 7%), then a polish pass and a fresh judge pair for the figure judged short of "clearly" (about 1%).
-- After each batch, the checks, `codex-review` and their fixes used about 2%. The kit curation after batch 1 used about 2%; the one after batch 2 used about 10% (eleven items, a chart port, the cycle data and a ten-figure regression at three widths).
+- Batch 4 used about 10% after its packets and prototypes: three xhigh builds (5 h, 75 min and 2¼ h), accuracy reviews, fixes and one judge per figure. That figure includes another session's polish of four figures run at the same time, so batch 4's own share was somewhat less. All three judges found the build clearly more legible, and none needed a polish pass.
+- After each batch, the checks, `codex-review` and their fixes used about 2%. The kit curation after batch 1 used about 2%; the one after batch 2 used about 10% (eleven items, a chart port, the cycle data and a ten-figure regression at three widths); the two before batches 4 and 5, of two items each, about 1% or less.
 - Each build took 1 h 50 min to 3 h 30 min. The pilots took about an hour, with two layouts and two audit widths; the builds now have three layouts, four audit widths and both themes.
 
 From batch 4 each figure gets one judge (about 0.3% each). That puts a batch at about 12–14%, or about 4–4.5% per figure, before its checks and curation.
