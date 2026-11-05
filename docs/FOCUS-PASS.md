@@ -79,7 +79,7 @@ Each has a default, which applies unless changed:
 | 5. Accuracy review | Opus, immunologist | `explorations/redraw/<id>/ACCURACY.md` |
 | 6. Fix | Opus, xhigh | fixes in the module; caption changes in the draft |
 | 7. Verify | supervisor | the checks under "Done for a figure" below |
-| 8. Judge | two Opus judges, A/B swapped | sampled, per decision 4; launched only after step 7 |
+| 8. Judge | two Opus judges, A/B swapped | sampled, per decision 4; launched only after step 7; each version's shots go with its own captions (the live one's from `main`'s draft) |
 | 9. Polish | Opus, xhigh | when either judge's legibility margin is short of "clearly": one pass on the judges' points, step 7 again, then a fresh judge pair |
 
 **Done for a figure:**
