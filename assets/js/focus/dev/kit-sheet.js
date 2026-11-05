@@ -264,6 +264,37 @@ export async function drawSheet(into) {
     cap(svg, 975, 205, "vesselAlong({ c: spline(pts), kind: 'lymph' | 'blood' })");
   }
 
+  // ================================================================== the groove from above, a magnifier
+  {
+    const W = 1152, H = 360, u = 40;
+    const svg = panel('Class I groove from above · magnifier', "grooveTop · peptideTop · pocketHole · seatShade (groove.js) · magnifier (loupe.js)", W, H);
+    const g1 = F.grooveTop(svg, { x: 264, y: 96, u, pockets: ['round', 'round'], ridge: ['TS', 'ST'] });
+    F.peptideTop(g(svg, { transform: `translate(${g1.at.bead(5)[0]},${g1.at.bead(5)[1]})` }), { u, anchors: ['circle', 'circle'], face: 'TST' });
+    cap(svg, 264, 168, "grooveTop({ pockets: ['round', 'round'], ridge: ['TS', 'ST'] }) + peptideTop({ face: 'TST' })");
+    F.grooveTop(svg, { x: 264, y: 256, u, pockets: ['wide', 'triangle'], ridge: ['TT', 'SS'] });
+    cap(svg, 264, 330, "grooveTop({ pockets: ['wide', 'triangle'], ridge: ['TT', 'SS'] }): empty");
+    ['round', 'square', 'triangle', 'wide'].forEach((pocket, i) => {
+      const x = 560 + i * 64, y = 96;
+      F.pocketHole(svg, { x, y, u, pocket });
+      cap(svg, x, 140, pocket);
+    });
+    cap(svg, 656, 168, 'pocketHole({ pocket })');
+    ['circle', 'square', 'triangle'].forEach((anchor, i) => {
+      const x = 592 + i * 64, y = 256, pocket = anchor === 'circle' ? 'round' : anchor, r = F.ANCHOR[anchor] * u;
+      F.pocketHole(svg, { x, y, u, pocket });
+      F.solid(svg, F.shapeD(anchor, x, y, r), 'hot', { size: 1.6 * r, line: true, lw: 1.2 });
+      F.seatShade(svg, { shape: anchor, x, y, r });
+    });
+    cap(svg, 656, 330, 'seated: fits(pocket, anchor) + seatShade()');
+    const mg = F.magnifier(svg, { x: 880, y: 50, w: 248, h: 250 });
+    const U = 240, mx = 1004, my = 175;
+    F.pocketHole(mg.inner, { x: mx, y: my, u: U, pocket: 'round' });
+    const r = F.ANCHOR.circle * U;
+    F.solid(mg.inner, F.shapeD('circle', mx, my, r), 'hot', { size: 1.6 * r, line: true, lw: 1.2 });
+    F.seatShade(mg.inner, { shape: 'circle', x: mx, y: my, r });
+    cap(svg, 1004, 330, 'magnifier({ x, y, w, h })');
+  }
+
   // ================================================================== loupe
   {
     const W = 1152, H = 440;

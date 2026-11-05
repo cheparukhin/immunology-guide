@@ -1,5 +1,5 @@
 // Focus kit · the loupe: a magnified view of one place, joined to its source by a ring round the
-// source and the two outer tangents between the circles.
+// source and the two outer tangents between the circles; and the magnifier, a rectangular window.
 import { el, g, fx, uid, tangents } from './svg.js';
 import { INK } from './tokens.js';
 import { label as drawLabel, badge as drawBadge } from './labels.js';
@@ -56,4 +56,23 @@ export function loupe(parent, { cx, cy, r, from = null, k = 1, fill = INK.paper,
       return drawBadge(pp, t[0] + dx, t[1] + dy, n, o);
     },
   };
+}
+
+/**
+ * magnifier(parent, { x, y, w, h, fill = INK.paper, rim = INK.lead }) → { grp, inner, rim }
+ * A rectangular magnified window (a contact drawn larger, beside the scene): a clipped paper ground
+ * (fk-ground, so text on it is not text on art) and a rim drawn above the content. Draw into `inner`
+ * in stage units; it is clipped to the window. No connector: when the window joins a source that
+ * moves, the figure draws (and updates) the lines; `rim` is the rim's rect element.
+ */
+export function magnifier(parent, { x, y, w, h, fill = INK.paper, rim = INK.lead }) {
+  const grp = g(parent, { class: 'fk-magnifier' });
+  const id = uid(parent, 'mg');
+  const cp = el('clipPath', { id }, grp);
+  el('rect', { x, y, width: w, height: h }, cp);
+  const win = g(grp, { 'clip-path': `url(#${id})` });
+  el('rect', { x, y, width: w, height: h, fill, class: 'fk-ground' }, win);
+  const inner = g(win);
+  const rimEl = el('rect', { x, y, width: w, height: h, fill: 'none', stroke: rim, 'stroke-width': 1.6 }, grp);
+  return { grp, inner, rim: rimEl };
 }

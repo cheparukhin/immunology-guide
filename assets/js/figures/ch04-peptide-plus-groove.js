@@ -29,36 +29,22 @@
 // Captions are the draft's steps (content/drafts/04-presentation.md). Hover, tap or keyboard names
 // every part (F.namer; Tab starts at the peptide), and the grid cells are buttons after it.
 //
-// Parts the kit lacks, drawn below in its grammar (kit requests):
-// grooveTop (the class I groove from above: floor, two pockets, two helix walls, the ridge),
-// pocketHole (a recess with its lip, lit inner wall and shaded floor), peptideTop (a nine-residue
-// peptide from above: anchor shapes seated in their pockets, face sizes), tcrTop (a receptor's footprint
-// from above: Vα and Vβ halves on the diagonal, the loops' three contacts), contactSide (the docking
-// in a side view: the walls cut across with their ridge, the face, and a receptor whose loops are a
-// cast of what it reads), pocketTile (one pocket with the anchor it takes, for keys) and pocketIcon (a
-// person's two pockets, small, for a grid head).
+// The groove and the peptide from above are the kit's (groove.js: grooveTop, pocketHole, peptideTop,
+// seatShade, and the ANCHOR and POCKET sizes with fits()). Parts the kit lacks, drawn below in its
+// grammar (kit requests): tcrTop (a receptor's footprint from above: Vα and Vβ halves on the diagonal,
+// the loops' three contacts), contactSide (the docking in a side view: the walls cut across with their
+// ridge, the face, and a receptor whose loops are a cast of what it reads), pocketTile (one pocket with
+// the anchor it takes, for keys) and pocketIcon (a person's two pockets, small, for a grid head).
 import * as F from '../focus/index.js';
 
 const ID = 'ch04-peptide-plus-groove';
-const { g, el, fx, INK, ROLE, mix, solid, shapeD, rrect, circleD } = F;
+const { g, el, fx, INK, ROLE, solid, shapeD, rrect, circleD, ANCHOR, POCKET, fits } = F;
 const MOVE = F.EASE.move;
 const FADE = F.EASE.fade;
 
 // ================================================================== the teaching model
-// Anchor and pocket sizes, as fractions of u (px per residue), in shapeD's r (a square's corners at
-// 1.18 r, a triangle's at 1.3 r). The sizes make the rule geometric: an anchor fits inside the pocket of
-// its shape and not inside any other pocket it meets. A square's half-side < the square pocket's < the
-// circle's radius < the round pocket's < the square's corner radius, each step about 9%; the triangle's
-// corners overhang the round pocket and a circle is wider than the triangle pocket's inner circle. The
-// wide pocket is visibly larger and takes a circle or a square.
-const ANCHOR = { circle: 0.357, square: 0.36, triangle: 0.344 };
-const POCKET = {
-  round: { shape: 'circle', r: 0.389, fits: ['circle'], word: 'round', takes: 'a circle' },
-  square: { shape: 'square', r: 0.392, fits: ['square'], word: 'square', takes: 'a square' },
-  triangle: { shape: 'triangle', r: 0.378, fits: ['triangle'], word: 'triangle', takes: 'a triangle' },
-  wide: { shape: 'circle', r: 0.6, fits: ['circle', 'square'], word: 'wide', takes: 'a circle or a square' },
-};
-const fits = (pocket, anchor) => POCKET[pocket].fits.includes(anchor);
+// Anchors and pockets: the kit's ANCHOR and POCKET sizes, which make every fit and misfit geometric,
+// and fits(pocket, anchor) (focus/groove.js).
 // ridge: the two residues on top of each wall [upper, lower] where the receptor's outer loops land,
 // each tall (T) or short (S). They differ between HLA types, as the face differs between peptides.
 const PEOPLE = {
@@ -79,7 +65,6 @@ const VIRAL = ['p1', 'p2', 'p3', 'p1s'];
 // own flat face (M), read by neither T cell.
 const FACE = { x: 'TST', y: 'STS', z: 'TTS', self: 'MMM' };
 const FACES = ['x', 'y', 'z'];
-const SIZE = { T: 1.25, S: 0.7, M: 0.92 };          // a residue's size from above, by height
 // each T cell's loops are a cast of the contacts it reads: the ridge [upper, lower] and the face
 const TCELLS = {
   t1: { name: 'T1', owner: 'ana', walls: ['TS', 'ST'], face: 'x' },
@@ -172,101 +157,14 @@ function geometry(name) {
 }
 
 // ================================================================== parts the kit lacks (kit requests)
-const GT = { hw: 0.62, wd: 0.62, len: 4.55, end: 0.75 };   // floor half-width, wall diameter, wall half-length, end cap
-const RIDGE = { at: [3.2, 6.8], sp: 0.42 };                // the ridge pairs' centres (residue positions) and half-spacing
-const RIDGE_TONE = { lit: mix(ROLE.self.sh, ROLE.self.line, 0.42), sh: mix(ROLE.self.sh, ROLE.self.line, 0.62), line: ROLE.self.line };
-const DARK = mix(ROLE.self.sh, ROLE.self.line, 0.8);       // a pocket's shaded floor
-const WALL_LIT = mix(ROLE.self.sh, ROLE.self.line, 0.22);  // a pocket's lit inner wall
+const RIDGE = F.GROOVE.ridge;                     // the ridge pairs' centres (residue positions) and half-spacing
+const RIDGE_TONE = F.grooveTone('self').ridge;
 
 /** a group clipped to the path d */
 function clipped(p, d) {
   const id = F.uid(p, 'pc');
   el('path', { d }, el('clipPath', { id }, p));
   return g(p, { 'clip-path': `url(#${id})` });
-}
-
-/** a pocket: a recess in the floor with a raised lip, its lower-right inner wall lit by the upper-left
- * light and its floor in the shade of the upper-left wall */
-function pocketHole(p, x, y, u, type) {
-  const P = POCKET[type], r = P.r * u, lip = Math.max(1.6, 0.075 * u);
-  solid(p, shapeD(P.shape, x, y, r + lip), 'self', { size: 2 * r, line: true, lw: 1.2 });
-  const c = clipped(p, shapeD(P.shape, x, y, r));
-  el('path', { d: shapeD(P.shape, x, y, r), fill: WALL_LIT }, c);
-  const dd = Math.max(1.4, 0.2 * r);
-  el('path', { d: shapeD(P.shape, x - 0.55 * dd, y - 0.83 * dd, r), fill: DARK }, c);
-  el('path', { d: shapeD(P.shape, x, y, r), fill: 'none', stroke: ROLE.self.line, 'stroke-width': 1.2, 'stroke-linejoin': 'round' }, p);
-}
-
-/** an anchor seated in its pocket: the rim's shade lies across its upper left (it sits below the floor) */
-function seatShade(p, shape, x, y, r) {
-  const grp = g(p);
-  const c = clipped(grp, shapeD(shape, x, y, r));
-  const e = Math.max(1.6, 0.3 * r);
-  el('path', { d: shapeD(shape, x, y, r * 1.8) + shapeD(shape, x + 0.55 * e, y + 0.83 * e, r * 1.02), fill: DARK, 'fill-opacity': 0.5, 'fill-rule': 'evenodd' }, c);
-  return grp;
-}
-
-/**
- * grooveTop(p, { x, y, u, pockets, ridge }) → { body, pockets[2], walls[2], ridge[2], at }
- * The α1–α2 platform of MHC class I seen from above, u px per residue: closed ends, the β-sheet floor
- * (eight strands), the two pockets under residues 2 and 9 in the shapes `pockets` names, the two
- * helix walls (the α1 and α2 helices) and the ridge: two residues on each wall's top, tall (larger) or
- * short, as `ridge` = [upper, lower] spells ('TS' …). Each part is its own group (to name or fade).
- * at: bead(i) → [x, y]; wall(pos, side) → a point on the upper (side < 0) or lower wall's crest;
- * ridge(k) → the centre of wall k's ridge pair; pocket(k) → the centre of pocket k; box.
- */
-function grooveTop(p, { x = 0, y = 0, u, pockets, ridge }) {
-  const { hw, wd, len, end } = GT, bx = (i) => x + (i - 5) * u;
-  const W = 2 * (len + end) * u, H = 2 * (hw + wd) * u + 0.3 * u;
-  const body = g(p);
-  solid(body, rrect(x, y, W, H, H / 2), 'self', { size: H, line: true, lw: 1.4 });
-  el('rect', { x: x - len * u, y: y - hw * u, width: 2 * len * u, height: 2 * hw * u, fill: mix(ROLE.self.lit, INK.paper, 0.35) }, body);
-  for (let k = 0; k < 8; k++) {
-    const sx = x - len * u + ((k + 0.5) * 2 * len * u) / 8;
-    el('line', { x1: sx, y1: y - hw * u, x2: sx + 0.25 * u, y2: y + hw * u, stroke: ROLE.self.sh, 'stroke-width': Math.max(2, 0.28 * u), 'stroke-linecap': 'round' }, body);
-  }
-  const pk = [2, 9].map((i, k) => { const q = g(p); pocketHole(q, bx(i), y, u, pockets[k]); return q; });
-  const wy = [y - (hw + wd / 2) * u, y + (hw + wd / 2) * u];
-  const walls = wy.map((yy) => { const q = g(p); F.helix(q, x - len * u, x + len * u, yy, wd * u, { role: 'self', lw: 1.2 }); return q; });
-  const rg = ridge.map((pair, k) => {
-    const q = g(p);
-    const d = [...pair].map((c, j) => circleD(bx(RIDGE.at[k] + (j ? RIDGE.sp : -RIDGE.sp)), wy[k], (c === 'T' ? 0.24 : 0.13) * u)).join('');
-    solid(q, d, RIDGE_TONE, { size: 0.3 * u, line: true, lw: 1.1 });
-    return q;
-  });
-  const at = {
-    bead: (i) => [bx(i), y],
-    wall: (pos, side) => [bx(pos), wy[side < 0 ? 0 : 1]],
-    ridge: (k) => [bx(RIDGE.at[k]), wy[k]],
-    pocket: (k) => [bx(k ? 9 : 2), y],
-    box: { x0: x - W / 2, x1: x + W / 2, y0: y - H / 2, y1: y + H / 2 },
-  };
-  return { body, pockets: pk, walls, ridge: rg, at };
-}
-
-/**
- * peptideTop(p, { u, anchors, face, role }) → { grp, shades[2] }
- * A nine-residue peptide seen from above, drawn about residue 5 at (0, 0) (place it with a transform):
- * the backbone, residues 2 and 9 as anchor shapes, 4–6 as the face (FACE sizes). role: 'hot' (viral)
- * or 'pep' (self). shades: the rim's shade on each anchor, shown while it sits in its pocket.
- */
-function peptideTop(p, { u, anchors, face, role }) {
-  const grp = g(p);
-  const R = ROLE[role], bx = (i) => (i - 5) * u;
-  el('line', { x1: bx(1), y1: 0, x2: bx(9), y2: 0, stroke: R.sh, 'stroke-width': Math.max(2.4, 0.16 * u), 'stroke-linecap': 'round' }, grp);
-  let d = '';
-  for (let i = 1; i <= 9; i++) {
-    if (i === 2 || i === 9) continue;
-    const k = i >= 4 && i <= 6 ? SIZE[FACE[face][i - 4]] : 0.78;
-    d += circleD(bx(i), 0, 0.27 * u * k);
-  }
-  solid(grp, d, role, { size: 0.6 * u, e: Math.max(1, 0.07 * u) });
-  const shades = [2, 9].map((i, k) => {
-    const r = ANCHOR[anchors[k]] * u;
-    solid(grp, shapeD(anchors[k], bx(i), 0, r), role, { size: 1.6 * r, line: true, lw: 1.2 });
-    return seatShade(grp, anchors[k], bx(i), 0, r);
-  });
-  return { grp, shades };
 }
 
 /**
@@ -398,14 +296,14 @@ function contactSide(p, { us }) {
 function pocketTile(p, { x, y, s, pocket, anchor }) {
   const grp = g(p), u = s / 1.25;
   solid(grp, rrect(x, y, s, s, 0.22 * s), 'self', { size: s, line: true, lw: 1.2 });
-  pocketHole(grp, x, y, u, pocket);
+  F.pocketHole(grp, { x, y, u, pocket });
   if (anchor === 'misfit') {
     const r = ANCHOR.square * u;   // tilted on the rim, the round pocket showing under it
     solid(grp, shapeD('square', x + 0.17 * u, y - 0.15 * u, r, -76), 'hot', { size: 1.6 * r, line: true, lw: 1.2 });
   } else if (anchor) {
     const r = ANCHOR[anchor] * u;
     solid(grp, shapeD(anchor, x, y, r), 'hot', { size: 1.6 * r, line: true, lw: 1.2 });
-    seatShade(grp, anchor, x, y, r);
+    F.seatShade(grp, { shape: anchor, x, y, r });
   }
   return grp;
 }
@@ -414,7 +312,7 @@ function pocketTile(p, { x, y, s, pocket, anchor }) {
 function pocketIcon(p, { x, y, u, pockets }) {
   const grp = g(p);
   solid(grp, rrect(x, y, 3.3 * u, 1.5 * u, 0.75 * u), 'self', { size: 1.5 * u, line: true, lw: 1 });
-  pockets.forEach((pk, k) => pocketHole(grp, x + (k ? 0.82 : -0.82) * u, y, u, pk));
+  pockets.forEach((pk, k) => F.pocketHole(grp, { x: x + (k ? 0.82 : -0.82) * u, y, u, pocket: pk }));
   return grp;
 }
 
@@ -496,21 +394,21 @@ export default async function mount(fig, ctx) {
     const tcL = g(M), grooveL = g(M), pepL = g(M), fpL = g(M), recL = g(M);
     for (const who of WHO) {
       const P = PEOPLE[who], grp = g(grooveL);
-      const gt = grooveTop(grp, { u, pockets: P.pockets, ridge: P.ridge });
+      const gt = F.grooveTop(grp, { u, pockets: P.pockets, ridge: P.ridge });
       nameGroove(gt, who);
       e.grooves[who] = { grp, gt };
     }
     const at = e.grooves.ana.gt.at;     // every groove shares the geometry
     for (const who of WHO) {
       const wrap = g(pepL);
-      peptideTop(wrap, { u, anchors: PEOPLE[who].self, face: 'self', role: 'pep' });
+      F.peptideTop(wrap, { u, anchors: PEOPLE[who].self, face: FACE.self, role: 'pep' });
       names.add(wrap, { kind: 'self', name: 'Self peptide', gloss: 'A fragment of one of the cell’s own proteins. Its anchors fit, so it fills the groove instead.', fill: ROLE.pep.text });
       e.SELF[who] = wrap;
     }
     for (const pid of VIRAL) {
       // the pose group moves and fades; the named peptide inside it leaves out the ✕ marks
       const pose = g(pepL), wrap = g(pose, { 'data-ppg': `viral-${pid}` });
-      const pt = peptideTop(wrap, { u, anchors: PEPS[pid].anchors, face: PEPS[pid].face, role: 'hot' });
+      const pt = F.peptideTop(wrap, { u, anchors: PEPS[pid].anchors, face: FACE[PEPS[pid].face], role: 'hot' });
       const marks = [2, 9].map((i) => F.verdictMark(pose, { x: (i - 5) * u, y: -0.82 * u, kind: 'no', s: Math.max(12, 0.36 * u), color: ROLE.hot.text, w: 2 }));
       names.add(wrap, {
         kind: 'viral', name: `Viral peptide ${PEPS[pid].name}`, fill: ROLE.hot.text,
@@ -591,10 +489,10 @@ export default async function mount(fig, ctx) {
     {
       const C = G.cmp;
       const cg = g(e.cmp, { transform: frame(C.x, C.y) });
-      const gt = grooveTop(cg, { u: C.u, pockets: PEOPLE.ben.pockets, ridge: PEOPLE.ben.ridge });
+      const gt = F.grooveTop(cg, { u: C.u, pockets: PEOPLE.ben.pockets, ridge: PEOPLE.ben.ridge });
       nameGroove(gt, 'ben', 'cmp');
       const wrap = g(cg);
-      peptideTop(wrap, { u: C.u, anchors: PEPS.p1s.anchors, face: PEPS.p1s.face, role: 'hot' });
+      F.peptideTop(wrap, { u: C.u, anchors: PEPS.p1s.anchors, face: FACE[PEPS.p1s.face], role: 'hot' });
       names.add(wrap, { kind: 'viral', name: 'Viral peptide P1* in Ben’s groove', fill: ROLE.hot.text, gloss: 'Its square anchor at residue 2 sits in Ben’s wide pocket, so Ben still displays it for his own T cells.' });
       const labs = g(e.cmp, { class: 'ppg-labels', style: 'pointer-events:none' });
       e.labs.push(labs);

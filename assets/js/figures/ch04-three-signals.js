@@ -258,20 +258,6 @@ const STYLE = `
 `;
 
 // ------------------------------------------------------------------ local parts (kit requests)
-/** A rectangular magnified window: a clipped paper ground (fk-ground) and a rim; draw into `inner`
- *  in stage units. Its connectors to the source are drawn by the figure (they move). */
-function magnifier(p, { x, y, w, h }) {
-  const grp = F.g(p, { class: 'ts-window' });
-  const id = F.uid(p, 'mg');
-  const cp = F.el('clipPath', { id }, grp);
-  F.el('rect', { x, y, width: w, height: h }, cp);
-  const win = F.g(grp, { 'clip-path': `url(#${id})` });
-  F.el('rect', { x, y, width: w, height: h, fill: INK.paper, class: 'fk-ground' }, win);
-  const inner = F.g(win);
-  const rim = F.el('rect', { x, y, width: w, height: h, fill: 'none', stroke: INK.lead, 'stroke-width': 1.6 }, grp);
-  return { grp, inner, rim };
-}
-
 /** A cytokine receptor at nm scale: two chains of three domains on stalks through the membrane,
  *  reaching into the cleft from the T cell's outer face (x, y), dir +1 (down). → { grp, tip } */
 function cytokineReceptor(p, { x, y, s, dir = 1, th }) {
@@ -492,7 +478,7 @@ export default async function mount(fig, ctx) {
   // ---------------------------------------------------------------- the contact, magnified
   function drawWindow(e) {
     const { G } = e, W = G.win, s = W.s;
-    const mg = magnifier(e.read, W);
+    const mg = F.magnifier(e.read, { x: W.x, y: W.y, w: W.w, h: W.h });
     e.win = mg;
     const I = mg.inner;
     const th = F.SYN.th * s;

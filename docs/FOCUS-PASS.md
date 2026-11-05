@@ -100,10 +100,10 @@ Three figures run in parallel per batch, which is the measured unit. After each 
 5. Check usage before the next launch.
 
 **Kit backlog** (asked for by builders; an item lands at the curation before the first batch that needs it, then leaves this list):
-- **The class I groove from above** (`ch04-peptide-plus-groove`): `grooveTop`, `peptideTop`, `pocketHole` (a recessed pocket), `tcrTop` (the receptor's diagonal footprint) and `contactSide` (its three contacts from the side). Wanted by `ch06-typo-to-target`, and by `ch04-mhc1-pathway` if it loads a groove.
+- **The receptor on the class I groove** (`ch04-peptide-plus-groove`): `tcrTop` (the receptor's diagonal footprint on a `grooveTop`) and `contactSide` (its three contacts from the side). Wanted by `ch06-typo-to-target`.
 - **Tumour cells with neoantigen pins** (`ch07-immunoediting`): 0–4 pins on MHC class I, a hidden (hatched) look, a dividing form, and `cancerCell({ state: 'dividing', ang })`. Wanted by `ch06-clonal-evolution` and `ch06-antigen-kinds`.
 - **Crowd naming** (`ch07-immunoediting`): several crowd kinds under one keyboard stop, with the name and gloss read per cell, and `names.remove(rec)`. Wanted by `ch04-lymph-node-search`.
-- **Small parts:** a hatch fill, a share meter and a movable loupe source (`ch07-immunoediting`); a rectangular magnifier, a cytokine receptor, an anergy pause badge and the signal 3 cytokine mark (`ch04-three-signals`).
+- **Small parts:** a hatch fill, a share meter and a movable loupe source (`ch07-immunoediting`); a cytokine receptor, an anergy pause badge and the signal 3 cytokine mark (`ch04-three-signals`).
 - **Namer issues** (`ch04-peptide-plus-groove`): a name card's hit pad over a seated peptide blocks the pockets under it; the browser's focus outline on an SVG group includes its hidden children.
 
 **Order:** the chapters around the pilots come first, because the kit already has their vocabulary. Then chapters 4 → 1, which extend the kit from molecules out to the cell roster. Then the rest.
