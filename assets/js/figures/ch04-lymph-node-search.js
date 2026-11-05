@@ -24,8 +24,7 @@
 // Captions are the draft's (content/drafts/04-presentation.md), shown as the run reaches each phase.
 //
 // Drawn locally in the kit's grammar (kit requests): pauseRing (a brief contact), skipMark (skipped
-// time), cloneKey (rule 13's key beside a receptor and its peptide), the odds bars, and the crowd's
-// keep-out masks.
+// time), the odds bars, and the crowd's keep-out masks.
 import * as F from '../focus/index.js';
 import { rng, fixedStep, walk } from './shared/agents.js';
 
@@ -231,10 +230,6 @@ function skipMark(p, { x0, x1, y }) {
   F.arrow(grp, [[m + 6, y], [x1, y]]);
   for (const dx of [-4, 3]) el('line', { x1: m + dx - 2.5, y1: y + 6, x2: m + dx + 2.5, y2: y - 6, stroke: INK.type2, 'stroke-width': 1.4 }, grp);
   return grp;
-}
-/** a clone key (rule 13): the receptor's in gold, the peptide's in the hot role; same shape = fit */
-function cloneKey(p, { x, y, r, shape, role }) {
-  return F.solid(p, F.shapeD(shape, x, y, r, shape === 'triangle' ? 90 : -90), role, { size: 2 * r, line: true }).grp;
 }
 const simClock = (contacts) => {
   const min = (contacts / PER_HOUR) * 60;
@@ -866,8 +861,8 @@ export default async function mount(fig, ctx) {
       // clone keys (rule 13): the receptor's beside its tip, the peptide's beside the peptide
       const kx = cx + 6.7 * s;
       const pk = m.at.peptide?.[Math.floor((m.at.peptide.length || 1) / 2)] || m.at.groove;
-      cloneKey(t.outer, { x: kx, y: t.at.tip[1] - 1.2 * s, r: kr, shape: fit ? 'triangle' : 'square', role: 'gold' });
-      cloneKey(I, { x: kx, y: pk[1] + 0.3 * s, r: kr, shape: 'triangle', role: 'hot' });
+      F.cloneKey(t.outer, { x: kx, y: t.at.tip[1] - 1.2 * s, r: kr, shape: fit ? 'triangle' : 'square', role: 'gold' });
+      F.cloneKey(I, { x: kx, y: pk[1] + 0.3 * s, r: kr, shape: 'triangle', role: 'hot' });
       if (fit) F.recognition(I, { x: pk[0], y: pk[1] - 0.7 * s, r: 3.3 * s, line: 'cd8', ang: -150, chipR: Math.max(6, 0.95 * s) });
       else F.chip(I, { x: pk[0] - 5.4 * s, y: (yTf + yCf) / 2 - 0.4 * s, r: Math.max(6, 0.95 * s), sign: 1, state: 'off' });
       // the channel's title (on the T cell's side) and its verdict (on the dendritic cell's side)
@@ -1087,7 +1082,7 @@ export default async function mount(fig, ctx) {
     tl.fromTo(E.bandG, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.3, ease: F.EASE.fade }, 1.15);
     E.bandParts.forEach((q, i) => tl.fromTo(q, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.4, ease: F.EASE.fade }, 1.3 + i * 0.32));
     r.matchTl = tl;
-    if (quiet) tl.progress(1); else { tl.eventCallback('onComplete', () => names.sync()); tl.play(); }
+    if (quiet) tl.progress(1); else { tl.eventCallback('onComplete', () => names.sync()); ctx.track(tl); tl.play(); }
     names.sync();
   }
   /** the two window corners the connectors run to: those of the side that faces the contact */
@@ -1216,7 +1211,10 @@ export default async function mount(fig, ctx) {
     if (dt === null) { syncAll(true); return false; }
     if (playing && !run.still) run.tick(dt * speed);
     const moving = syncAgents(dt);
-    if (run.t <= SETTLE + 0.05) { placeDC(smooth(run.t / SETTLE)); E.labDC.retarget(dcTarget()); }
+    if (!run.dcSettled) {   // until the arrival has been drawn at its end pose (a long frame can skip past SETTLE)
+      placeDC(smooth(run.t / SETTLE)); E.labDC.retarget(dcTarget());
+      if (run.t >= SETTLE) run.dcSettled = true;
+    }
     updateTrack();
     updateMatch();
     updateReadouts();

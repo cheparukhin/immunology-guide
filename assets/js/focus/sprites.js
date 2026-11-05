@@ -409,7 +409,16 @@ export function crowd(ctx, { kinds, names = null, ground = null, onFrame = null,
 
   const api = {
     get agents() { return agents; },
-    set agents(list) { agents = list; gridAt = -1; },
+    set agents(list) {
+      agents = list; gridAt = -1;
+      // the proxies (and any open card) pointed at cells of the old list: rebind them to this one
+      if (names?.current && proxyOf(names.current)) names.hide();
+      hoverA = pinnedA = null;
+      for (const P of proxies.values()) {
+        const a = firstOf(P.kind) || agents.find((q) => q.kind === P.kind);
+        if (a) { P.agent = a; placeProxy(P); }
+      }
+    },
     canvas: null,
     stats,
     get view() { return map && { ...map }; },

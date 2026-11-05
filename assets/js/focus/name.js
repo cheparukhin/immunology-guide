@@ -118,7 +118,7 @@ export function namer(ctx, { onChange = null, chars = null, pad = 4, minHit = 24
     sync() {
       const seen = new Set();
       for (const rec of recs.values()) {
-        const vis = visible(rec.node);
+        const vis = rec.node.isConnected && visible(rec.node);   // a removed entity never takes its kind's stop
         fit(rec);   // hidden entities too, so a pad depends on the state, not on the path to it
         rec.stop = vis && !seen.has(rec.kind ?? rec.id);
         if (rec.stop) {
