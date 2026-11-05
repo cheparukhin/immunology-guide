@@ -50,87 +50,20 @@ Unlike a shop window, the class I display is not curated: it is the automatic re
 title: The shop window
 goal: After using this, the reader understands that every cell continuously shreds its own internal proteins and displays short samples on its surface, and that a virus or a single mutation changes what appears in that display — which is what a patrolling killer T cell reads.
 kind: stepper
-stage: dark
+stage: focus
 spec: |
-  Stage tags (top right): "Not to scale", "Illustrative".
-
-  A single large body cell fills most of the stage, drawn in cross-section: sand-colored
-  (#E9C9A1) rounded polygon, round nucleus, and a band of membrane along the top where the
-  display appears. Outside the membrane, in a strip along the top of the stage, an ACTIVATED
-  killer T cell (library tCell, CD8, electric blue #4C8DFF, fine microvilli fuzz, three or
-  four TCR glyphs on its leading edge) drifts slowly left to right. Label it "activated
-  killer T cell" — naive T cells never patrol tissues (they are activated in lymph nodes,
-  later in the chapter).
-
-  Inside the cell, left to right, a short production line. In-SVG labels use PLAIN names;
-  the molecular name sits in an "i" chip beside each label:
-  (a) a cluster of folded protein glyphs, visibly larger and lumpier than peptides;
-  (b) "shredder" — a squat silver-gray barrel with a channel through it ("i": proteasome);
-  (c) a scatter of peptide chains emerging from the barrel, most of which fade out;
-  (d) "gate" — a pale silver pore ("i": TAP) set into the wall of a large, soft-edged
-      compartment labeled "loading bay" ("i": endoplasmic reticulum, ER) occupying the
-      right third of the interior;
-  (e) inside the loading bay, two or three empty MHC class I molecules drawn with the
-      library mhc1 cup (#D9DEEA, ≥14 px) with a groove along the rim and two small pockets
-      in the groove floor;
-  (f) a transport arrow from the loading bay to the membrane, where loaded cups dock facing
-      outward.
-
-  Peptides are short chains of 8–10 small sub-beads, with a tiny "8–10 amino acids" ruler
-  beside the first one the reader sees. Two sub-beads in each chain (the 2nd and the last)
-  are "anchors", drawn with a distinct small shape that drops DOWN into the cup's pockets
-  when loaded. Color by origin: self = sand #E9C9A1; viral = red-coral #FF4D5E (this
-  figure only, always with its origin icon); mutated/neo = hot pink #FF3D7F with a soft
-  glow. Origin is also carried by a small icon on each readout chip (self = plain dot,
-  viral = small spiked hexagon, neo = small asterisk) so color is never the only cue.
-
-  CONTROLS. (1) Segmented control with four scenarios, "Healthy" (DEFAULT on load) ·
-  "Virus-infected" · "Mutated (cancer)" · "Window shuttered". (2) Stepper (Back / Next /
-  Play) through the six steps below, built on ctx.ui.stepper; caption in an ARIA live
-  region. (3) A persistent readout panel, bottom-right, titled "What's in the window": a
-  row of twelve slots that updates as soon as the scenario changes. Directly under the
-  twelve slots, ALWAYS VISIBLE, a small-print line: "Illustrative: 12 slots stand in for a
-  few thousand different peptides on ~200,000 molecules."
-
-  PER SCENARIO.
-  · Healthy: all protein glyphs and all slots sand. The T cell touches the cell, pauses,
-    moves on. Inline note: "Nothing to report."
-  · Virus-infected: a small red-coral icosahedral virus inside the cell; 2 of 12 slots
-    become viral. The T cell stops; recognition is drawn with the shared recognize()
-    grammar (a ring in the T cell's blue with a white core, plus a green-cyan "+" disc at
-    the contact). No killing — that is Chapter 5.
-  · Mutated (cancer): cell silhouette slightly irregular and violet-tinted (#B65FD8) with a
-    misshapen nucleus; exactly one protein glyph carries a small pink "typo" mark; exactly
-    one slot glows hot pink. Second readout note, this scenario only: "In a real tumor
-    cell, one neoantigen would be about one in several thousand different peptides —
-    which is why it is so easy to miss." Do NOT label the single lit slot as "scarce".
-  · Window shuttered: violet cell; the gate is drawn blocked with the ⊣ glyph; cups stay
-    inside the loading bay and NO cups appear on the membrane at all (absent cups, never
-    empty cups on the surface); all readout slots are empty outlines. The T cell touches and
-    drifts away with no ring. Then an NK cell (orange #FF8A3D, visible granules) enters
-    from the right and a "missing self" label appears — a two-second callback to Chapter 2.
-
-  EMPHASIS AND HONESTY. At step 2 about four in five fragments fade out in the scene, and an
-  on-stage note sits beside them: "Shown: 1 in 5 survive. Real: about 1 in 5,000." Only
-  fragments move — never a whole folded protein. No peptide binds a cup outside the loading
-  bay. A cup never reaches the surface empty. Acceptable simplifications: one shredder
-  instead of thousands; twelve slots instead of ~200,000 molecules; helper proteins in the
-  loading bay omitted; the Golgi omitted from the route between loading bay and surface (do
-  not "fix" this by adding it); the loading bay as one smooth compartment.
-
-  MOBILE. Below 700px use a portrait viewBox and stack the line vertically: proteins and
-  shredder at the top, gate and loading bay in the middle, membrane and display near the
-  bottom, T-cell lane pinned to the bottom edge. Scenario control becomes a two-by-two
-  button grid above the stage; the readout becomes a full-width strip under the stage,
-  above the caption, with its "Illustrative" note kept. In-SVG labels ≥13px.
+  One section through a body cell on the Focus plate. Outside on top (where an activated killer T cell waits, pale, until step 6); then the surface membrane, where twelve class I molecules (the kit's mhc1, each holding its peptide, with the readout's origin icon on it) stand for the display; then the cytosol, with the production line laid along the route: folded proteins, the proteasome, fragments of varied length (8–14 residues) and the cytosolic peptidases, TAP in the ER's wall, and the ER, where empty class I waits with its groove open. Each step deepens one station and pales the rest. Stage tags "Not to scale" and "Illustrative".
+  STEPS. 1: two proteins enter the proteasome and ten fragments leave it. 2: peptidases cut eight of them into amino acids; two survive, counted in a tally beside the real yield ("Real: about 1 in 5,000 survives to the display"). 3: the survivors pass through TAP into the ER. 4: ERAP trims the one that is too long; both try one empty groove. A loupe shows the groove from above (ch04-peptide-plus-groove's pockets and anchors): a square anchor rests askew on a round pocket and the peptide is released; a nine-residue peptide drops both circle anchors into the round pockets and stays. 5: the loaded molecule travels to the surface and faces outward, the other eleven stand-ins appear, the readout "What's in the window" fills (12 slots, origin icons: self dot, viral spiked hexagon, mutated asterisk), and the tally ends at 1 of 10 beside the real 1 in 5,000. 6: the killer T cell docks on one molecule; a loupe shows the contact at molecular scale.
+  SCENARIOS (always live; a change rebuilds the current step and adds a note under the caption). Healthy: twelve self peptides; the receptor does not fit a self peptide–MHC and is held off, "Nothing to report." Virus-infected: virions and viral proteins in the cell; 2 of 12 slots viral; the receptor seats on one with the recognition ring and "+", a clone key on the receptor and its peptide; the other viral slot is read by a different clone. Mutated (cancer): a cancer cell; one protein carries one changed residue; one slot holds the neoantigen (raised residue), recognized the same way; the stage adds "In a real tumor cell, one neoantigen would be about one in several thousand different peptides — which is why it is so easy to miss." Window shuttered: an infected cell whose TAP a viral protein plugs (⊣, as herpes simplex virus's ICP47 does); survivors pile up at TAP, empty class I stays in the ER, the surface carries no class I (absent, never empty), the readout stays empty, the killer T cell finds nothing to read and an NK cell detects the missing self (a callback to Chapter 2, no killing).
+  HONESTY. The readout is open ("Nothing displayed yet") until loaded class I reaches the surface at step 5; under it, always: "Illustrative: 12 slots stand in for a few thousand different peptides on ~200,000 molecules." Only fragments move through TAP; no peptide binds outside the ER; no class I reaches the surface empty. Simplifications: one proteasome; twelve molecules; the loading complex and the Golgi omitted; the ER as one compartment.
 steps:
   1. Proteins enter the proteasome, drawn as a barrel, and leave it as short fragments.
-  2. Most fragments are broken down further and recycled. Here about 1 in 5 survive so you can follow them; in a real cell it is closer to 1 in 5,000.
+  2. Most fragments are broken down further into amino acids and recycled. Here 2 of 10 survive so you can follow them; in a real cell only about 1 fragment in 5,000 survives all the way to the display.
   3. TAP pumps the survivors into the ER.
   4. Empty class I molecules in the ER bind and release peptide after peptide until one of the right length, with anchors that fit the pockets, stays bound.
-  5. Loaded molecules travel to the surface and face outward. A real cell carries a couple of hundred thousand of them; the twelve slots in the readout stand in for a few thousand different peptides.
+  5. Loaded molecules travel to the surface and face outward. A lymphocyte, for example, carries about 200,000 of them; the twelve slots in the readout stand in for the few thousand different peptides they display.
   6. An activated killer T cell patrolling the tissue inspects the display by contact. Switch between the four scenarios to see what the window shows in each case.
-alt: A cross-section of a cell showing how it displays samples of its proteins. Proteins enter the proteasome, drawn as a barrel, and emerge as short fragments, most of which are degraded; survivors pass through the TAP transporter into the endoplasmic reticulum, bind in the grooves of MHC class I molecules (drawn as cups), and travel to the surface. A readout shows what is on display. Switching between a healthy, a virus-infected, a mutated and a display-silenced cell changes the display; a patrolling killer T cell reacts only to foreign fragments, and an NK cell attacks the cell whose display has gone dark.
+alt: A cross-section of a cell showing how it displays samples of its proteins. Proteins enter the proteasome, drawn as a barrel, and leave as short fragments; peptidases cut most of them into amino acids. The survivors pass through the TAP transporter into the endoplasmic reticulum, where an empty MHC class I molecule tries them in its groove: a fragment whose two anchors fit the pockets in the groove's floor stays bound, one whose anchor does not fit is released. Loaded molecules travel to the surface, and a readout of twelve slots shows what is on display. In a healthy cell every slot holds a self peptide; in a virus-infected cell two hold viral peptides, and in a mutated cancer cell one holds a neoantigen, which a patrolling killer T cell recognizes. In the fourth scenario a viral protein blocks TAP, so almost no class I reaches the surface: the killer T cell finds nothing to read, and an NK cell detects the missing self.
 :::
 
 :::deep-dive How class I is loaded
@@ -269,60 +202,26 @@ Cross-presentation is done mainly by a rare, specialized kind of dendritic cell.
 
 :::figure ch04-cross-presentation
 title: Cross-presentation
-goal: After using this, the reader understands that a dendritic cell that merely ate tumor debris can brief a killer T cell only by cross-presentation — routing the eaten material onto its own class I molecules.
+goal: After using this, the reader understands that a dendritic cell that merely ate tumor debris can prime a killer T cell only by cross-presentation — routing the eaten material onto its own class I molecules.
 kind: stepper
-stage: dark
+stage: focus
 spec: |
-  Stage tags (top right): "Not to scale", "Time compressed".
+  Drawn in Focus on the kit (FIGURE-AUDIT §1, §4 rules 2, 3, 5, 8, 11, 14, 17, 22). Stage tags "Not to scale" and "Time compressed". The stage follows one specialist dendritic cell.
 
-  A small, three-step figure (about half a day to build), on ctx.ui.stepper. Two panels
-  side by side, joined by a faint lymphatic channel:
+  SCENE. "IN THE TUMOR": a tumor cell that has burst as it died, its membrane torn open, spilling debris and danger signals (pale-gold stars), and an immature dendritic cell eating the debris: one fragment at its edge, another already in a phagosome. Its label, "Specialist dendritic cell", carries an "i" chip: "Immunologists call this kind cDC1". A lymphatic vessel (a blind start in the tissue, valves pointing downstream) carries the same cell, drawn in transit, to the lymph node that drains the tumor (the kit's node, "LYMPH NODE"). There it is mature ("Same cell, now mature", matured by the danger signals), and a naive helper (CD4) and a naive killer (CD8) T cell dock on it. T cells appear in the node only; the tumor cell never meets one.
 
-  LEFT PANEL, "In the tumor": a violet (#B65FD8), irregular tumor cell (library
-  cancerCell) dying with the shared setDying grammar (shrink, blebs, fragments); some
-  fragments carry a hot-pink (#FF3D7F) tag (a tumor protein). A green (#4FD18B)
-  star-shaped dendritic cell (dendriticCell, state 'immature'), labeled "specialist
-  dendritic cell" with an "i" chip reading "Immunologists call this kind cDC1", engulfs
-  fragments into an internal bubble.
+  CONTACT WINDOW. A rectangular magnifier on that contact, joined to it by its connectors at every width, at nm scale as in "Two-factor authentication": the T cells above (helper on the left, "reads class II"; killer on the right, "reads class I"), the dendritic cell below. On the dendritic cell: MHC class II (α2, β2, the open groove) holding a tumor peptide; three MHC class I (α3, β2-microglobulin, the closed groove); and B7, the mature cell's confirmation signal (no sign), under the killer, whose CD28 reads it. Inside it, the phagosome of engulfed debris, and every route out of it ends in the groove it loads: route A to class II, always; route B, the cross-presentation route, through the class I pathway (the proteasome: the cytosolic route, the main known one) to two of the three class I, in step 3 with the switch on. Route B starts in the phagosome, never at the nucleus: the cell makes no tumor protein. Tumor peptides are vermilion and self peptides sand; a tumor peptide is not called a neoantigen.
 
-  RIGHT PANEL, "LYMPH NODE" (t-caps, library lymphNodeField backdrop): the same dendritic
-  cell, now dendriticCell state 'mature' with pale-mint B7 studs (no icon on B7), displaying
-  on two kinds of cup: class II cups (library mhc2, labeled "evidence board") and class I
-  cups (library mhc1, labeled "shop window"). Two T cells wait nearby: a teal (#2EC4C9)
-  helper labeled "reads class II", and a blue (#4C8DFF) killer labeled "reads class I".
+  OUTCOMES, under the window, with drawn ✓ and ✕. The helper's TCR and CD4 seat on class II: the recognition ring and "+". Without route B the killer docks but no close contact forms: its membrane is held off, its receptor a visible gap above self class I and its CD28 above B7 (dashed "no signal" rings), while CD8 stays on class I's α3, which it binds whatever the peptide; the killer then moves on: "The killer T cell is not primed." With route B the killer comes back, the same receptor seats on a tumor peptide (the ring and "+") and CD28 binds B7 ("+").
 
-  Inside the dendritic cell, the eaten material follows routes drawn as glowing paths:
-  · Route A (always on): bubble → class II cups. Hot-pink beads appear on the evidence
-    board. The helper docks and shows the recognize() ring plus a green-cyan "+" disc.
-  · Route B (cross-presentation): bubble → class I pathway → class I cups. Shown only in
-    step 3.
+  STEPS. 1: the tumor cell bursts, releasing debris and danger signals; the dendritic cell engulfs a fragment and travels along the vessel; in the node, mature, its class II shows tumor peptide and its class I only self (the window as context, no T cells yet). 2: the helper recognizes class II; the killer finds only self and moves on. 3: route B; tumor peptide on 2 of the 3 class I drawn; the killer recognizes it. A "Cross-presentation" switch (step 3 only, on by default, kept across Back and return) shows the step-2 outcome when off; each change is announced. Every part is named on hover, tap or keyboard.
 
-  STEP STATES.
-  Step 1: left panel animates the eating; the dendritic cell then travels along the
-  channel to the right panel. Class I cups show only sand self beads; class II cups show
-  pink.
-  Step 2 ("Without cross-presentation"): helper recognizes class II (ring + "+"). Killer
-  touches the class I cups, finds only sand self beads, and drifts away; inline note "The
-  killer is never briefed."
-  Step 3 ("With cross-presentation"): Route B lights; pink beads move onto some class I
-  cups; the killer docks and gets the ring + "+". A small toggle "Cross-presentation:
-  off / on" appears on this step only, so the reader can flip between the step-2 and
-  step-3 outcomes.
-
-  SCIENTIFIC CARE. Route B must start from the eaten material in the bubble, not from the
-  dendritic cell's own nucleus or protein-making machinery: the dendritic cell is not
-  infected and makes no tumor protein. The tumor cell never presents directly to the
-  T cells. Both T cells are in the lymph node, not the tumor. Acceptable simplifications:
-  one dendritic cell; Route B drawn as a single path (real cells use more than one route);
-  the journey compressed to a second or two.
-
-  MOBILE. Below 700px, stack the panels vertically (tumor above, lymph node below) with the
-  channel running downward. Toggle full width under the stage.
+  Simplifications: one dendritic cell; route B as a single path through the proteasome (cells use more than one route); the trip compressed to seconds; the helper's licensing of the dendritic cell (CD40L on CD40) told in its name card, not drawn.
 steps:
-  1. In the tumor, a specialist dendritic cell engulfs debris from a dying tumor cell, then carries it to the nearest lymph node. It makes none of the tumor's proteins itself.
-  2. By the ordinary rules, engulfed material goes onto class II. A helper T cell can recognize it there, but the killer T cell reads only class I, which shows nothing unusual, so the killer T cell is never activated.
-  3. Cross-presentation routes some of the engulfed material into the class I pathway, so tumor fragments appear on class I too, and the killer T cell can recognize them. Use the switch to compare.
-alt: A two-panel figure. In a tumor, a dendritic cell engulfs debris from a dying cancer cell and travels to a lymph node. There it displays the tumor fragments on MHC class II, where a helper T cell recognizes them. Without cross-presentation, its MHC class I molecules show only self peptides and a killer T cell passes by; with cross-presentation, tumor fragments also appear on class I and the killer T cell recognizes them.
+  1. In the tumor, a specialist dendritic cell engulfs debris from a dying tumor cell, then carries it to the lymph node that drains the tumor. It makes none of the tumor's proteins itself.
+  2. By the ordinary rules, engulfed material goes onto class II. A helper T cell can recognize it there, but the killer T cell reads only class I, which shows nothing unusual, so the killer T cell is not primed.
+  3. Cross-presentation routes some of the engulfed material into the class I pathway, so tumor peptides appear on class I too, and the killer T cell can recognize them. Use the switch to compare.
+alt: A dendritic cell in a tumor engulfs debris from a tumor cell that burst as it died and travels along a lymphatic vessel to the lymph node that drains the tumor. A magnified view of its contact with a helper and a killer T cell shows the engulfed material reaching MHC class II, where the helper T cell recognizes a tumor peptide. Without cross-presentation, the cell's MHC class I shows only self peptides, the killer T cell's receptor does not fit, and the killer moves on; with cross-presentation, tumor peptides also reach class I through the class I pathway, and the killer T cell recognizes them and binds B7 with its CD28.
 :::
 
 :::key-idea
@@ -345,65 +244,26 @@ An infection also sends a stream of dendritic cells, all carrying fragments of t
 title: Finding the matching T cell
 goal: After using this, the reader understands how rare the matching T cell is, and how random, brief contacts at a high rate — shared among many dendritic cells — still find it.
 kind: simulation
-stage: dark
+stage: focus
 spec: |
-  Stage tags (top right): "Illustrative", "Time compressed". A HUD clock at top left
-  (ctx.ui.clock) reads simulated time with the phrase "Time compressed". Canvas 2D crowd
-  built on shared/agents.js (seeded, deterministic); SVG overlay for labels, counters and
-  controls. Interior uses the library lymphNodeField, labeled "LYMPH NODE" in t-caps.
+  Drawn in Focus on the kit (FIGURE-AUDIT §2 D, §4 rules 5, 10, 13, 14, 16–19, 22): a seeded simulation of the search in one lymph node, its crowd on the kit's canvas crowd(), laid out as scene, count and odds. Stage tags "Illustrative" and "Time compressed"; an in-stage clock calibrated by contacts (3,000 contacts = 1 hour for one dendritic cell, the odds' own assumption), named on tap and, on desktop, set above the contact count with its gloss: "Counted from contacts: 3,000 contacts = 1 hour for one dendritic cell. Walking and pauses run much faster than this clock."
 
-  OPENING BEAT (about 3 seconds, plays once when the figure enters the viewport): a green
-  (#4FD18B) star-shaped dendritic cell (dendriticCell, state 'mature', pale-mint B7 studs
-  with no icon, hot-pink peptides on its cups) enters from an afferent lymphatic at the
-  top-left and settles near the center. With prefers-reduced-motion it is simply shown in
-  place.
+  SCENE. On wide stages the node seen whole, as in "Two-factor authentication" (the kit's node: capsule, B-cell follicles, the paler T-cell zone, "LYMPH NODE"); on tablets and phones its interior. A mature dendritic cell (MHC with foreign peptide, B7) arrives by an afferent lymphatic and settles in the T-cell zone. Naive T cells (400; 150 on phones), about 2 helpers to 1 killer (one key entry, each named on tap), enter from the blood through a high endothelial venule inside the T-cell zone, walk at random and, after a dwell, leave by the efferent lymphatic at the hilum. No label sits on a cell: the crowd keeps out of every label's box.
 
-  THE CROWD. 400 small T cells (3px dots; blue #4C8DFF for killer, teal #2EC4C9 for
-  helper) on independent random walks through the mesh. The dendritic cell's dendrites
-  wave slowly into the traffic. A T cell that brushes a dendrite pauses briefly (the shared
-  contactRing), then moves on at the same speed it arrived. EXACTLY ONE T cell is the match
-  (its tcrKey matches the cargo's epitopeKey, but it is not visually distinguished until
-  contact). When it touches a dendrite, the contact holds, the recognize() ring and a
-  green-cyan "+" disc appear, and after a beat it divides with cell-actions.divide —
-  2, 4, 8 — ending in a small labeled cluster "8 shown; real: thousands within days".
+  SEARCH. No homing: a T cell that touches the dendritic cell pauses (a hairline brief-contact ring, no chip) and leaves at the speed it came. One T cell's path is drawn as its positions at equal time steps around such a contact: "One T cell's path · equal steps in and out: no pull toward the dendritic cell". A key under the node (Naive T cells, Brief contact, Recognized). The column counts the outcome: Contacts made; Match (not found yet · highlighted, fast-forwarding the search · found after N contacts); the demo's odds beside the real ones ("1 matching T cell among N", "roughly 1 in 100,000", "(range about 1 in 10,000 to 1 in a million)", "This demo is hundreds of times easier than reality."); and one dot per contact.
 
-  ALWAYS-VISIBLE RARITY LABEL (top of stage, computed from the actual crowd size N):
-  "In this demo: 1 matching T cell among N. In your body: roughly 1 in 100,000 (range
-  about 1 in 10,000 to 1 in a million). This demo is hundreds of times easier than
-  reality."
+  MATCH. Exactly one killer T cell, unmarked until it touches. "Find the match" shows it ("The match · its receptor fits one particular peptide; it walks at random") with its random-walk path so far, and fast-forwards the same walk. On contact it stays: the recognition ring and "+". A contact window magnifies two contacts on the dendritic cell at nm scale, T cell above: the match's receptor seated head to head on MHC I holding the peptide (CD8 on α3), its clone key the peptide's shape (rule 13), with the ring and "+" ("receptor fits peptide"); and another killer T cell's receptor, its key another shape, held off, its chip off ("Another killer · no match: it lets go"; its card adds that helper T cells read MHC class II, with CD4). Under the node, "The match, later": the held cell, a broken arrow "1–2 days later", then 2, 4 and 8 cells, "8 shown · real: thousands within days" (in mice the match stays attached about half a day and divides on day 2).
 
-  COUNTERS: "contacts made" and simulated time (scaled so that one dendritic cell makes
-  about 3,000 contacts per simulated hour).
+  NOW THE REAL ODDS opens on reveal or match, closes, and reopens from a button; in the stage on wide layouts, a card under it on phones. A back-of-the-envelope calculation, not the simulation, with its own "Illustrative" tag and its fixed assumptions (odds 1 in 100,000; about 3,000 contacts per dendritic cell per hour; every contact a different T cell). "Dendritic cells carrying this cargo: 1 · 10 · 100". The 100,000 contacts as 100 tiles of 1,000, one dendritic cell's share deep; the dendritic cells themselves; the expected waits, about 33 hours, about 3 hours and about 20 minutes, as bars on one linear scale. Footnote: "Real numbers vary, but many dendritic cells and a constant inflow of fresh T cells make the search routine despite the odds."
 
-  CONTROLS: (1) speed slider 1×–20×; (2) "Find the match" button that highlights the
-  matching T cell for readers who do not want to wait; (3) reset.
+  CONTROLS. Play / Pause (nothing starts on its own: Play runs the arrival, then the search), Speed 1×–20× (in a disclosure on phones), Find the match, Reset (a new crowd and match; the dendritic cell stays). The captions follow the run's phases. Every part is named on hover, tap or keyboard. Reduced motion: no motion and no Play; the still is this crowd at the moment its match was found, with its own count and clock ("A still of the moment the match was found"), the odds open.
 
-  PROGRESSIVE DISCLOSURE — "Now the real odds". After the match is found (or revealed), a
-  small panel opens below the stage (inline; no bottom sheet). It is a back-of-the-envelope
-  calculator, not a simulation, with its own "Illustrative" tag. Fixed assumptions are
-  printed in it: "odds 1 in 100,000; about 3,000 contacts per dendritic cell per hour;
-  every contact a different T cell". One control: a segmented picker "dendritic cells
-  carrying this cargo: 1 · 10 · 100". Readout: "expected time to the first match: about
-  33 hours · about 3 hours · about 20 minutes". Footnote: "Real numbers vary; the point is
-  that many dendritic cells and a constant inflow of fresh T cells make a hopeless-looking
-  search routine."
-
-  SCIENTIFIC CARE. T cells must not home toward the dendritic cell; approach and departure
-  speeds are equal (this is the finding, not a simplification). Contacts are brief. The
-  match is singular and unmarked until contact. Acceptable simplifications: one dendritic
-  cell on screen; 400 T cells instead of millions; expansion to eight cells.
-
-  prefers-reduced-motion: no drift or random walk; the crowd is static, the match is
-  highlighted at once, expansion is a still frame, and the real-odds panel is open.
-
-  MOBILE. Below 760px, the crowd drops to 150 cells (the rarity label updates to "1 among
-  150"); counters sit in a sticky bar under the stage; the slider moves into a disclosure;
-  the real-odds panel is full width. Canvas capped at 2× DPR; pause when off-screen.
+  Simplifications: one dendritic cell on screen; hundreds of T cells for millions; time compressed (contacts are calibrated, walking is not); the match's eight cells for thousands.
 steps:
   1. A dendritic cell carrying fragments from an infection arrives in a lymph node and settles, its branches reaching among the passing T cells.
-  2. T cells arrive from the blood through a high endothelial venule, wander at random and leave with the lymph hours later. Each one that brushes the dendritic cell pauses for a few minutes, then moves on. Somewhere in the crowd is a single T cell whose receptor binds one of the peptides the dendritic cell carries.
-  3. In this demo the match is 1 in a few hundred. In your body it is closer to 1 in 100,000. Open "the real odds" to see why the search still succeeds.
-alt: A simulation of a lymph node. T cells enter from a blood vessel on one edge and leave with the lymph on the other. A dendritic cell settles among hundreds of T cells that wander at random, each pausing briefly when it touches the dendritic cell. One unmarked T cell carries a matching receptor; when it touches the dendritic cell it stays attached and begins to divide. A label contrasts the demo's odds with the real odds of roughly 1 in 100,000, and a small calculator shows how many dendritic cells sharing the work turn a search of days into one of minutes.
+  2. T cells arrive from the blood through a high endothelial venule, wander at random and leave with the lymph hours later. Each one that brushes the dendritic cell pauses for a few minutes, then moves on: until a response is under way, nothing draws them toward it. Somewhere in the crowd is a single T cell whose receptor binds one particular peptide the dendritic cell carries.
+  3. In this demo the match is 1 T cell among a few hundred at most. In your body it is closer to 1 in 100,000. "Now the real odds" shows why the search still succeeds.
+alt: A simulation of a lymph node. T cells enter from the blood through a high endothelial venule in the node's T-cell zone, wander at random and leave by the efferent lymphatic. A dendritic cell that arrived by an afferent lymphatic sits among them; each T cell that touches it pauses briefly and moves on at the same pace, as one T cell's evenly spaced path shows. One unmarked T cell carries a matching receptor: when it touches, it stays, a close-up shows its receptor fitting the peptide held in MHC beside another killer T cell's receptor that does not, and a strip shows it dividing a day or two later. A counter sets the demo's odds beside the real odds of roughly 1 in 100,000, and a calculator shows how many dendritic cells sharing the work turn a search of about a day and a half into one of minutes.
 :::
 
 :::deep-dive Where a T cell can leave the blood

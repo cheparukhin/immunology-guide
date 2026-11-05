@@ -122,44 +122,44 @@
   },
   "ch04-cross-presentation": {
     "desktop": {
-      "aspect": 1.7857,
-      "extra": 55
+      "aspect": 1.7669,
+      "extra": 28
     },
     "mobile": {
-      "aspect": 0.4667,
+      "aspect": 0.3293,
       "extra": 53
     },
     "tablet": {
-      "aspect": 1.7858,
-      "extra": 53
+      "aspect": 0.6494,
+      "extra": 28
     }
   },
   "ch04-lymph-node-search": {
     "desktop": {
-      "aspect": 1.7778,
-      "extra": 395
+      "aspect": 1.44,
+      "extra": 335
     },
     "mobile": {
-      "aspect": 0.6667,
-      "extra": 627
+      "aspect": 0.4867,
+      "extra": 595
     },
     "tablet": {
-      "aspect": 1.7778,
-      "extra": 365
+      "aspect": 0.5714,
+      "extra": 331
     }
   },
   "ch04-mhc1-pathway": {
     "desktop": {
-      "aspect": 1.5625,
-      "extra": 92
+      "aspect": 1.6457,
+      "extra": 96
     },
     "mobile": {
-      "aspect": 0.5455,
-      "extra": 317
+      "aspect": 0.3644,
+      "extra": 176
     },
     "tablet": {
-      "aspect": 1.5625,
-      "extra": 98
+      "aspect": 0.6593,
+      "extra": 102
     }
   },
   "ch04-peptide-plus-groove": {

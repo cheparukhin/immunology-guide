@@ -1,722 +1,1158 @@
-// ch04-mhc1-pathway — "The shop window" (stepper, dark stage).
+// ch04-mhc1-pathway · Figure 4.2 "The shop window", on the Focus kit (assets/js/focus/).
+// FIGURE-AUDIT §2 E (recognition grammar, no killing), §2 F (the kit's mhc1 and the groove from
+// above, as ch04-peptide-plus-groove draws it), §4 rules 3, 5, 10, 13, 17, 18.
 //
-// A body cell in cross-section runs a short production line: proteins → shredder
-// (proteasome) → fragments (most destroyed) → gate (TAP) → loading bay (ER) where empty
-// MHC class I cups test peptides → loaded cups travel to the membrane and face outward →
-// an activated killer T cell reads the display by touch. Four scenarios (healthy / virus /
-// mutated / shuttered) rebuild the stepper; a persistent "What's in the window" readout
-// shows twelve stylized slots.
+// One section through a body cell: outside on top, where an activated killer T cell waits; the
+// surface membrane, where twelve class I molecules (the kit's mhc1, each holding its peptide and
+// carrying the readout's origin icon) make the display; then the cytosol, with the production line
+// laid along the route: proteins, the proteasome, fragments of varied length and the peptidases that
+// destroy most of them, TAP in the ER's wall, and the ER, where empty class I waits.
+//   Step 1  two proteins enter the proteasome; ten fragments (8–14 residues) leave it.
+//   Step 2  peptidases cut eight into amino acids; two survive. A tally counts them beside the real
+//           end-to-end yield (rule 18).
+//   Step 3  the survivors pass through TAP into the ER (Window shuttered: a viral protein plugs TAP,
+//           ⊣, and they pile up in front of it).
+//   Step 4  ERAP trims the one that is too long; both try one empty groove. A loupe shows the groove
+//           from above (the kit's grooveTop, round pockets): a square anchor rests askew on a round
+//           pocket and that peptide is released; a nine-residue peptide drops both circle anchors
+//           into the pockets and stays.
+//   Step 5  the loaded molecule travels to the surface, the other eleven stand-ins appear, and the
+//           readout "What's in the window" fills; it is open until then.
+//   Step 6  the killer T cell docks on one molecule; a loupe shows the contact at molecular scale:
+//           held off a self peptide, seated with the recognition ring on a viral peptide or a
+//           neoantigen (a clone key on the receptor and its peptide: one clone, one peptide–MHC).
+//           Shuttered: no class I at the surface, nothing to read, and an NK cell detects the
+//           missing self (Chapter 2's callback, no killing).
+// Scenario (always live): a change redraws the scene and rebuilds the stepper at the current step;
+// a line under the caption says what the scenario changes. Captions are the draft's
+// (content/drafts/04-presentation.md). Hover, tap or keyboard names every part (F.namer).
+// Nothing moves on its own; reduced motion lands on end states.
 //
-// Vocabulary (FIGURE-AUDIT §4): MHC-I + peptide = art mhc1 with pockets (identical to
-// ch02-nk-missing-self and ch04-cross-presentation); self peptides sand; neo hot pink + glow;
-// viral peptides red-coral in THIS figure only, always with their origin icon (rule 3).
-// Shuttered = absent cups on the surface, never empty ones. Recognition = cell-actions
-// recognize() (rule 5). No killing here (that is Chapter 5).
-import {
-  tCell, nkCell, mhc1, proteasome, vesicle, tapGate, virus, peptideChain,
-  cellInfo, rayHit, PALETTE, mix, tones, dotGlow, nucleusFill, linear, el, rng, blobRadius, polarPoints,
-  smoothPath,
-} from '../art/index.js';
-import { rig, move, recognize, fxLayer } from './shared/cell-actions.js';
+// Parts the kit lacks, drawn below in its grammar (kit requests): tap() (the peptide pump in the ER
+// membrane, with an optional plug), blockMark() (⊣), originIcon() (the readout's self, viral and
+// mutated icons) and asterisk(), peptidase() (a trimming enzyme: cytosolic peptidases and ERAP),
+// beadString() and fold() (fragments and folded proteins as bead strings), erLumen() (the ER as one
+// compartment in section, a floor for class I and a wall for TAP; the kit's er() is a stack of sacs).
+import * as F from '../focus/index.js';
 
-const DEG = Math.PI / 180;
-const POCKETS = ['square', 'square'];       // same grooves as ch02-nk-missing-self / ch04-cross-presentation
-const FIT = ['square', 'square'];
-const SLOT = 8;                              // the membrane slot the tracked cup travels to
-const WHITE = '#FFFFFF';
-const BG = '#0B1024';
+const ID = 'ch04-mhc1-pathway';
+const { g, el, fx, INK, ROLE, mix, solid, dot, rrect, circleD, polyD } = F;
+const MOVE = F.EASE.move;
+const FADE = F.EASE.fade;
+const EM = { S: 1, C: 0.5, F: 0.24, O: 0 };
+const LIFT0 = 3;                       // nm: the receptor's lift before it comes down (loupe 6)
 
+// ================================================================== the model
 const SCENARIOS = [
   { value: 'healthy', label: 'Healthy' },
   { value: 'virus', label: 'Virus-infected' },
   { value: 'mutated', label: 'Mutated (cancer)' },
   { value: 'shuttered', label: 'Window shuttered' },
 ];
-
-/** What the twelve display slots hold in each scenario (null = no cup at all). */
+const SLOT = 6;                        // the surface slot the loaded molecule travels to
+const VIRAL2 = 2;                      // the virus scenario's other viral slot
+/** what the twelve surface slots hold (null: no class I there) */
 function display(scen) {
   if (scen === 'shuttered') return Array(12).fill(null);
   const d = Array(12).fill('self');
-  if (scen === 'virus') { d[SLOT] = 'viral'; d[SLOT + 2] = 'viral'; }
+  if (scen === 'virus') { d[SLOT] = 'viral'; d[VIRAL2] = 'viral'; }
   if (scen === 'mutated') d[SLOT] = 'neo';
   return d;
 }
-const special = (scen) => (scen === 'virus' ? 'viral' : scen === 'mutated' ? 'neo' : 'self');
-const PEP = { self: PALETTE.selfPeptide, viral: PALETTE.virus, neo: PALETTE.foreignPeptide };
-const mhcPeptide = (kind) => (kind === 'viral' ? PALETTE.virus : kind === 'neo' ? 'neo' : 'self');
+/** the kind of the fragment that is loaded (A) */
+const kindA = (scen) => (scen === 'virus' ? 'viral' : scen === 'mutated' ? 'neo' : scen === 'shuttered' ? 'viral' : 'self');
+const infected = (scen) => scen === 'virus' || scen === 'shuttered';
+const hostOf = (scen) => (scen === 'mutated' ? 'cancer' : 'healthy');
+const MHC_PEP = { self: 'self', viral: 'foreign', neo: 'neo' };
 
-// ------------------------------------------------------------------ layouts
-// Everything is placed in viewBox units; 'wide' ≥ 700 px stage, 'tall' below (portrait, the
-// production line runs top → bottom and the T-cell lane is pinned to the bottom edge).
-const LAYOUTS = {
-  wide: {
-    vb: [1000, 640], side: 'top',
-    mem: { y0: 178, sag: 22, cx: 500, half: 500 },
-    cup: 42, cupX: (i) => 236 + i * 56,
-    lane: { y: 76, x0: 70, step: 18 }, tR: 30, tPol: 90,
-    proteins: [[168, 318], [150, 372], [104, 300], [96, 356], [122, 414]], protR: 4.3,
-    prot: { x: 300, y: 342, size: 72, rot: 90 }, protIn: [236, 342], protOut: [360, 342],
-    frags: [[386, 290, -8], [452, 276, 10], [516, 294, -4], [392, 336, 14], [452, 334, -12], [512, 352, 6], [384, 384, 6], [446, 392, -6], [510, 408, -14], [424, 434, 8]],
-    fragR: 2.9, A: 5, B: 8,
-    er: { x: 776, y: 366, w: 340, h: 200, seed: 3 }, gateAngle: 180, gateRot: -90, gate: 44,
-    erCup: 50, erCups: [[690, 440], [772, 446], [854, 440]], load: 0, hoverDy: -64,
-    nucleus: { x: 112, y: 612, r: 120 },
-    virus: [[58, 252, 14], [228, 262, 6], [70, 470, 5]],
-    labels: {
-      proteins: { x: 134, y: 262 },
-      shredder: { x: 300, y: 410, chip: 'an enzyme complex that cleaves proteins into short peptides' },
-      gate: { x: 586, y: 302, chip: 'transporter associated with antigen processing', leader: 'gate' },
-      bay: { x: 800, y: 300, chip: 'the compartment where MHC class I is assembled and loaded' },
-      empty: { x: 800, y: 324, small: true },
-      shop: { x: 930, y: 118, chip: 'molecular name: MHC class I', leader: 'cup11' },
-      note1: { x: 456, y: 474, small: true }, note2: { x: 456, y: 492, small: true },
-      blocked: { x: 520, y: 470, small: true },
-      none: { x: 520, y: 222, small: true },
-      report: { x: 684, y: 26, small: true },
-      missing: { x: 700, y: 126, anchor: 'start' },
-    },
-    nk: { from: [1090, 84], to: 7 }, tLabel: 'right',
-  },
-  tall: {
-    vb: [420, 770], side: 'bottom',
-    mem: { y0: 614, sag: 14, cx: 210, half: 210 },
-    cup: 28, cupX: (i) => 45 + i * 30,
-    lane: { y: 708, x0: 40, step: 10 }, tR: 26, tPol: -90,
-    proteins: [[70, 124], [104, 112], [36, 74], [80, 70], [124, 64]], protR: 3.7,
-    prot: { x: 96, y: 206, size: 54, rot: 90 }, protIn: [46, 206], protOut: [150, 206],
-    frags: [[210, 146, -8], [282, 132, 10], [354, 146, 6], [214, 192, 14], [292, 184, -12], [262, 232, 6], [368, 198, -6], [196, 238, 8], [338, 242, -10], [346, 100, 4]],
-    fragR: 2.5, A: 5, B: 8,
-    er: { x: 222, y: 400, w: 330, h: 172, seed: 3 }, gateAngle: -90, gateRot: 0, gate: 34,
-    erCup: 40, erCups: [[150, 462], [222, 468], [294, 462]], load: 2, hoverDy: -50,
-    nucleus: { x: -8, y: 560, r: 64 },
-    virus: [[178, 74, 11], [30, 268, 5], [140, 292, 5]],
-    labels: {
-      proteins: { x: 16, y: 18, anchor: 'start' },
-      shredder: { x: 96, y: 252, chip: 'an enzyme complex that cleaves proteins into short peptides' },
-      gate: { x: 120, y: 298, chip: 'transporter associated with antigen processing', leader: 'gate' },
-      bay: { x: 222, y: 352, chip: 'the compartment where MHC class I is assembled and loaded' },
-      empty: { x: 222, y: 374, small: true },
-      shop: { x: 336, y: 760, chip: 'molecular name: MHC class I' },
-      note1: { x: 322, y: 282, small: true }, note2: { x: 322, y: 298, small: true },
-      blocked: { x: 316, y: 270, small: true },
-      none: { x: 230, y: 574, small: true },
-      report: { x: 150, y: 760, small: true },
-      missing: { x: 250, y: 760 },
-    },
-    nk: { from: [480, 708], to: 10, label: 'below' }, tLabel: 'right',
-  },
+// The ten fragments: lengths vary (8–14); A (index 1) and B (index 5) survive. A is 11 residues and
+// ERAP trims two from its start in the ER; B's residue 2 is a square anchor that no round pocket takes.
+const LEN = [9, 11, 8, 14, 10, 9, 13, 8, 12, 10];
+const A = 1, B = 5, TRIM = 2;
+const CUTS = { 0: [2, 1, 3, 2, 1], 2: [1, 3, 2, 2], 3: [3, 2, 1, 3, 2, 3], 4: [2, 3, 1, 2, 2], 6: [3, 1, 2, 3, 2, 2], 7: [2, 2, 1, 3], 8: [1, 2, 3, 2, 2, 2], 9: [3, 2, 2, 1, 2] };
+const PEPTIDASE_ON = [3, 6, 9];        // doomed fragments that show a peptidase at a cut
+const VIRAL_FRAGS = [0, 3, 7];         // other fragments from viral proteins (infected cells)
+
+// ================================================================== text (captions are the draft's)
+const SCEN_NAME = { healthy: 'Healthy body cell', virus: 'Virus-infected body cell', mutated: 'Cancer cell: one mutation shown', shuttered: 'Infected cell, TAP blocked' };
+const SCEN_SHORT = { healthy: 'Healthy body cell', virus: 'Virus-infected cell', mutated: 'Cancer cell', shuttered: 'Infected, TAP blocked' };
+const ILLUS = 'Illustrative: 12 slots stand in for a few thousand different peptides on ~200,000 molecules.';
+const NEO_NOTE = 'In a real tumor cell, one neoantigen would be about one in several thousand different peptides — which is why it is so easy to miss.';
+const COUNT = {
+  pending: ['Nothing displayed yet', 'loaded class I reaches the surface at step 5'],
+  healthy: ['12 self of 12', 'all from the cell’s own proteins'],
+  virus: ['2 viral of 12', 'the rest are self'],
+  mutated: ['1 mutated of 12', 'the rest are self'],
+  shuttered: ['Almost none on display', 'little class I reaches the surface'],
+};
+// the tally's lines, per step (index 1..5; step 6 keeps step 5's); shuttered from step 3 on
+const SHOWN = [null, 'Shown: 2 of 10 survive.', 'Shown: 2 of 10 enter the ER.', 'Shown: 1 of 10 stays bound.', 'Shown: 1 of 10 on display.'];
+const SHOWN_SHUT = [null, 'Shown: 2 of 10 survive.', 'Shown: none enters the ER.', 'Shown: none binds class I.', 'Shown: none on display.'];
+const REAL = 'Real: about 1 in 5,000 survives to the display.';
+const REAL_SHUT = 'With TAP blocked: almost none.';
+// the line under the caption (a scenario's change to the steps)
+const SCEN_LINE = {
+  virus: 'The virus’s own proteins are degraded and presented too, so viral fragments appear in the window (2 of the 12 slots here; in a real cell, a small minority), and a killer T cell specific for one of them recognizes it.',
+  mutated: 'One typo in one protein can give one changed fragment among thousands on display: a neoantigen a killer T cell can recognize, but easy to miss.',
+  shuttered: 'A viral protein blocks TAP, so almost no peptide-loaded MHC class I reaches the surface. A killer T cell finds nothing to recognize, but an NK cell detects the missing self.',
+};
+// names (namer): a name and one to three short gloss lines
+const NAMES = {
+  protein: ['Protein', (s) => (infected(s) ? 'A folded chain of amino acids: one of the cell’s own, or one the virus makes in it.' : s === 'mutated' ? 'A folded chain of amino acids. One carries a changed residue (vermilion): the mutation.' : 'A folded chain of amino acids, worn out, surplus or made wrong.')],
+  proteasome: ['Proteasome', 'A barrel of protein-cutting enzymes. Proteins enter at one end and leave as short fragments.'],
+  fragment: ['Peptide fragment', 'A short piece of a protein, 8 to 14 amino acids long here.'],
+  peptidase: ['Peptidase', 'An enzyme in the cytosol that cuts fragments down to single amino acids, which are recycled.'],
+  tap: ['TAP', 'Transporter associated with antigen processing: a pump in the ER membrane that moves fragments into the ER.'],
+  plug: ['Viral protein blocking TAP', 'Herpes simplex virus makes one, ICP47, early in infection.'],
+  er: ['Endoplasmic reticulum (ER)', 'The compartment where proteins bound for the surface are assembled, and class I is loaded.'],
+  mhcER: ['Empty class I', 'MHC class I in the ER membrane, its groove open. It binds and releases peptides until one stays.'],
+  erap: ['ERAP', 'An enzyme in the ER that trims a fragment that arrives too long.'],
+  window: ['MHC class I: the shop window', 'A loaded molecule at the surface, its peptide facing out, where a T cell can touch it.'],
+  tcell: ['Activated killer T cell', 'Patrols tissue and reads the display by contact; each of its receptors fits one peptide–MHC.'],
+  nk: ['NK cell', 'Detects, and can kill, cells that have lost their class I: missing self (Chapter 2).'],
+  virus: ['Virus', 'It replicates inside the cell, and its proteins are degraded like the cell’s own.'],
+  groove: ['Class I groove, from above', 'Its floor has two round pockets; a peptide stays only if its anchors fit them.'],
+  pepB: ['Peptide with a square anchor', 'Its residue 2 is a square; no round pocket takes it, so the peptide is released.'],
+  pepA: ['Peptide with two circle anchors', 'Nine residues; its circle anchors (residues 2 and 9) sit down in the round pockets.'],
+  tcr: ['T-cell receptor', 'Its loops (gold) touch the peptide and the groove’s walls. One clone fits one peptide–MHC.'],
+  pmhc: ['Peptide–MHC', 'Class I holding its peptide: what the receptor reads.'],
+  readout: ['What’s in the window', 'One slot for each surface molecule drawn here, marked by its peptide’s origin.'],
 };
 
-// ------------------------------------------------------------------ figure CSS
-const CSS = `
-[data-figure="ch04-mhc1-pathway"] .mp-scen { margin: 0 0 var(--s-3); }
-[data-figure="ch04-mhc1-pathway"].mp-tall .mp-scen .segmented { display: flex; width: 100%; }
-[data-figure="ch04-mhc1-pathway"].mp-tall .mp-scen .segmented__track { display: grid; grid-template-columns: 1fr 1fr; width: 100%; border-radius: var(--r-lg); }
-[data-figure="ch04-mhc1-pathway"].mp-tall .mp-scen .segmented__opt { justify-content: center; height: 2.75rem; border-radius: var(--r-md); }
-[data-figure="ch04-mhc1-pathway"] .mp-readout {
-  font-family: var(--font-ui); color: var(--stage-dark-ink, #E8ECF6);
-  background: rgb(11 16 36 / 0.82); border: 1px solid rgb(201 211 232 / 0.18); border-radius: var(--r-md);
-  padding: 0.55rem 0.7rem 0.6rem; box-sizing: border-box;
+// ================================================================== layouts
+const LAYOUTS = { desktop: { w: 1152, h: 700 }, tablet: { w: 600, h: 910 }, compact: { w: 328, h: 900 } };
+
+function geom(name) {
+  if (name === 'desktop') {
+    const s = 5.5, mem = 228;
+    return {
+      name, row: true, W: 1152, H: 700, s, mem,
+      head: { x: 24, y: 34 }, illus: { x: 330, y: 34, chars: 0 },
+      rd: { x: 24, y: 64, cell: 30, gap: 4, keyX: 238, keyY: 86, head: 166 },
+      tally: { x: 400, y: 72, cell: 14, gap: 6, lines: 1 },
+      slotX: (i) => 380 + i * 66.4,
+      bead: { r: 4.2, step: 8.8 },
+      prot: { x: 210, y: 392, s: 6.2 },
+      proteins: [[44, 350, 15], [44, 410, 15], [24, 300, 15], [28, 472, 20]],
+      frags: [[372, 270, -4], [530, 312, 5], [350, 340, 7], [478, 372, -5], [364, 436, 3], [570, 452, -4], [392, 514, -6], [540, 540, 5], [380, 600, 2], [536, 628, -3]],
+      er: { x: 720, y: 404, w: 408, h: 276 },
+      erXs: [778.4, 850, 921, 992, 1063], k0: 0,
+      tap: { x: 720, y: 500, ang: 0, k: 1.15 },
+      wait: { A: [900, 584, 0], B: [904, 522, -4] },
+      pile: { A: [626, 462, -2], B: [630, 540, 3] },
+      tc: { wait: [1052, 122], r: 32, waitPol: 170 },
+      nk: { r: 34, x: 1040, dy: 8, from: [110, -40] },
+      tcShut: 6,
+      virions: [[52, 566, 11], [128, 612, 9], [56, 650, 9]],
+      lp4: { cx: 404, cy: 448, r: 176, u: 22, gy: 42 },
+      lp6: { cx: 520, cy: 466, r: 164, s: 8.6 },
+      neo: { x: 400, y: 76, chars: 52 },
+      lab: {
+        proteins: { x: 24, y: 262 },
+        proteasome: { x: 210, y: 462, anchor: 'middle' },
+        fragments: { x: 430, y: 252 },
+        peptidase: { x: 150, y: 574 },
+        survivors: { x: 650, y: 330 },
+        tap: { x: 596, y: 592 },
+        er: { x: 744, y: 438 },
+        blocked: { x: 500, y: 606 },
+        erap: { x: 962, y: 552 },
+        empty: { x: 900, y: 470 },
+        wait: { x: 744, y: 488 },
+        window: { x: 690, y: 104 },
+        none: { x: 400, y: 196 },
+        tcell: { x: 838, y: 100 },
+        tcellShut: { x: 548, y: 100 },
+        nk: { x: 856, y: 118 },
+        viral2: { x: 380, y: 112 },
+      },
+    };
+  }
+  if (name === 'tablet') {
+    const s = 4.2, mem = 312;
+    return {
+      name, row: false, W: 600, H: 910, s, mem,
+      head: { x: 24, y: 30 }, illus: { x: 24, y: 52, chars: 62 },
+      rd: { x: 24, y: 98, cell: 28, gap: 4, keyX: 226, keyY: 122, head: 198 },
+      tally: { x: 330, y: 98, cell: 14, gap: 6, lines: 2 },
+      slotX: (i) => 40 + i * 47.3,
+      bead: { r: 3.8, step: 8 },
+      prot: { x: 176, y: 404, s: 5.4 },
+      proteins: [[34, 380, 15], [34, 434, 15], [24, 330, 12], [28, 500, 20]],
+      frags: [[300, 346, -4], [452, 372, 5], [290, 420, 7], [440, 448, -5], [300, 496, 3], [500, 520, -4], [290, 572, -6], [460, 596, 5], [316, 630, 2], [480, 640, -3]],
+      er: { x: 24, y: 668, w: 552, h: 216 },
+      erXs: [134, 229, 323.8, 419, 514], k0: 2,
+      tap: { x: 150, y: 668, ang: 90, k: 1.05 },
+      wait: { A: [420, 780, 0], B: [420, 742, -4] },
+      pile: { A: [106, 616, 86], B: [196, 620, 94] },
+      tc: { wait: [548, 230], r: 28, waitPol: 170 },
+      nk: { r: 30, x: 516, dy: 6, from: [60, -40] },
+      tcShut: 5,
+      virions: [[40, 600, 9], [72, 628, 8], [36, 640, 7]],
+      lp4: { cx: 300, cy: 486, r: 164, u: 20, gy: 36, line: true },
+      lp6: { cx: 300, cy: 504, r: 168, s: 8, line: true },
+      neo: { x: 330, y: 98, chars: 40 },
+      lab: {
+        proteins: { x: 84, y: 342 },
+        proteasome: { x: 176, y: 470, anchor: 'middle' },
+        fragments: { x: 390, y: 338 },
+        peptidase: { x: 24, y: 548 },
+        survivors: { x: 470, y: 470 },
+        tap: { x: 196, y: 640 },
+        er: { x: 44, y: 704 },
+        blocked: { x: 180, y: 548 },
+        erap: { x: 470, y: 800 },
+        empty: { x: 360, y: 724 },
+        wait: { x: 44, y: 752 },
+        window: { x: 24, y: 246 },
+        none: { x: 24, y: 262 },
+        tcell: { x: 372, y: 214 },
+        tcellShut: { x: 24, y: 252 },
+        nk: { x: 470, y: 214, anchor: 'end' },
+        viral2: { x: 24, y: 244 },
+      },
+    };
+  }
+  const s = 2.8, mem = 312;
+  return {
+    name, row: false, W: 328, H: 900, s, mem,
+    head: { x: 16, y: 24 }, illus: { x: 16, y: 176, chars: 50 },
+    rd: { x: 16, y: 48, cell: 25, gap: 4, keyX: 198, keyY: 72, head: 138 },
+    tally: { x: 16, y: 812, cell: 12, gap: 5, lines: 2, narrow: true },
+    slotX: (i) => 24 + i * 25.5,
+    bead: { r: 3, step: 6.4 },
+    prot: { x: 128, y: 400, s: 4 },
+    proteins: [[16, 386, 12], [16, 418, 12], [16, 352, 12]],
+    frags: [[256, 428, -3], [264, 372, 3], [254, 456, 5], [262, 484, -4], [90, 492, 3], [260, 400, -3], [258, 512, -5], [96, 522, 4], [84, 552, 2], [256, 540, -3]],
+    er: { x: 16, y: 632, w: 296, h: 158 },
+    erXs: [57, 117, 177, 237, 297], k0: 2,
+    tap: { x: 252, y: 632, ang: 90, k: 0.9 },
+    wait: { A: [236, 716, 0], B: [236, 688, -4] },
+    pile: { A: [216, 590, 84], B: [290, 592, 96] },
+    tc: { wait: [290, 262], r: 22, waitPol: 170 },
+    nk: { r: 24, x: 276, dy: 4, from: [40, -30] },
+    tcShut: 4,
+    virions: [[24, 466, 7], [24, 500, 6], [36, 532, 6]],
+    lp4: { cx: 164, cy: 472, r: 146, u: 15, gy: 22, line: true },
+    lp6: { cx: 164, cy: 474, r: 148, s: 6.2, line: true },
+    neo: { x: 16, y: 812, chars: 46 },
+    lab: {
+      proteins: { x: 16, y: 334 },
+      proteasome: { x: 128, y: 446, anchor: 'middle' },
+      fragments: { x: 196, y: 334 },
+      peptidase: { x: 16, y: 600 },
+      survivors: { x: 196, y: 336 },
+      tap: { x: 16, y: 600 },
+      er: { x: 32, y: 662 },
+      blocked: { x: 146, y: 498 },
+      erap: { x: 196, y: 738 },
+      empty: { x: 196, y: 662 },
+      wait: { x: 32, y: 710 },
+      window: { x: 16, y: 252 },
+      none: { x: 16, y: 272 },
+      tcell: { x: 212, y: 216 },
+      tcellShut: { x: 16, y: 210 },
+      nk: { x: 312, y: 210, anchor: 'end' },
+      viral2: { x: 16, y: 210 },
+    },
+  };
 }
-[data-figure="ch04-mhc1-pathway"] .fig__stage > .mp-readout { position: absolute; z-index: 4; right: 1.4%; bottom: 2.2%; width: 34.5%; }
-[data-figure="ch04-mhc1-pathway"] .mp-below > .mp-readout { margin-top: var(--s-2); background: #0F1630; }
-[data-figure="ch04-mhc1-pathway"] .mp-readout__title { margin: 0 0 0.35rem; font-size: var(--text-2xs); font-weight: 650; letter-spacing: 0.08em; text-transform: uppercase; color: var(--stage-dark-ink-2, #B9C1D6); }
-[data-figure="ch04-mhc1-pathway"] .mp-slots { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 3px; list-style: none; margin: 0; padding: 0; }
-[data-figure="ch04-mhc1-pathway"] .mp-slot { aspect-ratio: 1; display: grid; place-items: center; border-radius: 5px; background: rgb(201 211 232 / 0.07); border: 1px solid rgb(201 211 232 / 0.22); }
-[data-figure="ch04-mhc1-pathway"] .mp-slot--empty { background: transparent; border-style: dashed; border-color: rgb(201 211 232 / 0.35); }
-[data-figure="ch04-mhc1-pathway"] .mp-slot--viral { border-color: rgb(255 77 94 / 0.6); }
-[data-figure="ch04-mhc1-pathway"] .mp-slot--neo { border-color: rgb(255 61 127 / 0.75); box-shadow: 0 0 8px rgb(255 61 127 / 0.45); }
-[data-figure="ch04-mhc1-pathway"] .mp-slot svg { width: 78%; height: 78%; overflow: visible; }
-[data-figure="ch04-mhc1-pathway"] .mp-key { display: flex; flex-wrap: wrap; gap: 0.2rem 0.75rem; margin: 0.4rem 0 0; font-size: var(--text-2xs); color: var(--stage-dark-ink-2, #B9C1D6); }
-[data-figure="ch04-mhc1-pathway"] .mp-key span { display: inline-flex; align-items: center; gap: 0.25rem; }
-[data-figure="ch04-mhc1-pathway"] .mp-key svg { width: 0.85rem; height: 0.85rem; overflow: visible; }
-[data-figure="ch04-mhc1-pathway"] .mp-readout p.mp-small { margin: 0.35rem 0 0; font-size: var(--text-2xs); line-height: 1.4; color: var(--stage-dark-ink-3, #8E97B0); }
-[data-figure="ch04-mhc1-pathway"] .mp-readout p.mp-neo { margin: 0.3rem 0 0; font-size: var(--text-2xs); line-height: 1.4; color: var(--stage-dark-ink, #E8ECF6); }
-[data-figure="ch04-mhc1-pathway"] .mp-readout [hidden] { display: none; }
-[data-figure="ch04-mhc1-pathway"] .mp-chip { cursor: pointer; }
-[data-figure="ch04-mhc1-pathway"] .mp-scen-line { margin: var(--s-2) 0 0; color: var(--ink); }
-[data-figure="ch04-mhc1-pathway"] .mp-scen-line b { font-family: var(--font-ui); font-size: var(--text-xs); font-weight: 650; letter-spacing: var(--tracking-caps); text-transform: uppercase; color: var(--accent); margin-right: 0.4em; }
-[data-figure="ch04-mhc1-pathway"] .mp-scen-line[hidden] { display: none; }
-[data-figure="ch04-mhc1-pathway"] .mp-chip:focus { outline: none; }
-[data-figure="ch04-mhc1-pathway"] .mp-chip:focus-visible circle { stroke: var(--stage-focus); stroke-width: 2.5; }
+
+// ================================================================== parts the kit lacks (kit requests)
+const ROLE_OF = { self: 'pep', viral: 'hot', neo: 'pep' };
+
+/** a string of beads along the x axis, centred on 0; roles[i] and shapes[i] ('circle' | 'square') per bead */
+function beadString(p, idx, { xs, r, roles, shapes }) {
+  const grp = g(p);
+  if (idx.length > 1) {
+    const allHot = idx.every((i) => roles[i] === 'hot');
+    el('line', { x1: fx(xs(idx[0])), y1: 0, x2: fx(xs(idx[idx.length - 1])), y2: 0, stroke: (allHot ? ROLE.hot : ROLE.pep).sh, 'stroke-width': fx(r * 0.7), 'stroke-linecap': 'round' }, grp);
+  }
+  for (const i of idx) {
+    if (shapes?.[i] === 'square') solid(grp, F.shapeD('square', xs(i), 0, r * 0.98), roles[i], { size: 2 * r, line: true, lw: 1 });
+    else dot(grp, xs(i), 0, r, roles[i]);
+  }
+  return grp;
+}
+
+/** a folded protein: a meander of n bead positions from (x, y) */
+function fold(x, y, n, step, w = 5) {
+  const pts = [];
+  for (let i = 0; i < n; i++) {
+    const row = Math.floor(i / w), k = i % w, c = row % 2 ? w - 1 - k : k;
+    pts.push([x + c * step + (row % 2 ? -1.5 : 1.5), y + row * step * 0.95 + Math.sin(i * 1.7) * 1.2]);
+  }
+  return pts;
+}
+
+/** TAP, the peptide pump, across a membrane at (x, y): two halves round a channel, their nucleotide-
+ *  binding domains on the cytosol side. ang 0: the membrane vertical, the cytosol to the left; 90: the
+ *  membrane horizontal, the cytosol above. plug: a viral protein in the channel's mouth.
+ *  → { grp, plug, at: { mouth, exit, block, side } } (stage points) */
+function tap(p, { x, y, ang = 0, k = 1, plug = false }) {
+  const grp = g(p);
+  const inner = g(grp, ang ? { transform: `rotate(${ang} ${fx(x)} ${fx(y)})` } : {});
+  for (const sg of [-1, 1]) {
+    solid(inner, rrect(x - 3 * k, y + sg * 12 * k, 34 * k, 18 * k, 6 * k), 'rcpt', { size: 18 * k, line: true, lw: 1.2, rot: ang });
+    solid(inner, circleD(x - 25 * k, y + sg * 13 * k, 10 * k), 'rcpt', { size: 20 * k, line: true, lw: 1.2, rot: ang });
+  }
+  let plugG = null;
+  if (plug) {
+    plugG = g(inner);
+    solid(plugG, rrect(x - 31 * k, y, 24 * k, 12 * k, 5 * k), 'hot', { size: 12 * k, line: true, lw: 1.2, rot: ang });
+  }
+  const R = (u, v) => {
+    const a = (ang * Math.PI) / 180;
+    return [x + u * Math.cos(a) - v * Math.sin(a), y + u * Math.sin(a) + v * Math.cos(a)];
+  };
+  return { grp, plug: plugG, at: { mouth: R(-40 * k, 0), exit: R(20 * k, 0), block: R(-46 * k, 0), side: R(-25 * k, 24 * k), R } };
+}
+
+/** ⊣ in the brake carmine (rule 10: a blocked step): a stem ending on a bar at (x, y), along ang */
+function blockMark(p, { x, y, ang = 0, len = 20, bar = 16 }) {
+  const grp = g(p, ang ? { transform: `rotate(${ang} ${fx(x)} ${fx(y)})` } : {});
+  const c = ROLE.brake.lit;
+  el('line', { x1: x - len, y1: y, x2: x, y2: y, stroke: c, 'stroke-width': 2.4, 'stroke-linecap': 'round' }, grp);
+  el('line', { x1: x, y1: y - bar / 2, x2: x, y2: y + bar / 2, stroke: c, 'stroke-width': 3, 'stroke-linecap': 'round' }, grp);
+  return grp;
+}
+
+/** the mutation's origin icon: three strokes crossing (hot) */
+function asterisk(p, { x, y, r = 6, color = ROLE.hot.sh, w = 2 }) {
+  const grp = g(p);
+  for (let i = 0; i < 3; i++) {
+    const a = ((i * 60 + 90) * Math.PI) / 180;
+    el('line', { x1: fx(x - Math.cos(a) * r), y1: fx(y - Math.sin(a) * r), x2: fx(x + Math.cos(a) * r), y2: fx(y + Math.sin(a) * r), stroke: color, 'stroke-width': w, 'stroke-linecap': 'round' }, grp);
+  }
+  return grp;
+}
+
+/** the readout's origin icons: a self dot, a viral spiked hexagon, a mutated asterisk */
+function originIcon(p, { kind, x, y, r = 6 }) {
+  if (kind === 'self') return dot(p, x, y, r * 0.62, 'pep');
+  if (kind === 'viral') {
+    const grp = g(p);
+    const sp = [];
+    for (let i = 0; i < 6; i++) {
+      const a = ((i * 60 + 30) * Math.PI) / 180;
+      el('line', { x1: fx(x + Math.cos(a) * r * 0.78), y1: fx(y + Math.sin(a) * r * 0.78), x2: fx(x + Math.cos(a) * r * 1.22), y2: fx(y + Math.sin(a) * r * 1.22), stroke: ROLE.hot.sh, 'stroke-width': Math.max(1.2, r * 0.22), 'stroke-linecap': 'round' }, grp);
+      sp.push(F.polar(x, y, r * 0.8, i * 60));
+    }
+    solid(grp, polyD(sp, true), 'hot', { size: 2 * r, e: Math.max(1, r * 0.16) });
+    return grp;
+  }
+  return asterisk(p, { x, y, r: r * 1.05, w: Math.max(1.8, r * 0.34) });
+}
+
+/** a trimming enzyme: a grey disc with a wedge-shaped cleft opening toward ang (deg) */
+function peptidase(p, { x, y, r = 8, ang = 90 }) {
+  const a0 = ((ang - 28) * Math.PI) / 180, a1 = ((ang + 28) * Math.PI) / 180;
+  const d = `M${fx(x)},${fx(y)}L${fx(x + Math.cos(a1) * r)},${fx(y + Math.sin(a1) * r)}A${fx(r)},${fx(r)} 0 1 1 ${fx(x + Math.cos(a0) * r)},${fx(y + Math.sin(a0) * r)}Z`;
+  const grp = g(p);
+  solid(grp, d, 'linker', { size: 2 * r, line: true, lw: 1 });
+  return grp;
+}
+
+/** the ER in section: a rounded compartment, its membrane cased in the host's line, ribosomes on its
+ *  cytosolic face (skipping the stretch round TAP) */
+function erLumen(p, { x, y, w, h, host, row, tapAt }) {
+  const t = F.tone(host, 'subject'), grp = g(p);
+  const d = rrect(x + w / 2, y + h / 2, w, h, 24);
+  el('path', { d, fill: mix(t.wash, INK.paper, 0.5), class: 'fk-ground' }, grp);
+  el('path', { d, fill: 'none', stroke: mix(t.line, t.wash, 0.18), 'stroke-width': 6 }, grp);
+  el('path', { d, fill: 'none', stroke: mix(t.wash, INK.paper, 0.2), 'stroke-width': 1.6 }, grp);
+  const rib = { lit: mix(t.line, t.nuc, 0.4), sh: t.line };
+  for (let xx = x + 40; xx < x + w - 30; xx += 22) {
+    if (!row && Math.abs(xx - tapAt[0]) < 40) continue;
+    dot(grp, xx, y - 7, 2.2, rib);
+  }
+  return { grp, floor: y + h - 3 };
+}
+
+// ================================================================== CSS (scoped)
+const CSS = `
+[data-figure="${ID}"] .mp-scen-ctl { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; }
+[data-figure="${ID}"].is-compact .mp-scen-ctl .segmented { display: flex; width: 100%; }
+[data-figure="${ID}"].is-compact .mp-scen-ctl .segmented__track { display: grid; grid-template-columns: 1fr 1fr; width: 100%; border-radius: var(--r-lg); }
+[data-figure="${ID}"].is-compact .mp-scen-ctl .segmented__opt { justify-content: center; height: 2.75rem; border-radius: var(--r-md); }
+[data-figure="${ID}"] .mp-scen-line { margin: var(--s-3) 0 0; max-width: var(--measure); font-family: var(--font-body); font-size: var(--text-sm); line-height: 1.55; color: var(--ink-2); }
+[data-figure="${ID}"] .mp-scen-line b { font-family: var(--font-ui); font-size: var(--text-xs); font-weight: 650; letter-spacing: var(--tracking-caps); text-transform: uppercase; color: var(--accent); margin-right: 0.4em; }
+[data-figure="${ID}"] .mp-scen-line[hidden] { display: none; }
+[data-figure="${ID}"] .mp-named .mp-labels, [data-figure="${ID}"] .mp-named .fk-loupe-labels { opacity: 0; }
 `;
 
-// ------------------------------------------------------------------ small local glyphs
-/** Origin icon: self = plain dot · viral = small spiked hexagon · neo = asterisk. Centred, size = width. */
-function originIcon(kind, size = 12) {
-  const g = el('g', { 'data-part': 'origin', 'data-origin': kind });
-  const r = size / 2;
-  if (kind === 'viral') {
-    let d = '', sp = '';
-    for (let i = 0; i < 6; i++) {
-      const a = (i / 6) * Math.PI * 2 + Math.PI / 6;
-      d += `${i ? 'L' : 'M'}${(Math.cos(a) * r * 0.56).toFixed(2)} ${(Math.sin(a) * r * 0.56).toFixed(2)}`;
-      sp += `M${(Math.cos(a) * r * 0.62).toFixed(2)} ${(Math.sin(a) * r * 0.62).toFixed(2)}L${(Math.cos(a) * r).toFixed(2)} ${(Math.sin(a) * r).toFixed(2)}`;
-    }
-    g.append(el('path', { d: sp, stroke: mix(PALETTE.virus, WHITE, 0.2), 'stroke-width': Math.max(1, size * 0.1), 'stroke-linecap': 'round' }));
-    g.append(el('path', { d: `${d}Z`, fill: PALETTE.virus, stroke: mix(PALETTE.virus, WHITE, 0.45), 'stroke-width': Math.max(0.6, size * 0.06), 'stroke-linejoin': 'round' }));
-  } else if (kind === 'neo') {
-    g.append(el('circle', { r: r * 1.25, fill: dotGlow(PALETTE.foreignPeptide, 0.6) }));
-    let d = '';
-    for (let i = 0; i < 3; i++) {
-      const a = (i / 3) * Math.PI + Math.PI / 2;
-      d += `M${(Math.cos(a) * r * 0.9).toFixed(2)} ${(Math.sin(a) * r * 0.9).toFixed(2)}L${(-Math.cos(a) * r * 0.9).toFixed(2)} ${(-Math.sin(a) * r * 0.9).toFixed(2)}`;
-    }
-    g.append(el('path', { d, stroke: mix(PALETTE.foreignPeptide, WHITE, 0.15), 'stroke-width': Math.max(1.3, size * 0.17), 'stroke-linecap': 'round' }));
-  } else {
-    g.append(el('circle', { r: r * 0.5, fill: mix(PALETTE.selfPeptide, BG, 0.05), stroke: mix(PALETTE.selfPeptide, WHITE, 0.35), 'stroke-width': Math.max(0.6, size * 0.06) }));
-  }
-  return g;
-}
-const iconSVG = (kind) => {
-  const s = el('svg', { viewBox: '-8 -8 16 16', 'aria-hidden': 'true' });
-  s.append(originIcon(kind, 13));
-  return s;
-};
-
-/** A peptide fragment: n beads; beads 2 and n are anchors (squares that fit this groove, or triangles). */
-function fragment({ n = 9, beadR = 2.9, kind = 'self', fits = true, seed = 1 }) {
-  const c = PEP[kind];
-  const foreign = kind !== 'self';
-  const g = el('g', { 'data-part': 'fragment', 'data-kind': kind });
-  const R = rng(seed, 'frag');
-  const sp = beadR * 2.15;
-  const pts = Array.from({ length: n }, (_, i) => [(i - (n - 1) / 2) * sp, Math.sin(i * 0.9 + R.range(0, 1)) * beadR * 0.45]);
-  if (kind === 'neo') g.append(el('ellipse', { rx: (n * sp) / 2 + beadR * 2, ry: beadR * 3.4, fill: dotGlow(c, 0.55) }));
-  const stroke = mix(c, WHITE, foreign ? 0.55 : 0.35);
-  const fill = foreign ? mix(c, WHITE, 0.1) : mix(c, BG, 0.1);
-  g.append(el('path', { d: `M${pts.map((p) => `${p[0].toFixed(2)} ${p[1].toFixed(2)}`).join('L')}`, fill: 'none', stroke, 'stroke-width': Math.max(0.6, beadR * 0.4), 'stroke-opacity': 0.75, 'stroke-linecap': 'round' }));
-  pts.forEach(([x, y], i) => {
-    const anchor = i === 1 || i === n - 1;
-    if (!anchor) {
-      g.append(el('circle', { cx: x.toFixed(2), cy: y.toFixed(2), r: beadR, fill, stroke, 'stroke-width': Math.max(0.5, beadR * 0.22) }));
-      return;
-    }
-    const ay = y + beadR * 1.15;   // anchors hang down: they drop into the groove's pockets
-    const s = beadR * 1.05;
-    const d = fits
-      ? `M${(x - s).toFixed(2)} ${(ay - s).toFixed(2)}h${(2 * s).toFixed(2)}v${(2 * s).toFixed(2)}h${(-2 * s).toFixed(2)}Z`
-      : `M${x.toFixed(2)} ${(ay + s * 1.1).toFixed(2)}L${(x + s * 1.15).toFixed(2)} ${(ay - s * 0.9).toFixed(2)}L${(x - s * 1.15).toFixed(2)} ${(ay - s * 0.9).toFixed(2)}Z`;
-    g.append(el('path', { d, fill: mix(c, BG, foreign ? 0.05 : 0.25), stroke, 'stroke-width': Math.max(0.5, beadR * 0.22), 'stroke-linejoin': 'round' }));
-  });
-  if (foreign) pts.slice(2, n - 2).forEach(([x, y]) => g.append(el('circle', { cx: x.toFixed(2), cy: y.toFixed(2), r: beadR * 0.36, fill: WHITE, 'fill-opacity': kind === 'neo' ? 0.85 : 0.35 })));
-  return g;
-}
-
-/** The shop window, drawn identically in ch02/ch04 figures. */
-const shopWindow = (size, kind) => mhc1({ size, peptide: kind == null ? 'none' : mhcPeptide(kind), pockets: POCKETS, anchors: kind == null ? undefined : FIT, stage: 'dark', detail: 'high' });
-
-export default function mount(fig, ctx) {
+// ================================================================== mount
+export default async function mount(fig, ctx) {
   const { gsap } = ctx;
-  if (!document.getElementById('css-ch04-mhc1-pathway')) document.head.append(ctx.h('style', { id: 'css-ch04-mhc1-pathway' }, CSS));
+  if (!document.getElementById(`${ID}-style`)) document.head.append(ctx.h('style', { id: `${ID}-style`, html: CSS }));
   ctx.tag('Not to scale');
   ctx.tag('Illustrative');
 
-  let layoutName = (ctx.width || fig.clientWidth) < 700 ? 'tall' : 'wide';
-  let L = LAYOUTS[layoutName];
   let scen = 'healthy';
-  const applyAspect = () => {
-    const a = L.vb[0] / L.vb[1];
-    if (layoutName === 'tall') ctx.setAspect(a, a);
-    else ctx.setAspect(a, LAYOUTS.tall.vb[0] / LAYOUTS.tall.vb[1]);
-    fig.classList.toggle('mp-tall', layoutName === 'tall');
-  };
-  applyAspect();
+  let E = null;
+  let stepper = null;
+  let st = null;
+  const stepIdx = () => (stepper ? stepper.index : 0);
 
-  const svg = ctx.createSVG({ viewBox: `0 0 ${L.vb[0]} ${L.vb[1]}`, interactive: true, label: 'Cross-section of a cell displaying protein fragments' });
-  const S_ = (tag, attrs, parent) => ctx.svg(tag, attrs, parent);
-
-  // ------------------------------------------------------------------ scenario control (above the stage)
-  const scenWrap = ctx.h('div', { class: 'mp-scen' });
-  ctx.stage.before(scenWrap);
-  ctx.ui.segmented({
-    label: 'Scenario', hideLabel: true, value: scen, parent: scenWrap, options: SCENARIOS,
-    onChange: (v) => { scen = v; renderReadout(); renderScenLine(); ctx.announce(`Scenario: ${SCENARIOS.find((s) => s.value === v).label}.`); stepper.rebuild(); },
+  const ORDER = [
+    ['protein', 'proteasome', 'fragment', 'tcell', 'readout'],
+    ['peptidase', 'fragment', 'proteasome', 'tcell', 'readout'],
+    ['tap', 'plug', 'er', 'mhcER', 'fragment'],
+    ['groove', 'pepA', 'pepB', 'mhcER', 'erap', 'er', 'tap', 'plug'],
+    ['window', 'readout', 'mhcER', 'er'],
+    ['tcell', 'tcr', 'pmhc', 'nk', 'window', 'readout', 'plug'],
+  ];
+  const names = F.namer(ctx, {
+    chars: 40,
+    order: () => ORDER[stepIdx()] || ORDER[0],
+    // a pinned card takes the stage's labels away, so no leader runs under it
+    onChange: (rec) => st?.root.classList.toggle('mp-named', !!rec && names.pinned),
   });
-
-  // ------------------------------------------------------------------ readout ("What's in the window")
-  const readout = ctx.h('div', { class: 'mp-readout', role: 'group', 'aria-label': 'What’s in the window' });
-  const slotsEl = ctx.h('ul', { class: 'mp-slots' });
-  const keyEl = ctx.h('p', { class: 'mp-key', 'aria-hidden': 'true' });
-  for (const [k, w] of [['self', 'self'], ['viral', 'viral'], ['neo', 'mutated']]) {
-    const sp = ctx.h('span');
-    sp.append(iconSVG(k), document.createTextNode(w));
-    keyEl.append(sp);
-  }
-  const neoNote = ctx.h('p', { class: 'mp-neo', hidden: true }, 'In a real tumor cell, one neoantigen would be about one in several thousand different peptides — which is why it is so easy to miss.');
-  readout.append(
-    ctx.h('p', { class: 'mp-readout__title' }, 'What’s in the window'),
-    slotsEl, keyEl,
-    ctx.h('p', { class: 'mp-small' }, 'Illustrative: 12 slots stand in for a few thousand different peptides on ~200,000 molecules.'),
-    neoNote,
-  );
-  const below = ctx.h('div', { class: 'mp-below' });
-  ctx.stage.after(below);
-  function renderReadout() {
-    const d = display(scen);
-    slotsEl.replaceChildren();
-    const names = { self: 'self fragment', viral: 'viral fragment', neo: 'mutated fragment (neoantigen)' };
-    d.forEach((k) => {
-      const li = ctx.h('li', { class: `mp-slot mp-slot--${k || 'empty'}`, 'aria-label': k ? names[k] : 'empty: no molecule on the surface' });
-      if (k) li.append(iconSVG(k));
-      slotsEl.append(li);
-    });
-    slotsEl.setAttribute('aria-label', scen === 'shuttered' ? 'All twelve slots empty' : `${d.filter((k) => k !== 'self').length} of 12 slots show an abnormal fragment`);
-    neoNote.hidden = scen !== 'mutated';
-  }
-  const placeReadout = () => { if (layoutName === 'tall') below.append(readout); else ctx.stage.append(readout); };
-  renderReadout();
-  placeReadout();
-
-  // ------------------------------------------------------------------ geometry helpers
-  const memY = (x) => {
-    const m = L.mem;
-    const k = ((x - m.cx) / m.half) ** 2;
-    return L.side === 'top' ? m.y0 + m.sag * k : m.y0 - m.sag * k;
+  const nameOf = (key, fill, extra = {}) => {
+    const [n, gl] = NAMES[key];
+    return { kind: key, name: n, gloss: typeof gl === 'function' ? () => gl(scen) : gl, fill, ...extra };
   };
-  /** Membrane slot i: base point, outward angle (deg, cup rotation) and head point. */
-  const slot = (i, size = L.cup) => {
-    const x = L.cupX(i);
-    const y = memY(x);
-    const m = L.mem;
-    const slope = (L.side === 'top' ? 2 : -2) * m.sag * (x - m.cx) / (m.half * m.half);
-    const rot = Math.atan(slope) / DEG + (L.side === 'top' ? 0 : 180);
-    const a = (rot - 90) * DEG;
-    const h = size * 0.9;
-    return { x, y, rot, head: { x: x + Math.cos(a) * h, y: y + Math.sin(a) * h, angle: rot + 90 } };
-  };
-  const out = L.side === 'top' ? -1 : 1;   // outward y-direction of the membrane
 
-  // ------------------------------------------------------------------ labels
-  function addLabel(parent, spec, text, opts = {}) {
-    const g = S_('g', { opacity: 0, style: 'visibility:hidden', 'data-label': opts.key || text }, parent);
-    const anchor = spec.anchor || 'middle';
-    const cls = spec.small ? 't-small t-halo' : 't-label t-halo';
-    const textEl = S_('text', { x: spec.x, y: spec.y, class: cls, 'text-anchor': anchor, 'dominant-baseline': 'middle', text }, g);
-    if (opts.leader) {
-      const [lx, ly] = opts.leader;
-      const sy = spec.y + (ly > spec.y ? 11 : -13);
-      S_('line', { class: 'leader', x1: spec.x, y1: sy, x2: lx, y2: ly }, g);
-      S_('circle', { class: 'leader-dot', cx: lx, cy: ly, r: 2.4 }, g);
-    }
-    if (spec.chip) {
-      let w = text.length * (spec.small ? 6.9 : 8.3);
-      try { const tw = textEl.getComputedTextLength(); if (tw > 0) w = tw; } catch (e) { /* not rendered yet */ }
-      const cx = anchor === 'middle' ? spec.x + w / 2 + 13 : anchor === 'start' ? spec.x + w + 13 : spec.x + 13;
-      const chip = S_('g', { class: 'mp-chip', tabindex: 0, role: 'button', 'aria-label': `${text}: ${spec.chip}`, transform: `translate(${cx.toFixed(1)} ${spec.y})` }, g);
-      S_('circle', { r: 14, fill: 'transparent' }, chip);
-      S_('circle', { r: 8.5, fill: 'rgba(201,211,232,0.12)', stroke: 'rgba(222,228,240,0.75)', 'stroke-width': 1.2 }, chip);
-      S_('text', { x: 0, y: 0.5, 'text-anchor': 'middle', 'dominant-baseline': 'middle', style: 'font-size:11px;font-weight:700;font-style:italic;fill:#E8ECF6', text: 'i' }, chip);
-      const show = () => ctx.tooltip.show(`<strong>${text}</strong> · ${spec.chip}`, chip);
-      const hide = () => ctx.tooltip.hide();
-      ctx.on(chip, 'pointerenter', show);
-      ctx.on(chip, 'pointerleave', hide);
-      ctx.on(chip, 'focus', show);
-      ctx.on(chip, 'blur', hide);
-      ctx.on(chip, 'click', show);
-      ctx.on(chip, 'keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); show(); } if (e.key === 'Escape') hide(); });
-    }
-    return g;
-  }
-  const showL = (tl, g, pos, d = 0.5) => tl.to(g, { autoAlpha: 1, duration: d, ease: 'power1.out' }, pos);
-  const hideL = (tl, g, pos, d = 0.4) => tl.to(g, { autoAlpha: 0, duration: d, ease: 'power1.in' }, pos);
+  // ================================================================ drawing
+  function draw(root, L) {
+    const G = geom(L.name);
+    const host = hostOf(scen), disp = display(scen), kA = kindA(scen), shut = scen === 'shuttered';
+    const e = { G, L, host, disp, kA, shut, st: {}, lab: {} };
+    const s = G.s, th = F.SYN.th * s, foot = G.mem - th / 2;
+    e.foot = foot;
+    const T = F.tone(host, 'subject');
 
-  // ------------------------------------------------------------------ the scene
-  let E = {};
-  const ambients = [];
+    // ---- layers (bottom to top)
+    const ground = g(root);
+    const cyto = g(root);
+    const surfL = g(root);
+    const moveL = g(root);
+    const cellsL = g(root);
+    const readL = g(root);
+    const loupeL = g(root);
+    const headL = g(root);
+    e.labs = g(root, { class: 'mp-labels' });
 
-  function cellBody(parent, cancer) {
-    const color = cancer ? PALETTE.cancer : PALETTE.healthy;
-    const T = tones(color, 'dark');
-    const [W, H] = L.vb;
-    const R = rng(cancer ? 9 : 4, 'xsec');
-    const lump = (x) => (cancer ? Math.sin(x * 0.021 + 1.3) * 6 + Math.sin(x * 0.047 + R.range(0, 3)) * 3.5 : 0);
-    const top = [];
-    for (let x = -40; x <= W + 40; x += 16) top.push([x, memY(x) + lump(x) * (L.side === 'top' ? 1 : -1)]);
-    const farY = L.side === 'top' ? H + 60 : -60;
-    const d = `M${top.map((p) => `${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join('L')}L${W + 40} ${farY}L-40 ${farY}Z`;
-    // Cytoplasm as a luminous haze of the cell's own color over the navy stage (polish: the old
-    // opaque darkened-sand fill read as an off-palette muddy brown). Strongest just under the membrane.
-    const a = cancer ? [0.34, 0.24, 0.13, 0.08] : [0.3, 0.2, 0.1, 0.06];
-    const fill = linear(`mp-xsec-${cancer ? 'c' : 'h'}-${L.side}`, L.side === 'top'
-      ? [[0, color, a[0]], [0.035, color, a[1]], [0.4, color, a[2]], [1, color, a[3]]]
-      : [[0, color, a[3]], [0.6, color, a[2]], [0.965, color, a[1]], [1, color, a[0]]],
-    { x1: 0, y1: 0, x2: 0, y2: 1 });
-    const g = S_('g', { 'data-part': 'cell' }, parent);
-    S_('path', { d, fill }, g);
-    // faint cytoplasm texture
-    let dots = '';
-    for (let i = 0; i < 40; i++) {
-      const x = R.range(10, W - 10), y = L.side === 'top' ? R.range(memY(x) + 30, H - 10) : R.range(10, memY(x) - 30);
-      const r = R.range(1.2, 3.2);
-      dots += `M${(x + r).toFixed(1)} ${y.toFixed(1)}a${r.toFixed(1)} ${r.toFixed(1)} 0 1 0 ${(-2 * r).toFixed(1)} 0a${r.toFixed(1)} ${r.toFixed(1)} 0 1 0 ${(2 * r).toFixed(1)} 0`;
-    }
-    S_('path', { d: dots, fill: T.detail, 'fill-opacity': 0.14 }, g);
-    // membrane: soft glow band + bilayer
-    const md = `M${top.map((p) => `${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join('L')}`;
-    S_('path', { d: md, fill: 'none', stroke: color, 'stroke-width': 16, 'stroke-opacity': 0.1, 'stroke-linejoin': 'round' }, g);
-    S_('path', { d: md, fill: 'none', stroke: T.rim, 'stroke-width': 2.4, 'stroke-opacity': 0.95, 'stroke-linejoin': 'round' }, g);
-    const inner = `M${top.map((p) => `${p[0].toFixed(1)} ${(p[1] - out * 5).toFixed(1)}`).join('L')}`;
-    S_('path', { d: inner, fill: 'none', stroke: T.rim, 'stroke-width': 1.1, 'stroke-opacity': 0.45, 'stroke-linejoin': 'round' }, g);
-    // nucleus (partly in view)
-    const N = L.nucleus;
-    const rf = blobRadius({ r: N.r, seed: cancer ? 'mpn-c' : 'mpn-h', irregularity: cancer ? 0.55 : 0.08, kMax: cancer ? 6 : 4 });
-    const np = polarPoints(rf, 48).map(([x, y]) => [x + N.x, y + N.y]);
-    const nd = smoothPath(np);
-    S_('path', { d: nd, fill: nucleusFill(color, 'dark'), stroke: T.nucRim, 'stroke-width': 1.4, 'stroke-opacity': 0.8 }, g);
-    let ch = '';
-    const RN = rng(cancer ? 3 : 2, 'chrom');
-    for (let i = 0; i < 26; i++) {
-      const a = RN.range(0, Math.PI * 2), rr = Math.sqrt(RN()) * N.r * 0.75, s = RN.range(3, cancer ? 9 : 6);
-      ch += `M${(N.x + Math.cos(a) * rr + s).toFixed(1)} ${(N.y + Math.sin(a) * rr).toFixed(1)}a${s.toFixed(1)} ${(s * 0.7).toFixed(1)} 0 1 0 ${(-2 * s).toFixed(1)} 0a${s.toFixed(1)} ${(s * 0.7).toFixed(1)} 0 1 0 ${(2 * s).toFixed(1)} 0`;
-    }
-    S_('path', { d: ch, fill: T.chromatin, 'fill-opacity': cancer ? 0.6 : 0.45 }, g);
-    return g;
-  }
+    // ---- the cell: cytoplasm below the surface membrane
+    el('rect', { x: L.x0, y: G.mem, width: L.x1 - L.x0, height: G.H - G.mem + 40, fill: mix(T.wash, INK.plate, 0.3), class: 'fk-ground' }, ground);
+    F.caps(headL, G.head.x, G.head.y, (G.name === 'compact' ? SCEN_SHORT : SCEN_NAME)[scen], { fill: INK.type });
+    if (G.illus.chars) F.lines(headL, G.illus.x, G.illus.y, F.wrap(ILLUS, G.illus.chars), 'fk-note', { fill: INK.type3 });
+    else F.note(headL, G.illus.x, G.illus.y, ILLUS);
 
-  function draw() {
-    ambients.splice(0).forEach((t) => t.kill());
-    for (const c of [...svg.children]) if (c !== svg.defs) c.remove();
-    svg.setAttribute('viewBox', `0 0 ${L.vb[0]} ${L.vb[1]}`);
-    ctx.refreshTextScale();
-    const cancer = scen === 'mutated' || scen === 'shuttered';
-    const kindA = special(scen);
-    const shut = scen === 'shuttered';
+    // ---- the ER, with TAP in its wall
+    const tapAt = [G.tap.x, G.tap.y];
+    e.st.er = g(cyto);
+    const erG = erLumen(e.st.er, { ...G.er, host, row: G.row, tapAt });
+    e.erFloor = erG.floor;
+    e.erMols = G.erXs.map((x, i) => {
+      const w = g(e.st.er);
+      F.mhc1(w, { x, y: erG.floor, s, dir: -1, peptide: 'none', labels: false });
+      names.add(w, nameOf('mhcER', ROLE.self.text, { pad: 4 }));
+      return w;
+    });
+    names.add(erG.grp, nameOf('er', T.text));
+    // ERAP (in the ER, beside A's waiting place) and the trimmed residues' fate
+    const wA = G.wait.A, halfA = ((LEN[A] - 1) * G.bead.step) / 2;
+    e.erap = g(e.st.er, { opacity: 0, style: 'visibility:hidden' });
+    const erapAt = [wA[0] - halfA - G.bead.step * 0.2, wA[1] - G.bead.r * 2.6];
+    e.erapAt = erapAt;
+    peptidase(e.erap, { x: erapAt[0], y: erapAt[1], r: G.bead.r * 2, ang: 70 });
+    names.add(e.erap, nameOf('erap', INK.type, { pad: 6 }));
 
-    const world = S_('g', null, svg);
-    cellBody(world, cancer);
-    const inside = S_('g', { 'data-part': 'inside' }, world);
+    // ---- virions (infected cells)
+    e.st.vir = g(cyto);
+    if (infected(scen)) for (const [x, y, r] of G.virions) { const v = F.virus(e.st.vir, { x, y, r, emph: 'context' }); names.add(v.grp, nameOf('virus', F.tone('virus').text)); }
 
-    // virus particles (virus scenario only)
-    if (scen === 'virus') {
-      L.virus.forEach(([x, y, r], i) => {
-        const v = virus({ r, seed: 5 + i, spikes: r > 8 ? 12 : 8, stage: 'dark' });
-        v.setAttribute('transform', `translate(${x} ${y})`);
-        inside.append(v);
-      });
-    }
-
-    // ER (loading bay) + empty cups waiting inside
-    const er = vesicle({ kind: 'er', width: L.er.w, height: L.er.h, seed: L.er.seed, stage: 'dark' });
-    er.setAttribute('transform', `translate(${L.er.x} ${L.er.y})`);
-    inside.append(er);
-    const erCups = L.erCups.map(([x, y]) => {
-      const g = S_('g', { transform: `translate(${x} ${y})` }, inside);
-      g.append(shopWindow(L.erCup, null));
-      return g;
+    // ---- proteins and the proteasome
+    e.st.prot = g(cyto);
+    const PR = G.prot, L2 = 10.6 * PR.s;
+    e.mouth = [PR.x - L2, PR.y];
+    e.exit = [PR.x + L2, PR.y];
+    const pw = g(e.st.prot, { 'data-mp': 'proteasome' });
+    F.proteasome(pw, { x: PR.x, y: PR.y, s: PR.s, ang: -90 });
+    names.add(pw, nameOf('proteasome', INK.type));
+    e.proteins = G.proteins.map(([x, y, n], i) => {
+      const pts = fold(0, 0, n, G.bead.step);
+      const cx = pts.reduce((a, q) => a + q[0], 0) / n, cy = pts.reduce((a, q) => a + q[1], 0) / n;
+      const loc = pts.map(([u, v]) => [u - cx, v - cy]);
+      const viral = infected(scen) && i % 2 === 0 && i !== G.proteins.length - 1; // one self protein is left over at every layout
+      const roles = loc.map((_, j) => (viral ? 'hot' : scen === 'mutated' && i === 0 && j === 7 ? 'hot' : 'pep'));
+      const home = [x + cx, y + cy];
+      const wrap = g(e.st.prot, { transform: `translate(${fx(home[0])} ${fx(home[1])}) scale(1)` });
+      const inner = g(wrap);
+      el('path', { d: polyD(loc), fill: 'none', stroke: (viral ? ROLE.hot : ROLE.pep).sh, 'stroke-width': G.bead.r * 0.7, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }, inner);
+      loc.forEach(([u, v], j) => dot(inner, u, v, G.bead.r, roles[j]));
+      names.add(wrap, nameOf('protein', viral ? ROLE.hot.text : ROLE.pep.text, { pad: 4 }));
+      return { wrap, home };
     });
 
-    // gate (TAP) in the ER wall, facing the cytosol
-    const wh = rayHit(cellInfo(er).outline, L.gateAngle * DEG);
-    const gatePos = [L.er.x + wh.x, L.er.y + wh.y];
-    const gate = tapGate({ size: L.gate, state: shut ? 'blocked' : 'open', stage: 'dark' });
-    gate.setAttribute('transform', `translate(${gatePos[0].toFixed(1)} ${gatePos[1].toFixed(1)}) rotate(${L.gateRot})`);
-    inside.append(gate);
-    const ga = L.gateAngle * DEG;
-    const gateOut = [gatePos[0] + Math.cos(ga) * L.gate * 0.95, gatePos[1] + Math.sin(ga) * L.gate * 0.95];   // cytosol mouth
-    const gateIn = [gatePos[0] - Math.cos(ga) * L.gate * 0.9, gatePos[1] - Math.sin(ga) * L.gate * 0.9];      // ER side
-
-    // shredder
-    const prot = proteasome({ size: L.prot.size, stage: 'dark' });
-    const protWrap = S_('g', { transform: `translate(${L.prot.x} ${L.prot.y})` }, inside);
-    const protInner = S_('g', null, protWrap);
-    prot.setAttribute('transform', `rotate(${L.prot.rot})`);
-    protInner.append(prot);
-
-    // proteins (folded chains); the first two get retired into the shredder
-    const kinds = scen === 'virus' ? ['self', 'viral', 'self', 'viral', 'self'] : ['self', scen === 'mutated' ? 'typo' : 'self', 'self', 'self', 'self'];
-    const proteins = L.proteins.map(([x, y], i) => {
-      const k = kinds[i];
-      const pc = peptideChain({ length: 15, beadR: L.protR, fold: 1, seed: 11 + i, stage: 'dark', color: k === 'viral' ? PALETTE.virus : PALETTE.selfPeptide, highlight: k === 'typo' ? [6] : [] });
-      const g = S_('g', { transform: `translate(${x} ${y}) scale(1)` }, inside);
-      g.append(pc);
-      if (k === 'viral') { const ic = originIcon('viral', 11); ic.setAttribute('transform', `translate(${L.protR * 4.6} ${-L.protR * 4.2})`); g.append(ic); }
-      return g;
-    });
-
-    // fragments: 10 chains; A (fits) carries the scenario's special kind; B is self with the wrong anchors
-    const viralSet = new Set([1, 3, 5, 7, 9]);
-    const frags = L.frags.map(([x, y, r], i) => {
+    // ---- the fragments
+    e.st.frag = g(cyto);
+    e.st.surv = g(cyto);
+    const xsOf = (n) => (i) => (i - (n - 1) / 2) * G.bead.step;
+    e.frags = LEN.map((n, i) => {
+      const [hx, hy, ha] = G.frags[i];
+      const surv = i === A || i === B;
+      const parent = surv ? e.st.surv : e.st.frag;
       let kind = 'self';
-      if (scen === 'virus' && viralSet.has(i)) kind = 'viral';
-      if (i === L.A) kind = kindA;
-      const fits = i === L.A ? true : i === L.B ? false : (i % 3 !== 1);
-      const n = [9, 8, 10, 9, 8, 9, 10, 9, 8, 10][i];
-      const g = S_('g', { transform: `translate(${L.protOut[0]} ${L.protOut[1]}) rotate(${r}) scale(0.2)`, opacity: 0 }, inside);
-      g.append(fragment({ n, beadR: L.fragR, kind, fits, seed: 31 + i }));
-      g.dataset.home = `${x} ${y} ${r}`;
-      return g;
+      if (i === A) kind = kA;
+      else if (infected(scen) && VIRAL_FRAGS.includes(i)) kind = 'viral';
+      const roles = Array.from({ length: n }, (_, j) => (kind === 'viral' ? 'hot' : kind === 'neo' && j === TRIM + 4 ? 'hot' : 'pep'));
+      const shapes = i === B ? Object.assign(Array(n).fill(null), { 1: 'square' }) : null;
+      const wrap = g(parent, { transform: `translate(${fx(e.exit[0])} ${fx(e.exit[1])}) rotate(${ha}) scale(0.3)`, opacity: 0, style: 'visibility:hidden' });
+      const xs = xsOf(n);
+      const sizes = surv ? (i === A ? [TRIM, n - TRIM] : [n]) : CUTS[i];
+      const pieces = [];
+      let i0 = 0;
+      sizes.forEach((sz, k) => {
+        const pg = g(wrap, { transform: 'translate(0 0)' });
+        beadString(pg, Array.from({ length: sz }, (_, j) => i0 + j), { xs, r: G.bead.r, roles, shapes });
+        pieces.push({ grp: pg, k, mid: xs(i0 + (sz - 1) / 2) });
+        i0 += sz;
+      });
+      names.add(wrap, nameOf('fragment', kind === 'viral' ? ROLE.hot.text : ROLE.pep.text, { pad: 4, gloss: `A short piece of a protein, ${n} amino acids long.${kind === 'viral' ? ' It comes from a viral protein.' : kind === 'neo' ? ' It carries the changed residue.' : ''}` }));
+      const fr = { wrap, pieces, home: [hx, hy, ha], n, kind };
+      if (!surv && PEPTIDASE_ON.includes(i)) {
+        const cutAt = pieces[1].mid - (pieces[1].mid - pieces[0].mid) / 2;
+        const rad = (ha * Math.PI) / 180;
+        const px = hx + Math.cos(rad) * cutAt + Math.sin(rad) * G.bead.r * 2.6, py = hy + Math.sin(rad) * cutAt - Math.cos(rad) * G.bead.r * 2.6;
+        fr.pep = g(e.st.frag, { opacity: 0, style: 'visibility:hidden' });
+        peptidase(fr.pep, { x: px, y: py, r: G.bead.r * 2, ang: 90 + ha });
+        names.add(fr.pep, nameOf('peptidase', INK.type, { pad: 6 }));
+        fr.pepAt = [px, py];
+      }
+      return fr;
     });
 
-    // ruler above the fragment the reader will follow (it survives and gets loaded)
-    const [rx, ry, rr] = L.frags[L.A];
-    const rlen = 9 * L.fragR * 2.15 + L.fragR * 2;
-    const ruler = S_('g', { opacity: 0, style: 'visibility:hidden' }, inside);
-    const rg = S_('g', { transform: `translate(${rx} ${ry}) rotate(${rr})` }, ruler);
-    S_('path', { d: `M${-rlen / 2} ${-L.fragR * 3}v-5H${rlen / 2}v5`, fill: 'none', stroke: 'rgba(222,228,240,0.7)', 'stroke-width': 1.1 }, rg);
-    S_('text', { x: rx, y: ry - L.fragR * 3 - 18, class: 't-small t-halo', 'text-anchor': 'middle', text: '8–10 amino acids' }, ruler);
-
-    // loaded cup (the tracked one): crossfades in at the ER cup, then travels to the membrane
-    const loadAt = L.erCups[L.load];
-    const sTarget = slot(SLOT);
-    const erScale = L.erCup / L.cup;
-    const travel = S_('g', { transform: `translate(${loadAt[0]} ${loadAt[1]}) rotate(0) scale(${erScale.toFixed(3)})`, opacity: 0 }, inside);
-    travel.append(shopWindow(L.cup, kindA));
-    if (kindA !== 'self') { const ic = originIcon(kindA, 11); ic.setAttribute('transform', `translate(${L.cup * 0.62} ${-L.cup * 0.78})`); travel.append(ic); }
-
-    // fit / no-fit badges in the loading bay
-    const badgeYes = ctx.badgeSVG('yes', { x: loadAt[0] + L.erCup * 0.62, y: loadAt[1] - L.erCup * 1.05, r: 9 }, inside);
-    const bAt = L.erCups[1];
-    const badgeNo = ctx.badgeSVG('no', { x: bAt[0] + L.erCup * 0.62, y: bAt[1] - L.erCup * 1.05, r: 9 }, inside);
-    for (const b of [badgeYes, badgeNo]) { b.setAttribute('opacity', 0); b.style.visibility = 'hidden'; }
-
-    // membrane display: 11 stand-in cups + the travelling one at SLOT
-    const disp = display(scen);
-    const memCups = [];
-    const surface = S_('g', { 'data-part': 'display' }, world);
-    disp.forEach((k, i) => {
-      if (k == null || i === SLOT) return;
-      const s = slot(i);
-      const g = S_('g', { transform: `translate(${s.x.toFixed(1)} ${s.y.toFixed(1)}) rotate(${s.rot.toFixed(2)})`, opacity: 0 }, surface);
-      g.append(shopWindow(L.cup, k));
-      if (k !== 'self') { const ic = originIcon(k, 11); ic.setAttribute('transform', `translate(${L.cup * 0.62} ${-L.cup * 0.78})`); g.append(ic); }
-      memCups.push(g);
-    });
-    surface.append(travel);   // above the membrane once it arrives
-
-    // transport arrow (step 5)
-    const er0 = rayHit(cellInfo(er).outline, (L.side === 'top' ? -90 : 90) * DEG);
-    const erExit = [loadAt[0], L.er.y + er0.y * 0.98];
-    const arrow = S_('g', { opacity: 0, style: 'visibility:hidden' }, inside);
-    const ay0 = loadAt[1] + (L.side === 'top' ? -L.erCup * 1.2 : L.erCup * 0.6);
-    const ay1 = sTarget.y + (L.side === 'top' ? 14 : -14);
-    S_('path', { d: `M${loadAt[0]} ${ay0}C${loadAt[0]} ${(ay0 + ay1) / 2} ${sTarget.x} ${(ay0 + ay1) / 2} ${sTarget.x} ${ay1}`, fill: 'none', stroke: 'rgba(222,228,240,0.55)', 'stroke-width': 1.4, 'stroke-dasharray': '4 5' }, arrow);
-    const dir = L.side === 'top' ? -1 : 1;
-    S_('path', { d: `M${sTarget.x - 5} ${ay1 - dir * 7}L${sTarget.x} ${ay1}L${sTarget.x + 5} ${ay1 - dir * 7}`, fill: 'none', stroke: 'rgba(222,228,240,0.75)', 'stroke-width': 1.6, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, arrow);
-
-    // T cell (activated killer) in the lane outside the membrane
-    const lane = S_('g', { 'data-part': 'lane' }, svg);
-    const tArt = tCell({ variant: 'cd8', r: L.tR, state: 'activated', polarity: L.tPol, seed: 3, stage: 'dark' });
-    const tc = rig(tArt, { x: L.lane.x0, y: L.lane.y, parent: lane, seed: 3 });
-    let tLabR = null, tLabL = null;
-    if (L.tLabel === 'right') {
-      tLabR = S_('text', { x: L.tR * 1.25 + 8, y: -L.tR * 0.35, class: 't-label t-halo', 'dominant-baseline': 'middle', text: 'activated killer T cell' }, tc.layers.over);
-      tLabL = S_('text', { x: -L.tR * 1.25 - 8, y: -L.tR * 0.35, class: 't-label t-halo t-end', 'dominant-baseline': 'middle', text: 'activated killer T cell', opacity: 0 }, tc.layers.over);
-    } else {
-      tLabR = S_('text', { x: 0, y: L.tR * 1.25 + 20, class: 't-label t-halo t-mid', text: 'activated killer T cell' }, tc.layers.over);
-    }
-    ambients.push(ctx.ambient(gsap.fromTo(tc.layers.idle, { scale: 1 }, { scale: 1.02, svgOrigin: '0 0', duration: 2.8, ease: 'sine.inOut', yoyo: true, repeat: -1 })));
-
-    let nk = null;
+    // ---- TAP (and, shuttered, its plug and ⊣)
+    e.st.tap = g(cyto);
+    const tp = tap(e.st.tap, { ...G.tap, plug: shut });
+    e.tapAt = tp.at;
+    const tw = tp.grp;
+    tw.setAttribute('data-mp', 'tap');
+    names.add(tw, nameOf('tap', ROLE.rcpt.text, { pad: 6 }));
     if (shut) {
-      const nArt = nkCell({ r: L.tR * 1.25, seed: 6, state: 'activated', polarity: L.side === 'top' ? 100 : -100, stage: 'dark' });
-      nk = rig(nArt, { x: L.nk.from[0], y: L.nk.from[1], parent: lane, seed: 6, opacity: 0 });
-      if (L.nk.label === 'below') S_('text', { x: 0, y: L.tR * 1.4 + 20, class: 't-label t-halo t-mid', text: 'NK cell' }, nk.layers.over);
-      else S_('text', { x: 0, y: -L.tR * 1.6 - 10, class: 't-label t-halo t-mid', text: 'NK cell' }, nk.layers.over);
+      tp.plug.setAttribute('data-mp', 'plug');
+      names.add(tp.plug, nameOf('plug', ROLE.hot.text, { pad: 6 }));
+      const [bx, by] = tp.at.block;
+      e.block = blockMark(e.st.tap, { x: bx, y: by, ang: G.tap.ang, len: 18, bar: 16 });
+      gsap.set(e.block, { autoAlpha: 0 });
     }
-    fxLayer(lane);
 
-    // labels
-    const lab = S_('g', { 'data-part': 'labels' }, svg);
-    const LS = L.labels;
-    const gateLeader = [gatePos[0] + (L.side === 'top' ? -4 : -L.gate * 0.5), gatePos[1] + (L.side === 'top' ? -L.gate * 0.45 : -2)];
-    const c11 = slot(11);
-    const labels = {
-      proteins: addLabel(lab, LS.proteins, 'proteins'),
-      shredder: addLabel(lab, LS.shredder, 'proteasome'),
-      gate: addLabel(lab, LS.gate, 'TAP', { leader: gateLeader }),
-      bay: addLabel(lab, LS.bay, 'endoplasmic reticulum (ER)'),
-      empty: addLabel(lab, LS.empty, 'empty MHC class I, waiting'),
-      shop: addLabel(lab, LS.shop, 'shop window', LS.shop.leader ? { leader: [c11.head.x + 6, c11.head.y - 2] } : {}),
-      note1: addLabel(lab, LS.note1, 'Shown: 1 in 5 survive.'),
-      note2: addLabel(lab, LS.note2, 'Real: about 1 in 5,000.'),
-      blocked: addLabel(lab, LS.blocked, 'TAP blocked: nothing enters'),
-      none: addLabel(lab, LS.none, 'No MHC class I reaches the surface'),
-      report: addLabel(lab, LS.report, 'Nothing to report.'),
-      missing: addLabel(lab, LS.missing, 'missing self (Chapter 2)'),
+    // ---- the surface: membrane and the twelve molecules (the loaded one travels from the ER)
+    e.st.surf = g(surfL);
+    F.membrane(surfL, L.x0, L.x1, G.mem, th, F.membraneTone(host, 'context'));
+    surfL.append(e.st.surf);
+    const mol = (p, x, y, kind) => {
+      const m = F.mhc1(p, { x, y, s, dir: -1, peptide: MHC_PEP[kind], labels: false });
+      originIcon(p, { kind, x: x - 4.6 * s, y: y - 7.6 * s, r: Math.max(4, 1.15 * s) });
+      return m;
     };
+    e.mols = disp.map((k, i) => {
+      if (!k || i === SLOT) return null;
+      const w = g(e.st.surf, { opacity: 0, style: 'visibility:hidden' });
+      if (i === 0) w.setAttribute('data-mp', 'window');
+      if (k !== 'self') w.setAttribute('data-mp', 'window-hot');
+      const m = mol(w, G.slotX(i), foot, k);
+      names.add(w, nameOf('window', ROLE.self.text, { pad: 4, gloss: `A loaded molecule at the surface, holding a ${k === 'viral' ? 'viral' : k === 'neo' ? 'mutated' : 'self'} peptide, facing out.` }));
+      return { w, m };
+    });
+    // the travelling one: drawn at its slot, moved from the ER's k0 place
+    const sx = G.slotX(SLOT), ex = G.erXs[G.k0];
+    e.travelFrom = `translate(${fx(ex - sx)} ${fx(erG.floor - foot)})`;
+    e.travel = g(moveL, { transform: e.travelFrom, opacity: 0, style: 'visibility:hidden' });
+    if (!shut) {
+      e.travelM = mol(e.travel, sx, foot, kA);
+      names.add(e.travel, nameOf('window', ROLE.self.text, { pad: 4, gloss: () => (stepIdx() >= 4 ? 'The loaded molecule, now at the surface, its peptide facing out.' : 'Class I with its peptide bound, ready to leave the ER.') }));
+    }
+    e.target = e.travelM ? e.travelM.at.top : [sx, foot - 7.8 * s];
+    // the route from the ER to the surface
+    e.route = g(moveL, { opacity: 0, style: 'visibility:hidden' });
+    if (!shut) F.arrow(e.route, [[sx + 14, G.er.y - 6], [sx + 14, foot + 10]], { color: INK.lead, w: 1.2, head: 6 });
 
-    E = { tLabR, tLabL, world, inside, er, erCups, gate, gatePos, gateIn, gateOut, erExit, protInner, proteins, frags, ruler, travel, loadAt, sTarget, erScale, memCups, arrow, tc, nk, labels, badgeYes, badgeNo, shut, kindA };
+    // ---- the killer T cell: waiting (context) and docked (subject), one mover
+    const C = G.tc;
+    const dockX = shut ? G.slotX(G.tcShut) : sx;
+    const pinLen = Math.max(7, C.r * 0.3), cup = Math.max(3.4, C.r * 0.13);
+    const meas = g(root);
+    const probe = F.tCell(meas, { x: 0, y: 0, r: C.r, kind: 'cd8', state: 'activated', polarity: 90 });
+    const front = probe.edge(90)[1];
+    meas.remove();
+    const contactY = shut ? foot - 3 : e.target[1] - 1;
+    const dockY = contactY - pinLen - cup - front;
+    e.tcMove = g(cellsL, { transform: `translate(${fx(C.wait[0] - dockX)} ${fx(C.wait[1] - dockY)})`, 'data-mp': 'tcell' });
+    e.tcCtx = g(e.tcMove);
+    const tcw = F.tCell(e.tcCtx, { x: dockX, y: dockY, r: C.r, kind: 'cd8', state: 'activated', polarity: C.waitPol, emph: 'context' });
+    for (const a of [C.waitPol - 26, C.waitPol, C.waitPol + 26]) { const [px, py, na] = tcw.edge(a); F.tcrPin(e.tcCtx, { x: px, y: py, ang: na, len: pinLen, cup }); }
+    gsap.set(e.tcCtx, { autoAlpha: 0.55 });
+    e.tcSub = g(e.tcMove, { opacity: 0, style: 'visibility:hidden' });
+    const tcs = F.tCell(e.tcSub, { x: dockX, y: dockY, r: C.r, kind: 'cd8', state: 'activated', polarity: 90 });
+    // the receptor at the contact, and (where there is room beside the label) two more on its flanks
+    for (const a of C.r >= 28 ? [26, 90, 154] : [90]) { const [px, py, na] = tcs.edge(a); F.tcrPin(e.tcSub, { x: px, y: py, ang: a === 90 ? 90 : na, len: pinLen, cup }); }
+    names.add(e.tcMove, nameOf('tcell', F.tone('cd8').text));
+    e.tcDock = [dockX, dockY, tcs];
+    if (!shut && scen !== 'healthy') {
+      e.ring = F.recognition(cellsL, { x: e.target[0], y: e.target[1] - 1, r: Math.max(8, 2.2 * s), line: 'cd8', ang: 0, gap: 3, chipR: Math.max(6, 1.25 * s) }).grp;
+      gsap.set(e.ring, { autoAlpha: 0 });
+    }
+    // the NK cell (shuttered)
+    if (shut) {
+      const N = G.nk, ny = foot - N.r * 1.06 - N.dy;
+      e.nkMove = g(cellsL, { transform: `translate(${N.from[0]} ${N.from[1]})`, opacity: 0, style: 'visibility:hidden', 'data-mp': 'nk' });
+      const nk = F.nkCell(e.nkMove, { x: N.x, y: ny, r: N.r });
+      const [cx, cy] = nk.edge(-140, Math.max(8, N.r * 0.32));
+      F.chip(e.nkMove, { x: cx, y: cy, r: Math.max(7, N.r * 0.3), sign: 1, state: 'on' });
+      names.add(e.nkMove, nameOf('nk', F.tone('nk').text));
+      e.nk = nk;
+    }
+
+    // ---- the readout: what's in the window
+    drawReadout(e, readL);
+    drawTally(e, readL);
+
+    // ---- the loupes
+    drawLoupe4(e, loupeL);
+    drawLoupe6(e, loupeL);
+
+    // ---- labels, per step
+    drawLabels(e);
+    return e;
   }
 
-  // ------------------------------------------------------------------ steps
-  const tStep = (i) => L.lane.x0 + L.lane.step * i;
-  const laneMove = (tl, i) => move(tl, E.tc, { x: tStep(i), y: L.lane.y, duration: 1.6, stretch: 0, ease: 'sine.inOut', pos: 0 });
-  const homeOf = (g) => g.dataset.home.split(' ').map(Number);
+  // ---------------------------------------------------------------- the readout
+  function drawReadout(e, p) {
+    const { G, disp } = e, R = G.rd;
+    const grp = g(p);
+    e.rd = { slots: [], pend: null, fin: null };
+    F.caps(grp, R.x, R.y, 'What’s in the window', { fill: INK.type2 });
+    const top = R.y + 10;
+    for (let i = 0; i < 12; i++) {
+      const cx = R.x + (i % 6) * (R.cell + R.gap) + R.cell / 2, cy = top + Math.floor(i / 6) * (R.cell + R.gap) + R.cell / 2;
+      el('path', { d: rrect(cx, cy, R.cell, R.cell, 5), fill: INK.plate, stroke: INK.frame, 'stroke-width': 1.1 }, grp);
+      const k = disp[i];
+      if (!k) { e.rd.slots.push(null); continue; }
+      const sg = g(grp, { opacity: 0, style: 'visibility:hidden' });
+      el('path', { d: rrect(cx, cy, R.cell, R.cell, 5), fill: INK.paper, stroke: ROLE.self.line, 'stroke-width': 1.1 }, sg);
+      originIcon(sg, { kind: k, x: cx, y: cy, r: R.cell * 0.24 });
+      e.rd.slots.push(sg);
+    }
+    // the key, beside the slots
+    [['self', 'self'], ['viral', 'viral'], ['neo', 'mutated']].forEach(([k, w], j) => {
+      const y = R.keyY + j * 18;
+      originIcon(grp, { kind: k, x: R.keyX + 6, y: y - 4, r: 5.5 });
+      F.text(grp, R.keyX + 17, y, w, 'fk-gloss', { fill: INK.type2 });
+    });
+    const block = (pair, fill) => {
+      const b = g(grp);
+      F.text(b, R.x, R.head, pair[0], 'fk-name', { fill });
+      F.text(b, R.x, R.head + 17, pair[1], 'fk-gloss', { fill: INK.type2 });
+      return b;
+    };
+    e.rd.pend = block(COUNT.pending, INK.type);
+    e.rd.fin = block(COUNT[scen], scen === 'virus' || scen === 'mutated' ? ROLE.hot.text : INK.type);
+    gsap.set(e.rd.fin, { autoAlpha: 0 });
+    names.add(grp, nameOf('readout', INK.type));
+    // the mutated scenario's note, in the band once the window is filled
+    e.neo = g(p, { opacity: 0, style: 'visibility:hidden' });
+    if (scen === 'mutated') F.lines(e.neo, G.neo.x, G.neo.y, F.wrap(NEO_NOTE, G.neo.chars), 'fk-note', { fill: INK.type3 });
+  }
 
-  const steps = [
-    { // 1 · Make & chop
-      enter(tl) {
-        laneMove(tl, 1);
-        showL(tl, E.labels.proteins, 0);
-        showL(tl, E.labels.shredder, 0.3);
-        const [ix, iy] = L.protIn;
-        [0, 1].forEach((k) => {
-          const p = E.proteins[k];
-          const [x, y] = L.proteins[k];
-          tl.fromTo(p, { attr: { transform: `translate(${x} ${y}) scale(1)` }, opacity: 1 },
-            { attr: { transform: `translate(${ix} ${iy}) scale(0.45)` }, duration: 1.2, ease: 'so.inOut' }, 0.2 + k * 0.7)
-            .to(p, { opacity: 0, duration: 0.35, ease: 'power1.in' }, 1.1 + k * 0.7);
-        });
-        tl.fromTo(E.protInner, { scale: 1 }, { scale: 1.04, svgOrigin: '0 0', duration: 0.5, ease: 'sine.inOut', yoyo: true, repeat: 3 }, 1.2);
-        E.frags.forEach((f, i) => {
-          const [x, y, r] = homeOf(f);
-          tl.fromTo(f, { attr: { transform: `translate(${L.protOut[0]} ${L.protOut[1]}) rotate(${r}) scale(0.2)` }, opacity: 0 },
-            { attr: { transform: `translate(${x} ${y}) rotate(${r}) scale(1)` }, opacity: 1, duration: 1.1, ease: 'so.out' }, 1.5 + i * 0.12);
-        });
-        showL(tl, E.ruler, 2.9);
-      },
-    },
-    { // 2 · Most are destroyed
-      enter(tl) {
-        laneMove(tl, 2);
-        E.frags.forEach((f, i) => {
-          if (i === L.A || i === L.B) return;
-          const [x, y, r] = homeOf(f);
-          tl.to(f, { attr: { transform: `translate(${x} ${y + 6}) rotate(${r + 25}) scale(0.35)` }, opacity: 0, duration: 1.1, ease: 'power1.in' }, 0.3 + (i % 5) * 0.14);
-        });
-        showL(tl, E.labels.note1, 0.9);
-        showL(tl, E.labels.note2, 1.2);
-      },
-    },
-    { // 3 · Through the gate
-      enter(tl) {
-        laneMove(tl, 3);
-        hideL(tl, E.ruler, 0);
-        hideL(tl, E.labels.note1, 0);
-        hideL(tl, E.labels.note2, 0);
-        showL(tl, E.labels.gate, 0.2);
-        showL(tl, E.labels.bay, 0.4);
-        const [ox, oy] = E.gateOut;
-        const [nx, ny] = E.gateIn;
-        const rot = L.side === 'top' ? 0 : 90;
-        [L.A, L.B].forEach((idx, k) => {
-          const f = E.frags[idx];
-          const t0 = 0.4 + k * 0.9;
-          tl.to(f, { attr: { transform: `translate(${ox} ${oy}) rotate(${rot}) scale(0.8)` }, duration: 1.2, ease: 'so.inOut' }, t0);
-          if (E.shut) {
-            tl.to(f, { attr: { transform: `translate(${ox + (L.side === 'top' ? -10 : 0)} ${oy + (L.side === 'top' ? 0 : -10)}) rotate(${rot}) scale(0.8)` }, duration: 0.5, ease: 'sine.out' }, t0 + 1.25)
-              .to(f, { opacity: 0, duration: 0.8, ease: 'power1.in' }, t0 + 1.8);
-          } else {
-            const cup = L.erCups[k === 0 ? L.load : 1];
-            const hx = cup[0], hy = cup[1] + L.hoverDy;
-            tl.to(f, { attr: { transform: `translate(${nx} ${ny}) rotate(${rot}) scale(0.6)` }, duration: 0.7, ease: 'sine.inOut' }, t0 + 1.2)
-              .to(f, { attr: { transform: `translate(${hx} ${hy}) rotate(0) scale(1)` }, duration: 1.2, ease: 'so.out' }, t0 + 1.9);
-          }
-        });
-        if (E.shut) showL(tl, E.labels.blocked, 1.9);
-      },
-    },
-    { // 4 · Test and load
-      enter(tl) {
-        laneMove(tl, 4);
-        showL(tl, E.labels.empty, 0);
-        if (E.shut) return;
-        // B tries the middle cup: wrong anchors, so it is let go
-        const fb = E.frags[L.B];
-        const cb = L.erCups[1];
-        const fa = E.frags[L.A];
-        const ca = L.erCups[L.load];
-        const cupTop = (c) => c[1] - L.erCup * 0.78;
-        tl.to(fb, { attr: { transform: `translate(${cb[0]} ${cupTop(cb) - 4}) rotate(0) scale(0.7)` }, duration: 1.0, ease: 'so.inOut' }, 0.3)
-          .to(E.badgeNo, { autoAlpha: 1, duration: 0.4 }, 1.25)
-          .to(fb, { attr: { transform: `translate(${cb[0] + 14} ${cupTop(cb) - 46}) rotate(-14) scale(0.7)` }, duration: 1.0, ease: 'sine.inOut' }, 1.5)
-          .to(fb, { opacity: 0, duration: 0.6, ease: 'power1.in' }, 2.1);
-        // A settles: its anchors drop into the pockets
-        tl.to(fa, { attr: { transform: `translate(${ca[0]} ${cupTop(ca) - 2}) rotate(0) scale(0.7)` }, duration: 1.1, ease: 'so.inOut' }, 1.0)
-          .to(fa, { attr: { transform: `translate(${ca[0]} ${ca[1] - L.erCup * 0.72}) rotate(0) scale(0.3)` }, opacity: 0, duration: 0.6, ease: 'power1.in' }, 2.1)
-          .to(E.erCups[L.load], { opacity: 0, duration: 0.5 }, 2.2)
-          .to(E.travel, { opacity: 1, duration: 0.5 }, 2.2)
-          .to(E.badgeYes, { autoAlpha: 1, duration: 0.4 }, 2.6);
-      },
-    },
-    { // 5 · To the surface
-      enter(tl) {
-        laneMove(tl, 5);
-        hideL(tl, E.labels.empty, 0);
-        tl.to([E.badgeYes, E.badgeNo], { autoAlpha: 0, duration: 0.4 }, 0);
-        if (E.shut) { showL(tl, E.labels.none, 0.4); return; }
-        showL(tl, E.arrow, 0.1);
-        const [lx, ly] = E.loadAt;
-        const mid = L.side === 'top' ? [lx, E.erExit[1] - 8] : [lx, E.erExit[1] + 8];
-        const s = E.sTarget;
-        tl.fromTo(E.travel, { attr: { transform: `translate(${lx} ${ly}) rotate(0) scale(${E.erScale.toFixed(3)})` } },
-          { attr: { transform: `translate(${mid[0]} ${mid[1]}) rotate(${L.side === 'top' ? 0 : 90}) scale(${((E.erScale + 1) / 2).toFixed(3)})` }, duration: 1.1, ease: 'so.inOut' }, 0.3)
-          .to(E.travel, { attr: { transform: `translate(${s.x.toFixed(1)} ${s.y.toFixed(1)}) rotate(${s.rot.toFixed(2)}) scale(1)` }, duration: 1.3, ease: 'so.out' }, 1.4);
-        hideL(tl, E.arrow, 2.6);
-        E.memCups.forEach((c, i) => tl.to(c, { opacity: 1, duration: 0.5, ease: 'power1.out' }, 2.3 + i * 0.07));
-        showL(tl, E.labels.shop, 2.9);
-      },
-    },
-    { // 6 · The T cell reads the display
-      enter(tl) {
-        const tc = E.tc;
-        const tr = L.tR * 1.18;                                   // activated blast radius
-        const f = [Math.cos(L.tPol * DEG), Math.sin(L.tPol * DEG)];  // the TCR-studded front
-        // TCR tips (≈ 0.78 × TCR size ≈ 0.28 r out from the membrane) meet the cup rim head to head (§4 rule 5)
-        const tcrReach = tr * 0.36 * 0.78;
-        const touchAt = (p, gap = 0) => ({ x: p.x - f[0] * (tr + tcrReach + gap), y: p.y - f[1] * (tr + tcrReach + gap) });
-        const flipLabel = (pos) => { if (E.tLabL) tl.to(E.tLabR, { opacity: 0, duration: 0.4 }, pos).to(E.tLabL, { opacity: 1, duration: 0.4 }, pos + 0.2); };
-        if (E.shut) {
-          const x1 = L.cupX(3);
-          const p1 = touchAt({ x: x1, y: memY(x1) }, 1);
-          move(tl, tc, { ...p1, duration: 1.4, stretch: 0, pos: 0 });
-          move(tl, tc, { x: x1 - 50, y: L.lane.y, duration: 1.6, stretch: 0, pos: 2.3 });
-          const x2 = L.cupX(L.nk.to);
-          const nr = L.tR * 1.25 * 1.1;
-          move(tl, E.nk, { opacity: 1, x: x2, y: L.side === 'top' ? memY(x2) - nr - 6 : memY(x2) + nr + 6, duration: 2.0, stretch: 0, pos: 2.6 });
-          showL(tl, E.labels.missing, 4.2);
+  // ---------------------------------------------------------------- the tally (rule 18)
+  function drawTally(e, p) {
+    const { G } = e, Tg = G.tally;
+    e.tally = { grp: g(p, { opacity: 0, style: 'visibility:hidden' }), shown: [], real: [] };
+    const grp = e.tally.grp;
+    F.caps(grp, Tg.x, Tg.y, 'Fragments in this picture', { fill: INK.type2 });
+    // one kit tally per count the steps reach, cross-faded (a seek never runs callbacks)
+    e.tally.T = {};
+    for (const n of [10, 2, 1, 0]) {
+      const tg = g(grp);
+      F.tally(tg, { x: Tg.x, y: Tg.y + 10, groups: [{ n, role: 'pep' }, { n: 10 - n, role: 'empty' }], cols: 10, cell: Tg.cell, gap: Tg.gap, shape: 'dot' });
+      e.tally.T[n] = tg;
+    }
+    const y0 = Tg.y + 10 + Tg.cell + 26;
+    const shownSet = e.shut ? SHOWN_SHUT : SHOWN;
+    for (let k = 1; k <= 4; k++) {
+      const t = F.text(grp, Tg.x, y0, shownSet[k], 'fk-name', { fill: INK.type });
+      gsap.set(t, { autoAlpha: 0 });
+      e.tally.shown[k] = t;
+    }
+    const realLines = (str) => {
+      const b = g(grp, { opacity: 0, style: 'visibility:hidden' });
+      F.lines(b, Tg.x, y0 + 17, Tg.lines > 1 ? F.wrap(str, Tg.narrow ? 30 : 34) : [str], 'fk-gloss', { fill: INK.type2 });
+      return b;
+    };
+    e.tally.real[0] = realLines(REAL);
+    e.tally.real[1] = e.shut ? realLines(REAL_SHUT) : e.tally.real[0];
+  }
+
+  /** a loupe; in a column layout its source is straight above or below it, so one line joins the
+   *  source ring to the rim instead of the two tangents, which would cross the ER's labels */
+  function loupeAt(p, P, src, sr, layout) {
+    const lp = F.loupe(p, { cx: P.cx, cy: P.cy, r: P.r, from: { x: src[0], y: src[1], r: sr }, connector: !P.line, layout });
+    if (P.line) {
+      const dx = P.cx - src[0], dy = P.cy - src[1], d = Math.hypot(dx, dy), ux = dx / d, uy = dy / d;
+      el('line', { x1: fx(src[0] + ux * sr), y1: fx(src[1] + uy * sr), x2: fx(P.cx - ux * P.r), y2: fx(P.cy - uy * P.r), stroke: INK.lead, 'stroke-width': 1, opacity: 0.7 }, lp.grp);
+    }
+    return lp;
+  }
+
+  // ---------------------------------------------------------------- loupe 4: the groove from above
+  function drawLoupe4(e, p) {
+    const { G } = e, P = G.lp4, u = P.u, gy = P.gy;
+    const src = [G.erXs[G.k0], e.erFloor - 7.35 * G.s];
+    const lp = loupeAt(p, P, src, Math.max(12, 3.6 * G.s), G.name);
+    e.lp4 = { lp, grp: lp.grp };
+    gsap.set(lp.grp, { autoAlpha: 0 });
+    const I = lp.inner;
+    const gt = F.grooveTop(g(I), { x: 0, y: gy, u, pockets: ['round', 'round'], ridge: ['TS', 'ST'] });
+    gt.body.parentNode.setAttribute('data-mp', 'groove');
+    names.add(gt.body.parentNode, nameOf('groove', ROLE.self.text));
+    e.lp4.gt = gt;
+    if (e.shut) {
+      lp.label({ at: [0, gy - 1.3 * u], off: [-0.4 * P.r, -0.42 * P.r], anchor: 'start', name: 'No peptide arrives', gloss: ['TAP is blocked, so the', 'groove stays empty'], fill: ROLE.self.text });
+      return;
+    }
+    const roleA = ROLE_OF[e.kA], faceA = e.kA === 'viral' ? 'TST' : e.kA === 'neo' ? 'MTM' : 'MMM';
+    // the poses, about the groove's residue 5
+    const lane = -2.7 * u;
+    e.lp4.pose = {
+      in: `translate(0 ${fx(gy + lane)}) rotate(0) scale(1)`,
+      seat: `translate(0 ${fx(gy)}) rotate(0) scale(1)`,
+      askew: `translate(${fx(0.2 * u)} ${fx(gy - 0.24 * u)}) rotate(-3) scale(1.05)`,
+      out: `translate(${fx(1.4 * u)} ${fx(gy + lane - 0.2 * u)}) rotate(-5) scale(0.92)`,
+    };
+    // B: square anchor at residue 2
+    e.lp4.B = g(I, { transform: e.lp4.pose.in, opacity: 0, style: 'visibility:hidden' });
+    const pB = g(e.lp4.B);
+    const tB = F.peptideTop(pB, { u, anchors: ['square', 'circle'], face: 'MMM', role: 'pep' });
+    tB.shades.forEach((sh) => sh.setAttribute('opacity', 0));
+    names.add(pB, nameOf('pepB', ROLE.pep.text));
+    e.lp4.noB = F.verdictMark(e.lp4.B, { x: -3 * u, y: -0.95 * u, kind: 'no', s: Math.max(12, 0.55 * u), color: INK.type, w: 2 });
+    gsap.set(e.lp4.noB, { autoAlpha: 0 });
+    // A: circle anchors, nine residues
+    e.lp4.A = g(I, { transform: e.lp4.pose.in, opacity: 0, style: 'visibility:hidden' });
+    const pA = g(e.lp4.A);
+    const tA = F.peptideTop(pA, { u, anchors: ['circle', 'circle'], face: faceA, role: roleA });
+    if (e.kA === 'neo') solid(pA, circleD(0, 0, 0.27 * u * F.FACE_SIZE.T), 'hot', { size: 0.6 * u, e: Math.max(1, 0.07 * u) });
+    e.lp4.shadesA = tA.shades;
+    tA.shades.forEach((sh) => gsap.set(sh, { autoAlpha: 0 }));
+    names.add(pA, nameOf('pepA', ROLE_OF[e.kA] === 'hot' ? ROLE.hot.text : ROLE.pep.text, { gloss: `Nine residues; its circle anchors (residues 2 and 9) sit down in the round pockets.${e.kA === 'viral' ? ' A viral peptide.' : e.kA === 'neo' ? ' The changed residue is vermilion.' : ''}` }));
+    // the outcome marks and the ruler
+    e.lp4.yes = g(I, { opacity: 0, style: 'visibility:hidden' });
+    F.verdictMark(e.lp4.yes, { x: 5.95 * u, y: gy, kind: 'yes', s: Math.max(13, 0.6 * u), color: INK.type, w: 2 });
+    e.lp4.ruler = g(lp.labels, { opacity: 0, style: 'visibility:hidden' });
+    const ry = gy + 1.75 * u;
+    const [rx0, ryy] = lp.map(-4 * u, ry), [rx1] = lp.map(4 * u, ry);
+    el('path', { d: `M${fx(rx0)},${fx(ryy - 6)}V${fx(ryy)}H${fx(rx1)}V${fx(ryy - 6)}`, fill: 'none', stroke: INK.lead, 'stroke-width': 1.2 }, e.lp4.ruler);
+    F.caps(e.lp4.ruler, (rx0 + rx1) / 2, ryy + 16, '9 amino acids', { anchor: 'middle', fill: INK.type2 });
+    // labels in the loupe (fixed px offsets from the mapped points)
+    const fillA = ROLE_OF[e.kA] === 'hot' ? ROLE.hot.text : ROLE.pep.text;
+    const bAt = lp.map(-1.6 * u, gy + lane - 0.4 * u), aAt = lp.map(-3 * u, gy + 0.3 * u);
+    if (G.row) {
+      e.lp4.labB = lp.label({ at: [-1.6 * u, gy + lane - 0.4 * u], off: [-0.92 * P.r + 18, -0.56 * P.r], name: 'Square anchor, round pocket', gloss: ['released; the next one tries'], fill: INK.type }).grp;
+      e.lp4.labA = lp.label({ at: [-3 * u, gy + 0.3 * u], off: [-0.6 * P.r, 0.42 * P.r], name: 'Both anchors fit', gloss: ['it stays bound'], fill: fillA }).grp;
+    } else {
+      // centred in the loupe, above and below the groove
+      const cmp4 = G.name === 'compact';
+      e.lp4.labB = F.label(lp.labels, { x: P.cx, y: P.cy - 0.7 * P.r, anchor: 'middle', name: cmp4 ? 'Square anchor' : 'Square anchor, round pocket', gloss: [cmp4 ? 'doesn’t fit: released' : 'released; the next one tries'], fill: INK.type, to: bAt }).grp;
+      e.lp4.labA = F.label(lp.labels, { x: P.cx, y: P.cy + (cmp4 ? 0.62 : 0.66) * P.r, anchor: 'middle', name: 'Both anchors fit', gloss: ['it stays bound'], fill: fillA, to: null }).grp;
+    }
+    gsap.set([e.lp4.labA, e.lp4.labB], { autoAlpha: 0 });
+  }
+
+  // ---------------------------------------------------------------- loupe 6: the contact at nm scale
+  function drawLoupe6(e, p) {
+    const { G } = e;
+    if (e.shut) return;
+    const P = G.lp6, s = P.s, sb = F.synapseBands(s);
+    const lp = loupeAt(p, P, [e.target[0], e.target[1] - 1], Math.max(12, 3.4 * G.s), G.name);
+    e.lp6 = { lp, grp: lp.grp };
+    gsap.set(lp.grp, { autoAlpha: 0 });
+    const I = lp.inner, R = P.r;
+    F.membrane(I, -R, R, sb.yT, sb.th, F.membraneTone('cd8'));
+    F.membrane(I, -R, R, sb.yB, sb.th, F.membraneTone(e.host));
+    const tw = g(I, { 'data-mp': 'tcr' });
+    const tc = F.tcr(tw, { x: 0, y: sb.yTf, s, dir: 1, labels: false, lift: LIFT0 });
+    names.add(tw, nameOf('tcr', ROLE.ink.text));
+    // the receptor comes down by attribute tweens of its outer part and its two stalks (seeks run no callbacks)
+    const kids = [...tc.grp.children], oi = kids.indexOf(tc.outer);
+    e.lp6.tcr = { outer: tc.outer, stalks: kids.slice(oi - 2, oi), y: sb.yTf, s };
+    e.lp6.liftTo = scen === 'healthy' ? 1.6 : 0;
+    const mw = g(I);
+    const m = F.mhc1(mw, { x: 0, y: sb.yBf, s, dir: -1, peptide: MHC_PEP[e.kA], labels: false });
+    names.add(mw, nameOf('pmhc', ROLE.self.text, { gloss: `Class I holding its peptide: ${e.kA === 'viral' ? 'a viral one' : e.kA === 'neo' ? 'the neoantigen, its changed residue raised' : 'a self peptide'}. What the receptor reads.` }));
+    // clone keys (rule 13): the receptor's shape, and the same shape by the peptide it fits
+    const key = e.kA === 'viral' ? 'triangle' : e.kA === 'neo' ? 'diamond' : 'star';
+    const kx = 4.4 * s;
+    F.solid(I, F.shapeD(key, kx, sb.yTf + 5.2 * s, 0.75 * s), 'gold', { size: 1.5 * s, line: true, lw: 1.1 });
+    if (scen !== 'healthy') F.solid(I, F.shapeD(key, kx + 0.4 * s, m.at.top[1] + 1.4 * s, 0.75 * s), 'gold', { size: 1.5 * s, line: true, lw: 1.1 });
+    if (scen !== 'healthy') {
+      e.lp6.ring = F.recognition(I, { x: m.at.top[0], y: m.at.top[1] - 0.6 * s, r: 2.6 * s, ang: -32, chipR: 1.3 * s }).grp;
+      gsap.set(e.lp6.ring, { autoAlpha: 0 });
+    }
+    const cmp = G.name === 'compact';
+    const pepName = { self: 'Self peptide', viral: 'Viral peptide', neo: 'Neoantigen' }[e.kA];
+    const pepGloss = { self: ['on class I'], viral: ['on class I'], neo: ['one changed residue'] }[e.kA];
+    const fit = scen === 'healthy' ? ['Receptor doesn’t fit', ['held off: no signal']] : ['Receptor fits', ['and holds']];
+    const tAt = lp.map(-2.6 * s, sb.yTf + 7.4 * s), pAt = lp.map(-3.1 * s, sb.yBf - 7.35 * s);
+    if (G.row) {
+      // beside the loupe, on its left: the cleft inside is too narrow for a name
+      const lx = P.cx - P.r - 14;
+      e.lp6.labT = F.label(lp.labels, { x: lx, y: P.cy - 6, anchor: 'end', name: fit[0], gloss: fit[1], fill: F.tone('cd8').text, to: tAt }).grp;
+      e.lp6.labP = F.label(lp.labels, { x: lx, y: P.cy + 74, anchor: 'end', name: pepName, gloss: pepGloss, fill: e.kA === 'self' ? ROLE.pep.text : ROLE.hot.text, to: pAt }).grp;
+    } else {
+      // in the cleft, left of the receptor (names only on a phone)
+      const lx = P.cx - R + (cmp ? 10 : 22);
+      const nT = scen === 'healthy' ? 'Doesn’t fit' : fit[0];
+      e.lp6.labT = F.label(lp.labels, { x: lx, y: P.cy - 0.3 * sb.yB - (cmp ? 0 : 12), name: nT, gloss: cmp ? [] : fit[1], fill: F.tone('cd8').text, to: tAt }).grp;
+      e.lp6.labP = F.label(lp.labels, { x: lx, y: P.cy + 0.42 * sb.yB, name: pepName, gloss: cmp ? [] : pepGloss, fill: e.kA === 'self' ? ROLE.pep.text : ROLE.hot.text, to: pAt }).grp;
+    }
+    gsap.set([e.lp6.labT, e.lp6.labP], { autoAlpha: 0 });
+  }
+
+  // ---------------------------------------------------------------- labels at cell scale
+  function drawLabels(e) {
+    const { G } = e, Lb = G.lab, p = e.labs, s = G.s;
+    const lab = (key, o) => { const l = F.label(p, { ...Lb[key], ...o }); gsap.set(l.grp, { autoAlpha: 0 }); e.lab[key] = l.grp; return l; };
+    const cmp = G.name === 'compact';
+    const pr = e.proteins[0].home;
+    lab('proteins', { name: 'Proteins', gloss: cmp ? [] : [infected(scen) ? 'the cell’s and the virus’s' : 'worn out, surplus or faulty'], fill: ROLE.pep.text });
+    lab('proteasome', { name: 'Proteasome', gloss: cmp ? ['cuts proteins'] : ['cuts proteins into fragments'], fill: INK.type });
+    const f3 = e.frags[G.name === 'compact' ? A : 0].home;
+    lab('fragments', { name: 'Fragments', gloss: [cmp ? 'varied, 8–14 here' : 'of varied length, 8 to 14 here'], fill: ROLE.pep.text, to: [f3[0] + 20, f3[1] - G.bead.r - 1] });
+    const pp = e.frags[PEPTIDASE_ON[1]].pepAt || [0, 0];
+    lab('peptidase', { name: 'Peptidases', gloss: cmp ? ['cut most into amino acids'] : ['cut most into amino acids,', 'which are recycled'], fill: INK.type, to: [pp[0], pp[1] + G.bead.r * 2] });
+    const fa = e.frags[A].home;
+    const fb = e.frags[B].home, endOf = (h, n) => [h[0] + ((n - 1) / 2) * G.bead.step * Math.cos((h[2] * Math.PI) / 180) + G.bead.r + 1, h[1] + ((n - 1) / 2) * G.bead.step * Math.sin((h[2] * Math.PI) / 180)];
+    lab('survivors', { name: 'Survivors', gloss: ['on to TAP'], fill: ROLE.pep.text, to: [endOf(fa, LEN[A]), endOf(fb, LEN[B])] });
+    const ts = e.tapAt.side;
+    lab('tap', { name: 'TAP', gloss: cmp ? ['pumps fragments in'] : ['pumps fragments', 'into the ER'], fill: ROLE.rcpt.text, to: [ts[0], ts[1]] });
+    lab('er', { name: 'ER', gloss: [cmp ? 'class I is loaded here' : 'where class I is loaded'], fill: F.tone(e.host).text, to: null });
+    if (e.shut) {
+      // desktop: the plug, from below; stacked: TAP's right half, from above, between the two piles
+      const k = G.tap.k, nb = e.tapAt.R(-25 * k, -13 * k);
+      const pl = G.row ? e.tapAt.R(-31 * k, 8 * k) : [nb[0] + 7 * k, nb[1] - 7 * k];
+      lab('blocked', { name: cmp ? 'TAP blocked' : 'TAP blocked: fragments can’t enter', gloss: cmp ? ['fragments can’t enter;', 'a viral protein plugs it'] : ['a viral protein plugs it'], fill: ROLE.brake.text, to: pl });
+      const m1 = G.erXs[G.row ? 1 : 3]; // tablet: right of the loupe's connector
+      lab('empty', cmp ? { name: 'Empty class I', gloss: ['stays in the ER'], fill: ROLE.self.text, to: [G.erXs[3] - 2.6 * s, e.erFloor - 6.6 * s] } : { name: 'Empty class I stays inside', gloss: ['with no peptide to carry,', 'it is held in the ER'], fill: ROLE.self.text, to: [m1 + 2.6 * s, e.erFloor - 6.6 * s] });
+    } else {
+      const mw = G.erXs[G.row ? 1 : 0];
+      lab('wait', { name: 'Empty class I', gloss: [cmp ? 'groove open' : 'waits with its groove open'], fill: ROLE.self.text, to: [mw - 1.2 * s, e.erFloor - 8 * s] });
+      lab('erap', { name: 'ERAP', gloss: cmp ? ['trims one too long'] : ['trims one that', 'arrives too long'], fill: INK.type, to: [e.erapAt[0] + G.bead.r * 1.6, e.erapAt[1]] });
+    }
+    if (!e.shut) {
+      const w = G.slotX(G.name === 'desktop' ? 5 : 2);
+      lab('window', { name: 'Shop window', gloss: cmp ? ['class I, peptide out'] : G.row ? ['class I with its peptide,', 'facing out'] : ['class I with its peptide, facing out'], fill: ROLE.self.text, to: [w, e.foot - 8.6 * s] });
+    } else {
+      lab('none', G.row ? { name: 'Almost no MHC class I reaches the surface', gloss: [], fill: INK.type, to: null } : { name: 'Almost no MHC class I', gloss: ['reaches the surface'], fill: INK.type, to: null });
+    }
+    // step 6
+    const [dx, dy, tcs] = e.tcDock;
+    const tcSide = (k) => { const q = tcs.edge(Lb[k].x > dx ? -25 : 205, 2); return [q[0], q[1]]; };
+    if (e.shut) {
+      lab('tcellShut', { name: 'Killer T cell', gloss: ['nothing to recognize'], fill: F.tone('cd8').text, to: tcSide('tcellShut') });
+      const ne = e.nk.edge(-90, 2);
+      lab('nk', { name: 'NK cell', gloss: ['missing self (Chapter 2)'], fill: F.tone('nk').text, to: null });
+      e.nkTo = ne;
+    } else {
+      const gl = scen === 'healthy' ? (cmp ? ['activated;', 'nothing to report'] : ['Nothing to report.']) : cmp ? ['activated;', 'specific for this', 'one peptide'] : ['specific for this one peptide'];
+      lab('tcell', { name: cmp ? 'Killer T cell' : 'Activated killer T cell', gloss: gl, fill: F.tone('cd8').text, to: tcSide('tcell') });
+    }
+    if (scen === 'virus') {
+      const x2 = G.slotX(VIRAL2);
+      lab('viral2', cmp ? { name: 'Another viral', gloss: ['peptide, read by a', 'different clone'], fill: ROLE.hot.text, to: [x2, e.foot - 8.2 * s] } : { name: 'Another viral peptide', gloss: ['read by a different clone'], fill: ROLE.hot.text, to: [x2, e.foot - 8.2 * s] });
+    }
+  }
+
+  // ================================================================ the steps
+  const stationsFor = (i, shut, row) => {
+    const N = [
+      { prot: 'S', frag: 'S', tap: 'C', er: 'C', surf: 'C', vir: 'C' },
+      { prot: 'C', frag: 'S', tap: 'C', er: 'C', surf: 'C', vir: 'C' },
+      { prot: 'F', frag: 'S', tap: 'S', er: 'S', surf: 'C', vir: 'F' },
+      { prot: 'F', frag: 'F', tap: 'C', er: 'S', surf: 'C', vir: 'F' },
+      { prot: 'F', frag: 'F', tap: 'F', er: 'C', surf: 'S', vir: 'F' },
+      { prot: 'F', frag: 'F', tap: 'F', er: 'F', surf: 'C', vir: 'F' },
+    ][i];
+    let S = !shut ? N : [N, N, { ...N, er: 'C' }, { ...N, tap: 'C' }, { ...N, tap: 'C', er: 'C' }, { ...N, tap: 'C', er: 'C', surf: 'C' }][i];
+    // in a column layout a loupe covers the cytosol's line at steps 4 and 6: what lies under it goes
+    if (!row && (i === 3 || (i === 5 && !shut))) S = { ...S, prot: 'O', frag: 'O', vir: 'O' };
+    return S;
+  };
+  const fragPose = (x, y, a, k = 1) => `translate(${fx(x)} ${fx(y)}) rotate(${fx(a)}) scale(${k})`;
+
+  function reset() {
+    if (!E) return;
+    names.hide();
+    const e = E;
+    for (const [k, v] of Object.entries({ prot: 'C', frag: 'C', tap: 'C', er: 'C', surf: 'C', vir: 'C' })) gsap.set(e.st[k], { autoAlpha: EM[v] });
+    gsap.set(e.st.surv, { autoAlpha: 1 });
+    e.proteins.forEach((q) => gsap.set(q.wrap, { attr: { transform: `translate(${fx(q.home[0])} ${fx(q.home[1])}) scale(1)` }, autoAlpha: 1 }));
+    e.frags.forEach((f) => {
+      gsap.set(f.wrap, { attr: { transform: fragPose(e.exit[0], e.exit[1], f.home[2], 0.3) }, autoAlpha: 0 });
+      f.pieces.forEach((pc) => gsap.set(pc.grp, { attr: { transform: 'translate(0 0)' }, autoAlpha: 1 }));
+      if (f.pep) gsap.set(f.pep, { autoAlpha: 0 });
+    });
+    gsap.set(e.erap, { autoAlpha: 0 });
+    if (e.block) gsap.set(e.block, { autoAlpha: 0 });
+    e.erMols.forEach((m) => gsap.set(m, { autoAlpha: 1 }));
+    gsap.set(e.travel, { attr: { transform: e.travelFrom }, autoAlpha: 0 });
+    gsap.set(e.route, { autoAlpha: 0 });
+    e.mols.forEach((m) => m && gsap.set(m.w, { autoAlpha: 0 }));
+    e.rd.slots.forEach((sg) => sg && gsap.set(sg, { autoAlpha: 0 }));
+    gsap.set(e.rd.pend, { autoAlpha: 1 });
+    gsap.set(e.rd.fin, { autoAlpha: 0 });
+    gsap.set(e.neo, { autoAlpha: 0 });
+    gsap.set(e.tally.grp, { autoAlpha: 0 });
+    for (const [n, tg] of Object.entries(e.tally.T)) gsap.set(tg, { autoAlpha: +n === 10 ? 1 : 0 });
+    e.tally.shown.forEach((t) => t && gsap.set(t, { autoAlpha: 0 }));
+    gsap.set(e.tally.real, { autoAlpha: 0 });
+    gsap.set(e.lp4.grp, { autoAlpha: 0 });
+    if (e.lp4.A) {
+      gsap.set([e.lp4.A, e.lp4.B], { attr: { transform: e.lp4.pose.in }, autoAlpha: 0 });
+      gsap.set([e.lp4.noB, e.lp4.yes, e.lp4.ruler, e.lp4.labA, e.lp4.labB, ...e.lp4.shadesA], { autoAlpha: 0 });
+    }
+    if (e.lp6) {
+      gsap.set(e.lp6.grp, { autoAlpha: 0 });
+      liftSet(e.lp6.tcr, LIFT0);
+      if (e.lp6.ring) gsap.set(e.lp6.ring, { autoAlpha: 0 });
+      gsap.set([e.lp6.labT, e.lp6.labP], { autoAlpha: 0 });
+    }
+    const C = e.G.tc;
+    gsap.set(e.tcMove, { attr: { transform: `translate(${fx(C.wait[0] - e.tcDock[0])} ${fx(C.wait[1] - e.tcDock[1])})` } });
+    gsap.set(e.tcCtx, { autoAlpha: 0.55 });
+    gsap.set(e.tcSub, { autoAlpha: 0 });
+    if (e.ring) gsap.set(e.ring, { autoAlpha: 0 });
+    if (e.nkMove) gsap.set(e.nkMove, { attr: { transform: `translate(${e.G.nk.from[0]} ${e.G.nk.from[1]})` }, autoAlpha: 0 });
+    Object.values(e.lab).forEach((l) => gsap.set(l, { autoAlpha: 0 }));
+  }
+
+  const fade = (tl, el2, v, at, dur = 0.45) => F.fade(tl, el2, v, at, dur);
+  const liftAttrs = (T, n) => ({ outer: `translate(0,${fx(-n * T.s)})`, y2: fx(T.y + (0.7 - n) * T.s) });
+  function liftSet(T, n) {
+    const a = liftAttrs(T, n);
+    gsap.set(T.outer, { attr: { transform: a.outer } });
+    gsap.set(T.stalks, { attr: { y2: a.y2 } });
+  }
+  function liftTween(tl, T, n, at) {
+    const a = liftAttrs(T, n);
+    tl.to(T.outer, { attr: { transform: a.outer }, duration: 0.9, ease: MOVE }, at);
+    tl.to(T.stalks, { attr: { y2: a.y2 }, duration: 0.9, ease: MOVE }, at);
+  }
+  const move = (tl, el2, tr, at, dur = 0.9, ease = MOVE) => tl.to(el2, { attr: { transform: tr }, duration: dur, ease }, at);
+  const tallyTo = (tl, n, at) => { for (const [k, tg] of Object.entries(E.tally.T)) fade(tl, tg, +k === n ? 1 : 0, at, 0.4); };
+  const stations = (tl, i, at = 0) => {
+    const S = stationsFor(i, E.shut, E.G.row);
+    for (const [k, v] of Object.entries(S)) fade(tl, E.st[k], EM[v], at, 0.5);
+  };
+  const labelsOff = (tl, keys, at = 0) => keys.forEach((k) => E.lab[k] && fade(tl, E.lab[k], 0, at, 0.3));
+  const labelsOn = (tl, keys, at) => keys.forEach((k) => E.lab[k] && fade(tl, E.lab[k], 1, at, 0.4));
+
+  function enterStep(tl, i) {
+    const e = E, G = e.G;
+    stations(tl, i);
+    if (i === 0) {
+      // two proteins go into the proteasome; ten fragments come out
+      [0, 1].forEach((k) => {
+        const q = e.proteins[k];
+        tl.fromTo(q.wrap, { attr: { transform: `translate(${fx(q.home[0])} ${fx(q.home[1])}) scale(1)` } }, { attr: { transform: `translate(${fx(e.mouth[0] + 6)} ${fx(e.mouth[1])}) scale(0.35)` }, duration: 1.1, ease: MOVE }, 0.1 + k * 0.5);
+        fade(tl, q.wrap, 0, 0.9 + k * 0.5, 0.3);
+      });
+      e.frags.forEach((f, k) => {
+        tl.fromTo(f.wrap, { attr: { transform: fragPose(e.exit[0], e.exit[1], f.home[2], 0.3) } }, { attr: { transform: fragPose(f.home[0], f.home[1], f.home[2], 1) }, duration: 1, ease: MOVE }, 1.3 + k * 0.08);
+        fade(tl, f.wrap, 1, 1.3 + k * 0.08, 0.35);
+      });
+      labelsOn(tl, ['proteins', 'proteasome'], 0.2);
+      labelsOn(tl, ['fragments'], 2.2);
+      return;
+    }
+    if (i === 1) {
+      labelsOff(tl, ['proteins', 'proteasome', 'fragments']);
+      // eight are cut into pieces of one to three residues and fade; two survive
+      e.frags.forEach((f, k) => {
+        if (k === A || k === B) return;
+        f.pieces.forEach((pc, j) => tl.to(pc.grp, { attr: { transform: `translate(${fx((j - (f.pieces.length - 1) / 2) * 3.2)} ${fx(j % 2 ? 3 : -3)})` }, duration: 0.8, ease: MOVE }, 0.4 + (k % 4) * 0.1));
+        fade(tl, f.wrap, 0.4, 0.9 + (k % 4) * 0.1, 0.5);
+        if (f.pep) fade(tl, f.pep, 1, 0.2 + (k % 3) * 0.1, 0.4);
+      });
+      fade(tl, e.tally.grp, 1, 0.6, 0.4);
+      tallyTo(tl, 2, 1.0);
+      fade(tl, e.tally.shown[1], 1, 1.4, 0.4);
+      fade(tl, e.tally.real[0], 1, 1.6, 0.4);
+      labelsOn(tl, ['peptidase'], 0.6);
+      labelsOn(tl, ['survivors'], 1.4);
+      return;
+    }
+    if (i === 2) {
+      labelsOff(tl, ['peptidase', 'survivors']);
+      // the cut pieces are recycled; the survivors go to TAP
+      e.frags.forEach((f, k) => { if (k !== A && k !== B) { fade(tl, f.wrap, 0, 0.1, 0.5); if (f.pep) fade(tl, f.pep, 0, 0.1, 0.4); } });
+      const ang = G.tap.ang, [mx, my] = e.tapAt.mouth, [xx, xy] = e.tapAt.exit;
+      const along = (pt, d) => [pt[0] - Math.cos((ang * Math.PI) / 180) * d, pt[1] - Math.sin((ang * Math.PI) / 180) * d];
+      [A, B].forEach((idx, k) => {
+        const f = e.frags[idx], half = ((f.n - 1) / 2) * G.bead.step;
+        const t0 = 0.4 + k * 1.0;
+        if (e.shut) {
+          const [px, py, pa] = G.pile[idx === A ? 'A' : 'B'];
+          tl.to(f.wrap, { attr: { transform: fragPose(px, py, pa, 1) }, duration: 1.1, ease: MOVE }, t0);
           return;
         }
-        const p1 = touchAt(slot(2).head);
-        move(tl, tc, { ...p1, duration: 1.3, stretch: 0, pos: 0 });
-        const p2 = touchAt(E.sTarget.head);
-        move(tl, tc, { ...p2, via: [[(p1.x + p2.x) / 2, L.lane.y]], duration: 1.9, stretch: 0, pos: 2.0 });
-        if (p2.x > L.vb[0] * 0.6) flipLabel(2.4);
-        if (scen === 'healthy') {
-          move(tl, tc, { x: L.side === 'top' ? L.cupX(9) + 28 : L.cupX(10) + 26, y: L.lane.y, duration: 1.8, stretch: 0, pos: 4.6 });
-          showL(tl, E.labels.report, 4.4);
-        } else {
-          const h = E.sTarget.head;
-          // "+" disc on the side away from the cup's own origin icon (top right of the cup when it
-          // points up; bottom left when the portrait layout flips it), so both stay readable
-          const r0 = L.cup * 0.42, bs = Math.min(19, Math.max(12, tr * 0.38));
-          const off = L.side === 'top' ? { x: -(r0 * 1.2 + bs * 0.7), y: 0 } : { x: r0 * 1.2 + bs * 0.4, y: r0 * 0.9 };
-          recognize(tl, tc, { x: h.x, y: h.y, angle: h.angle }, { pos: 4.0, radius: r0, badgeOffset: off });
-        }
-      },
+        const m0 = along([mx, my], half + 4);
+        tl.to(f.wrap, { attr: { transform: fragPose(m0[0], m0[1], ang, 0.9) }, duration: 1.0, ease: MOVE }, t0);
+        const x0 = along([xx, xy], -half - 6);
+        tl.to(f.wrap, { attr: { transform: fragPose(x0[0], x0[1], ang, 0.9) }, duration: 0.7, ease: MOVE }, t0 + 1.0);
+        const [wx, wy, wa] = G.wait[idx === A ? 'A' : 'B'];
+        tl.to(f.wrap, { attr: { transform: fragPose(wx, wy, wa, 1) }, duration: 0.9, ease: MOVE }, t0 + 1.7);
+      });
+      fade(tl, e.tally.shown[1], 0, 0.2, 0.3);
+      fade(tl, e.tally.shown[2], 1, e.shut ? 1.6 : 3.0, 0.4);
+      if (e.shut) {
+        tallyTo(tl, 0, 1.6);
+        fade(tl, e.tally.real[0], 0, 1.4, 0.3);
+        fade(tl, e.tally.real[1], 1, 1.7, 0.4);
+        fade(tl, e.block, 1, 1.5, 0.4);
+        labelsOn(tl, ['blocked'], 1.6);
+      } else {
+        labelsOn(tl, ['tap'], 0.4);
+        labelsOn(tl, ['er', 'wait'], 2.4);
+      }
+      return;
+    }
+    if (i === 3) {
+      labelsOff(tl, ['tap', 'blocked', 'wait']);
+      fade(tl, e.lp4.grp, 1, 0.1, 0.5);
+      fade(tl, e.tally.shown[2], 0, 0.2, 0.3);
+      if (e.shut) {
+        labelsOn(tl, ['er', 'empty'], 0.4);
+        fade(tl, e.tally.shown[3], 1, 0.6, 0.4);
+        return;
+      }
+      const P = e.lp4.pose;
+      const fA = e.frags[A], fB = e.frags[B];
+      const m0x = G.erXs[G.k0], gyy = e.erFloor - 7.35 * G.s;
+      const k = (9 * 0.73 * G.s) / (9 * G.bead.step);   // a fragment shrinks to the groove's size at cell scale
+      // ERAP trims A's first two residues
+      fade(tl, e.erap, 1, 0.2, 0.4);
+      labelsOn(tl, ['erap'], 0.3);
+      tl.to(fA.pieces[0].grp, { attr: { transform: `translate(${fx(-G.bead.step * 1.4)} ${fx(G.bead.r * 3)})` }, duration: 0.7, ease: MOVE }, 0.6);
+      fade(tl, fA.pieces[0].grp, 0, 1.0, 0.4);
+      // B tries the groove: it does not seat and is released
+      tl.to(fB.wrap, { attr: { transform: fragPose(m0x, gyy - 2, 0, k * 1.15) }, duration: 0.9, ease: MOVE }, 0.8);
+      fade(tl, e.lp4.B, 1, 0.8, 0.3);
+      tl.to(e.lp4.B, { attr: { transform: P.askew }, duration: 0.7, ease: MOVE }, 1.0);
+      fade(tl, e.lp4.noB, 1, 1.7, 0.3);
+      tl.to(fB.wrap, { attr: { transform: fragPose(m0x + 26, gyy - 40, -10, k * 1.4) }, duration: 0.8, ease: MOVE }, 2.2);
+      fade(tl, fB.wrap, 0, 2.6, 0.5);
+      tl.to(e.lp4.B, { attr: { transform: P.out }, duration: 0.8, ease: MOVE }, 2.2);
+      fade(tl, e.lp4.B, 0.42, 2.4, 0.6);
+      fade(tl, e.lp4.labB, 1, 2.7, 0.4);
+      // A tries it: both anchors seat; it stays
+      tl.to(fA.wrap, { attr: { transform: fragPose(m0x + G.bead.step * TRIM * k * 0.5, gyy, 0, k) }, duration: 0.9, ease: MOVE }, 2.8);
+      fade(tl, fA.wrap, 0, 3.6, 0.3);
+      fade(tl, e.travel, 1, 3.5, 0.4);
+      fade(tl, e.erMols[G.k0], 0, 3.6, 0.3);
+      fade(tl, e.lp4.A, 1, 2.9, 0.3);
+      tl.to(e.lp4.A, { attr: { transform: P.seat }, duration: 0.7, ease: MOVE }, 3.0);
+      fade(tl, e.lp4.shadesA, 1, 3.6, 0.3);
+      fade(tl, e.lp4.yes, 1, 3.7, 0.3);
+      fade(tl, e.lp4.ruler, 1, 3.8, 0.4);
+      fade(tl, e.lp4.labA, 1, 3.8, 0.4);
+      tallyTo(tl, 1, 3.6);
+      fade(tl, e.tally.shown[3], 1, 3.9, 0.4);
+      return;
+    }
+    if (i === 4) {
+      labelsOff(tl, ['er', 'erap', 'empty']);
+      fade(tl, e.lp4.grp, 0, 0, 0.4);
+      fade(tl, e.erap, 0, 0, 0.3);
+      fade(tl, e.tally.shown[3], 0, 0.2, 0.3);
+      if (e.shut) {
+        labelsOn(tl, ['none'], 0.4);
+        fade(tl, e.rd.pend, 0, 0.6, 0.3);
+        fade(tl, e.rd.fin, 1, 0.8, 0.4);
+        fade(tl, e.tally.shown[4], 1, 0.8, 0.4);
+        return;
+      }
+      // the loaded molecule travels to its slot; the stand-ins appear; the window fills
+      fade(tl, e.route, 1, 0.1, 0.4);
+      move(tl, e.travel, 'translate(0 0)', 0.3, 1.6);
+      fade(tl, e.route, 0, 1.9, 0.4);
+      e.mols.forEach((m, k) => m && fade(tl, m.w, 1, 1.5 + k * 0.05, 0.4));
+      e.rd.slots.forEach((sg, k) => sg && fade(tl, sg, 1, 1.8 + k * 0.04, 0.3));
+      fade(tl, e.rd.pend, 0, 1.8, 0.3);
+      fade(tl, e.rd.fin, 1, 2.1, 0.4);
+      fade(tl, e.tally.shown[4], 1, 2.1, 0.4);
+      labelsOn(tl, ['window'], 2.3);
+      return;
+    }
+    // i === 5: the killer T cell reads the display
+    labelsOff(tl, G.row ? ['window'] : ['window', 'none']);
+    fade(tl, e.tally.grp, 0, 0, 0.4);
+    if (scen === 'mutated') fade(tl, e.neo, 1, 0.5, 0.4);
+    move(tl, e.tcMove, 'translate(0 0)', 0.1, 1.4);
+    fade(tl, e.tcCtx, 0, 0.5, 0.6);
+    fade(tl, e.tcSub, 1, 0.4, 0.6);
+    if (e.shut) {
+      labelsOn(tl, ['tcellShut'], 1.4);
+      fade(tl, e.nkMove, 1, 1.4, 0.5);
+      move(tl, e.nkMove, 'translate(0 0)', 1.4, 1.2);
+      labelsOn(tl, ['nk'], 2.6);
+      return;
+    }
+    fade(tl, e.lp6.grp, 1, 1.4, 0.5);
+    liftTween(tl, e.lp6.tcr, e.lp6.liftTo, 1.7);
+    if (e.ring) fade(tl, e.ring, 1, 2.6, 0.4);
+    if (e.lp6.ring) fade(tl, e.lp6.ring, 1, 2.6, 0.4);
+    fade(tl, [e.lp6.labT, e.lp6.labP], 1, 2.7, 0.4);
+    labelsOn(tl, ['tcell'], 1.5);
+    labelsOn(tl, ['viral2'], 2.8);
+  }
+
+  // ================================================================ stage, stepper, controls
+  st = await F.focusStage(ctx, {
+    layouts: LAYOUTS,
+    names,
+    svg: { interactive: true, label: `${ctx.number ? `Figure ${ctx.number}: ` : ''}a section through a cell, from its proteins to the class I display on its surface` },
+    draw: (root, L) => { E = draw(root, L); },
+    onLayout: () => { names.hide(); stepper?.rebuild(); names.sync(); },
+  });
+
+  stepper = ctx.ui.stepper({
+    steps: Array.from({ length: 6 }, (_, i) => ({ enter: (tl) => enterStep(tl, i) })),
+    reset,
+    defaults: { duration: 0.9, ease: MOVE },
+    onChange() { names.hide(); names.syncAfter(stepper); },
+  });
+
+  // the scenario: always live; a change redraws the scene at the current step
+  const ctl = ctx.h('div', { class: 'mp-scen-ctl' });
+  ctx.controls.append(ctl);
+  ctx.ui.segmented({
+    label: 'Scenario', hideLabel: true, value: scen, parent: ctl, options: SCENARIOS,
+    onChange: (v) => {
+      scen = v;
+      names.hide();
+      st.redraw();
+      stepper.rebuild();
+      names.syncAfter(stepper);
+      renderScenLine();
+      ctx.announce(`Scenario: ${SCENARIOS.find((o) => o.value === v).label}. ${SCEN_LINE[v] || ''}`);
     },
-  ];
+  });
 
-  // ------------------------------------------------------------------ stepper
-  const stepper = ctx.ui.stepper({ steps, reset: draw });
-
-  // Scenario line (polish A6): the writer's step captions describe the pathway; this one line under
-  // them says what the chosen scenario changes, so the text matches the stage at every step.
-  const SCEN_LINE = {
-    virus: 'The virus’s own proteins are degraded and presented too, so viral fragments appear in the window (2 of the 12 slots here), and a killer T cell recognizes them.',
-    mutated: 'One typo in one protein gives one changed fragment among thousands on display: a neoantigen a killer T cell can recognize, but easy to miss.',
-    shuttered: 'TAP is blocked, so no peptide-loaded MHC class I reaches the surface. A killer T cell finds nothing to recognize, but an NK cell detects the missing self.',
-  };
-  const scenLine = ctx.h('p', { class: 'mp-scen-line', hidden: true, 'aria-live': 'polite' });
-  ctx.caption.append(scenLine);
+  // the line under the caption: what the scenario changes
+  const scenLine = ctx.h('p', { class: 'mp-scen-line', hidden: true });
   function renderScenLine() {
     const t = SCEN_LINE[scen];
+    const bar = ctx.el.querySelector(':scope > .fig__stepbar');
+    const home = bar || ctx.caption;
+    if (scenLine.parentNode !== home) home.append(scenLine);
     scenLine.hidden = !t;
     if (t) scenLine.innerHTML = `<b>${SCENARIOS.find((o) => o.value === scen).label}</b>${t}`;
   }
 
-  ctx.onResize(({ width }) => {
-    const want = width < 700 ? 'tall' : 'wide';
-    if (want === layoutName) return;
-    layoutName = want;
-    L = LAYOUTS[layoutName];
-    applyAspect();
-    placeReadout();
-    stepper.rebuild();
-  });
-
   return {
-    destroy() { ambients.forEach((t) => t.kill()); },
+    destroy() { names.hide(); scenLine.remove(); },
   };
 }
