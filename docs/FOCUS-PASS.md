@@ -15,7 +15,7 @@ Each has a default, which applies unless changed:
 1. **Branch.** All work goes on a `focus-redraw` branch, merged once every figure passes. The alternative, merging chapter by chapter, would leave the live site in two styles for weeks.
 2. **Dark theme.** The cream plates look the same in both themes, as dark stages do today. A dark Focus variant would double the palette and judging work.
 3. **Effort.** xhigh for illustrated figures, heroes and the home-page hero; high for charts and the small home figures.
-4. **Judging.** Every figure in batch 1. After that, one figure per batch at random, plus any figure whose builder or reviewer flags a trade-off.
+4. **Judging.** From batch 4, every figure is judged against the live one on legibility and looks by one independent judge, A and B in random order. Batch 1 judged every figure with a swapped pair; batches 2 and 3 judged one figure each.
 5. **Pacing.** No new batch starts while the account's weekly usage is above 80%, so other projects keep headroom.
 
 ## Scope
@@ -79,8 +79,8 @@ Each has a default, which applies unless changed:
 | 5. Accuracy review | Opus, immunologist | `explorations/redraw/<id>/ACCURACY.md` |
 | 6. Fix | Opus, xhigh | fixes in the module; caption changes in the draft |
 | 7. Verify | supervisor | the checks under "Done for a figure" below |
-| 8. Judge | two Opus judges, A/B swapped | sampled, per decision 4; launched only after step 7; each version's shots go with its own captions (the live one's from `main`'s draft) |
-| 9. Polish | Opus, xhigh | when either judge's legibility margin is short of "clearly": one pass on the judges' points, step 7 again, then a fresh judge pair |
+| 8. Judge | one Opus judge, A/B order random | every figure, per decision 4; launched only after step 7; each version's shots go with its own captions (the live one's from `main`'s draft) |
+| 9. Polish | Opus, xhigh | when the judge's legibility margin is short of "clearly": one pass on the judge's points, step 7 again, then a fresh judge |
 
 **Done for a figure:**
 - the audit passes at 390, 768 and 1440 px in both themes;
@@ -137,7 +137,7 @@ Three figures run in parallel per batch, which is the measured unit. After each 
 
 ## Stop rules
 
-- **A judged figure that is not clearly more legible than the live one:** stop, find out why, and fix the process before the next batch. The figure gets step 9; if the fresh pair still isn't clear, the pass stops for a decision.
+- **A judged figure that is not clearly more legible than the live one:** stop, find out why, and fix the process before the next batch. The figure gets step 9; if the fresh judge still isn't clear, the pass stops for a decision.
 - **Weekly usage above the pacing threshold:** start no new batch. A batch cut off by the limit resumes from the workflow cache.
 - **After batch 1:** re-estimate the budget from the usage before and after the batch, and report it before batch 2.
 
@@ -153,7 +153,7 @@ Shares of one weekly limit (all models).
 - After each batch, the checks, `codex-review` and their fixes used about 2%. The kit curation after batch 1 used about 2%; the one after batch 2 used about 10% (eleven items, a chart port, the cycle data and a ten-figure regression at three widths).
 - Each build took 1 h 50 min to 3 h 30 min. The pilots took about an hour, with two layouts and two audit widths; the builds now have three layouts, four audit widths and both themes.
 
-Later batches judge one pair, not three, as batch 2 did. That puts a batch at about 12–14%, or about 4–4.5% per figure, before its checks and curation.
+From batch 4 each figure gets one judge (about 0.3% each). That puts a batch at about 12–14%, or about 4–4.5% per figure, before its checks and curation.
 
 | Item | Share | Basis |
 |---|---|---|
