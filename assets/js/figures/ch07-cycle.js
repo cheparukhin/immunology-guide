@@ -12,14 +12,17 @@
 //             it, a carmine ⊣ blocks the arrow leaving it, "broken" tags it, the rest of the loop
 //             dims and the centre says where it stalled. Drawn, never animated (rule F).
 //   Previews  "Where Part III treatments act": seven chips in four families, display only, one at a
-//             time. A thick sleeve of drug sand on the road marks each main site; a narrow, lighter
-//             one marks a secondary site ("also"). Neither is a ring round the medallion, so neither
-//             reads as the recognition ring. Ready-made killers (CAR-T cells, T-cell engagers) join at
+//             time. A site is marked the way a break is: the step's number badge turns drug brown and
+//             the step is tagged "acts here" (main site) or "also acts here" (secondary site), under
+//             its name, where "broken" goes. Ready-made killers (CAR-T cells, T-cell engagers) join at
 //             step 4; steps 1–3 are "not needed" and step 6 "no MHC needed"; 4, 5 and 7 stay. The
 //             panel shows each treatment on its target: molecular loupes for anti-PD-1, anti-CTLA-4,
 //             CAR-T cells and engagers, cell scenes for radiation, vaccines and TGF-β blockers.
-//   Identify  hover, tap or keyboard names any cell or molecule in the panel, the lymph-node sign and
-//             the joining killer (F.namer). Medallions are step buttons, not named entities.
+//   Names     each step's name sits beside its medallion, its tags on the lines under the name. On a
+//             phone the wheel is turned a quarter step, so no two medallions share a height and each
+//             name keeps to its own node.
+//   Identify  hover, tap or keyboard names any cell or molecule in the panel and the joining killer
+//             (F.namer). Medallions are step buttons, not named entities.
 // Accuracy (CONTENT.md doubts, ACCURACY.md): anti-PD-1 acts mainly at step 7 and also at step 3;
 // crossing the vessel wall is drawn only at step 5; the engager gloss says most engagers need no MHC
 // (tebentafusp does); captions 7–9 are amended in the draft. Captions are the draft's steps
@@ -32,9 +35,8 @@
 //
 // From the kit: the dividing T cell (tCell state 'dividing'), the T-cell engager (engagerBridge at cell
 // scale, engager at molecular scale), arcMembrane and synapseBands. Parts the kit lacks, drawn below in
-// its grammar: blockMark (⊣ across a step's arrow), siteArc (a treatment site beside the road), wallBand
-// (a strip of vessel wall at cell scale), adhesionPin (an adhesion molecule on the vessel wall), beam
-// (radiation).
+// its grammar: blockMark (⊣ across a step's arrow), wallBand (a strip of vessel wall at cell scale),
+// adhesionPin (an adhesion molecule on the vessel wall), beam (radiation).
 import * as F from '../focus/index.js';
 import { STEPS, FAMILIES, therapy, therapyPreview, statusOf, chapterLink, richText, plainText } from './shared/cycle-data.js';
 
@@ -104,7 +106,9 @@ function geom(name) {
     return {
       name, narrow: false,
       W: { kind: 'circle', cx: 330, cy: 330, R: 212, mr: 48, road: 112, half: 0.3 },
-      place: { tumor: [5.5, 44, 'middle'], node: [1.5, -40, 'end'], blood: [3.5, 44, 'middle'], icon: [1.5, 92] },
+      // names: 2 and 7 outside the wheel, so they don't pair up as one row across its top
+      names: { 1: ['b'], 2: ['r'], 3: ['l'], 4: ['b'], 5: ['b'], 6: ['r'], 7: ['l'] },
+      place: { tumor: [5.5, 44, 'middle'], node: [1.5, -40, 'end'], blood: [3.45, -44, 'middle'] },
       join: [168, 16], joinTxt: [0, 36],
       panel: { mode: 'side', head: [688, 58], ox: 694, oy: 92, k: 1.1, x0: 688, x1: 1128 },
       overview: { x: 688, y: 104, row: 88, turn: 406, cols: 1 },
@@ -113,8 +117,10 @@ function geom(name) {
   if (name === 'tablet') {
     return {
       name, narrow: false,
-      W: { kind: 'circle', cx: 300, cy: 262, R: 172, mr: 40, road: 94, half: 0.31 },
-      place: { tumor: [5.5, 36, 'middle'], node: [1.5, -36, 'end'], blood: [3.5, 36, 'middle'], icon: [1.5, 80] },
+      // cy leaves room under step 5's name for two tag lines above the panel's heading
+      W: { kind: 'circle', cx: 300, cy: 256, R: 172, mr: 40, road: 94, half: 0.31 },
+      names: { 1: ['b'], 2: ['r'], 3: ['l'], 4: ['b'], 5: ['b'], 6: ['r'], 7: ['l'] },
+      place: { tumor: [5.5, 36, 'middle'], node: [1.5, -36, 'end'], blood: [3.5, -42, 'middle'] },
       join: [148, 18], joinTxt: [0, 34],
       panel: { mode: 'key', head: [24, 532], ox: 24, oy: 548, k: 0.8, key: [356, 568], chars: 26 },
       overview: { x: 24, y: 572, row: 74, turn: 572, turnX: 330, cols: 2 },
@@ -122,17 +128,24 @@ function geom(name) {
   }
   return {
     name, narrow: true,
-    W: { kind: 'ellipse', cx: 164, cy: 300, rx: 108, ry: 240, mr: 30, road: 70, half: 0.2 },
-    place: { tumor: [5.5, -14, 'start'], node: [1.5, -12, 'end'], blood: { x: 164, y: 612, anchor: 'middle' }, icon: { rel: [-44, -26] } },
-    join: [86, -58], joinTxt: [0, -26],   // low enough that "joins here" clears the ⊣ after a broken step 3
+    // turned a quarter step clockwise (rot, deg), so no two medallions share a height: on a wheel this
+    // narrow, two names side by side across it would run together
+    W: { kind: 'ellipse', cx: 164, cy: 300, rx: 108, ry: 240, mr: 30, road: 70, half: 0.2, rot: 360 / 28 },
+    // 1 sits high and its ⊣ further along (blockAt), so two tag lines clear the ⊣; 5 leans clear of the ⊣ after 4
+    names: { 1: ['r', 0, -14], 2: ['l'], 3: ['l'], 4: ['b'], 5: ['b', -10], 6: ['r', 0, 6], 7: ['r', 0, 8] },
+    blockAt: { 1: 0.25 },
+    place: { tumor: [4.6, -14, 'start'], node: [1.75, -12, 'end'], blood: [3, -50, 'middle'] },
+    centreY: 262,   // between step 2's tags and step 6's name
+    join: [87, -14], joinTxt: [0, -26],   // beside step 4, its words clear of the arrow from step 3
     panel: { mode: 'key', head: [16, 640], ox: 24, oy: 652, k: 0.7, key: [16, 874], chars: 40 },
     overview: { x: 16, y: 678, row: 64, turn: 892, cols: 1 },
   };
 }
 
-// loop positions: step k sits at k − 1 (cycle-data BANDS use the same positions), clockwise from the top
+// loop positions: step k sits at k − 1 (cycle-data BANDS use the same positions), clockwise from the top,
+// turned by W.rot degrees (the phone wheel)
 function loop(W) {
-  const ang = (pos) => -90 + (pos * 360) / 7;
+  const ang = (pos) => -90 + (W.rot || 0) + (pos * 360) / 7;
   const at = (pos, dr = 0) => {
     const a = ang(pos) * D2R;
     if (W.kind === 'circle') return [W.cx + (W.R + dr) * Math.cos(a), W.cy + (W.R + dr) * Math.sin(a)];
@@ -153,17 +166,6 @@ function blockMark(p, { x, y, dir, len = 20, stem = 14, w = 3.2 }) {
   F.el('line', { x1: sx, y1: sy, x2: x, y2: y, stroke: col, 'stroke-width': w, 'stroke-linecap': 'round' }, grp);
   const [ax, ay] = F.polar(x, y, len / 2, dir + 90), [bx, by] = F.polar(x, y, len / 2, dir - 90);
   F.el('line', { x1: ax, y1: ay, x2: bx, y2: by, stroke: col, 'stroke-width': w + 1, 'stroke-linecap': 'round' }, grp);
-  return grp;
-}
-
-/** where a treatment acts: a thick arc of drug sand cased in ink, set outside the road along a step
- *  (a gauge mark on the wheel, never a ring round the medallion, so it never reads as the recognition
- *  ring). also: the thin, lighter arc of a secondary site. */
-function siteArc(p, pts, { w, also = false }) {
-  const grp = F.g(p, { class: also ? 'c7-site c7-site-also' : 'c7-site' });
-  const d = F.polyD(pts);
-  F.el('path', { d, fill: 'none', stroke: INK.type, 'stroke-width': w + (also ? 2.2 : 3), 'stroke-linecap': 'round' }, grp);
-  F.el('path', { d, fill: 'none', stroke: also ? ROLE.drugL.lit : ROLE.drug.lit, 'stroke-width': w, 'stroke-linecap': 'round' }, grp);
   return grp;
 }
 
@@ -965,9 +967,14 @@ export default async function mount(fig, ctx) {
       const carK = S.pv === 'car-t' && [4, 5, 7].includes(k);
       variant[k] = k === b ? (carK ? 'carBroken' : 'broken') : carK ? 'car' : 'ok';
     }
+    // the lines under each name: the step's state, then where a treatment acts (on the next line when
+    // the step is also broken)
     const tags = {};
     for (let k = 1; k <= 7; k++) {
-      tags[k] = k === b ? 'broken' : skip.has(k) ? 'skip' : repl.has(k) ? 'noMHC' : also.has(k) ? 'also' : null;
+      const t = k === b ? ['broken'] : skip.has(k) ? ['skip'] : repl.has(k) ? ['noMHC'] : [];
+      const site = acts.has(k) ? 'acts' : also.has(k) ? 'also' : null;
+      if (site) t.push(t.length ? `${site}2` : site);
+      tags[k] = t;
     }
     // the panel: a treatment's own (unless a ready-made killer meets a broken 4, 5 or 7), else the step's
     let panel = 'over';
@@ -990,12 +997,11 @@ export default async function mount(fig, ctx) {
       const M = E.med[k];
       for (const [vk, node] of Object.entries(M.emb)) out.push([node, vk === Lk.variant[k] ? Lk.e[k] : 0]);
       out.push([M.selRing, Lk.sel === k ? 1 : 0]);
-      const isB = Lk.block === k;
-      out.push([M.badgeN, isB ? 0 : Lk.e[k] < 0.5 ? 0.55 : 1], [M.badgeB, isB ? 1 : 0]);
+      const isB = Lk.block === k, site = !isB && (Lk.acts.has(k) || Lk.also.has(k));
+      out.push([M.badgeN, isB || site ? 0 : Lk.e[k] < 0.5 ? 0.55 : 1], [M.badgeB, isB ? 1 : 0], [M.badgeD, site ? 1 : 0]);
       const nameO = Math.max(0.55, Lk.e[k]);
       out.push([M.nameN, isB ? 0 : nameO], [M.nameB, isB ? 1 : 0]);
-      for (const [tk, node] of Object.entries(M.tags)) out.push([node, Lk.tags[k] === tk ? 1 : 0]);
-      out.push([M.sleeve, Lk.acts.has(k) ? 1 : 0], [M.sleeveAlso, Lk.also.has(k) ? 1 : 0]);
+      for (const [tk, node] of Object.entries(M.tags)) out.push([node, Lk.tags[k].includes(tk) ? 1 : 0]);
       out.push([M.arrow, Lk.arrow(k)], [M.block, isB ? 1 : 0]);
       sc.push([M.scaleG, Lk.sel === k ? 1.08 : 1, M.origin]);
     }
@@ -1038,7 +1044,7 @@ export default async function mount(fig, ctx) {
     const G = geom(L.name), W = G.W, Lp = loop(W);
     const e = { root, L, G, Lp, med: {}, centre: {}, join: {}, panels: new Map(), panelSet: new Set(), ids: root.dataset.fkIds };
     E = e;
-    const road = F.g(root), sleeves = F.g(root), arrows = F.g(root), meds = F.g(root), front = F.g(root);
+    const road = F.g(root), arrows = F.g(root), meds = F.g(root), front = F.g(root);
     e.places = F.g(root);
     e.panelLayer = F.g(root, { class: 'c7-panels' });
     e.lazy = F.g(root, { class: 'c7-later' });
@@ -1048,33 +1054,26 @@ export default async function mount(fig, ctx) {
     for (const [key, a, b] of [['tumor', 3.5, 8], ['node', 1, 2.5], ['blood', 2.5, 3.5]]) {
       F.el('path', { d: F.polyD(Lp.pts(a, b, 0, 60)), fill: 'none', stroke: roadTone[key], 'stroke-width': W.road, class: 'fk-ground', 'data-fk-ground': '' }, road);
     }
-    // ---- place names on the road, and the lymph node's sign beside its name
+    // ---- place names on the road
     const P = G.place;
     const spot = (q) => (Array.isArray(q) ? { xy: Lp.at(q[0], q[1]), anchor: q[2] } : { xy: [q.x, q.y], anchor: q.anchor });
     const capsG = F.g(e.places, { class: 'c7-labels' });   // steps back while a name card is open
-    const plc = (q, str, fill) => { const { xy: [x, y], anchor } = spot(q); F.caps(capsG, x, y + 4, str, { anchor, fill }); return [x, y]; };
+    const plc = (q, str, fill) => { const { xy: [x, y], anchor } = spot(q); F.caps(capsG, x, y + 4, str, { anchor, fill }); };
     plc(P.tumor, 'Tumor', F.tone('cancer').text);
-    const nodeAt = plc(P.node, 'Lymph node', F.tone('lymph').text);
+    plc(P.node, 'Lymph node', F.tone('lymph').text);
     plc(P.blood, 'Blood', F.tone('rbc').text);
-    {
-      const [ix, iy] = P.icon.rel ? [nodeAt[0] + P.icon.rel[0], nodeAt[1] + P.icon.rel[1]] : Array.isArray(P.icon) ? Lp.at(P.icon[0], P.icon[1]) : [P.icon.x, P.icon.y];
-      const nw = wrapG(e.places, names, 'node', { fill: tx('lymph') });
-      F.lymphNodeIcon(nw, { x: ix, y: iy, rx: G.narrow ? 20 : 28, ry: G.narrow ? 14 : 20, dc: true, hilum: G.narrow ? 180 : 0 });
-    }
     // ---- arrows k → k+1, 7 → 1; the ⊣ after a broken step
     for (let k = 1; k <= 7; k++) {
       const p0 = k - 1 + W.half, p1 = k - W.half;
       const M = (e.med[k] = { emb: {}, tags: {} });
       M.arrow = F.arrow(arrows, Lp.pts(p0, p1, 0, 16), { color: INK.lead, w: 1.6, head: 7 });
-      const [x, y] = Lp.at(p0 + 0.13);
-      M.block = blockMark(arrows, { x, y, dir: Lp.tan(p0 + 0.13), len: G.narrow ? 16 : 20, stem: G.narrow ? 10 : 14 });
-      // treatment sites: arcs outside the road along the step
-      const out = W.road / 2 + (G.narrow ? 7 : 10);
-      const span = G.narrow ? 0.15 : 0.34;
-      // (on a phone, step 5's arc keeps clear of the name under the wheel by leaning away from it)
-      const [s0, s1] = G.narrow && k === 5 ? [k - 1 - span * 0.2, k - 1 + span * 1.6] : [k - 1 - span, k - 1 + span];
-      M.sleeve = siteArc(sleeves, Lp.pts(s0, s1, out, 24), { w: G.narrow ? 6 : 8 });
-      M.sleeveAlso = siteArc(sleeves, Lp.pts(k - 1 - span * 0.85, k - 1 + span * 0.85, out, 24), { w: G.narrow ? 2.6 : 3.4, also: true });
+      // the ⊣ a little way along the arrow, its stem clear of the selected (scaled) medallion's rim (where
+      // the turned phone wheel runs slowly past the bottom, a fixed step along it would tuck under the rim)
+      const stem = G.narrow ? 10 : 14, [mx, my] = Lp.at(k - 1);
+      let pb = p0 + Math.max(0.13, G.blockAt?.[k] ?? 0);
+      while (pb < (p0 + p1) / 2 && Math.hypot(Lp.at(pb)[0] - mx, Lp.at(pb)[1] - my) < W.mr * 1.08 + stem + 4) pb += 0.01;
+      const [x, y] = Lp.at(pb);
+      M.block = blockMark(arrows, { x, y, dir: Lp.tan(pb), len: G.narrow ? 16 : 20, stem });
     }
     // ---- the seven steps: medallion buttons
     for (const s of STEPS) {
@@ -1088,20 +1087,27 @@ export default async function mount(fig, ctx) {
       M.embG = F.g(M.scaleG);
       drawEmblem(e, k, 'ok');
       const [bx, by] = F.polar(x, y, W.mr, -135);
+      // the number badge: grey; carmine where the step is broken; drug brown where a treatment acts
       M.badgeN = F.badge(M.scaleG, bx, by, k, { fill: INK.type2, r: G.narrow ? 9 : 10 });
       M.badgeB = F.badge(M.scaleG, bx, by, k, { fill: ROLE.brake.lit, r: G.narrow ? 9 : 10 });
+      M.badgeD = F.badge(M.scaleG, bx, by, k, { fill: ROLE.drug.text, r: G.narrow ? 9 : 10 });
       F.el('circle', { class: 'c7-focus', cx: x, cy: y, r: W.mr + 5, fill: 'none', stroke: INK.type, 'stroke-width': 2 }, btn);
       ctx.on(btn, 'click', () => stepper?.go(k));
       ctx.on(btn, 'keydown', (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); stepper?.go(k); } });
-      // the name and its tags
-      const nm = namePos(G, Lp, k, x, y);
+      // the name beside the medallion, and its tags on the lines under it (a treatment's site on the
+      // second line when the step is also broken)
+      const nm = namePos(G, k, x, y);
       M.nameN = F.text(front, nm.x, nm.y, s.short, 'fk-name', { anchor: nm.anchor, fill: INK.type });
       M.nameB = F.text(front, nm.x, nm.y, s.short, 'fk-name', { anchor: nm.anchor, fill: ROLE.brake.text });
-      const ty = nm.y + nm.tagDy;
-      M.tags.broken = F.text(front, nm.x, ty, 'broken', 'fk-gloss', { anchor: nm.anchor, fill: ROLE.brake.text });
-      M.tags.skip = F.text(front, nm.x, ty, 'not needed', 'fk-gloss', { anchor: nm.anchor, fill: INK.type2 });
-      M.tags.noMHC = F.text(front, nm.x, ty, 'no MHC needed', 'fk-gloss', { anchor: nm.anchor, fill: INK.type2 });
-      M.tags.also = F.text(front, nm.x, ty, 'also', 'fk-gloss', { anchor: nm.anchor, fill: ROLE.drug.text });
+      const tag = (str, fill, line = 1) => F.text(front, nm.x, nm.y + line * F.TYPE.glossStep, str, 'fk-gloss', { anchor: nm.anchor, fill });
+      M.tags.broken = tag('broken', ROLE.brake.text);
+      M.tags.skip = tag('not needed', INK.type2);
+      M.tags.noMHC = tag('no MHC needed', INK.type2);
+      for (const line of [1, 2]) {
+        const n = line === 1 ? '' : '2';
+        M.tags[`acts${n}`] = tag('acts here', ROLE.drug.text, line);
+        M.tags[`also${n}`] = tag('also acts here', ROLE.drug.text, line);
+      }
     }
     // ---- ready-made killers join at step 4
     {
@@ -1121,7 +1127,7 @@ export default async function mount(fig, ctx) {
     }
     // ---- the centre: running, or stalled at step N
     {
-      const cx = W.cx, cy = W.cy;
+      const cx = W.cx, cy = G.centreY ?? W.cy;   // a phone's centre text sits above the names at mid-height
       e.centre.running = F.g(front);
       F.text(e.centre.running, cx, cy + 6, 'Cycle running', 'fk-head', { anchor: 'middle', fill: INK.type });
       for (const s of STEPS) {
@@ -1137,7 +1143,7 @@ export default async function mount(fig, ctx) {
           // the second line names who joins (the medallion already says which step broke), so the block
           // keeps the two-line height the tablet's centre has room for
           const grp = F.g(front);
-          const y0 = G.narrow ? cy - 12 : cy - 4;   // a phone's two gloss lines start higher, clear of Priming
+          const y0 = G.narrow ? cy - 14 : cy - 4;   // a phone's two gloss lines start higher
           F.text(grp, cx, y0, `Stalled at step ${n}:`, 'fk-head', { anchor: 'middle', fill: ROLE.brake.text });
           F.lines(grp, cx, y0 + 19, G.narrow ? [who, 'join after it'] : [`${who} join after it`], 'fk-gloss', { anchor: 'middle', fill: INK.type2 });
           e.centre[`stalled${n}${j}`] = grp;
@@ -1151,19 +1157,14 @@ export default async function mount(fig, ctx) {
     return e;
   }
 
-  function namePos(G, Lp, k, x, y) {
-    const W = G.W;
-    if (G.name === 'compact') {
-      if (k === 1) return { x, y: y + W.mr + 19, anchor: 'middle', tagDy: 16 };
-      if (k === 2 || k === 3) return { x: x - W.mr - 6, y: y - 4, anchor: 'end', tagDy: 16 };
-      if (k === 6 || k === 7) return { x: x + W.mr + 6, y: y + 32, anchor: 'start', tagDy: 16 };
-      return { x: k === 4 ? W.cx + 4 : W.cx - 4, y: y + W.mr + 34, anchor: k === 4 ? 'start' : 'end', tagDy: 16 };
-    }
-    const a = Lp.ang(k - 1) * D2R, co = Math.cos(a);
-    if (Math.abs(co) > 0.9) return { x: x - Math.sign(co) * (W.mr + 14), y: y + 5, anchor: co > 0 ? 'end' : 'start', tagDy: 16 };
-    const [ix, iy] = Lp.at(k - 1, -W.mr - (G.name === 'tablet' ? 20 : 26) - (k === 2 || k === 7 ? 14 : 0));
-    const bottom = Math.sin(a) > 0.5;
-    return { x: ix, y: iy + 5 + (bottom ? -2 : 0), anchor: 'middle', tagDy: bottom ? -16 : 16 };
+  /** a step's name beside its medallion: on its left (l) or right (r) at its height, or under it (b),
+   *  a gap clear of the rim of the selected (scaled) medallion; [side, dx, dy] per step in G.names */
+  function namePos(G, k, x, y) {
+    const [side, dx = 0, dy = 0] = G.names[k];
+    const off = G.W.mr * 1.08 + (G.narrow ? 7 : 9);
+    if (side === 'l') return { x: x - off + dx, y: y + 5 + dy, anchor: 'end' };
+    if (side === 'r') return { x: x + off + dx, y: y + 5 + dy, anchor: 'start' };
+    return { x: x + dx, y: y + off + 11 + dy, anchor: 'middle' };
   }
 
   function drawEmblem(e, k, variant) {

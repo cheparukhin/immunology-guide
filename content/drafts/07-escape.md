@@ -266,7 +266,8 @@ spec: |
 
   CHARTS.
   - Line chart: x = time (no units; axis title "time → (in people, often years)"); y = number of
-    cancer cells (0 to the cap). One line only. Phase bands shade behind the line as phases are detected, with tiny
+    cancer cells on a log scale (10, 100, the cap; 0 on the baseline below a break), so the fall and the plateau of
+    a few dozen cells stand clear of the floor. One line only. Phase bands shade behind the line as phases are detected, with tiny
     labels "Elimination", "Equilibrium", "Escape".
   - "Who is left?": three bars showing the share of living cells that are "Easy to spot" (3–4 dots), "Faint"
     (1–2 dots) and "Hidden" (0 dots); each bar labeled with its dot glyphs. Update about 4 times per second.
@@ -470,7 +471,7 @@ spec: |
       how: "Releases the PD-1 brake on T cells in the tumor, and refuels the response from a reserve of stem-like T
       cells in lymph nodes and blood." Anti-CTLA-4 stays acts 3 ("mainly during priming"). (SCIENCE-REVIEW M1.)
   (c) Explore mode no longer has a repair game (EDITOR Ch 7 #4; that game belongs to ch12-combinations). Treatment
-      chips are display-only previews tagged "Part III": tapping one shows WHERE it acts (rings), never whether it
+      chips are display-only previews tagged "Part III": tapping one shows WHERE it acts (tagged steps), never whether it
       fixes a broken step. Breaking a step remains, to teach the stall. Tour caption 9 is rewritten.
   (d) Step 6 glyph and the "Hide" state use the shared "empty window" rendering (absent MHC cups, never empty cups;
       EDITOR figure note 6, FIGURE-AUDIT §4.3).
@@ -518,8 +519,9 @@ spec: |
   FAMILIES): Start the cycle: Radiation · Cancer vaccines | Release the brakes: Anti-CTLA-4 · Anti-PD-1 / PD-L1 |
   Lower the walls: TGF-β blockers | Ready-made or redirected killers: CAR-T cells · T-cell engagers.
   Tapping a chip (one at a time) only SHOWS where it acts; it never clears a break:
-  - Repairers: full gold ring on "acts" steps, thin gold ring on "also" steps; panel line "<label>: <how>".
-  - Ready-made or redirected killers: a gold ring on step 4 labeled "joins here"; steps 1–3 dim with a "not needed" tag; step 6
+  - Repairers: the number badge of each "acts" step turns the drug colour with "acts here" under the step's name, each
+    "also" step the same with "also acts here"; panel line "<label>: <how>".
+  - Ready-made or redirected killers: the engineered cell drawn joining at step 4, labeled "joins here"; steps 1–3 dim with a "not needed" tag; step 6
     gets a small "no MHC needed" badge (CAR-T, T-cell engagers); steps 4, 5 and 7 stay bright with the line "Its
     killers still have to travel, get in and kill." Panel line: cycle-data `bypass` text.
   - Each chip's panel row shows its STATUS tag and a "→ Chapter X" link.

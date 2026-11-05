@@ -37,7 +37,7 @@
 // the meters and tally rows.
 import * as F from '../focus/index.js';
 import { rng, fixedStep, rateToP, spatialHash, walk, relax } from './shared/agents.js';
-import { scale as ckScale, chartRoot, axis as ckAxis, line as ckLine } from './shared/chart.js';
+import { scale as ckScale, chartRoot, axis as ckAxis, axisBreak, line as ckLine } from './shared/chart.js';
 
 const ID = 'ch07-immunoediting';
 const { INK, g, el } = F;
@@ -430,6 +430,7 @@ export default async function mount(fig, ctx) {
       ghosts: [], rings: [], lin0: seedCells ? seedCells.map((v) => dotsOf(v)) : null,
     };
     xMax = 60;
+    annKey = null;
     tumorAg.clear(); tAg.clear();
     // the controls describe this run: no phase chip for a transplant or a run without T cells; no pressure in a transplant
     if (kind === 'transplant' || level === 'off') clearSeg(snapSeg); else snapSeg.set(0);
@@ -618,7 +619,7 @@ export default async function mount(fig, ctx) {
     const P = proxyCurrent();
     if (P) { if (!P.agent || !agents.includes(P.agent)) names.hide(); else { P.g.setAttribute('transform', `translate(${F.fx(P.agent.x)} ${F.fx(P.agent.y)})`); names.refresh(); } }
     if (annT > 1) { annT = 0; placeProxies(); names.sync(); }
-    return playing || moving || annFading;
+    return playing || moving || annFades > 0;
   }
 
   // ---------------------------------------------------------------- run logic: phases, captions, endings
@@ -937,17 +938,23 @@ export default async function mount(fig, ctx) {
     const K = run.wk.K;
     const x0 = C.x + (cmp ? 30 : 34), x1 = C.x + C.w - 6;
     const sx = ckScale({ domain: [0, xMax], range: [x0, x1] });
-    const sy = ckScale({ domain: [0, K], range: [C.bot, C.top] });
+    // a log axis, so the small phases (40 cells falling to about 25, and holding) stand clear of the floor
+    // and the escape still fits; 0 (an eliminated or rejected tumour) sits on the baseline, below a break
+    const ylog = ckScale({ type: 'log', domain: [1, K], range: [C.bot - 16, C.top] });
+    const sy = (N) => (N <= 0 ? C.bot : ylog(Math.max(1, N)));
     const bandsG = g(ck, { class: 'imed-bands' });
-    const ticks = K >= 600 ? [0, 200, 400, 600] : [0, 200, 400];
-    ckAxis(ck, { scale: sy, orient: 'left', at: x0, ticks, grid: [x0, x1], tickSize: 0, line: false, labelClass: 'fk-gloss fk-num' });
+    const ticks = Math.abs(ylog(100) - ylog(K)) >= 22 ? [10, 100, K] : [10, 100];
+    ckAxis(ck, { scale: ylog, orient: 'left', at: x0, ticks, grid: [x0, x1], tickSize: 0, line: false, labelClass: 'fk-gloss fk-num' });
+    ckAxis(ck, { scale: ckScale({ domain: [0, 1], range: [C.bot, C.top] }), orient: 'left', at: x0, ticks: [0], tickSize: 0, line: false, labelClass: 'fk-gloss fk-num' });
+    el('line', { x1: x0, x2: x0, y1: C.top, y2: C.bot, class: 'ck-axis' }, ck);
+    axisBreak(ck, { x: x0, y: C.bot - 8, orient: 'v', size: 5 });
     ckAxis(ck, { scale: sx, orient: 'bottom', at: C.bot, ticks: [], tickSize: 0 });
     F.text(p, (x0 + x1) / 2, C.bot + 22, TXT.xTitle, 'fk-gloss', { fill: INK.type2, anchor: 'middle' });
     const ln = ckLine(ck, [], { color: F.tone('cancer', 'subject').line, width: 2.6, wipe: false });
     const dot = el('circle', { r: 4.5, fill: F.tone('cancer', 'subject').line, stroke: INK.plate, 'stroke-width': 2 }, ck);
     const labG = g(p, { class: 'imed-bandlabels' });
     const noteG = g(p, { class: 'imed-plateau' });
-    E.ch = { sx, sy, x0, x1, top: C.top, bot: C.bot, gridY: ticks.map((v) => sy(v)), bandsG, path: ln.path, dot, labG, noteG, bands: [], labKey: '', noteKey: '' };
+    E.ch = { sx, sy, x0, x1, top: C.top, bot: C.bot, gridY: [...ticks.map((v) => sy(v)), C.bot], bandsG, path: ln.path, dot, labG, noteG, bands: [], labKey: '', noteKey: '' };
     drawChart();
   }
   const BAND_FILL = () => ({
@@ -1038,21 +1045,36 @@ export default async function mount(fig, ctx) {
       if (nk !== ch.noteKey) {
         ch.noteKey = nk;
         ch.noteG.replaceChildren();
-        // above the line, below the band names, and clear of the grid lines
-        const ty = sy(mean) - 4, name = `about ${n} cells`;
-        const clear = (y) => { const b = F.measureLabel(ch.noteG, { x: mx, y, name, anchor: 'middle' }); return ch.gridY.every((gy) => b.y0 - 3 > gy || b.y1 + 3 < gy); };
-        const ly = [44, 36, 52, 60, 28, 68].map((d) => Math.max(ch.top + 30, ty - d)).find(clear) ?? Math.max(ch.top + 30, ty - 44);
-        F.label(ch.noteG, { x: mx, y: ly, name, anchor: 'middle', fill: INK.type, to: [[mx, ty]] });
+        // just above the plateau (else just below it), inside the plot, clear of the grid lines and of the
+        // line itself (the fall before it, the rise after it); a leader only when it has to stand off
+        const ty = sy(mean), name = `about ${n} cells`;
+        const pts = H.map((h) => [sx(h.t), sy(h.N)]);
+        const b0 = F.measureLabel(ch.noteG, { x: mx, y: ty, name, anchor: 'middle' });
+        const boxAt = ([x, y]) => ({ x0: b0.x0 + x - mx, x1: b0.x1 + x - mx, y0: b0.y0 + y - ty, y1: b0.y1 + y - ty });
+        const fits = (b) => b.x0 >= ch.x0 + 2 && b.x1 <= ch.x1 && b.y0 >= ch.top + 2 && b.y1 <= ch.bot - 3 && ch.gridY.every((gy) => b.y0 - 2 > gy || b.y1 + 2 < gy)
+          && !pts.some(([x, y]) => x > b.x0 - 5 && x < b.x1 + 5 && y > b.y0 - 2 && y < b.y1 + 2);
+        // the nearest place to the plateau (above it before below, sliding along it if the fall or the rise
+        // is in the way); none when no place is clear (a plateau that is really a slow rise, on a phone)
+        const cands = [];
+        for (const d of [-10, -15, -21, -28, -36, -46, 19, 25, 33, 41]) for (const dx of [0, 20, -20, 40, -40, 60, -60, 80, -80]) cands.push([mx + dx, ty + d, Math.abs(d) + (d > 0 ? 12 : 0) + Math.abs(dx) * 0.6]);
+        cands.sort((p, q) => p[2] - q[2]);
+        const at = cands.find((c) => fits(boxAt(c)));
+        if (at) {
+          const b = boxAt(at), gap = at[1] < ty ? ty - b.y1 : b.y0 - ty, off = at[0] < sx(eq.t0) || at[0] > sx(eq.t1);
+          F.label(ch.noteG, { x: at[0], y: at[1], name, anchor: 'middle', fill: INK.type, to: gap > 10 || off ? [[mx, ty + (at[1] < ty ? -3 : 3)]] : null });
+        }
       }
     } else if (ch.noteKey) { ch.noteKey = ''; ch.noteG.replaceChildren(); }
   }
 
   // ---------------------------------------------------------------- annotations: labels and the loupe
   // Each situation names a loupe (a staged picture of its mechanism, joined to a live source cell) and
-  // two or three crowd labels. Places are chosen when the situation starts, from candidates in order,
-  // clear of the tumour's cells, the loupe, the HUD and each other (the label audit cannot see the
-  // canvas); they are chosen again if the growing tumour reaches them.
-  let annKey = null, annFading = false, ann = null, annCheckT = 0;
+  // two or three crowd labels. Places are chosen when the situation starts: the loupe beside a cell it
+  // can magnify (short rays), each label beside a cell it names (short leaders), all clear of every crowd
+  // cell (T cells included), the venule, the HUD, the tags and each other (the label audit cannot see
+  // the canvas). They are chosen again if the growing tumour reaches them, and once when a run stops if
+  // a T cell has walked under a label.
+  let annKey = null, annFades = 0, ann = null, annCheckT = 0;
   const ANN = {
     ready: { loupe: 'easy', labels: ['tumor', 'tcells'] },
     elimination: { loupe: 'easy', labels: ['tcells', 'killed'] },
@@ -1066,13 +1088,13 @@ export default async function mount(fig, ctx) {
     txRej: { loupe: 'killed', labels: ['hostT'] },
     txGrew: { loupe: 'nothing', labels: ['hiddenDiv', 'hostT'] },
   };
-  // the loupe's places per layout, in order of preference; sides: where its labels go
+  // the loupe's fixed places per layout (when none beside a source is clear), in order of preference; sides: where its labels go
   const LOUPES = {
     desktop: [{ cx: 250, cy: 212, r: 108, sides: ['right', 'rightHigh', 'below'] }, { cx: 664, cy: 152, r: 92, sides: ['below', 'left'] }, { cx: 668, cy: 590, r: 88, sides: ['above', 'left'] }],
     tablet: [{ cx: 196, cy: 168, r: 82, sides: ['right', 'rightHigh', 'below'] }, { cx: 516, cy: 118, r: 62, sides: ['below', 'left'] }, { cx: 516, cy: 430, r: 60, sides: ['above', 'left'] }],
     compact: [{ cx: 92, cy: 136, r: 54, sides: ['right', 'rightHigh'] }, { cx: 282, cy: 112, r: 42, sides: ['below', 'left'] }, { cx: 282, cy: 340, r: 40, sides: ['above', 'left'] }],
   };
-  // label places per layout: [x, y, anchor]
+  // fixed label places per layout (when none beside a cell is clear): [x, y, anchor]
   const SLOT = {
     desktop: { tl: [92, 128, 'start'], ml: [92, 410, 'start'], bl: [92, 660, 'start'], bc: [300, 690, 'start'], br: [596, 676, 'start'], mr: [626, 420, 'start'], tr: [500, 100, 'start'], tc: [300, 110, 'start'] },
     tablet: { tl: [104, 92, 'start'], ml: [104, 300, 'start'], bl: [104, 476, 'start'], br: [430, 478, 'start'], mr: [470, 300, 'start'], tr: [350, 80, 'start'] },
@@ -1085,10 +1107,10 @@ export default async function mount(fig, ctx) {
     killed: { slots: ['br', 'mr', 'bc', 'bl'], name: 'Killed', gloss: ['shrinks and fades'], fill: () => F.tone('cancer').text, ok: (a) => a.grp === 'dying' && (a.alpha ?? 1) > 0.4, pick: (at) => nearestAgent((a) => a.grp === 'dying' && (a.alpha ?? 1) > 0.4, at) },
     dividing: { slots: ['bl', 'bc', 'ml', 'br'], name: 'Dividing', gloss: ['away from T cells'], fill: () => F.tone('cancer').text, ok: (a) => a.grp === 'tumor' && a.div, pick: (at) => nearestAgent((a) => a.grp === 'tumor' && a.div, at) },
     dividingFree: { slots: ['br', 'bc', 'mr', 'bl'], name: 'Dividing', gloss: ['nothing holds them back'], fill: () => F.tone('cancer').text, ok: (a) => a.grp === 'tumor' && a.div, pick: (at) => nearestAgent((a) => a.grp === 'tumor' && a.div, at) },
-    hiddenDiv: { slots: ['br', 'bc', 'mr', 'bl'], name: 'Hidden cells divide', gloss: ['unchecked'], fill: () => F.tone('cancer').text, ok: (a) => a.grp === 'tumor' && a.cell.dots === 0, pick: (at) => nearestAgent((a) => a.grp === 'tumor' && a.cell.dots === 0 && a.div, at) || nearestAgent((a) => a.grp === 'tumor' && a.cell.dots === 0, at) },
+    hiddenDiv: { slots: ['br', 'bc', 'mr', 'bl'], name: 'Hidden cells divide', gloss: ['unchecked'], fill: () => F.tone('cancer').text, ok: (a) => a.grp === 'tumor' && a.cell.dots === 0, pref: (a) => a.div, pick: (at) => nearestAgent((a) => a.grp === 'tumor' && a.cell.dots === 0 && a.div, at) || nearestAgent((a) => a.grp === 'tumor' && a.cell.dots === 0, at) },
     tfew: { slots: ['tl', 'ml', 'bl', 'tc'], name: 'Killer T cells', gloss: ['few targets left'], fill: () => F.tone('cd8').text, ok: isT, pick: (at) => nearestAgent(isT, at) },
     tnone: { slots: ['tl', 'bl', 'ml'], name: 'Killer T cells', gloss: ['nothing left to find'], fill: () => F.tone('cd8').text, ok: isT, pick: (at) => nearestAgent(isT, at) },
-    easyOff: { slots: ['tl', 'ml', 'tc', 'bl'], name: 'Easy to spot', gloss: ['never edited'], fill: () => F.tone('cancer').text, ok: (a) => a.grp === 'tumor' && a.cell.dots >= 3, pick: (at) => nearestAgent((a) => a.grp === 'tumor' && a.cell.dots >= 3 && !a.div, at) },
+    easyOff: { slots: ['tl', 'ml', 'tc', 'bl'], name: 'Easy to spot', gloss: ['never edited'], fill: () => F.tone('cancer').text, ok: (a) => a.grp === 'tumor' && a.cell.dots >= 3, pref: (a) => !a.div, pick: (at) => nearestAgent((a) => a.grp === 'tumor' && a.cell.dots >= 3 && !a.div, at) },
     removed: { slots: ['tl', 'ml', 'bl'], name: 'T cells removed', gloss: ['none leave the blood'], fill: () => F.tone('cd8').text, pick: () => vesselPoint() },
     hostT: { slots: ['bl', 'tl', 'ml', 'bc'], name: 'Killer T cells', gloss: ['the new host’s own'], fill: () => F.tone('cd8').text, ok: isT, pick: (at) => nearestAgent(isT, at) },
   };
@@ -1135,78 +1157,191 @@ export default async function mount(fig, ctx) {
   }
   // ---- what a place must keep clear of
   const tumourPts = () => agents.filter((a) => a.grp === 'tumor' || a.grp === 'dying');
-  const boxHits = (b, pts, m = 8) => pts.some((a) => { const r = (a.r || 6) + m; return a.x + r > b.x0 && a.x - r < b.x1 && a.y + r > b.y0 && a.y - r < b.y1; });
+  /** every crowd mark text keeps off: tumour cells, the dying, T cells, contact rings (the audit cannot see the canvas) */
+  const crowdPts = () => agents.filter((a) => a.grp === 'tumor' || a.grp === 'dying' || (a.grp === 't' && (a.alpha ?? 1) > 0.25) || a.kind === 'ring');
+  const boxHits = (b, pts, m = 8) => pts.some((a) => { const r = (a.r || 6) * (a.scale ?? 1) + m; return a.x + r > b.x0 && a.x - r < b.x1 && a.y + r > b.y0 && a.y - r < b.y1; });
   const boxOver = (b, c, m = 6) => b.x0 - m < c.x1 && b.x1 + m > c.x0 && b.y0 - m < c.y1 && b.y1 + m > c.y0;
   const boxCircle = (b, c, m = 10) => { const nx = clamp(c.cx, b.x0, b.x1), ny = clamp(c.cy, b.y0, b.y1); return Math.hypot(nx - c.cx, ny - c.cy) < c.r + m; };
+  /** a segment (a leader, a loupe ray) through a box */
+  const boxSeg = (b, [p, q], m = 4) => {
+    const n = Math.max(2, Math.ceil(Math.hypot(q[0] - p[0], q[1] - p[1]) / 5));
+    for (let i = 0; i <= n; i++) { const x = p[0] + ((q[0] - p[0]) * i) / n, y = p[1] + ((q[1] - p[1]) * i) / n; if (x > b.x0 - m && x < b.x1 + m && y > b.y0 - m && y < b.y1 + m) return true; }
+    return false;
+  };
+  /** how far text keeps off a crowd cell (phones have less room) */
+  const crowdM = () => (E.L.name === 'compact' ? 4 : 8);
+  const shiftBox = (m, x, y) => ({ x0: m.x0 + x, x1: m.x1 + x, y0: m.y0 + y, y1: m.y1 + y, nameY: m.nameY + y });
   /** inside the design box (the narrowest plate this layout is drawn on) and the patch */
   function inField(b) {
     const f = E.G.field, x1 = Math.min(f.x1 ?? E.L.w, E.L.w) - 4;
-    return b.x0 >= 4 && b.x1 <= x1 && b.y0 >= 4 && b.y1 <= E.L.h - 4;
+    return b.x0 >= 4 && b.x1 <= x1 && b.y0 >= 4 && b.y1 <= Math.min(f.y1 + 4, E.L.h - 4);
   }
   function hudBox() {
     const [hx, hy] = E.G.hud, rows = run?.kind === 'transplant' ? (E.L.name === 'desktop' ? 3 : 4) : 2;
     return { x0: hx - 4, y0: hy - 18, x1: hx + (run?.kind === 'transplant' ? (E.L.name === 'desktop' ? 470 : 300) : 190), y1: hy + 6 + (rows - 1) * 17 };
   }
+  /** the stage tags (HTML in the stage's corner), in stage units */
+  function tagBoxes() {
+    const inv = E.root.getScreenCTM()?.inverse();
+    if (!inv) return [];
+    const out = [];
+    for (const t of tags) {
+      const r = t.el.getBoundingClientRect();
+      if (!r.width) continue;
+      const p0 = new DOMPoint(r.left, r.top).matrixTransform(inv), p1 = new DOMPoint(r.right, r.bottom).matrixTransform(inv);
+      out.push({ x0: p0.x, y0: p0.y, x1: p1.x, y1: p1.y });
+    }
+    return out;
+  }
+  /** while a run plays, places keep farther off the tumour (most of all where it grows), so they last */
+  const growM = () => (!run || !run.playing || run.ended ? 0 : ['escape', 'equilibrium', 'txGrew', 'tx', 'off', 'removed', 'on'].includes(situation()) ? 34 : 18);
+  /** the tumour's centre (else the patch's) */
+  function tumourMid() {
+    const T = tumourPts();
+    if (!T.length) return [E.L.w / 2, (E.G.field.y0 + E.G.field.y1) / 2];
+    let x = 0, y = 0;
+    for (const a of T) { x += a.x; y += a.y; }
+    return [x / T.length, y / T.length];
+  }
+  /** the venule as a row of discs (its wall included), for text to keep off */
+  function vesselPts() {
+    const c = F.spline(E.G.vessel), r = E.G.vw / 2 + 1, out = [];
+    for (let i = 0; i <= 60; i++) { const [x, y] = c.at(i / 60); out.push({ x, y, r, grp: 'vessel' }); }
+    return out;
+  }
+  const DIRS = Array.from({ length: 16 }, (_, k) => [Math.cos((k * TAU) / 16), Math.sin((k * TAU) / 16)]);
 
   function buildAnnotations(key) {
     const spec = ANN[key] || { loupe: null, labels: [] };
-    const old = E.annG.querySelector(':scope > .imed-ann-set');
+    const olds = [...E.annG.querySelectorAll(':scope > .imed-ann-set')];
     const set = g(E.annG, { class: 'imed-ann-set' });
-    ann = { key, set, labels: [], loupe: null, boxes: [] };
-    const pts = tumourPts();
-    const taken = [hudBox()];
+    ann = { key, set, labels: [], loupe: null, boxes: [], fixed: [], rays: [], stillOk: !run || !run.playing || run.ended };
+    // text keeps off every crowd cell and the venule (both on the canvas, unseen by the audit)
+    const pts = tumourPts(), crowd = [...crowdPts(), ...vesselPts()], gm = growM();
+    const fixed = [hudBox(), ...tagBoxes()];
     E.bannerG.replaceChildren();
-    if (key === 'eliminated' || key === 'txRej') taken.push(drawBanner(key === 'eliminated' ? TXT.bannerElim : TXT.bannerRej));
-    // the loupe first: the first place clear of the tumour that has a source cell
-    // the loupe shows an easy-to-spot cell only while there is one to magnify
+    if (key === 'eliminated' || key === 'txRej') fixed.push(drawBanner(key === 'eliminated' ? TXT.bannerElim : TXT.bannerRej));
+    ann.fixed = fixed;
+    const taken = fixed.slice();
+    // the loupe first, beside its source cell; it shows an easy-to-spot cell only while there is one to magnify
     const lkind = spec.loupe === 'easy' && !agents.some((a) => a.grp === 'tumor' && a.cell.dots >= 3) ? 'faint' : spec.loupe;
-    if (lkind) {
-      for (const Lp of LOUPES[E.L.name]) {
-        if (pts.some((a) => Math.hypot(a.x - Lp.cx, a.y - Lp.cy) < Lp.r + (a.r || 6) + 10)) continue;
-        if (taken.some((b) => boxCircle(b, Lp, 6))) continue;
-        const lo = drawLoupe(set, lkind, Lp, pts, taken);
-        if (lo) { ann.loupe = lo; break; }
-      }
-    }
+    if (lkind) ann.loupe = placeLoupe(set, lkind, pts, crowd, taken, gm);
     if (!ann.loupe) E.lpHit.style.display = 'none';
-    const S = SLOT[E.L.name];
+    // the crowd labels keep off the loupe's source ring and rays too, and their leaders cross none of them
+    const segs = [];
+    let obst = crowd;
+    if (ann.loupe) {
+      const s = ann.loupe.src, c = ann.loupe.at;
+      obst = [...crowd, { x: s.x, y: s.y, r: 15 }];
+      for (const t of F.tangents(s.x, s.y, 13, c.cx, c.cy, c.r)) segs.push(t);
+    }
+    ann.rays = segs.slice();
     for (const id of spec.labels) {
       const Ls = LAB[id];
-      let placed = null;
-      for (const sk of Ls.slots) {
-        const [x, y, anchor] = S[sk] || [];
-        if (x == null) continue;
-        const box = F.measureLabel(set, { x, y, name: Ls.name, gloss: Ls.gloss, anchor });
-        if (!inField(box) || boxHits(box, pts) || taken.some((t) => boxOver(box, t)) || (ann.loupe && boxCircle(box, ann.loupe.at))) continue;
-        const tgt = clearPick(Ls, box, pts, taken);
-        if (!tgt) continue;
-        placed = { x, y, anchor, box, tgt };
-        break;
-      }
+      const placed = placeNear(Ls, set, obst, taken, segs, gm) || placeSlot(Ls, set, obst, taken, segs);
       if (!placed) continue;
-      const lab = F.label(set, { x: placed.x, y: placed.y, name: Ls.name, gloss: Ls.gloss, anchor: placed.anchor, fill: Ls.fill(), to: [rimOf(placed.tgt, [placed.x, placed.y])] });
+      const lab = F.label(set, { x: placed.x, y: placed.y, name: Ls.name, gloss: Ls.gloss, anchor: placed.anchor, fill: Ls.fill(), to: [placed.rim] });
       taken.push(placed.box);
-      ann.labels.push({ id, lab, tgt: placed.tgt, at: [placed.x, placed.y], box: placed.box });
+      segs.push([placed.s0, placed.rim]);
+      ann.labels.push({ id, lab, tgt: placed.tgt, at: placed.at, box: placed.box, len0: Math.hypot(placed.rim[0] - placed.s0[0], placed.rim[1] - placed.s0[1]) });
     }
-    ann.boxes = taken.slice(1);
+    ann.boxes = taken.slice(fixed.length);
     F.setAlpha(E.hostG, run?.kind === 'transplant' ? 1 : 0);
-    // fade the new set in, the old one out
-    if (old) {
-      if (RM() || !ctx.visible) old.remove();
-      else { annFading = true; gsap.to(old, { autoAlpha: 0, duration: F.DUR.fade, ease: F.EASE.fade, onComplete: () => { old.remove(); annFading = false; } }); }
+    // every older set fades out (one still fading in is turned round; one fading out goes on), then the new
+    // one fades in: the two are never seen together, so one set's text never sits on the other's
+    const fade = !RM() && ctx.visible;
+    for (const o of olds) {
+      if (!fade) { gsap.killTweensOf(o); o.remove(); continue; }
+      if (o.dataset.out) continue;
+      o.dataset.out = '1';
+      gsap.killTweensOf(o);
+      annFades++;
+      gsap.to(o, { autoAlpha: 0, duration: F.DUR.quick, ease: F.EASE.fade, onComplete: () => { o.remove(); annFades--; } });
     }
-    if (!RM() && old && ctx.visible) { F.setAlpha(set, 0); gsap.to(set, { autoAlpha: 1, duration: F.DUR.fade, ease: F.EASE.fade, delay: 0.1 }); }
+    if (!fade) annFades = 0;
+    if (fade && olds.length) { F.setAlpha(set, 0); gsap.to(set, { autoAlpha: 1, duration: F.DUR.fade, ease: F.EASE.fade, delay: F.DUR.quick }); }
     keepTissueClear();
     placeProxies();
     names.sync();
     if (names.current) labelsShown(false);
   }
-  /** has the growing tumour reached a label or the loupe? */
-  function annClash() {
+  /** the cells a label may name, the outermost first (their labels can sit beside them); preferred ones first */
+  function nearTargets(Ls) {
+    if (!Ls.ok) { const p = Ls.pick([0, 0]); return p ? [[p, 0]] : []; }
+    const [mx, my] = tumourMid(), out = (a) => Math.hypot(a.x - mx, a.y - my);
+    const list = agents.filter((a) => Ls.ok(a) && (a.alpha ?? 1) > 0.5);
+    const pre = list.filter((a) => !Ls.pref || Ls.pref(a)).sort((p, q) => out(q) - out(p)).slice(0, 20);
+    const rest = Ls.pref ? list.filter((a) => !Ls.pref(a)).sort((p, q) => out(q) - out(p)).slice(0, 20) : [];
+    return [...pre.map((a) => [a, 0]), ...rest.map((a) => [a, 40])];
+  }
+  /** whether a leader from s0 to t (on tgt's rim) keeps off text, other cells, the loupe and other lines */
+  function leaderClear(s0, t, tgt, obst, taken, segs) {
+    const lo = ann.loupe?.at;
+    const n = Math.max(6, Math.ceil(Math.hypot(t[0] - s0[0], t[1] - s0[1]) / 6));
+    for (let k = 1; k < n; k++) {
+      const u = k / n, x = s0[0] + (t[0] - s0[0]) * u, y = s0[1] + (t[1] - s0[1]) * u;
+      if (taken.some((b) => x > b.x0 - 3 && x < b.x1 + 3 && y > b.y0 - 3 && y < b.y1 + 3)) return false;
+      if (lo && Math.hypot(x - lo.cx, y - lo.cy) < lo.r + 3) return false;
+      if (u < 0.9 && obst.some((c) => c !== tgt && Math.hypot(c.x - x, c.y - y) < (c.r || 6) * (c.scale ?? 1) + 1.5)) return false;
+    }
+    return !segs.some(([p, q]) => segsCross(s0, t, p, q));
+  }
+  /**
+   * a crowd label beside the cell it names: of the places around the cells it may name, the one with the
+   * shortest leader whose block keeps off every crowd mark, the loupe, its rays and the other text, and
+   * whose leader crosses no cell, text or other line
+   */
+  function placeNear(Ls, set, obst, taken, segs, gm) {
+    const tg = nearTargets(Ls);
+    if (!tg.length) return null;
+    const M = {};
+    for (const an of ['start', 'end', 'middle']) M[an] = F.measureLabel(set, { x: 0, y: 0, name: Ls.name, gloss: Ls.gloss, anchor: an });
+    const cands = [];
+    for (const [a, pen] of tg) {
+      const ar = a.fixed ? 2 : (a.r || 6) * (a.scale ?? 1);
+      for (const [ux, uy] of DIRS) {
+        const an = ux > 0.38 ? 'start' : ux < -0.38 ? 'end' : 'middle', m = M[an];
+        const hw = (m.x1 - m.x0) / 2, hh = (m.y1 - m.y0) / 2;
+        const R = Math.min(Math.abs(ux) > 1e-3 ? hw / Math.abs(ux) : Infinity, Math.abs(uy) > 1e-3 ? hh / Math.abs(uy) : Infinity);
+        for (const d of [18, 27, 38, 52, 72, 100]) {
+          const rr = ar + d + gm + R, cx = a.x + ux * rr, cy = a.y + uy * rr;
+          const x = cx - (m.x0 + m.x1) / 2, y = cy - (m.y0 + m.y1) / 2;
+          const box = shiftBox(m, x, y), rim = rimOf(a, [cx, cy]), s0 = F.leaderFrom(box, rim);
+          cands.push({ x, y, anchor: an, box, tgt: a, at: [cx, cy], rim, s0, score: Math.hypot(rim[0] - s0[0], rim[1] - s0[1]) + pen + (an === 'middle' ? 8 : 0) });
+        }
+      }
+    }
+    cands.sort((p, q) => p.score - q.score);
+    const lo = ann.loupe?.at;
+    for (const c of cands) {
+      const b = c.box;
+      if (!inField(b) || taken.some((t) => boxOver(b, t)) || (lo && boxCircle(b, lo)) || segs.some((s) => boxSeg(b, s)) || boxHits(b, obst, crowdM() + gm)) continue;
+      if (leaderClear(c.s0, c.rim, c.tgt, obst, taken, segs)) return c;
+    }
+    return null;
+  }
+  /** the layout's fixed places (when no place beside a cell is clear) */
+  function placeSlot(Ls, set, obst, taken, segs) {
+    const S = SLOT[E.L.name], lo = ann.loupe?.at;
+    for (const sk of Ls.slots) {
+      const [x, y, anchor] = S[sk] || [];
+      if (x == null) continue;
+      const box = F.measureLabel(set, { x, y, name: Ls.name, gloss: Ls.gloss, anchor });
+      if (!inField(box) || boxHits(box, obst, crowdM()) || taken.some((t) => boxOver(box, t)) || (lo && boxCircle(box, lo)) || segs.some((s) => boxSeg(box, s))) continue;
+      const tgt = clearPick(Ls, box, obst, taken, segs);
+      if (!tgt) continue;
+      const at = [(box.x0 + box.x1) / 2, (box.y0 + box.y1) / 2], rim = rimOf(tgt, at);
+      return { x, y, anchor, box, tgt, at, rim, s0: F.leaderFrom(box, rim) };
+    }
+    return null;
+  }
+  /** has the growing tumour reached a label or the loupe? (still: has any crowd cell reached a label?) */
+  function annClash(still = false) {
     if (!ann) return false;
     const pts = tumourPts();
     if (ann.loupe) { const c = ann.loupe.at; if (pts.some((a) => Math.hypot(a.x - c.cx, a.y - c.cy) < c.r + (a.r || 6) * 0.5)) return true; }
-    return ann.boxes.some((b) => boxHits(b, pts, 2));
+    const hit = still ? crowdPts() : pts;
+    return ann.boxes.some((b) => boxHits(b, hit, 2));
   }
   function drawBanner(text) {
     const B = E.G.banner, cmp = E.L.name === 'compact';
@@ -1227,49 +1362,119 @@ export default async function mount(fig, ctx) {
   };
   function loupeLabels(kind) {
     const cT = F.tone('cancer').text, tT = F.tone('cd8').text;
+    // at: the point that orders the labels; c: the circle each names (local units), its leader ends on the rim facing it
     if (kind === 'easy' || kind === 'faint') return [
-      { at: kind === 'easy' ? [64, -10] : [70, 18], name: kind === 'easy' ? 'Easy to spot' : 'Faint', gloss: [kind === 'easy' ? 'recognized, then killed' : 'often missed'], fill: cT },
-      { at: kind === 'easy' ? [44, 66] : [46, 80], name: 'Hidden', gloss: ['nothing to recognize'], fill: cT },
+      { at: kind === 'easy' ? [64, -10] : [70, 18], c: kind === 'easy' ? [30, -16, 36] : [36, 10, 36], name: kind === 'easy' ? 'Easy to spot' : 'Faint', gloss: [kind === 'easy' ? 'recognized, then killed' : 'often missed'], fill: cT },
+      { at: kind === 'easy' ? [44, 66] : [46, 80], c: kind === 'easy' ? [22, 62, 26] : [26, 76, 24], name: 'Hidden', gloss: ['nothing to recognize'], fill: cT },
     ];
-    if (kind === 'nothing') return [{ at: [-30, 24], name: 'Nothing to recognize', gloss: ['no neoantigen on MHC I'], fill: cT }];
-    if (kind === 'killed') return [{ at: [40, 40], name: 'Killed', gloss: ['shrinks and breaks up'], fill: cT }, { at: [-44, -44], name: 'Moves on', gloss: [], fill: tT }];
+    if (kind === 'nothing') return [{ at: [-30, 24], c: [-28, 24, 30], name: 'Nothing to recognize', gloss: ['no neoantigen on MHC I'], fill: cT }];
+    if (kind === 'killed') return [{ at: [40, 40], c: [16, 18, 42], name: 'Killed', gloss: ['shrinks and breaks up'], fill: cT }, { at: [-44, -44], c: [-44, -44, 22], name: 'Moves on', gloss: [], fill: tT }];
     return [];
   }
-  function drawLoupe(set, kind, Lp, pts, taken) {
-    if (!pickLoupeSource(kind, Lp)) return null;
-    const k = Lp.r / 108;
-    // its labels: on the first side whose blocks are clear
-    // upper label to the upper target (beside the loupe), left label to the left target (under or over it): no crossing
+  /** where a loupe label's leader ends: on the rim of the thing it names, facing the label's block */
+  function loupeTarget(Lp, sp, box) {
+    const k = Lp.r / 108, cx = Lp.cx + sp.c[0] * k, cy = Lp.cy + sp.c[1] * k, r = sp.c[2] * k * 0.8;
+    const s0 = F.leaderFrom(box, [cx, cy]), d = Math.hypot(s0[0] - cx, s0[1] - cy) || 1;
+    return [cx + ((s0[0] - cx) / d) * r, cy + ((s0[1] - cy) / d) * r];
+  }
+  // where a loupe's labels go on each side, and the way that side faces
+  const SIDE_DIR = { right: [1, 0], rightHigh: [0.71, -0.71], left: [-1, 0], below: [0, 1], above: [0, -1] };
+  /**
+   * the loupe's labels: on the side of Lp whose blocks keep clear (of every crowd mark, the text so far,
+   * each other) with the shortest leaders, a side that faces the source counting against it (its rays
+   * come from there). Upper label to the upper target (beside the loupe), left label to the left target
+   * (under or over it): no crossing. M caches the measured blocks. → { out, sum } or null
+   */
+  function loupePlan(set, kind, Lp, crowd, taken, M, u = null) {
     const specs = loupeLabels(kind).sort((a, b) => a.at[1] - b.at[1]);
+    if (!specs.length) return { out: [], sum: 0 };
     const byX = specs.slice().sort((a, b) => a.at[0] - b.at[0]);
-    specs.forEach((sp) => { sp.left = byX.indexOf(sp) === 0; });
-    let placedL = null;
+    const n = specs.length;
+    let best = null;
     for (const side of Lp.sides) {
       const out = [];
-      let ok = true;
-      specs.forEach((sp, i) => {
-        if (!ok) return;
-        const n = specs.length, dy = n === 1 ? 0 : (i === 0 ? -0.34 : 0.4) * Lp.r, dyHi = n === 1 ? -0.3 * Lp.r : (i === 0 ? -0.7 : -0.08) * Lp.r;
+      let sum = 0, ok = true;
+      for (let i = 0; i < n && ok; i++) {
+        const sp = specs[i], left = byX.indexOf(sp) === 0;
+        const dy = n === 1 ? 0 : (i === 0 ? -0.34 : 0.4) * Lp.r, dyHi = n === 1 ? -0.3 * Lp.r : (i === 0 ? -0.7 : -0.08) * Lp.r;
         let x, y, anchor;
         if (side === 'right') { x = Lp.cx + Lp.r + 16; y = Lp.cy + dy; anchor = 'start'; }
         else if (side === 'rightHigh') { x = Lp.cx + Lp.r * 0.9 + 16; y = Lp.cy + dyHi; anchor = 'start'; }
         else if (side === 'left') { x = Lp.cx - Lp.r - 16; y = Lp.cy + dy; anchor = 'end'; }
         else {
-          const j = n === 1 ? -1 : sp.left ? 0 : 1;
+          const j = n === 1 ? -1 : left ? 0 : 1;
           x = n === 1 ? Lp.cx : Lp.cx + (j === 0 ? -0.12 : 0.12) * Lp.r; anchor = n === 1 ? 'middle' : j === 0 ? 'end' : 'start';
           y = side === 'below' ? Lp.cy + Lp.r + 26 : Lp.cy - Lp.r - 30;
         }
-        const box = F.measureLabel(set, { x, y, name: sp.name, gloss: sp.gloss, anchor });
-        if (!inField(box) || boxHits(box, pts) || [...taken, ...out.map((o) => o.box)].some((t) => boxOver(box, t))) { ok = false; return; }
-        out.push({ ...sp, x, y, anchor, box });
-      });
-      if (ok) { placedL = out; break; }
+        const key = `${sp.name}|${anchor}`;
+        if (!M.has(key)) M.set(key, F.measureLabel(set, { x: 0, y: 0, name: sp.name, gloss: sp.gloss, anchor }));
+        const box = shiftBox(M.get(key), x, y);
+        if (!inField(box) || boxHits(box, crowd, crowdM()) || taken.some((t) => boxOver(box, t)) || out.some((o) => boxOver(box, o.box))) { ok = false; break; }
+        const t = loupeTarget(Lp, sp, box), s0 = F.leaderFrom(box, t);
+        sum += Math.hypot(t[0] - s0[0], t[1] - s0[1]);
+        out.push({ ...sp, x, y, anchor, box, t });
+      }
+      if (!ok) continue;
+      if (u) { const d = SIDE_DIR[side]; sum += Math.max(0, -(d[0] * u[0] + d[1] * u[1])) * 60; }
+      if (!best || sum < best.sum) best = { out, sum };
     }
-    if (E.L.name === 'compact' && !placedL) placedL = [];
-    if (!placedL) return null;
+    return best;
+  }
+  /**
+   * the loupe beside its source, so its rays stay short: places around the outermost cells it can
+   * magnify, the nearest that keeps clear of the tumour, the venule, the HUD and the tags and whose
+   * labels fit (a T cell hidden under it counts against it); else the layout's fixed places
+   */
+  function placeLoupe(set, kind, pts, crowd, taken, gm) {
+    const P = LOUPES[E.L.name], f = E.G.field, fx1 = Math.min(f.x1 ?? E.L.w, E.L.w);
+    const vpts = F.spline(E.G.vessel).pts, vw = E.G.vw;
+    const M = new Map();
+    const clearOfTumour = (c, m) => !pts.some((a) => Math.hypot(a.x - c.cx, a.y - c.cy) < c.r + (a.r || 6) + m);
+    const okCircle = (c) => c.cx - c.r >= 6 && c.cx + c.r <= fx1 - 6 && c.cy - c.r >= f.y0 + 2 && c.cy + c.r <= f.y1 - 2
+      && !vpts.some((q) => Math.hypot(q[0] - c.cx, q[1] - c.cy) < c.r + vw / 2 + 4)
+      && !taken.some((b) => boxCircle(b, c, 6)) && clearOfTumour(c, 10 + gm);
+    const tests = LOUPE_TESTS[kind] || [];
+    const [mx, my] = tumourMid(), outer = (a) => Math.hypot(a.x - mx, a.y - my);
+    const srcs = [];
+    tests.forEach((test, ti) => {
+      const list = agents.filter((a) => test(a) && !srcs.some(([b]) => b === a)).sort((p, q) => outer(q) - outer(p)).slice(0, 24);
+      for (const a of list) srcs.push([a, ti]);
+    });
+    const cands = [];
+    for (const r of [P[0].r, P[1].r]) for (const [s, ti] of srcs) for (const [ux, uy] of DIRS) for (const gap of [34, 46, 62, 84]) {
+      cands.push({ c: { cx: s.x + ux * (r + gap), cy: s.y + uy * (r + gap), r }, u: [ux, uy], score: gap + ti * 80 + (r === P[0].r ? 0 : 24) });
+    }
+    cands.sort((p, q) => p.score - q.score);
+    let best = null, tried = 0;
+    for (const cd of cands) {
+      if (best && cd.score >= best.score) break;
+      if (!okCircle(cd.c)) continue;
+      const Lp = { ...cd.c, sides: Object.keys(SIDE_DIR) };
+      if (!pickLoupeSource(kind, Lp)) continue;
+      const plan = loupePlan(set, kind, Lp, crowd, taken, M, cd.u);
+      if (!plan) continue;
+      const hidT = agents.reduce((n, a) => n + (a.grp === 't' && Math.hypot(a.x - Lp.cx, a.y - Lp.cy) < Lp.r + (a.r || 4) + 4 ? 1 : 0), 0);
+      const score = cd.score + hidT * 40 + plan.sum * 0.25;
+      if (!best || score < best.score) best = { Lp, plan, score };
+      if (++tried >= 40) break;
+    }
+    if (best) { const lo = drawLoupe(set, kind, best.Lp, best.plan.out, taken); if (lo) return lo; }
+    // the fixed places: first with labels; on phones, a loupe without them before none at all
+    const fixedOk = (Lp) => clearOfTumour(Lp, 10) && !taken.some((b) => boxCircle(b, Lp, 6)) && pickLoupeSource(kind, Lp);
+    for (const Lp of P) {
+      if (!fixedOk(Lp)) continue;
+      const plan = loupePlan(set, kind, Lp, crowd, taken, M);
+      if (plan) { const lo = drawLoupe(set, kind, Lp, plan.out, taken); if (lo) return lo; }
+    }
+    if (E.L.name === 'compact') for (const Lp of P) if (fixedOk(Lp)) { const lo = drawLoupe(set, kind, Lp, [], taken); if (lo) return lo; }
+    return null;
+  }
+  function drawLoupe(set, kind, Lp, placedL, taken) {
+    const k = Lp.r / 108;
     // the source: one whose joining lines keep off the loupe's labels
     const avoid = placedL.map((L) => L.box);
     const src = pickLoupeSource(kind, Lp, avoid);
+    if (!src) return null;
     const lp = F.loupe(set, { cx: Lp.cx, cy: Lp.cy, r: Lp.r, from: { x: src.x, y: src.y, r: 13 }, layout: E.L.name, k });
     const I = lp.inner;
     if (kind === 'easy' || kind === 'faint') {
@@ -1292,8 +1497,7 @@ export default async function mount(fig, ctx) {
       F.tCell(I, { x: -44, y: -44, r: 22, kind: 'cd8', state: 'activated', polarity: -135 });
     }
     for (const L of placedL) {
-      const t = lp.map(L.at[0], L.at[1]);
-      F.label(lp.labels, { x: L.x, y: L.y, name: L.name, gloss: L.gloss, anchor: L.anchor, fill: L.fill, to: [t] });
+      F.label(lp.labels, { x: L.x, y: L.y, name: L.name, gloss: L.gloss, anchor: L.anchor, fill: L.fill, to: [L.t] });
       taken.push(L.box);
     }
     // the loupe's picture is named too (one target per layout, moved here: the namer keeps every record)
@@ -1302,6 +1506,13 @@ export default async function mount(fig, ctx) {
     const lines = [...lp.grp.querySelectorAll(':scope > line')], ring = lp.grp.querySelector(':scope > circle');
     return { lp, kind, src, lines, ring, at: Lp, avoid };
   }
+  // the cells a loupe can magnify, by preference
+  const LOUPE_TESTS = {
+    easy: [(a) => a.grp === 'tumor' && a.cell.dots >= 3, (a) => a.grp === 'tumor' && a.cell.dots >= 1],
+    faint: [(a) => a.grp === 'tumor' && a.cell.dots >= 1 && a.cell.dots <= 2, (a) => a.grp === 'tumor' && a.cell.dots >= 1],
+    nothing: [(a) => a.grp === 'tumor' && a.cell.dots === 0],
+    killed: [(a) => a.grp === 'dying', (a) => a.grp === 't'],
+  };
   function pickLoupeSource(kind, Lp, avoid = []) {
     const far = (a) => Math.hypot(a.x - Lp.cx, a.y - Lp.cy) > Lp.r + 24;
     // the lines joining a source to the loupe must cross none of the loupe's labels, nor their leaders
@@ -1317,12 +1528,7 @@ export default async function mount(fig, ctx) {
       }
       return true;
     });
-    const tests = {
-      easy: [(a) => a.grp === 'tumor' && a.cell.dots >= 3, (a) => a.grp === 'tumor' && a.cell.dots >= 1],
-      faint: [(a) => a.grp === 'tumor' && a.cell.dots >= 1 && a.cell.dots <= 2, (a) => a.grp === 'tumor' && a.cell.dots >= 1],
-      nothing: [(a) => a.grp === 'tumor' && a.cell.dots === 0],
-      killed: [(a) => a.grp === 'dying', (a) => a.grp === 't'],
-    }[kind] || [];
+    const tests = LOUPE_TESTS[kind] || [];
     // by preference: the first kind with a clear candidate, else the nearest of the first kind there is
     const lists = tests.map((test) => agents.filter((a) => test(a) && far(a)).map((a) => [Math.hypot(a.x - Lp.cx, a.y - Lp.cy), a]).sort((p, q) => p[0] - q[0]).map(([, a]) => a));
     for (const L of lists) { const a = L.find(clearOf); if (a) return a; }
@@ -1334,18 +1540,30 @@ export default async function mount(fig, ctx) {
     if (!E || !run) return;
     const key = situation();
     const now = performance.now();
+    let tick = false;
     if (key !== annKey) { annKey = key; annCheckT = now; buildAnnotations(key); }
-    else if (now - annCheckT > 400) { annCheckT = now; if (annClash()) buildAnnotations(key); }
+    else if (now - annCheckT > 400) { annCheckT = now; tick = true; if (annClash()) buildAnnotations(key); }
     if (!ann) return;
+    // places were chosen clear of every crowd cell; once a run stops (a pause, an end), check once that no
+    // T cell has since walked under a label, and place again if one has
+    const still = !run.playing || run.ended;
+    if (!still) ann.stillOk = false;
+    else if (!ann.stillOk) { ann.stillOk = true; if (annClash(true)) { annCheckT = now; buildAnnotations(key); } }
     for (const L of ann.labels) {
       // a target that is gone, or no longer what the label says (a division that ended, a body faded), is re-picked
       // with the same clear-leader test as at first; with none, the label hides until there is one
+      // so is one whose cell has walked off: its leader grown long, or crossing another (checked every 400 ms)
       const Ls = LAB[L.id];
-      if (!L.tgt.fixed && (!agents.includes(L.tgt) || (Ls.ok && !Ls.ok(L.tgt)))) {
-        const others = ann.labels.filter((o) => o !== L).map((o) => { const q = o.last || rimOf(o.tgt, o.at); return [F.leaderFrom(o.box, q), q]; });
-        const n = clearPick(Ls, L.box, tumourPts(), [hudBox(), ...ann.boxes.filter((b) => b !== L.box)], others);
-        if (!n) { L.lab.grp.setAttribute('display', 'none'); continue; }
-        L.tgt = n; L.last = null;
+      const others = () => ann.labels.filter((o) => o !== L).map((o) => { const q = o.last || rimOf(o.tgt, o.at); return [F.leaderFrom(o.box, q), q]; });
+      const gone = !L.tgt.fixed && (!agents.includes(L.tgt) || (Ls.ok && !Ls.ok(L.tgt)));
+      let strayed = false;
+      if (!gone && tick && !L.tgt.fixed) {
+        const q = rimOf(L.tgt, L.at), s0 = F.leaderFrom(L.box, q);
+        strayed = Math.hypot(q[0] - s0[0], q[1] - s0[1]) > Math.max(60, 2 * L.len0) || [...others(), ...ann.rays].some(([a, b]) => segsCross(s0, q, a, b));
+      }
+      if (gone || strayed) {
+        const n = clearPick(Ls, L.box, still ? crowdPts() : tumourPts(), [...ann.fixed, ...ann.boxes.filter((b) => b !== L.box)], [...others(), ...ann.rays]);
+        if (n) { L.tgt = n; L.last = null; } else if (gone) { L.lab.grp.setAttribute('display', 'none'); continue; }
       }
       if (L.lab.grp.getAttribute('display') === 'none') L.lab.grp.removeAttribute('display');
       const p = rimOf(L.tgt, L.at);
@@ -1381,12 +1599,7 @@ export default async function mount(fig, ctx) {
     };
     push(E.annG); push(E.bannerG); push(E.hudG);
     // the stage tags (HTML in the stage's corner) too
-    for (const t of inv ? tags : []) {
-      const r = t.el.getBoundingClientRect();
-      if (!r.width) continue;
-      const p0 = new DOMPoint(r.left, r.top).matrixTransform(inv), p1 = new DOMPoint(r.right, r.bottom).matrixTransform(inv);
-      boxes.push([p0.x - 6, p0.y - 4, p1.x + 6, p1.y + 6]);
-    }
+    for (const b of tagBoxes()) boxes.push([b.x0 - 6, b.y0 - 4, b.x1 + 6, b.y1 + 6]);
     const lo = ann?.loupe?.at;
     for (const a of tissue) {
       const r = a.r * 0.9;

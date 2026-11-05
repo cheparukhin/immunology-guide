@@ -5,8 +5,9 @@
 // Read like an equation: a lymph node at cell scale, where a dendritic cell meets one naive killer
 // T cell; the contact magnified into one window of three titled channels (signal 1 recognition,
 // signal 2 confirmation, signal 3 instruction), each with its verdict under it in ch05-brakes'
-// ledger vocabulary; below, the outcome, and the T cell's copies counted in eight places over
-// "Divisions: N". Two dendritic cells live in the node throughout: a quiet one (immature look,
+// ledger vocabulary; below, the outcome, and the T cell's copies counted in eight places under
+// "Divisions: N". The window's T-cell side is named for the docked cell's state (naive, anergic,
+// activated; desktop and tablet, "T cell" on the phone). Two dendritic cells live in the node throughout: a quiet one (immature look,
 // little B7) and an alarmed one (mature, much B7), so the alarmed cell of step 2 is visibly another
 // cell that arrived alarmed, not the quiet one maturing in place.
 //   Step 1  a naive T cell docks on the quiet cell: signal 1 alone. It dims and takes the pause
@@ -38,6 +39,8 @@ const DIVS = { ignore: 0, anergy: 0, active: 2, briefed: 3 };
 const MHC_KIND = { foreign: 'foreign', self: 'self', tumor: 'neo' };
 
 // ------------------------------------------------------------------ text (captions are the draft's)
+// the window's T-cell side, named for the docked cell's state (compact: "T cell", true in every state)
+const HDR = { naive: 'Naive killer T cell', anergic: 'Anergic T cell', active: 'Activated T cell' };
 const TITLES = [['Signal 1', 'Recognition'], ['Signal 2', 'Confirmation'], ['Signal 3', 'Instruction']];
 const STATUS = [
   { name: 'TCR (signal 1)', on: 'receptor fits peptide', off: 'no match' },
@@ -50,13 +53,12 @@ const STATUS_C = [
   { on: ['instructive', 'cytokines'], off: ['no cytokines'] },
 ];
 const CARD = {
-  ignore: { title: 'Walks on by', badge: null, line: 'Without recognition the other signals count for nothing. The T cell detaches unchanged and keeps searching.' },
-  anergy: { title: 'Unresponsive (anergic)', badge: 'no', line: 'Alive, but it will not respond for a long time, even to proper presentation later. In a living body, some such cells divide briefly and die instead.' },
-  active: { title: 'Activated', badge: 'yes', line: 'Both factors check out. The T cell swells and starts dividing, but without instructive cytokines its copies multiply poorly and can drift toward tolerance.' },
-  briefed: { title: 'Activated and instructed', badge: 'yes', line: 'Cytokines received during priming tell the T cell what its copies should become: they keep dividing and turn into effector killer T cells.' },
+  ignore: { title: 'Walks on by', badge: null, line: 'Without recognition the other signals count for nothing: the T cell leaves unchanged.' },
+  anergy: { title: 'Unresponsive (anergic)', badge: 'no', line: 'It will not respond for a long time, even to proper presentation later. Some such cells divide briefly and die instead.' },
+  active: { title: 'Activated', badge: 'yes', line: 'Without instructive cytokines, its copies can drift toward tolerance.' },
+  briefed: { title: 'Activated and instructed', badge: 'yes', line: 'Cytokines received during priming tell the T cell what its copies become.' },
 };
 const EXTRA = {
-  ignore: 'Confirmation and cytokines never stand in for recognition.',
   anergy: 'Cytokines cannot replace the missing confirmation.',
   selfOn: 'A self-reactive T cell, activated: the first step toward autoimmunity.',
 };
@@ -125,23 +127,23 @@ function geom(name) {
   if (name === 'compact') {
     return {
       name, narrow: true,
-      interior: { y: 56, h: 284 },
+      interior: { y: 56, h: 284, seed: 310 },   // a mesh clear of the labels and leaders
       lnCaps: { x: 16, y: 36, anchor: 'start' },
       rT: 16, ctxR: 11, ringR: 9,
       Q: { x: 222, y: 214, r: 24, arms: 5, seed: 4, want: -90 },
       A: { x: 104, y: 218, r: 24, arms: 5, seed: 7, want: -90 },
       fromQ: [56, -40], fromA: [-56, -40], exitQ: [56, 4], exitA: [-58, 6],
-      ctx: [[164, 112], [30, 290], [304, 292]],
+      ctx: [[164, 104, 0], [30, 292, 30]],
       lab: {
         t1n: { x: 312, y: 114, anchor: 'end', name: 'Naive killer T cell', gloss: ['CD8 T cell'] },
         t1a: { x: 312, y: 114, anchor: 'end', name: 'Anergic', gloss: ['receptors kept'] },
         t1p: { x: 312, y: 104, anchor: 'end', name: 'Anergic', gloss: ['from step 1'] },
-        q: { x: 190, y: 318, anchor: 'middle', name: 'Quiet dendritic cell', gloss: ['little B7'] },
-        a: { x: 150, y: 318, anchor: 'middle', name: 'Alarmed dendritic cell', gloss: ['much B7'] },
-        t2: { x: 16, y: 120, anchor: 'start', name: 'Activated T cell', gloss: [] },
-        t2i: { x: 16, y: 120, anchor: 'start', name: 'Activated T cell', gloss: [] },
-        tFreeQ: { x: 312, y: 114, anchor: 'end' }, tFreeA: { x: 16, y: 114, anchor: 'start' },
-        dFreeQ: { x: 190, y: 318, anchor: 'middle' }, dFreeA: { x: 150, y: 318, anchor: 'middle' },
+        q: { x: 190, y: 306, anchor: 'middle', name: 'Quiet dendritic cell', gloss: ['little B7'] },
+        a: { x: 140, y: 306, anchor: 'middle', name: 'Alarmed dendritic cell', gloss: ['much B7'] },
+        t2: { x: 16, y: 132, anchor: 'start', name: 'Activated T cell', gloss: [] },
+        t2i: { x: 16, y: 132, anchor: 'start', name: 'Activated T cell', gloss: [] },
+        tFreeQ: { x: 312, y: 114, anchor: 'end' }, tFreeA: { x: 16, y: 128, anchor: 'start' },
+        dFreeQ: { x: 190, y: 306, anchor: 'middle' }, dFreeA: { x: 140, y: 306, anchor: 'middle' },
       },
       win: { x: 16, y: 368, w: 296, h: 146, s: 4.2, top: 28 },
       conn: 'top',
@@ -150,29 +152,29 @@ function geom(name) {
       note: null,
       divider: { y: 642, x0: 16, x1: 312 },
       copies: { x: 16, y: 672, places: row8(34, 704, 37), r: 12, glossY: 742, chars: 46, readX: 312, readY: 672, readAnchor: 'end', readCls: 'fk-head' },
-      out: { x: 16, y: 782, chars: 46 },
+      out: { x: 16, y: 782, chars: 52 },
     };
   }
   if (name === 'tablet') {
     return {
       name, narrow: true,
-      interior: { y: 58, h: 252 },
+      interior: { y: 58, h: 252, seed: 199 },
       lnCaps: { x: 16, y: 38, anchor: 'start' },
       rT: 21, ctxR: 13, ringR: 12,
-      Q: { x: 392, y: 202, r: 30, arms: 5, seed: 4, want: -90 },
-      A: { x: 206, y: 206, r: 30, arms: 5, seed: 7, want: -90 },
+      Q: { x: 404, y: 202, r: 30, arms: 5, seed: 4, want: -90 },
+      A: { x: 176, y: 206, r: 30, arms: 5, seed: 7, want: -90 },
       fromQ: [70, -40], fromA: [-70, -40], exitQ: [82, 6], exitA: [-84, 8],
-      ctx: [[300, 98], [46, 276], [554, 276]],
+      ctx: [[300, 92, 0], [554, 276, 20]],
       lab: {
-        t1n: { x: 432, y: 96, anchor: 'start', name: 'Naive killer T cell', gloss: ['CD8 T cell'] },
-        t1a: { x: 432, y: 96, anchor: 'start', name: 'Anergic', gloss: ['receptors kept', 'no IL-2: no division'] },
-        t1p: { x: 432, y: 96, anchor: 'start', name: 'Anergic', gloss: ['from step 1'] },
-        q: { x: 392, y: 282, anchor: 'middle', name: 'Quiet dendritic cell', gloss: ['no danger seen: little B7'] },
-        a: { x: 226, y: 282, anchor: 'middle', name: 'Alarmed dendritic cell', gloss: ['detected danger: much B7'] },
-        t2: { x: 166, y: 96, anchor: 'end', name: 'Activated T cell', gloss: ['a fresh cell, primed'] },
-        t2i: { x: 166, y: 96, anchor: 'end', name: 'Activated T cell', gloss: ['primed and instructed'] },
-        tFreeQ: { x: 432, y: 96, anchor: 'start' }, tFreeA: { x: 166, y: 96, anchor: 'end' },
-        dFreeQ: { x: 392, y: 282, anchor: 'middle' }, dFreeA: { x: 226, y: 282, anchor: 'middle' },
+        t1n: { x: 444, y: 96, anchor: 'start', name: 'Naive killer T cell', gloss: ['CD8 T cell'] },
+        t1a: { x: 444, y: 96, anchor: 'start', name: 'Anergic', gloss: ['receptors kept', 'no IL-2: no division'] },
+        t1p: { x: 444, y: 96, anchor: 'start', name: 'Anergic', gloss: ['from step 1'] },
+        q: { x: 404, y: 282, anchor: 'middle', name: 'Quiet dendritic cell', gloss: ['no danger seen: little B7'] },
+        a: { x: 196, y: 282, anchor: 'middle', name: 'Alarmed dendritic cell', gloss: ['detected danger: much B7'] },
+        t2: { x: 150, y: 108, anchor: 'end', name: 'Activated T cell', gloss: ['a fresh cell, primed'] },
+        t2i: { x: 150, y: 108, anchor: 'end', name: 'Activated T cell', gloss: ['primed and instructed'] },
+        tFreeQ: { x: 444, y: 96, anchor: 'start' }, tFreeA: { x: 150, y: 108, anchor: 'end' },
+        dFreeQ: { x: 404, y: 282, anchor: 'middle' }, dFreeA: { x: 196, y: 282, anchor: 'middle' },
       },
       win: { x: 16, y: 334, w: 568, h: 182, s: 5.6, top: 34 },
       conn: 'top',
@@ -180,40 +182,44 @@ function geom(name) {
       verd: { mode: 'left', y: 586 },
       note: null,
       divider: { y: 616, x0: 16, x1: 584 },
-      out: { x: 16, y: 644, chars: 40 },
-      copies: { x: 316, y: 644, places: row8(332, 680, 33), r: 11, glossY: 766, chars: 40, readX: 316, readY: 740 },
+      out: { x: 16, y: 644, chars: 52 },
+      copies: { x: 316, y: 644, places: row8(332, 680, 33), r: 11, glossY: 716, chars: 40, readX: 576, readY: 644, readAnchor: 'end', readCls: 'fk-head' },
     };
   }
   return {
     name, narrow: false,
-    bean: { cx: 228, cy: 344, rx: 208, ry: 318, hilum: 0, follicles: [-100, 100], fr: 0.17 },
+    bean: { cx: 228, cy: 344, rx: 208, ry: 318, hilum: 0 },
     lnCaps: { x: 228, y: 692, anchor: 'middle' },
     rT: 26, ctxR: 16, ringR: 14,
     Q: { x: 302, y: 236, r: 38, arms: 5, seed: 4, want: -90 },
     A: { x: 332, y: 478, r: 38, arms: 5, seed: 7, want: -90 },
     fromQ: [-76, -40], fromA: [-80, -36], exitQ: [30, -62], exitA: [-58, -46],
-    ctx: [[150, 352], [356, 336], [300, 614]],
+    ctx: [[128, 330, 15], [218, 604, -25]],
     lab: {
-      t1n: { x: 96, y: 150, anchor: 'start', name: 'Naive killer T cell', gloss: ['CD8 T cell'] },
-      t1a: { x: 96, y: 140, anchor: 'start', name: 'Anergic', gloss: ['receptors kept', 'no IL-2: no division'] },
-      t1p: { x: 96, y: 150, anchor: 'start', name: 'Anergic', gloss: ['from step 1'] },
+      t1n: { x: 290, y: 150, anchor: 'end', name: 'Naive killer T cell', gloss: ['CD8 T cell'] },
+      t1a: { x: 290, y: 140, anchor: 'end', name: 'Anergic', gloss: ['receptors kept', 'no IL-2: no division'] },
+      t1p: { x: 296, y: 146, anchor: 'end', name: 'Anergic', gloss: ['from step 1'] },
       q: { x: 96, y: 242, anchor: 'start', name: 'Quiet dendritic cell', gloss: ['no danger seen', 'little B7'] },
-      a: { x: 84, y: 474, anchor: 'start', name: 'Alarmed dendritic cell', gloss: ['detected danger', 'much B7'] },
-      t2: { x: 84, y: 404, anchor: 'start', name: 'Activated T cell', gloss: ['a fresh cell, primed'] },
-      t2i: { x: 84, y: 404, anchor: 'start', name: 'Activated T cell', gloss: ['primed and instructed'] },
-      tFreeQ: { x: 96, y: 140, anchor: 'start' }, tFreeA: { x: 84, y: 392, anchor: 'start' },
-      dFreeQ: { x: 96, y: 242, anchor: 'start' }, dFreeA: { x: 84, y: 474, anchor: 'start' },
+      a: { x: 250, y: 518, anchor: 'end', name: 'Alarmed dendritic cell', gloss: ['detected danger', 'much B7'] },
+      t2: { x: 300, y: 392, anchor: 'end', name: 'Activated T cell', gloss: ['a fresh cell, primed'] },
+      t2i: { x: 300, y: 392, anchor: 'end', name: 'Activated T cell', gloss: ['primed and instructed'] },
+      tFreeQ: { x: 290, y: 140, anchor: 'end' }, tFreeA: { x: 300, y: 392, anchor: 'end' },
+      tGoneQ: { x: 330, y: 98, anchor: 'end' }, tGoneA: { x: 254, y: 376, anchor: 'end' },
+      dFreeQ: { x: 96, y: 242, anchor: 'start' }, dFreeA: { x: 250, y: 518, anchor: 'end' },
     },
+    badgeAng: -40, dcAim: { Q: 0.8, A: 0.9 },
     win: { x: 460, y: 114, w: 668, h: 262, s: 8.4, top: 46 },
     conn: 'left',
     titles: { below: false, y: 84 },
     verd: { mode: 'row', y: 410 },
     note: { y: 458 },
     divider: { y: 480, x0: 460, x1: 1128 },
-    out: { x: 460, y: 510, chars: 46 },
-    copies: { x: 790, y: 510, places: row8(808, 552, 44), r: 15, glossY: 604, chars: 54, readX: 790, readY: 672 },
+    out: { x: 460, y: 510, chars: 52 },
+    copies: { x: 790, y: 510, places: row8(808, 552, 44), r: 15, glossY: 596, chars: 54, readX: 1133, readY: 510, readAnchor: 'end', readCls: 'fk-head' },
   };
 }
+/** where a dendritic cell's label leader ends: a circle of this fraction of its radius */
+function dcAim(G, key) { return G.dcAim?.[key] ?? (key === 'A' ? 0.62 : 0.8); }
 function row8(x0, y, pitch) { return Array.from({ length: 8 }, (_, k) => [x0 + k * pitch, y]); }
 // 2 rows of 4; place k: row = k >> 2 (0..3 on top), col = k & 3, so the division slides (0 → 4,
 // 0 → 2, 4 → 6, then j → j + 1) cross only empty places
@@ -350,12 +356,17 @@ export default async function mount(fig, ctx) {
   function drawNode(e) {
     const { G } = e, p = e.back;
     if (G.bean) e.node = F.lymphNode(p, G.bean);
-    else e.node = F.lymphNodeInterior(p, { x: e.L.x0, y: G.interior.y, w: e.L.x1 - e.L.x0, h: G.interior.h, rx: 0, seed: 5 });
+    else e.node = F.lymphNodeInterior(p, { x: e.L.x0, y: G.interior.y, w: e.L.x1 - e.L.x0, h: G.interior.h, rx: 0, seed: G.interior.seed });
     F.caps(e.labs, G.lnCaps.x, G.lnCaps.y, 'Lymph node', { anchor: G.lnCaps.anchor, fill: F.tone('lymph').text });
-    // other naive T cells crossing the node: other clones, faint
-    G.ctx.forEach(([x, y], i) => {
+    // other naive T cells in the node: other clones, faint, with the subject's receptor pins
+    G.ctx.forEach(([x, y, turn], i) => {
       const w = F.g(e.cells);
-      F.tCell(w, { x, y, r: G.ctxR, kind: 'cd8', state: 'naive', emph: 'faint', seed: 20 + i });
+      const c = F.tCell(w, { x, y, r: G.ctxR, kind: 'cd8', state: 'naive', emph: 'faint', seed: 20 + i });
+      const pins = F.g(w, { opacity: 0.4 });
+      for (const a of [-160, -118, -62, -20, 22, 200]) {
+        const [px, py, n] = c.edge(a + (turn || 0), 0);
+        F.tcrPin(pins, { x: px, y: py, ang: n, len: Math.max(4, G.ctxR * 0.3), cup: Math.max(2.4, G.ctxR * 0.13) });
+      }
       names.add(w, nameOf('ctxT', F.tone('cd8').text));
     });
     e.Q = drawDC(e, 'Q', G.Q, 'immature');
@@ -373,8 +384,8 @@ export default async function mount(fig, ctx) {
     lab('t1p', { ...L.t1p, fill: ink }, F.nearestClear([[...e.Q.tPark, G.rT]]));
     lab('t2', { ...L.t2, fill: F.tone('cd8').text }, F.nearestClear([[...e.A.tAt, G.rT * 1.15]]));
     lab('t2i', { ...L.t2i, fill: F.tone('cd8').text }, F.nearestClear([[...e.A.tAt, G.rT * 1.15]]));
-    lab('q', { ...L.q, fill: F.tone('dc').text }, F.nearestClear([[e.Q.x, e.Q.y, e.Q.r * 0.8]]));
-    lab('a', { ...L.a, fill: F.tone('dc').text }, F.nearestClear([[e.A.x, e.A.y, e.A.r * 0.62]]));
+    lab('q', { ...L.q, fill: F.tone('dc').text }, F.nearestClear([[e.Q.x, e.Q.y, e.Q.r * dcAim(G, 'Q')]]));
+    lab('a', { ...L.a, fill: F.tone('dc').text }, F.nearestClear([[e.A.x, e.A.y, e.A.r * dcAim(G, 'A')]]));
   }
 
   /** a dendritic cell in two looks (subject, faint), its pins drawn by hand (large enough to read),
@@ -449,7 +460,7 @@ export default async function mount(fig, ctx) {
     looks.active = F.g(w);
     pinsOn(looks.active, F.tCell(looks.active, { x: 0, y: -r * 0.22, r, kind: 'cd8', state: 'activated', granules: false, polarity: 90, emph: 'subject', seed: 3 }), 1);
     const bR = Math.max(6.5, r * 0.3);
-    const [bx, by] = F.polar(0, 0, r + bR * 0.35, -140);
+    const [bx, by] = F.polar(0, 0, r + bR * 0.35, G.badgeAng ?? -140);
     const badgeW = F.g(w);
     const badge = F.g(badgeW);
     anergyBadge(badge, { x: bx, y: by, r: bR });
@@ -491,8 +502,9 @@ export default async function mount(fig, ctx) {
     const lw = W.w / 3;
     for (const i of [1, 2]) F.el('line', { x1: W.x + i * lw, x2: W.x + i * lw, y1: yTf, y2: yCf, stroke: INK.lead, 'stroke-width': 1 }, I);
     // which side is which
-    const capsR = W.x + W.w - (G.narrow ? 8 : 12);
-    F.caps(e.read, capsR, W.y + (G.narrow ? 17 : 20), G.name === 'compact' ? 'T cell' : 'Killer T cell', { anchor: 'end', fill: F.tone('cd8').text });
+    const capsR = W.x + W.w - (G.narrow ? 8 : 12), capsY = W.y + (G.narrow ? 17 : 20);
+    if (G.name === 'compact') { F.caps(e.read, capsR, capsY, 'T cell', { anchor: 'end', fill: F.tone('cd8').text }); e.hdr = {}; }
+    else e.hdr = Object.fromEntries(Object.entries(HDR).map(([k, str]) => { const t = F.caps(e.read, capsR, capsY, str, { anchor: 'end', fill: k === 'anergic' ? INK.type2 : F.tone('cd8').text }); F.setAlpha(t, 0); return [k, t]; }));
     F.caps(e.read, capsR, W.y + W.h - (G.narrow ? 7 : 9), 'Dendritic cell', { anchor: 'end', fill: F.tone('dc').text });
     e.lanes = [0, 1, 2].map((i) => ({ x0: W.x + i * lw, cx: W.x + (i + 0.5) * lw, w: lw }));
     laneRecognition(e, I, s, th);
@@ -630,9 +642,8 @@ export default async function mount(fig, ctx) {
     if (on.length === 1) return `signal ${on[0]} alone`;
     return `signals ${on.slice(0, -1).join(', ')} and ${on[on.length - 1]}`;
   }
-  function extras(S, pp, G) {
+  function extras(S, pp) {
     const out = outcomeOf(S), list = [];
-    if (out === 'ignore' && (S.s2 || S.s3)) list.push(EXTRA.ignore);
     if (out === 'anergy' && S.s3) list.push(EXTRA.anergy);
     if ((out === 'active' || out === 'briefed') && pp === 'self') list.push(EXTRA.selfOn);
     return list;
@@ -650,7 +661,7 @@ export default async function mount(fig, ctx) {
     const ls = F.wrap(C.line, O.chars);
     F.lines(grp, O.x, y, ls, 'fk-gloss', { fill: INK.type2 });
     y += (ls.length - 1) * F.TYPE.glossStep + 22;
-    for (const ex of extras(S, pp, G)) {
+    for (const ex of extras(S, pp)) {
       const el = F.wrap(ex, O.chars);
       F.lines(grp, O.x, y, el, 'fk-gloss', { fill: INK.type });
       y += (el.length - 1) * F.TYPE.glossStep + 22;
@@ -709,6 +720,10 @@ export default async function mount(fig, ctx) {
     for (const D of [E.Q, E.A]) { show(D.pinHot, pp === 'self' ? 0 : 1); show(D.pinPep, pp === 'self' ? 1 : 0); }
     for (const [k, v] of Object.entries(E.mhc)) show(v.w, k === pp ? 1 : 0);
   }
+  /** the window's T-cell header: the docked cell's state */
+  function hdrSet(k) { for (const [kk, t] of Object.entries(E.hdr)) show(t, kk === k ? 1 : 0); }
+  // out, then in: the two names never overlap mid-change
+  function hdrTo(tl, k, at) { for (const [kk, t] of Object.entries(E.hdr)) fade(tl, t, kk === k ? 1 : 0, kk === k ? at + 0.2 : at, kk === k ? 0.25 : 0.2); }
   function lookSet(T, look) { for (const [k, g] of Object.entries(T.looks)) show(g, k === look ? 1 : 0); }
   function lookTo(tl, T, look, at, d = 0.6) { for (const [k, g] of Object.entries(T.looks)) fade(tl, g, k === look ? 1 : 0, at, d); }
   function liftSet(n) { const L = E.liftY(n); gsap.set(E.tcrOuter, { y: L.outer }); for (const l of E.tcrStalks) l.setAttribute('y2', F.fx(L.y2)); }
@@ -778,6 +793,7 @@ export default async function mount(fig, ctx) {
   }
   function anergize(tl, T, at) {
     lookTo(tl, T, 'anergic', at, 0.8);
+    hdrTo(tl, 'anergic', at + 0.3);
     tl.to(T.badge, { autoAlpha: 1, scale: 1, svgOrigin: `${F.fx(T.badgeAt[0])} ${F.fx(T.badgeAt[1])}`, duration: 0.55, ease: MOVE }, at + 0.5);
   }
   function badgeSet(T, v) { gsap.set(T.badge, { autoAlpha: v, scale: v ? 1 : 0.5, svgOrigin: `${F.fx(T.badgeAt[0])} ${F.fx(T.badgeAt[1])}` }); }
@@ -792,6 +808,7 @@ export default async function mount(fig, ctx) {
     pepSet('foreign');
     show([E.Q.endo, E.A.endo, E.Q.ck, E.A.ck], 0);
     show(E.T1.w, 1); lookSet(E.T1, 'naive'); badgeSet(E.T1, 0); posT(E.T1, fromOf(E.Q));
+    hdrSet('naive');
     show(E.T2.w, 0); lookSet(E.T2, 'naive'); badgeSet(E.T2, 0); posT(E.T2, fromOf(E.A));
     connSet(E.Q);
     liftSet(2.5);
@@ -841,6 +858,7 @@ export default async function mount(fig, ctx) {
       fade(tl, E.ringRec, 0, 0.2, 0.3);
       chip2To(tl, null, 0.2);
       verdictTo(tl, null, 0.2);
+      hdrTo(tl, 'naive', 0.2);
       dcTo(tl, A, 'subject', 0.4, 0.8);
       connTo(tl, A, 0.6, 0.9);
       fade(tl, T2.w, 1, 0.8, 0.4);
@@ -851,6 +869,7 @@ export default async function mount(fig, ctx) {
       chip2To(tl, 'on', 2.4);
       verdictTo(tl, STEP_S[1], 2.4);
       lookTo(tl, T2, 'active', 2.8, 0.7);
+      hdrTo(tl, 'active', 2.9);
       labelsTo(tl, ['t1p', 'a', 't2'], 0, 3.1);
       fade(tl, E.outs.active, 1, 3.2, 0.5);
       tallyLabels(tl, 'active', 3.3);
@@ -871,6 +890,7 @@ export default async function mount(fig, ctx) {
     fade(tl, E.ringRec, 0, 0.1, 0.3);
     chip2To(tl, null, 0.1);
     verdictTo(tl, null, 0.1);
+    hdrTo(tl, 'naive', 0.1);
     const from = fromOf(A);
     tl.set(T2.w, { x: from[0], y: from[1] }, 0.4);
     for (const [k, g] of Object.entries(T2.looks)) tl.set(g, { autoAlpha: k === 'naive' ? 1 : 0 }, 0.4);
@@ -897,6 +917,7 @@ export default async function mount(fig, ctx) {
    *  cytokines came with the contact */
   function activate(tl, T, armed, R = 0) {
     lookTo(tl, T, 'active', R + 2.3, 0.7);
+    hdrTo(tl, 'active', R + 2.4);
     divideGen(tl, 1, armed, R + 3.2);
     divideGen(tl, 2, armed, R + 4.1);
     if (armed) divideGen(tl, 3, true, R + 5.0);
@@ -912,6 +933,7 @@ export default async function mount(fig, ctx) {
     show(D.endo, St.pep === 'tumor' ? 1 : 0); show([O.endo, E.Q.ck, E.A.ck], 0);
     show(E.T1.w, 0);
     show(E.T2.w, 1); lookSet(E.T2, 'naive'); badgeSet(E.T2, 0); posT(E.T2, fromOf(D));
+    hdrSet('naive');
     connSet(D);
     liftSet(2.5);
     show(E.ringRec, 0);
@@ -934,8 +956,8 @@ export default async function mount(fig, ctx) {
     const dOpt = G.lab[`dFree${key}`];
     const dName = D === E.A ? 'Alarmed dendritic cell' : 'Quiet dendritic cell';
     const dGloss = D === E.A ? G.lab.a.gloss : St.pep === 'tumor' ? (G.narrow ? ['tumor debris, little B7'] : ['carries tumor debris', 'little B7, no alarm']) : St.pep === 'self' ? (G.narrow ? ['self-protein, little B7'] : ['shows a self-protein', 'little B7']) : G.lab.q.gloss;
-    St.labD = F.label(E.free, { x: dOpt.x, y: dOpt.y, anchor: dOpt.anchor, name: dName, gloss: dGloss, fill: F.tone('dc').text, to: F.nearestClear([[D.x, D.y, D.r * (D === E.A ? 0.62 : 0.8)]]) }).grp;
-    const tOpt = G.lab[`tFree${key}`];
+    St.labD = F.label(E.free, { x: dOpt.x, y: dOpt.y, anchor: dOpt.anchor, name: dName, gloss: dGloss, fill: F.tone('dc').text, to: F.nearestClear([[D.x, D.y, D.r * dcAim(G, key)]]) }).grp;
+    const tOpt = (out === 'ignore' && G.lab[`tGone${key}`]) || G.lab[`tFree${key}`];
     const tEnd = out === 'ignore' ? exitOf(D) : D.tAt;
     const tTxt = {
       ignore: ['Keeps searching', ['no match']],

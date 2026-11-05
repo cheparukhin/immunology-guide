@@ -248,15 +248,15 @@
   },
   "ch05-whole-team": {
     "desktop": {
-      "aspect": 1.4049,
+      "aspect": 1.5238,
       "extra": 126
     },
     "mobile": {
-      "aspect": 0.3761,
+      "aspect": 0.3914,
       "extra": 149
     },
     "tablet": {
-      "aspect": 0.6579,
+      "aspect": 0.6787,
       "extra": 124
     }
   },
