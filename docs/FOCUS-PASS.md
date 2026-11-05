@@ -149,6 +149,7 @@ Shares of one weekly limit (all models).
 - Phase 0 used about 15% of a weekly limit.
 - Batch 1 used about 20%: three figures through the whole pipeline (packets, prototypes with one redo, xhigh builds, accuracy reviews, fixes, a polish pass on the judges' points), six judges, supervision and `codex-review`.
 - Batch 2 used about 12.5%: packets and prototypes (about 3.5%), then three xhigh builds, accuracy reviews, fixes and one judge pair (about 9%), with supervision. No prototype needed a redo.
+- Batch 3 used about 8% after its packets and prototypes (prepared the week before): three xhigh builds, accuracy reviews, fixes and one judge pair (about 7%), then a polish pass and a fresh judge pair for the figure judged short of "clearly" (about 1%).
 - After each batch, the checks, `codex-review` and their fixes used about 2%. The kit curation after batch 1 used about 2%; the one after batch 2 used about 10% (eleven items, a chart port, the cycle data and a ten-figure regression at three widths).
 - Each build took 1 h 50 min to 3 h 30 min. The pilots took about an hour, with two layouts and two audit widths; the builds now have three layouts, four audit widths and both themes.
 

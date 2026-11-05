@@ -45,13 +45,17 @@ const MOVE = F.EASE.move;
 const FADE = F.EASE.fade;
 
 // ================================================================== the teaching model
-// Anchor and pocket sizes, as fractions of u (px per residue). Each anchor fits only the pocket of its
-// shape, with an even margin; the wide pocket is visibly larger and takes a circle or a square.
-const ANCHOR = { circle: 0.33, square: 0.33, triangle: 0.34 };
+// Anchor and pocket sizes, as fractions of u (px per residue), in shapeD's r (a square's corners at
+// 1.18 r, a triangle's at 1.3 r). The sizes make the rule geometric: an anchor fits inside the pocket of
+// its shape and not inside any other pocket it meets. A square's half-side < the square pocket's < the
+// circle's radius < the round pocket's < the square's corner radius, each step about 9%; the triangle's
+// corners overhang the round pocket and a circle is wider than the triangle pocket's inner circle. The
+// wide pocket is visibly larger and takes a circle or a square.
+const ANCHOR = { circle: 0.357, square: 0.36, triangle: 0.344 };
 const POCKET = {
-  round: { shape: 'circle', r: 0.43, fits: ['circle'], word: 'round', takes: 'a circle' },
-  square: { shape: 'square', r: 0.45, fits: ['square'], word: 'square', takes: 'a square' },
-  triangle: { shape: 'triangle', r: 0.47, fits: ['triangle'], word: 'triangle', takes: 'a triangle' },
+  round: { shape: 'circle', r: 0.389, fits: ['circle'], word: 'round', takes: 'a circle' },
+  square: { shape: 'square', r: 0.392, fits: ['square'], word: 'square', takes: 'a square' },
+  triangle: { shape: 'triangle', r: 0.378, fits: ['triangle'], word: 'triangle', takes: 'a triangle' },
   wide: { shape: 'circle', r: 0.6, fits: ['circle', 'square'], word: 'wide', takes: 'a circle or a square' },
 };
 const fits = (pocket, anchor) => POCKET[pocket].fits.includes(anchor);
@@ -396,7 +400,7 @@ function pocketTile(p, { x, y, s, pocket, anchor }) {
   solid(grp, rrect(x, y, s, s, 0.22 * s), 'self', { size: s, line: true, lw: 1.2 });
   pocketHole(grp, x, y, u, pocket);
   if (anchor === 'misfit') {
-    const r = 0.44 * u;   // tilted on the rim, the round pocket showing under it
+    const r = ANCHOR.square * u;   // tilted on the rim, the round pocket showing under it
     solid(grp, shapeD('square', x + 0.17 * u, y - 0.15 * u, r, -76), 'hot', { size: 1.6 * r, line: true, lw: 1.2 });
   } else if (anchor) {
     const r = ANCHOR[anchor] * u;
@@ -877,13 +881,15 @@ export default async function mount(fig, ctx) {
 
   const alphaOf = (node) => (node.style.visibility === 'hidden' ? 0 : node.style.opacity === '' ? 1 : parseFloat(node.style.opacity));
   function finishTrial() { if (trial) { trial.kill(); trial = null; if (shownLook) apply(shownLook); } }
+  // off-screen, in a hidden tab or under reduced motion a running trial lands on its end state
+  ctx.track({ pause() { if (trial) { finishTrial(); names.sync(); } }, resume() {}, stop() { trial?.kill(); trial = null; } });
 
   /** go to the current case: a trial from what is on screen, or at once */
   function go({ instant = false } = {}) {
     finishTrial();
     names.hide();
     const B = look(S), A = shownLook;
-    if (instant || ctx.reducedMotion || !A || !E) { apply(B); names.sync(); return; }
+    if (instant || ctx.reducedMotion || !ctx.visible || document.hidden || !A || !E) { apply(B); names.sync(); return; }
     const tl = gsap.timeline({ paused: true, onComplete: () => { trial = null; apply(B); names.sync(); } });
     // what stays put fades to its new opacity; what changes its words fades in at the end
     const before = new Map(plain(A).map(([n]) => [n, alphaOf(n)]));

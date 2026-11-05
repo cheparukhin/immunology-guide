@@ -1080,17 +1080,17 @@ export default async function mount(fig, ctx) {
   };
   const isT = (a) => a.grp === 't' && (a.alpha ?? 1) > 0.6;
   const LAB = {
-    tcells: { slots: ['tl', 'bl', 'ml', 'tc'], name: 'Killer T cells', gloss: ['arrive from the blood'], fill: () => F.tone('cd8').text, pick: (at) => nearestAgent(isT, at) },
-    tumor: { slots: ['bc', 'bl', 'br', 'mr'], name: 'A young tumor', gloss: ['each cell shows 0–4 pins'], fill: () => F.tone('cancer').text, pick: (at) => nearestAgent((a) => a.grp === 'tumor', at) },
-    killed: { slots: ['br', 'mr', 'bc', 'bl'], name: 'Killed', gloss: ['shrinks and fades'], fill: () => F.tone('cancer').text, pick: (at) => nearestAgent((a) => a.grp === 'dying' && (a.alpha ?? 1) > 0.4, at) },
-    dividing: { slots: ['bl', 'bc', 'ml', 'br'], name: 'Dividing', gloss: ['away from T cells'], fill: () => F.tone('cancer').text, pick: (at) => nearestAgent((a) => a.grp === 'tumor' && a.div, at) },
-    dividingFree: { slots: ['br', 'bc', 'mr', 'bl'], name: 'Dividing', gloss: ['nothing holds them back'], fill: () => F.tone('cancer').text, pick: (at) => nearestAgent((a) => a.grp === 'tumor' && a.div, at) },
-    hiddenDiv: { slots: ['br', 'bc', 'mr', 'bl'], name: 'Hidden cells divide', gloss: ['unchecked'], fill: () => F.tone('cancer').text, pick: (at) => nearestAgent((a) => a.grp === 'tumor' && a.cell.dots === 0 && a.div, at) || nearestAgent((a) => a.grp === 'tumor' && a.cell.dots === 0, at) },
-    tfew: { slots: ['tl', 'ml', 'bl', 'tc'], name: 'Killer T cells', gloss: ['few targets left'], fill: () => F.tone('cd8').text, pick: (at) => nearestAgent(isT, at) },
-    tnone: { slots: ['tl', 'bl', 'ml'], name: 'Killer T cells', gloss: ['nothing left to find'], fill: () => F.tone('cd8').text, pick: (at) => nearestAgent(isT, at) },
-    easyOff: { slots: ['tl', 'ml', 'tc', 'bl'], name: 'Easy to spot', gloss: ['never edited'], fill: () => F.tone('cancer').text, pick: (at) => nearestAgent((a) => a.grp === 'tumor' && a.cell.dots >= 3 && !a.div, at) },
+    tcells: { slots: ['tl', 'bl', 'ml', 'tc'], name: 'Killer T cells', gloss: ['arrive from the blood'], fill: () => F.tone('cd8').text, ok: isT, pick: (at) => nearestAgent(isT, at) },
+    tumor: { slots: ['bc', 'bl', 'br', 'mr'], name: 'A young tumor', gloss: ['each cell shows 0–4 pins'], fill: () => F.tone('cancer').text, ok: (a) => a.grp === 'tumor', pick: (at) => nearestAgent((a) => a.grp === 'tumor', at) },
+    killed: { slots: ['br', 'mr', 'bc', 'bl'], name: 'Killed', gloss: ['shrinks and fades'], fill: () => F.tone('cancer').text, ok: (a) => a.grp === 'dying' && (a.alpha ?? 1) > 0.4, pick: (at) => nearestAgent((a) => a.grp === 'dying' && (a.alpha ?? 1) > 0.4, at) },
+    dividing: { slots: ['bl', 'bc', 'ml', 'br'], name: 'Dividing', gloss: ['away from T cells'], fill: () => F.tone('cancer').text, ok: (a) => a.grp === 'tumor' && a.div, pick: (at) => nearestAgent((a) => a.grp === 'tumor' && a.div, at) },
+    dividingFree: { slots: ['br', 'bc', 'mr', 'bl'], name: 'Dividing', gloss: ['nothing holds them back'], fill: () => F.tone('cancer').text, ok: (a) => a.grp === 'tumor' && a.div, pick: (at) => nearestAgent((a) => a.grp === 'tumor' && a.div, at) },
+    hiddenDiv: { slots: ['br', 'bc', 'mr', 'bl'], name: 'Hidden cells divide', gloss: ['unchecked'], fill: () => F.tone('cancer').text, ok: (a) => a.grp === 'tumor' && a.cell.dots === 0, pick: (at) => nearestAgent((a) => a.grp === 'tumor' && a.cell.dots === 0 && a.div, at) || nearestAgent((a) => a.grp === 'tumor' && a.cell.dots === 0, at) },
+    tfew: { slots: ['tl', 'ml', 'bl', 'tc'], name: 'Killer T cells', gloss: ['few targets left'], fill: () => F.tone('cd8').text, ok: isT, pick: (at) => nearestAgent(isT, at) },
+    tnone: { slots: ['tl', 'bl', 'ml'], name: 'Killer T cells', gloss: ['nothing left to find'], fill: () => F.tone('cd8').text, ok: isT, pick: (at) => nearestAgent(isT, at) },
+    easyOff: { slots: ['tl', 'ml', 'tc', 'bl'], name: 'Easy to spot', gloss: ['never edited'], fill: () => F.tone('cancer').text, ok: (a) => a.grp === 'tumor' && a.cell.dots >= 3, pick: (at) => nearestAgent((a) => a.grp === 'tumor' && a.cell.dots >= 3 && !a.div, at) },
     removed: { slots: ['tl', 'ml', 'bl'], name: 'T cells removed', gloss: ['none leave the blood'], fill: () => F.tone('cd8').text, pick: () => vesselPoint() },
-    hostT: { slots: ['bl', 'tl', 'ml', 'bc'], name: 'Killer T cells', gloss: ['the new host’s own'], fill: () => F.tone('cd8').text, pick: (at) => nearestAgent(isT, at) },
+    hostT: { slots: ['bl', 'tl', 'ml', 'bc'], name: 'Killer T cells', gloss: ['the new host’s own'], fill: () => F.tone('cd8').text, ok: isT, pick: (at) => nearestAgent(isT, at) },
   };
   function vesselPoint() { const c = F.spline(E.G.vessel); const [x, y] = c.at(0.36); return { x: x + E.G.vw / 2, y, r: 2, fixed: true }; }
   function nearestAgent(test, at) {
@@ -1108,11 +1108,11 @@ export default async function mount(fig, ctx) {
     const r = (a.r || 6) * (a.scale ?? 1) + 1.5, d = Math.hypot(from[0] - a.x, from[1] - a.y) || 1;
     return [a.x + ((from[0] - a.x) / d) * r, a.y + ((from[1] - a.y) / d) * r];
   };
-  /** of the cells a label may name, the nearest whose straight leader crosses no tumour cell and no other text */
-  function clearPick(pick, box, pts, taken) {
-    const first = pick([(box.x0 + box.x1) / 2, (box.y0 + box.y1) / 2]);
+  /** of the cells a label may name (its own test, `ok`), the nearest whose straight leader crosses no tumour cell and no other text */
+  function clearPick(Ls, box, pts, taken, avoid = []) {
+    const first = Ls.pick([(box.x0 + box.x1) / 2, (box.y0 + box.y1) / 2]);
     if (!first || first.fixed) return first;
-    const test = (a) => a.grp === first.grp && (a.grp !== 'tumor' || (a.cell.dots === 0) === (first.cell.dots === 0)) && (a.alpha ?? 1) > 0.5 && (first.grp !== 'tumor' || !!a.div === !!first.div);
+    const test = (a) => (!Ls.ok || Ls.ok(a)) && a.grp === first.grp && (a.grp !== 'tumor' || (a.cell.dots === 0) === (first.cell.dots === 0)) && (a.alpha ?? 1) > 0.5 && (first.grp !== 'tumor' || !!a.div === !!first.div);
     const cx = (box.x0 + box.x1) / 2, cy = (box.y0 + box.y1) / 2;
     const cands = agents.filter(test).map((a) => [Math.hypot(a.x - cx, a.y - cy), a]).sort((p, q) => p[0] - q[0]).slice(0, 16);
     for (const [, a] of cands) {
@@ -1123,9 +1123,15 @@ export default async function mount(fig, ctx) {
         if (taken.some((b) => x > b.x0 - 3 && x < b.x1 + 3 && y > b.y0 - 3 && y < b.y1 + 3)) ok = false;
         else if (u < 0.9 && pts.some((c) => c !== a && Math.hypot(c.x - x, c.y - y) < (c.r || 6) + 1)) ok = false;
       }
+      if (ok && avoid.some(([p, q]) => segsCross(s0, t, p, q))) ok = false;
       if (ok) return a;
     }
     return null;
+  }
+  /** whether segments ab and cd cross */
+  function segsCross(a, b, c, d) {
+    const o = (p, q, r) => Math.sign((q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0]));
+    return o(a, b, c) !== o(a, b, d) && o(c, d, a) !== o(c, d, b);
   }
   // ---- what a place must keep clear of
   const tumourPts = () => agents.filter((a) => a.grp === 'tumor' || a.grp === 'dying');
@@ -1172,7 +1178,7 @@ export default async function mount(fig, ctx) {
         if (x == null) continue;
         const box = F.measureLabel(set, { x, y, name: Ls.name, gloss: Ls.gloss, anchor });
         if (!inField(box) || boxHits(box, pts) || taken.some((t) => boxOver(box, t)) || (ann.loupe && boxCircle(box, ann.loupe.at))) continue;
-        const tgt = clearPick(Ls.pick, box, pts, taken);
+        const tgt = clearPick(Ls, box, pts, taken);
         if (!tgt) continue;
         placed = { x, y, anchor, box, tgt };
         break;
@@ -1332,7 +1338,16 @@ export default async function mount(fig, ctx) {
     else if (now - annCheckT > 400) { annCheckT = now; if (annClash()) buildAnnotations(key); }
     if (!ann) return;
     for (const L of ann.labels) {
-      if (!L.tgt.fixed && !agents.includes(L.tgt)) { const n = LAB[L.id].pick(L.at); if (!n) continue; L.tgt = n; }
+      // a target that is gone, or no longer what the label says (a division that ended, a body faded), is re-picked
+      // with the same clear-leader test as at first; with none, the label hides until there is one
+      const Ls = LAB[L.id];
+      if (!L.tgt.fixed && (!agents.includes(L.tgt) || (Ls.ok && !Ls.ok(L.tgt)))) {
+        const others = ann.labels.filter((o) => o !== L).map((o) => { const q = o.last || rimOf(o.tgt, o.at); return [F.leaderFrom(o.box, q), q]; });
+        const n = clearPick(Ls, L.box, tumourPts(), [hudBox(), ...ann.boxes.filter((b) => b !== L.box)], others);
+        if (!n) { L.lab.grp.setAttribute('display', 'none'); continue; }
+        L.tgt = n; L.last = null;
+      }
+      if (L.lab.grp.getAttribute('display') === 'none') L.lab.grp.removeAttribute('display');
       const p = rimOf(L.tgt, L.at);
       if (p && (Math.abs(p[0] - (L.last?.[0] ?? -1)) > 0.3 || Math.abs(p[1] - (L.last?.[1] ?? -1)) > 0.3)) { L.lab.retarget(p); L.last = p; }
     }
