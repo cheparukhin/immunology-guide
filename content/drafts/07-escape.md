@@ -197,13 +197,23 @@ Nothing in this is planned: tumor cells do not decide to hide, and they do not l
 title: Selection under immune pressure
 goal: After using this, the reader understands that immune attack on a varied tumor selects for less visible cells, producing the three phases of immunoediting — elimination, equilibrium and escape — and that an escaped tumor has been "edited" to resist immunity, while a tumor grown without immune pressure has not.
 kind: simulation
-stage: dark
+stage: focus
 spec: |
-  ROUND 2 CHANGES (FIGURE-AUDIT §4): (a) build on shared/agents.js (seeded RNG, spatialHash, walk, relax, killSpecks)
-  and draw both charts dark-native with shared/chart.js theme 'stage-dark' — no light insets (§4.1); (b) stage tags
-  top right: "Illustrative" and "Time compressed" (§4.17), replacing the round-1 axis note; (c) no MHC cups at this
-  crowd scale (cups only where they can be ≥14 px, §4.3) — "hidden" = zero pink dots plus a matte outline; (d) chart bars use chart tokens, labeled with
-  the pink-dot glyphs (§4.20). Model, tuning targets and captions are unchanged from round 1.
+  ROUND 2 CHANGES (FIGURE-AUDIT §4): (a) build on shared/agents.js's seeded helpers (rng, fixedStep, spatialHash,
+  walk, relax), draw the crowd with the Focus kit's crowd() and both charts with shared/chart.js on the plate (§4.1);
+  (b) stage tags top right: "Illustrative" and "Time compressed" (§4.17), replacing the round-1 axis note; (c) a
+  cell's visibility is 0–4 MHC class I pins carrying a neoantigen (the kit's mhcPin, hot role); "hidden" = no MHC
+  pins at all plus a hatch (§4.3, §4.15); (d) the meters are keyed by the drawn cells (§4.20).
+  FOCUS REDRAW: the legend reads "Red pins: neoantigens shown on MHC class I. More pins, easier for T cells to
+  spot." The footnote adds that NK cells, which can kill cells that lose MHC class I, are not shown. The model is
+  retuned (b = 0.25; On 11 T cells, Strong 17; each kill draws in 0.8 more, up to 2.5×) so that equilibrium is held by
+  killing and its cells stay mostly visible (faint) until escape. A miss is a contact that fails to trigger: only
+  a T cell that kills holds back division near it. 0 pins is absorbing (lost MHC does not come back). About one
+  founder in 140 is hidden already (pre-existing clones, Matsushita 2012). The transplant recipient keeps the
+  Strong T-cell count and is called a fresh host, not a strong one. A transplant is a contest: kills of the many
+  easy-to-spot cells draw in more T cells, which clear the faint cells in about half the samples that hold no hidden
+  cell; a sample holding a hidden cell always grows, since 0-pin cells are never killed. The phase chips show no
+  choice during a transplant or a run without T cells, and Immune pressure shows none during a transplant.
 
   PURPOSE. A live simulation: a small, varied tumor grows in a patch of tissue while killer T cells patrol it. The
   reader watches the tumor's size over time and the shift in its make-up toward hidden cells, then runs a
@@ -295,14 +305,14 @@ spec: |
     drifting; redraw at about 4 frames per second, and offer the guided run as three selectable snapshots
     (Elimination / Equilibrium / Escape) instead of auto-play.
 steps:
-  1. Elimination. Killer T cells find and destroy the tumor cells displaying the most neoantigens. Often the process ends here, and no tumor ever becomes visible.
+  1. Elimination. Killer T cells find and destroy the tumor cells displaying the most neoantigens. If they destroy them all, no tumor ever becomes visible; this may be common in people, but it leaves no trace.
   2. Equilibrium. The tumor neither grows nor disappears: T cells kill some cells and hold back the growth of others about as fast as new ones appear, in people possibly for years. Meanwhile, selection favors the less visible cells.
-  3. Escape. Most remaining cells are now faint or hidden, and the tumor grows unchecked, made up of the cells the immune system could not see.
-  4. The transplant test. This escaped tumor has been edited, so in a fresh host with a strong immune system it should grow anyway. For comparison, switch immune pressure off, grow a new tumor and transplant that one.
-  5. Rejected. This tumor grew without immune pressure, so it was never edited and still had many easy-to-spot cells. In the 2001 mouse experiments, about 40% of unedited tumors were rejected like this, and none of the edited ones.
-  6. This unedited tumor grew anyway, as most did in the 2001 experiments, where only about 40% were rejected. Try again; in those experiments, no edited tumor was rejected.
-  7. Removing the T cells during equilibrium let the dormant tumor grow out quickly, as in the 2007 mouse experiments.
-alt: A simulation of a tumor whose cells vary in how many neoantigens they display. With immune pressure on, T cells first kill the most visible cells, the tumor then holds steady at a small size, and finally a population of faint or hidden cells grows out of control; charts show the tumor's size over time and the share of easy-to-spot, faint and hidden cells. A transplant test shows that an edited tumor grows in a new host with a strong immune system, while an unedited tumor is sometimes rejected.
+  3. Escape. Most remaining cells are now faint or hidden, and the tumor grows unchecked, made up of the cells the immune system could barely see or not see at all.
+  4. The transplant test. This escaped tumor has been edited, so in a fresh host with a working immune system it should grow anyway. For comparison, switch immune pressure off, grow a new tumor and transplant that one.
+  5. Rejected. This tumor grew without immune pressure, so it was never edited. Killing its many easy-to-spot cells drew in more T cells, which cleared its faint cells too; none of the 40 was hidden. In the 2001 mouse experiments, about 40% of unedited tumors were rejected like this, and none of the edited ones.
+  6. This unedited tumor grew anyway: the host's T cells killed most of the 40 cells, but a few faint or hidden ones survived and grew out. Most unedited tumors grew in the 2001 experiments too; only about 40% were rejected. Try again; in those experiments, no edited tumor was rejected.
+  7. Removing the T cells during equilibrium let the dormant tumor grow out quickly. In the 2007 mouse experiments, removing T cells or blocking IFN-γ let many such dormant masses grow into tumors.
+alt: A simulation of a tumor whose cells vary in how many neoantigens they display. With immune pressure on, T cells first kill the most visible cells, the tumor then holds steady at a small size, and finally a population of faint or hidden cells grows out of control; charts show the tumor's size over time and the share of easy-to-spot, faint and hidden cells. A transplant test shows that an edited tumor grows in a fresh host with a working immune system, while an unedited tumor is sometimes rejected.
 :::
 
 :::deep-dive Immunoediting observed directly

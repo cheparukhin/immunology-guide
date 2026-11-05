@@ -35,7 +35,7 @@ You are building one figure of "Self & Other", an illustrated, interactive guide
    node tools/shot.mjs --figure <id> --states tools/states/<id>.json --viewport all,small --theme light,dark
    node tools/shot.mjs --figure <id> --states tools/states/<id>.json --viewport all --theme light,dark --crop stage
    ```
-   Every shot runs the kit's label audit, and the JSON summary's `ok` must be true for all of them. For the details of a failure, run `window.__fk.audit()` in the page. **Look at every shot**, as an art director and as a scientist: does each state teach its point at a glance?
+   Every shot runs the kit's label audit, and the JSON summary's `ok` must be true for all of them. For the details of a failure, run `window.__fk.audit()` in the page. **Look at every shot**, as an art director and as a scientist: does each state teach its point at a glance? For each key state, write one line on what the picture shows, without reading any text, about why its outcome happens: a shape that fits or doesn't, a count, a thing that moved. If the honest answer is "the label (or checklist) says so", the state isn't done. Where the figure on `main` makes a mechanism physical (a part that visibly fits or fails), yours must show that mechanism at least as directly.
 4. Compare with `main`: the same command with `--compare`. These pairs are what the judges see.
 5. Test every control with real clicks, taps and keys, with motion on (`--motion`), then under reduced motion. The console stays clean.
 6. Steppers: `node tools/stepper-check.mjs --page NN-slug.html --figure <id>`, and again with `--viewport mobile`. Then `node tools/check.mjs NN-slug.html`, with no errors.
@@ -50,6 +50,7 @@ Apply every MUST-FIX and SHOULD-FIX item, picture and labels alike; caption chan
 - What you built: the files, the module's line count, and the time taken.
 - The states file and the shot folders.
 - The checks: the audit at every width in both themes, `stepper-check`, `check.mjs`, the console, and the controls tested.
+- The "shown, not told" line for each key state.
 - Caption changes made in the draft, and any deviation from the spec or from the figure on `main`, with the reason.
 - For a fix pass: each review item and what you did about it.
 - Kit requests (parts you drew locally) and requests to other owners.

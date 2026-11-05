@@ -74,12 +74,13 @@ Each has a default, which applies unless changed:
 |---|---|---|
 | 1. Content packet | Opus, medium | `explorations/redraw/<id>/CONTENT.md`: steps, verbatim captions, facts, controls and states, taken from the draft's `:::figure` block, the surrounding prose and the live module. Design-neutral; plus the states file `tools/states/<id>.json` |
 | 2. Prototype | Opus, medium | static key states at desktop and phone width, designed from the packet without seeing the live drawing |
-| 3. Check | supervisor | compared with the live shots; one redo if the staging is weak |
+| 3. Check | supervisor | compared with the live shots, state by state: wherever the live figure makes a mechanism physical (a part that visibly fits or fails), the prototype shows it at least as directly, as a shape rather than a label. A note that cuts a view names what carries that view's mechanism. One redo if the staging is weak |
 | 4. Build | Opus, xhigh | `assets/js/figures/<id>.js` on the kit, per `docs/BUILD.md`; shots, compare shots against `main`, audit |
 | 5. Accuracy review | Opus, immunologist | `explorations/redraw/<id>/ACCURACY.md` |
 | 6. Fix | Opus, xhigh | fixes in the module; caption changes in the draft |
 | 7. Verify | supervisor | the checks under "Done for a figure" below |
-| 8. Judge | two Opus judges, A/B swapped | sampled, per decision 4 |
+| 8. Judge | two Opus judges, A/B swapped | sampled, per decision 4; launched only after step 7 |
+| 9. Polish | Opus, xhigh | when either judge's legibility margin is short of "clearly": one pass on the judges' points, step 7 again, then a fresh judge pair |
 
 **Done for a figure:**
 - the audit passes at 390, 768 and 1440 px in both themes;
@@ -87,7 +88,7 @@ Each has a default, which applies unless changed:
 - every control has been tested with real clicks;
 - every review item is applied, or rejected with a reason;
 - the captions match the draft;
-- the supervisor has looked at every key state.
+- the supervisor has looked at every key state, at phone width too, and agrees with the builder's "shown, not told" line for each (`BUILD.md`, Verify step 3).
 
 ## Batches
 
@@ -98,7 +99,12 @@ Three figures run in parallel per batch, which is the measured unit. After each 
 4. Merge `main` into the branch.
 5. Check usage before the next launch.
 
-**Kit backlog** (asked for by builders; lands at the next curation, and the item leaves this list): empty.
+**Kit backlog** (asked for by builders; an item lands at the curation before the first batch that needs it, then leaves this list):
+- **The class I groove from above** (`ch04-peptide-plus-groove`): `grooveTop`, `peptideTop`, `pocketHole` (a recessed pocket), `tcrTop` (the receptor's diagonal footprint) and `contactSide` (its three contacts from the side). Wanted by `ch06-typo-to-target`, and by `ch04-mhc1-pathway` if it loads a groove.
+- **Tumour cells with neoantigen pins** (`ch07-immunoediting`): 0–4 pins on MHC class I, a hidden (hatched) look, a dividing form, and `cancerCell({ state: 'dividing', ang })`. Wanted by `ch06-clonal-evolution` and `ch06-antigen-kinds`.
+- **Crowd naming** (`ch07-immunoediting`): several crowd kinds under one keyboard stop, with the name and gloss read per cell, and `names.remove(rec)`. Wanted by `ch04-lymph-node-search`.
+- **Small parts:** a hatch fill, a share meter and a movable loupe source (`ch07-immunoediting`); a rectangular magnifier, a cytokine receptor, an anergy pause badge and the signal 3 cytokine mark (`ch04-three-signals`).
+- **Namer issues** (`ch04-peptide-plus-groove`): a name card's hit pad over a seated peptide blocks the pockets under it; the browser's focus outline on an SVG group includes its hidden children.
 
 **Order:** the chapters around the pilots come first, because the kit already has their vocabulary. Then chapters 4 → 1, which extend the kit from molecules out to the cell roster. Then the rest.
 
@@ -131,7 +137,7 @@ Three figures run in parallel per batch, which is the measured unit. After each 
 
 ## Stop rules
 
-- **A judged figure that is not clearly more legible than the live one:** stop, find out why, and fix the process before the next batch.
+- **A judged figure that is not clearly more legible than the live one:** stop, find out why, and fix the process before the next batch. The figure gets step 9; if the fresh pair still isn't clear, the pass stops for a decision.
 - **Weekly usage above the pacing threshold:** start no new batch. A batch cut off by the limit resumes from the workflow cache.
 - **After batch 1:** re-estimate the budget from the usage before and after the batch, and report it before batch 2.
 
