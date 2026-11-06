@@ -1087,6 +1087,7 @@ export default async function mount(fig, ctx) {
     tx: { loupe: 'easy', labels: ['hostT'] },
     txRej: { loupe: 'killed', labels: ['hostT'] },
     txGrew: { loupe: 'nothing', labels: ['hiddenDiv', 'hostT'] },
+    txGrewNew: { loupe: 'nothing', labels: ['hiddenNew', 'hostT'] },
   };
   // the loupe's fixed places per layout (when none beside a source is clear), in order of preference; sides: where its labels go
   const LOUPES = {
@@ -1104,10 +1105,11 @@ export default async function mount(fig, ctx) {
   const LAB = {
     tcells: { slots: ['tl', 'bl', 'ml', 'tc'], name: 'Killer T cells', gloss: ['arrive from the blood'], fill: () => F.tone('cd8').text, ok: isT, pick: (at) => nearestAgent(isT, at) },
     tumor: { slots: ['bc', 'bl', 'br', 'mr'], name: 'A young tumor', gloss: ['each cell shows 0–4 pins'], fill: () => F.tone('cancer').text, ok: (a) => a.grp === 'tumor', pick: (at) => nearestAgent((a) => a.grp === 'tumor', at) },
-    killed: { slots: ['br', 'mr', 'bc', 'bl'], name: 'Killed', gloss: ['shrinks and fades'], fill: () => F.tone('cancer').text, ok: (a) => a.grp === 'dying' && (a.alpha ?? 1) > 0.4, pick: (at) => nearestAgent((a) => a.grp === 'dying' && (a.alpha ?? 1) > 0.4, at) },
+    killed: { slots: ['br', 'mr', 'bc', 'bl'], name: 'Killed', gloss: ['shrinks and breaks up'], fill: () => F.tone('cancer').text, ok: (a) => a.grp === 'dying' && (a.alpha ?? 1) > 0.4, pick: (at) => nearestAgent((a) => a.grp === 'dying' && (a.alpha ?? 1) > 0.4, at) },
     dividing: { slots: ['bl', 'bc', 'ml', 'br'], name: 'Dividing', gloss: ['away from T cells'], fill: () => F.tone('cancer').text, ok: (a) => a.grp === 'tumor' && a.div, pick: (at) => nearestAgent((a) => a.grp === 'tumor' && a.div, at) },
     dividingFree: { slots: ['br', 'bc', 'mr', 'bl'], name: 'Dividing', gloss: ['nothing holds them back'], fill: () => F.tone('cancer').text, ok: (a) => a.grp === 'tumor' && a.div, pick: (at) => nearestAgent((a) => a.grp === 'tumor' && a.div, at) },
     hiddenDiv: { slots: ['br', 'bc', 'mr', 'bl'], name: 'Hidden cells divide', gloss: ['unchecked'], fill: () => F.tone('cancer').text, ok: (a) => a.grp === 'tumor' && a.cell.dots === 0, pref: (a) => a.div, pick: (at) => nearestAgent((a) => a.grp === 'tumor' && a.cell.dots === 0 && a.div, at) || nearestAgent((a) => a.grp === 'tumor' && a.cell.dots === 0, at) },
+    hiddenNew: { slots: ['br', 'bc', 'mr', 'bl'], name: 'New hidden cells', gloss: ['arose as the', 'survivors divided'], fill: () => F.tone('cancer').text, ok: (a) => a.grp === 'tumor' && a.cell.dots === 0, pref: (a) => a.div, pick: (at) => nearestAgent((a) => a.grp === 'tumor' && a.cell.dots === 0 && a.div, at) || nearestAgent((a) => a.grp === 'tumor' && a.cell.dots === 0, at) },
     tfew: { slots: ['tl', 'ml', 'bl', 'tc'], name: 'Killer T cells', gloss: ['few targets left'], fill: () => F.tone('cd8').text, ok: isT, pick: (at) => nearestAgent(isT, at) },
     tnone: { slots: ['tl', 'bl', 'ml'], name: 'Killer T cells', gloss: ['nothing left to find'], fill: () => F.tone('cd8').text, ok: isT, pick: (at) => nearestAgent(isT, at) },
     easyOff: { slots: ['tl', 'ml', 'tc', 'bl'], name: 'Easy to spot', gloss: ['never edited'], fill: () => F.tone('cancer').text, ok: (a) => a.grp === 'tumor' && a.cell.dots >= 3, pref: (a) => !a.div, pick: (at) => nearestAgent((a) => a.grp === 'tumor' && a.cell.dots >= 3 && !a.div, at) },
@@ -1538,7 +1540,8 @@ export default async function mount(fig, ctx) {
   /** each frame: leaders follow their cells, the loupe's source ring follows its cell (re-picked if gone) */
   function trackAnnotations() {
     if (!E || !run) return;
-    const key = situation();
+    // a transplant of an unedited tumour that grew: none of the 40 was hidden, so its hidden cells are new
+    const key = situation() === 'txGrew' && run.source?.unedited ? 'txGrewNew' : situation();
     const now = performance.now();
     let tick = false;
     if (key !== annKey) { annKey = key; annCheckT = now; buildAnnotations(key); }

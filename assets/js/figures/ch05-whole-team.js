@@ -799,7 +799,7 @@ export default async function mount(fig, ctx) {
       };
     }
     return {
-      pAir: [12, 82], pLym: [292, 310, 'end'], pNode: [166, 400, 'middle'], pBlood: [38, 400], pMarrow: [M.x + 4, M.y - 8],
+      pAir: [12, 53], pLym: [292, 310, 'end'], pNode: [166, 400, 'middle'], pBlood: [38, 400], pMarrow: [M.x + 4, M.y - 8],
       virus1: [92, 104], inf1: [120, 262],
       ifn2: [186, 84], mac2: [40, 262], dc2: [186, 366], infl2: [12, 244],
       nk3: [196, 262], tgt3: [96, 82], killed3: [40, 262], dc3: [280, 340, 'end'], free3: [140, 516],
