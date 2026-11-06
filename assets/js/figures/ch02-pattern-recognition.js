@@ -336,10 +336,12 @@ function brokenBacterium(p, { x, y, len, w, ang = -10, emph = 'context', root })
     const id = F.uid(root, 'bb');
     const cp = el('clipPath', { id }, grp);
     el('path', { d: zig(sg), transform: `translate(${fx(x)} ${fx(y)}) rotate(${fx(ang)})` }, cp);
-    const half = g(grp);
+    const off = [Math.cos(ang * D2R) * sg * 13, Math.sin(ang * D2R) * sg * 13 + sg * 3];
+    // the half rests pulled apart by off; a scene moves the wrapper inside it (from -off: together)
+    const half = g(g(grp, { transform: `translate(${fx(off[0])} ${fx(off[1])})` }));
     const inner = g(half, { 'clip-path': `url(#${id})` });
     F.bacterium(inner, { x, y, len, w, ang, flagella: 0, emph });
-    halves.push({ g: half, off: [Math.cos(ang * D2R) * sg * 13, Math.sin(ang * D2R) * sg * 13 + sg * 3] });
+    halves.push({ g: half, off });
   }
   return { grp, halves };
 }
@@ -462,6 +464,8 @@ export default async function mount(fig, ctx) {
 
   const S = { scene: 'idle', current: null, ruptured: false, mol: false };
   let st = null, E = null, tl = null, leaving = null;
+  // one tracker for the figure's lifetime: the runtime pauses and resumes whichever scene is current
+  ctx.track({ pause() { tl?.pause(); }, resume() { tl?.resume(); }, stop() { tl?.kill(); tl = null; } });
 
   // ---------------------------------------------------------------- names
   const names = F.namer(ctx, { order: () => ORDER(S.scene), onChange: (rec) => E?.lbl?.classList.toggle('is-off', !!rec) });
@@ -1024,6 +1028,8 @@ export default async function mount(fig, ctx) {
   tray.el.classList.add('pr-tray');
   // a click replays even the suspect already chosen (the tray's own onChange skips a repeat)
   for (const [v, b] of tray.buttons) b.addEventListener('click', () => choose(v), { signal: ctx.signal });
+  // a suspect needs the drawn stage: the tray is off until focusStage has drawn it
+  for (const b of tray.buttons.values()) b.disabled = true;
   const card = ctx.ui.infoCard({ placement: 'below', closable: false, empty: EMPTY });
   (ctx.stage.closest('.fig__main') || ctx.stage).before(tray.el);
 
@@ -1129,8 +1135,7 @@ export default async function mount(fig, ctx) {
     const t = gsap.timeline({ paused: true, onComplete: () => names.sync() });
     E.pre(); E.run(t);
     tl = t;
-    if (!play || ctx.reducedMotion) { t.progress(1); names.sync(); return; }
-    ctx.track(t);
+    if (!play || ctx.reducedMotion || !ctx.visible || document.hidden) { t.progress(1); names.sync(); return; }
     names.sync();
     t.play();
   }
@@ -1181,6 +1186,7 @@ export default async function mount(fig, ctx) {
   S.sceneShown = 'idle';
   markLegend();
   land();
+  for (const b of tray.buttons.values()) b.disabled = false;
 
   return {
     destroy() { tl?.kill(); leaving?.kill(); names.hide(); },

@@ -315,6 +315,8 @@ export default async function mount(fig, ctx) {
   const S = { type: 'healthy', win: 1.0, flags: 0.05, preset: 'healthy', decided: null };
   let E = null;          // what draw() made
   let tl = null;         // the running decision
+  // one tracker for the figure's lifetime: the runtime pauses and resumes whichever decision is current
+  ctx.track({ pause() { tl?.pause(); }, resume() { tl?.resume(); }, stop() { tl?.kill(); tl = null; } });
   let st = null;
   let M = model(S.win, S.flags);
   let keepTilt = false;  // a redraw for a new target type keeps the beam swinging
@@ -777,9 +779,8 @@ export default async function mount(fig, ctx) {
     tl = t;
     replayBtn.el.hidden = v === 'close';
     if (say) ctx.announce(`The NK cell decides: ${VERDICT[v].word}. ${VERDICT[v].then}`);
-    if (!play || ctx.reducedMotion) { t.progress(1); names.sync(); return; }
+    if (!play || ctx.reducedMotion || !ctx.visible || document.hidden) { t.progress(1); names.sync(); return; }
     t.eventCallback('onComplete', () => names.sync());
-    ctx.track(t);
     t.play();
     names.sync();
   }
@@ -800,20 +801,24 @@ export default async function mount(fig, ctx) {
   const presetRow = ctx.h('div', { class: 'nk-presets', role: 'group', 'aria-label': 'Presets' });
   ctx.controls.append(presetRow);
   const presetBtns = PRESETS.map((p) => ctx.ui.button({ label: p.label, small: true, parent: presetRow, pressed: p.value === S.preset, onClick: () => applyPreset(p) }));
-  ctx.ui.button({ label: 'Let the NK cell decide', icon: 'play', variant: 'primary', onClick: () => decide() });
+  const decideBtn = ctx.ui.button({ label: 'Let the NK cell decide', icon: 'play', variant: 'primary', onClick: () => decide() });
   const replayBtn = ctx.ui.button({ label: 'Replay', icon: 'replay', variant: 'ghost', onClick: () => decide() });
   replayBtn.el.hidden = true;
   const paintPresets = () => PRESETS.forEach((p, i) => { presetBtns[i].pressed = p.value === S.preset; });
+  // the presets and the decision need the drawn stage: off until focusStage has drawn it
+  const gated = [...presetBtns, decideBtn];
+  for (const b of gated) b.disabled = true;
 
   let lastWould = M.verdict;
   function onSlide(patch) {
     Object.assign(S, patch);
     if (S.preset) { S.preset = null; paintPresets(); }
-    if (S.decided || tl) { restore(); replayBtn.el.hidden = true; }
+    const restored = !!(S.decided || tl);
+    if (restored) { restore(); replayBtn.el.hidden = true; }
     const before = M.nM * 100 + M.nL;
     M = model(S.win, S.flags);
     if (M.nM * 100 + M.nL !== before || !E) applyCounts();
-    else { drawVerdict(); drawNote(); }
+    else { drawVerdict(); drawNote(); if (restored) names.sync(); }   // same counts, but restore() may have swapped the dying target for the living one
     if (M.verdict !== lastWould) { ctx.announce(`${VERDICT[M.verdict].would}.`); lastWould = M.verdict; }
   }
   function applyPreset(p) {
@@ -846,6 +851,7 @@ export default async function mount(fig, ctx) {
   });
   // the presets' first: the healthy cell, deciding only when the reader asks
   names.sync();
+  for (const b of gated) b.disabled = false;
 
   return { destroy() { tl?.kill(); names.hide(); } };
 }

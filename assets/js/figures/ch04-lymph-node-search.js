@@ -306,6 +306,8 @@ export default async function mount(fig, ctx) {
   let G = null;              // its geometry
   let cr = null, crLay = null;
   let run = null;            // the current run (sim + plan)
+  // one tracker for the figure's lifetime: the runtime pauses and resumes the current match timeline
+  ctx.track({ pause() { run?.matchTl?.pause(); }, resume() { run?.matchTl?.resume(); }, stop() { run?.matchTl?.kill(); } });
   let runSeed = 1;
   let speed = 1, ffwd = null, playing = false;
   let dcs = 1;               // the odds' dendritic cells
@@ -1082,7 +1084,7 @@ export default async function mount(fig, ctx) {
     tl.fromTo(E.bandG, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.3, ease: F.EASE.fade }, 1.15);
     E.bandParts.forEach((q, i) => tl.fromTo(q, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.4, ease: F.EASE.fade }, 1.3 + i * 0.32));
     r.matchTl = tl;
-    if (quiet) tl.progress(1); else { tl.eventCallback('onComplete', () => names.sync()); ctx.track(tl); tl.play(); }
+    if (quiet || !ctx.visible || document.hidden) tl.progress(1); else { tl.eventCallback('onComplete', () => names.sync()); tl.play(); }
     names.sync();
   }
   /** the two window corners the connectors run to: those of the side that faces the contact */
