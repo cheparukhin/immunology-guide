@@ -597,6 +597,8 @@ export default async function mount(fig, ctx) {
   };
   let E = null;          // what draw() made for the current state: { labs, pre(), run(tl) }
   let tl = null;         // the playing scene
+  // one tracker for the figure's lifetime: the runtime pauses and resumes whichever scene is current
+  ctx.track({ pause() { tl?.pause(); }, resume() { tl?.resume(); }, stop() { tl?.kill(); tl = null; } });
   let st = null;
   const isCancer = () => !!TARGETS[S.mode] && S.target === 'cancer';
 
@@ -1410,8 +1412,7 @@ export default async function mount(fig, ctx) {
     const t = gsap.timeline({ paused: true, onComplete: () => names.sync() });
     E.pre(); E.run(t);
     tl = t;
-    if (!play || ctx.reducedMotion) { t.progress(1); names.sync(); return; }
-    ctx.track(t);
+    if (!play || ctx.reducedMotion || !ctx.visible || document.hidden) { t.progress(1); names.sync(); return; }
     names.sync();
     t.play();
   }
