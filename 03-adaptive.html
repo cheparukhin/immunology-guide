@@ -116,7 +116,7 @@
         <p>The joins are imprecise. At each junction between two segments, a few nucleotides (DNA letters) are trimmed from the cut ends, and an enzyme adds a few random nucleotides copied from no template, so the junction’s sequence was not inherited.⁠<sup class="cite"><a href="#src-8" id="ref-8" aria-label="Source 8">8</a></sup> This <a class="term" id="term-junctional-diversity" data-term="junctional-diversity" href="glossary.html#junctional-diversity">junctional diversity</a> falls at the center of the antigen-binding site, where it often makes the closest contact with the target.</p>
         <p>Each junction can come out in thousands of different ways, depending on how many nucleotides are trimmed and added, and which. A heavy chain has two junctions and a light chain one, so roughly a few thousand cubed, times 2 million segment combinations, gives a number with fifteen or more zeros.</p>
         <p>A T-cell receptor has two protein chains, built the same way from their own segments, and the classic estimate is about 10¹⁵ possible T-cell receptors: a million billion.⁠<sup class="cite"><a href="#src-9" id="ref-9" aria-label="Source 9">9</a></sup> Antibodies can be more varied still, because B cells keep mutating their receptor genes after assembling them: one study sequenced antibody heavy-chain genes from the blood of ten people and, assuming each heavy chain pairs at random with a light chain, estimated the possible variety of their antibodies at 10¹⁶ to 10¹⁸.⁠<sup class="cite"><a href="#src-10" id="ref-10" aria-label="Source 10">10</a></sup></p>
-        <p>The process is wasteful. A gene is read in three-nucleotide <a class="term" id="term-codon" data-term="codon" href="glossary.html#codon">codons</a>, so a join whose net change in length is not a multiple of three shifts the reading frame, the grouping of every later nucleotide into codons. Since trimming and adding are random, roughly two joins in three do this, and the gene then encodes no working protein. Each cell has two copies of these genes, one from each parent (<a href="01-cells.html">Chapter 1</a>). A cell that fails on one copy tries again on the other; if it runs out of attempts, it dies.</p>
+        <p>The process is wasteful. A gene is read in three-nucleotide <a class="term" id="term-codon" data-term="codon" href="glossary.html#codon">codons</a>, so its joins together must change its length by a multiple of three, or the reading frame shifts: every later nucleotide is grouped into the wrong codons. Since trimming and adding are random, roughly two new genes in three end up shifted, and then encode no working protein. Each cell has two copies of these genes, one from each parent (<a href="01-cells.html">Chapter 1</a>). A cell that fails on one copy tries again on the other; if it runs out of attempts, it dies.</p>
         <p>Once a cell succeeds, it stops rearranging that chain, so every receptor it carries is identical. The change is permanent and passes to every descendant of the cell, which later allows a useful receptor to be multiplied. It never happens in eggs or sperm: you inherit the gene segments, not the finished receptors, so every person builds a personal set of receptors, a <a class="term" id="term-repertoire" data-term="repertoire" href="glossary.html#repertoire">repertoire</a>, from scratch.</p>
         <details class="deep-dive">
           <summary>
@@ -131,25 +131,25 @@
             <p>Deliberately breaking <a class="term" id="term-chromosome" data-term="chromosome" href="glossary.html#chromosome">chromosomes</a> is risky. Mistakes in V(D)J recombination can place a cancer-promoting gene next to the strong DNA control regions that drive antibody production, and some lymphomas and leukemias carry chromosome rearrangements traced to such mistakes.⁠<sup class="cite"><a href="#src-8" id="ref-8-5" aria-label="Source 8">8</a></sup></p>
           </div>
         </details>
-        <figure class="fig fig--wide" id="fig-3-1" data-figure="ch03-vdj" data-stage="dark" data-kind="simulation" data-stepper style="--fig-aspect: 1.7143; --fig-aspect-compact: 0.4819; --rsv-extra: 68px; --rsv-extra-c: 72px;" aria-labelledby="fig-3-1-title" aria-describedby="fig-3-1-desc">
+        <figure class="fig fig--wide" id="fig-3-1" data-figure="ch03-vdj" data-stage="focus" data-kind="simulation" data-stepper style="--fig-aspect: 1.6941; --fig-aspect-compact: 0.3203; --rsv-aspect-t: 0.5556; --rsv-hmax-t: 1620px; --rsv-hmax-c: 1536px; --rsv-extra: 95px; --rsv-extra-c: 72px; --rsv-extra-t: 97px;" aria-labelledby="fig-3-1-title" aria-describedby="fig-3-1-desc">
           <header class="fig__head">
             <span class="fig__label">Figure 3.1</span>
             <span class="fig__title" id="fig-3-1-title">Shuffle the deck</span>
           </header>
-          <div class="fig__stage" data-stage="dark">
+          <div class="fig__stage" data-stage="focus">
             <div class="fig__fallback" id="fig-3-1-desc">
-              <p><span class="fig__fallback-note">Interactive figure unavailable · description</span>An animated diagram of an antibody gene being assembled. From rows of about 40 V, 23 D and 6 J gene segments, enzymes pick one of each and cut out the DNA in between, DNA-repair enzymes join the pieces, and at each junction a few nucleotides are trimmed and random ones added. Many joins fail because they disrupt the gene’s reading frame. Each successful B cell ends up with one receptor, and a growing library of simulated cells shows that no two receptors come out alike, while a visible share of cells fail.</p>
+              <p><span class="fig__fallback-note">Interactive figure unavailable · description</span>An animated diagram of an antibody gene being assembled inside one young B cell. From rows of about 40 V, 23 D and 6 J gene segments, enzymes pick one of each and cut out the DNA in between, DNA-repair enzymes join the pieces, and at each junction a few nucleotides are trimmed and random ones added. Many new genes fail because they disrupt the reading frame, so the cell tries its other parental copy and dies if both fail. Each successful B cell ends up with one receptor, and a growing library of simulated cells shows that nearly every receptor comes out different, while a visible share of cells fail.</p>
             </div>
           </div>
           <div class="fig__controls"></div>
           <figcaption class="fig__caption">
             <div class="fig__steps" data-prerender>
               <div class="fig__step is-active"><span class="fig__step-num">Step 1 <span class="of">of 6</span></span><p class="fig__step-text">Every young B cell starts with the same inherited DNA: rows of alternative V, D and J gene segments, far more pieces than one receptor needs.</p></div>
-              <div class="fig__step" aria-hidden="true"><span class="fig__step-num">Step 2 <span class="of">of 6</span></span><p class="fig__step-text">The RAG enzymes pick one D and one J at random and cut out the DNA between them; DNA-repair enzymes join the ends. The removed DNA is gone from this cell for good.</p></div>
+              <div class="fig__step" aria-hidden="true"><span class="fig__step-num">Step 2 <span class="of">of 6</span></span><p class="fig__step-text">The RAG enzymes pick one D and one J at random and cut out the DNA between them; DNA-repair enzymes join the ends. The removed DNA can never be put back; it is lost as the cell divides.</p></div>
               <div class="fig__step" aria-hidden="true"><span class="fig__step-num">Step 3 <span class="of">of 6</span></span><p class="fig__step-text">At the junction, a few nucleotides (DNA letters) are trimmed away and a few random ones are added, copied from no template. The junction’s sequence was not inherited.</p></div>
               <div class="fig__step" aria-hidden="true"><span class="fig__step-num">Step 4 <span class="of">of 6</span></span><p class="fig__step-text">The same cut, trim and add brings in one V segment. The cell now has a heavy-chain gene that has probably never existed before.</p></div>
-              <div class="fig__step" aria-hidden="true"><span class="fig__step-num">Step 5 <span class="of">of 6</span></span><p class="fig__step-text">About two out of three joins throw the gene out of its three-nucleotide reading frame. The cell then tries again on the copy it inherited from its other parent; if that fails too, it dies.</p></div>
-              <div class="fig__step" aria-hidden="true"><span class="fig__step-num">Step 6 <span class="of">of 6</span></span><p class="fig__step-text">A successful cell builds its light chain the same way, from one V and one J, and displays many copies of a single receptor. Every cell it gives rise to inherits that receptor.</p></div>
+              <div class="fig__step" aria-hidden="true"><span class="fig__step-num">Step 5 <span class="of">of 6</span></span><p class="fig__step-text">About two out of three new genes are thrown out of their three-nucleotide reading frame. The cell then tries again on the copy it inherited from its other parent; if that fails too, it dies.</p></div>
+              <div class="fig__step" aria-hidden="true"><span class="fig__step-num">Step 6 <span class="of">of 6</span></span><p class="fig__step-text">A successful cell builds its light chain the same way, from one V and one J, and displays many copies of a single receptor. Every cell it gives rise to inherits its two rearranged genes.</p></div>
             </div>
           </figcaption>
           <script type="application/json" class="fig-data">
@@ -158,7 +158,7 @@
               "number": "3.1",
               "title": "Shuffle the deck",
               "kind": "simulation",
-              "stage": "dark",
+              "stage": "focus",
               "steps": [
                 {
                   "title": "",
@@ -167,8 +167,8 @@
                 },
                 {
                   "title": "",
-                  "html": "The RAG enzymes pick one D and one J at random and cut out the DNA between them; DNA-repair enzymes join the ends. The removed DNA is gone from this cell for good.",
-                  "text": "The RAG enzymes pick one D and one J at random and cut out the DNA between them; DNA-repair enzymes join the ends. The removed DNA is gone from this cell for good."
+                  "html": "The RAG enzymes pick one D and one J at random and cut out the DNA between them; DNA-repair enzymes join the ends. The removed DNA can never be put back; it is lost as the cell divides.",
+                  "text": "The RAG enzymes pick one D and one J at random and cut out the DNA between them; DNA-repair enzymes join the ends. The removed DNA can never be put back; it is lost as the cell divides."
                 },
                 {
                   "title": "",
@@ -182,13 +182,13 @@
                 },
                 {
                   "title": "",
-                  "html": "About two out of three joins throw the gene out of its three-nucleotide reading frame. The cell then tries again on the copy it inherited from its other parent; if that fails too, it dies.",
-                  "text": "About two out of three joins throw the gene out of its three-nucleotide reading frame. The cell then tries again on the copy it inherited from its other parent; if that fails too, it dies."
+                  "html": "About two out of three new genes are thrown out of their three-nucleotide reading frame. The cell then tries again on the copy it inherited from its other parent; if that fails too, it dies.",
+                  "text": "About two out of three new genes are thrown out of their three-nucleotide reading frame. The cell then tries again on the copy it inherited from its other parent; if that fails too, it dies."
                 },
                 {
                   "title": "",
-                  "html": "A successful cell builds its light chain the same way, from one V and one J, and displays many copies of a single receptor. Every cell it gives rise to inherits that receptor.",
-                  "text": "A successful cell builds its light chain the same way, from one V and one J, and displays many copies of a single receptor. Every cell it gives rise to inherits that receptor."
+                  "html": "A successful cell builds its light chain the same way, from one V and one J, and displays many copies of a single receptor. Every cell it gives rise to inherits its two rearranged genes.",
+                  "text": "A successful cell builds its light chain the same way, from one V and one J, and displays many copies of a single receptor. Every cell it gives rise to inherits its two rearranged genes."
                 }
               ]
             }
@@ -295,23 +295,23 @@
         <p><strong>Action.</strong> Most of the new cells become <a class="term" id="term-effector-cell" data-term="effector-cell" href="glossary.html#effector-cell">effector cells</a>. T cells kill infected cells or direct other immune cells (Chapter 5). B cells become <a class="term" id="term-plasma-cell" data-term="plasma-cell" href="glossary.html#plasma-cell">plasma cells</a>, which secrete large amounts of their antibody into the blood.</p>
         <p><strong>Contraction and memory.</strong> Once the infection is cleared, most of the expanded population, about 95% of it in the same mouse study, dies by programmed cell death, or <a class="term" id="term-apoptosis" data-term="apoptosis" href="glossary.html#apoptosis">apoptosis</a>. The surviving 5% became <a class="term" id="term-memory-cell" data-term="memory-cell" href="glossary.html#memory-cell">memory cells</a>, about 500,000 of them, more than 1,000 times as many as the matching cells the mouse started with.⁠<sup class="cite"><a href="#src-13" id="ref-13-3" aria-label="Source 13">13</a></sup></p>
         <p>All this takes time: a first adaptive response needs one to two weeks to reach full strength,⁠<sup class="cite"><a href="#src-13" id="ref-13-4" aria-label="Source 13">13</a><span class="sep">,</span><a href="#src-16" id="ref-16" aria-label="Source 16">16</a></sup> and in the meantime the innate immune system has to contain the infection.</p>
-        <figure class="fig fig--wide" id="fig-3-3" data-figure="ch03-clonal-selection" data-stage="dark" data-kind="stepper" data-stepper style="--fig-aspect: 1.8182; --fig-aspect-compact: 0.4709; --rsv-extra: 51px; --rsv-extra-c: 219px;" aria-labelledby="fig-3-3-title" aria-describedby="fig-3-3-desc">
+        <figure class="fig fig--wide" id="fig-3-3" data-figure="ch03-clonal-selection" data-stage="focus" data-kind="stepper" data-stepper style="--fig-aspect: 1.44; --fig-aspect-compact: 0.313; --rsv-aspect-t: 0.5217; --rsv-hmax-t: 1725px; --rsv-hmax-c: 1572px; --rsv-extra: 45px; --rsv-extra-c: 37px; --rsv-extra-t: 40px;" aria-labelledby="fig-3-3-title" aria-describedby="fig-3-3-desc">
           <header class="fig__head">
             <span class="fig__label">Figure 3.3</span>
             <span class="fig__title" id="fig-3-3-title">Select, copy, remember</span>
           </header>
-          <div class="fig__stage" data-stage="dark">
+          <div class="fig__stage" data-stage="focus">
             <div class="fig__fallback" id="fig-3-3-desc">
-              <p><span class="fig__fallback-note">Interactive figure unavailable · description</span>A step-by-step simulation of a lymph node full of lymphocytes, each with a different receptor, next to a two-panel chart. When a pathogen arrives, only the few matching cells respond; they multiply enormously (in a measured mouse example, from about 150 killer T cells to about ten million in a week), produce antibodies that clear the infection, and then about 95 percent die, leaving a large pool of memory cells. A second exposure to the same pathogen produces a faster, larger antibody response that clears the infection before it causes illness; a different pathogen starts a slow first response from scratch.</p>
+              <p><span class="fig__fallback-note">Interactive figure unavailable · description</span>A stepper with a lymph node, a magnified view and a chart. Before infection each naive B cell carries one kind of receptor, drawn as a socket of one shape. Virus A’s pieces fit only three cells, each a different piece: magnified, three sockets close on keys of their own shape and two others let go. The three divide into three clones whose every cell keeps its founder’s key; some become plasma cells whose antibodies coat the virus; then about 95 percent die, leaving 18 memory cells against the 3 that started, while a chart shows the measured rise and fall of killer T cells in mice, from about 150 to about ten million by day 8 and back to about 500,000. Months later the same virus meets memory cells that all fit and antibody already in the blood, and stays below the level that makes you ill; a different pathogen fits no memory cell and starts a slow first response from scratch.</p>
             </div>
           </div>
           <div class="fig__controls"></div>
           <figcaption class="fig__caption">
             <div class="fig__steps" data-prerender>
-              <div class="fig__step is-active"><span class="fig__step-num">Step 1 <span class="of">of 7</span></span><p class="fig__step-text">Before infection, every lymphocyte carries its own random receptor. For any one pathogen, only a tiny handful fit, and they fit different parts of it.</p></div>
+              <div class="fig__step is-active"><span class="fig__step-num">Step 1 <span class="of">of 7</span></span><p class="fig__step-text">Before infection, every lymphocyte carries one kind of receptor, made at random. For any one pathogen, only a tiny handful fit, and they fit different parts of it.</p></div>
               <div class="fig__step" aria-hidden="true"><span class="fig__step-num">Step 2 <span class="of">of 7</span></span><p class="fig__step-text">Pathogen A invades. Pieces of it reach the lymph node, some drifting in and some carried by dendritic cells. Only the cells whose receptors fit are selected; every other cell ignores it.</p></div>
-              <div class="fig__step" aria-hidden="true"><span class="fig__step-num">Step 3 <span class="of">of 7</span></span><p class="fig__step-text">The selected cells divide again and again, a process called clonal expansion. In mice, the hundred or so killer T cells that recognized one viral fragment became about ten million in a week; B cells multiply the same way.</p></div>
-              <div class="fig__step" aria-hidden="true"><span class="fig__step-num">Step 4 <span class="of">of 7</span></span><p class="fig__step-text">Many of the new B cells become plasma cells that secrete large amounts of antibody into the blood. Within about two weeks, the virus is cleared.</p></div>
+              <div class="fig__step" aria-hidden="true"><span class="fig__step-num">Step 3 <span class="of">of 7</span></span><p class="fig__step-text">The selected cells divide again and again, a process called clonal expansion. In mice, the hundred or so killer T cells that recognized one viral fragment became about ten million in a week; B cells multiply similarly.</p></div>
+              <div class="fig__step" aria-hidden="true"><span class="fig__step-num">Step 4 <span class="of">of 7</span></span><p class="fig__step-text">Many of the new B cells become plasma cells that secrete large amounts of antibody into the blood. Together with killer T cells, which kill infected cells, the antibodies clear the virus within about two weeks.</p></div>
               <div class="fig__step" aria-hidden="true"><span class="fig__step-num">Step 5 <span class="of">of 7</span></span><p class="fig__step-text">With the threat gone, about 95% of the expanded cells die. The survivors become memory cells, still far more numerous than the handful that started.</p></div>
               <div class="fig__step" aria-hidden="true"><span class="fig__step-num">Step 6 <span class="of">of 7</span></span><p class="fig__step-text">Months or years later, pathogen A returns. Memory cells respond within days, faster and stronger, and the pathogen is often cleared before it can make you feel ill. This is what a vaccine sets up.</p></div>
               <div class="fig__step" aria-hidden="true"><span class="fig__step-num">Step 7 <span class="of">of 7</span></span><p class="fig__step-text">A different pathogen gets no head start: its own rare matching cells must be found and multiplied from scratch. Memory is specific.</p></div>
@@ -323,12 +323,12 @@
               "number": "3.3",
               "title": "Select, copy, remember",
               "kind": "stepper",
-              "stage": "dark",
+              "stage": "focus",
               "steps": [
                 {
                   "title": "",
-                  "html": "Before infection, every lymphocyte carries its own random receptor. For any one pathogen, only a tiny handful fit, and they fit different parts of it.",
-                  "text": "Before infection, every lymphocyte carries its own random receptor. For any one pathogen, only a tiny handful fit, and they fit different parts of it."
+                  "html": "Before infection, every lymphocyte carries one kind of receptor, made at random. For any one pathogen, only a tiny handful fit, and they fit different parts of it.",
+                  "text": "Before infection, every lymphocyte carries one kind of receptor, made at random. For any one pathogen, only a tiny handful fit, and they fit different parts of it."
                 },
                 {
                   "title": "",
@@ -337,13 +337,13 @@
                 },
                 {
                   "title": "",
-                  "html": "The selected cells divide again and again, a process called clonal expansion. In mice, the hundred or so killer T cells that recognized one viral fragment became about ten million in a week; B cells multiply the same way.",
-                  "text": "The selected cells divide again and again, a process called clonal expansion. In mice, the hundred or so killer T cells that recognized one viral fragment became about ten million in a week; B cells multiply the same way."
+                  "html": "The selected cells divide again and again, a process called clonal expansion. In mice, the hundred or so killer T cells that recognized one viral fragment became about ten million in a week; B cells multiply similarly.",
+                  "text": "The selected cells divide again and again, a process called clonal expansion. In mice, the hundred or so killer T cells that recognized one viral fragment became about ten million in a week; B cells multiply similarly."
                 },
                 {
                   "title": "",
-                  "html": "Many of the new B cells become plasma cells that secrete large amounts of antibody into the blood. Within about two weeks, the virus is cleared.",
-                  "text": "Many of the new B cells become plasma cells that secrete large amounts of antibody into the blood. Within about two weeks, the virus is cleared."
+                  "html": "Many of the new B cells become plasma cells that secrete large amounts of antibody into the blood. Together with killer T cells, which kill infected cells, the antibodies clear the virus within about two weeks.",
+                  "text": "Many of the new B cells become plasma cells that secrete large amounts of antibody into the blood. Together with killer T cells, which kill infected cells, the antibodies clear the virus within about two weeks."
                 },
                 {
                   "title": "",
@@ -425,14 +425,14 @@
             <p>The B cells selected in the germinal center become long-lived plasma cells and memory B cells,⁠<sup class="cite"><a href="#src-21" id="ref-21-3" aria-label="Source 21">21</a></sup> which is one reason a second response produces higher-affinity antibodies than the first. A T cell’s receptor, by contrast, never mutates after the cell leaves the thymus. That limitation matters in <a href="10-cell-therapy.html">Chapter 10</a>, where T-cell receptors are redesigned in the lab.</p>
           </div>
         </details>
-        <figure class="fig fig--wide" id="fig-3-4" data-figure="ch03-antibody" data-stage="dark" data-kind="explorer" style="--fig-aspect: 1.7778; --fig-aspect-compact: 0.8; --rsv-extra: 189px; --rsv-extra-c: 326px; --rsv-side: 304px;" aria-labelledby="fig-3-4-title" aria-describedby="fig-3-4-desc">
+        <figure class="fig fig--wide" id="fig-3-4" data-figure="ch03-antibody" data-stage="focus" data-kind="explorer" style="--fig-aspect: 1.8; --fig-aspect-compact: 0.3644; --rsv-aspect-t: 0.6818; --rsv-hmax-t: 1320px; --rsv-hmax-c: 1350px; --rsv-extra: 253px; --rsv-extra-c: 351px; --rsv-extra-t: 258px;" aria-labelledby="fig-3-4-title" aria-describedby="fig-3-4-desc">
           <header class="fig__head">
             <span class="fig__label">Figure 3.4</span>
             <span class="fig__title" id="fig-3-4-title">One molecule, four jobs</span>
           </header>
-          <div class="fig__stage" data-stage="dark">
+          <div class="fig__stage" data-stage="focus">
             <div class="fig__fallback" id="fig-3-4-desc">
-              <p><span class="fig__fallback-note">Interactive figure unavailable · description</span>An interactive antibody. In anatomy mode, a Y-shaped molecule shows two identical arms whose variable regions bind a specific target, and a stem called the Fc region. Four animated scenes compare what happens without and with antibodies: viruses blocked from entering a cell; a bacterium coated with antibodies and engulfed by a macrophage; complement proteins forming a pore in an antibody-coated bacterium; and a natural killer cell binding the Fc regions of antibodies on an infected or cancer cell and killing it.</p>
+              <p><span class="fig__fallback-note">Interactive figure unavailable · description</span>An interactive antibody. In anatomy mode, a Y-shaped molecule of twelve domains shows two identical arms whose variable tips each bind one copy of the same epitope, and a stem called the Fc region; beside it, its two heavy and two light chains are pulled apart. Four scenes compare what happens without and with antibodies, each with the contact magnified to molecular scale: antibody tips cover a virus’s spike proteins so none fits the cell’s entry receptors; a macrophage’s Fc receptors grip the stems of antibodies coating an encapsulated bacterium and engulf it; a complement protein holds three clustered antibody stems but not a lone one, and a pore opens in the bacterium’s membrane; and a natural killer cell grips the stems of antibodies on an infected or cancer cell and releases its granules, and the target dies.</p>
             </div>
           </div>
           <div class="fig__controls"></div>
@@ -443,12 +443,12 @@
               "number": "3.4",
               "title": "One molecule, four jobs",
               "kind": "explorer",
-              "stage": "dark",
+              "stage": "focus",
               "steps": [
                 {
                   "title": "",
-                  "html": "Anatomy: the two identical Fab arms end in variable regions, shaped by gene rearrangement, that bind one specific epitope. The stem, the Fc region, is built from constant regions; Fc receptors and complement proteins bind it.",
-                  "text": "Anatomy: the two identical Fab arms end in variable regions, shaped by gene rearrangement, that bind one specific epitope. The stem, the Fc region, is built from constant regions; Fc receptors and complement proteins bind it."
+                  "html": "Anatomy: the two identical Fab arms end in variable regions, shaped by gene rearrangement (and later mutation), that bind one specific epitope. The stem, the Fc region, is built from the heavy chains’ lower constant regions; Fc receptors and complement proteins bind it.",
+                  "text": "Anatomy: the two identical Fab arms end in variable regions, shaped by gene rearrangement (and later mutation), that bind one specific epitope. The stem, the Fc region, is built from the heavy chains’ lower constant regions; Fc receptors and complement proteins bind it."
                 },
                 {
                   "title": "",
@@ -467,8 +467,8 @@
                 },
                 {
                   "title": "",
-                  "html": "Recruit NK cells (ADCC): antibodies bound to an infected cell let an NK cell bind their Fc regions and trigger apoptosis in the target. Several antibody drugs against cancer rely partly on this route.",
-                  "text": "Recruit NK cells (ADCC): antibodies bound to an infected cell let an NK cell bind their Fc regions and trigger apoptosis in the target. Several antibody drugs against cancer rely partly on this route."
+                  "html": "Recruit NK cells (ADCC): antibodies bound to a target cell, such as an infected cell, let an NK cell bind their Fc regions and trigger apoptosis in the target. Several antibody drugs against cancer rely partly on this route.",
+                  "text": "Recruit NK cells (ADCC): antibodies bound to a target cell, such as an infected cell, let an NK cell bind their Fc regions and trigger apoptosis in the target. Several antibody drugs against cancer rely partly on this route."
                 }
               ]
             }

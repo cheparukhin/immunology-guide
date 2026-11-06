@@ -81,23 +81,30 @@
   },
   "ch03-antibody": {
     "desktop": {
-      "aspect": 1.7778,
-      "extra": 189,
-      "side": 304
+      "aspect": 1.8,
+      "extra": 253
     },
     "mobile": {
-      "aspect": 0.8,
-      "extra": 326
+      "aspect": 0.3644,
+      "extra": 351
+    },
+    "tablet": {
+      "aspect": 0.6818,
+      "extra": 258
     }
   },
   "ch03-clonal-selection": {
     "desktop": {
-      "aspect": 1.8182,
-      "extra": 51
+      "aspect": 1.44,
+      "extra": 45
     },
     "mobile": {
-      "aspect": 0.4709,
-      "extra": 219
+      "aspect": 0.313,
+      "extra": 37
+    },
+    "tablet": {
+      "aspect": 0.5217,
+      "extra": 40
     }
   },
   "ch03-numbers": {
@@ -108,16 +115,24 @@
     "mobile": {
       "aspect": 0.6037,
       "extra": 12
+    },
+    "tablet": {
+      "aspect": 1.4564,
+      "extra": 12
     }
   },
   "ch03-vdj": {
     "desktop": {
-      "aspect": 1.7143,
-      "extra": 68
+      "aspect": 1.6941,
+      "extra": 95
     },
     "mobile": {
-      "aspect": 0.4819,
+      "aspect": 0.3203,
       "extra": 72
+    },
+    "tablet": {
+      "aspect": 0.5556,
+      "extra": 97
     }
   },
   "ch04-cross-presentation": {
