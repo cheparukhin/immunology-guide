@@ -41,12 +41,16 @@
   },
   "ch02-inflammation": {
     "desktop": {
-      "aspect": 1.7857,
+      "aspect": 1.7455,
       "extra": 64
     },
     "mobile": {
-      "aspect": 0.7,
+      "aspect": 0.4039,
       "extra": 81
+    },
+    "tablet": {
+      "aspect": 0.6977,
+      "extra": 60
     }
   },
   "ch02-macrophage-spectrum": {
@@ -57,26 +61,38 @@
     "mobile": {
       "aspect": 0.7,
       "extra": 332
+    },
+    "tablet": {
+      "aspect": 1.7858,
+      "extra": 291
     }
   },
   "ch02-nk-missing-self": {
     "desktop": {
-      "aspect": 1.6667,
-      "extra": 242
+      "aspect": 1.6457,
+      "extra": 182
     },
     "mobile": {
-      "aspect": 0.6563,
-      "extra": 562
+      "aspect": 0.3172,
+      "extra": 339
+    },
+    "tablet": {
+      "aspect": 0.6667,
+      "extra": 200
     }
   },
   "ch02-pattern-recognition": {
     "desktop": {
-      "aspect": 1.6129,
-      "extra": 260
+      "aspect": 1.6,
+      "extra": 356
     },
     "mobile": {
-      "aspect": 0.75,
-      "extra": 737
+      "aspect": 0.3313,
+      "extra": 742
+    },
+    "tablet": {
+      "aspect": 0.7059,
+      "extra": 574
     }
   },
   "ch03-antibody": {

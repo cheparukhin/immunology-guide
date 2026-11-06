@@ -108,14 +108,14 @@
         <p>Location matters too. Our cells are full of our own DNA and RNA, so the sensors for genetic material sit where ours should not be: inside endosomes, the membrane-enclosed compartments in which a cell breaks down material it has taken up from outside, or in the cytoplasm (the cell’s interior outside the nucleus and other membrane-enclosed compartments), where they detect viral RNA and stray DNA, such as DNA that has escaped the nucleus.</p>
         <p>Danger can also come from within. Crushed, burned or oxygen-starved cells burst and spill molecules that belong inside them: the energy molecule ATP, DNA, and uric acid, which forms tiny needle-like crystals once it is outside. Sensors for these <a class="term" id="term-damp" data-term="damp" href="glossary.html#damp">DAMPs</a> (<em>damage-associated molecular patterns</em>) let the body respond to injury itself, which is why a sprained ankle swells with no microbe in sight. An intact cancer cell, by contrast, is built from the body’s own molecules and spills nothing, so it triggers neither kind of sensor.</p>
         <p>Within minutes of a sensor being triggered, the cell starts expressing the genes for <a class="term" id="term-cytokine" data-term="cytokine" href="glossary.html#cytokine">cytokines</a>, small signaling proteins that cells secrete to communicate with one another. The sensors trigger two main groups: inflammatory cytokines, which recruit other immune cells, and <a class="term" id="term-interferon" data-term="interferon" href="glossary.html#interferon">interferons</a>, which put neighboring cells into an antiviral state. The figure below shows which sensors respond to which signatures, and which kind of cytokine each one triggers.</p>
-        <figure class="fig fig--wide" id="fig-2-1" data-figure="ch02-pattern-recognition" data-stage="dark" data-kind="explorer" style="--fig-aspect: 1.6129; --fig-aspect-compact: 0.75; --rsv-extra: 260px; --rsv-extra-c: 737px;" aria-labelledby="fig-2-1-title" aria-describedby="fig-2-1-desc">
+        <figure class="fig fig--wide" id="fig-2-1" data-figure="ch02-pattern-recognition" data-stage="focus" data-kind="explorer" style="--fig-aspect: 1.6; --fig-aspect-compact: 0.3313; --rsv-aspect-t: 0.7059; --rsv-hmax-t: 1275px; --rsv-hmax-c: 1485px; --rsv-extra: 356px; --rsv-extra-c: 742px; --rsv-extra-t: 574px;" aria-labelledby="fig-2-1-title" aria-describedby="fig-2-1-desc">
           <header class="fig__head">
             <span class="fig__label">Figure 2.1</span>
             <span class="fig__title" id="fig-2-1-title">Innate sensors and the cytokines they trigger</span>
           </header>
-          <div class="fig__stage" data-stage="dark">
+          <div class="fig__stage" data-stage="focus">
             <div class="fig__fallback" id="fig-2-1-desc">
-              <p><span class="fig__fallback-note">Interactive figure unavailable · description</span>A large macrophage is shown in cutaway with eight numbered sensors on its outer surface, in the membrane of an internal digestive compartment (an endosome), and in its interior. The reader offers it a bacterium, a virus, a crushed body cell, a healthy cell or a cancer cell. The bacterium and virus light up specific sensors and make the macrophage release inflammatory cytokines or antiviral interferons; the crushed cell triggers a damage sensor; the healthy cell and the intact cancer cell trigger nothing.</p>
+              <p><span class="fig__fallback-note">Interactive figure unavailable · description</span>A strip of a macrophage’s edge, magnified: outside, its outer membrane, an endosome inside it, the cytoplasm, and a strip of internal membrane (the endoplasmic reticulum). Eight numbered sensors stand in their places, each with a recess shaped to one molecular pattern. The reader offers the macrophage a swimming bacterium, a virus, a crushed body cell, a healthy cell or a cancer cell. The bacterium’s LPS, flagellin and DNA seat in sensors 1, 2 and 5, and the macrophage releases mainly inflammatory cytokines. Nothing on the virus fits sensor 1 or 2; its RNA seats in sensors 4 and 6 inside the cell, and the macrophage releases mainly interferons. The crushed cell’s spilled ATP opens a channel, a swallowed crystal tears the endosome, and a damage sensor assembles holding nothing. The healthy cell and the intact cancer cell fill no sensor and set off nothing; a cancer cell that dies messily spills DNA that reaches the misplaced-DNA sensor, which leads to interferons.</p>
             </div>
           </div>
           <div class="fig__controls"></div>
@@ -126,7 +126,39 @@
               "number": "2.1",
               "title": "Innate sensors and the cytokines they trigger",
               "kind": "explorer",
-              "stage": "dark"
+              "stage": "focus",
+              "steps": [
+                {
+                  "title": "Swimming bacterium",
+                  "html": "\u003cstrong>Detected:\u003c/strong> LPS from the outer wall, flagellin from the tail, and bacterial DNA once the bacterium is digested. \u003cstrong>Sensors:\u003c/strong> 1, 2 and 5: bacterial-wall, flagellum and microbial-DNA sensors. \u003cstrong>Where:\u003c/strong> On the surface first, then inside an endosome. \u003cstrong>Response:\u003c/strong> Mainly inflammatory cytokines, which recruit more immune cells.",
+                  "text": "Detected: LPS from the outer wall, flagellin from the tail, and bacterial DNA once the bacterium is digested. Sensors: 1, 2 and 5: bacterial-wall, flagellum and microbial-DNA sensors. Where: On the surface first, then inside an endosome. Response: Mainly inflammatory cytokines, which recruit more immune cells."
+                },
+                {
+                  "title": "Virus",
+                  "html": "\u003cstrong>Detected:\u003c/strong> Viral RNA: in the cytoplasm, forms our own cells rarely make (double strands, or strands with an unusual chemical group at one end); in an endosome, any viral RNA. \u003cstrong>Sensors:\u003c/strong> 4 and 6: viral-RNA sensor in the endosome; interior RNA sensor. \u003cstrong>Where:\u003c/strong> Inside the cell. From the outside, a virus offers few patterns for sensors to bind. \u003cstrong>Response:\u003c/strong> Interferons, which put neighboring cells into an antiviral state; some inflammatory cytokines too.",
+                  "text": "Detected: Viral RNA: in the cytoplasm, forms our own cells rarely make (double strands, or strands with an unusual chemical group at one end); in an endosome, any viral RNA. Sensors: 4 and 6: viral-RNA sensor in the endosome; interior RNA sensor. Where: Inside the cell. From the outside, a virus offers few patterns for sensors to bind. Response: Interferons, which put neighboring cells into an antiviral state; some inflammatory cytokines too."
+                },
+                {
+                  "title": "Crushed body cell",
+                  "html": "\u003cstrong>Detected:\u003c/strong> Molecules that belong inside cells (ATP, DNA, uric acid) spilled outside, where uric acid forms crystals. \u003cstrong>Sensors:\u003c/strong> 3, 8 and 7: ATP-gated channel, damage sensor, misplaced-DNA sensor. \u003cstrong>Where:\u003c/strong> At the surface and inside the sentinel. The damage sensor reacts to the disturbance these spilled molecules cause, not to the molecules themselves. \u003cstrong>Response:\u003c/strong> Mostly inflammatory cytokines, with no microbe in sight. This is why injuries swell even without infection.",
+                  "text": "Detected: Molecules that belong inside cells (ATP, DNA, uric acid) spilled outside, where uric acid forms crystals. Sensors: 3, 8 and 7: ATP-gated channel, damage sensor, misplaced-DNA sensor. Where: At the surface and inside the sentinel. The damage sensor reacts to the disturbance these spilled molecules cause, not to the molecules themselves. Response: Mostly inflammatory cytokines, with no microbe in sight. This is why injuries swell even without infection."
+                },
+                {
+                  "title": "Healthy body cell",
+                  "html": "\u003cstrong>Detected:\u003c/strong> Nothing. Every molecule here is ‘self’, and in its proper place. \u003cstrong>Response:\u003c/strong> None.",
+                  "text": "Detected: Nothing. Every molecule here is ‘self’, and in its proper place. Response: None."
+                },
+                {
+                  "title": "Cancer cell",
+                  "html": "\u003cstrong>Detected:\u003c/strong> No microbial patterns. Cancer cells are built from the body’s own molecules. \u003cstrong>Response:\u003c/strong> None, so far.",
+                  "text": "Detected: No microbial patterns. Cancer cells are built from the body’s own molecules. Response: None, so far."
+                },
+                {
+                  "title": "Dies messily",
+                  "html": "Dying cancer cells can spill DNA. Some of what the macrophage swallows escapes into its cytoplasm and trips the misplaced-DNA sensor, producing interferons; the spilled ATP sets off the damage sensor too. In nearby dendritic cells, this is one way the immune system first notices a tumor (\u003ca href=\"07-escape.html\">Chapter 7\u003c/a>).",
+                  "text": "Dying cancer cells can spill DNA. Some of what the macrophage swallows escapes into its cytoplasm and trips the misplaced-DNA sensor, producing interferons; the spilled ATP sets off the damage sensor too. In nearby dendritic cells, this is one way the immune system first notices a tumor (Chapter 7)."
+                }
+              ]
             }
           </script>
         </figure>
@@ -160,14 +192,14 @@
         <p>The capture takes three steps.⁠<sup class="cite"><a href="#src-12" id="ref-12-2" aria-label="Source 12">12</a></sup> <a class="term" id="term-selectin" data-term="selectin" href="glossary.html#selectin">Selectins</a>, adhesion molecules on the vessel lining, bind passing neutrophils and quickly let go again, so the cells slow down and <em>roll</em> along the wall. Chemokines on the wall then activate the neutrophil’s own adhesion molecules, the <a class="term" id="term-integrin" data-term="integrin" href="glossary.html#integrin">integrins</a>, which bind the lining much more strongly, and the neutrophil <em>sticks</em>. Finally it <em>squeezes</em> out between the lining cells and crawls up the chemokine gradient toward the bacteria. Within hours, neutrophils are pouring in.</p>
         <p>The number that arrive depends on the threat. A larger invasion triggers more sensors and a stronger cytokine response, while a single cell that bursts from injury may attract none: in mice, a resident macrophage covers it before the damage signals it spills can spread.⁠<sup class="cite"><a href="#src-25" id="ref-25" aria-label="Source 25">25</a></sup> Because each step needs its own signal, neutrophils leave the blood only where the vessel lining and the chemokines agree, so one faulty patch of vessel can’t easily release them into healthy tissue. T-cell activation relies on the same principle of several confirmations (<a href="04-presentation.html">Chapter 4</a>).</p>
         <p>Neutrophils engulf bacteria and die quickly; their remains, mixed with dead bacteria, form pus. Macrophages then engulf the dead neutrophils, the signals change, the vessels tighten and repair begins. Healthy inflammation is brief, and it is actively shut down.</p>
-        <figure class="fig fig--wide" id="fig-2-2" data-figure="ch02-inflammation" data-stage="dark" data-kind="stepper" data-stepper style="--fig-aspect: 1.7857; --fig-aspect-compact: 0.7; --rsv-extra: 64px; --rsv-extra-c: 81px;" aria-labelledby="fig-2-2-title" aria-describedby="fig-2-2-desc">
+        <figure class="fig fig--wide" id="fig-2-2" data-figure="ch02-inflammation" data-stage="focus" data-kind="stepper" data-stepper style="--fig-aspect: 1.7455; --fig-aspect-compact: 0.4039; --rsv-aspect-t: 0.6977; --rsv-hmax-t: 1290px; --rsv-hmax-c: 1218px; --rsv-extra: 64px; --rsv-extra-c: 81px; --rsv-extra-t: 60px;" aria-labelledby="fig-2-2-title" aria-describedby="fig-2-2-desc">
           <header class="fig__head">
             <span class="fig__label">Figure 2.2</span>
             <span class="fig__title" id="fig-2-2-title">Anatomy of an inflammation</span>
           </header>
-          <div class="fig__stage" data-stage="dark">
+          <div class="fig__stage" data-stage="focus">
             <div class="fig__fallback" id="fig-2-2-desc">
-              <p><span class="fig__fallback-note">Interactive figure unavailable · description</span>A cross-section of skin with a splinter, tissue and a blood vessel. In nine steps grouped into three phases, bacteria enter; a macrophage and a mast cell release cytokines and histamine; the vessel widens (redness, heat) and leaks fluid (swelling); nerve endings are sensitized (pain); neutrophils roll along the vessel wall, stick, squeeze out, and engulf the bacteria, forming pus; finally macrophages clean up and the signs fade.</p>
+              <p><span class="fig__fallback-note">Interactive figure unavailable · description</span>A cross-section of skin with a splinter, tissue and a blood vessel, with a magnified view of each step’s mechanism. In nine steps grouped into four phases, bacteria enter; a macrophage and a mast cell release cytokines and histamine; a small artery relaxes and the venule fills (redness, heat); the venule leaks fluid (swelling); nerve endings are sensitized (pain); neutrophils roll along the vessel wall, stick, squeeze out, and engulf the bacteria, forming pus; finally macrophages clean up and the signs fade.</p>
             </div>
           </div>
           <div class="fig__controls"></div>
@@ -175,7 +207,7 @@
             <div class="fig__steps" data-prerender>
               <div class="fig__step is-active"><span class="fig__step-num">Step 1 <span class="of">of 9</span></span><p class="fig__step-text">A splinter breaks the skin and carries bacteria into the warm, nutrient-rich tissue below, where they begin to multiply.</p></div>
               <div class="fig__step" aria-hidden="true"><span class="fig__step-num">Step 2 <span class="of">of 9</span></span><p class="fig__step-text">A resident macrophage detects the bacteria and releases inflammatory cytokines, along with chemokines that form a gradient leading to the site. A nearby mast cell releases histamine.</p></div>
-              <div class="fig__step" aria-hidden="true"><span class="fig__step-num">Step 3 <span class="of">of 9</span></span><p class="fig__step-text">Redness and heat: cytokines and histamine relax the small arteries upstream, so more warm blood from the body’s core pours into vessels like this one.</p></div>
+              <div class="fig__step" aria-hidden="true"><span class="fig__step-num">Step 3 <span class="of">of 9</span></span><p class="fig__step-text">Redness and heat: histamine and prostaglandins relax the small arteries upstream, so more warm blood from the body’s core pours into vessels like this one.</p></div>
               <div class="fig__step" aria-hidden="true"><span class="fig__step-num">Step 4 <span class="of">of 9</span></span><p class="fig__step-text">Swelling: the cells lining the vessel loosen their junctions, and fluid carrying defensive blood proteins leaks into the tissue.</p></div>
               <div class="fig__step" aria-hidden="true"><span class="fig__step-num">Step 5 <span class="of">of 9</span></span><p class="fig__step-text">Pain: prostaglandins make nerve endings fire more easily, and the swelling adds pressure.</p></div>
               <div class="fig__step" aria-hidden="true"><span class="fig__step-num">Step 6 <span class="of">of 9</span></span><p class="fig__step-text">Blood flow has slowed. Selectins on the vessel lining near the infection catch passing neutrophils, which bind, let go and bind again, rolling along the wall.</p></div>
@@ -190,7 +222,7 @@
               "number": "2.2",
               "title": "Anatomy of an inflammation",
               "kind": "stepper",
-              "stage": "dark",
+              "stage": "focus",
               "steps": [
                 {
                   "title": "",
@@ -204,8 +236,8 @@
                 },
                 {
                   "title": "",
-                  "html": "Redness and heat: cytokines and histamine relax the small arteries upstream, so more warm blood from the body’s core pours into vessels like this one.",
-                  "text": "Redness and heat: cytokines and histamine relax the small arteries upstream, so more warm blood from the body’s core pours into vessels like this one."
+                  "html": "Redness and heat: histamine and prostaglandins relax the small arteries upstream, so more warm blood from the body’s core pours into vessels like this one.",
+                  "text": "Redness and heat: histamine and prostaglandins relax the small arteries upstream, so more warm blood from the body’s core pours into vessels like this one."
                 },
                 {
                   "title": "",
@@ -297,26 +329,26 @@
         <p>NK cells have no receptor for any particular virus or tumor. In the 1980s, the Swedish immunologist Klas Kärre proposed that they look not for something foreign but for something <em>missing</em>.⁠<sup class="cite"><a href="#src-16" id="ref-16" aria-label="Source 16">16</a></sup></p>
         <p>Almost every cell with a nucleus displays MHC class I molecules on its surface, and these continuously present fragments of the proteins the cell is making inside. This guide calls the class I display the cell’s <strong>shop window</strong>, though it shows short fragments of proteins, not whole ones (<a href="04-presentation.html">Chapter 4</a>). Killer T cells inspect <em>what</em> class I displays (Chapters 4 and 5); NK cells detect when the display is <em>missing</em>.</p>
         <p>Viruses and tumors both benefit from removing this display. Many viruses make infected cells remove MHC class I from their surface, so killer T cells can’t detect the viral fragments. Many cancers end up the same way: T cells kill the tumor cells whose class I molecules display abnormal fragments, while cells that happen to have lost class I survive and multiply, so over time the tumor fills with cells T cells cannot detect.⁠<sup class="cite"><a href="#src-17" id="ref-17" aria-label="Source 17">17</a></sup> (<a href="07-escape.html">Chapter 7</a> returns to this.) Kärre’s team found that losing class I has a cost. In mice, lymphoma cells (a cancer of lymphocytes) that had lost their MHC molecules were rejected more readily than ordinary ones, by a defense that needed no prior immunization.⁠<sup class="cite"><a href="#src-16" id="ref-16-2" aria-label="Source 16">16</a></sup> Kärre called the principle <a class="term" id="term-missing-self" data-term="missing-self" href="glossary.html#missing-self">missing self</a>.</p>
-        <p>An NK cell decides by adding up two kinds of signal. Its receptors for MHC class I send an <strong>inhibitory</strong> signal. Its receptors for <a class="term" id="term-stress-ligand" data-term="stress-ligand" href="glossary.html#stress-ligand">stress ligands</a> (drawn as flags in the figure), molecules that cells display when they are infected, damaged or turning cancerous, send an <strong>activating</strong> signal.⁠<sup class="cite"><a href="#src-18" id="ref-18" aria-label="Source 18">18</a></sup> Healthy cells with a nucleus provide strong inhibitory signals and only weak, constant activating ones, so they are spared. Remove the inhibitory signal and activation wins, by a wider margin if the cell is also stressed. Red blood cells, which have no nucleus and carry little or no MHC class I, are spared because they also carry almost no activating ligands.</p>
-        <figure class="fig fig--wide" id="fig-2-3" data-figure="ch02-nk-missing-self" data-stage="dark" data-kind="explorer" style="--fig-aspect: 1.6667; --fig-aspect-compact: 0.6563; --rsv-extra: 242px; --rsv-extra-c: 562px;" aria-labelledby="fig-2-3-title" aria-describedby="fig-2-3-desc">
+        <p>An NK cell decides by adding up two kinds of signal. Its receptors for MHC class I send an <strong>inhibitory</strong> signal. Its receptors for <a class="term" id="term-stress-ligand" data-term="stress-ligand" href="glossary.html#stress-ligand">stress ligands</a>, molecules that cells display when they are infected, damaged or turning cancerous, send an <strong>activating</strong> signal.⁠<sup class="cite"><a href="#src-18" id="ref-18" aria-label="Source 18">18</a></sup> Healthy cells with a nucleus provide strong inhibitory signals and only weak, constant activating ones, so they are spared. Remove the inhibitory signal and activation wins, by a wider margin if the cell is also stressed. Red blood cells, which have no nucleus and carry little or no MHC class I, are spared because they also carry almost no activating ligands.</p>
+        <figure class="fig fig--wide" id="fig-2-3" data-figure="ch02-nk-missing-self" data-stage="focus" data-kind="explorer" style="--fig-aspect: 1.6457; --fig-aspect-compact: 0.3172; --rsv-aspect-t: 0.6667; --rsv-hmax-t: 1350px; --rsv-hmax-c: 1551px; --rsv-extra: 182px; --rsv-extra-c: 339px; --rsv-extra-t: 200px;" aria-labelledby="fig-2-3-title" aria-describedby="fig-2-3-desc">
           <header class="fig__head">
             <span class="fig__label">Figure 2.3</span>
             <span class="fig__title" id="fig-2-3-title">The missing-self balance</span>
           </header>
-          <div class="fig__stage" data-stage="dark">
+          <div class="fig__stage" data-stage="focus">
             <div class="fig__fallback" id="fig-2-3-desc">
-              <p><span class="fig__fallback-note">Interactive figure unavailable · description</span>An NK cell faces a target cell. Two sliders set how full the target’s MHC class I “shop window” is and how many stress ligands (drawn as flags) it displays; a balance weighs inhibitory signals from the window against activating signals from the stress ligands. Healthy cells with a full window are spared; infected or cancerous cells that have emptied their window and display stress ligands are killed. A note explains that an emptied window makes the cell hard for killer T cells to detect but exposes it to an NK cell that reaches it.</p>
+              <p><span class="fig__fallback-note">Interactive figure unavailable · description</span>An NK cell is docked on a target cell, and a window magnifies the contact: the NK cell’s inhibitory receptors bind MHC class I, the target’s “shop window”, and send brake signals; its activating receptors bind stress ligands and send activating signals. A balance weighs the two. Two sliders set how full the window is and how many stress ligands the target displays. Healthy cells with a full window are spared and the NK cell moves on; infected or cancerous cells that have emptied their window and display stress ligands are killed: the NK cell’s granules fire, the target dies by apoptosis and the NK cell leaves intact. A note explains that an emptied window makes the cell hard for killer T cells to detect but exposes it to an NK cell that reaches it.</p>
             </div>
           </div>
           <div class="fig__controls"></div>
-          <figcaption class="fig__caption"></figcaption>
+          <figcaption class="fig__caption"><p>Shows only how the decision works once an NK cell touches a cell. In real solid tumors, NK cells often fail to get in at all.</p></figcaption>
           <script type="application/json" class="fig-data">
             {
               "id": "ch02-nk-missing-self",
               "number": "2.3",
               "title": "The missing-self balance",
               "kind": "explorer",
-              "stage": "dark"
+              "stage": "focus"
             }
           </script>
         </figure>
