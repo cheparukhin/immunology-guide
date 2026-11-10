@@ -46,7 +46,7 @@ function wrapEven(str, chars) {
 }
 
 // ------------------------------------------------------------------ layouts (1 unit = 1 px)
-const LAYOUTS = { desktop: { w: 1152, h: 700 }, tablet: { w: 600, h: 828 }, compact: { w: 328, h: 1076 } };
+const LAYOUTS = { desktop: { w: 1152, h: 700 }, tablet: { w: 600, h: 828 }, compact: { w: 328, h: 1060 } };
 
 // ------------------------------------------------------------------ the model
 const N = 8;                                    // receptor stations at the contact
@@ -139,13 +139,14 @@ function geom(name) {
   if (name === 'compact') {
     return {
       name, phone: true,
-      // top to bottom: the cells, the window, the verdict, the balance (nearest the sliders)
-      bal: { cx: 164, cy: 970, half: 80, drop: 40, panW: 96, k: 0.78, base: 24, cols: 4, colsGo: 5, head: 878, glossBrake: ['each outweighs one', 'activating signal'] },
-      every: { x: 320, y: 1062, anchor: 'end', lines: ['everyday activating signals'] },
-      verdict: { x: 14, y: 724, chars: 40, s: 22, noteChars: 34 },
-      tnote: { mode: 'verdict', chars: 46 },
-      cell: { x: 190, y: 173, r: 54, nr: 31, gap: 8, perMol: 2, leave: [84, 6], drift: [52, 2], src: 12, capsAt: [12, 162] },
-      strip: { x: 6, y: 260, w: 316, s: 4.8, nkH: [76, 34], tgH: 46, rows: [[0, 4], [4, 8]], gapY: 8, chipR: 8.5, nkCaps: false },
+      // top to bottom: the verdict (on the first screen; under the cells would put it in the cone),
+      // the cells, the window, the T-cell line and the payoff, the balance (nearest the sliders)
+      bal: { cx: 164, cy: 956, half: 80, drop: 40, panW: 96, k: 0.78, base: 24, cols: 4, colsGo: 5, head: 864, glossBrake: ['each outweighs one', 'activating signal'] },
+      every: { x: 320, y: 1048, anchor: 'end', lines: ['everyday activating signals'] },
+      verdict: { x: 14, y: 34, chars: 40, s: 22, noteChars: 34, note2: 'tnote' },
+      tnote: { mode: 'window', x: 14, chars: 46, gap: 24 },
+      cell: { x: 190, y: 227, r: 54, nr: 31, gap: 8, perMol: 2, leave: [84, 6], drift: [52, 2], src: 12, capsAt: [12, 216] },
+      strip: { x: 6, y: 314, w: 316, s: 4.8, nkH: [76, 34], tgH: 46, rows: [[0, 4], [4, 8]], gapY: 8, chipR: 8.5, nkCaps: false },
       rec: { mode: 'band', kSt: 1, nSt: 2 },
     };
   }
@@ -728,12 +729,14 @@ export default async function mount(fig, ctx) {
     let y = V.y + 20 + (ls.length - 1) * 16;
     // what a killer T cell can read in this window, live: under the verdict, or under the window
     const Tn = E.G.tnote, tl2 = wrapEven(tNote(S.type, M.nM), Tn.chars);
-    if (Tn.mode === 'verdict') { y += 24; F.lines(grp, tx, y, tl2, 'fk-note', { fill: INK.type2 }); y += (tl2.length - 1) * 16; } else {
-      const lastS = E.strips[E.strips.length - 1].box;
-      F.lines(grp, Tn.x, lastS.y + lastS.h + Tn.gap, tl2, 'fk-note', { fill: INK.type2 });
+    let nx = tx, ny = y;   // where the payoff follows: the verdict, or (V.note2 'tnote') the T-cell line
+    if (Tn.mode === 'verdict') { y += 24; F.lines(grp, tx, y, tl2, 'fk-note', { fill: INK.type2 }); y += (tl2.length - 1) * 16; ny = y; } else {
+      const lastS = E.strips[E.strips.length - 1].box, ty = lastS.y + lastS.h + Tn.gap;
+      F.lines(grp, Tn.x, ty, tl2, 'fk-note', { fill: INK.type2 });
+      if (V.note2 === 'tnote') { nx = Tn.x; ny = ty + (tl2.length - 1) * 16; }
     }
     // the emptied window, once the NK cell has killed: what hiding from T cells cost it
-    if (S.preset === 'emptied' && S.decided === 'killed') F.lines(grp, tx, y + 28, wrapEven(NOTE2, V.noteChars), 'fk-name', { fill: T(tgtEnt()), lh: 18 });
+    if (S.preset === 'emptied' && S.decided === 'killed') F.lines(grp, nx, ny + 28, wrapEven(NOTE2, V.noteChars), 'fk-name', { fill: T(tgtEnt()), lh: 18 });
   }
 
   // ================================================================ the decision
