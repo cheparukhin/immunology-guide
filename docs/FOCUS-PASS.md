@@ -14,7 +14,7 @@ Each has a default, which applies unless changed:
 
 1. **Branch.** All work goes on a `focus-redraw` branch, merged once every figure passes. The alternative, merging chapter by chapter, would leave the live site in two styles for weeks.
 2. **Dark theme.** The cream plates look the same in both themes, as dark stages do today. A dark Focus variant would double the palette and judging work.
-3. **Models and effort.** Opus builds and fixes figures: xhigh for illustrated figures, heroes and the home-page hero; high for charts and the small home figures. Fable does the work the whole set depends on or that sets a direction: the shared kit and its colour tokens (kit curation included), and sketches of a new staging, look or interaction before Opus builds it out. Fable at high judges every figure and reviews every change to a built figure.
+3. **Models and effort.** Opus builds and fixes figures: xhigh for illustrated figures, heroes and the home-page hero; high for charts and the small home figures. Fable does the work the whole set depends on or that sets a direction: the shared kit and its colour tokens (kit curation included), each figure's direction (its staging spec, and in batch 7 its prototype), and sketches of a new look or interaction before Opus builds it out. Fable at high judges every figure and reviews every change to a built figure. Content packets, which are extraction, stay with Opus.
 4. **Judging.** Every figure is judged against the live one by one independent judge, A and B in random order, on three rankings: legibility, looks on its own, and fit in a guide of about 50 figures. (Batch 1 judged every figure with a swapped pair; batches 2 and 3 judged one figure each; through batch 6 looks was one ranking.) A change to a figure that is already built is judged against the built figure instead (Changes to built figures).
 5. **Pacing.** No new batch starts while the account's weekly usage is above 80%, so other projects keep headroom.
 6. **Supervision.** One supervisor session per batch, started from this file and the batch notes in `explorations/redraw/_scripts/`, so its context stays small.
@@ -76,10 +76,11 @@ Each has a default, which applies unless changed:
 | Step | Who | Output |
 |---|---|---|
 | 1. Content packet | Opus, medium | `explorations/redraw/<id>/CONTENT.md`: steps, verbatim captions, facts, controls and states, taken from the draft's `:::figure` block, the surrounding prose and the live module. Design-neutral; plus the states file `tools/states/<id>.json` |
-| 2. Prototype | Opus, medium | static key states at desktop and phone width, designed from the packet without seeing the live drawing |
+| 1a. Direction | Fable | a short staging spec from the packet and the live shots: the subject of each state, what the picture must show for the state's outcome, what stays on the stage (`BUILD.md`, Words on the stage), and the layout idea per width. The prototype and the build work to it |
+| 2. Prototype | Fable in batch 7, as a trial; Opus, medium, before | static key states at desktop and phone width, drawn to the direction. It sets the staging the build inherits. After batch 7, its polish rounds and cost per figure are compared with batch 6's before Fable prototypes become the rule |
 | 3. Early accuracy read | Opus, immunologist | the packet's facts and the prototype's staging checked against the chapter, so content errors are fixed before any code exists |
 | 3a. Check | supervisor | compared with the live shots, state by state: wherever the live figure makes a mechanism physical (a part that visibly fits or fails), the prototype shows it at least as directly, as a shape rather than a label. A note that cuts a view names what carries that view's mechanism. One redo if the staging is weak |
-| 4. Build | Opus, xhigh | `assets/js/figures/<id>.js` on the kit, per `docs/BUILD.md`; shots, compare shots against `main`, audit |
+| 4. Build | Opus, xhigh | `assets/js/figures/<id>.js` on the kit, per `docs/BUILD.md` and the direction; shots, compare shots against `main`, audit |
 | 5. Accuracy review | Opus, immunologist | `explorations/redraw/<id>/ACCURACY.md` |
 | 6. Fix | Opus, xhigh | fixes in the module; caption changes in the draft; only the states a fix touches are reshot |
 | 7. Verify | supervisor | the checks under "Done for a figure" below |
