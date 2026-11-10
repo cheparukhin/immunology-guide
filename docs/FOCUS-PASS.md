@@ -82,10 +82,10 @@ Each has a default, which applies unless changed:
 | 3a. Check | supervisor | compared with the live shots, state by state: wherever the live figure makes a mechanism physical (a part that visibly fits or fails), the prototype shows it at least as directly, as a shape rather than a label. A note that cuts a view names what carries that view's mechanism. One redo if the staging is weak |
 | 4. Build | Opus, xhigh | `assets/js/figures/<id>.js` on the kit, per `docs/BUILD.md` and the direction; shots, compare shots against `main`, audit |
 | 5. Accuracy review | Opus, immunologist | `explorations/redraw/<id>/ACCURACY.md` |
-| 6. Fix | Opus, xhigh | fixes in the module; caption changes in the draft; only the states a fix touches are reshot |
+| 6. Fix | Opus, xhigh; a fresh agent unless the builder is still warm (idle under five minutes) | given the module's path, the numbered review items and the states to reshoot: fixes in the module; caption changes in the draft; only the states a fix touches are reshot |
 | 7. Verify | supervisor | the checks under "Done for a figure" below |
 | 8. Judge | one Fable judge (high), A/B order random | every figure, per decision 4 (three rankings); launched only after step 7; each version's shots go with its own captions (the live one's from `main`'s draft) |
-| 9. Polish | Opus, xhigh | when the judge's legibility margin is short of "clearly": one pass on the judge's points, step 7 again, then a fresh judge |
+| 9. Polish | Opus, xhigh; a fresh agent, as in step 6 | when the judge's legibility margin is short of "clearly": one pass on the judge's points, step 7 again, then a fresh judge |
 
 **Done for a figure:**
 - the audit passes at 390, 768 and 1440 px in both themes;
@@ -119,7 +119,7 @@ Three figures run in parallel per batch, which is the measured unit. After each 
 - **Namer issues:** a name card's hit pad over a seated peptide blocks the pockets under it, and the browser's focus outline on an SVG group includes its hidden children (`ch04-peptide-plus-groove`); a card picks its spot before it is pulled inside the stage, so it can land on the stage tags (`ch04-cross-presentation`, `ch04-lymph-node-search`).
 
 - **Emphasis gaps** (the retrofits of `ch02-nk-missing-self` and `ch05-exhaustion`; the colour pass): an emphasis option on `chip()`; `vessel()` draws its red cells at subject inside a context vessel; the dashed "off" ring and a dying cell are too weak to show an absence; `marks.js` keeps the old healthy-cell line colour; `ch07-tme` and `ch05-thymus` hard-code colours that should follow the tokens.
-- **Tool output:** a flag for `shot.mjs` that writes the detail to a file and prints one summary line.
+- **Tool output, before batch 7:** `shot.mjs`, `check.mjs`, `stepper-check.mjs` and `measure-figures.mjs` write their full output to a file and print one line (ok, counts, the file's path) by default, since command output was the largest thing in a builder's context. A tool change: built by Opus, reviewed by Fable, and verified to change no pixels and no audit result.
 
 **Order:** the chapters around the pilots come first, because the kit already has their vocabulary. Then chapters 4 → 1, which extend the kit from molecules out to the cell roster. Then the rest.
 
@@ -158,9 +158,9 @@ A built figure changes after its batch in two ways: a kit-wide change (colour to
 |---|---|---|
 | 1. Baseline | supervisor | every state of every affected figure, shot before the change (stage crop, desktop and phone, light) |
 | 2. Change | Opus, xhigh, for a retrofit; Fable for a kit-wide change | on its own worktree branch; for a kit-wide colour change, screened first with the label audit and `dev/palcheck.js`, whose tone checks score the drawn `tone()` values per scene |
-| 3. Review | Fable, high | a retrofit: a ledger of every on-stage sentence (kept, shortened, moved, cut), meaning, rules, behaviour and code. A kit change: the diff, with separation and contrast numbers before and after |
+| 3. Review | Fable, high, at the same time as step 4 | a retrofit: a ledger of every on-stage sentence (kept, shortened, moved, cut), meaning, rules, behaviour and code. A kit change: the diff, with separation and contrast numbers before and after. The reviewer is handed the diff and the builder's own list of moved and cut text, reads only `BUILD.md` (Rules, Retrofitting) and `FIGURE-AUDIT.md` §4 beyond them, and runs the audit and the controls itself |
 | 4. Judge | Fable, high, blind | new against built on the same named states, A and B in random order, each with its own captions; the three rankings of decision 4. A kit-wide change: three or four figures per judge, plus one judge on the two set sheets |
-| 5. Polish | the builder | one pass on the judge's and the reviewer's points |
+| 5. Polish | Opus, xhigh; a fresh agent unless the builder is still warm (idle under five minutes) | one pass on the judge's and the reviewer's points, sent as one numbered list. The message says to expect exactly one pass and to reshoot only the states it touches until the final run for the judges |
 | 6. Second judge | a fresh judge, order swapped | whenever the first verdict was against the change, or for it only narrowly, on legibility |
 
 **Pass rule:** a change is merged only if, after the polish, no judge ranks the built figure ahead on legibility. If the second judge still does, the change is dropped or goes to a decision.
