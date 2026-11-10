@@ -181,15 +181,15 @@
   },
   "ch04-mhc1-pathway": {
     "desktop": {
-      "aspect": 1.6457,
+      "aspect": 1.92,
       "extra": 96
     },
     "mobile": {
-      "aspect": 0.3644,
+      "aspect": 0.3573,
       "extra": 176
     },
     "tablet": {
-      "aspect": 0.6593,
+      "aspect": 0.7042,
       "extra": 102
     }
   },
