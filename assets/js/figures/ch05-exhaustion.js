@@ -23,8 +23,9 @@
 // 22, then the terminal cells, then (once named) the stem-like reserve; the release's new cells
 // always lead; with the reserve removed the terminal cells lead again. Kinds whose emphasis changes
 // (stem-like, losing function, terminal) are drawn at both emphases and cross-fade. Each mark is
-// named beside the mark itself, on one representative cell, while its step introduces it (free
-// play: in the same day window); every cell's four functions are in its name card.
+// named beside the mark itself, on one representative cell, for as long as it shows; each kind's
+// name says what it can still do (as its card's four functions), and with the brake released the
+// names count the new cells (from the reserve: many; from terminal cells: barely any; none).
 //
 // Cells match ch08-two-brakes, which reuses this figure's vocabulary: a stem-like cell is the kit's
 // resting killer with one PD-1 pin, a terminal cell its exhausted killer (eight PD-1 pins). The marks
@@ -39,7 +40,7 @@ import { scale as ckScale, chartRoot, axis as ckAxis, line as ckLine, pathD, ban
 const ID = 'ch05-exhaustion';
 const { g, el, polar, INK, ROLE } = F;
 
-const LAYOUTS = { desktop: { w: 1152, h: 736 }, tablet: { w: 600, h: 884 }, compact: { w: 328, h: 934 } };
+const LAYOUTS = { desktop: { w: 1152, h: 736 }, tablet: { w: 600, h: 928 }, compact: { w: 328, h: 1036 } };
 
 const clamp01 = (v) => (v < 0 ? 0 : v > 1 ? 1 : v);
 const lerp = (a, b, t) => a + (b - a) * t;
@@ -147,8 +148,9 @@ const DIV = {
 const divSegs = (list) => list.flatMap((v) => [[v.a, 'div'], [v.split, null]]);
 /** the stem-like look, hidden while it divides (the dividing look stands in its place) */
 const stemGap = (base, list) => [...base, ...list.flatMap((v) => [[v.a, null], [v.split, 'stem']])];
-// terminal differentiation day per tissue slot W0..W2
-const TERM = [25, 33, 22];
+// terminal differentiation day per tissue slot W0..W2 (null: stays exhausted, not terminal, so
+// most tissue cells, not all, end up terminal, and the same two carry the padlock from step 3 on)
+const TERM = [25, null, 22];
 
 const N1C = [[3.5, 'eff'], [11.5, 'stem']], N2C = [[4, 'eff'], [12, 'stem']];
 const CAST = {
@@ -164,7 +166,7 @@ const CAST = {
 // tissue: W0..W2 docked on targets T0..T2 (W1 is the tissue's memory cell in acute infection)
 for (let i = 0; i < 3; i++) {
   const ac = [[6 + 0.5 * i, 'eff'], i === 1 ? [23, 'mem'] : [[14, 0, 17][i], null]];
-  const ch = [[6 + 0.5 * i, 'eff'], [12 + 0.6 * i, 'worn'], [TERM[i], 'term']];
+  const ch = [[6 + 0.5 * i, 'eff'], [12 + 0.6 * i, 'worn'], ...(TERM[i] ? [[TERM[i], 'term']] : [])];
   CAST[`W${i}`] = sched(ac, ch);
 }
 // the release wave: three new effector-like cells travel from the node to targets; after day 50
@@ -177,115 +179,112 @@ const DUAL = new Set(['stem', 'worn', 'term']);
 
 // ================================================================== geometry per layout
 // Positions in layout units. Cells: T-cell radius rT, target radius rC. Docked cells sit on a target
-// at an angle (deg). W2 is the representative cell: the marks are named on it (labels.marks).
+// at an angle (deg). arrow: the route's points after the hilum. chars: where glosses wrap.
+// W2 is the representative tissue cell: its marks are named in a column beside it for as long as
+// each mark shows (padlock, TOX, the brake chip on or released), and the type label (losing function,
+// terminally exhausted) names it and says what it can still do; N0's TCF1 is named in the node.
 // Label specs: { x, y, anchor, to: [slot, deg] } (a leader to the cell's edge) or { mark: 'chip' |
-// 'lock' | 'tox' | 'off', look } (to that mark on W2), or { mark: 'tcf1', slot } (a node cell).
+// 'off' | 'lock' | 'tox' | 'tcf1', slot = 'W2', look } (to that mark), with optional gloss lines.
 const DESK = {
-  rT: 36, rC: 46, hud: [24, 36], tags: [1128, 32, 20],
-  node: { cx: 226, cy: 290, rx: 204, ry: 192, hilum: 0, follicles: [-150, -60, 60], fr: 0.08 },
+  rT: 36, rC: 46, hud: [24, 36], tags: [1128, 32, 20], chars: 30,
+  node: { cx: 226, cy: 290, rx: 204, ry: 192, hilum: 0, follicles: [-120, -60, 25], fr: 0.08 },
   nodeCaps: [226, 132],
-  N: { N0: [144, 226], N1: [116, 350], N2: [252, 306], N3: [352, 218] },
+  N: { N0: [160, 222], N1: [116, 350], N2: [252, 306], N3: [352, 218] },
   divAng: { D: -14, D2: 24 },
-  arrow: [[432, 290], [540, 290]],
+  arrow: [[540, 290]],
   tissue: { x: 552, y: 80, w: 576, h: 408 },
   tissueCaps: [572, 110],
-  T: [[712, 206], [956, 186], [828, 404], [1052, 396]],
+  T: [[712, 206], [1000, 190], [828, 404], [1060, 410]],
   th: [0.05, 0.3, 0.72, 0.55],
-  W: [200, 60, 200],
-  // W2's marks: the padlock above it, the brake chip below left (its names stack on the left)
+  W: [200, 0, 200],
+  // W2's marks: the padlock above it, the brake chip below left (their names stack on the left)
   Wout: [null, null, 190],
-  V: [[3, 200], [1, 150], [0, 30]],
-  mig: [884, 320],
+  V: [[3, 200], [1, 170], [0, 30]],
+  mig: [1086, 300],
   pop: [[226, 512, 'middle'], [1128, 512, 'end']],
   chart: { x: 24, y: 532, w: 1104, h: 190, compact: false },
   labels: {
-    mem: { x: 136, y: 436, to: ['N2', 140] },
+    mem: { x: 136, y: 420, to: ['N2', 140] },
     cleared: { x: 572, y: 466 },
-    stem: { x: 136, y: 436, to: ['N1', 100] },
+    stem: { x: 136, y: 420, to: ['N1', 100] },
     stays: { dy: 36 },
     removed: { x: 226, y: 330, anchor: 'middle' },
-    tcf1: { x: 136, y: 436, mark: 'tcf1', slot: 'N1', look: 'stem' },
-    newc: { x: 1112, y: 466, anchor: 'end', to: ['V0', 90] },
-    // the representative W2 (left of its target): names on the left, top to bottom as their marks
-    worn: { x: 680, y: 336, anchor: 'end', to: ['W2', 205] },
-    brake: { x: 680, y: 440, anchor: 'end', mark: 'chip', look: 'worn' },
-    lock: { x: 680, y: 330, anchor: 'end', mark: 'lock', look: 'term' },
-    tox: { x: 680, y: 380, anchor: 'end', mark: 'tox', look: 'term' },
-    term: { x: 680, y: 436, anchor: 'end', to: ['W2', 160] },
-    termG: { x: 680, y: 352, anchor: 'end', to: ['W2', 200] },
-    off: { x: 680, y: 440, anchor: 'end', mark: 'off', look: 'term' },
+    tcf1: { x: 36, y: 232, mark: 'tcf1', slot: 'N0', look: 'stem' },
+    newc: { x: 790, y: 110, to: ['V2', -90] },
+    // the type label in the tissue's centre, the mark names in a column left of W2
+    type: { x: 868, y: 268, to: ['W2', -40] },
+    lock: { x: 680, y: 346, anchor: 'end', mark: 'lock', look: 'term' },
+    tox: { x: 680, y: 386, anchor: 'end', mark: 'tox', look: 'worn' },
+    chip: { x: 680, y: 446, anchor: 'end' },
   },
 };
 // tablet: the node above the tissue (each gets the full width), the tissue arranged as on desktop
 const TABLET = {
-  rT: 24, rC: 32, hud: [16, 32], tags: [584, 28, 19],
-  node: { cx: 300, cy: 196, rx: 220, ry: 116, hilum: 90, follicles: [-165, -15, 165, 15], fr: 0.1 },
-  nodeCaps: [300, 112],
-  N: { N0: [210, 166], N1: [170, 240], N2: [312, 222], N3: [424, 168] },
+  rT: 24, rC: 32, hud: [16, 32], tags: [584, 28, 19], chars: 27,
+  node: { cx: 300, cy: 190, rx: 220, ry: 116, hilum: 90, follicles: [-120, -60, 165, 15], fr: 0.1 },
+  nodeCaps: [300, 106],
+  N: { N0: [210, 160], N1: [170, 234], N2: [312, 216], N3: [424, 162] },
   divAng: { D: -14, D2: 20 },
-  arrow: [[300, 318], [300, 358]],
-  tissue: { x: 16, y: 366, w: 568, h: 262 },
-  tissueCaps: [568, 392, 'end'],
-  T: [[176, 456], [416, 442], [300, 568], [510, 562]],
+  arrow: [[300, 374]],
+  tissue: { x: 16, y: 382, w: 568, h: 290 },
+  tissueCaps: [568, 408, 'end'],
+  T: [[150, 462], [520, 446], [300, 588], [540, 596]],
   th: [0.05, 0.3, 0.72, 0.55],
   W: [200, 60, 200],
   Wout: [null, null, 190],
-  V: [[3, 200], [1, 150], [0, 30]],
-  mig: [362, 512],
-  pop: [[584, 344, 'end'], [584, 652, 'end']],
-  chart: { x: 16, y: 672, w: 568, h: 196, compact: false, mid: true },
+  // the new cell on T0 docks to its right, clear of W2's padlock
+  V: [[3, 200], [1, 120], [0, 350]],
+  mig: [420, 536],
+  pop: [[584, 344, 'end'], [584, 696, 'end']],
+  chart: { x: 16, y: 716, w: 568, h: 196, compact: false, mid: true },
   labels: {
-    mem: { x: 40, y: 344, to: ['N2', 120] },
-    cleared: { x: 32, y: 612 },
-    stem: { x: 40, y: 344, to: ['N1', 100] },
+    mem: { x: 40, y: 340, to: ['N2', 120] },
+    cleared: { x: 32, y: 652 },
+    stem: { x: 40, y: 340, to: ['N1', 100] },
     stays: { dy: 30 },
-    removed: { x: 300, y: 214, anchor: 'middle' },
-    tcf1: { x: 40, y: 344, mark: 'tcf1', slot: 'N1', look: 'stem' },
-    newc: { x: 584, y: 612, anchor: 'end', to: ['V0', 90] },
-    worn: { x: 204, y: 540, anchor: 'end', to: ['W2', 205] },
-    brake: { x: 204, y: 606, anchor: 'end', mark: 'chip', look: 'worn' },
-    lock: { x: 204, y: 512, anchor: 'end', mark: 'lock', look: 'term' },
-    tox: { x: 204, y: 548, anchor: 'end', mark: 'tox', look: 'term' },
-    term: { x: 204, y: 584, anchor: 'end', to: ['W2', 160] },
-    termG: { x: 204, y: 542, anchor: 'end', to: ['W2', 200] },
-    off: { x: 204, y: 608, anchor: 'end', mark: 'off', look: 'term' },
+    removed: { x: 300, y: 208, anchor: 'middle' },
+    tcf1: { x: 110, y: 166, mark: 'tcf1', slot: 'N0', look: 'stem' },
+    newc: { x: 340, y: 630, to: ['V0', 120] },
+    type: { x: 300, y: 436, to: ['W2', -60] },
+    lock: { x: 204, y: 532, anchor: 'end', mark: 'lock', look: 'term' },
+    tox: { x: 204, y: 572, anchor: 'end', mark: 'tox', look: 'worn' },
+    chip: { x: 204, y: 630, anchor: 'end' },
   },
 };
-// phone: the node above the tissue, the route down the plate's right edge, the chart below; the
-// names stack left of W2, and TOX is named on a node cell (W2 is too small to hold three names)
+// phone: the node above the tissue, the route down the plate's right edge, the chart below; every
+// tissue name stacks in one column left of W2 (top to bottom as their targets), the new cells' name
+// at its foot
 const COMPACT = {
-  rT: 21, rC: 28, hud: [16, 30], tags: [312, 26, 18],
-  node: { cx: 152, cy: 180, rx: 136, ry: 108, hilum: 0, follicles: [-150, -60, 60], fr: 0.12 },
-  nodeCaps: [140, 104],
-  N: { N0: [100, 162], N1: [84, 232], N2: [176, 214], N3: [238, 156] },
+  rT: 21, rC: 28, hud: [16, 30], tags: [312, 26, 18], chars: 26,
+  node: { cx: 152, cy: 168, rx: 136, ry: 98, hilum: 0, follicles: [-150, 60], fr: 0.12 },
+  nodeCaps: [140, 100],
+  N: { N0: [116, 152], N1: [84, 226], N2: [176, 208], N3: [238, 150] },
   divAng: { D: -12, D2: 20 },
-  arrow: [[292, 180], [306, 180], [306, 340]],
-  route: [[292, 196], [292, 276]],
-  tissue: { x: 16, y: 348, w: 296, h: 330 },
-  tissueCaps: [32, 376],
-  T: [[100, 436], [250, 414], [262, 552], [272, 640]],
+  arrow: [[306, 168], [306, 332]],
+  route: [[292, 184], [292, 256]],
+  tissue: { x: 16, y: 340, w: 296, h: 472 },
+  tissueCaps: [32, 368],
+  T: [[96, 424], [250, 404], [262, 560], [272, 700]],
   th: [0.05, 0.3, 0.72, 0.55],
   W: [200, 60, 200],
-  Wout: [null, null, 190],
+  // W2's padlock up left, its chips below (the names' leaders come from the left)
+  Wout: [null, null, 150],
   V: [[3, 200], [1, 150], [0, 30]],
-  mig: [120, 640],
-  pop: [[290, 316, 'end'], [312, 702, 'end']],
-  chart: { x: 16, y: 722, w: 296, h: 196, compact: true },
+  mig: [282, 500],
+  pop: [[290, 294, 'end'], [312, 836, 'end']],
+  chart: { x: 16, y: 852, w: 296, h: 176, compact: true },
   labels: {
-    mem: { x: 16, y: 316, to: ['N2', 110] },
-    cleared: { x: 32, y: 662 },
-    stem: { x: 16, y: 316, to: ['N1', 100] },
+    mem: { x: 16, y: 294, to: ['N2', 110], chars: 27 },
+    cleared: { x: 32, y: 760 },
+    stem: { x: 16, y: 294, to: ['N1', 100], chars: 27 },
     stays: { dy: 27 },
-    removed: { x: 152, y: 206, anchor: 'middle' },
-    tcf1: { x: 16, y: 316, mark: 'tcf1', slot: 'N1', look: 'stem' },
-    tox: { x: 112, y: 316, mark: 'tox', slot: 'N2', look: 'stem' },
-    newc: { x: 32, y: 662, to: ['V0', 180] },
-    worn: { x: 176, y: 530, anchor: 'end', to: ['W2', 190] },
-    brake: { x: 176, y: 584, anchor: 'end', mark: 'chip', look: 'worn' },
+    removed: { x: 152, y: 196, anchor: 'middle' },
+    tcf1: { x: 20, y: 160, mark: 'tcf1', slot: 'N0', look: 'stem' },
+    newc: { x: 176, y: 764, anchor: 'end', to: ['V0', 130] },
     lock: { x: 176, y: 500, anchor: 'end', mark: 'lock', look: 'term' },
-    term: { x: 176, y: 530, anchor: 'end', to: ['W2', 190] },
-    termG: { x: 176, y: 530, anchor: 'end', to: ['W2', 190] },
-    off: { x: 176, y: 584, anchor: 'end', mark: 'off', look: 'term' },
+    tox: { x: 176, y: 548, anchor: 'end', mark: 'tox', look: 'worn', gloss: ['in every cell of the', 'exhausted family'] },
+    type: { x: 176, y: 616, anchor: 'end', to: ['W2', 150] },
+    chip: { x: 176, y: 698, anchor: 'end' },
   },
 };
 const GEOM = { desktop: DESK, tablet: TABLET, compact: COMPACT };
@@ -394,11 +393,10 @@ export default async function mount(fig, ctx) {
     };
     // the route out starts at the hilum (just outside the capsule's indent)
     e.hilumAt = polar(e.node.hilum[0], e.node.hilum[1], 6, N.hilum);
-    const route = [e.hilumAt, ...G.arrow.slice(1)];
-    e.arrow = F.arrow(back, route, { color: INK.lead, w: 1.4, head: 7 });
+    const route = [e.hilumAt, ...G.arrow];
+    F.arrow(back, route, { color: INK.lead, w: 1.4, head: 7 });
     e.arrowBusy = F.arrow(back, route, { color: T8(), w: 2.2, head: 8 });
     alpha(e.arrowBusy, 0);
-    e.entryAt = G.arrow[G.arrow.length - 1];
     // where a leaving cell is shown on its way out: out of the hilum, along the arrow (on phones
     // beside it, inset so the cell stays on the plate: the arrow runs down the plate's edge)
     e.route = G.route ? [e.hilumAt, ...G.route] : route;
@@ -671,29 +669,49 @@ export default async function mount(fig, ctx) {
       const a = Math.atan2(sy - my, sx - mx) * 180 / Math.PI;
       return polar(mx, my, mr + 2.5, a);
     };
-    const mk = (key, spec, o) => {
+    /** a label: gloss phrases packed into lines of at most `chars`, then a count line (set by render) */
+    e.counts = {};
+    const mk = (key, spec, { name, phrases = [], count = null, fill }) => {
       const to = spec.mark ? markTo(spec) : spec.to ? tgt(spec.to) : null;
-      const lb = F.label(labs, { x: spec.x, y: spec.y, anchor: spec.anchor || 'start', to, ...o });
+      const gloss = [...(spec.gloss || pack(phrases, spec.chars || G.chars)), ...(count ? [count] : [])];
+      const lb = F.label(labs, { x: spec.x, y: spec.y, anchor: spec.anchor || 'start', to, name, gloss, fill });
       alpha(lb.grp, 0);
       e.labels[key] = lb.grp;
+      if (count) { const ts = lb.grp.querySelectorAll('tspan'); e.counts[key] = ts[ts.length - 1]; }
     };
-    mk('mem', Lb.mem, { name: 'Memory T cells', gloss: ['few, fully functional'], fill: T8() });
-    mk('cleared', Lb.cleared, { name: 'Infection cleared', gloss: [], fill: F.tone('healthy').text });
-    mk('worn', Lb.worn, { name: 'Losing function', gloss: ['PD-1 piles up'], fill: T8() });
-    mk('brake', Lb.brake, { name: 'PD-1 brake on', gloss: [], fill: T8() });
-    mk('tox', Lb.tox, { name: 'TOX', gloss: [], fill: T8() });
-    mk('lock', Lb.lock, { name: 'TCF1 lost', gloss: [], fill: T8() });
-    mk('tcf1', Lb.tcf1, { name: 'TCF1 kept', gloss: [], fill: T8('context') });
-    // the terminal cells' name: in the subject's ink while they lead (step 3, no reserve), else context
-    mk('termS', Lb.term, { name: 'terminally exhausted', gloss: [], fill: T8() });
-    mk('term', Lb.term, { name: 'terminally exhausted', gloss: [], fill: T8('context') });
-    mk('termB', Lb.termG, { name: 'terminally exhausted', gloss: ['barely respond'], fill: T8('context') });
-    mk('termN', Lb.termG, { name: 'terminally exhausted', gloss: ['barely respond'], fill: T8() });
-    mk('off', Lb.off, { name: 'PD-1 brake released', gloss: ['until treatment stops, day 50'], fill: T8('context') });
-    mk('stem', Lb.stem, { name: 'stem-like (progenitor)', gloss: ['the reserve renews itself'], fill: T8() });
-    mk('stemB', Lb.stem, { name: 'stem-like (progenitor)', gloss: ['divides'], fill: T8() });
-    mk('newc', Lb.newc, { name: 'New effector-like cells', gloss: ['from the reserve, TOX+'], fill: T8() });
-    mk('removed', Lb.removed, { name: 'Reserve removed', gloss: ['no stem-like cells left'], fill: T8() });
+    // what each kind can still do, as in its card (FUN: Proliferate, IL-2, TNF/IFN-γ, Kill)
+    mk('mem', Lb.mem, { name: 'Memory T cells', phrases: ['the hairline ring;', 'few, fully functional'], fill: T8() });
+    mk('cleared', Lb.cleared, { name: 'Infection cleared', fill: F.tone('healthy').text });
+    mk('worn', Lb.type, { name: 'Losing function', phrases: ['stops dividing first;', 'IL-2 and killing fade;', 'TNF/IFN-γ kept'], fill: T8() });
+    // the terminal cells' name: in the subject's ink while they lead (step 3, no reserve), else context;
+    // with the brake released, the count of new cells they make
+    const TERMF = ['cannot divide,', 'no IL-2;', 'kills a little'];
+    mk('termS', Lb.type, { name: 'terminally exhausted', phrases: TERMF, fill: T8() });
+    mk('term', Lb.type, { name: 'terminally exhausted', phrases: TERMF, fill: T8('context') });
+    mk('termB', Lb.type, { name: 'terminally exhausted', phrases: ['barely respond;', 'cannot divide'], count: 'new cells: none', fill: T8('context') });
+    mk('termN', Lb.type, { name: 'terminally exhausted', phrases: ['barely respond;', 'cannot divide'], count: 'new cells: none', fill: T8() });
+    mk('stem', Lb.stem, { name: 'stem-like (progenitor)', phrases: ['the reserve renews itself:', 'divides, but does not kill'], fill: T8() });
+    mk('stemB', Lb.stem, { name: 'stem-like (progenitor)', phrases: ['divides, but does not kill'], fill: T8() });
+    mk('newc', Lb.newc, { name: 'New effector-like cells', phrases: ['TOX+; kill, divide partly'], count: 'from the reserve: none', fill: T8() });
+    mk('removed', Lb.removed, { name: 'Reserve removed', phrases: ['no stem-like cells left;'], count: 'new cells: none', fill: T8() });
+    // the marks, named beside the mark (in context ink) for as long as it shows
+    const MK = T8('context');
+    mk('lock', Lb.lock, { name: 'terminal (TCF1 lost)', fill: MK });
+    mk('tox', Lb.tox, { name: 'TOX', phrases: ['every exhausted-family cell'], fill: MK });
+    mk('chipW', { ...Lb.chip, mark: 'chip', look: 'worn' }, { name: 'PD-1 brake on', phrases: ['an inhibitory signal'], fill: MK });
+    mk('chipT', { ...Lb.chip, mark: 'chip', look: 'term' }, { name: 'PD-1 brake on', phrases: ['an inhibitory signal'], fill: MK });
+    mk('off', { ...Lb.chip, mark: 'off', look: 'term' }, { name: 'PD-1 brake released', phrases: ['until treatment stops,', 'day 50'], fill: MK });
+    mk('tcf1', Lb.tcf1, { name: 'TCF1', phrases: ['kept'], fill: MK });
+  }
+  /** phrases packed greedily into lines of at most `chars` (a longer phrase wraps on its own) */
+  function pack(phrases, chars) {
+    const out = [];
+    for (const ph of phrases) {
+      const last = out.length ? out[out.length - 1] : null;
+      if (last !== null && last.length + 1 + ph.length <= chars) out[out.length - 1] = `${last} ${ph}`;
+      else out.push(...(ph.length > chars ? F.wrap(ph, chars) : [ph]));
+    }
+    return out;
   }
 
   function drawPop(e, p) {
@@ -842,20 +860,27 @@ export default async function mount(fig, ctx) {
     const relK = M.rel ? smooth((d - 36) / 1) : 0;
     alpha(L.mem, scen === 'acute' ? smooth((d - 25.5) / 1.5) : 0);
     alpha(L.cleared, scen === 'acute' ? smooth((d - 19) / 1.5) : 0);
-    const wornK = M.chronic ? smooth((d - 12.5) / 1.5) * (1 - smooth((d - 21.4) / 0.6)) : 0;
-    alpha(L.worn, wornK);
-    alpha(L.brake, wornK);
+    alpha(L.worn, M.chronic ? smooth((d - 12.5) / 1.5) * (1 - smooth((d - 21.4) / 0.6)) : 0);
     alpha(L.term, term * (1 - relK) * (1 - lead.term));
     alpha(L.termS, term * (1 - relK) * lead.term);
     alpha(L.termB, scen === 'release' ? term * relK : 0);
     alpha(L.termN, scen === 'noreserve' ? term * relK : 0);
-    // the marks named while their step introduces them: TOX, the padlock and TCF1 (step 3: days
-    // 22–28, before the reserve takes the lead), the released brake (while PD-1 is blocked)
-    const marks3 = M.chronic ? smooth((d - 21.4) / 0.8) * (1 - smooth((d - 27.6) / 0.8)) : 0;
-    alpha(L.tox, marks3 * smooth((toxA - 0.3) / 0.4));
-    alpha(L.lock, marks3 * term);
-    alpha(L.tcf1, marks3 * rv.tcf1 * reserveK);
-    alpha(L.off, M.rel ? smooth((M.block - 0.3) / 0.4) * term : 0);
+    // each mark's name shows with the mark itself, on W2 (TCF1 on N0): the brake chip (on, or released
+    // while PD-1 is blocked: the two names trade places), TOX, the padlock
+    const w2 = looksAt(CAST.W2[scen], d), w2w = w2.worn || 0, w2t = w2.term || 0;
+    alpha(L.chipW, M.chronic ? w2w * M.brake * (1 - M.block) : 0);
+    alpha(L.chipT, M.chronic ? w2t * (1 - M.block) : 0);
+    alpha(L.off, M.rel ? w2t * M.block : 0);
+    alpha(L.tox, toxA * Math.min(1, w2w + w2t));
+    alpha(L.lock, w2t * rv.lock);
+    alpha(L.tcf1, M.chronic ? rv.tcf1 * (looksAt(CAST.N0[scen], d).stem || 0) * reserveK : 0);
+    // the new cells counted beside the cells that make them (the old release tally's words)
+    const nRes = scen === 'release' ? Array.from({ length: 8 }, (_, i) => 36 + i * 1.1).filter((t) => d >= t).length : 0;
+    const resWord = nRes === 0 ? 'none' : nRes <= 2 ? 'few' : nRes <= 5 ? 'some' : 'many';
+    textOf(E.counts.newc, `from the reserve: ${resWord}`);
+    const terWord = M.rel && d >= 41 ? 'barely any' : 'none';
+    textOf(E.counts.termB, `new cells: ${terWord}`);
+    textOf(E.counts.termN, `new cells: ${terWord}`);
     // the reserve's name: from step 4 (free play: as TOX shows, with the card's name)
     const stemK = M.chronic ? rv.stem * smooth((toxA - 0.3) / 0.4) * smooth((d - 12.5) / 1.5) * reserveK * lead.stem : 0;
     const burst = scen === 'release' ? relK * (1 - smooth((d - 50) / 1)) : 0;
@@ -874,14 +899,13 @@ export default async function mount(fig, ctx) {
   }
   let lastSig = '';
 
-  /** a look's marks; the brake chips of a context cell recede with it (the kit's context opacity) */
+  /** a look's marks (the brake chip at one strength on every cell: its look never says how strong) */
   function markAlphas(L, look, M, rv, toxA, chip) {
-    const k = L.emph === 'context' ? F.EMPH.context : 1;
     if (L.tox) alpha(L.tox, look === 'new' || look === 'div' ? (M.chronic ? Math.max(toxA, rv.tox) : 0) : toxA);
     if (L.tcf1) alpha(L.tcf1, M.chronic ? rv.tcf1 : 0);
     if (L.lock) alpha(L.lock, rv.lock);
-    if (L.on) alpha(L.on, chip * k);
-    if (L.off) alpha(L.off, (M.chronic ? M.block : 0) * k);
+    if (L.on) alpha(L.on, chip);
+    if (L.off) alpha(L.off, M.chronic ? M.block : 0);
   }
 
   function moveMigrant(s, M, d, rv, toxA) {
