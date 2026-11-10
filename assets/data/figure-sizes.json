@@ -168,15 +168,15 @@
   "ch04-lymph-node-search": {
     "desktop": {
       "aspect": 1.44,
-      "extra": 335
+      "extra": 441
     },
     "mobile": {
-      "aspect": 0.4867,
-      "extra": 595
+      "aspect": 0.4672,
+      "extra": 795
     },
     "tablet": {
       "aspect": 0.5714,
-      "extra": 331
+      "extra": 434
     }
   },
   "ch04-mhc1-pathway": {
