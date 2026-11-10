@@ -17,7 +17,16 @@ You are building one figure of "Self & Other", an illustrated, interactive guide
 - **Imports:** `../focus/index.js` (plus `../focus/sprites.js` for crowds, `../focus/hero.js` for heroes), the modules in `./shared/` that a Focus figure uses as they are (`chart.js`, `unit-grid.js`, `cycle-data.js`, the seeded helpers in `agents.js`; `docs/shared/README.md`), GSAP through `ctx.gsap`, and `ctx`. Nothing from `../art/`. No new dependencies.
 - **The kit comes first.** If the kit has a part, use it as it is: no local copy, no restyle. A part it lacks is drawn in your module with the kit's grammar (`solid`, `ROLE`, `tone()`, the value rule) and listed in your report as a kit request.
 - **Captions live in the draft.** They reach the module as `ctx.steps` and appear verbatim; no caption or step text in JS strings. A caption or accuracy change goes into the `:::figure` block, then `node tools/build-content.mjs --only NN`.
-- **The value rule.** One subject per state, deep and saturated; context pale; few objects. Show the labels a state needs and name the rest on hover, tap or keyboard with `namer()` (a name and one to three short gloss lines). Gloss every technical term.
+- **The value rule.** One subject per state, deep and saturated; context pale; few objects. The subject leads: it is the largest or the deepest thing on the stage, and a reader who sees the state in greyscale at thumbnail size can still point to it. Draw what is acting at `subject` and what is idle at `context` or `faint`; where an absence decides the outcome, label it where it is ("No MHC class I").
+- **Words on the stage.** The stage holds the words a state needs, and the picture carries the rest. Keep on the stage:
+  - names where the reader's eye already is, set on the part itself, not in a legend;
+  - the words that say what a part does or reads, where the picture alone does not show it ("reads MHC class I", "pauses, then moves on");
+  - counts, and the rule a readout depends on ("each outweighs one activating signal");
+  - every readout that changes with the step or the reader's input, and any table or tally that draws the figure's comparison;
+  - the name of each mark in every state where the mark shows;
+  - the one line that states the outcome.
+
+  Send to the caption: method notes, the assumptions behind a calculation, and caveats true of the whole figure (the required stage tags stay: FIGURE-AUDIT §4 rules 17 and 19). Cut what repeats the caption. Name the rest on hover, tap or keyboard with `namer()` (a name and one to three short gloss lines); a judge and a first-time reader see only the stage and the caption, so nothing the state depends on may live only on a card. Gloss every technical term. The audit reports each state's `words`; half of the built states carry about 70 words or fewer on a desktop stage and 60 on a phone, and a state far above that needs a reason. A lower count is not a goal in itself: legibility is.
 - **Layouts.** Design `desktop` 1152 units wide, `tablet` 600 and `compact` 328, at 1 unit = 1 CSS px. Write them as a literal of `{ w, h }` entries (numeric `from` and `max` are fine): the build reads `desktop`, `tablet` and `compact` from it to reserve the stage's shape at each width. The compact layout fits in about 1.3 phone screens.
 - **Text** is at least 12 px rendered at every width from 360 to 1600 px, in the kit's `fk-*` classes (not the site's `.t-*`). No label on drawn art, no overlaps, no crossing leaders. Mark region fills that carry their own names (a cortex, a lumen) with `fk-ground`.
 - **One sign, one meaning** (FIGURE-AUDIT §4 rule 10): within a figure, no mark stands for two things.
@@ -35,7 +44,7 @@ You are building one figure of "Self & Other", an illustrated, interactive guide
    node tools/shot.mjs --figure <id> --states tools/states/<id>.json --viewport all,small --theme light,dark
    node tools/shot.mjs --figure <id> --states tools/states/<id>.json --viewport all --theme light,dark --crop stage
    ```
-   Every shot runs the kit's label audit, and the JSON summary's `ok` must be true for all of them. For the details of a failure, run `window.__fk.audit()` in the page. **Look at every shot**, as an art director and as a scientist: does each state teach its point at a glance? For each key state, write one line on what the picture shows, without reading any text, about why its outcome happens: a shape that fits or doesn't, a count, a thing that moved. If the honest answer is "the label (or checklist) says so", the state isn't done. Where the figure on `main` makes a mechanism physical (a part that visibly fits or fails), yours must show that mechanism at least as directly.
+   Every shot runs the kit's label audit, and the JSON summary's `ok` must be true for all of them. For the details of a failure, run `window.__fk.audit()` in the page. **Look at every shot**, as an art director and as a scientist: does each state teach its point at a glance? Look at each key state in greyscale and at thumbnail size too: can you still point to its subject? For each key state, write one line on what the picture shows, without reading any text, about why its outcome happens: a shape that fits or doesn't, a count, a thing that moved. If the honest answer is "the label (or checklist) says so", the state isn't done. Where the figure on `main` makes a mechanism physical (a part that visibly fits or fails), yours must show that mechanism at least as directly.
 4. Compare with `main`: the same command with `--compare`. These pairs are what the judges see.
 5. Test every control with real clicks, taps and keys, with motion on (`--motion`), then under reduced motion. The console stays clean.
 6. Steppers: `node tools/stepper-check.mjs --page NN-slug.html --figure <id>`, and again with `--viewport mobile`. Then `node tools/check.mjs NN-slug.html`, with no errors.
@@ -43,8 +52,17 @@ You are building one figure of "Self & Other", an illustrated, interactive guide
 
 Scratch files go under `tools/out/`, which is git-ignored.
 
+**Work cheaply.** Send each tool's output to a file under `tools/out/` and read its last lines or the fields you need, not the whole summary. Never block for more than about four minutes on one command: split a long shot run by state or viewport, or wait in steps of four minutes at most with a progress check between them (an agent's context is re-read in full after five idle minutes). After a fix, reshoot the states the fix touched; shoot the whole set once, at the end.
+
 ## Fixing an accuracy review
 Apply every MUST-FIX and SHOULD-FIX item, picture and labels alike; caption changes go into the draft. If you think an item is wrong, say why instead of applying it. Then repeat the verify loop on the changed states.
+
+## Retrofitting a built figure
+A built Focus figure is recomposed when the set sheet (`node tools/set-sheet.mjs`, colour and greyscale) or a judge shows that its subject does not lead, or that its stage carries prose the caption should. A retrofit changes staging: scale, position, emphasis, what is labelled and where text stands. It keeps the figure's content, mechanism drawings, steps, controls and behaviour, and it changes no colour tokens.
+- **Nothing is lost.** Every step, control, readout, identification and fact of the built figure still works or is still stated: on the stage, on demand, or in the caption. Text may move or be shortened; no statement may claim more, less or something else than before. List every sentence moved or cut in the report.
+- **Keep every state name** in the states file, since the judges compare the same named states before and after.
+- **Each layout is designed for its own shape.** A route or flow drawn on the desktop stage must still be right at every bend on the tablet and the phone: it starts and ends where the thing it shows starts and ends, and never crosses itself.
+- The same rules, ownership and verify loop apply as for a new figure. The retrofit is then reviewed and judged against the built figure (`docs/FOCUS-PASS.md`, Changes to built figures).
 
 ## Final report (under 250 words)
 - What you built: the files, the module's line count, and the time taken.

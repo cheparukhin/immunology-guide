@@ -15,8 +15,11 @@ Each has a default, which applies unless changed:
 1. **Branch.** All work goes on a `focus-redraw` branch, merged once every figure passes. The alternative, merging chapter by chapter, would leave the live site in two styles for weeks.
 2. **Dark theme.** The cream plates look the same in both themes, as dark stages do today. A dark Focus variant would double the palette and judging work.
 3. **Effort.** xhigh for illustrated figures, heroes and the home-page hero; high for charts and the small home figures.
-4. **Judging.** From batch 4, every figure is judged against the live one on legibility and looks by one independent judge, A and B in random order. Batch 1 judged every figure with a swapped pair; batches 2 and 3 judged one figure each.
+4. **Judging.** Every figure is judged against the live one by one independent judge, A and B in random order, on three rankings: legibility, looks on its own, and fit in a guide of about 50 figures. (Batch 1 judged every figure with a swapped pair; batches 2 and 3 judged one figure each; through batch 6 looks was one ranking.) A change to a figure that is already built is judged against the built figure instead (Changes to built figures).
 5. **Pacing.** No new batch starts while the account's weekly usage is above 80%, so other projects keep headroom.
+6. **Supervision.** One supervisor session per batch, started from this file and the batch notes in `explorations/redraw/_scripts/`, so its context stays small.
+7. **Hands-on figures.** Where a figure's idea is a fit or a force a reader can feel, the build lets the reader move the part directly (drag it into place and let go), beside the figure's controls and with keyboard and touch equivalents. `ch01-binding` (batch 7) is the first and is judged before `ch09-bridge` and `ch10-build-a-car` take the same treatment.
+8. **Drug sign, dark-theme plate, page accent and control type.** Mock-ups of the options are in `explorations/redraw/_mocks/` (untracked). Until one is chosen the current rules stand: `FIGURE-AUDIT.md` §4 rule 9, decision 2 above, and `PLAN.md` §4. The drug sign is settled before batch 8, the first with a drug figure.
 
 ## Scope
 
@@ -74,12 +77,13 @@ Each has a default, which applies unless changed:
 |---|---|---|
 | 1. Content packet | Opus, medium | `explorations/redraw/<id>/CONTENT.md`: steps, verbatim captions, facts, controls and states, taken from the draft's `:::figure` block, the surrounding prose and the live module. Design-neutral; plus the states file `tools/states/<id>.json` |
 | 2. Prototype | Opus, medium | static key states at desktop and phone width, designed from the packet without seeing the live drawing |
-| 3. Check | supervisor | compared with the live shots, state by state: wherever the live figure makes a mechanism physical (a part that visibly fits or fails), the prototype shows it at least as directly, as a shape rather than a label. A note that cuts a view names what carries that view's mechanism. One redo if the staging is weak |
+| 3. Early accuracy read | Opus, immunologist | the packet's facts and the prototype's staging checked against the chapter, so content errors are fixed before any code exists |
+| 3a. Check | supervisor | compared with the live shots, state by state: wherever the live figure makes a mechanism physical (a part that visibly fits or fails), the prototype shows it at least as directly, as a shape rather than a label. A note that cuts a view names what carries that view's mechanism. One redo if the staging is weak |
 | 4. Build | Opus, xhigh | `assets/js/figures/<id>.js` on the kit, per `docs/BUILD.md`; shots, compare shots against `main`, audit |
 | 5. Accuracy review | Opus, immunologist | `explorations/redraw/<id>/ACCURACY.md` |
-| 6. Fix | Opus, xhigh | fixes in the module; caption changes in the draft |
+| 6. Fix | Opus, xhigh | fixes in the module; caption changes in the draft; only the states a fix touches are reshot |
 | 7. Verify | supervisor | the checks under "Done for a figure" below |
-| 8. Judge | one Opus judge, A/B order random | every figure, per decision 4; launched only after step 7; each version's shots go with its own captions (the live one's from `main`'s draft) |
+| 8. Judge | one Opus judge, A/B order random | every figure, per decision 4 (three rankings); launched only after step 7; each version's shots go with its own captions (the live one's from `main`'s draft) |
 | 9. Polish | Opus, xhigh | when the judge's legibility margin is short of "clearly": one pass on the judge's points, step 7 again, then a fresh judge |
 
 **Done for a figure:**
@@ -88,12 +92,13 @@ Each has a default, which applies unless changed:
 - every control has been tested with real clicks;
 - every review item is applied, or rejected with a reason;
 - the captions match the draft;
-- the supervisor has looked at every key state, at phone width too, and agrees with the builder's "shown, not told" line for each (`BUILD.md`, Verify step 3).
+- the supervisor has looked at every key state, at phone width too, and agrees with the builder's "shown, not told" line for each (`BUILD.md`, Verify step 3);
+- in greyscale at thumbnail size the subject of each key state can still be pointed to, and a state whose on-stage `words` (the audit's count) is far above the set's has a reason (`BUILD.md`, Words on the stage).
 
 ## Batches
 
 Three figures run in parallel per batch, which is the measured unit. After each batch:
-1. **Kit curation:** parts that recur move into the kit, and every figure built so far is reshot to catch regressions.
+1. **Kit curation:** parts that recur move into the kit, every figure built so far is reshot to catch regressions, and the set sheet (`node tools/set-sheet.mjs`, colour and greyscale) is compared with the last one.
 2. `codex-review`.
 3. One commit on the branch.
 4. Merge `main` into the branch.
@@ -111,6 +116,9 @@ Three figures run in parallel per batch, which is the measured unit. After each 
 - **Lymph node fixes** (`ch03-clonal-selection`): `lymphNode`'s inside test should follow the bean outline, not an ellipse, and follicles bulge past the capsule when `fr` is above about 0.2.
 - **Chapter 2 parts** (`ch02-pattern-recognition`, `ch02-inflammation`, `ch02-nk-missing-self`): the pattern-recognition sensors with token-shaped recesses (TLR, the ATP channel, RIG-I, cGAS and cGAMP, NLRP3, STING) and their tokens; layered epidermis, a small artery, capillary and venule wall with junctions, a nerve ending, selectin, PSGL-1, ICAM-1, integrins open and bent, a squeezing neutrophil, a spent mast cell, a closed lymph-capillary end with flap junctions; the KIR, NKG2D and MICA, a beam balance, and a docked NK cell (also drawn in `ch03-antibody`). Wanted by `ch11-oncolytic` (the sensors and interferons) and `ch10-crs` (the leaky vessel wall).
 - **Namer issues:** a name card's hit pad over a seated peptide blocks the pockets under it, and the browser's focus outline on an SVG group includes its hidden children (`ch04-peptide-plus-groove`); a card picks its spot before it is pulled inside the stage, so it can land on the stage tags (`ch04-cross-presentation`, `ch04-lymph-node-search`).
+
+- **Emphasis gaps** (the retrofits of `ch02-nk-missing-self` and `ch05-exhaustion`; the colour pass): an emphasis option on `chip()`; `vessel()` draws its red cells at subject inside a context vessel; the dashed "off" ring and a dying cell are too weak to show an absence; `marks.js` keeps the old healthy-cell line colour; `ch07-tme` and `ch05-thymus` hard-code colours that should follow the tokens.
+- **Tool output:** a flag for `shot.mjs` that writes the detail to a file and prints one summary line.
 
 **Order:** the chapters around the pilots come first, because the kit already has their vocabulary. Then chapters 4 → 1, which extend the kit from molecules out to the cell roster. Then the rest.
 
@@ -141,6 +149,23 @@ Three figures run in parallel per batch, which is the measured unit. After each 
 - one blind judge pair on a sample of figures across the chapters;
 - the documents checked against what was built.
 
+## Changes to built figures
+
+A built figure changes after its batch in two ways: a kit-wide change (colour tokens, a shared part), or a retrofit of its own staging (`BUILD.md`, Retrofitting a built figure). Either is judged against the built figure, not the live one.
+
+| Step | Who | Output |
+|---|---|---|
+| 1. Baseline | supervisor | every state of every affected figure, shot before the change (stage crop, desktop and phone, light) |
+| 2. Change | Opus, xhigh | on its own worktree branch; for a kit-wide colour change, screened first with the label audit and `dev/palcheck.js`, whose tone checks score the drawn `tone()` values per scene |
+| 3. Review | Fable, high | a retrofit: a ledger of every on-stage sentence (kept, shortened, moved, cut), meaning, rules, behaviour and code. A kit change: the diff, with separation and contrast numbers before and after |
+| 4. Judge | Fable, high, blind | new against built on the same named states, A and B in random order, each with its own captions; the three rankings of decision 4. A kit-wide change: three or four figures per judge, plus one judge on the two set sheets |
+| 5. Polish | the builder | one pass on the judge's and the reviewer's points |
+| 6. Second judge | a fresh judge, order swapped | whenever the first verdict was against the change, or for it only narrowly, on legibility |
+
+**Pass rule:** a change is merged only if, after the polish, no judge ranks the built figure ahead on legibility. If the second judge still does, the change is dropped or goes to a decision.
+
+**Retrofit candidates,** from the set sheet and the colour pass: figures that draw nearly everything at subject, or whose context outweighs their subject: `ch03-antibody` (after decision 8, since the antibody's own tone is part of it), `ch04-three-signals`, `ch05-thymus`, `ch07-cycle` (its overview). `ch05-exhaustion` is a candidate with a condition: its function table and its release tally draw the figure's two comparisons, and a retrofit must keep them as pictures; replacing them with labels lost on legibility twice.
+
 ## Stop rules
 
 - **A judged figure that is not clearly more legible than the live one:** stop, find out why, and fix the process before the next batch. The figure gets step 9; if the fresh judge still isn't clear, the pass stops for a decision.
@@ -161,6 +186,8 @@ Shares of one weekly limit (all models).
 - Batch 6 used about 8%: three xhigh builds of 3–5 h with accuracy reviews, fixes and one judge each, and a short polish pass on the judges' points. All three judges found the build clearly more legible and narrowly better looking. Batch 7's packets and prototypes (about 1.5%) ran at the end of the same week.
 - After each batch, the checks, `codex-review` and their fixes used about 2%. The kit curation after batch 1 used about 2%; the one after batch 2 used about 10% (eleven items, a chart port, the cycle data and a ten-figure regression at three widths); the two before batches 4 and 5, of two items each, about 1% or less.
 - Each build took 1 h 50 min to 3 h 30 min. The pilots took about an hour, with two layouts and two audit widths; the builds now have three layouts, four audit widths and both themes.
+- The set review used about 27%: the set-level tools (about 2%), a kit-wide colour change with its review and two rounds of judging (about 7%), four retrofits, each with a review, two judges and a polish pass (about 3.5% each), and mock-ups for decision 8 (about 1.5%).
+- Where the batches' spend went (batches 1–6, by price): builds 54%, fixes 20%, prototypes 6%, packets 4%, accuracy reviews 3%, judges 2%, with the supervisor session about 9% on top. About a quarter of it was context re-read after waits longer than five minutes, which `BUILD.md` (Work cheaply) now rules out.
 
 From batch 4 each figure gets one judge (about 0.3% each). That puts a batch at about 12–14%, or about 4–4.5% per figure, before its checks and curation.
 
@@ -173,11 +200,12 @@ From batch 4 each figure gets one judge (about 0.3% each). That puts a batch at 
 | Heroes (13) | 20–30% | estimate, scaled by batch 1's overrun on the old estimates |
 | Charts (10) and home page (4) | 15–25% | estimate, scaled the same way |
 | Prose colour pass | 3–5% | estimate |
+| Retrofits of built figures (five candidates) | 15–20% | measured: about 3.5% each |
 | Checks, kit curation and regression shots (11 more rounds) | 40–90% | measured: about 2% of checks plus 2–10% of curation per round |
 | Before the merge (QA, judge sample, documents) | 5–8% | estimate |
-| **Total** | **about 275–390%** | |
+| **Total** | **about 290–410%** | |
 
-That is about **2.8–3.9 weekly limits**, or roughly four more weeks at the 80% pacing threshold. Curation is the swing item: keeping each round to the parts the next batch needs keeps it near the low end.
+That is about **2.9–4.1 weekly limits**, or roughly four more weeks at the 80% pacing threshold. Curation is the swing item: keeping each round to the parts the next batch needs keeps it near the low end.
 
 ## Risks
 
