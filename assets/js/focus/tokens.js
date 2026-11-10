@@ -159,7 +159,7 @@ export const emphOpacity = (emph, opacity = null) => (opacity != null ? opacity 
 const OVERRIDE = {
   cd8: { subject: { lit: '#698eb8', sh: '#5277a2', line: '#13497e', nuc: '#13497e', nucSh: '#003167', text: '#13497e', wash: '#ebf1f6' } },
   healthy: {
-    subject: { lit: '#e7dcce', sh: '#dbcfbf', line: '#5e5046', nuc: '#bdaf9b', nucSh: '#ab9c87', text: '#594b37', wash: '#f1ebe2' },
+    subject: { lit: '#ede3d6', sh: '#e1d6c7', line: '#5e5046', nuc: '#bdaf9b', nucSh: '#ab9c87', text: '#594b37', wash: '#f1ebe2' },
     context: { lit: '#f3eee6', sh: '#ebe4da', line: '#a2958a', nuc: '#ece5dc', nucSh: '#e0d7cc', text: INK.type3, wash: '#f1ebe2' },
     faint: { lit: '#f5f0e9', sh: '#efe9e0', line: '#c3b8ad', nuc: '#f0eae2', nucSh: '#e7e0d6', text: INK.type3, wash: '#f1ebe2' },
   },
@@ -170,36 +170,51 @@ const OVERRIDE = {
   },
   cancer: { any: { wash: '#f3e8f0' } },
 };
-// a virus is its vermilion capsid inside a pale envelope: its subject keeps the pastel body
-const PASTEL_SUBJECT = new Set(['virus']);
-// subject lightness offsets from the rule below. They keep apart, by lightness, cells of near hue that
-// share scenes (macrophage / B cell / NK / bacterium / virus, helper / regulatory T cell, DC / MDSC,
-// neutrophil / mast cell / platelet / healthy cell), keep the NK cell's payload-green granules
-// readable on its body, and keep the macrophage, drawn large, from becoming a heavy orange mass
-const OFFSET = { nk: 0.03, m1: 0.11, m2: 0.05, treg: -0.03, bacteria: -0.07, mast: -0.06, platelet: -0.06, mdsc: 0.06 };
-// a floor under the chroma: the neutrophil's pale rose, deepened, would turn grey
-const CHROMA = { neutrophil: 0.065 };
+// subjects drawn at the anchor itself: the virus is its vermilion capsid inside a pale envelope, the
+// bacterium a fresh yellow green whose dark wall and nucleoid need a light body
+const ANCHOR_SUBJECT = new Set(['virus', 'bacteria']);
+// Each cell's subject body: OKLab lightness L, and chroma C or nucleus step `nuc` where the anchor's own
+// do not serve. Chosen against the tone check (dev/palcheck.js T2/T3: cells that share a scene stay apart
+// at subject, in colour and under deutan and protan vision) and against what the figures need:
+//   cd4   the helper stays clearly lighter than the killer T cell (tint body, ink nucleus) beside it
+//   treg  told from other T cells by its slate violet, light enough for FOXP3's dark marks
+//   nk    its payload-green granules stay readable on its body; a deep nucleus keeps it off the virus
+//   m1    pale peach, so its Fc receptors stay distinct from the sand antibody Fc they grip; its
+//         emphasis is in a deep nucleus
+//   bCell packed clones stay countable: the umber outline holds against the nucleus
+//   neutrophil  its pale rose, deepened, would turn grey without more chroma
+// The rest sit where the check put them; a cell not listed takes deepOf's map.
+const SUBJECT = {
+  cancer: { L: 0.58 }, dendritic: { L: 0.59 }, rbc: { L: 0.64 }, endothelium: { L: 0.68 }, mast: { L: 0.67 },
+  treg: { L: 0.7, C: 0.07 }, mdsc: { L: 0.72 }, nk: { L: 0.735, nuc: 0.24 }, cd4: { L: 0.77 }, m2: { L: 0.77 },
+  fibroblast: { L: 0.78 }, neutrophil: { L: 0.78, C: 0.065 }, bCell: { L: 0.81 }, platelet: { L: 0.86 },
+  m1: { L: 0.87, C: 0.075, nuc: 0.22 },
+};
 /**
- * The subject's fills, deep and saturated: the anchor's identity tone (OKLCH) pulled toward a
- * lightness of about 0.6 at the anchor's chroma, light anchors darkened and dark ones lifted; the
- * nucleus a step deeper. Near-neutral anchors (fibroblast, platelet, mast cell) are told apart by
- * lightness, so they keep more of their spread. The killer T cell's override (tint body, ink
- * nucleus) sits on this line.
+ * The subject's fills, deep and saturated: the anchor's identity tone (OKLCH) at the lightness in
+ * SUBJECT, or else from one monotone map (anchor 0.46 → 0.58, slope 0.58), at the anchor's chroma; the
+ * nucleus a step deeper. The killer T cell's override (tint body, ink nucleus) sits among them.
  */
 function deepOf(R, name) {
-  const [L, C0, h] = lch(R.mid);
-  const C = Math.max(C0, CHROMA[name] || 0);
-  const k = 0.85 - 0.3 * Math.max(0, Math.min(1, (C - 0.03) / 0.04));   // 0.55 for chromatic anchors, 0.85 for neutral ones
-  const Lb = (L > 0.55 ? 0.6 + k * (L - 0.55) : L + 0.12) + (OFFSET[name] || 0);
-  const Cb = Math.min(0.11, L > 0.55 ? C : C * 0.8), Cn = Math.min(0.13, C);
+  const [L, C0, h] = lch(R.mid), s = SUBJECT[name] || {};
+  const Lb = s.L ?? 0.58 + 0.58 * (L - 0.46), dn = s.nuc ?? 0.15;
+  const Cb = Math.min(0.1, s.C ?? C0), Cn = Math.min(0.12, Math.max(C0, s.C || 0));
   const [Lr, Cr, hr] = lch(R.rim);   // the membrane stays a clear step below the body (a context anchor's rim is light)
-  return { body: fromLch(Lb, Cb, h), sh: fromLch(Lb - 0.06, Cb, h), nuc: fromLch(Lb - 0.16, Cn, h), nucSh: fromLch(Lb - 0.22, Cn, h), line: Lr > Lb - 0.26 ? fromLch(Lb - 0.26, Cr, hr) : R.rim };
+  return { body: fromLch(Lb, Cb, h), sh: fromLch(Lb - 0.06, Cb, h), nuc: fromLch(Lb - dn, Cn, h), nucSh: fromLch(Lb - dn - 0.06, Cn, h), line: Lr > Lb - 0.26 ? fromLch(Lb - 0.26, Cr, hr) : R.rim };
 }
-/** for context fills: a colour darker than OKLab lightness `min` moves 70 % of the way to it (hue and chroma
- *  kept), so dark-anchored context recedes behind the subject but keeps some of its lightness differences */
-function toward(hex, min) {
+/** a subject drawn at its anchor: the identity tone as the body (the ramp's mid where its body is nearly the wash,
+ *  with a deep nucleus there: the bacterium's nucleoid loop) */
+function anchorOf(R) {
+  const pale = oklab(R.body)[0] > 0.88, body = pale ? R.mid : R.body;
+  return { body, sh: mix(body, pale ? R.rim : R.mid, 0.32), line: R.rim, nuc: pale ? mix(R.mid, R.rim, 0.6) : R.mid, nucSh: mix(R.mid, R.rim, pale ? 0.75 : 0.5) };
+}
+// context: the ramp's pale mixes. Killer T cells, the commonest context crowd, have anything darker
+// than a floor moved most of the way to it, so they recede behind the subject; cancer cells, which fill
+// whole tumours, a little. Lifting the others costs more separation (the tone check) than it gains.
+const CONTEXT_LIFT = { cd8: 0.7, cancer: 0.3 };
+function toward(hex, min, k = 0.7) {
   const [L, C, h] = lch(hex);
-  return L >= min ? hex : fromLch(L + 0.7 * (min - L), C, h);
+  return L >= min ? hex : fromLch(L + k * (min - L), C, h);
 }
 const toneCache = new Map();
 /**
@@ -216,12 +231,12 @@ export function tone(entity, emph = 'subject') {
   let t = ov[emph];
   if (!t) {
     const R = ramp(name === 'thymocyte' ? 'cd8' : name);
-    const pale = oklab(R.body)[0] > 0.88;           // very light anchors: the body is nearly the wash
-    const deep = pale ? R.mid : R.body;
     const text = textOn(contrast(R.mid, INK.plate) >= 4.6 ? R.mid : R.rim);
-    if (emph === 'subject' && PASTEL_SUBJECT.has(name)) t = { lit: deep, sh: mix(deep, pale ? R.rim : R.mid, 0.32), line: R.rim, nuc: pale ? mix(R.mid, R.rim, 0.35) : R.mid, nucSh: mix(R.mid, R.rim, 0.5), text, wash: R.wash };
-    else if (emph === 'subject') { const S = deepOf(R, name); t = { lit: S.body, sh: S.sh, line: S.line, nuc: S.nuc, nucSh: S.nucSh, text, wash: R.wash }; }
-    else if (emph === 'context') t = { lit: toward(mix(R.wash, R.body, 0.3), 0.89), sh: toward(mix(R.wash, R.body, 0.58), 0.84), line: toward(mix(R.rim, R.body, 0.5), 0.6), nuc: toward(mix(R.body, R.mid, 0.3), 0.68), nucSh: toward(mix(R.body, R.mid, 0.55), 0.63), text: INK.type3, wash: R.wash };
+    if (emph === 'subject') { const S = ANCHOR_SUBJECT.has(name) ? anchorOf(R) : deepOf(R, name); t = { lit: S.body, sh: S.sh, line: S.line, nuc: S.nuc, nucSh: S.nucSh, text, wash: R.wash }; }
+    else if (emph === 'context') {
+      const k = CONTEXT_LIFT[name] ?? 0;
+      t = { lit: toward(mix(R.wash, R.body, 0.3), 0.89, k), sh: toward(mix(R.wash, R.body, 0.58), 0.84, k), line: toward(mix(R.rim, R.body, 0.42), 0.6, k), nuc: toward(mix(R.body, R.mid, 0.3), 0.68, k), nucSh: toward(mix(R.body, R.mid, 0.55), 0.63, k), text: INK.type3, wash: R.wash };
+    }
     else t = { lit: R.wash, sh: mix(R.wash, R.body, 0.25), line: mix(R.rim, INK.plate, 0.6), nuc: mix(R.wash, R.body, 0.5), nucSh: mix(R.wash, R.body, 0.7), text: INK.type3, wash: R.wash };
     if (ov.any) t = { ...t, ...ov.any };
   }
@@ -240,12 +255,14 @@ export function membraneTone(entity, emph = 'subject') {
   const fixed = {
     cd8: ctx ? { head: '#9eb7d4', core: '#ebf1f6', tail: '#e0e7ee' } : { head: '#698eb8', core: '#ebf1f6', tail: '#e0e7ee' },
     thymocyte: ctx ? { head: '#9eb7d4', core: '#ebf1f6', tail: '#e0e7ee' } : { head: '#698eb8', core: '#ebf1f6', tail: '#e0e7ee' },
-    healthy: ctx ? { head: '#a99c91', core: '#f1ebe2', tail: '#d4c8bc' } : { head: '#6f6055', core: '#f1ebe2', tail: '#d4c8bc' },
+    healthy: ctx ? { head: '#a99c91', core: '#f1ebe2', tail: '#d4c8bc' } : { head: '#5e5046', core: '#f1ebe2', tail: '#d4c8bc' },
     cancer: ctx ? { head: '#b99fbb', core: '#f3e8f0', tail: '#eadbe6' } : { head: '#74417c', core: '#f3e8f0', tail: '#eadbe6' },
   }[name];
   if (fixed) return fixed;
   const R = ramp(name);
-  return ctx ? { head: toward(R.body, 0.76), core: R.wash, tail: mix(R.wash, R.body, 0.5) } : { head: tone(name, 'subject').lit, core: R.wash, tail: mix(R.wash, R.body, 0.6) };
+  // a subject's head groups: the darker of the ramp's mid-body mix and the cell's subject body
+  const a = mix(R.mid, R.body, 0.25), b = tone(name, 'subject').lit;
+  return ctx ? { head: R.body, core: R.wash, tail: mix(R.wash, R.body, 0.5) } : { head: oklab(a)[0] <= oklab(b)[0] ? a : b, core: R.wash, tail: mix(R.wash, R.body, 0.6) };
 }
 
 /** type sizes (px at 1 unit = 1 px) and line steps; the CSS classes are in css/focus.css */

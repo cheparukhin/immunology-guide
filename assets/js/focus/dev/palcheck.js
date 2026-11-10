@@ -9,7 +9,10 @@
 //   C4 pairs within a family: dE >= 0.08 (kill set 0.10, warm run 0.12)
 // The roster adds five scenes of cell anchors (C2/C3) and three scenes of molecular roles (C3/C4 on
 // ROLE { lit, sh, line }) for the roles it introduced.
-import { PALETTE, ROLE, ramp, mix, oklab, hexToRgb, rgbToHex, contrast } from '../tokens.js';
+// T2/T3: C2 and C3 on the fills cells are drawn in, tone(k, emph) { lit, nuc, line }, at subject and at
+// context emphasis, for the cells of each scene (tonecheck(); it takes any tone function, so two token
+// sets can be compared).
+import { PALETTE, ROLE, ramp, mix, oklab, hexToRgb, rgbToHex, contrast, tone } from '../tokens.js';
 
 const STAGE = '#F8F4EA';
 const lin = (c) => { c /= 255; return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); };
@@ -116,7 +119,35 @@ export function palcheck() {
     }
     families[`roles: ${name}`] = { min: +rmin.toFixed(3), minPair: rminPair, minCvd: +rcvd.toFixed(3), minCvdPair: rcvdPair, byDesign };
   }
-  return { fails, scenes, families };
+  return { fails, scenes, families, tones: tonecheck() };
+}
+
+// the cells of each scene that are drawn with tone() (molecules and signs are left out), and the cells of
+// the two figures that gather the most kinds
+const CELLS = new Set(['healthy', 'cancer', 'cd8', 'cd4', 'treg', 'bCell', 'nk', 'm1', 'm2', 'dendritic', 'neutrophil', 'mast', 'mdsc', 'fibroblast', 'endothelium', 'rbc', 'platelet', 'bacteria', 'virus']);
+const TONE_SCENES = {
+  ...Object.fromEntries([['tumour (palette test)', TME], ...Object.entries(SCENES)].map(([k, ks]) => [k, ks.filter((x) => CELLS.has(x))])),
+  'whole team (ch05)': ['healthy', 'virus', 'm1', 'nk', 'dendritic', 'cd4', 'cd8', 'bCell', 'endothelium', 'rbc'],
+  'brakes (ch05)': ['cd8', 'cd4', 'treg', 'dendritic', 'healthy'],
+};
+/** T2/T3 on tone(k, emph) { lit, nuc, line } for every scene, at subject and at context */
+export function tonecheck(toneFn = tone) {
+  const fails = { subject: [], context: [] }, scenes = {};
+  for (const emph of ['subject', 'context']) {
+    const T = (k) => { const t = toneFn(k, emph); return [t.lit, t.nuc, t.line]; };
+    for (const [name, ks] of Object.entries(TONE_SCENES)) {
+      let mn = Infinity, mc = Infinity, worst = '', worstC = '';
+      for (const [a, b] of combos(ks)) {
+        const n = pairDE(T(a), T(b)), c = Math.min(pairDE(T(a), T(b), 'deutan'), pairDE(T(a), T(b), 'protan'));
+        if (n < mn) { mn = n; worst = `${a}/${b}`; }
+        if (c < mc) { mc = c; worstC = `${a}/${b}`; }
+        if (n < 0.10) fails[emph].push(`T2 ${emph}, ${name}: ${a}/${b} ${n.toFixed(3)}`);
+        if (c < 0.05) fails[emph].push(`T3 ${emph}, ${name}: ${a}/${b} under CVD ${c.toFixed(3)}`);
+      }
+      scenes[`${emph}, ${name}`] = { min: +mn.toFixed(3), minPair: worst, minCvd: +mc.toFixed(3), minCvdPair: worstC };
+    }
+  }
+  return { fails, scenes };
 }
 
 export function printReport() {
@@ -127,6 +158,12 @@ export function printReport() {
   for (const v of Object.values(r.families)) for (const b of v.byDesign || []) lines.push(`  same by design: ${b}`);
   lines.push(`${r.fails.length} fails`);
   for (const f of r.fails) lines.push(`  ${f}`);
+  const t = r.tones;
+  for (const [k, v] of Object.entries(t.scenes)) lines.push(`tones  ${k}: min dE ${v.min} (${v.minPair}), under CVD ${v.minCvd} (${v.minCvdPair})`);
+  for (const emph of ['subject', 'context']) {
+    lines.push(`${t.fails[emph].length} tone fails at ${emph}`);
+    for (const f of t.fails[emph]) lines.push(`  ${f}`);
+  }
   console.log(lines.join('\n'));
   return r;
 }
