@@ -22,14 +22,19 @@ const MAP = path.join(STATES, '_sheet.json');
 const HELP = `Usage: node tools/set-sheet.mjs [options]
 
   --from <dir>         build the sheet from existing shots: <dir>/<id>/<id>-<state>-<viewport>-light.png
-                       (what shot.mjs --states <file> --out <dir>/<id> writes). Without it, each figure's
-                       state is shot through shot.mjs (stage crop, light theme) into <out>/set-sheet/<id>/
+                       (what shot.mjs --figure <id> --states tools/states/<id>.json --crop stage
+                       --out <dir>/<id> writes); <dir>/<id>/summary.json, shot.mjs's printed summary
+                       saved there, is read when present to flag states whose actions failed. Without
+                       it, each figure's state is shot through shot.mjs (stage crop, light theme) into
+                       <out>/set-sheet/<id>/
   --viewport <v>       desktop | mobile   (default desktop)
   --cols <n>           columns (default 5)
   --out <dir>          output directory (default tools/out)
 
   Which state: tools/states/_sheet.json, { "<figure id>": "<state name>" }, in sheet order. A built
-  figure (a tools/states/<id>.json) without an entry is skipped with a note.
+  figure (a tools/states/<id>.json) without an entry is skipped with a note; an entry with no shot
+  keeps its place as an empty captioned cell. Either, or a state whose actions failed, makes the
+  summary's ok false and the exit code 1.
   Files: <out>/set-sheet-<viewport>-colour.png and <out>/set-sheet-<viewport>-grey.png
 `;
 
@@ -57,58 +62,73 @@ if (opt.from && !fs.existsSync(opt.from)) fail(`--from: no directory ${opt.from}
 const map = JSON.parse(fs.readFileSync(MAP, 'utf8'));
 const built = fs.readdirSync(STATES).filter((f) => f.endsWith('.json') && !f.startsWith('_')).map((f) => f.slice(0, -5));
 const notes = built.filter((id) => !(id in map)).map((id) => `${id}: no entry in tools/states/_sheet.json, skipped`);
-const wanted = [];
-for (const [id, state] of Object.entries(map)) {
-  if (!built.includes(id)) { notes.push(`${id}: no tools/states/${id}.json, skipped`); continue; }
-  const names = JSON.parse(fs.readFileSync(path.join(STATES, `${id}.json`), 'utf8'));
-  if (!(Array.isArray(names) ? names : names.states).some((s) => s.name === state)) { notes.push(`${id}: no state "${state}" in tools/states/${id}.json, skipped`); continue; }
-  wanted.push({ id, state });
+// one cell per entry, in map order; a cell without a shot stays in place, empty
+const cells = Object.entries(map).map(([id, state]) => ({ id, state, failed: false }));
+const shoots = [];
+for (const c of cells) {
+  if (!built.includes(c.id)) { c.missing = `no tools/states/${c.id}.json`; continue; }
+  const names = JSON.parse(fs.readFileSync(path.join(STATES, `${c.id}.json`), 'utf8'));
+  if (!(Array.isArray(names) ? names : names.states).some((s) => s.name === c.state)) { c.missing = `no state "${c.state}" in tools/states/${c.id}.json`; continue; }
+  shoots.push(c);
 }
 const shotDir = opt.from || path.join(opt.out, 'set-sheet');
 const fileOf = ({ id, state }) => path.join(shotDir, id, `${id}-${state}-${opt.viewport}-light.png`);
 const shown = (f) => { const r = path.relative(process.cwd(), f); return r.startsWith('..') ? f : r; };
+// a state's failed actions in a shot.mjs summary (one run or a list of runs): its problems, notes
+// aside, and (for a run of that state alone) the run's error
+const failures = (summary, state, alone) => [summary].flat()
+  .filter((r) => r && (!r.viewport || r.viewport.startsWith(`${opt.viewport} `)) && (!r.theme || r.theme === 'light'))
+  .flatMap((r) => [...(r.problems || []).filter((p) => p.startsWith(`${state}: `) && !p.includes(': note: ')), ...(alone && r.error ? [r.error.split('\n')[0]] : [])]);
 
 // ------------------------------------------------------------------ shoot (unless --from)
-function shoot({ id, state }) {
-  fs.rmSync(fileOf({ id, state }), { force: true });   // a failed shoot must not leave an old shot in the sheet
-  const args = [path.join(TOOLS, 'shot.mjs'), '--figure', id, '--states', path.join(STATES, `${id}.json`), '--state', state,
-    '--viewport', opt.viewport, '--theme', 'light', '--crop', 'stage', '--out', path.join(shotDir, id)];
+function shoot(c) {
+  fs.rmSync(fileOf(c), { force: true });   // a failed shoot must not leave an old shot in the sheet
+  const args = [path.join(TOOLS, 'shot.mjs'), '--figure', c.id, '--states', path.join(STATES, `${c.id}.json`), '--state', c.state,
+    '--viewport', opt.viewport, '--theme', 'light', '--crop', 'stage', '--out', path.join(shotDir, c.id)];
   return new Promise((resolve) => {
     execFile(process.execPath, args, { cwd: ROOT, maxBuffer: 64 << 20 }, (err, stdout) => {
       let r = null;
       try { r = JSON.parse(stdout); } catch { /* reported below */ }
-      const problems = [...(r?.problems || []), ...(r?.error ? [r.error.split('\n')[0]] : [])];
-      if (!r) problems.push(String(err?.message || 'shot.mjs printed no summary').split('\n')[0]);
-      resolve(problems.map((p) => `${id}: ${p}`));
+      resolve(r ? failures(r, c.state, true) : [String(err?.message || 'shot.mjs printed no summary').split('\n')[0]]);
     });
   });
 }
-if (!opt.from && wanted.length) {
-  const queue = wanted.slice();
-  const work = async () => { for (let w; (w = queue.shift());) notes.push(...(await shoot(w))); };
-  await Promise.all(Array.from({ length: Math.min(3, wanted.length) }, work));
+if (!opt.from && shoots.length) {
+  const queue = shoots.slice();
+  const work = async () => { for (let c; (c = queue.shift());) c.problems = await shoot(c); };
+  await Promise.all(Array.from({ length: Math.min(3, shoots.length) }, work));
+} else {
+  for (const c of shoots) {
+    const f = path.join(shotDir, c.id, 'summary.json');
+    try { c.problems = failures(JSON.parse(fs.readFileSync(f, 'utf8')), c.state, false); } catch { c.problems = []; }
+  }
 }
-const cells = wanted.filter((w) => {
-  if (fs.existsSync(fileOf(w))) return true;
-  notes.push(`${w.id}: no shot ${shown(fileOf(w))}, skipped`);
-  return false;
-});
-if (!cells.length) fail(`No shots to lay out.\n${notes.join('\n')}`);
+for (const c of cells) {
+  if (!c.missing && !fs.existsSync(fileOf(c))) c.missing = `no shot ${shown(fileOf(c))}`;
+  if (c.missing) notes.push(`${c.id}: ${c.missing}; left an empty cell`);
+  if (c.problems?.length) { c.failed = true; notes.push(...c.problems.map((p) => `${c.id}: action failed, shot laid out as it stopped: ${p}`)); }
+}
+if (cells.every((c) => c.missing)) fail(`No shots to lay out.\n${notes.join('\n')}`);
+const ok = !notes.length;
 
 // ------------------------------------------------------------------ lay out and capture
 // Each cell is the shot scaled to the column width (its aspect kept, nothing cropped) over the
-// figure id. Rows align at the top. The page is served from memory, the shots from disk.
+// figure id and state; a cell without a shot is an empty outlined box of a typical stage's shape.
+// Rows align at the top. The page is served from memory, the shots from disk.
 const CELL = opt.viewport === 'desktop' ? 440 : 230;   // column width, CSS px
+const EMPTY = opt.viewport === 'desktop' ? '16 / 10' : '2 / 5';
 const GAP = 18, PAD = 24;
 const esc = (s) => s.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
+const caption = (c) => `${esc(c.id)} · ${esc(c.state)}${c.missing ? ' (no shot)' : c.failed ? ' (an action failed)' : ''}`;
 const sheetHtml = (grey) => `<!doctype html><html><head><meta charset="utf-8"><title>Set sheet</title><style>
   html, body { margin: 0; background: #fff; }
   .sheet { display: grid; grid-template-columns: repeat(${opt.cols}, ${CELL}px); gap: ${GAP}px; padding: ${PAD}px; align-items: start; width: max-content; }
   figure { margin: 0; }
   img { display: block; width: 100%; height: auto; ${grey ? 'filter: grayscale(1);' : ''} }
-  figcaption { margin-top: 5px; font: 12px/1.3 -apple-system, "Helvetica Neue", Arial, sans-serif; color: #333; }
+  .empty { aspect-ratio: ${EMPTY}; border: 1px dashed #999; box-sizing: border-box; }
+  figcaption { margin-top: 5px; font: 12px/1.3 -apple-system, "Helvetica Neue", Arial, sans-serif; color: #333; overflow-wrap: anywhere; }
 </style></head><body><div class="sheet">
-${cells.map((c, i) => `<figure><img src="/shot/${i}.png" alt=""><figcaption>${esc(c.id)}</figcaption></figure>`).join('\n')}
+${cells.map((c, i) => `<figure>${c.missing ? '<div class="empty"></div>' : `<img src="/shot/${i}.png" alt="">`}<figcaption>${caption(c)}</figcaption></figure>`).join('\n')}
 </div></body></html>`;
 
 fs.mkdirSync(opt.out, { recursive: true });
@@ -135,4 +155,8 @@ try {
 } finally {
   await browser.close();
 }
-console.log(JSON.stringify({ viewport: opt.viewport, cols: opt.cols, from: opt.from ? shown(opt.from) : null, cells: cells.map((c) => `${c.id} ${c.state}`), notes, files }, null, 2));
+console.log(JSON.stringify({
+  viewport: opt.viewport, cols: opt.cols, from: opt.from ? shown(opt.from) : null,
+  cells: cells.map((c) => `${c.id} ${c.state}${c.missing ? ' (no shot)' : c.failed ? ' (an action failed)' : ''}`), notes, files, ok,
+}, null, 2));
+if (!ok) process.exitCode = 1;

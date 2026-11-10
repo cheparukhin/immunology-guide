@@ -17,6 +17,8 @@
 // `ok` is true when the six checks from `small` to `onArt` are empty.
 //
 // Text load, for review only (it never changes `ok`): the text a reader sees on the stage now.
+// `words` is the number to compare across figures; `blocks` is approximate (`blockTexts` shows how
+// each state was grouped).
 //   words       words of visible text, leaving out an open name card (the reader asked for it)
 //               and domain names. A word is a run between spaces holding a letter or a digit, so
 //               "…" or a lone "+" is not one and a numbered badge's digit is; a row of single
@@ -25,12 +27,13 @@
 //   blocks      separate text blocks: labels, headings, notes, readout captions, numbered badges,
 //               HUD tags. A label() is one block, and two labels are never one. A <text> element
 //               is one block (lines() sets a multi-line block as one). Other <text> elements join
-//               a block when they read as part of it: stacked on a shared left edge, centre or
-//               right edge, the next line's box starting at most 0.3 em below the last (a name
-//               set over its gloss with two text() calls; a numbered key's items stand further
-//               apart), or on one line at most 1.25 em apart (a value and its caption, a badge
-//               and the name beside it). Domain names are not blocks.
-//   blockTexts  each block's text, shortened, with its word count, to check the grouping
+//               a block when they read as part of it: stacked with the same text-anchor on the
+//               same anchor point (left edge, centre or right edge), the next line's box starting
+//               at most 0.3 em below the last (a name set over its gloss with two text() calls; a
+//               numbered key's items stand further apart), or sharing a baseline (line bottoms
+//               within 0.3 em) at most 1.25 em apart (a badge and the name beside it). Domain
+//               names are not blocks.
+//   blockTexts  each block's text, shortened, with its word count
 // Counted text is visible by the checks' rules (opacity, not under an open card) and meets the
 // stage. When the audit covers a whole stage (no root, or a root holding the stage), the stage's
 // HTML text outside its svgs counts too, one block per element: the HUD's tags and clock pills.
@@ -197,7 +200,7 @@ const union = (bs) => ({ l: Math.min(...bs.map((b) => b.l)), r: Math.max(...bs.m
 /**
  * The visible text of one svg (T: its leaves left after the visibility rules) as pieces, one per
  * <text> element that meets the stage: its leaves' text joined line by line, its word count, its
- * box (the leaves' boxes as laid out), its largest size, and the label it belongs to.
+ * box and each line's bottom (as laid out), its text-anchor, its largest size, and its label.
  */
 function textPieces(T, sr) {
   const stage = { l: sr.left, r: sr.right, t: sr.top, b: sr.bottom };
@@ -210,35 +213,34 @@ function textPieces(T, sr) {
   const out = [];
   for (const [el, ls] of byEl) {
     const lines = new Map();
-    for (const t of ls) lines.set(t.line, (lines.get(t.line) || '') + t.full);
-    const str = snippet([...lines.values()].join(' '), Infinity);
+    for (const t of ls) {
+      const L = lines.get(t.line) || { s: '', b: -Infinity };
+      lines.set(t.line, { s: L.s + t.full, b: Math.max(L.b, t.rect.b) });
+    }
+    const str = snippet([...lines.values()].map((L) => L.s).join(' '), Infinity);
     const n = wordCount(str);
-    if (n) out.push({ el, str, n, box: union(ls.map((t) => t.rect)), px: Math.max(...ls.map((t) => t.px)), dom: ls[0].dom, owner: ls[0].owner, badge: !!el.closest('.fk-badge') });
+    if (n) {
+      out.push({
+        el, str, n, box: union(ls.map((t) => t.rect)), bottoms: [...lines.values()].map((L) => L.b), anchor: getComputedStyle(el).textAnchor,
+        px: Math.max(...ls.map((t) => t.px)), dom: ls[0].dom, owner: ls[0].owner, badge: !!el.closest('.fk-badge'),
+      });
+    }
   }
   return out;
 }
 
-/**
- * pieces → blocks. A label's pieces are one block, and two labels are never one. Other pieces join
- * when they read as one block: stacked on a shared left edge, centre or right edge with the next
- * line's box starting at most 0.3 em below the last one's (a name and its gloss set with two
- * text() calls; the gap between a numbered key's items is wider), or on one line at most 1.25 em
- * apart (a value and its caption, a badge and the name beside it); a chain of such links never joins
- * two labels. Within a block, a row of single letters set one per <text> element on one line (a DNA
- * or peptide sequence) counts as one word; digits, such as badges, count one each.
- */
+/** pieces → blocks, by the rules for `blocks` and `words` in this file's header */
 function textBlocks(P) {
+  const edge = (p) => (p.anchor === 'middle' ? (p.box.l + p.box.r) / 2 : p.anchor === 'end' ? p.box.r : p.box.l);
   const stacked = (a, b) => {
     const A = a.box, B = b.box, em = Math.min(a.px, b.px);
     const gap = Math.max(A.t, B.t) - (A.t <= B.t ? A.b : B.b);
-    const aligned = Math.abs(A.l - B.l) <= 2 || Math.abs(A.r - B.r) <= 2 || Math.abs(A.l + A.r - B.l - B.r) <= 4;
-    return aligned && gap <= 0.3 * em && gap >= -0.6 * em;
+    return a.anchor === b.anchor && Math.abs(edge(a) - edge(b)) <= 2 && gap <= 0.3 * em && gap >= -0.6 * em;
   };
   const inline = (a, b) => {
-    const A = a.box, B = b.box;
-    const ov = Math.min(A.b, B.b) - Math.max(A.t, B.t);
-    const side = Math.max(A.l, B.l) - Math.min(A.r, B.r);
-    return ov >= 0.5 * Math.min(A.b - A.t, B.b - B.t) && side <= 1.25 * Math.max(a.px, b.px);
+    const em = Math.min(a.px, b.px);
+    const side = Math.max(a.box.l, b.box.l) - Math.min(a.box.r, b.box.r);
+    return side <= 1.25 * Math.max(a.px, b.px) && a.bottoms.some((y) => b.bottoms.some((z) => Math.abs(y - z) <= 0.3 * em));
   };
   const groups = clusters(P, (a, b) => (a.owner && b.owner ? a.owner === b.owner : stacked(a, b) || inline(a, b)), (p) => p.owner);
   return groups.map((ps) => {
@@ -373,6 +375,6 @@ export function audit(root = null, { min = 12, art = true } = {}) {
   rep.blocks = blocks.length;
   rep.blockTexts = blocks.map((b) => `${snippet(b.str, 48)}${b.str.length > 48 ? '…' : ''} (${b.n})`);
   if (rep.min === Infinity) rep.min = null;
-  rep.ok =!rep.small.length && !rep.overlaps.length && !rep.offStage.length && !rep.crossings.length && !rep.throughText.length && !rep.onArt.length;
+  rep.ok = !rep.small.length && !rep.overlaps.length && !rep.offStage.length && !rep.crossings.length && !rep.throughText.length && !rep.onArt.length;
   return rep;
 }
