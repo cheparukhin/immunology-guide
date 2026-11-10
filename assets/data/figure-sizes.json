@@ -237,16 +237,16 @@
   },
   "ch05-exhaustion": {
     "desktop": {
-      "aspect": 1.5158,
-      "extra": 28
+      "aspect": 1.5652,
+      "extra": 18
     },
     "mobile": {
-      "aspect": 0.3203,
-      "extra": 28
+      "aspect": 0.3512,
+      "extra": 19
     },
     "tablet": {
-      "aspect": 0.6897,
-      "extra": 28
+      "aspect": 0.6787,
+      "extra": 18
     }
   },
   "ch05-kill": {
