@@ -1,0 +1,23 @@
+{
+  "ch02-pattern-recognition": "bacterium-surface",
+  "ch02-inflammation": "s7-stick-squeeze",
+  "ch02-nk-missing-self": "cancer-emptied-window-killed",
+  "ch03-vdj": "s3-dj-junction",
+  "ch03-clonal-selection": "s3-expansion",
+  "ch03-antibody": "nk-with",
+  "ch04-mhc1-pathway": "virus-s4-load",
+  "ch04-peptide-plus-groove": "s2-ana-p1-t1-recognized",
+  "ch04-cross-presentation": "step3-with-cross-presentation",
+  "ch04-lymph-node-search": "still-match-found",
+  "ch04-three-signals": "step3-instruction-killers",
+  "ch05-thymus": "step4-negative",
+  "ch05-kill": "step4-fire-pores",
+  "ch05-brakes": "s2-ctla4-outcompetes-cd28",
+  "ch05-exhaustion": "s2-chronic-wearing-out",
+  "ch05-whole-team": "step6-killers-antibodies-clear",
+  "ch07-immunoediting": "equilibrium",
+  "ch07-cycle": "tour1-overview",
+  "ch07-tme": "excluded",
+  "ch08-blockade": "anti-pd1",
+  "ch08-two-brakes": "step5-both-drugs"
+}

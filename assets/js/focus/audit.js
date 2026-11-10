@@ -14,6 +14,27 @@
 //               listed as haloOnArt for review) and text marked data-fk-ok are exempt.
 //   domains     domain names inside molecules (class fk-dom), listed with their size, for review
 // Text covered by an open name card (name.js) is hidden, so it is left out of every check.
+// `ok` is true when the six checks from `small` to `onArt` are empty.
+//
+// Text load, for review only (it never changes `ok`): the text a reader sees on the stage now.
+//   words       words of visible text, leaving out an open name card (the reader asked for it)
+//               and domain names. A word is a run between spaces holding a letter or a digit, so
+//               "…" or a lone "+" is not one and a numbered badge's digit is; a row of single
+//               letters set one per <text> element on one line (a DNA sequence) is one word.
+//   domainWords the same count over domain names (fk-dom)
+//   blocks      separate text blocks: labels, headings, notes, readout captions, numbered badges,
+//               HUD tags. A label() is one block, and two labels are never one. A <text> element
+//               is one block (lines() sets a multi-line block as one). Other <text> elements join
+//               a block when they read as part of it: stacked on a shared left edge, centre or
+//               right edge, the next line's box starting at most 0.3 em below the last (a name
+//               set over its gloss with two text() calls; a numbered key's items stand further
+//               apart), or on one line at most 1.25 em apart (a value and its caption, a badge
+//               and the name beside it). Domain names are not blocks.
+//   blockTexts  each block's text, shortened, with its word count, to check the grouping
+// Counted text is visible by the checks' rules (opacity, not under an open card) and meets the
+// stage. When the audit covers a whole stage (no root, or a root holding the stage), the stage's
+// HTML text outside its svgs counts too, one block per element: the HUD's tags and clock pills.
+// Visually hidden text (the screen-reader description) does not count.
 // Run it from the console (window.__fk.audit()), from tools/shot.mjs, or in code.
 const EPS = 0.75;
 
@@ -26,7 +47,7 @@ function opacityOf(node, stop, cache = null) {
   cache?.set(node, o);
   return o;
 }
-const words = (s) => s.replace(/\s+/g, ' ').trim().slice(0, 32);
+const snippet = (s, n = 32) => s.replace(/\s+/g, ' ').trim().slice(0, n);
 const OWNERS = '[data-fk-label], .fk-badge, .fk-card';
 
 function textLeaves(svg) {
@@ -41,7 +62,9 @@ function textLeaves(svg) {
       const m = (s.getScreenCTM && s.getScreenCTM()) || t.getScreenCTM();
       const px = parseFloat(getComputedStyle(s).fontSize) * Math.hypot(m.a, m.b);
       out.push({
-        el: t, text: words(s.textContent), px: Math.round(px * 10) / 10,
+        el: t, text: snippet(s.textContent), px: Math.round(px * 10) / 10,
+        full: s.textContent, line: (s !== t && s.closest('tspan[x], tspan[y]')) || t,
+        rect: { l: r.left, r: r.right, t: r.top, b: r.bottom },
         dom: t.classList.contains('fk-dom'),
         halo: t.classList.contains('fk-halo') || !!s.classList?.contains('fk-halo'),
         ok: t.hasAttribute('data-fk-ok') || !!t.closest('[data-fk-ok]'),
@@ -166,6 +189,111 @@ const what = (el) => {
   return `a ${el.tagName.toLowerCase()}${d ? ` (${d.slice(0, 18)}…)` : ''}`;
 };
 
+// ------------------------------------------------------------------ text load (for review)
+const HAS_WORD = /[\p{L}\p{N}]/u;
+const wordCount = (s) => s.split(/\s+/).filter((w) => HAS_WORD.test(w)).length;
+const union = (bs) => ({ l: Math.min(...bs.map((b) => b.l)), r: Math.max(...bs.map((b) => b.r)), t: Math.min(...bs.map((b) => b.t)), b: Math.max(...bs.map((b) => b.b)) });
+
+/**
+ * The visible text of one svg (T: its leaves left after the visibility rules) as pieces, one per
+ * <text> element that meets the stage: its leaves' text joined line by line, its word count, its
+ * box (the leaves' boxes as laid out), its largest size, and the label it belongs to.
+ */
+function textPieces(T, sr) {
+  const stage = { l: sr.left, r: sr.right, t: sr.top, b: sr.bottom };
+  const byEl = new Map();
+  for (const t of T) {
+    if (t.card || !boxesMeet(t.rect, stage)) continue;
+    if (!byEl.has(t.el)) byEl.set(t.el, []);
+    byEl.get(t.el).push(t);
+  }
+  const out = [];
+  for (const [el, ls] of byEl) {
+    const lines = new Map();
+    for (const t of ls) lines.set(t.line, (lines.get(t.line) || '') + t.full);
+    const str = snippet([...lines.values()].join(' '), Infinity);
+    const n = wordCount(str);
+    if (n) out.push({ el, str, n, box: union(ls.map((t) => t.rect)), px: Math.max(...ls.map((t) => t.px)), dom: ls[0].dom, owner: ls[0].owner, badge: !!el.closest('.fk-badge') });
+  }
+  return out;
+}
+
+/**
+ * pieces → blocks. A label's pieces are one block, and two labels are never one. Other pieces join
+ * when they read as one block: stacked on a shared left edge, centre or right edge with the next
+ * line's box starting at most 0.3 em below the last one's (a name and its gloss set with two
+ * text() calls; the gap between a numbered key's items is wider), or on one line at most 1.25 em
+ * apart (a value and its caption, a badge and the name beside it); a chain of such links never joins
+ * two labels. Within a block, a row of single letters set one per <text> element on one line (a DNA
+ * or peptide sequence) counts as one word; digits, such as badges, count one each.
+ */
+function textBlocks(P) {
+  const stacked = (a, b) => {
+    const A = a.box, B = b.box, em = Math.min(a.px, b.px);
+    const gap = Math.max(A.t, B.t) - (A.t <= B.t ? A.b : B.b);
+    const aligned = Math.abs(A.l - B.l) <= 2 || Math.abs(A.r - B.r) <= 2 || Math.abs(A.l + A.r - B.l - B.r) <= 4;
+    return aligned && gap <= 0.3 * em && gap >= -0.6 * em;
+  };
+  const inline = (a, b) => {
+    const A = a.box, B = b.box;
+    const ov = Math.min(A.b, B.b) - Math.max(A.t, B.t);
+    const side = Math.max(A.l, B.l) - Math.min(A.r, B.r);
+    return ov >= 0.5 * Math.min(A.b - A.t, B.b - B.t) && side <= 1.25 * Math.max(a.px, b.px);
+  };
+  const groups = clusters(P, (a, b) => (a.owner && b.owner ? a.owner === b.owner : stacked(a, b) || inline(a, b)), (p) => p.owner);
+  return groups.map((ps) => {
+    ps.sort((a, b) => a.box.t - b.box.t || a.box.l - b.box.l);
+    const letter = (p) => p.str.length === 1 && /\p{L}/u.test(p.str) && !p.badge;
+    const single = ps.filter(letter), rest = ps.filter((p) => !letter(p));
+    const n = rest.reduce((s, p) => s + p.n, 0) + clusters(single, inline).length;
+    return { str: ps.map((p) => p.str).join(' / '), n };
+  });
+}
+/**
+ * the items as groups, two items sharing a group when `link` holds between them (or a chain of
+ * links); with `key`, a group never takes items of two different non-null keys (two labels)
+ */
+function clusters(items, link, key = () => null) {
+  const up = items.map((_, i) => i), own = items.map(key);
+  const find = (i) => (up[i] === i ? i : (up[i] = find(up[i])));
+  for (let i = 0; i < items.length; i++) for (let j = i + 1; j < items.length; j++) {
+    if (!link(items[i], items[j])) continue;
+    const a = find(i), b = find(j);
+    if (a === b || (own[a] && own[b] && own[a] !== own[b])) continue;
+    up[a] = b;
+    own[b] = own[b] || own[a];
+  }
+  const groups = new Map();
+  items.forEach((p, i) => { const k = find(i); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(p); });
+  return [...groups.values()];
+}
+
+/** HTML text on a stage outside its svgs (the HUD's tags and clock pills): one block per element */
+function htmlBlocks(stage) {
+  const out = [];
+  const sr = stage.getBoundingClientRect(), box = { l: sr.left, r: sr.right, t: sr.top, b: sr.bottom };
+  const byEl = new Map();
+  const walk = document.createTreeWalker(stage, NodeFilter.SHOW_TEXT);
+  for (let n = walk.nextNode(); n; n = walk.nextNode()) {
+    const p = n.parentElement;
+    if (!p || !n.textContent.trim() || p.closest('svg, .fig__fallback')) continue;
+    if (opacityOf(p, stage) < 0.05) continue;
+    // visually hidden (clipped to a pixel, as screen-reader text is) or off the stage: not seen
+    let clipped = false;
+    for (let a = p; a && a !== stage && !clipped; a = a.parentElement) {
+      const b = a.getBoundingClientRect();
+      clipped = (b.width <= 1 || b.height <= 1) && getComputedStyle(a).overflow !== 'visible';
+    }
+    const rg = document.createRange();
+    rg.selectNodeContents(n);
+    const r = rg.getBoundingClientRect();
+    if (clipped || r.width <= 1 || r.height <= 1 || !boxesMeet({ l: r.left, r: r.right, t: r.top, b: r.bottom }, box)) continue;
+    byEl.set(p, (byEl.get(p) || '') + n.textContent);
+  }
+  for (const s of byEl.values()) { const str = snippet(s, Infinity), n = wordCount(str); if (n) out.push({ str, n }); }
+  return out;
+}
+
 /** audit(root = every Focus svg on the page, { min = 12, art = true }) → report */
 export function audit(root = null, { min = 12, art = true } = {}) {
   let svgs;
@@ -176,7 +304,9 @@ export function audit(root = null, { min = 12, art = true } = {}) {
     // a stage drawn without the kit: audit its outermost svgs
     if (!svgs.length) svgs = [...root.querySelectorAll('svg')].filter((s) => !s.parentElement?.closest('svg'));
   }
-  const rep = { texts: 0, min: Infinity, small: [], overlaps: [], offStage: [], crossings: [], throughText: [], onArt: [], haloOnArt: [], domains: [] };
+  const rep = { texts: 0, min: Infinity, small: [], overlaps: [], offStage: [], crossings: [], throughText: [], onArt: [], haloOnArt: [], domains: [], words: 0, domainWords: 0, blocks: 0, blockTexts: [] };
+  const blocks = [];
+  const stages = new Set();
   for (const svg of svgs) {
     const sr = svg.getBoundingClientRect();
     if (!sr.width) continue;
@@ -186,6 +316,11 @@ export function audit(root = null, { min = 12, art = true } = {}) {
     const cards = [...svg.querySelectorAll('.fk-card-plate')].filter((r) => opacityOf(r, svg) > 0.5).map((r) => { const b = r.getBoundingClientRect(); return { l: b.left, r: b.right, t: b.top, b: b.bottom }; });
     const T = all.filter((t) => t.card || !cards.some((c) => boxesMeet(c, t.box)));
     rep.texts += T.length;
+    const pieces = textPieces(T, sr);
+    for (const p of pieces) if (p.dom) rep.domainWords += p.n;
+    blocks.push(...textBlocks(pieces.filter((p) => !p.dom)));
+    const stage = svg.closest('.fig__stage');
+    if (stage && (!root || root.contains(stage))) stages.add(stage);
     for (const t of T) {
       if (t.dom) { rep.domains.push(`${t.text} ${t.px}px`); continue; }
       rep.min = Math.min(rep.min, t.px);
@@ -233,7 +368,11 @@ export function audit(root = null, { min = 12, art = true } = {}) {
       if (hits >= 2) (t.halo ? rep.haloOnArt : rep.onArt).push(`"${t.text}" on ${what(on.el)}`);
     }
   }
+  for (const st of stages) blocks.push(...htmlBlocks(st));
+  rep.words = blocks.reduce((s, b) => s + b.n, 0);
+  rep.blocks = blocks.length;
+  rep.blockTexts = blocks.map((b) => `${snippet(b.str, 48)}${b.str.length > 48 ? '…' : ''} (${b.n})`);
   if (rep.min === Infinity) rep.min = null;
-  rep.ok = !rep.small.length && !rep.overlaps.length && !rep.offStage.length && !rep.crossings.length && !rep.throughText.length && !rep.onArt.length;
+  rep.ok =!rep.small.length && !rep.overlaps.length && !rep.offStage.length && !rep.crossings.length && !rep.throughText.length && !rep.onArt.length;
   return rep;
 }

@@ -66,7 +66,7 @@ node tools/shot.mjs --help
 
 The JSON summary (printed every time; one object per viewport × theme × target) includes `consoleErrors`, `consoleWarnings`, `pageErrors`, `failedRequests`, `overflow` (`detected`, document width, the elements sticking out), `figures` (`mounted`, `failed` with error, `pending`), `screenshots`, `problems` (states actions that failed), `audit` and `ok` (true when all of these are clean). Open the PNGs to review them; `tools/out/` is scratch space. Exit code 1 only when a run could not finish.
 
-**Focus label audit.** For a figure on a Focus stage (`data-stage="focus"`), every shot also runs the kit's audit (`assets/js/focus/audit.js`, measured in the page) on its stage: `audit.<figure id>.<state or shot>` holds `texts`, `min` (smallest rendered px), `small` (text under 12 px), `overlaps`, `offStage`, `crossings` (leaders crossing), `throughText` (a leader through another label), `onArt` (text on drawn art), `haloOnArt` (haloed text on art, for review), `domains` (domain names, for review) and `ok`. In named shots (`--states`, `--compare`) the mouse moves to the page corner before the figure is recentred and before the audit, and a name card left open by a hover is cleared; a pinned card (a tap, click or Enter among the state's actions) and a keyboard-focus preview are part of the state and stay. Without `--figure`, every Focus figure on the page is audited once, under `page`. The audit reads only the kit's `svg.fk-svg`; a Focus stage drawn without the kit reports `texts: 0` and a note.
+**Focus label audit.** For a figure on a Focus stage (`data-stage="focus"`), every shot also runs the kit's audit (`assets/js/focus/audit.js`, measured in the page) on its stage: `audit.<figure id>.<state or shot>` holds `texts`, `min` (smallest rendered px), `small` (text under 12 px), `overlaps`, `offStage`, `crossings` (leaders crossing), `throughText` (a leader through another label), `onArt` (text on drawn art), `haloOnArt` (haloed text on art, for review), `domains` (domain names, for review) and `ok`, then the text load, for review (it never changes `ok`): `words` (words of visible text on the stage, leaving out an open name card and domain names), `blocks` (separate text blocks: labels, headings, notes, readout captions, numbered badges, HUD tags), `domainWords` and `blockTexts` (each block's text with its word count, to check the grouping); the counting rules are in `assets/js/focus/README.md`. In named shots (`--states`, `--compare`) the mouse moves to the page corner before the figure is recentred and before the audit, and a name card left open by a hover is cleared; a pinned card (a tap, click or Enter among the state's actions) and a keyboard-focus preview are part of the state and stay. Without `--figure`, every Focus figure on the page is audited once, under `page`. The checks read only the kit's `svg.fk-svg` (the text load also counts the stage's HTML tags and clock pills); a Focus stage drawn without the kit reports `texts: 0` and a note.
 
 **States files** (`--states`): a JSON array (or `{ "states": [...] }`) of `{ "name": "excluded", "actions": [ ... ], "wait": 1200 }`. Every state starts from a fresh page load; actions run in order, each with its own `"wait"` (ms after it, default 400); `wait` on the state is the settle before the shot (default 800). Names are `[A-Za-z0-9_.-]`. Actions, all scoped to the figure:
 
@@ -84,6 +84,24 @@ The JSON summary (printed every time; one object per viewport × theme × target
 Examples: `explorations/round6/focus-build/tools/states/*.json`. Files are named `<id>-<state>-<viewport>-<theme>.png`.
 
 **Compare** (`--compare [ref]`): `git archive <ref>` is extracted to `tools/out/compare/<ref>-<sha>/` (reused until the ref moves; no worktree, the checkout is untouched) and served on a second port. The same page (or the page holding `--figure` in each tree), figure and states are shot from both, as `<id>-<state>-<branch|main>-<viewport>-<theme>.png` (state `default` for a plain shot, `00`, `01`… for `--click` runs; a ref other than `main` is named after itself). The ref holds only committed work, so `--compare main` on `main` itself shows your uncommitted changes against the last commit. Pixel-identical pairs mean nothing visible changed: `cmp a.png b.png`.
+
+## set-sheet.mjs: the Focus figures side by side
+
+```bash
+node tools/set-sheet.mjs                                   # shoot each key state, desktop, 5 columns
+node tools/set-sheet.mjs --viewport mobile --cols 7
+node tools/set-sheet.mjs --from explorations/redraw/_baseline --out explorations/redraw/_baseline/sheets
+```
+A contact sheet of the built Focus figures, one key state each, so the set can be read at a glance: how dark and how large each figure's subject is beside the others. The state for each figure comes from `tools/states/_sheet.json` (`{ "<figure id>": "<state name>" }`, in sheet order): a state with the mechanism in full view, not an empty first step or a naming card. A built figure (a `tools/states/<id>.json`) without an entry is skipped with a note.
+
+| Option | |
+|---|---|
+| `--from <dir>` | lay out shots that already exist, `<dir>/<id>/<id>-<state>-<viewport>-light.png` (what `shot.mjs --states tools/states/<id>.json --out <dir>/<id>` writes). Without it, each state is shot through `shot.mjs` (stage crop, light theme) into `<out>/set-sheet/<id>/` |
+| `--viewport` | `desktop` (default) or `mobile` |
+| `--cols N` | columns (default 5) |
+| `--out <dir>` | output directory (default `tools/out/`) |
+
+It writes `set-sheet-<viewport>-colour.png` and `set-sheet-<viewport>-grey.png`, the same sheet through a CSS `grayscale(1)` filter (luminance only). Each cell is the stage shot scaled to the column width (440 px desktop, 230 px mobile) with its aspect kept and nothing cropped, over the figure id; rows align at the top. The JSON summary lists the cells, the notes (skipped figures, failed shots) and the files.
 
 ## measure-figures.mjs: reserve figure space (no layout shift)
 
@@ -173,7 +191,9 @@ The site is plain static files with relative paths: no build step at serve time,
 ```
 tools/
   build-content.mjs   drafts → pages, glossary.json, sources.json
-  shot.mjs            screenshots + diagnostics, states, Focus label audit, compare with main
+  shot.mjs            screenshots + diagnostics, states, Focus label audit and text load, compare with main
+  set-sheet.mjs       contact sheet of the Focus figures (one key state each), colour and greyscale
+  states/             a states file per built Focus figure (<id>.json); _sheet.json: set-sheet.mjs's key states
   check.mjs           site-wide checks
   stepper-check.mjs   stepper consistency
   measure-figures.mjs mounted figure sizes → assets/data/figure-sizes.json
@@ -182,5 +202,5 @@ tools/
   vendor.mjs          fonts + GSAP vendoring
   lib/template.mjs    page shell (header, footer, <head>); shared by the build
   lib/server.mjs      ephemeral static server, viewports, probes
-  out/                screenshots (scratch); out/compare/: git-archive trees for shot.mjs --compare
+  out/                screenshots (scratch); out/compare/: git-archive trees for shot.mjs --compare; out/set-sheet/: set-sheet.mjs's shots
 ```

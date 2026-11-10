@@ -181,8 +181,9 @@ function scoped(sel) {
 /**
  * The Focus kit's label audit (assets/js/focus/audit.js) over every figure on a Focus stage
  * (or just `id`), run in the page: { <figure id>: { texts, min, small, overlaps, offStage,
- * crossings, throughText, onArt, haloOnArt, domains, ok } }. Uses window.__fk.audit when the kit has loaded,
- * else imports the audit from the served root (a root without the kit reports null).
+ * crossings, throughText, onArt, haloOnArt, domains, ok, words, blocks, domainWords, blockTexts } }
+ * (the last four are the text load, for review; they never change ok). Uses window.__fk.audit when
+ * the kit has loaded, else imports the audit from the served root (a root without the kit reports null).
  */
 const auditProbe = async ([id, rootUrl]) => {
   const figs = [...document.querySelectorAll(id ? `figure[data-figure="${id}"]` : 'figure.fig[data-figure]')];
@@ -199,6 +200,7 @@ const auditProbe = async ([id, rootUrl]) => {
     out[f.dataset.figure] = {
       texts: r.texts, min: r.min, small: r.small, overlaps: r.overlaps, offStage: r.offStage,
       crossings: r.crossings, throughText: r.throughText, onArt: r.onArt, haloOnArt: r.haloOnArt, domains: r.domains, ok: r.ok,
+      words: r.words, blocks: r.blocks, domainWords: r.domainWords, blockTexts: r.blockTexts,
       ...(r.texts ? {} : { note: 'no text in a kit SVG (svg.fk-svg) on this stage: nothing audited' }),
     };
   }
