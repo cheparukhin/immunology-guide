@@ -12,18 +12,19 @@
 // with three numbers: the contacts made (with the rate the clock counts by), the real odds in large
 // type with the demo's beside them (rule 18), and either one dot per contact or "Now the real odds":
 // the same 100,000 contacts shared by 1, 10 or 100 dendritic cells, the waits as bars on one scale
-// (on phones that panel is a card under the stage, as on main). Glosses, the odds' assumptions and
-// the closing remark live in name cards and the caption, not on the stage. Once the match is shown
-// the crowd steps back to faint and the node's context names give way, so the match leads.
-// The crowd is the kit's canvas crowd(), kept out of every label's slot (the audit cannot see it).
+// (on phones that panel is a card under the stage, as on main). Labels carry names and a few working
+// words; the longer glosses live in name cards, and the odds' assumptions and closing remark in the
+// caption. Once the match is found the crowd steps back to faint, so the match leads; while it is
+// being fast-forwarded the node's context names give way. The crowd is the kit's canvas crowd(),
+// kept out of every label's slot (the audit cannot see it).
 //
 // The model is the live figure's (main): the same walk, pause, dwell and exit pull; the match chosen
 // by running the seeded crowd ahead (a killer that first touches 22–40 sim s in and has not left
 // before); the clock calibrated by contacts (3,000 contacts = 1 hour for one dendritic cell, the
-// assumption the odds use; named on tap: walking and pauses run much faster than it). The crowd's
-// keep-out slots are the labels' full blocks as they were drawn with their glosses (`slot`), and the
-// tally's capacity is fixed (`rows`), so the seeded walk, the match, every count and the still are
-// the same as before the glosses moved into cards. Nothing starts on its own: Play runs the arrival
+// assumption the odds use; named on tap: walking and pauses run much faster than it). The walk's
+// keep-out slots are sized by fixed reference lines (`slot`) rather than by what each label shows,
+// and the tally's capacity is fixed (`rows`), so restaging a label never moves the seeded walk, the
+// match, a count or the still. Nothing starts on its own: Play runs the arrival
 // and then the search; Find the match fast-forwards the same unbiased walk; Reset draws a new crowd.
 // Reduced motion shows a still computed by running this crowd to the moment of its match, so its
 // count and clock are real. Captions are the draft's (content/drafts/04-presentation.md), shown as
@@ -69,9 +70,9 @@ const ODDS = [
 // ====================================================================== layouts (1 unit = 1 px)
 const LAYOUTS = { desktop: { w: 1152, h: 800 }, tablet: { w: 600, h: 1050 }, compact: { w: 328, h: 702 } };
 
-// Scene labels: `gloss` is what the stage shows; `slot` is the gloss the label once carried (now in
-// its name card). The crowd keeps out of the full slot, so the walk is the one it always was, and
-// the shorter label sits centred in it.
+// Scene labels: `gloss` is what the stage shows; `slot` lists reference lines, measured and never
+// drawn, that size the label's keep-out block. The crowd keeps out of that block (so the walk does not
+// depend on the label's text) and the label sits centred in it.
 function geom(name) {
   if (name === 'desktop') {
     return {
@@ -82,14 +83,14 @@ function geom(name) {
       aff: { pts: [[84, -30], [112, 40], [134, 100], [156, 150]], w: 26, from: 0.86 },
       eff: { pts: [[650, 482], [690, 524], [712, 600], [720, 700], [722, 830]], w: 30, valves: [0.3, 0.62] },
       exit: [636, 472],
-      clock: [778, 28], clockSlot: true,   // the clock's gloss is its card now; its slot stays reserved
+      clock: [778, 28],
       caps: { x: 336, y: 100, anchor: 'middle' },
       zone: { x: 392, y: 640, anchor: 'middle' },
       lab: {
         dc: { x: 482, y: 440, name: 'Dendritic cell', gloss: [], slot: ['carries peptides', 'from an infection'] },
         aff: { x: 150, y: 28, name: 'Afferent lymphatic', gloss: [], slot: ['brought the dendritic cell'] },
-        hev: { x: 314, y: 548, name: 'High endothelial venule', gloss: [], slot: ['T cells enter from the blood'] },
-        eff: { x: 620, y: 596, anchor: 'end', name: 'Efferent lymphatic', gloss: [], slot: ['T cells leave with the lymph'] },
+        hev: { x: 314, y: 548, name: 'High endothelial venule', gloss: ['T cells in'], slot: ['T cells enter from the blood'] },
+        eff: { x: 620, y: 596, anchor: 'end', name: 'Efferent lymphatic', gloss: ['T cells out'], slot: ['T cells leave with the lymph'] },
         track: { x: 94, y: 268, name: 'One T cell’s path', gloss: ['equal steps in and out:', 'no pull toward the', 'dendritic cell'] },
         match: { x: 94, y: 268, name: 'The match', gloss: ['walks at random'] },
       },
@@ -105,7 +106,7 @@ function geom(name) {
         rule1: 202, rare: 232, demo: { cx: 0, cy: 78, vx: 112, vy: 78, cls: 'fk-name' }, rule2: 328,
         slot: 352, cols: 22, cell: 11, gap: 4.2, rows: 25,
       },
-      odds: { stack: true, cell: 12, gap: 2.5, dcGap: 26, pitch: 36, barH: 18, lw: 36, tw: 134, dc1: 20, dc10: [5, 22, 7.5], dc100: [10, 10, 4.2] },
+      odds: { stack: true, top: 44, cell: 12, gap: 2.5, dcGap: 26, barsGap: 50, pitch: 44, barH: 20, lw: 36, tw: 134, dc1: 20, dc10: [5, 28, 6.5], dc100: [10, 10, 4.2] },
     };
   }
   if (name === 'tablet') {
@@ -123,8 +124,8 @@ function geom(name) {
       lab: {
         dc: { x: 392, y: 344, name: 'Dendritic cell', gloss: [], slot: ['carries peptides', 'from an infection'] },
         aff: { x: 24, y: 88, name: 'Afferent lymphatic', gloss: [], slot: ['brought the dendritic cell'] },
-        hev: { x: 140, y: 464, name: 'High endothelial venule', gloss: [], slot: ['T cells enter from the blood'] },
-        eff: { x: 584, y: 466, anchor: 'end', name: 'Efferent lymphatic', gloss: [], slot: ['T cells leave with the lymph'] },
+        hev: { x: 140, y: 464, name: 'High endothelial venule', gloss: ['T cells in'], slot: ['T cells enter from the blood'] },
+        eff: { x: 584, y: 466, anchor: 'end', name: 'Efferent lymphatic', gloss: ['T cells out'], slot: ['T cells leave with the lymph'] },
         track: { x: 40, y: 222, name: 'One T cell’s path', gloss: ['equal steps in and out:', 'no pull toward it'] },
         match: { x: 40, y: 222, name: 'The match', gloss: ['it walks at random'] },
       },
@@ -136,9 +137,9 @@ function geom(name) {
       col: {
         x: 16, w: 568, read: 610, mx: 330, mChars: 34, rate: { x: 150, y: 26, lines: ['about 3,000 an hour', 'per dendritic cell'] },
         rule1: 676, rare: 702, demo: { cx: 330, cy: 0, vx: 330, vy: 44, cls: 'fk-head' }, rule2: 766,
-        slot: 784, cols: 34, cell: 10, gap: 4.4, rows: 16, wide: true,
+        slot: 784, cols: 34, cell: 10, gap: 4.4, rows: 16,
       },
-      odds: { stack: false, cell: 9, gap: 2, dcGap: 24, pitch: 30, barH: 14, lw: 34, tw: 134, dc1: 11, dc10: [5, 19, 5], dc100: [13, 8.4, 3.5] },
+      odds: { stack: false, top: 40, cell: 9, gap: 2, dcGap: 24, barsGap: 40, pitch: 30, barH: 14, lw: 34, tw: 134, dc1: 11, dc10: [5, 19, 5], dc100: [13, 8.4, 3.5] },
     };
   }
   return {
@@ -184,7 +185,8 @@ const TXT = {
   still: 'A still of that moment',
   demo: (n) => `1 in ${fmtN(n)}`,
   body: [['roughly ', 'fk-head'], ['1 in 100,000', null]],
-  legend: ['key0', 'key1', 'key2'],     // names on the stage, glosses in their cards (NAMES)
+  // the key: names, with working words for the two contacts (phones wrap them); fuller glosses are cards
+  legend: [['key0', null], ['key1', ['pauses, then', 'moves on']], ['key2', ['the receptor fits:', 'it stays']]],
   tallyCaps: 'Contacts so far, one dot each',
   tallyNone: 'None yet: one dot appears for each contact once the search runs.',
   tallyFound: (n) => `Until the match: ${fmtN(n)} contacts`,
@@ -193,6 +195,7 @@ const TXT = {
     head: 'Now the real odds',
     title: 'Why the search still succeeds',
     tag: 'Illustrative',
+    what: 'A back-of-the-envelope calculation, not the simulation.',
     seg: 'Dendritic cells carrying this cargo',
     tiles: '100,000 contacts to make',
     tile: 'one tile = 1,000',
@@ -206,8 +209,6 @@ const TXT = {
   eight: ['8 shown · real: thousands', 'within days'],
   // the second channel is another killer (CD8 on MHC class I, as drawn): helpers read class II
   win: [['The match', 'receptor fits peptide'], ['Another killer', 'no match: it lets go']],
-  // the clock's gloss as it was drawn under it on desktop: only its slot is kept (the text is its card)
-  clockSlot: ['Counted from contacts: 3,000 contacts', '= 1 hour for one dendritic cell.', 'Walking and pauses run much faster than this clock.'],
 };
 const NAMES = {
   dc: ['Dendritic cell', 'Mature: it took up an infection’s proteins in the tissue and shows their peptides on MHC molecules.'],
@@ -229,7 +230,7 @@ const NAMES = {
   copy: ['Copies of the match', 'About half a day after attaching it lets go; on the second day it starts dividing. 8 shown, thousands within days.'],
   clock: ['Clock', 'Counted from contacts: 3,000 contacts = 1 hour for one dendritic cell. Walking and pauses run much faster than this clock.'],
   tally: ['One dot per contact', 'Every contact so far; only the match held.'],
-  tiles: ['100,000 contacts', 'What it takes, on average, to meet a 1-in-100,000 T cell. One tile = 1,000; the deep tiles are one dendritic cell’s share.'],
+  tiles: ['100,000 contacts', 'What it takes, on average, to meet a 1-in-100,000 T cell; the deep tiles are one dendritic cell’s share.'],
   body: ['In your body', 'Roughly 1 matching T cell in 100,000 (range about 1 in 10,000 to 1 in a million).'],
   demo: ['In this demo', (n) => `1 matching T cell among ${fmtN(n)}. This demo is hundreds of times easier than reality.`],
   key0: ['Naive T cells', 'About 2 helpers to 1 killer.'],
@@ -645,7 +646,6 @@ export default async function mount(fig, ctx) {
     e.clock = F.clock(e.hud, { x: G.clock[0], y: G.clock[1], value: '0 min' });
     keepText(e, e.clock.grp, 6);
     names.add(e.clock.grp, nameOf('clock', INK.type, { pad: 6 }));
-    if (G.clockSlot) { const t = F.lines(P, G.clock[0], G.clock[1] + 20, TXT.clockSlot, 'fk-gloss'); keepText(e, t, 4); t.remove(); }
     keepText(e, F.caps(P, G.caps.x, G.caps.y, 'Lymph node', { anchor: G.caps.anchor, fill: F.tone('lymph').text }), 4);
     e.capsBox = e.keep[e.keep.length - 1];
     if (G.zone && e.core) {
@@ -655,7 +655,7 @@ export default async function mount(fig, ctx) {
       const zh = el('path', { d: F.polyD(e.core, true), class: 'lns-zone', fill: 'none', stroke: 'transparent', 'stroke-width': 8, 'pointer-events': 'stroke' }, e.hits);
       names.add(zh, nameOf('zone', F.tone('lymph').text, { pad: 0 }));
     }
-    // the crowd keeps out of the label's slot (its block with the gloss it once had, see geom);
+    // the crowd keeps out of the label's slot (its block sized by the reference lines, see geom);
     // the label as shown sits centred in that slot
     const lab = (o, to, fill) => {
       const anchor = o.anchor || 'start';
@@ -756,11 +756,12 @@ export default async function mount(fig, ctx) {
     const T = TXT.odds, O = G.odds;
     F.text(p, x, y + 4, T.head, 'fk-head', { fill: INK.type });
     F.caps(p, x + w, y + 2, T.tag, { anchor: 'end', fill: INK.type3 });
-    const yy = y + 40;
-    // the tiles: one dendritic cell's share deep, the rest pale (one tile = 1,000: in its card)
+    const yy = y + O.top;
+    // the tiles, with their key: one dendritic cell's share deep, the rest pale
     const cell = O.cell, gap = O.gap, stepT = cell + gap, box = 10 * stepT - gap;
     F.caps(p, x, yy, T.tiles, { fill: INK.type2 });
-    const ty = yy + 12;
+    F.text(p, x, yy + 17, T.tile, 'fk-gloss', { fill: INK.type2 });
+    const ty = yy + 28;
     const tg = g(p);
     e.tiles = F.tally(tg, { x, y: ty, groups: [{ n: 100, role: F.tone('dc', 'subject') }, { n: 0, role: F.tone('dc', 'faint') }], cols: 10, cell, gap, shape: 'tile' });
     names.add(tg, nameOf('tiles', F.tone('dc').text, { pad: 0 }));
@@ -769,7 +770,7 @@ export default async function mount(fig, ctx) {
     e.oddsDCAt = { x: gx, y: ty };
     e.shareT = [F.text(p, gx, ty + box - 21, '', 'fk-name', { fill: F.tone('dc').text }), F.text(p, gx, ty + box - 4, '', 'fk-gloss', { fill: INK.type2 })];
     // the waits, as bars on one linear scale: the comparison the panel is for
-    let bx = x, by = ty + box + 40, bw0 = w;
+    let bx = x, by = ty + box + O.barsGap, bw0 = w;
     if (!O.stack) { bx = x + 300; by = yy; bw0 = w - 300; }
     F.caps(p, bx, by, T.bars, { fill: INK.type2 });
     const lw = O.lw, tw = O.tw, bw = bw0 - lw - tw, bh = O.barH;
@@ -821,8 +822,8 @@ export default async function mount(fig, ctx) {
     const S = G.strip, cmp = G.name === 'compact';
     const cw = (cmp ? E.L.w - 24 : S.w) / 3;
     const r = cmp ? 5.5 : 7;
-    const y = S.y + (cmp ? 30 : 38);    // names only: centred in the strip
-    TXT.legend.forEach((key, i) => {
+    const y = S.y + (cmp ? 22 : 30);
+    TXT.legend.forEach(([key, gl], i) => {
       const x0 = (cmp ? 12 : S.x + 12) + i * cw;
       const q = g(p, { class: `lns-keyent lns-key${i}` });
       if (i === 0) {
@@ -835,9 +836,14 @@ export default async function mount(fig, ctx) {
         F.tCell(q, { x: x0 + 2 * r - 2, y: y - 5, r: r * 0.8, kind: 'cd8', state: 'naive', emph: 'subject' });
         F.recognition(q, { x: x0 + 2 * r - 2, y: y - 5, r: r * 0.8 + 3, line: 'cd8', ang: -30, chipR: 4.5, gap: 1.5 });
       }
-      // the name on the stage; what the sign means is its card
-      if (cmp) F.text(q, x0, y + 20, NAMES[key][0], 'fk-name', { fill: INK.type });
-      else F.text(q, x0 + 4 * r + 14, y, NAMES[key][0], 'fk-name', { fill: INK.type });
+      if (cmp) {
+        F.text(q, x0, y + 20, NAMES[key][0], 'fk-name', { fill: INK.type });
+        if (gl) F.lines(q, x0, y + 37, gl, 'fk-gloss', { fill: INK.type2 });
+      } else {
+        const tx = x0 + 4 * r + 14;
+        F.text(q, tx, y, NAMES[key][0], 'fk-name', { fill: INK.type });
+        if (gl) F.text(q, tx, y + 17, gl.join(' '), 'fk-gloss', { fill: INK.type2 });
+      }
       names.add(q, nameOf(key, INK.type, { pad: 2 }));
     });
   }
@@ -967,7 +973,8 @@ export default async function mount(fig, ctx) {
   }
   function syncAll(force = false) {
     if (!run || !E) return;
-    E.root.classList.toggle('lns-quiet', run.revealed || run.found);   // context names give way to the match
+    // context names give way while the match is fast-forwarded; once it is found (and in every still) they stay
+    E.root.classList.toggle('lns-quiet', run.revealed && !run.found && !run.still);
     placeDC(RM() || run.still ? 1 : smooth(run.t / SETTLE));
     E.labDC.retarget(dcTarget());
     syncAgents(null);
@@ -1063,7 +1070,7 @@ export default async function mount(fig, ctx) {
     for (let k = 0; k < 80; k++) { if (at(E.body, px, py)) break; px += dx / dd; py += dy / dd; }
     const ux = a.x - px, uy = a.y - py, ud = Math.hypot(ux, uy) || 1;
     r.held = { x: px + (ux / ud) * (G.mr + 1), y: py + (uy / ud) * (G.mr + 1), cx: px, cy: py, ang: Math.atan2(uy, ux) / F.D2R };
-    E.root.classList.add('lns-quiet');
+    E.root.classList.remove('lns-quiet');
     drawHeld();
     setPhase(2);
     ctx.announce(`Match found after ${fmtN(r.foundAfter)} contacts. Its receptor fits, so it stays for about half a day; on the second day it starts dividing: 8 shown, in reality thousands within days.`);
@@ -1180,8 +1187,8 @@ export default async function mount(fig, ctx) {
     const T = TXT.odds;
     const wrap = ctx.h('div', { class: 'lns-card' });
     wrap.style.setProperty('--lns-dc', ctx.colors.dc);
-    // the assumptions and the closing remark are in the caption, right under this card
-    wrap.append(ctx.h('span', { class: 'lns-tag', text: T.tag }));
+    // what the calculation is; its assumptions and closing remark are in step 3 of the caption
+    wrap.append(ctx.h('span', { class: 'lns-tag', text: T.tag }), ctx.h('p', { text: T.what }));
     cardSeg = ctx.ui.segmented({
       label: T.seg, parent: null, value: String(dcs),
       options: ODDS.map((q) => ({ value: String(q.n), label: String(q.n) })),
