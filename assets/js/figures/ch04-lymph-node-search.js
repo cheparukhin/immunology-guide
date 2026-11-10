@@ -185,8 +185,8 @@ const TXT = {
   still: 'A still of that moment',
   demo: (n) => `1 in ${fmtN(n)}`,
   body: [['roughly ', 'fk-head'], ['1 in 100,000', null]],
-  // the key: names, with working words for the two contacts (phones wrap them); fuller glosses are cards
-  legend: [['key0', null], ['key1', ['pauses, then', 'moves on']], ['key2', ['the receptor fits:', 'it stays']]],
+  // the key, in the strip under the node (outside the walk): names with working words (phones wrap them)
+  legend: [['key0', ['about 2 helpers', 'to 1 killer']], ['key1', ['pauses, then', 'moves on']], ['key2', ['the receptor fits:', 'it stays']]],
   tallyCaps: 'Contacts so far, one dot each',
   tallyNone: 'None yet: one dot appears for each contact once the search runs.',
   tallyFound: (n) => `Until the match: ${fmtN(n)} contacts`,
@@ -822,7 +822,7 @@ export default async function mount(fig, ctx) {
     const S = G.strip, cmp = G.name === 'compact';
     const cw = (cmp ? E.L.w - 24 : S.w) / 3;
     const r = cmp ? 5.5 : 7;
-    const y = S.y + (cmp ? 22 : 30);
+    const y = S.y + (cmp ? 18 : 30);    // phones: high enough that a key entry's ring clears the column
     TXT.legend.forEach(([key, gl], i) => {
       const x0 = (cmp ? 12 : S.x + 12) + i * cw;
       const q = g(p, { class: `lns-keyent lns-key${i}` });
