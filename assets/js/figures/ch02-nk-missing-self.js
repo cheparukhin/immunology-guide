@@ -4,13 +4,17 @@
 // contact at molecular scale as eight receptor stations, each an inhibitory receptor (a KIR) beside
 // an activating one (NKG2D). A KIR that meets MHC class I lights a "−" chip, an NKG2D that meets a
 // stress ligand (MICA) lights a "+", and a receptor facing bare membrane shows the dashed "off" ring.
+// The value rule per receptor, live: a receptor that holds its partner is the subject, one with
+// nothing to read is faint, the membranes are context, so the window shows at a glance which brakes
+// are on and where class I is missing (named "No MHC class I" on a bare place).
 // The KIR touches class I on its helix, off the peptide, which sits short and low in the groove.
-// The same chips are the weights on a beam balance that tilts by the model's net, beside the verdict.
-// The cell-scale view shows what follows, in ch05-kill's grammar in the NK cell's tone: on a kill
-// the granules mass at the contact and fire at one spot, two neighbouring stations whatever they
-// hold (the NK cell sums its signals, then fires), the target turns apoptotic (an infected one keeps
-// its virions inside) and the NK cell leaves intact, its side of the window muted; on a spare the
-// bonds release and the NK cell moves on; on a close call it stays docked.
+// The same chips are the weights on a beam balance that tilts by the model's net.
+// The cell-scale view shows what follows, with the verdict under it on wide stages, in ch05-kill's
+// grammar in the NK cell's tone: on a kill the granules mass at the contact and fire at one spot,
+// two neighbouring stations whatever they hold (the NK cell sums its signals, then fires), the
+// target turns apoptotic (an infected one keeps its virions inside) and the NK cell leaves intact
+// (as context), its side of the window lifting off with the signals it summed; on a spare the bonds
+// release and the NK cell moves on; on a close call it stays docked.
 //
 // The model is the draft's, keyed to the molecules drawn (doubt 6): nM = round(window × 8) class I
 // and nL = round(stress × 8) ligands at the contact; I = nM / 8, A = 0.2 + 0.8 × nL / 8 (0.2: the
@@ -42,7 +46,7 @@ function wrapEven(str, chars) {
 }
 
 // ------------------------------------------------------------------ layouts (1 unit = 1 px)
-const LAYOUTS = { desktop: { w: 1152, h: 700 }, tablet: { w: 600, h: 900 }, compact: { w: 328, h: 1034 } };
+const LAYOUTS = { desktop: { w: 1152, h: 700 }, tablet: { w: 600, h: 770 }, compact: { w: 328, h: 996 } };
 
 // ------------------------------------------------------------------ the model
 const N = 8;                                    // receptor stations at the contact
@@ -83,16 +87,9 @@ const VERDICT = {
   close: { kind: 'partial', would: 'A close call', word: 'Close call', why: 'The two sides nearly balance.', then: 'It stays docked: a real contact this close could end either way.' },
   killed: { kind: 'no', would: 'Would be killed', word: 'Killed', why: 'The activating signals outweigh the brakes.', then: 'Granules fire; the target dies by apoptosis and the NK cell leaves intact.' },
 };
-// the killer-T-cell note, keyed to the class I drawn (doubts 5 and 6)
-function tNote(type, nM) {
-  if (nM === 0) return 'With no window at all, a killer T cell cannot see this cell.';
-  if (type === 'healthy') return 'A killer T cell would see only normal fragments and move on.';
-  if (nM >= 3) return 'A killer T cell can read this window and may spot the abnormal fragments (Chapters 4–5).';
-  return 'With little left in the window, a killer T cell may miss this cell.';
-}
+// the emptied window's payoff, under the verdict once the NK cell has killed (what a killer T cell
+// can read in each window, and that strong stress can override a full one, are in the caption)
 const NOTE2 = 'Hiding from T cells made it visible to this NK cell.';
-// a full window at a close call: say that real cells can tip the other way (doubt 2)
-const OVERRIDE = 'In real cells, very strong stress can override a full window.';
 
 // names (hover, tap, keyboard): a name and one to three short gloss lines
 const NAMES = {
@@ -126,44 +123,43 @@ const NAMES = {
 };
 
 // ------------------------------------------------------------------ geometry per layout
-// Text stays out of the cone between the contact's source ring and the window it opens.
+// Text stays out of the cone between the contact's source ring and the window it opens. The
+// receptors' names point at the stations that fill first (ORDER_M[0], ORDER_L[0]), so they name a
+// working receptor whenever one works; on phones both stations sit in the first row.
+// verdict.noteChars: the line width of the emptied window's payoff, under the verdict
 function geom(name) {
   if (name === 'compact') {
     return {
       name, phone: true,
-      tags: [316, 22],
-      bal: { cx: 164, cy: 124, half: 80, drop: 40, panW: 96, k: 0.78, base: 24, cols: 4, colsGo: 5, head: 64, glossBrake: false },
-      every: { x: 212, y: 214, lines: ['everyday activating', 'signals'] },
-      verdict: { x: 26, y: 228, chars: 40, s: 22 },
-      cell: { x: 100, y: 432, r: 54, nr: 31, gap: 8, perMol: 2, leave: [96, -10], drift: [40, -8], src: 12, capsDy: 20 },
-      strip: { x: 6, y: 520, w: 316, s: 4.8, nkH: [74, 34], tgH: 42, rows: [[0, 4], [4, 8]], gapY: 8, chipR: 8, nkCaps: false },
-      rec: { mode: 'band', xK: 12, xN: 172, iK: 0, iN: 2 },
-      note: { x: 12, chars: 48, gap: 24 },
+      // top to bottom: the cells, the window, the verdict, the balance (nearest the sliders)
+      bal: { cx: 164, cy: 886, half: 80, drop: 40, panW: 96, k: 0.78, base: 24, cols: 4, colsGo: 5, head: 818 },
+      every: { x: 212, y: 978, lines: ['everyday signals'] },
+      verdict: { x: 14, y: 712, chars: 40, s: 22, noteChars: 34 },
+      cell: { x: 190, y: 179, r: 54, nr: 31, gap: 8, perMol: 2, leave: [84, 6], drift: [52, 2], src: 12, capsAt: [12, 168] },
+      strip: { x: 6, y: 274, w: 316, s: 4.8, nkH: [52, 34], tgH: 42, rows: [[0, 4], [4, 8]], gapY: 8, chipR: 8.5, nkCaps: false },
+      rec: { mode: 'band', kSt: 3, nSt: 0, kRight: true },
     };
   }
   if (name === 'tablet') {
     return {
       name, phone: false,
-      tags: [584, 22],
-      bal: { cx: 430, cy: 180, half: 96, drop: 50, panW: 108, k: 0.88, base: 34, cols: 4, colsGo: 5, head: 80, glossBrake: true },
-      every: { x: 470, y: 298, lines: ['everyday activating', 'signals'] },
-      verdict: { x: 318, y: 338, chars: 36, s: 26 },
-      cell: { x: 142, y: 362, r: 80, nr: 44, gap: 10, perMol: 3, leave: [-52, -58], drift: [-20, -26], src: 16, capsDy: 26 },
-      strip: { x: 12, y: 548, w: 576, s: 6.2, nkH: [64], tgH: 52, rows: [[0, 8]], chipR: 9, nkCaps: true },
-      rec: { mode: 'above', y: 504, xK: 40, xN: 290, iK: 0, iN: 3 },
-      note: { x: 16, chars: 76, gap: 28 },
+      // the verdict over the balance, both above the cone's right edge
+      bal: { cx: 430, cy: 268, half: 96, drop: 50, panW: 108, k: 0.88, base: 34, cols: 4, colsGo: 5, head: 174 },
+      every: { x: 470, y: 388, lines: ['everyday signals'] },
+      verdict: { x: 318, y: 50, chars: 36, s: 26, noteChars: 30 },
+      cell: { x: 142, y: 330, r: 84, nr: 46, gap: 10, perMol: 3, leave: [-50, -62], drift: [-36, -46], src: 16, capsDy: 26 },
+      strip: { x: 12, y: 486, w: 576, s: 6.2, nkH: [64], tgH: 52, rows: [[0, 8]], chipR: 10, nkCaps: true },
+      rec: { mode: 'band', kSt: 3, nSt: 4 },
     };
   }
   return {
     name, phone: false,
-    tags: [1132, 30],
-    bal: { cx: 566, cy: 562, half: 130, drop: 58, panW: 128, k: 1, base: 46, cols: 4, colsGo: 5, head: 466, glossBrake: true },
-    every: { x: 778, y: 632, lines: ['everyday activating signals', '(any cell with a nucleus carries a few ligands for them)'] },
-    verdict: { x: 852, y: 494, chars: 44, s: 28 },
-    cell: { x: 160, y: 318, r: 96, nr: 54, gap: 12, perMol: 3, leave: [-62, -74], drift: [-22, -28], src: 20, capsDy: 30 },
-    strip: { x: 318, y: 84, w: 814, s: 9, nkH: [78], tgH: 66, rows: [[0, 8]], chipR: 10.5, nkCaps: true },
-    rec: { mode: 'above', y: 34, xK: 322, xN: 640, iK: 0, iN: 3 },
-    note: { x: 24, y: 486, chars: 44 },
+    bal: { cx: 725, cy: 544, half: 140, drop: 60, panW: 140, k: 1.1, base: 44, cols: 4, colsGo: 5, head: 444 },
+    every: { x: 956, y: 640, lines: ['everyday signals'] },
+    verdict: { x: 30, y: 528, chars: 34, s: 28, noteChars: 30 },
+    cell: { x: 158, y: 338, r: 104, nr: 58, gap: 12, perMol: 3, leave: [-62, -78], drift: [-40, -54], src: 20, capsDy: 30 },
+    strip: { x: 318, y: 56, w: 814, s: 9, nkH: [78], tgH: 66, rows: [[0, 8]], chipR: 12.5, nkCaps: true },
+    rec: { mode: 'above', y: 36, kSt: 3, nSt: 4 },
   };
 }
 
@@ -356,22 +352,12 @@ export default async function mount(fig, ctx) {
     const labs = g(root, { class: 'nk-labs' });
     E.labRoots.push(labs);
     E.labs = labs;
-    drawTags(root, G);
     drawCells(back, front, labs, G);
     drawStrips(mid, labs, G);
     drawBalance(mid, labs, G);
     E.verdictG = g(root, { class: 'nk-verdict' });
-    E.noteG = g(root, { class: 'nk-note' });
     E.dynLabs = g(labs);
     applyCounts({ instant: true });
-  }
-
-  /** the stage tags, with what the model simplifies */
-  function drawTags(root, G) {
-    const [x, y] = G.tags;
-    F.caps(root, x, y, 'Simplified model', { anchor: 'end', fill: INK.type2 });
-    const ls = G.phone ? ['Illustrative: invented weights'] : ['Illustrative: two receptor types of many,', 'eight contacts, invented weights'];
-    F.lines(root, x, y + 18, ls, 'fk-note', { anchor: 'end', fill: INK.type3 });
   }
 
   // ---------------------------------------------------------------- cell scale: the NK cell docked on its target
@@ -426,7 +412,8 @@ export default async function mount(fig, ctx) {
     const nkWrap = g(front, { class: 'nk-nk' });
     const docked = g(nkWrap), round = g(nkWrap);
     const dk = dockedNK(docked, { x: nkX, y: nkY, r: nr, on: tc, pol: 90, gap });
-    F.nkCell(round, { x: nkX, y: nkY - nr * 0.12, r: nr * 0.96, seed: 5 });
+    // once it has decided, the NK cell is context: the outcome is the target's
+    F.nkCell(round, { x: nkX, y: nkY - nr * 0.12, r: nr * 0.96, seed: 5, emph: 'context' });
     gsap.set(round, { autoAlpha: 0 });
     // granules in two poses: scattered (deciding) and massed at the contact (killing)
     const grR = Math.max(2.4, nr * 0.1);
@@ -445,8 +432,9 @@ export default async function mount(fig, ctx) {
     const nkCaps = g(nkWrap);
     F.caps(nkCaps, nkX, nkY - nr * 1.08 - 14, 'NK cell', { anchor: 'middle', fill: T('nk') });
 
-    // the target's name under it
-    F.caps(labs, C.x, C.y + C.r + C.capsDy, TYPE[type].name, { anchor: 'middle', fill: T(ent) });
+    // the target's name under it (on phones beside it, out of the cone)
+    if (C.capsAt) F.caps(labs, C.capsAt[0], C.capsAt[1], TYPE[type].name, { fill: T(ent) });
+    else F.caps(labs, C.x, C.y + C.r + C.capsDy, TYPE[type].name, { anchor: 'middle', fill: T(ent) });
 
     // the source ring on the cleft
     E.src = { x: C.x, y: top[1] - gap / 2, r: C.src };
@@ -470,14 +458,15 @@ export default async function mount(fig, ctx) {
       const mg = F.magnifier(mid, box), I = mg.inner;
       const lift = 1.8 * s;
       // the target's side: cytoplasm (ground) and membrane, then its molecules
+      // the membranes are context: the molecules that read, and the places with nothing to read, lead
       const tg = g(I);
       ground(tg, { x, y: cy + sb.yB, width: w, height: y + h - cy - sb.yB, fill: F.tone(tgtEnt()).wash });
-      F.membrane(tg, x - 6, x + w + 6, cy + sb.yB, sb.th, F.membraneTone(tgtEnt()));
+      F.membrane(tg, x - 6, x + w + 6, cy + sb.yB, sb.th, F.membraneTone(tgtEnt(), 'context'));
       const killG = g(I);
       // the NK cell's side: cytoplasm (reaching above the window, so a lift shows no paper), membrane, receptors, chips
       const nkS = g(I);
       ground(nkS, { x, y: y - lift - 4, width: w, height: cy + sb.yT - y + lift + 4, fill: NKT().wash });
-      F.membrane(nkS, x - 6, x + w + 6, cy + sb.yT, sb.th, F.membraneTone('nk'));
+      F.membrane(nkS, x - 6, x + w + 6, cy + sb.yT, sb.th, F.membraneTone('nk', 'context'));
       const bonds = g(I);
       const sw = w / n, yN = cy + sb.yTf, yT = cy + sb.yBf, yChip = cy + sb.yChip - (G.phone ? 3 : 5);
       const colX = (k) => x + 4 + (sw - 8 / n) * (k + 0.5);
@@ -537,16 +526,22 @@ export default async function mount(fig, ctx) {
     E.conn = connect(mid, E.src, A.box);
     E.connOff = { spared: connect(mid, E.src, A.box, { ring: false }), killed: connect(mid, E.srcDead, A.box, { ring: false }) };
     gsap.set(Object.values(E.connOff), { autoAlpha: 0 });
-    // the receptors' names: above the first window (leaders drop through free columns), or in its NK band
+    // the receptors' names, one per kind of signal: above the window (leaders drop through the free
+    // column beside the station), or in the first row's NK band on phones. Each names the station
+    // that fills first, so it points at a working receptor whenever one of its kind works.
     const R = G.rec, top = A.box.y;
-    const sK = E.stations[A.i0 + R.iK + 1], sN = E.stations[A.i0 + R.iN];
-    const gK = A.gap(R.iK), gN = A.gap(R.iN);
+    const sK = E.stations[R.kSt], sN = E.stations[R.nSt];
+    const kCol = sK.i - A.i0, nCol = sN.i - A.i0;
+    const gK = kCol > 0 ? A.gap(kCol - 1) : A.box.x + 4, gN = A.gap(nCol);
     const toK = [sK.K.d2[0] - IG.w * Sx.s * 0.5 - 1, sK.K.d2[1]], toN = [sN.Nk.head[0] + 1.0 * Sx.s, sN.Nk.head[1]];
-    const ly = R.mode === 'band' ? top + 20 : R.y;
-    const glK = G.phone ? '(KIR) reads class I' : '(a KIR) reads MHC class I', glN = G.phone ? '(NKG2D) reads ligands' : '(NKG2D) reads stress ligands';
-    const startY = R.mode === 'band' ? ly + 23 : top - 6;
-    F.label(labs, { x: R.xK, y: ly, name: 'Inhibitory receptor', gloss: [glK], fill: ROLE.brake.text, to: toK, via: [[gK, startY], [gK, toK[1]]] });
-    F.label(labs, { x: R.xN, y: ly, name: 'Activating receptor', gloss: [glN], fill: ROLE.go.text, to: toN, via: [[gN, startY], [gN, toN[1]]] });
+    const ly = R.mode === 'band' ? top + 19 : R.y;
+    const startY = R.mode === 'band' ? ly + 7 : top - 6;
+    const wK = F.measureLabel(labs, { x: 0, y: 0, name: 'Inhibitory receptor' }), wN = F.measureLabel(labs, { x: 0, y: 0, name: 'Activating receptor' });
+    // each name's block spans its leader's column: the inhibitory one ends just past it, the activating one starts just before
+    const xK = R.kRight ? A.box.x + A.box.w - 8 - (wK.x1 - wK.x0) : gK - (wK.x1 - wK.x0) + 18;
+    const xN = R.kRight ? A.box.x + 8 : gN - 18;
+    F.label(labs, { x: xK, y: ly, name: 'Inhibitory receptor', fill: ROLE.brake.text, to: toK, via: [[gK, startY], [gK, toK[1]]] });
+    F.label(labs, { x: xN, y: ly, name: 'Activating receptor', fill: ROLE.go.text, to: toN, via: [[gN, startY], [gN, toN[1]]] });
   }
 
   // ---------------------------------------------------------------- the balance: the same chips, weighed
@@ -607,7 +602,6 @@ export default async function mount(fig, ctx) {
     const Bg = B.G, cx = B.cx, hx = B.half;
     B.cntG.replaceChildren();
     F.text(B.cntG, cx - hx, Bg.head + 22, [[String(M.nM), 'fk-head', ROLE.brake.text], [M.nM === 1 ? ' brake' : ' brakes', 'fk-gloss', INK.type2]], 'fk-gloss', { anchor: 'middle' });
-    if (Bg.glossBrake) F.text(B.cntG, cx - hx, Bg.head + 40, 'each outweighs one activating signal', 'fk-gloss', { anchor: 'middle', fill: INK.type3 });
     F.text(B.cntG, cx + hx, Bg.head + 22, [[String(M.nL + 2), 'fk-head', ROLE.go.text], [' activating signals', 'fk-gloss', INK.type2]], 'fk-gloss', { anchor: 'middle' });
     // the everyday weights' label, its leader following the right pan
     E.everyG?.remove();
@@ -623,10 +617,12 @@ export default async function mount(fig, ctx) {
     if (!E) return;
     const dur = instant || ctx.reducedMotion ? 0 : F.DUR.quick;
     const vis = (els, on) => { for (const e of [].concat(els)) if (e) gsap.to(e, { autoAlpha: on ? 1 : 0, duration: dur, overwrite: true }); };
+    // a receptor that holds its partner is signalling: the subject; one with nothing to read is faint
+    const emph = (e, on) => gsap.to(e, { autoAlpha: on ? 1 : F.EMPH.faint, duration: dur, overwrite: true });
     for (const s of E.stations) {
       const m = hasM(s.i, M.nM), l = hasL(s.i, M.nL);
-      vis(s.mhcG, m); vis(s.cK, m); vis(s.chK.on, m); vis(s.chK.off, !m);
-      vis(s.micaG, l); vis(s.cN, l); vis(s.chN.on, l); vis(s.chN.off, !l);
+      vis(s.mhcG, m); vis(s.cK, m); vis(s.chK.on, m); vis(s.chK.off, !m); emph(s.K.grp, m);
+      vis(s.micaG, l); vis(s.cN, l); vis(s.chN.on, l); vis(s.chN.off, !l); emph(s.Nk.grp, l);
     }
     for (const p of E.pinM) vis(p.grp, hasM(p.group, M.nM));
     for (const p of E.pinL) vis(p.grp, hasL(p.group, M.nL));
@@ -636,47 +632,70 @@ export default async function mount(fig, ctx) {
     renderTilt(tilt.springs.t.x);
     drawLigandLabels();
     drawVerdict();
-    drawNote();
     if (dur) gsap.delayedCall(dur + 0.02, () => names.sync()); else names.sync();
   }
 
-  /** name the class I and the stress ligand in the window, each on a molecule that is shown, the two
-   *  labels apart, their leaders uncrossed, clear of the target's name at the band's foot */
+  /** name what the target shows in the window, and what it lacks: the class I and the stress ligand,
+   *  each on a molecule that is shown, and a place where class I is missing (the bare membrane under
+   *  an inhibitory receptor with nothing to read). Names only (their glosses are on the cards), the
+   *  labels apart, their leaders uncrossed, clear of the target's name at the band's foot. */
   function drawLigandLabels() {
     E.dynLabs.replaceChildren();
     const G = E.G, s = G.strip.s, off = G.phone ? 12 : 22;
+    const KIND = {
+      mhc: { name: 'MHC class I', fill: INK.type2, at: (q) => [q.Mh.at.b2m[0] + 4, q.Mh.at.b2m[1] + 6] },
+      mica: { name: 'Stress ligand', fill: ROLE.alarm.text, at: (q) => [q.Mi.a3[0] + 0.8 * s, q.Mi.a3[1] + 6] },
+      // where its class I would stand, on the target's bare outer face
+      none: { name: 'No MHC class I', fill: INK.type2, at: (q) => [q.kx + KIR.mhc * s, E.strips[q.row].cy + E.strips[q.row].sb.yBf] },
+    };
+    const width = {};
+    for (const [k, K] of Object.entries(KIND)) { const m = F.measureLabel(E.dynLabs, { x: 0, y: 0, name: K.name }); width[k] = m.x1 - m.x0; }
     const block = (q, kind, side) => {
       const Sp = E.strips[q.row], yb = Sp.cy + Sp.sb.yB + Sp.sb.th / 2;
-      const isM = kind === 'mhc';
-      const tx = isM ? q.Mh.at.b2m[0] + 4 : q.Mi.a3[0] + 0.8 * s, ty = isM ? q.Mh.at.b2m[1] + 6 : q.Mi.a3[1] + 6;
-      const name = isM ? 'MHC class I' : 'Stress ligand';
-      const gloss = isM ? ['the shop window'] : [G.phone ? '(MICA): no peptide' : '(MICA): it holds no peptide'];
-      const m = F.measureLabel(E.dynLabs, { x: 0, y: 0, name, gloss });
-      const bw = m.x1 - m.x0, y = yb + (G.phone ? 20 : 26);
+      const K = KIND[kind], [tx, ty] = K.at(q);
+      const bw = width[kind], y = yb + (G.phone ? 20 : 26);
       const x = side > 0 ? tx + off : tx - off - bw;
       const lim = q.row === E.strips.length - 1 ? E.tCapsX0 - 12 : Sp.box.x + Sp.box.w - 8;
       if (x < Sp.box.x + 6 || x + bw > lim) return null;
-      const box = { x0: x, x1: x + bw, y0: y - 12, y1: y + 21 };
+      const box = { x0: x, x1: x + bw, y0: y - 12, y1: y + 4 };
       const from = F.leaderFrom({ ...box, nameY: y }, [tx, ty]);
-      return { x, y, name, gloss, fill: isM ? INK.type2 : ROLE.alarm.text, to: [tx, ty], box, from, row: q.row };
+      return { x, y, name: K.name, fill: K.fill, to: [tx, ty], box, from, row: q.row };
     };
     const cands = (list, kind) => list.flatMap((q) => [block(q, kind, 1), block(q, kind, -1)]).filter(Boolean);
-    const cm = cands(E.stations.filter((q) => hasM(q.i, M.nM)), 'mhc');
-    const cl = cands(E.stations.filter((q) => hasL(q.i, M.nL)), 'mica').reverse();
+    const all = [
+      { kind: 'mhc', c: cands(E.stations.filter((q) => hasM(q.i, M.nM)), 'mhc') },
+      { kind: 'mica', c: cands(E.stations.filter((q) => hasL(q.i, M.nL)), 'mica').reverse() },
+      { kind: 'none', c: cands(E.stations.filter((q) => !hasM(q.i, M.nM)), 'none') },
+    ].filter((s) => s.c.length);
     const cross = (a, b, c, d) => {
       const o = (p, q, r) => Math.sign((q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0]));
       return o(a, b, c) !== o(a, b, d) && o(c, d, a) !== o(c, d, b);
     };
+    // two names on one line read as one ("No MHC class I MHC class I"): keep them well apart
+    const gap = G.name === 'desktop' ? 44 : 24;
     const hits = (A, B) => {
       if (A.row !== B.row) return false;
-      const m = 12;
-      if (A.box.x0 < B.box.x1 + m && B.box.x0 < A.box.x1 + m) return true;
+      if (A.box.x0 < B.box.x1 + gap && B.box.x0 < A.box.x1 + gap) return true;
       return cross(A.from, A.to, B.from, B.to);
     };
-    let pick = null;
-    for (const a of cm) { for (const b of cl) if (!hits(a, b)) { pick = [a, b]; break; } if (pick) break; }
-    if (!pick) pick = [cm[0], cl[0]].filter(Boolean).slice(0, 1);
-    for (const b of pick) F.label(E.dynLabs, { x: b.x, y: b.y, name: b.name, gloss: b.gloss, fill: b.fill, to: b.to });
+    // the first combination, one label of each kind shown, in which no two collide
+    const search = (sets, i, chosen) => {
+      if (i === sets.length) return chosen;
+      for (const c of sets[i].c) if (chosen.every((o) => !hits(o, c))) { const r = search(sets, i + 1, [...chosen, c]); if (r) return r; }
+      return null;
+    };
+    // where all three cannot fit, the stress ligand's name goes first, then the class I's: what is
+    // missing stays named
+    let pick = search(all, 0, []);
+    for (const drop of ['mica', 'mhc', 'none']) {
+      if (pick) break;
+      pick = search(all.filter((s) => s.kind !== drop), 0, []);
+    }
+    for (const only of ['none', 'mhc', 'mica']) {
+      if (pick) break;
+      pick = search(all.filter((s) => s.kind === only), 0, []);
+    }
+    for (const b of pick || []) F.label(E.dynLabs, { x: b.x, y: b.y, name: b.name, fill: b.fill, to: b.to });
   }
 
   function drawVerdict() {
@@ -686,28 +705,10 @@ export default async function mount(fig, ctx) {
     const col = done ? INK.type : INK.type3;
     F.verdictMark(grp, { x: V.x, y: V.y - 7, kind: P.kind, s: V.s, w: done ? 3 : 2.2, color: col });
     F.text(grp, V.x + V.s * 0.5 + 12, V.y, done ? P.word : P.would, done ? 'fk-head' : 'fk-name', { fill: done ? INK.type : INK.type2 });
-    const ls = wrapEven(done ? P.then : P.why, V.chars);
-    F.lines(grp, V.x + V.s * 0.5 + 12, V.y + 20, ls, 'fk-gloss', { fill: INK.type2 });
-    // a full window at a close call: real cells can tip the other way (under the verdict where it has room)
-    if (overrides() && E.G.name === 'desktop') F.lines(grp, V.x + V.s * 0.5 + 12, V.y + 20 + ls.length * 18 + 12, wrapEven(OVERRIDE, V.chars - 6), 'fk-note', { fill: INK.type2 });
-  }
-  function overrides() { return M.nM === N && M.verdict === 'close'; }
-
-  function drawNote() {
-    const Nt = E.G.note, grp = E.noteG;
-    grp.replaceChildren();
-    const ls = wrapEven(tNote(S.type, M.nM), Nt.chars);
-    const lastS = E.strips[E.strips.length - 1].box;
-    let y = Nt.y ?? (lastS.y + lastS.h + Nt.gap);
-    F.lines(grp, Nt.x, y, ls, 'fk-note', { fill: INK.type2 });
-    if (overrides() && E.G.name !== 'desktop') {
-      y += ls.length * 16 + 12;
-      F.lines(grp, Nt.x, y, wrapEven(OVERRIDE, Nt.chars), 'fk-note', { fill: INK.type2 });
-    }
-    if (S.preset === 'emptied' && S.decided === 'killed') {
-      y += ls.length * 16 + 12;
-      F.lines(grp, Nt.x, y, wrapEven(NOTE2, Math.round(Nt.chars * 0.8)), 'fk-name', { fill: T(tgtEnt()), lh: 18 });
-    }
+    const tx = V.x + V.s * 0.5 + 12, ls = wrapEven(done ? P.then : P.why, V.chars);
+    F.lines(grp, tx, V.y + 20, ls, 'fk-gloss', { fill: INK.type2 });
+    // the emptied window, once the NK cell has killed: what hiding from T cells cost it
+    if (S.preset === 'emptied' && S.decided === 'killed') F.lines(grp, tx, V.y + 20 + (ls.length - 1) * 16 + 28, wrapEven(NOTE2, V.noteChars), 'fk-name', { fill: T(tgtEnt()), lh: 18 });
   }
 
   // ================================================================ the decision
@@ -750,9 +751,10 @@ export default async function mount(fig, ctx) {
       F.fade(t, E.docked, 0, 2.6, { dur: 0.4 });
       F.fade(t, E.round, 1, 2.6, { dur: 0.4 });
       F.move(t, E.nkWrap, { x: C.leave[0], y: C.leave[1] }, 2.6, { dur: 1.1 });
-      // the window: the NK cell's side mutes and its bonds go; the cone now points at the dying target
+      // the window: the bonds go and the NK cell's side lifts off, keeping the signals it summed (what
+      // was missing stays in view); the cone now points at the dying target
       F.fade(t, E.bondGs, 0, 2.6, { dur: 0.4 });
-      F.fade(t, E.nkSides, F.EMPH.context, 2.6, { dur: 0.5 });
+      E.strips.forEach((Sp, i) => F.move(t, E.nkSides[i], { y: -Sp.lift }, 2.65));
       F.fade(t, E.conn, 0, 2.6, { dur: 0.4 });
       F.fade(t, E.connOff.killed, 1, 2.8, { dur: 0.4 });
     } else if (v === 'spared') {
@@ -774,7 +776,6 @@ export default async function mount(fig, ctx) {
     const v = M.verdict;
     S.decided = v;
     drawVerdict();
-    drawNote();
     const t = build(v);
     tl = t;
     replayBtn.el.hidden = v === 'close';
@@ -818,7 +819,7 @@ export default async function mount(fig, ctx) {
     const before = M.nM * 100 + M.nL;
     M = model(S.win, S.flags);
     if (M.nM * 100 + M.nL !== before || !E) applyCounts();
-    else { drawVerdict(); drawNote(); if (restored) names.sync(); }   // same counts, but restore() may have swapped the dying target for the living one
+    else { drawVerdict(); if (restored) names.sync(); }   // same counts, but restore() may have swapped the dying target for the living one
     if (M.verdict !== lastWould) { ctx.announce(`${VERDICT[M.verdict].would}.`); lastWould = M.verdict; }
   }
   function applyPreset(p) {
@@ -835,6 +836,8 @@ export default async function mount(fig, ctx) {
   }
 
   // ================================================================ stage
+  // the one stage tag; what the model simplifies is in the caption
+  ctx.tag('Illustrative');
   st = await F.focusStage(ctx, {
     layouts: LAYOUTS,
     names,
@@ -844,7 +847,7 @@ export default async function mount(fig, ctx) {
       names.hide();
       const v = S.decided;
       tl?.kill(); tl = null;
-      if (v) { S.decided = v; const t = build(v); tl = t; drawVerdict(); drawNote(); t.progress(1); }
+      if (v) { S.decided = v; const t = build(v); tl = t; drawVerdict(); t.progress(1); }
       tilt.snap();
       names.sync();
     },
