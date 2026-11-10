@@ -14,7 +14,7 @@ Each has a default, which applies unless changed:
 
 1. **Branch.** All work goes on a `focus-redraw` branch, merged once every figure passes. The alternative, merging chapter by chapter, would leave the live site in two styles for weeks.
 2. **Dark theme.** The cream plates look the same in both themes, as dark stages do today. A dark Focus variant would double the palette and judging work.
-3. **Effort.** xhigh for illustrated figures, heroes and the home-page hero; high for charts and the small home figures.
+3. **Models and effort.** Opus builds and fixes figures: xhigh for illustrated figures, heroes and the home-page hero; high for charts and the small home figures. Fable does the work the whole set depends on or that sets a direction: the shared kit and its colour tokens (kit curation included), and sketches of a new staging, look or interaction before Opus builds it out. Fable at high judges every figure and reviews every change to a built figure.
 4. **Judging.** Every figure is judged against the live one by one independent judge, A and B in random order, on three rankings: legibility, looks on its own, and fit in a guide of about 50 figures. (Batch 1 judged every figure with a swapped pair; batches 2 and 3 judged one figure each; through batch 6 looks was one ranking.) A change to a figure that is already built is judged against the built figure instead (Changes to built figures).
 5. **Pacing.** No new batch starts while the account's weekly usage is above 80%, so other projects keep headroom.
 6. **Supervision.** One supervisor session per batch, started from this file and the batch notes in `explorations/redraw/_scripts/`, so its context stays small.
@@ -83,7 +83,7 @@ Each has a default, which applies unless changed:
 | 5. Accuracy review | Opus, immunologist | `explorations/redraw/<id>/ACCURACY.md` |
 | 6. Fix | Opus, xhigh | fixes in the module; caption changes in the draft; only the states a fix touches are reshot |
 | 7. Verify | supervisor | the checks under "Done for a figure" below |
-| 8. Judge | one Opus judge, A/B order random | every figure, per decision 4 (three rankings); launched only after step 7; each version's shots go with its own captions (the live one's from `main`'s draft) |
+| 8. Judge | one Fable judge (high), A/B order random | every figure, per decision 4 (three rankings); launched only after step 7; each version's shots go with its own captions (the live one's from `main`'s draft) |
 | 9. Polish | Opus, xhigh | when the judge's legibility margin is short of "clearly": one pass on the judge's points, step 7 again, then a fresh judge |
 
 **Done for a figure:**
@@ -156,7 +156,7 @@ A built figure changes after its batch in two ways: a kit-wide change (colour to
 | Step | Who | Output |
 |---|---|---|
 | 1. Baseline | supervisor | every state of every affected figure, shot before the change (stage crop, desktop and phone, light) |
-| 2. Change | Opus, xhigh | on its own worktree branch; for a kit-wide colour change, screened first with the label audit and `dev/palcheck.js`, whose tone checks score the drawn `tone()` values per scene |
+| 2. Change | Opus, xhigh, for a retrofit; Fable for a kit-wide change | on its own worktree branch; for a kit-wide colour change, screened first with the label audit and `dev/palcheck.js`, whose tone checks score the drawn `tone()` values per scene |
 | 3. Review | Fable, high | a retrofit: a ledger of every on-stage sentence (kept, shortened, moved, cut), meaning, rules, behaviour and code. A kit change: the diff, with separation and contrast numbers before and after |
 | 4. Judge | Fable, high, blind | new against built on the same named states, A and B in random order, each with its own captions; the three rankings of decision 4. A kit-wide change: three or four figures per judge, plus one judge on the two set sheets |
 | 5. Polish | the builder | one pass on the judge's and the reviewer's points |
@@ -189,7 +189,7 @@ Shares of one weekly limit (all models).
 - The set review used about 27%: the set-level tools (about 2%), a kit-wide colour change with its review and two rounds of judging (about 7%), four retrofits, each with a review, two judges and a polish pass (about 3.5% each), and mock-ups for decision 8 (about 1.5%).
 - Where the batches' spend went (batches 1–6, by price): builds 54%, fixes 20%, prototypes 6%, packets 4%, accuracy reviews 3%, judges 2%, with the supervisor session about 9% on top. About a quarter of it was context re-read after waits longer than five minutes, which `BUILD.md` (Work cheaply) now rules out.
 
-From batch 4 each figure gets one judge (about 0.3% each). That puts a batch at about 12–14%, or about 4–4.5% per figure, before its checks and curation.
+From batch 4 each figure gets one judge (about 0.3% each, measured with Opus judges; judges and kit curation are Fable's from batch 7, which these anchors do not yet reflect). That puts a batch at about 12–14%, or about 4–4.5% per figure, before its checks and curation.
 
 | Item | Share | Basis |
 |---|---|---|
