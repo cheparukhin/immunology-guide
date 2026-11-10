@@ -81,16 +81,16 @@ const VIRAL_FRAGS = [0, 3, 7];         // other fragments from viral proteins (i
 // ================================================================== text (captions are the draft's)
 const SCEN_NAME = { healthy: 'Healthy body cell', virus: 'Virus-infected body cell', mutated: 'Cancer cell: one mutation shown', shuttered: 'Infected cell, TAP blocked' };
 const SCEN_SHORT = { healthy: 'Healthy body cell', virus: 'Virus-infected cell', mutated: 'Cancer cell', shuttered: 'Infected, TAP blocked' };
-// the readout's count and what it means (from step 5), with the Illustrative line beside it (rule 19);
-// the twelve slots' real counterpart in full is the step 5 caption
-const ILLUS = 'Illustrative: 12 stand in for ~200,000 molecules';
+// the readout's count and what it means (from step 5); beside the slots in every step, what they stand
+// for (rule 19)
+const ILLUS = 'Illustrative: 12 slots stand in for a few thousand different peptides on ~200,000 molecules.';
 const NEO_NOTE = 'In a real tumor cell, one neoantigen would be about one in several thousand different peptides — which is why it is so easy to miss.';
 const COUNT = {
   pending: ['Nothing displayed yet', 'loaded class I reaches the surface at step 5'],
   healthy: ['12 self of 12', 'all from the cell’s own proteins'],
   virus: ['2 viral of 12', 'the rest are self'],
   mutated: ['1 mutated of 12', 'the rest are self'],
-  shuttered: ['Almost none on display', 'little class I reaches the surface'],
+  shuttered: ['Almost none on display', ''],
 };
 // the tally's lines, per step (index 1..5; step 6 keeps step 5's); shuttered from step 3 on
 const SHOWN = [null, 'Shown: 2 of 10 survive.', 'Shown: 2 of 10 enter the ER.', 'Shown: 1 of 10 stays bound.', 'Shown: 1 of 10 on display.'];
@@ -128,156 +128,176 @@ const NAMES = {
 
 // ================================================================== layouts
 // The route is the composition: the stations sit along one lane (proteins, proteasome, fragments, TAP,
-// the ER, then up to the surface), each large enough to show its mechanism. The band outside the cell
-// is kept short: the readout's slots are small until they fill, and its key appears with them.
-const LAYOUTS = { desktop: { w: 1152, h: 600 }, tablet: { w: 600, h: 852 }, compact: { w: 328, h: 918 } };
+// the ER, then up to the surface), each large enough to show its mechanism. The lane has flat ends:
+// it starts below the proteins and stops at the membrane's inner face. The band outside the cell
+// holds the readout (its count under the slots as their status line) and the T cell's docking room.
+const LAYOUTS = { desktop: { w: 1152, h: 628 }, tablet: { w: 600, h: 900 }, compact: { w: 328, h: 950 } };
 
 function geom(name) {
   if (name === 'desktop') {
-    const s = 6, mem = 168, ly = 392;
+    const s = 6, mem = 196, D = 28, Y = (y) => y + D, ly = Y(392);
     return {
-      name, row: true, W: 1152, H: 600, s, mem,
-      head: { x: 24, y: 28 },
-      // the readout: slots, key beside them, the count beside the key; under the slots the pending line
-      // (steps 1-4) or the Illustrative line (from step 5)
-      rd: { x: 24, y: 54, cell: 24, gap: 3, keyX: 204, keyY: 78, cx: 290, cy: 84, ix: 24, iy: 136, chars: 0 },
-      tally: { x: 740, capsY: 520, y: 528, cell: 12, gap: 5, shownY: 560, realY: 577, chars: 0 },
-      neo: { x: 436, y: 50, chars: 46 },
+      name, row: true, W: 1152, H: 628, s, mem,
+      head: { x: 24, y: 30 },
+      // the readout: slots, the key beside them (from step 4), the count under them as their status
+      // line (the pending line before step 5); the Illustrative note on the top row, in every step
+      rd: { x: 24, y: 58, cell: 24, gap: 3, keyX: 204, keyY: 82, cx: 24, cy: 142, ix: 330, iy: 30, chars: 0 },
+      tally: { x: 740, capsY: 548, y: 556, cell: 12, gap: 5, shownY: 588, realY: 605, chars: 0 },
+      neo: { x: 400, y: 76, chars: 46 },
       slotX: (i) => 384 + i * 64,
       bead: { r: 5.2, step: 10.8 },
       prot: { x: 240, y: ly, s: 9, ang: -90 },
-      proteins: [[24, 352, 15], [24, 410, 15], [24, 288, 15], [28, 468, 20]],
-      frags: [[462, 200, -4], [566, 240, 5], [452, 280, 7], [548, 320, -5], [470, 360, 3], [572, 404, -4], [460, 444, -6], [560, 484, 5], [466, 524, 2], [556, 564, -3]],
-      er: { x: 712, y: 316, w: 416, h: 168 },
+      proteins: [[24, Y(352), 15], [24, Y(410), 15], [24, Y(288), 15], [28, Y(468), 20]],
+      frags: [[462, 200, -4], [566, 240, 5], [452, 280, 7], [548, 320, -5], [470, 360, 3], [572, 404, -4], [460, 444, -6], [560, 484, 5], [466, 524, 2], [556, 564, -3]].map(([x, y, a]) => [x, Y(y), a]),
+      er: { x: 712, y: Y(316), w: 416, h: 168 },
       erXs: [768, 840, 912, 984, 1056], k0: 0,
       tap: { x: 712, y: ly, ang: 0, k: 2.2 },
-      wait: { A: [1010, 398, 0], B: [1014, 352, -4] },
-      pile: { A: [566, 354, -2], B: [580, 432, 3] },
-      tc: { wait: [1000, 60], r: 32, waitPol: 170 },
+      wait: { A: [1030, Y(398), 0], B: [1030, Y(352), -4] },
+      pile: { A: [566, Y(354), -2], B: [580, Y(432), 3] },
+      tc: { wait: [1000, 92], r: 32, waitPol: 170 },
       nk: { r: 34, x: 1004, dy: 8, from: [110, -40] },
-      tcShut: 6,
-      virions: [[52, 560, 11], [118, 580, 9], [178, 552, 9]],
-      lp4: { cx: 470, cy: 384, r: 176, u: 22, gy: 42 },
-      lp6: { cx: 470, cy: 392, r: 170, s: 8.6, labT: { x: 286, y: 290 }, labP: { x: 286, y: 512 } },
+      tcShut: 5,
+      virions: [[52, Y(560), 11], [118, Y(580), 9], [178, Y(552), 9]],
+      // loupe 4 clears TAP; shuttered, a smaller one further left clears the pile and the ⊣ too
+      lp4: { cx: 440, cy: Y(384), r: 176, u: 22, gy: 42 },
+      lp4s: { cx: 340, cy: Y(384), r: 150, u: 18, gy: 20 },
+      lp6: { cx: 470, cy: Y(392), r: 170, s: 8.6, labT: { x: 286, y: Y(290) }, labP: { x: 286, y: Y(512) } },
       // the route: along the cell to TAP and into the ER, then up to the surface at the loading site;
-      // at: how far along it each step has come
-      lane: { w: 80, paths: [[16, ly], [768, ly], [768, 162]], at: [324, 614, 744, 752, 982, 982] },
+      // at: how far along it each step has come; tap: where it stops when TAP is blocked
+      lane: { w: 46, paths: [[18, ly], [768, ly], [768, mem + 7]], at: [317, 612, 742, 750, 967, 967], tap: 606 },
       lab: {
-        proteins: { x: 24, y: 248 },
-        proteasome: { x: 240, y: 468, anchor: 'middle' },
-        fragments: { x: 540, y: 192 },
-        peptidase: { x: 236, y: 528 },
-        survivors: { x: 640, y: 214 },
-        tap: { x: 596, y: 486 },
-        er: { x: 756, y: 345 },
-        blocked: { x: 420, y: 516 },
-        erap: { x: 756, y: 392 },
-        empty: { x: 920, y: 345 },
-        wait: { x: 756, y: 392 },
-        window: { x: 640, y: 64 },
-        none: { x: 384, y: 140 },
-        tcell: { x: 830, y: 54 },
-        tcellShut: { x: 720, y: 54, anchor: 'end' },
-        nk: { x: 836, y: 100 },
-        viral2: { x: 400, y: 60 },
+        proteins: { x: 24, y: Y(248) },
+        proteasome: { x: 240, y: Y(468), anchor: 'middle' },
+        fragments: { x: 540, y: Y(192) },
+        peptidase: { x: 236, y: Y(528) },
+        survivors: { x: 640, y: Y(214) },
+        tap: { x: 596, y: Y(486) },
+        er: { x: 756, y: Y(345) },
+        blocked: { x: 420, y: Y(516) },
+        erap: { x: 790, y: Y(384) },
+        empty: { x: 920, y: Y(345) },
+        wait: { x: 790, y: Y(384) },
+        window: { x: 640, y: 92 },
+        none: { x: 300, y: 176 },
+        tcell: { x: 830, y: 92 },
+        tcellShut: { x: 650, y: 92, anchor: 'end' },
+        nk: { x: 945, y: 100, anchor: 'end' },
+        viral2: { x: 400, y: 100 },
       },
     };
   }
   if (name === 'tablet') {
-    // the route runs along the proteasome's row, down through TAP into the ER, across it and up
-    const s = 4.2, mem = 250, ly = 350;
+    // the phone's route with room: down the left (proteins, proteasome, fragments, TAP), across the ER
+    // and up at the loading site, so the way to the surface never meets the way in
+    const s = 4.2, mem = 280;
     return {
-      name, row: false, W: 600, H: 852, s, mem,
+      name, row: false, W: 600, H: 900, s, mem,
       head: { x: 24, y: 28 },
-      rd: { x: 24, y: 54, cell: 24, gap: 3, keyX: 204, keyY: 78, cx: 290, cy: 84, ix: 24, iy: 138, chars: 0 },
-      tally: { x: 24, capsY: 776, y: 784, cell: 12, gap: 5, shownY: 820, realY: 837, chars: 0 },
-      neo: { x: 24, y: 790, chars: 70 },
-      tapSide: 1,
+      rd: { x: 24, y: 54, cell: 24, gap: 3, keyX: 204, keyY: 78, cx: 24, cy: 138, ix: 300, iy: 84, chars: 44 },
+      tally: { x: 24, capsY: 830, y: 838, cell: 12, gap: 5, shownY: 874, realY: 891, chars: 0 },
+      neo: { x: 24, y: 844, chars: 70 },
+      tapSide: -1,
       slotX: (i) => 40 + i * 47.3,
       bead: { r: 4.2, step: 8.8 },
-      prot: { x: 190, y: ly, s: 6.6, ang: -90 },
-      proteins: [[24, 322, 12], [24, 366, 12], [24, 280, 12], [24, 410, 15]],
-      frags: [[350, 284, -4], [480, 302, 5], [340, 332, 7], [470, 358, -5], [356, 390, 3], [490, 416, -4], [344, 446, -6], [480, 472, 5], [356, 502, 2], [470, 528, -3]],
-      er: { x: 24, y: 600, w: 552, h: 150 },
-      erXs: [134, 229, 323.8, 419, 514], k0: 2,
-      tap: { x: 500, y: 600, ang: 90, k: 1.5 },
-      wait: { A: [420, 690, 0], B: [424, 660, -4] },
-      pile: { A: [466, 498, 86], B: [536, 500, 94] },
-      tc: { wait: [552, 150], r: 28, waitPol: 170 },
+      prot: { x: 110, y: 410, s: 6, ang: 0 },
+      proteins: [[40, 300, 12], [100, 300, 12], [360, 300, 12], [414, 300, 15]],
+      frags: [[130, 494, -3], [430, 490, 3], [124, 518, 5], [440, 514, -4], [134, 542, 3], [426, 538, -3], [130, 566, -5], [436, 562, 4], [126, 590, 2], [430, 586, -3]],
+      er: { x: 24, y: 660, w: 552, h: 150 },
+      erXs: [200, 262, 323.8, 386, 448], k0: 2,
+      tap: { x: 110, y: 660, ang: 90, k: 1.5 },
+      wait: { A: [500, 724, 0], B: [504, 696, -4] }, waitIdx: 3,
+      pile: { A: [78, 556, 86], B: [146, 560, 94] },
+      tc: { wait: [552, 160], r: 28, waitPol: 170 },
       nk: { r: 30, x: 516, dy: 6, from: [60, -40] },
       tcShut: 5,
-      virions: [[40, 476, 9], [82, 504, 8], [46, 536, 7]],
-      lp4: { cx: 300, cy: 420, r: 164, u: 20, gy: 36, line: true },
-      lp6: { cx: 300, cy: 430, r: 168, s: 8, line: true },
-      lane: { w: 60, paths: [[24, ly], [500, ly], [500, 680], [324, 680], [324, 244]], at: [236, 626, 806, 982, 1418, 1418] },
+      virions: [[520, 330, 9], [556, 370, 8], [512, 410, 7]],
+      lp4: { cx: 330, cy: 470, r: 164, u: 20, gy: 36, line: true },
+      lp6: { cx: 330, cy: 476, r: 168, s: 8, line: true },
+      lane: { w: 36, paths: [[110, 330], [110, 730], [324, 730], [324, mem + 5]], at: [144, 264, 400, 614, 1059, 1059], tap: 270 },
       lab: {
-        proteins: { x: 76, y: 280 },
-        proteasome: { x: 190, y: 412, anchor: 'middle' },
-        fragments: { x: 400, y: 268 },
-        peptidase: { x: 290, y: 548 },
-        survivors: { x: 590, y: 382, anchor: 'end' },
-        tap: { x: 458, y: 572, anchor: 'end' },
-        er: { x: 44, y: 636 },
-        blocked: { x: 300, y: 552 },
-        erap: { x: 210, y: 664 },
-        empty: { x: 360, y: 664 },
-        wait: { x: 44, y: 686 },
-        window: { x: 24, y: 182 },
-        none: { x: 24, y: 192 },
-        tcell: { x: 372, y: 150 },
-        tcellShut: { x: 24, y: 186 },
-        nk: { x: 470, y: 150, anchor: 'end' },
-        viral2: { x: 24, y: 188 },
+        proteins: { x: 160, y: 312 },
+        proteasome: { x: 156, y: 414 },
+        fragments: { x: 480, y: 466 },
+        peptidase: { x: 330, y: 630 },
+        survivors: { x: 480, y: 466 },
+        tap: { x: 160, y: 616 },
+        er: { x: 40, y: 704 },
+        blocked: { x: 164, y: 570 },
+        erap: { x: 360, y: 748 },
+        empty: { x: 360, y: 700 },
+        wait: { x: 360, y: 748 },
+        window: { x: 24, y: 214 },
+        none: { x: 24, y: 214 },
+        tcell: { x: 372, y: 186 },
+        tcellShut: { x: 24, y: 210 },
+        nk: { x: 460, y: 180, anchor: 'end' },
+        viral2: { x: 24, y: 210 },
       },
     };
   }
   // the phone: the route runs down the left (proteins, proteasome, fragments, TAP), across the ER and
   // back up the middle to the surface, where the loaded molecule rises
-  const s = 3, mem = 280;
+  const s = 3, mem = 312, D = 32, Y = (y) => y + D;
   return {
-    name, row: false, W: 328, H: 918, s, mem,
+    name, row: false, W: 328, H: 950, s, mem,
     head: { x: 16, y: 24 },
-    rd: { x: 16, y: 50, cell: 20, gap: 3, keyX: 172, keyY: 70, cx: 16, cy: 122, ix: 16, iy: 156, chars: 40 },
-    tally: { x: 16, capsY: 830, y: 838, cell: 12, gap: 5, shownY: 874, realY: 891, chars: 34 },
-    neo: { x: 16, y: 844, chars: 44 },
+    rd: { x: 16, y: 50, cell: 20, gap: 3, keyX: 172, keyY: 70, cx: 16, cy: 122, ix: 16, iy: 156, chars: 44 },
+    tally: { x: 16, capsY: Y(830), y: Y(838), cell: 12, gap: 5, shownY: Y(874), realY: Y(891), chars: 34 },
+    neo: { x: 16, y: Y(844), chars: 44 },
     slotX: (i) => 24 + i * 25.5,
     bead: { r: 3.4, step: 7.2 },
-    prot: { x: 70, y: 400, s: 5.2, ang: 0 },
-    proteins: [[24, 296, 12], [78, 296, 12], [132, 296, 12], [186, 292, 15]],
-    frags: [[86, 474, -3], [236, 470, 3], [84, 500, 5], [240, 496, -4], [88, 526, 3], [232, 522, -3], [90, 552, -5], [238, 548, 4], [86, 578, 2], [236, 574, -3]],
-    er: { x: 16, y: 656, w: 296, h: 150 },
+    prot: { x: 70, y: Y(400), s: 5.2, ang: 0 },
+    // the two that enter sit over the lane's start; the two left over sit right of the exit leg
+    proteins: [[24, Y(300), 12], [80, Y(300), 12], [214, Y(300), 12], [214, Y(334), 15]],
+    frags: [[86, 474, -3], [236, 470, 3], [84, 500, 5], [240, 496, -4], [88, 526, 3], [232, 522, -3], [90, 552, -5], [238, 548, 4], [86, 578, 2], [236, 574, -3]].map(([x, y, a]) => [x, Y(y), a]),
+    er: { x: 16, y: Y(656), w: 296, h: 150 },
     erXs: [117, 177, 237, 297], k0: 1,
-    tap: { x: 70, y: 656, ang: 90, k: 1.35 },
-    wait: { A: [262, 730, 0], B: [262, 700, -4] },
-    pile: { A: [40, 556, 84], B: [104, 560, 96] },
-    tc: { wait: [292, 196], r: 22, waitPol: 170 },
+    tap: { x: 70, y: Y(656), ang: 90, k: 1.35 },
+    wait: { A: [140, Y(768), 0], B: [140, Y(742), -4] }, waitIdx: 2,
+    pile: { A: [40, Y(556), 84], B: [104, Y(560), 96] },
+    tc: { wait: [292, 222], r: 22, waitPol: 170 },
     nk: { r: 24, x: 276, dy: 4, from: [40, -30] },
     tcShut: 5,
-    virions: [[276, 330, 8], [300, 368, 7], [256, 396, 7]],
-    lp4: { cx: 164, cy: 470, r: 146, u: 15, gy: 22, line: true },
-    lp6: { cx: 164, cy: 474, r: 148, s: 6.2, line: true },
-    lane: { w: 52, paths: [[70, 292], [70, 720], [177, 720], [177, 284]], at: [163, 296, 428, 535, 971, 971] },
+    virions: [[280, Y(330), 8], [300, Y(368), 7], [262, Y(398), 7]],
+    lp4: { cx: 164, cy: Y(470), r: 146, u: 15, gy: 22, line: true },
+    lp4s: { cx: 164, cy: Y(408), r: 108, u: 12, gy: 22, line: true },
+    lp6: { cx: 164, cy: Y(474), r: 148, s: 6.2, line: true },
+    lane: { w: 30, paths: [[70, Y(326)], [70, Y(720)], [177, Y(720)], [177, mem + 4]], at: [129, 256, 394, 501, 937, 937], tap: 276 },
     tapSide: -1,
     lab: {
-      proteins: { x: 240, y: 308 },
-      proteasome: { x: 112, y: 404 },
-      fragments: { x: 206, y: 440 },
-      peptidase: { x: 130, y: 620 },
-      survivors: { x: 206, y: 440 },
-      tap: { x: 112, y: 618 },
-      er: { x: 32, y: 692 },
-      blocked: { x: 112, y: 604 },
-      erap: { x: 32, y: 744 },
-      empty: { x: 196, y: 692 },
-      wait: { x: 32, y: 744 },
-      window: { x: 16, y: 214 },
-      none: { x: 16, y: 214 },
-      tcell: { x: 212, y: 188 },
-      tcellShut: { x: 16, y: 214 },
-      nk: { x: 312, y: 170, anchor: 'end' },
-      viral2: { x: 16, y: 198 },
+      proteins: { x: 118, y: Y(314) },
+      proteasome: { x: 112, y: Y(404) },
+      fragments: { x: 206, y: Y(440) },
+      peptidase: { x: 130, y: Y(620) },
+      survivors: { x: 206, y: Y(440) },
+      tap: { x: 112, y: Y(618) },
+      er: { x: 190, y: Y(686) },
+      blocked: { x: 112, y: Y(604) },
+      erap: { x: 24, y: Y(712) },
+      empty: { x: 190, y: Y(744) },
+      wait: { x: 190, y: Y(744) },
+      window: { x: 16, y: 246 },
+      none: { x: 16, y: 246 },
+      tcell: { x: 212, y: 220 },
+      tcellShut: { x: 16, y: 240 },
+      nk: { x: 312, y: 216, anchor: 'end' },
+      viral2: { x: 16, y: 226 },
     },
   };
+}
+
+// ================================================================== the route's geometry
+const pathLen = (pts) => pts.slice(1).reduce((a, q, i) => a + Math.hypot(q[0] - pts[i][0], q[1] - pts[i][1]), 0);
+/** the polyline up to arc length d */
+function cutPath(pts, d) {
+  const out = [pts[0]];
+  for (let i = 1; i < pts.length; i++) {
+    const [x0, y0] = pts[i - 1], [x1, y1] = pts[i], l = Math.hypot(x1 - x0, y1 - y0);
+    if (d <= l) { out.push([x0 + ((x1 - x0) * d) / l, y0 + ((y1 - y0) * d) / l]); return out; }
+    out.push(pts[i]);
+    d -= l;
+  }
+  return out;
 }
 
 // ================================================================== parts the kit lacks (kit requests)
@@ -311,7 +331,8 @@ function fold(x, y, n, step, w = 5) {
  *  binding domains on the cytosol side. ang 0: the membrane vertical, the cytosol to the left; 90: the
  *  membrane horizontal, the cytosol above. plug: a viral protein in the channel's mouth.
  *  → { grp, plug, at: { mouth, exit, block, side } } (stage points) */
-function tap(p, { x, y, ang = 0, k = 1, plug = false, role = 'corec' }) {
+function tap(p, { x, y, ang = 0, k = 1, plug = false }) {
+  const role = 'corec'; // the steel of CD3 with an ink contour, so TAP can lead as a subject
   const grp = g(p);
   const inner = g(grp, ang ? { transform: `rotate(${ang} ${fx(x)} ${fx(y)})` } : {});
   const lw = Math.max(1.2, 0.9 * k);
@@ -460,24 +481,21 @@ export default async function mount(fig, ctx) {
     el('rect', { x: L.x0, y: G.mem, width: L.x1 - L.x0, height: G.H - G.mem + 40, fill: mix(T.wash, INK.plate, 0.3), class: 'fk-ground' }, ground);
     F.caps(headL, G.head.x, G.head.y, (G.name === 'compact' ? SCEN_SHORT : SCEN_NAME)[scen], { fill: INK.type });
     // the route: one pale lane the stations sit on, through TAP into the ER and up to the surface,
-    // and over it the stretch travelled so far, a step darker (ground: names may sit on it)
+    // and over it the stretch travelled so far, a step darker (ground: names may sit on it). Its ends
+    // are flat: it starts below the proteins and stops at the membrane's inner face. With TAP blocked
+    // it stops at TAP's mouth.
     const erFill = g(ground);
-    e.prog = null;
-    if (G.lane) {
-      const lane = g(ground, { class: 'fk-ground' });
-      const cy0 = mix(T.wash, INK.plate, 0.3), pts = G.lane.paths;
-      const attrs = { d: polyD(pts), fill: 'none', 'stroke-width': G.lane.w, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' };
-      el('path', { ...attrs, stroke: mix(cy0, T.line, 0.07) }, lane);
-      let len = 0;
-      for (let i = 1; i < pts.length; i++) len += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
-      const total = Math.ceil(len) + 1;
-      e.prog = { el: el('path', { ...attrs, stroke: mix(cy0, T.line, 0.13), 'stroke-dasharray': `${total} ${total + G.lane.w}`, 'stroke-dashoffset': total }, lane), total, at: G.lane.at };
-    }
+    const laneG = g(ground, { class: 'fk-ground' });
+    const cy0 = mix(T.wash, INK.plate, 0.3), pts = shut ? cutPath(G.lane.paths, G.lane.tap) : G.lane.paths;
+    const attrs = { d: polyD(pts), fill: 'none', 'stroke-width': G.lane.w, 'stroke-linecap': 'butt', 'stroke-linejoin': 'round' };
+    el('path', { ...attrs, stroke: mix(cy0, T.line, 0.06) }, laneG);
+    const total = Math.ceil(pathLen(pts)) + 1;
+    e.prog = { el: el('path', { ...attrs, stroke: mix(cy0, T.line, 0.11), 'stroke-dasharray': `${total} ${total + G.lane.w}`, 'stroke-dashoffset': total }, laneG), total, at: G.lane.at, cap: shut ? G.lane.tap : Infinity };
 
     // ---- the ER, with TAP in its wall
     const tapAt = [G.tap.x, G.tap.y];
     e.st.er = g(cyto);
-    const erG = erLumen(e.st.er, { ...G.er, host, row: G.row, tapAt, fillP: G.lane ? erFill : null });
+    const erG = erLumen(e.st.er, { ...G.er, host, row: G.row, tapAt, fillP: erFill });
     e.erFloor = erG.floor;
     e.erMols = G.erXs.map((x, i) => {
       const w = g(e.st.er);
@@ -662,35 +680,38 @@ export default async function mount(fig, ctx) {
     const grp = g(p);
     e.rd = { slots: [], pend: null, fin: null };
     F.caps(grp, R.x, R.y, 'What’s in the window', { fill: INK.type2 });
+    // the name card's target: the slots and the key only
+    const hit = g(grp);
     const top = R.y + 10;
     for (let i = 0; i < 12; i++) {
       const cx = R.x + (i % 6) * (R.cell + R.gap) + R.cell / 2, cy = top + Math.floor(i / 6) * (R.cell + R.gap) + R.cell / 2;
-      el('path', { d: rrect(cx, cy, R.cell, R.cell, 5), fill: INK.plate, stroke: INK.frame, 'stroke-width': 1.1 }, grp);
+      el('path', { d: rrect(cx, cy, R.cell, R.cell, 5), fill: INK.plate, stroke: INK.frame, 'stroke-width': 1.1 }, hit);
       const k = disp[i];
       if (!k) { e.rd.slots.push(null); continue; }
-      const sg = g(grp, { opacity: 0, style: 'visibility:hidden' });
+      const sg = g(hit, { opacity: 0, style: 'visibility:hidden' });
       el('path', { d: rrect(cx, cy, R.cell, R.cell, 5), fill: INK.paper, stroke: ROLE.self.line, 'stroke-width': 1.1 }, sg);
       originIcon(sg, { kind: k, x: cx, y: cy, r: R.cell * 0.24 });
       e.rd.slots.push(sg);
     }
-    // the key, beside the slots: it appears with the icons it explains (step 5)
-    e.rd.key = g(grp, { opacity: 0, style: 'visibility:hidden' });
+    // the key, beside the slots: it appears with the first origin icon, on the loaded molecule (step 4)
+    e.rd.key = g(hit, { opacity: 0, style: 'visibility:hidden' });
     [['self', 'self'], ['viral', 'viral'], ['neo', 'mutated']].forEach(([k, w], j) => {
       const y = R.keyY + j * 18;
       originIcon(e.rd.key, { kind: k, x: R.keyX + 6, y: y - 4, r: 5.5 });
       F.text(e.rd.key, R.keyX + 17, y, w, 'fk-gloss', { fill: INK.type2 });
     });
-    // before step 5 the readout says when it fills; then the count and what it means, beside the key,
-    // with the Illustrative line under the slots
+    // under the slots, their status line: when they fill (before step 5), then the count and what
+    // it means; what the twelve stand for, in every step
     const pend = g(grp);
-    F.lines(pend, R.ix, R.iy, COUNT.pending, 'fk-gloss', { fill: INK.type2 });
+    F.lines(pend, R.cx, R.cy, COUNT.pending, 'fk-gloss', { fill: INK.type2 });
     e.rd.pend = pend;
     e.rd.fin = g(grp);
     F.text(e.rd.fin, R.cx, R.cy, COUNT[scen][0], 'fk-name', { fill: scen === 'virus' || scen === 'mutated' ? ROLE.hot.text : INK.type });
-    F.text(e.rd.fin, R.cx, R.cy + 17, COUNT[scen][1], 'fk-gloss', { fill: INK.type2 });
-    F.lines(e.rd.fin, R.ix, R.iy, R.chars ? F.wrap(ILLUS, R.chars) : [ILLUS], 'fk-note', { fill: INK.type3 });
+    if (COUNT[scen][1]) F.text(e.rd.fin, R.cx, R.cy + 17, COUNT[scen][1], 'fk-gloss', { fill: INK.type2 });
     gsap.set(e.rd.fin, { autoAlpha: 0 });
-    names.add(grp, nameOf('readout', INK.type));
+    // in the labels' layer, so a pinned name card never sits on it
+    F.lines(e.labs, R.ix, R.iy, R.chars ? F.wrap(ILLUS, R.chars) : [ILLUS], 'fk-note', { fill: INK.type3 });
+    names.add(hit, nameOf('readout', INK.type));
     // the mutated scenario's note on what the window would really hold, once it is read (step 6)
     e.neo = g(p, { opacity: 0, style: 'visibility:hidden' });
     if (scen === 'mutated') F.lines(e.neo, G.neo.x, G.neo.y, F.wrap(NEO_NOTE, G.neo.chars), 'fk-note', { fill: INK.type3 });
@@ -737,7 +758,7 @@ export default async function mount(fig, ctx) {
 
   // ---------------------------------------------------------------- loupe 4: the groove from above
   function drawLoupe4(e, p) {
-    const { G } = e, P = G.lp4, u = P.u, gy = P.gy;
+    const { G } = e, P = (e.shut && G.lp4s) || G.lp4, u = P.u, gy = P.gy;
     const src = [G.erXs[G.k0], e.erFloor - 7.35 * G.s];
     const lp = loupeAt(p, P, src, Math.max(12, 3.6 * G.s), G.name);
     e.lp4 = { lp, grp: lp.grp };
@@ -748,7 +769,7 @@ export default async function mount(fig, ctx) {
     names.add(gt.body.parentNode, nameOf('groove', ROLE.self.text));
     e.lp4.gt = gt;
     if (e.shut) {
-      lp.label({ at: [0, gy - 1.3 * u], off: [-0.4 * P.r, -0.42 * P.r], anchor: 'start', name: 'No peptide arrives', gloss: ['TAP is blocked, so the', 'groove stays empty'], fill: ROLE.self.text });
+      F.label(lp.labels, { x: P.cx, y: P.cy - 0.62 * P.r, anchor: 'middle', name: 'No peptide arrives', gloss: ['TAP is blocked, so the', 'groove stays empty'], fill: ROLE.self.text, to: null });
       return;
     }
     const roleA = ROLE_OF[e.kA], faceA = e.kA === 'viral' ? 'TST' : e.kA === 'neo' ? 'MTM' : 'MMM';
@@ -784,18 +805,12 @@ export default async function mount(fig, ctx) {
     const [rx0, ryy] = lp.map(-4 * u, ry), [rx1] = lp.map(4 * u, ry);
     el('path', { d: `M${fx(rx0)},${fx(ryy - 6)}V${fx(ryy)}H${fx(rx1)}V${fx(ryy - 6)}`, fill: 'none', stroke: INK.lead, 'stroke-width': 1.2 }, e.lp4.ruler);
     F.caps(e.lp4.ruler, (rx0 + rx1) / 2, ryy + 16, '9 amino acids', { anchor: 'middle', fill: INK.type2 });
-    // labels in the loupe (fixed px offsets from the mapped points)
+    // labels centred in the loupe, above and below the groove, clear of its rim
     const fillA = ROLE_OF[e.kA] === 'hot' ? ROLE.hot.text : ROLE.pep.text;
-    const bAt = lp.map(-1.6 * u, gy + lane - 0.4 * u), aAt = lp.map(-3 * u, gy + 0.3 * u);
-    if (G.row) {
-      e.lp4.labB = lp.label({ at: [-1.6 * u, gy + lane - 0.4 * u], off: [-0.92 * P.r + 18, -0.56 * P.r], name: 'Square anchor, round pocket', gloss: ['released; the next one tries'], fill: INK.type }).grp;
-      e.lp4.labA = lp.label({ at: [-3 * u, gy + 0.3 * u], off: [-0.6 * P.r, 0.42 * P.r], name: 'Both anchors fit', gloss: ['it stays bound'], fill: fillA }).grp;
-    } else {
-      // centred in the loupe, above and below the groove
-      const cmp4 = G.name === 'compact';
-      e.lp4.labB = F.label(lp.labels, { x: P.cx, y: P.cy - 0.7 * P.r, anchor: 'middle', name: cmp4 ? 'Square anchor' : 'Square anchor, round pocket', gloss: [cmp4 ? 'doesn’t fit: released' : 'released; the next one tries'], fill: INK.type, to: bAt }).grp;
-      e.lp4.labA = F.label(lp.labels, { x: P.cx, y: P.cy + (cmp4 ? 0.62 : 0.66) * P.r, anchor: 'middle', name: 'Both anchors fit', gloss: ['it stays bound'], fill: fillA, to: null }).grp;
-    }
+    const bAt = lp.map(-1.6 * u, gy + lane - 0.4 * u);
+    const cmp4 = G.name === 'compact';
+    e.lp4.labB = F.label(lp.labels, { x: P.cx, y: P.cy - (cmp4 ? 0.7 : 0.64) * P.r, anchor: 'middle', name: cmp4 ? 'Square anchor' : 'Square anchor, round pocket', gloss: [cmp4 ? 'doesn’t fit: released' : 'released; the next one tries'], fill: INK.type, to: bAt }).grp;
+    e.lp4.labA = F.label(lp.labels, { x: P.cx, y: P.cy + (cmp4 ? 0.62 : 0.66) * P.r, anchor: 'middle', name: 'Both anchors fit', gloss: ['it stays bound'], fill: fillA, to: null }).grp;
     gsap.set([e.lp4.labA, e.lp4.labB], { autoAlpha: 0 });
   }
 
@@ -857,8 +872,8 @@ export default async function mount(fig, ctx) {
     const col = !G.row; // stacked layouts take the shorter glosses
     lab('proteins', { name: 'Proteins', gloss: cmp ? [] : [infected(scen) ? 'the cell’s and the virus’s' : 'worn out, surplus or faulty'], fill: ROLE.pep.text });
     lab('proteasome', { name: 'Proteasome', gloss: [cmp ? 'cuts proteins' : 'cuts proteins into fragments'], fill: INK.type });
-    const f3 = e.frags[cmp ? A : 0], fEnd = f3.home[0] + ((f3.n - 1) / 2) * G.bead.step;
-    lab('fragments', { name: 'Fragments', gloss: [col ? 'varied, 8–14 here' : 'of varied length, 8 to 14 here'], fill: ROLE.pep.text, to: cmp ? [f3.home[0] + 20, f3.home[1] - G.bead.r - 1] : [fEnd + G.bead.r + 1, f3.home[1] + Math.sin((f3.home[2] * Math.PI) / 180) * (fEnd - f3.home[0])] });
+    const f3 = e.frags[col ? A : 0], fEnd = f3.home[0] + ((f3.n - 1) / 2) * G.bead.step;
+    lab('fragments', { name: 'Fragments', gloss: [col ? 'varied, 8–14 here' : 'of varied length, 8 to 14 here'], fill: ROLE.pep.text, to: col ? [f3.home[0] + 20, f3.home[1] - G.bead.r - 1] : [fEnd + G.bead.r + 1, f3.home[1] + Math.sin((f3.home[2] * Math.PI) / 180) * (fEnd - f3.home[0])] });
     const pp = e.frags[PEPTIDASE_ON[G.row ? 1 : 2]].pepAt || [0, 0];
     lab('peptidase', { name: 'Peptidases', gloss: col ? ['cut most into amino acids'] : ['cut most into amino acids,', 'which are recycled'], fill: INK.type, to: [pp[0], pp[1] + G.bead.r * 2] });
     const fa = e.frags[A].home;
@@ -867,16 +882,16 @@ export default async function mount(fig, ctx) {
     // TAP's flank on the label's side (stacked layouts: the ER's wall runs across; tapSide -1 its right)
     const ts = G.row ? e.tapAt.side : e.tapAt.R(-25 * G.tap.k, (G.tapSide ?? -1) * 24 * G.tap.k);
     lab('tap', { name: 'TAP', gloss: col ? ['pumps fragments in'] : ['pumps fragments', 'into the ER'], fill: ROLE.rcpt.text, to: [ts[0], ts[1]] });
-    lab('er', { name: 'ER', gloss: [cmp ? 'class I is loaded here' : 'where class I is loaded'], fill: F.tone(e.host).text, to: null });
+    lab('er', { name: 'ER', gloss: cmp ? ['class I is', 'loaded here'] : ['where class I is loaded'], fill: F.tone(e.host).text, to: null });
     if (e.shut) {
       // desktop: the plug, from below; stacked: TAP's mouth, from the left, under the pile
       const k = G.tap.k;
       const pl = G.row ? e.tapAt.R(-31 * k, 8 * k) : e.tapAt.R(-31 * k, 6 * k);
       lab('blocked', G.row ? { name: 'TAP blocked: fragments can’t enter', gloss: ['a viral protein plugs it'], fill: ROLE.brake.text, to: pl } : { name: 'TAP blocked', gloss: ['fragments can’t enter;', 'a viral protein plugs it'], fill: ROLE.brake.text, to: pl });
       const m1 = G.erXs[3]; // right of the loupe's connector
-      lab('empty', cmp ? { name: 'Empty class I', gloss: ['stays in the ER'], fill: ROLE.self.text, to: [G.erXs[3] - 2.6 * s, e.erFloor - 6.6 * s] } : { name: 'Empty class I stays inside', gloss: ['with no peptide to carry,', 'it is held in the ER'], fill: ROLE.self.text, to: [m1 + 2.6 * s, e.erFloor - 6.6 * s] });
+      lab('empty', cmp ? { name: 'Empty class I', gloss: ['stays in the ER'], fill: ROLE.self.text, to: [G.erXs[3] - 2.6 * s, e.erFloor - 7.4 * s] } : { name: 'Empty class I stays inside', gloss: ['with no peptide to carry,', 'it is held in the ER'], fill: ROLE.self.text, to: [m1 + 2.6 * s, e.erFloor - 6.6 * s] });
     } else {
-      const mw = G.erXs[G.row ? 1 : 0];
+      const mw = G.erXs[G.waitIdx ?? 1];
       lab('wait', { name: 'Empty class I', gloss: [cmp ? 'groove open' : 'waits with its groove open'], fill: ROLE.self.text, to: [mw - 1.2 * s, e.erFloor - 8 * s] });
       lab('erap', { name: 'ERAP', gloss: ['trims one too long'], fill: INK.type, to: [e.erapAt[0] + G.bead.r * 1.6, e.erapAt[1]] });
     }
@@ -892,7 +907,7 @@ export default async function mount(fig, ctx) {
     if (e.shut) {
       lab('tcellShut', { name: 'Killer T cell', gloss: cmp ? ['nothing to', 'recognize'] : ['nothing to recognize'], fill: F.tone('cd8').text, to: tcSide('tcellShut') });
       const ne = e.nk.edge(-90, 2);
-      lab('nk', { name: 'NK cell', gloss: cmp ? ['missing self', '(Chapter 2)'] : ['missing self (Chapter 2)'], fill: F.tone('nk').text, to: null });
+      lab('nk', { name: 'NK cell', gloss: ['missing self', '(Chapter 2)'], fill: F.tone('nk').text, to: null });
       e.nkTo = ne;
     } else {
       const gl = scen === 'healthy' ? (cmp ? ['activated;', 'nothing to report'] : ['Nothing to report.']) : cmp ? ['activated;', 'specific for this', 'one peptide'] : ['specific for this one peptide'];
@@ -909,7 +924,7 @@ export default async function mount(fig, ctx) {
     // the step's station is the subject; along the route, stations passed stay context (pale,
     // legible) and stations ahead are faint. Once the loaded molecule has left for the surface
     // (steps 5 and 6), the cell's interior recedes to faint behind the display it produced.
-    const S0 = [
+    let S = [
       { prot: 'S', frag: 'S', tap: 'F', er: 'F', surf: 'F', vir: 'C' },
       { prot: 'C', frag: 'S', tap: 'F', er: 'F', surf: 'F', vir: 'C' },
       { prot: 'C', frag: 'C', tap: 'S', er: 'C', surf: 'F', vir: 'F' },
@@ -917,8 +932,9 @@ export default async function mount(fig, ctx) {
       { prot: 'F', frag: 'F', tap: 'F', er: 'C', surf: 'S', vir: 'F' },
       { prot: 'F', frag: 'F', tap: 'F', er: 'F', surf: 'C', vir: 'F' },
     ][i];
-    // shuttered: the blocked TAP stays context once passed, like the rest
-    let S = S0;
+    // shuttered: from step 3 on, the blocked TAP with its plug and ⊣ stays the subject (the pile in
+    // front of it stays at full strength too)
+    if (shut && i >= 2) S = { ...S, tap: 'S' };
     // in a column layout a loupe covers the cytosol's line at steps 4 and 6: what lies under it goes
     if (!row && (i === 3 || (i === 5 && !shut))) S = { ...S, prot: 'O', frag: 'O', vir: 'O' };
     return S;
@@ -931,7 +947,7 @@ export default async function mount(fig, ctx) {
     const e = E;
     for (const [k, v] of Object.entries({ prot: 'C', frag: 'C', tap: 'C', er: 'C', surf: 'C', vir: 'C' })) gsap.set(e.st[k], { autoAlpha: EM[v] });
     gsap.set(e.st.surv, { autoAlpha: 1 });
-    if (e.prog) gsap.set(e.prog.el, { attr: { 'stroke-dashoffset': e.prog.total } });
+    gsap.set(e.prog.el, { attr: { 'stroke-dashoffset': e.prog.total } });
     e.proteins.forEach((q) => gsap.set(q.wrap, { attr: { transform: `translate(${fx(q.home[0])} ${fx(q.home[1])}) scale(1)` }, autoAlpha: 1 }));
     e.frags.forEach((f) => {
       gsap.set(f.wrap, { attr: { transform: fragPose(e.exit[0], e.exit[1], f.home[2], 0.3) }, autoAlpha: 0 });
@@ -990,14 +1006,9 @@ export default async function mount(fig, ctx) {
   const stations = (tl, i, at = 0) => {
     const S = stationsFor(i, E.shut, E.G.row);
     for (const [k, v] of Object.entries(S)) fade(tl, E.st[k], EM[v], at, 0.5);
-    // shuttered: the fragments piled at the blocked TAP recede once the outcome is at the surface
-    if (E.shut && i >= 4) fade(tl, E.st.surv, EM.C, at, 0.5);
     // the route darkens up to this step's station (shuttered: it stops at the blocked TAP)
     const P = E.prog;
-    if (P) {
-      const d = E.shut ? Math.min(P.at[i], P.at[1]) : P.at[i];
-      tl.to(P.el, { attr: { 'stroke-dashoffset': P.total - d }, duration: 0.9, ease: MOVE }, at);
-    }
+    tl.to(P.el, { attr: { 'stroke-dashoffset': P.total - Math.min(P.at[i], P.cap) }, duration: 0.9, ease: MOVE }, at);
   };
   const labelsOff = (tl, keys, at = 0) => keys.forEach((k) => E.lab[k] && fade(tl, E.lab[k], 0, at, 0.3));
   const labelsOn = (tl, keys, at) => keys.forEach((k) => E.lab[k] && fade(tl, E.lab[k], 1, at, 0.4));
@@ -1068,7 +1079,7 @@ export default async function mount(fig, ctx) {
         labelsOn(tl, ['blocked'], 1.6);
       } else {
         labelsOn(tl, ['tap'], 0.4);
-        labelsOn(tl, ['er', 'wait'], 2.4);
+        labelsOn(tl, ['er', 'wait'], 4.0);
       }
       return;
     }
@@ -1104,6 +1115,7 @@ export default async function mount(fig, ctx) {
       tl.to(fA.wrap, { attr: { transform: fragPose(m0x + G.bead.step * TRIM * k * 0.5, gyy, 0, k) }, duration: 0.9, ease: MOVE }, 2.8);
       fade(tl, fA.wrap, 0, 3.6, 0.3);
       fade(tl, e.travel, 1, 3.5, 0.4);
+      fade(tl, e.rd.key, 1, 3.6, 0.4);
       fade(tl, e.erMols[G.k0], 0, 3.6, 0.3);
       fade(tl, e.lp4.A, 1, 2.9, 0.3);
       tl.to(e.lp4.A, { attr: { transform: P.seat }, duration: 0.7, ease: MOVE }, 3.0);
@@ -1133,7 +1145,6 @@ export default async function mount(fig, ctx) {
       fade(tl, e.route, 0, 1.9, 0.4);
       e.mols.forEach((m, k) => m && fade(tl, m.w, 1, 1.5 + k * 0.05, 0.4));
       e.rd.slots.forEach((sg, k) => sg && fade(tl, sg, 1, 1.8 + k * 0.04, 0.3));
-      fade(tl, e.rd.key, 1, 1.8, 0.4);
       fade(tl, e.rd.pend, 0, 1.8, 0.3);
       fade(tl, e.rd.fin, 1, 2.1, 0.4);
       fade(tl, e.tally.shown[4], 1, 2.1, 0.4);
