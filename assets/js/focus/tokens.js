@@ -159,17 +159,48 @@ export const emphOpacity = (emph, opacity = null) => (opacity != null ? opacity 
 const OVERRIDE = {
   cd8: { subject: { lit: '#698eb8', sh: '#5277a2', line: '#13497e', nuc: '#13497e', nucSh: '#003167', text: '#13497e', wash: '#ebf1f6' } },
   healthy: {
-    subject: { lit: '#f1ebe2', sh: '#e6ded4', line: '#6f6055', nuc: '#e7ded3', nucSh: '#d4c8bc', text: '#594b37', wash: '#f1ebe2' },
+    subject: { lit: '#e7dcce', sh: '#dbcfbf', line: '#5e5046', nuc: '#bdaf9b', nucSh: '#ab9c87', text: '#594b37', wash: '#f1ebe2' },
     context: { lit: '#f3eee6', sh: '#ebe4da', line: '#a2958a', nuc: '#ece5dc', nucSh: '#e0d7cc', text: INK.type3, wash: '#f1ebe2' },
     faint: { lit: '#f5f0e9', sh: '#efe9e0', line: '#c3b8ad', nuc: '#f0eae2', nucSh: '#e7e0d6', text: INK.type3, wash: '#f1ebe2' },
   },
   thymocyte: {
-    subject: { lit: '#ebf1f6', sh: '#e0e7ee', line: '#13497e', nuc: '#d1deea', nucSh: '#c2d2e0', text: '#13497e', wash: '#ebf1f6' },
+    subject: { lit: '#e0e9f4', sh: '#d2deeb', line: '#13497e', nuc: '#acc0d7', nucSh: '#9ab0ca', text: '#13497e', wash: '#ebf1f6' },
     context: { lit: '#eff3f6', sh: '#e6ecf1', line: '#7f98b8', nuc: '#dfe7ef', nucSh: '#d4dee8', text: INK.type3, wash: '#ebf1f6' },
     faint: { lit: '#f2f4f5', sh: '#eaeef1', line: '#c3d1e0', nuc: '#e6ecf1', nucSh: '#dde5ec', text: INK.type3, wash: '#ebf1f6' },
   },
   cancer: { any: { wash: '#f3e8f0' } },
 };
+// a virus is its vermilion capsid inside a pale envelope: its subject keeps the pastel body
+const PASTEL_SUBJECT = new Set(['virus']);
+// subject lightness offsets from the rule below. They keep apart, by lightness, cells of near hue that
+// share scenes (macrophage / B cell / NK / bacterium / virus, helper / regulatory T cell, DC / MDSC,
+// neutrophil / mast cell / platelet / healthy cell), keep the NK cell's payload-green granules
+// readable on its body, and keep the macrophage, drawn large, from becoming a heavy orange mass
+const OFFSET = { nk: 0.03, m1: 0.11, m2: 0.05, treg: -0.03, bacteria: -0.07, mast: -0.06, platelet: -0.06, mdsc: 0.06 };
+// a floor under the chroma: the neutrophil's pale rose, deepened, would turn grey
+const CHROMA = { neutrophil: 0.065 };
+/**
+ * The subject's fills, deep and saturated: the anchor's identity tone (OKLCH) pulled toward a
+ * lightness of about 0.6 at the anchor's chroma, light anchors darkened and dark ones lifted; the
+ * nucleus a step deeper. Near-neutral anchors (fibroblast, platelet, mast cell) are told apart by
+ * lightness, so they keep more of their spread. The killer T cell's override (tint body, ink
+ * nucleus) sits on this line.
+ */
+function deepOf(R, name) {
+  const [L, C0, h] = lch(R.mid);
+  const C = Math.max(C0, CHROMA[name] || 0);
+  const k = 0.85 - 0.3 * Math.max(0, Math.min(1, (C - 0.03) / 0.04));   // 0.55 for chromatic anchors, 0.85 for neutral ones
+  const Lb = (L > 0.55 ? 0.6 + k * (L - 0.55) : L + 0.12) + (OFFSET[name] || 0);
+  const Cb = Math.min(0.11, L > 0.55 ? C : C * 0.8), Cn = Math.min(0.13, C);
+  const [Lr, Cr, hr] = lch(R.rim);   // the membrane stays a clear step below the body (a context anchor's rim is light)
+  return { body: fromLch(Lb, Cb, h), sh: fromLch(Lb - 0.06, Cb, h), nuc: fromLch(Lb - 0.16, Cn, h), nucSh: fromLch(Lb - 0.22, Cn, h), line: Lr > Lb - 0.26 ? fromLch(Lb - 0.26, Cr, hr) : R.rim };
+}
+/** for context fills: a colour darker than OKLab lightness `min` moves 70 % of the way to it (hue and chroma
+ *  kept), so dark-anchored context recedes behind the subject but keeps some of its lightness differences */
+function toward(hex, min) {
+  const [L, C, h] = lch(hex);
+  return L >= min ? hex : fromLch(L + 0.7 * (min - L), C, h);
+}
 const toneCache = new Map();
 /**
  * Fills for a cell of `entity` (a PALETTE key or alias: cd8, cd4, treg, cancer, healthy|self, tam,
@@ -187,8 +218,10 @@ export function tone(entity, emph = 'subject') {
     const R = ramp(name === 'thymocyte' ? 'cd8' : name);
     const pale = oklab(R.body)[0] > 0.88;           // very light anchors: the body is nearly the wash
     const deep = pale ? R.mid : R.body;
-    if (emph === 'subject') t = { lit: deep, sh: mix(deep, pale ? R.rim : R.mid, 0.32), line: R.rim, nuc: pale ? mix(R.mid, R.rim, 0.35) : R.mid, nucSh: mix(R.mid, R.rim, 0.5), text: textOn(contrast(R.mid, INK.plate) >= 4.6 ? R.mid : R.rim), wash: R.wash };
-    else if (emph === 'context') t = { lit: mix(R.wash, R.body, 0.3), sh: mix(R.wash, R.body, 0.58), line: mix(R.rim, R.body, 0.42), nuc: mix(R.body, R.mid, 0.3), nucSh: mix(R.body, R.mid, 0.55), text: INK.type3, wash: R.wash };
+    const text = textOn(contrast(R.mid, INK.plate) >= 4.6 ? R.mid : R.rim);
+    if (emph === 'subject' && PASTEL_SUBJECT.has(name)) t = { lit: deep, sh: mix(deep, pale ? R.rim : R.mid, 0.32), line: R.rim, nuc: pale ? mix(R.mid, R.rim, 0.35) : R.mid, nucSh: mix(R.mid, R.rim, 0.5), text, wash: R.wash };
+    else if (emph === 'subject') { const S = deepOf(R, name); t = { lit: S.body, sh: S.sh, line: S.line, nuc: S.nuc, nucSh: S.nucSh, text, wash: R.wash }; }
+    else if (emph === 'context') t = { lit: toward(mix(R.wash, R.body, 0.3), 0.89), sh: toward(mix(R.wash, R.body, 0.58), 0.84), line: toward(mix(R.rim, R.body, 0.5), 0.6), nuc: toward(mix(R.body, R.mid, 0.3), 0.68), nucSh: toward(mix(R.body, R.mid, 0.55), 0.63), text: INK.type3, wash: R.wash };
     else t = { lit: R.wash, sh: mix(R.wash, R.body, 0.25), line: mix(R.rim, INK.plate, 0.6), nuc: mix(R.wash, R.body, 0.5), nucSh: mix(R.wash, R.body, 0.7), text: INK.type3, wash: R.wash };
     if (ov.any) t = { ...t, ...ov.any };
   }
@@ -212,7 +245,7 @@ export function membraneTone(entity, emph = 'subject') {
   }[name];
   if (fixed) return fixed;
   const R = ramp(name);
-  return ctx ? { head: R.body, core: R.wash, tail: mix(R.wash, R.body, 0.5) } : { head: mix(R.mid, R.body, 0.25), core: R.wash, tail: mix(R.wash, R.body, 0.6) };
+  return ctx ? { head: toward(R.body, 0.76), core: R.wash, tail: mix(R.wash, R.body, 0.5) } : { head: tone(name, 'subject').lit, core: R.wash, tail: mix(R.wash, R.body, 0.6) };
 }
 
 /** type sizes (px at 1 unit = 1 px) and line steps; the CSS classes are in css/focus.css */
