@@ -25,9 +25,10 @@ const HELP = `Usage: node tools/set-sheet.mjs [options]
                        (what shot.mjs --figure <id> --states tools/states/<id>.json --crop stage
                        --out <dir>/<id> writes); the reports shot.mjs writes there (shot-*.json, or a
                        summary.json saved from its --json output) flag states whose actions failed:
-                       for each state, the newest report that shot it. Without --from, each figure's
-                       state is shot through shot.mjs (stage crop, light theme) into
-                       <out>/set-sheet/<id>/
+                       for each state, the newest report that shot it or lists a problem with it (a
+                       run that failed before its shot leaves the older shot flagged). Without
+                       --from, each figure's state is shot through shot.mjs (stage crop, light
+                       theme) into <out>/set-sheet/<id>/
   --viewport <v>       desktop | mobile   (default desktop)
   --cols <n>           columns (default 5)
   --out <dir>          output directory (default tools/out)
@@ -100,7 +101,8 @@ if (!opt.from && shoots.length) {
   await Promise.all(Array.from({ length: Math.min(3, shoots.length) }, work));
 } else {
   // shot.mjs's reports beside the shots (shot-*.json; summary.json when its --json output was saved),
-  // newest first: a state's failures are read from the newest report that shot it
+  // newest first: a state's failures are read from the newest report that shot it or lists a problem
+  // with it (a run that stopped before the shot, "figure timeout" say, leaves the older shot flagged)
   for (const c of shoots) {
     const dir = path.join(shotDir, c.id);
     const png = path.basename(fileOf(c));
@@ -110,14 +112,19 @@ if (!opt.from && shoots.length) {
     for (const f of reports) {
       let r = null;
       try { r = JSON.parse(fs.readFileSync(f, 'utf8')); } catch { continue; }
-      if ([r].flat().some((x) => x?.screenshots?.some((s) => path.basename(s) === png))) { c.problems = failures(r, c.state, false); break; }
+      const shot = [r].flat().some((x) => x?.screenshots?.some((s) => path.basename(s) === png));
+      const problems = failures(r, c.state, false);
+      if (shot || problems.length) { c.problems = problems; c.older = !shot; break; }
     }
   }
 }
 for (const c of cells) {
   if (!c.missing && !fs.existsSync(fileOf(c))) c.missing = `no shot ${shown(fileOf(c))}`;
   if (c.missing) notes.push(`${c.id}: ${c.missing}; left an empty cell`);
-  if (c.problems?.length) { c.failed = true; notes.push(...c.problems.map((p) => `${c.id}: action failed, shot laid out as it stopped: ${p}`)); }
+  if (c.problems?.length) {
+    c.failed = true;
+    notes.push(...c.problems.map((p) => `${c.id}: action failed, ${c.older ? 'shot laid out from an earlier run' : 'shot laid out as it stopped'}: ${p}`));
+  }
 }
 if (cells.every((c) => c.missing)) fail(`No shots to lay out.\n${notes.join('\n')}`);
 const ok = !notes.length;

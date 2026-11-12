@@ -7,15 +7,17 @@
 //   node tools/stepper-check.mjs --page _sample.html --figure demo-stepper
 //   node tools/stepper-check.mjs --page 04-presentation.html --figure ch04-mhc1-pathway --viewport mobile
 //
-// The report (a line per path checked) goes to tools/out/stepper-check-<id>-<viewport>-<YYYYMMDD-HHMMSS>-<pid>.txt;
-// stdout gets a summary line with its path and, when a path disagrees, a line per problem.
+// The report (a line per path checked) goes to
+// tools/out/reports/stepper-check-<id>-<viewport>-<YYYYMMDD-HHMMSS>-<pid>.txt, written as each path is
+// checked, so a run stopped part-way leaves what it had checked; at the end stdout gets a summary line
+// with its path and, when a path disagrees, a line per problem.
 // --json prints the report on stdout instead (it is plain text) and writes no file.
 // Exit code 1 if any path disagrees with the step-by-step reference.
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 import { startServer, parseViewport } from './lib/server.mjs';
-import { OUT, writeReport, printSummary, shown, firstLine } from './lib/report.mjs';
+import { REPORTS, reportLog, printSummary, shown, firstLine } from './lib/report.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const argv = process.argv.slice(2);
@@ -25,11 +27,14 @@ const figId = get('--figure');
 const vp = parseViewport(get('--viewport', 'desktop'));
 const SPEED = Number(get('--speed', 20));
 if (!pageFile || !figId) { console.error('Usage: node tools/stepper-check.mjs --page <file.html> --figure <id> [--viewport desktop|mobile] [--speed 20] [--json]'); process.exit(2); }
-// The report's lines: on stdout (and the crash line on stderr) with --json, else kept for the report file.
+// The report's lines: on stdout (and the crash line on stderr) with --json, else kept for the summary
+// and appended to the report file as they come.
 const asJson = argv.includes('--json');
+const log = asJson ? null : reportLog(REPORTS, `stepper-check-${figId}-${vp.name}`, 'txt');
 const lines = [];
-const say = asJson ? (s) => console.log(s) : (s) => lines.push(s);
-const sayErr = asJson ? (s) => console.error(s) : (s) => lines.push(s);
+const keep = (s) => { lines.push(s); log.add(s); };
+const say = asJson ? (s) => console.log(s) : keep;
+const sayErr = asJson ? (s) => console.error(s) : keep;
 let steps = null;
 
 const FIG = `figure[data-figure="${figId}"]`;
@@ -194,8 +199,7 @@ try {
 }
 if (asJson) console.log(failures ? `\n${failures} problem(s)` : '\nAll paths agree.');
 else {
-  lines.push(failures ? `\n${failures} problem(s)` : '\nAll paths agree.');
-  const file = writeReport(OUT, `stepper-check-${figId}-${vp.name}`, 'txt', lines.map((l) => `${l}\n`).join(''));
+  keep(failures ? `\n${failures} problem(s)` : '\nAll paths agree.');
   const agree = lines.filter((l) => l.startsWith('  ✓')).length;
   const problems = lines.filter((l) => /^ *✗/.test(l)).map(firstLine);
   printSummary([
@@ -203,7 +207,7 @@ else {
     steps,
     `${agree} path${agree === 1 ? '' : 's'} agree${agree === 1 ? 's' : ''}`,
     failures && `${failures} problem${failures === 1 ? '' : 's'}`,
-    `report ${shown(file)}`,
+    `report ${shown(log.file)}`,
   ].filter(Boolean).join(' · '), problems);
 }
 process.exitCode = failures ? 1 : 0;

@@ -463,9 +463,9 @@ node tools/measure-figures.mjs 04-presentation.html && node tools/build-content.
 ```
 
 - [ ] Every state looks right at 1440, 768, 390 and 360 px wide, in light and dark page themes. Nothing is clipped, and there is no horizontal scroll.
-- [ ] The label audit passes everywhere: text at least 12 px, no overlaps, no text off the stage or on drawn art, no crossing leaders (`shot.mjs` JSON `"ok": true`; details with `window.__fk.audit()` in the page).
+- [ ] The label audit passes everywhere: text at least 12 px, no overlaps, no text off the stage or on drawn art, no crossing leaders (`shot.mjs` says `ok`; details with `window.__fk.audit()` in the page).
 - [ ] Teaches the draft's `goal`, and follows its `spec`. Step captions come from the draft, verbatim.
-- [ ] `stepper-check` says "All paths agree" (steppers).
+- [ ] `stepper-check` says `ok … N paths agree` (steppers).
 - [ ] Every control tested with real clicks, taps and keys, with motion on and under reduced motion. Nothing moves on its own, and reduced motion lands on end states.
 - [ ] Keyboard: every control is reachable, with visible focus. Arrows step through steppers.
 - [ ] No console errors or warnings, and no failed requests.

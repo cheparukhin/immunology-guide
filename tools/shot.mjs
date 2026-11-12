@@ -12,8 +12,8 @@
 // Its JSON report: console errors/warnings, page errors, failed requests,
 // horizontal overflow, figures that failed to mount, files written, and the
 // Focus kit's label audit for figures on a Focus stage. The report is written
-// to a file in the output directory and a short summary is printed; --json
-// prints the report on stdout instead.
+// to a file in tools/out/reports/ (with --out, in that directory) and a short
+// summary is printed; --json prints the report on stdout instead.
 // Full option list: node tools/shot.mjs --help   (and tools/README.md)
 import fs from 'node:fs';
 import path from 'node:path';
@@ -21,7 +21,7 @@ import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 import { startServer, parseViewport, collectDiagnostics, overflowProbe, figureProbe } from './lib/server.mjs';
-import { writeReport, printSummary, shown, firstLine } from './lib/report.mjs';
+import { REPORTS, writeReport, printSummary, shown, firstLine } from './lib/report.mjs';
 
 const TOOLS = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(TOOLS, '..');
@@ -58,20 +58,22 @@ const HELP = `Usage: node tools/shot.mjs [--page file.html] [options]
                          port. Reduced motion is on unless --motion
   --motion               with --states / --compare: keep motion on (no reduced-motion emulation)
   --dpr <n>              device pixel ratio (default 1; 2 for mobile/small)
-  --out <dir>            output directory (default tools/out)
+  --out <dir>            output directory, for shots and the report (default tools/out; the report:
+                         tools/out/reports)
   --name <prefix>        file name prefix (default: page name; with --states/--compare: figure id)
   --no-shot              diagnostics only
   --json                 print the JSON report on stdout and write no report file
 
   Files: <prefix>[-<figure>]-<viewport>-<theme>[-rm][-NN].png; with --states or --compare
   <id>-<state>[-<main|branch>]-<viewport>-<theme>.png (state "default", or 00, 01… for --click runs).
-  Report: shot-<figure id, --name or page>-<YYYYMMDD-HHMMSS>-<pid>.json in the output directory;
-  stdout gets one summary line with its path, then a line per state and viewport that is not ok.
+  Report: shot-<figure id, --name or page>-<YYYYMMDD-HHMMSS>-<pid>.json in tools/out/reports (with
+  --out, in that directory); stdout gets one summary line with its path, then a line per failure, the
+  same failure in several runs once, naming the runs.
 `;
 
 // ------------------------------------------------------------------ args
 const argv = process.argv.slice(2);
-const opt = { page: null, viewport: 'desktop', theme: 'light', times: 1, out: path.join(TOOLS, 'out'), crop: 'figure' };
+const opt = { page: null, viewport: 'desktop', theme: 'light', times: 1, out: path.join(TOOLS, 'out'), reports: REPORTS, crop: 'figure' };
 for (let i = 0; i < argv.length; i++) {
   const a = argv[i];
   const next = () => argv[++i];
@@ -99,7 +101,7 @@ for (let i = 0; i < argv.length; i++) {
     case '--compare': opt.compare = argv[i + 1] && !argv[i + 1].startsWith('--') ? next() : 'main'; break;
     case '--motion': opt.motion = true; break;
     case '--dpr': opt.dpr = Number(next()); break;
-    case '--out': opt.out = path.resolve(next()); break;
+    case '--out': opt.out = opt.reports = path.resolve(next()); break;
     case '--name': opt.name = next(); break;
     case '--no-shot': opt.noShot = true; break;
     case '--json': opt.json = true; break;
@@ -143,6 +145,12 @@ if (opt.states) {
   if (opt.only) states = states.filter((s) => opt.only.includes(s.name));
   if (!states.length) fail(`no state named ${opt.only.join(', ')} in ${opt.states}`);
   for (const s of states) if (!s.name || /[^\w.-]/.test(s.name)) fail(`state names are [A-Za-z0-9_.-]: ${JSON.stringify(s.name)}`);
+  // "viewports": the only viewports a state is shot at (a phone-only control, say); elsewhere it is skipped
+  for (const s of states) {
+    if (s.viewports === undefined) continue;
+    const ok = Array.isArray(s.viewports) && s.viewports.length && s.viewports.every((v) => { try { return typeof v === 'string' && parseViewport(v); } catch { return false; } });
+    if (!ok) fail(`state ${s.name}: "viewports" is a list of viewport names, e.g. ["mobile", "small"]: ${JSON.stringify(s.viewports)}`);
+  }
 }
 
 const STEP_ALIASES = {
@@ -242,6 +250,7 @@ if (opt.compare) {
 for (const t of targets) t.server = await startServer(t.root);
 const browser = await chromium.launch();
 const results = [];
+let skipped = 0;   // states not shot at a viewport their "viewports" leave out
 const anyActing = opt.click || opt.tap || opt.key;
 
 async function runOne(T, vp, theme) {
@@ -426,6 +435,7 @@ async function runOne(T, vp, theme) {
     if (states) {
       // Every state starts from a fresh page load, then runs its actions in order.
       for (const st of states) {
+        if (st.viewports && !st.viewports.includes(vp.name)) { skipped++; continue; }   // not shot at this viewport
         await open();
         if (!(await fig.count())) { problems.push(`${st.name}: no figure with data-figure="${opt.figure}" on ${pageFile}`); continue; }
         await recenter();
@@ -512,44 +522,63 @@ const report = JSON.stringify(results.length === 1 ? results[0] : results, null,
 if (opt.json) console.log(report);
 else {
   const name = opt.name || opt.figure || (opt.page || 'index.html').split(/[?#]/)[0].replace(/\.html$/, '').replace(/^.*\//, '');
-  summarize(name, writeReport(opt.out, `shot-${name}`, 'json', `${report}\n`));
+  summarize(name, writeReport(opt.reports, `shot-${name}`, 'json', `${report}\n`));
 }
 
-// The summary: one line (ok, counts, the report's path), then, for each run (target, viewport,
-// theme) that is not ok, its run-level problems and a line per state or shot that failed: the
-// failed action's message and the audit checks that found something, with their counts.
+// The summary: one line (ok, counts, the report's path), then a line per failure: run-level problems
+// first, then audit failures, then failed actions, each group in the states' order. A failure is a
+// state or shot (none for a run-level problem) and a message: the failed action's, or the audit
+// checks that found something, with their counts. The same failure in several runs (target,
+// viewport, theme) is one line that names the runs.
 function summarize(name, file) {
   const CHECKS = ['small', 'overlaps', 'offStage', 'crossings', 'throughText', 'onArt'];
-  const details = [];
+  const RUN = 0, AUDIT = 1, ACTION = 2;
+  const found = new Map();   // [kind, state or shot, message] → { kind, key, msg, runs }
+  const add = (kind, key, msg, r) => {
+    const id = JSON.stringify([kind, key, msg]);
+    if (!found.has(id)) found.set(id, { kind, key, msg, runs: new Set() });
+    found.get(id).runs.add(r);
+  };
   let shots = 0, audits = 0, auditsOk = 0, failedActions = 0;
   for (const r of results) {
-    const at = [r.target, r.viewport?.split(' ')[0], r.theme].filter(Boolean).join(' ') || 'run';
     shots += r.screenshots?.length || 0;
-    if (r.error) details.push(`${at}: ${firstLine(r.error)}`);
-    for (const e of r.pageErrors || []) details.push(`${at}: page error: ${firstLine(e)}`);
-    for (const e of r.consoleErrors || []) details.push(`${at}: console error: ${firstLine(e)}`);
-    for (const u of r.failedRequests || []) details.push(`${at}: failed request: ${u}`);
-    if (r.overflow?.detected) details.push(`${at}: horizontal overflow, document ${r.overflow.documentWidth}px wide (${r.overflow.offenders.slice(0, 3).join(', ')})`);
-    for (const f of r.figures?.failed || []) details.push(`${at}: figure ${f.id} failed to mount: ${f.error}`);
-    const byKey = new Map();   // state or shot → what failed in it, in the order the states ran
-    const add = (key, what) => byKey.set(key, [...(byKey.get(key) || []), what]);
-    for (const p of r.problems || []) {
-      if (p.includes(': note: ')) continue;
-      failedActions++;
-      const i = p.indexOf(': ');
-      add(p.slice(0, i), firstLine(p.slice(i + 2)));
-    }
+    if (r.error) add(RUN, null, firstLine(r.error), r);
+    for (const e of r.pageErrors || []) add(RUN, null, `page error: ${firstLine(e)}`, r);
+    for (const e of r.consoleErrors || []) add(RUN, null, `console error: ${firstLine(e)}`, r);
+    for (const u of r.failedRequests || []) add(RUN, null, `failed request: ${u}`, r);
+    if (r.overflow?.detected) add(RUN, null, `horizontal overflow, document ${r.overflow.documentWidth}px wide (${r.overflow.offenders.slice(0, 3).join(', ')})`, r);
+    for (const f of r.figures?.failed || []) add(RUN, null, `figure ${f.id} failed to mount: ${f.error}`, r);
     for (const [id, byShot] of Object.entries(r.audit || {})) {
       for (const [key, a] of Object.entries(byShot)) {
         audits++;
         if (!a || a.ok) { auditsOk++; continue; }
-        add(key, `audit${opt.figure ? '' : ` ${id}`} ${CHECKS.filter((c) => a[c]?.length).map((c) => `${c} ${a[c].length}`).join(', ')}`);
+        add(AUDIT, key, `audit${opt.figure ? '' : ` ${id}`} ${CHECKS.filter((c) => a[c]?.length).map((c) => `${c} ${a[c].length}`).join(', ')}`, r);
       }
     }
-    const order = states ? states.map((s) => s.name) : [];
-    const rank = (k) => (order.includes(k) ? order.indexOf(k) : order.length);
-    for (const [key, what] of [...byKey].sort((a, b) => rank(a[0]) - rank(b[0]))) details.push(`${at} · ${key}: ${what.join('; ')}`);
+    for (const p of r.problems || []) {
+      if (p.includes(': note: ')) continue;
+      failedActions++;
+      const i = p.indexOf(': ');
+      add(ACTION, p.slice(0, i), firstLine(p.slice(i + 2)), r);
+    }
   }
+  // The runs, compactly: "mobile light"; "desktop, tablet × light, dark" for each of those viewports
+  // in each of those themes; groups with different themes joined by "; ".
+  const runsOf = (runs) => {
+    const themesAt = new Map();   // target and viewport → its themes
+    for (const r of runs) {
+      const at = [r.target, r.viewport?.split(' ')[0]].filter(Boolean).join(' ') || 'run';
+      themesAt.set(at, [...(themesAt.get(at) || []), ...(r.theme ? [r.theme] : [])]);
+    }
+    const atsFor = new Map();   // themes → the targets and viewports that have exactly those
+    for (const [at, themes] of themesAt) atsFor.set(themes.join(', '), [...(atsFor.get(themes.join(', ')) || []), at]);
+    return [...atsFor].map(([themes, ats]) => (!themes ? ats.join(', ')
+      : ats.length === 1 && !themes.includes(',') ? `${ats[0]} ${themes}` : `${ats.join(', ')} × ${themes}`)).join('; ');
+  };
+  const order = states ? states.map((s) => s.name) : [];
+  const rank = (k) => (k == null ? -1 : order.includes(k) ? order.indexOf(k) : order.length);
+  const details = [...found.values()].sort((a, b) => a.kind - b.kind || rank(a.key) - rank(b.key))
+    .map((f) => `${runsOf(f.runs)}${f.key == null ? '' : ` · ${f.key}`}: ${f.msg}`);
   const bad = results.filter((r) => !r.ok).length;
   const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
   printSummary([
@@ -557,6 +586,7 @@ function summarize(name, file) {
     `${plural(results.length, 'run')}${bad ? `, ${bad} not ok` : ''}`,
     states && plural(states.length, 'state'),
     plural(shots, 'shot'),
+    skipped && `${skipped} skipped by "viewports"`,
     audits && `audit ok ${auditsOk}/${audits}`,
     failedActions && plural(failedActions, 'failed action'),
     `report ${shown(file)}`,

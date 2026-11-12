@@ -6,8 +6,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-/** tools/out/ of this checkout: where reports go unless a tool's --out says otherwise. */
-export const OUT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'out');
+/** tools/out/reports/ of this checkout: where reports go (shot.mjs: its --out directory, when given). */
+export const REPORTS = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'out', 'reports');
 
 /** A path as the reader can use it: relative to the working directory when inside it, else absolute. */
 export function shown(file) {
@@ -16,9 +16,9 @@ export function shown(file) {
 }
 
 /**
- * Writes `text` to a new file <dir>/<base>-<YYYYMMDD-HHMMSS>-<pid>.<ext> and returns its path. The
- * process id keeps runs that end in the same second apart, and the file is created exclusively, so
- * a run never overwrites another run's report.
+ * Writes `text` to a new file <dir>/<base>-<YYYYMMDD-HHMMSS>-<pid>.<ext>, named with the time it is
+ * created, and returns its path. The process id keeps runs apart that write in the same second, and
+ * the file is created exclusively, so a run never overwrites another run's report.
  */
 export function writeReport(dir, base, ext, text) {
   fs.mkdirSync(dir, { recursive: true });
@@ -35,6 +35,16 @@ export function writeReport(dir, base, ext, text) {
       if (e.code !== 'EEXIST') throw e;
     }
   }
+}
+
+/**
+ * A report written as the run goes: the file is created at once, as writeReport creates it, and each
+ * line is appended when it comes, so a run stopped part-way leaves the lines up to that point.
+ * Returns { file, add(line) }.
+ */
+export function reportLog(dir, base, ext) {
+  const file = writeReport(dir, base, ext, '');
+  return { file, add: (line) => fs.appendFileSync(file, `${line}\n`) };
 }
 
 /** Prints the summary: the head line, then each detail line indented, at most `max` of them. */

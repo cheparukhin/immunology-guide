@@ -14,8 +14,8 @@
 //   node tools/check.mjs --json               # machine-readable, on stdout
 //   node tools/check.mjs --strict             # warnings also fail
 //   node tools/check.mjs --pending-ok         # figure modules not built yet = warning, not error
-// The report (one block per page) goes to tools/out/check-<YYYYMMDD-HHMMSS>-<pid>.txt; stdout gets a
-// summary line with its path and, when the run fails, its errors (and, with --strict, warnings).
+// The report (one block per page) goes to tools/out/reports/check-<YYYYMMDD-HHMMSS>-<pid>.txt; stdout
+// gets a summary line with its path and, when the run fails, its errors (and, with --strict, warnings).
 // --json prints the JSON report on stdout instead and writes no file.
 // Exit code 1 if any error (or any warning with --strict).
 import fs from 'node:fs';
@@ -23,7 +23,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 import { startServer, collectDiagnostics, overflowProbe } from './lib/server.mjs';
-import { OUT, writeReport, printSummary, shown } from './lib/report.mjs';
+import { REPORTS, writeReport, printSummary, shown } from './lib/report.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const argv = process.argv.slice(2);
@@ -196,7 +196,7 @@ if (asJson) {
     for (const e of r.errors) lines.push(`    ✗ ${e}`);
     for (const w of r.warnings) lines.push(`    ⚠ ${w}`);
   }
-  const file = writeReport(OUT, 'check', 'txt', lines.map((l) => `${l}\n`).join(''));
+  const file = writeReport(REPORTS, 'check', 'txt', lines.map((l) => `${l}\n`).join(''));
   const details = failed ? results.flatMap((r) => [...r.errors.map((e) => `✗ ${r.page}: ${e}`), ...(strict ? r.warnings.map((w) => `⚠ ${r.page}: ${w}`) : [])]) : [];
   printSummary(`check.mjs ${failed ? 'NOT OK' : 'ok'}: ${counts} · report ${shown(file)}`, details);
 }
