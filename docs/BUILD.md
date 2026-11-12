@@ -52,7 +52,7 @@ You are building one figure of "Self & Other", an illustrated, interactive guide
 
 Scratch files go under `tools/out/`, which is git-ignored.
 
-**Work cheaply.** Send each tool's output to a file under `tools/out/` and read its last lines or the fields you need, not the whole summary. Never block for more than about four minutes on one command: split a long shot run by state or viewport, or wait in steps of four minutes at most with a progress check between them (an agent's context is re-read in full after five idle minutes). After a fix, reshoot the states the fix touched; shoot the whole set once, at the end.
+**Work cheaply.** `shot.mjs`, `check.mjs`, `stepper-check.mjs` and `measure-figures.mjs` write their full report to a file and print a short summary with its path; when something fails, read only the fields you need from that report, never all of it, and leave `--json` (the report on stdout) to scripts. Never block for more than about four minutes on one command: split a long shot run by state or viewport, or wait in steps of four minutes at most with a progress check between them (an agent's context is re-read in full after five idle minutes). After a fix, reshoot the states the fix touched; shoot the whole set once, at the end.
 
 ## Fixing an accuracy review
 Apply every MUST-FIX and SHOULD-FIX item, picture and labels alike; caption changes go into the draft. If you think an item is wrong, say why instead of applying it. Then repeat the verify loop on the changed states.

@@ -12,14 +12,22 @@
 //   side    px of width an info card beside the stage takes (desktop), if any
 // into assets/data/figure-sizes.json (merged; other figures are kept). Run it after a
 // figure's layout changes, then rebuild its page.
+// The report (a line per page, then the file written) goes to
+// tools/out/measure-figures-<YYYYMMDD-HHMMSS>-<pid>.txt; stdout gets a summary line with its path.
+// --json prints the report on stdout instead (it is plain text) and writes no file.
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 import { startServer } from './lib/server.mjs';
+import { OUT as REPORTS, writeReport, printSummary, shown, firstLine } from './lib/report.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = path.join(ROOT, 'assets/data/figure-sizes.json');
+const asJson = process.argv.includes('--json');
+const lines = [];   // the report: on stdout with --json, else kept for the report file
+const say = asJson ? (s) => console.log(s) : (s) => lines.push(s);
+const report = () => writeReport(REPORTS, 'measure-figures', 'txt', lines.map((l) => `${l}\n`).join(''));
 let pages = process.argv.slice(2).filter((a) => !a.startsWith('--'));
 if (!pages.length) pages = fs.readdirSync(ROOT).filter((f) => f.endsWith('.html') && !f.startsWith('_preview-') && !['glossary.html', 'sources.html', '_dev.html'].includes(f)).sort();
 
@@ -37,6 +45,7 @@ const probe = () => [...document.querySelectorAll('figure.fig[data-figure]:not(.
 const server = await startServer(ROOT);
 const browser = await chromium.launch();
 const results = {};
+let done = 0;
 try {
   for (const file of pages) {
     for (const [vpName, vp] of Object.entries(VIEWPORTS)) {
@@ -74,8 +83,16 @@ try {
       }
       await ctx.close();
     }
-    process.stdout.write(`measured ${file}\n`);
+    say(`measured ${file}`);
+    done++;
   }
+} catch (err) {
+  // The run stops here, as it always has (the error on stderr, exit code 1, nothing written to
+  // figure-sizes.json); the summary says where.
+  if (!asJson) {
+    printSummary(`measure-figures.mjs NOT OK: stopped on ${pages[done]} after ${done} of ${pages.length} pages; assets/data/figure-sizes.json not written · report ${shown(report())}`, [firstLine(err.message || err)]);
+  }
+  throw err;
 } finally {
   await browser.close();
   await server.close();
@@ -88,4 +105,7 @@ const sorted = Object.fromEntries(Object.keys(data).sort().map((k) => [k, data[k
 const tmp = `${OUT}.tmp-${process.pid}`;
 fs.writeFileSync(tmp, JSON.stringify(sorted, null, 2) + '\n');
 fs.renameSync(tmp, OUT);
-console.log(`wrote assets/data/figure-sizes.json (${Object.keys(results).length} figures measured, ${Object.keys(sorted).length} total). Rebuild pages to apply.`);
+say(`wrote assets/data/figure-sizes.json (${Object.keys(results).length} figures measured, ${Object.keys(sorted).length} total). Rebuild pages to apply.`);
+if (!asJson) {
+  printSummary(`measure-figures.mjs ok: ${pages.length} page${pages.length === 1 ? '' : 's'} · ${Object.keys(results).length} figures measured, ${Object.keys(sorted).length} in assets/data/figure-sizes.json · report ${shown(report())}`);
+}

@@ -7,11 +7,15 @@
 //   node tools/stepper-check.mjs --page _sample.html --figure demo-stepper
 //   node tools/stepper-check.mjs --page 04-presentation.html --figure ch04-mhc1-pathway --viewport mobile
 //
+// The report (a line per path checked) goes to tools/out/stepper-check-<id>-<viewport>-<YYYYMMDD-HHMMSS>-<pid>.txt;
+// stdout gets a summary line with its path and, when a path disagrees, a line per problem.
+// --json prints the report on stdout instead (it is plain text) and writes no file.
 // Exit code 1 if any path disagrees with the step-by-step reference.
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 import { startServer, parseViewport } from './lib/server.mjs';
+import { OUT, writeReport, printSummary, shown, firstLine } from './lib/report.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const argv = process.argv.slice(2);
@@ -20,7 +24,13 @@ const pageFile = get('--page');
 const figId = get('--figure');
 const vp = parseViewport(get('--viewport', 'desktop'));
 const SPEED = Number(get('--speed', 20));
-if (!pageFile || !figId) { console.error('Usage: node tools/stepper-check.mjs --page <file.html> --figure <id> [--viewport desktop|mobile] [--speed 20]'); process.exit(2); }
+if (!pageFile || !figId) { console.error('Usage: node tools/stepper-check.mjs --page <file.html> --figure <id> [--viewport desktop|mobile] [--speed 20] [--json]'); process.exit(2); }
+// The report's lines: on stdout (and the crash line on stderr) with --json, else kept for the report file.
+const asJson = argv.includes('--json');
+const lines = [];
+const say = asJson ? (s) => console.log(s) : (s) => lines.push(s);
+const sayErr = asJson ? (s) => console.error(s) : (s) => lines.push(s);
+let steps = null;
 
 const FIG = `figure[data-figure="${figId}"]`;
 
@@ -127,30 +137,32 @@ try {
     await A.context.close();
     const R = await open(true);
     if (!R.n) throw new Error(`no stepper found in ${figId} (with or without reduced motion)`);
-    console.log(`${figId}: stepper only under reduced motion (${R.n} steps): checking Next vs dot jumps there`);
+    steps = `${R.n} steps (reduced motion only)`;
+    say(`${figId}: stepper only under reduced motion (${R.n} steps): checking Next vs dot jumps there`);
     await settle(R.page, 600);
     const refR = [await snap(R.page)];
     for (let i = 1; i < R.n; i++) { await next(R.page); await settle(R.page, 300); refR.push(await snap(R.page)); }
     for (const i of [R.n - 1, 0, Math.floor(R.n / 2), 1].filter((k) => k < R.n)) {
       await clickDot(R.page, i); await settle(R.page, 300);
       const d = diff(refR[i], await snap(R.page), new Set());
-      if (d.length) { failures++; console.log(`  ✗ Reduced motion dot jump → step ${i + 1}: ${d.length} difference(s)\n      ${d.slice(0, 6).join('\n      ')}`); }
-      else console.log(`  ✓ Reduced motion dot jump → step ${i + 1}`);
+      if (d.length) { failures++; say(`  ✗ Reduced motion dot jump → step ${i + 1}: ${d.length} difference(s)\n      ${d.slice(0, 6).join('\n      ')}`); }
+      else say(`  ✓ Reduced motion dot jump → step ${i + 1}`);
     }
-    if (R.errors.length) { failures++; console.log(`  ✗ console/page errors: ${R.errors.slice(0, 3).join(' | ')}`); }
+    if (R.errors.length) { failures++; say(`  ✗ console/page errors: ${R.errors.slice(0, 3).join(' | ')}`); }
     await R.context.close();
     throw Object.assign(new Error('done'), { done: true });
   }
+  steps = `${A.n} steps`;
   await settle(A.page, 2500);
   const ignore = new Set();
   const ref = [await snap(A.page)];
   for (let i = 1; i < A.n; i++) { await next(A.page); await settle(A.page); ref.push(await snap(A.page)); }
-  console.log(`${figId}: ${A.n} steps (elements marked data-ambient are ignored)`);
+  say(`${figId}: ${A.n} steps (elements marked data-ambient are ignored)`);
 
   const report = (label, i, s) => {
     const d = diff(ref[i], s, ignore);
-    if (d.length) { failures++; console.log(`  ✗ ${label} → step ${i + 1}: ${d.length} difference(s)\n      ${d.slice(0, 6).join('\n      ')}`); }
-    else console.log(`  ✓ ${label} → step ${i + 1}`);
+    if (d.length) { failures++; say(`  ✗ ${label} → step ${i + 1}: ${d.length} difference(s)\n      ${d.slice(0, 6).join('\n      ')}`); }
+    else say(`  ✓ ${label} → step ${i + 1}`);
   };
 
   // 2) Back with Prev from the end.
@@ -162,23 +174,36 @@ try {
   await clickDot(A.page, 0); await settle(A.page);
   for (let i = 1; i < A.n; i++) await next(A.page);
   await settle(A.page); report('Rapid Next ×' + (A.n - 1), A.n - 1, await snap(A.page));
-  if (A.errors.length) { failures++; console.log(`  ✗ console/page errors: ${A.errors.slice(0, 3).join(' | ')}`); }
+  if (A.errors.length) { failures++; say(`  ✗ console/page errors: ${A.errors.slice(0, 3).join(' | ')}`); }
   await A.context.close();
 
   // 5) Reduced motion: instant jumps must match too.
   const B = await open(true);
   await settle(B.page, 600);
   for (const i of [A.n - 1, 0, Math.floor(A.n / 2)]) { await clickDot(B.page, i); await settle(B.page, 300); report('Reduced motion', i, await snap(B.page)); }
-  if (B.errors.length) { failures++; console.log(`  ✗ console/page errors (reduced motion): ${B.errors.slice(0, 3).join(' | ')}`); }
+  if (B.errors.length) { failures++; say(`  ✗ console/page errors (reduced motion): ${B.errors.slice(0, 3).join(' | ')}`); }
   await B.context.close();
 } catch (err) {
   if (!err.done) {
     failures++;
-    console.error(`✗ ${err.message}`);
+    sayErr(`✗ ${err.message}`);
   }
 } finally {
   await browser.close();
   await server.close();
 }
-console.log(failures ? `\n${failures} problem(s)` : '\nAll paths agree.');
+if (asJson) console.log(failures ? `\n${failures} problem(s)` : '\nAll paths agree.');
+else {
+  lines.push(failures ? `\n${failures} problem(s)` : '\nAll paths agree.');
+  const file = writeReport(OUT, `stepper-check-${figId}-${vp.name}`, 'txt', lines.map((l) => `${l}\n`).join(''));
+  const agree = lines.filter((l) => l.startsWith('  ✓')).length;
+  const problems = lines.filter((l) => /^ *✗/.test(l)).map(firstLine);
+  printSummary([
+    `stepper-check.mjs ${failures ? 'NOT OK' : 'ok'}: ${figId} ${vp.name}`,
+    steps,
+    `${agree} path${agree === 1 ? '' : 's'} agree${agree === 1 ? 's' : ''}`,
+    failures && `${failures} problem${failures === 1 ? '' : 's'}`,
+    `report ${shown(file)}`,
+  ].filter(Boolean).join(' · '), problems);
+}
 process.exitCode = failures ? 1 : 0;

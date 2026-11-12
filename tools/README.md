@@ -5,6 +5,8 @@ Nothing here ships with the site. The site itself has no build step: plain HTML,
 Setup (once): `cd tools && npm install` (Playwright's Chromium is already installed).
 Run everything **from the repo root**.
 
+**Reports.** `shot.mjs`, `check.mjs`, `stepper-check.mjs` and `measure-figures.mjs` write their full report to a file and print a short summary: one line with ok or NOT OK, the counts that matter for the tool and the report's path, then, only when something failed, a line per failure (at most 20, then "and N more"). The failure lines name what to look up in the report. Reports go to `tools/out/` (`shot.mjs`: its `--out` directory, beside its shots). Each is named after its tool (and figure) and ends in `-<YYYYMMDD-HHMMSS>-<pid>`, the run's end time and process id; it is created exclusively, so concurrent runs never overwrite one another. `--json` prints the full report on stdout instead and writes no file: JSON from `shot.mjs` and `check.mjs`, plain text from `stepper-check.mjs` and `measure-figures.mjs`. Exit codes are the same either way.
+
 ## build-content.mjs: drafts → pages
 
 ```bash
@@ -62,9 +64,9 @@ node tools/shot.mjs --help
 | `--click <css>` / `--tap <css>` / `--key <key>` + `--times N` | act N times, one screenshot after each (`-00` is before). The figure/selector is re-centered before every action and capture, so it stays "visible" (animations keep running) across the whole run. `next`, `prev`, `play` are shortcuts for the stepper of `--figure`. With `--figure`, `--click`/`--tap`/`--focus` selectors are looked up **inside that figure** (e.g. `--focus svg`) |
 | `--wait <ms>` | settle time before each shot (default 500; 1800 with `--figure`) |
 | `--scroll <css or px>`, `--hover <css>`, `--focus <css>`, `--eval <js>` | prepare the shot |
-| `--reduced-motion`, `--dpr N`, `--out <dir>` (default `tools/out/`), `--name <prefix>`, `--no-shot` | |
+| `--reduced-motion`, `--dpr N`, `--out <dir>` (default `tools/out/`), `--name <prefix>`, `--no-shot`, `--json` | |
 
-The JSON summary (printed every time; one object per viewport × theme × target) includes `consoleErrors`, `consoleWarnings`, `pageErrors`, `failedRequests`, `overflow` (`detected`, document width, the elements sticking out), `figures` (`mounted`, `failed` with error, `pending`), `screenshots`, `problems` (states actions that failed), `audit` and `ok` (true when all of these are clean). Open the PNGs to review them; `tools/out/` is scratch space. Exit code 1 only when a run could not finish.
+The report is `<out>/shot-<figure id, --name or page>-<YYYYMMDD-HHMMSS>-<pid>.json`. Its summary line counts the runs (viewport × theme × target) and how many are not ok, the states, the shots, the audits that pass and the failed actions; each failure line is a run (`mobile light`) and a state or shot with its failed action's message and the audit checks that found something, with their counts (`audit small 1, overlaps 1`), or a run-level problem (page error, console error, failed request, overflow, a figure that failed to mount). The JSON report (one object per viewport × theme × target, an array when there are several) includes `consoleErrors`, `consoleWarnings`, `pageErrors`, `failedRequests`, `overflow` (`detected`, document width, the elements sticking out), `figures` (`mounted`, `failed` with error, `pending`), `screenshots`, `problems` (states actions that failed), `audit` and `ok` (true when all of these are clean). Open the PNGs to review them; `tools/out/` is scratch space. Exit code 1 only when a run could not finish.
 
 **Focus label audit.** For a figure on a Focus stage (`data-stage="focus"`), every shot also runs the kit's audit (`assets/js/focus/audit.js`, measured in the page) on its stage: `audit.<figure id>.<state or shot>` holds `texts`, `min` (smallest rendered px), `small` (text under 12 px), `overlaps`, `offStage`, `crossings` (leaders crossing), `throughText` (a leader through another label), `onArt` (text on drawn art), `haloOnArt` (haloed text on art, for review), `domains` (domain names, for review) and `ok`, then the text load, for review (it never changes `ok`): `words` (words of visible text on the stage, leaving out an open name card and domain names), `blocks` (separate text blocks: labels, headings, notes, readout captions, numbered badges, HUD tags), `domainWords` and `blockTexts` (each block's text with its word count). `words` is the number to compare across figures; `blocks` is approximate, so check it against `blockTexts`. The counting and grouping rules are in the header of `assets/js/focus/audit.js`. In named shots (`--states`, `--compare`) the mouse moves to the page corner before the figure is recentred and before the audit, and a name card left open by a hover is cleared; a pinned card (a tap, click or Enter among the state's actions) and a keyboard-focus preview are part of the state and stay. Without `--figure`, every Focus figure on the page is audited once, under `page`. The checks read only the kit's `svg.fk-svg` (the text load also counts the stage's HTML tags and clock pills); a Focus stage drawn without the kit reports `texts: 0` and a note.
 
@@ -96,7 +98,7 @@ A contact sheet of the built Focus figures, one key state each, so the set can b
 
 | Option | |
 |---|---|
-| `--from <dir>` | lay out shots that already exist, `<dir>/<id>/<id>-<state>-<viewport>-light.png`: what `node tools/shot.mjs --figure <id> --states tools/states/<id>.json --crop stage --out <dir>/<id>` writes. If `shot.mjs`'s printed summary was saved as `<dir>/<id>/summary.json`, it is read to flag states whose actions failed. Without `--from`, each state is shot through `shot.mjs` (stage crop, light theme) into `<out>/set-sheet/<id>/` |
+| `--from <dir>` | lay out shots that already exist, `<dir>/<id>/<id>-<state>-<viewport>-light.png`: what `node tools/shot.mjs --figure <id> --states tools/states/<id>.json --crop stage --out <dir>/<id>` writes. The reports that command leaves in `<dir>/<id>/` (and a `summary.json` saved there from its `--json` output) flag states whose actions failed: for each state, the newest report that shot it. Without `--from`, each state is shot through `shot.mjs` (stage crop, light theme) into `<out>/set-sheet/<id>/` |
 | `--viewport` | `desktop` (default) or `mobile` |
 | `--cols N` | columns (default 5) |
 | `--out <dir>` | output directory (default `tools/out/`) |
@@ -109,26 +111,26 @@ It writes `set-sheet-<viewport>-colour.png` and `set-sheet-<viewport>-grey.png`,
 node tools/measure-figures.mjs                 # every page
 node tools/measure-figures.mjs 05-t-cells.html # one page, then: node tools/build-content.mjs --only 05
 ```
-For each mounted figure, at 1440, 768 and 390 px wide, it records the stage aspect and how much the figure grows below its stage on mount (and, at 1440, the width an info card beside the stage takes; the 768 values are used for Focus figures only), in `assets/data/figure-sizes.json` (merged, atomic). The build reserves exactly that before the module loads, so the page doesn't jump as figures lazy-load. Re-run it after a figure's layout changes.
+For each mounted figure, at 1440, 768 and 390 px wide, it records the stage aspect and how much the figure grows below its stage on mount (and, at 1440, the width an info card beside the stage takes; the 768 values are used for Focus figures only), in `assets/data/figure-sizes.json` (merged, atomic). The build reserves exactly that before the module loads, so the page doesn't jump as figures lazy-load. Re-run it after a figure's layout changes. The report, `tools/out/measure-figures-<YYYYMMDD-HHMMSS>-<pid>.txt`, has a line per page measured; the summary counts the pages and the figures measured. If a page cannot be measured, the run stops there and writes nothing to `figure-sizes.json`: the summary names the page and the error, and the error's stack follows on stderr.
 
 ## stepper-check.mjs: stepper state consistency
 
 ```bash
 node tools/stepper-check.mjs --page _sample.html --figure demo-stepper [--viewport mobile]
 ```
-Mounts every figure on the page first (so the page stops growing), re-centers the figure before each action, and clicks programmatically (works on phones where dots are hidden). Steps through with Next to record a reference state per step, then checks that Back, dot jumps in a scrambled order, rapid clicking, and reduced-motion jumps all land in exactly the same state (every attribute inside the stage, rounded; idle loops registered with `ctx.ambient` are ignored). If a figure only builds a stepper under reduced motion (a continuous sim otherwise, e.g. ch11-oncolytic), it checks Next against dot jumps there. Exit code 1 if anything disagrees.
+Mounts every figure on the page first (so the page stops growing), re-centers the figure before each action, and clicks programmatically (works on phones where dots are hidden). Steps through with Next to record a reference state per step, then checks that Back, dot jumps in a scrambled order, rapid clicking, and reduced-motion jumps all land in exactly the same state (every attribute inside the stage, rounded; idle loops registered with `ctx.ambient` are ignored). If a figure only builds a stepper under reduced motion (a continuous sim otherwise, e.g. ch11-oncolytic), it checks Next against dot jumps there. Exit code 1 if anything disagrees. The report, `tools/out/stepper-check-<id>-<viewport>-<YYYYMMDD-HHMMSS>-<pid>.txt`, has a line per path checked, with up to six differing attributes under each that disagrees; the summary counts the steps, the paths that agree and the problems, and names each problem.
 
 ## check.mjs: site-wide checker
 
 ```bash
 node tools/check.mjs                       # every page at the root (except _preview-*)
 node tools/check.mjs _sample.html 04-presentation.html
-node tools/check.mjs --quiet               # only pages with problems
+node tools/check.mjs --quiet               # the report lists only pages with problems
 node tools/check.mjs --strict              # warnings fail too
 node tools/check.mjs --pending-ok          # unbuilt figure modules are warnings, not errors
-node tools/check.mjs --json
+node tools/check.mjs --json                # the report as JSON, on stdout
 ```
-Each page is loaded at 390px with all figures force-mounted. Errors: console/page errors, failed requests, horizontal overflow at 390px, figures that fail to mount, figure modules not built yet (one line per page; a warning with `--pending-ok`), figures without fallback text, broken internal links and anchors, `data-term` ids missing from `glossary.json`, `<img>` without alt, duplicate ids. Warnings: console warnings, links to pages listed in `chapters.json` that aren't built yet, unlinked per-chapter CSS. Exit code 1 on errors.
+The report, `tools/out/check-<YYYYMMDD-HHMMSS>-<pid>.txt`, lists each page with its errors and warnings; the summary counts pages, errors and warnings, and when the run fails, lists each error (with `--strict`, each warning too) with its page. Each page is loaded at 390px with all figures force-mounted. Errors: console/page errors, failed requests, horizontal overflow at 390px, figures that fail to mount, figure modules not built yet (one line per page; a warning with `--pending-ok`), figures without fallback text, broken internal links and anchors, `data-term` ids missing from `glossary.json`, `<img>` without alt, duplicate ids. Warnings: console warnings, links to pages listed in `chapters.json` that aren't built yet, unlinked per-chapter CSS. Exit code 1 on errors.
 
 ## vendor.mjs: refresh vendored assets
 
@@ -202,5 +204,6 @@ tools/
   vendor.mjs          fonts + GSAP vendoring
   lib/template.mjs    page shell (header, footer, <head>); shared by the build
   lib/server.mjs      ephemeral static server, viewports, probes
-  out/                screenshots (scratch); out/compare/: git-archive trees for shot.mjs --compare; out/set-sheet/: set-sheet.mjs's shots
+  lib/report.mjs      report files and summaries of shot, check, stepper-check and measure-figures
+  out/                screenshots and reports (scratch); out/compare/: git-archive trees for shot.mjs --compare; out/set-sheet/: set-sheet.mjs's shots
 ```

@@ -23,9 +23,10 @@ const HELP = `Usage: node tools/set-sheet.mjs [options]
 
   --from <dir>         build the sheet from existing shots: <dir>/<id>/<id>-<state>-<viewport>-light.png
                        (what shot.mjs --figure <id> --states tools/states/<id>.json --crop stage
-                       --out <dir>/<id> writes); <dir>/<id>/summary.json, shot.mjs's printed summary
-                       saved there, is read when present to flag states whose actions failed. Without
-                       it, each figure's state is shot through shot.mjs (stage crop, light theme) into
+                       --out <dir>/<id> writes); the reports shot.mjs writes there (shot-*.json, or a
+                       summary.json saved from its --json output) flag states whose actions failed:
+                       for each state, the newest report that shot it. Without --from, each figure's
+                       state is shot through shot.mjs (stage crop, light theme) into
                        <out>/set-sheet/<id>/
   --viewport <v>       desktop | mobile   (default desktop)
   --cols <n>           columns (default 5)
@@ -84,7 +85,7 @@ const failures = (summary, state, alone) => [summary].flat()
 function shoot(c) {
   fs.rmSync(fileOf(c), { force: true });   // a failed shoot must not leave an old shot in the sheet
   const args = [path.join(TOOLS, 'shot.mjs'), '--figure', c.id, '--states', path.join(STATES, `${c.id}.json`), '--state', c.state,
-    '--viewport', opt.viewport, '--theme', 'light', '--crop', 'stage', '--out', path.join(shotDir, c.id)];
+    '--viewport', opt.viewport, '--theme', 'light', '--crop', 'stage', '--out', path.join(shotDir, c.id), '--json'];
   return new Promise((resolve) => {
     execFile(process.execPath, args, { cwd: ROOT, maxBuffer: 64 << 20 }, (err, stdout) => {
       let r = null;
@@ -98,9 +99,19 @@ if (!opt.from && shoots.length) {
   const work = async () => { for (let c; (c = queue.shift());) c.problems = await shoot(c); };
   await Promise.all(Array.from({ length: Math.min(3, shoots.length) }, work));
 } else {
+  // shot.mjs's reports beside the shots (shot-*.json; summary.json when its --json output was saved),
+  // newest first: a state's failures are read from the newest report that shot it
   for (const c of shoots) {
-    const f = path.join(shotDir, c.id, 'summary.json');
-    try { c.problems = failures(JSON.parse(fs.readFileSync(f, 'utf8')), c.state, false); } catch { c.problems = []; }
+    const dir = path.join(shotDir, c.id);
+    const png = path.basename(fileOf(c));
+    const reports = (fs.existsSync(dir) ? fs.readdirSync(dir) : []).filter((f) => /^(shot-.*|summary)\.json$/.test(f))
+      .map((f) => path.join(dir, f)).sort((a, b) => fs.statSync(b).mtimeMs - fs.statSync(a).mtimeMs);
+    c.problems = [];
+    for (const f of reports) {
+      let r = null;
+      try { r = JSON.parse(fs.readFileSync(f, 'utf8')); } catch { continue; }
+      if ([r].flat().some((x) => x?.screenshots?.some((s) => path.basename(s) === png))) { c.problems = failures(r, c.state, false); break; }
+    }
   }
 }
 for (const c of cells) {

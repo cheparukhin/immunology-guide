@@ -11,15 +11,19 @@
 //
 //   node tools/check.mjs                      # every page
 //   node tools/check.mjs _sample.html 04-presentation.html
-//   node tools/check.mjs --json               # machine-readable
+//   node tools/check.mjs --json               # machine-readable, on stdout
 //   node tools/check.mjs --strict             # warnings also fail
 //   node tools/check.mjs --pending-ok         # figure modules not built yet = warning, not error
+// The report (one block per page) goes to tools/out/check-<YYYYMMDD-HHMMSS>-<pid>.txt; stdout gets a
+// summary line with its path and, when the run fails, its errors (and, with --strict, warnings).
+// --json prints the JSON report on stdout instead and writes no file.
 // Exit code 1 if any error (or any warning with --strict).
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 import { startServer, collectDiagnostics, overflowProbe } from './lib/server.mjs';
+import { OUT, writeReport, printSummary, shown } from './lib/report.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const argv = process.argv.slice(2);
@@ -179,16 +183,21 @@ try {
 results.sort((a, b) => a.page.localeCompare(b.page));
 const nErr = results.reduce((n, r) => n + r.errors.length, 0);
 const nWarn = results.reduce((n, r) => n + r.warnings.length, 0);
+const counts = `${results.length} page${results.length === 1 ? '' : 's'} · ${nErr} error${nErr === 1 ? '' : 's'} · ${nWarn} warning${nWarn === 1 ? '' : 's'}`;
+const failed = nErr || (strict && nWarn);
 if (asJson) {
   console.log(JSON.stringify({ errors: nErr, warnings: nWarn, pages: results }, null, 2));
 } else {
-  console.log(`check: ${results.length} page${results.length === 1 ? '' : 's'} · ${nErr} error${nErr === 1 ? '' : 's'} · ${nWarn} warning${nWarn === 1 ? '' : 's'}\n`);
+  const lines = [`check: ${counts}\n`];
   for (const r of results) {
     const ok = !r.errors.length;
     if (quiet && ok && !r.warnings.length) continue;
-    console.log(`${ok ? '✓' : '✗'} ${r.page}   figures mounted ${r.figures}${r.overflow === false ? ' · no overflow at 390px' : ''}`);
-    for (const e of r.errors) console.log(`    ✗ ${e}`);
-    for (const w of r.warnings) console.log(`    ⚠ ${w}`);
+    lines.push(`${ok ? '✓' : '✗'} ${r.page}   figures mounted ${r.figures}${r.overflow === false ? ' · no overflow at 390px' : ''}`);
+    for (const e of r.errors) lines.push(`    ✗ ${e}`);
+    for (const w of r.warnings) lines.push(`    ⚠ ${w}`);
   }
+  const file = writeReport(OUT, 'check', 'txt', lines.map((l) => `${l}\n`).join(''));
+  const details = failed ? results.flatMap((r) => [...r.errors.map((e) => `✗ ${r.page}: ${e}`), ...(strict ? r.warnings.map((w) => `⚠ ${r.page}: ${w}`) : [])]) : [];
+  printSummary(`check.mjs ${failed ? 'NOT OK' : 'ok'}: ${counts} · report ${shown(file)}`, details);
 }
-process.exitCode = nErr || (strict && nWarn) ? 1 : 0;
+process.exitCode = failed ? 1 : 0;

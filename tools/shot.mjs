@@ -9,9 +9,11 @@
 //   node tools/shot.mjs --figure ch05-thymus --states states.json --viewport all --theme light,dark
 //   node tools/shot.mjs --figure ch04-mhc1-pathway --compare --viewport all --theme light,dark
 //
-// Always prints a JSON summary: console errors/warnings, page errors, failed
-// requests, horizontal overflow, figures that failed to mount, files written,
-// and the Focus kit's label audit for figures on a Focus stage.
+// Its JSON report: console errors/warnings, page errors, failed requests,
+// horizontal overflow, figures that failed to mount, files written, and the
+// Focus kit's label audit for figures on a Focus stage. The report is written
+// to a file in the output directory and a short summary is printed; --json
+// prints the report on stdout instead.
 // Full option list: node tools/shot.mjs --help   (and tools/README.md)
 import fs from 'node:fs';
 import path from 'node:path';
@@ -19,6 +21,7 @@ import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 import { startServer, parseViewport, collectDiagnostics, overflowProbe, figureProbe } from './lib/server.mjs';
+import { writeReport, printSummary, shown, firstLine } from './lib/report.mjs';
 
 const TOOLS = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(TOOLS, '..');
@@ -58,9 +61,12 @@ const HELP = `Usage: node tools/shot.mjs [--page file.html] [options]
   --out <dir>            output directory (default tools/out)
   --name <prefix>        file name prefix (default: page name; with --states/--compare: figure id)
   --no-shot              diagnostics only
+  --json                 print the JSON report on stdout and write no report file
 
   Files: <prefix>[-<figure>]-<viewport>-<theme>[-rm][-NN].png; with --states or --compare
   <id>-<state>[-<main|branch>]-<viewport>-<theme>.png (state "default", or 00, 01… for --click runs).
+  Report: shot-<figure id, --name or page>-<YYYYMMDD-HHMMSS>-<pid>.json in the output directory;
+  stdout gets one summary line with its path, then a line per state and viewport that is not ok.
 `;
 
 // ------------------------------------------------------------------ args
@@ -96,6 +102,7 @@ for (let i = 0; i < argv.length; i++) {
     case '--out': opt.out = path.resolve(next()); break;
     case '--name': opt.name = next(); break;
     case '--no-shot': opt.noShot = true; break;
+    case '--json': opt.json = true; break;
     default:
       if (!a.startsWith('--') && !opt.page) opt.page = a;
       else { console.error(`Unknown option ${a}\n\n${HELP}`); process.exit(2); }
@@ -501,4 +508,57 @@ try {
   for (const t of targets) await t.server.close();
 }
 if (results.some((r) => r.error)) process.exitCode = 1;   // a run that could not finish (ok: false alone keeps exit 0)
-console.log(JSON.stringify(results.length === 1 ? results[0] : results, null, 2));
+const report = JSON.stringify(results.length === 1 ? results[0] : results, null, 2);
+if (opt.json) console.log(report);
+else {
+  const name = opt.name || opt.figure || (opt.page || 'index.html').split(/[?#]/)[0].replace(/\.html$/, '').replace(/^.*\//, '');
+  summarize(name, writeReport(opt.out, `shot-${name}`, 'json', `${report}\n`));
+}
+
+// The summary: one line (ok, counts, the report's path), then, for each run (target, viewport,
+// theme) that is not ok, its run-level problems and a line per state or shot that failed: the
+// failed action's message and the audit checks that found something, with their counts.
+function summarize(name, file) {
+  const CHECKS = ['small', 'overlaps', 'offStage', 'crossings', 'throughText', 'onArt'];
+  const details = [];
+  let shots = 0, audits = 0, auditsOk = 0, failedActions = 0;
+  for (const r of results) {
+    const at = [r.target, r.viewport?.split(' ')[0], r.theme].filter(Boolean).join(' ') || 'run';
+    shots += r.screenshots?.length || 0;
+    if (r.error) details.push(`${at}: ${firstLine(r.error)}`);
+    for (const e of r.pageErrors || []) details.push(`${at}: page error: ${firstLine(e)}`);
+    for (const e of r.consoleErrors || []) details.push(`${at}: console error: ${firstLine(e)}`);
+    for (const u of r.failedRequests || []) details.push(`${at}: failed request: ${u}`);
+    if (r.overflow?.detected) details.push(`${at}: horizontal overflow, document ${r.overflow.documentWidth}px wide (${r.overflow.offenders.slice(0, 3).join(', ')})`);
+    for (const f of r.figures?.failed || []) details.push(`${at}: figure ${f.id} failed to mount: ${f.error}`);
+    const byKey = new Map();   // state or shot → what failed in it, in the order the states ran
+    const add = (key, what) => byKey.set(key, [...(byKey.get(key) || []), what]);
+    for (const p of r.problems || []) {
+      if (p.includes(': note: ')) continue;
+      failedActions++;
+      const i = p.indexOf(': ');
+      add(p.slice(0, i), firstLine(p.slice(i + 2)));
+    }
+    for (const [id, byShot] of Object.entries(r.audit || {})) {
+      for (const [key, a] of Object.entries(byShot)) {
+        audits++;
+        if (!a || a.ok) { auditsOk++; continue; }
+        add(key, `audit${opt.figure ? '' : ` ${id}`} ${CHECKS.filter((c) => a[c]?.length).map((c) => `${c} ${a[c].length}`).join(', ')}`);
+      }
+    }
+    const order = states ? states.map((s) => s.name) : [];
+    const rank = (k) => (order.includes(k) ? order.indexOf(k) : order.length);
+    for (const [key, what] of [...byKey].sort((a, b) => rank(a[0]) - rank(b[0]))) details.push(`${at} · ${key}: ${what.join('; ')}`);
+  }
+  const bad = results.filter((r) => !r.ok).length;
+  const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
+  printSummary([
+    `shot.mjs ${bad ? 'NOT OK' : 'ok'}: ${name}`,
+    `${plural(results.length, 'run')}${bad ? `, ${bad} not ok` : ''}`,
+    states && plural(states.length, 'state'),
+    plural(shots, 'shot'),
+    audits && `audit ok ${auditsOk}/${audits}`,
+    failedActions && plural(failedActions, 'failed action'),
+    `report ${shown(file)}`,
+  ].filter(Boolean).join(' · '), details);
+}
