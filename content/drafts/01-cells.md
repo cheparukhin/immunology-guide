@@ -362,77 +362,82 @@ Two consequences recur throughout this guide:
 title: Fit, bind, release
 goal: After using this, the reader understands that molecules recognize each other by shape and chemical fit; that bound partners constantly let go and rebind; that the snugger the fit (the higher the affinity), the longer partners tend to stay together; that the fraction of receptors occupied depends on both affinity and the number of ligand molecules; and that look-alikes bind, but more weakly.
 kind: simulation
-stage: dark
+stage: focus
 spec: |
-  SCENE (Canvas 2D; DPR-aware, capped at 2×). The bottom ~22% of the stage is a cell membrane: a
-  softly undulating sand-colored band (#E9C9A1) with the cell interior below it. Twelve receptors
-  (eight on phones) stand evenly spaced in the membrane. Each has a short stalk crossing the membrane,
-  an inner "tail" below the membrane, and on top a cup-shaped binding pocket. The pocket has a
-  distinctive notch profile (a squared-off notch, unlike the rounded MHC cup used from Chapter 2 on)
-  and a small "−" charge mark on its inner wall. Receptors are a neutral slate/ink-2 tone, NOT pale
-  silver: in this book a silver cup always means MHC. They are generic, not a specific immune
-  molecule. Above the membrane, ligand molecules
-  drift with Brownian motion (small random steps, bouncing softly off the stage edges). Ligands are
-  bright cyan-green (#3DDC97). They are drawn ~60% of a pocket's width, so binding is legible.
-  Stage tags (top right): "Illustrative" and "Time compressed".
+  Drawn in Focus on the kit. One membrane row of receptors (12; 8 on phones) at grabbing size, so the fit
+  is read in the main view: each is the kit's receptor({ profile: 'notch' }), a squared-off notch with one
+  "−" charge under its right half (never MHC-like). Ligands (vermilion) above: Snug, the kit's notch
+  ligand, its knob filling the notch with its "+" over the "−"; Look-alike, half the knob, so a gap stays
+  over the "−" and its "+" sits beside it; Wrong shape, a flat face with no charge, which can only rest on
+  the rim. Charges are bare strokes on the molecules, never discs. Free ligands stand scattered and turned
+  (seeded places, clear of the words, the bench and the close-up, never over a receptor). Inside the cell
+  each receptor's tail carries the kit's "+" signal chip ('on' while bound, the dashed 'off' ring when
+  empty), and under it a neutral bar of how long its present binding has lasted: "Bound for: this binding,
+  so far", from a zero line at the lane's top, a line every 5 s to 20 s (no state shows a longer binding),
+  the scale between the middle bars; on phones the heading stands above its bars. A close-up at every width
+  shows one ligand over one pocket at 17 px per nm and names the fit ("knob fills the pocket; + meets −",
+  "half the knob: a gap over the −, + beside it", "flat face cannot enter; no charge"), with a ring round
+  the pair it shows. Below: "Receptors occupied: k of 12" and "Signal inside the cell", a bar with None /
+  Weak / Medium / Strong tiers broken between whole counts. Bound pairs are deep, the rest pale; the
+  receptors, bench and readouts never move. Stage tags: "Illustrative", "Time compressed".
 
-  LIGAND SHAPES (selected by the "Fit" control; a shape change morphs over 0.4 s):
-    Snug        — a knob whose profile exactly complements the pocket notch, with a "+" mark that
-                  lines up with the pocket's "−".
-    Look-alike  — roughly right, but one bump is missing and the "+" mark is offset, so the fit is
-                  visibly imperfect.
-    Wrong shape — a clearly mismatched profile (e.g. a flat block), with no complementary mark.
+  STATES. Each step is a seeded still of the model; nothing moves on its own. Step 1: Snug at the set
+  amount, bars of mixed length. Step 2: the same 5 s on: one ligand of the field is timed over its pocket
+  ("This one: bound 5 s"; on phones under the close-up); most bars have grown; some bindings have turned
+  over and the pocket refilled; one neighbour, labelled, has let go and drifts off, its pocket empty; the
+  rest pale. The reader's own ligand stays on the bench, ready to drag. Step 3: Look-alike, fewer pockets
+  full and every bar a stub; at the top amount nearly (not quite) as many full as Snug at the default.
+  Step 4: Wrong shape, flat ligands touching the rims askew at a middle strength, the touched receptors
+  and tails pale, the signal bar empty ("None"). Changes of state move only the ligands whose pocket
+  changes; Fit morphs ligands in place.
 
-  RULES. Specify every random event as a RATE per simulated second and convert it per frame as
-  p = 1 − exp(−k·dt) (shared/agents.js rateToP), so behavior does not depend on the display's frame
-  rate. Run at ~1 simulated
-  second per real second. Clamp dt to ≤ 50 ms (for example, after the tab regains focus).
-  - Capture: while a free ligand's tip is inside the capture zone of an EMPTY pocket, it binds at rate
-    k_cap: Snug 30 s⁻¹, Look-alike 30 s⁻¹, Wrong shape 1.5 s⁻¹. Equal capture rates for Snug and
-    Look-alike are deliberate. For most protein binding, affinity differences come mostly from how
-    long a complex lasts, not how fast it forms. That is an accepted simplification; please keep it.
-  - Dwell: on binding, draw a dwell time from an exponential distribution with mean τ: Snug 8 s,
-    Look-alike 0.8 s, Wrong shape 0.08 s. At the end of the dwell, the ligand releases with a small
-    upward kick and a faint puff, and resumes drifting. NOTHING stays bound forever, not even Snug.
-  - Bound ligands snap into the pocket over 150 ms and glow softly. While a receptor is occupied,
-    its inner tail glows with a small "+" activation glyph (#3DDC97). This is the signal reaching the
-    inside of the cell.
+  HANDS-ON. One deep ligand on a bench is the reader's own (named for the current fit). Drag it (mouse,
+  touch with the ligand riding above the finger, pen), tap or click it and then a pocket (the bench then
+  reads "now tap a pocket"; a tap anywhere else puts it back), or press Enter, choose a pocket with Left
+  and Right and press Enter again (the bench reads "Left and Right choose a pocket; Enter lets go"). Each
+  input hears only its own instructions. The hand moves on springs. Receptor tops are a floor; near an
+  empty pocket the snug knob is drawn down and in, the look-alike about half as strongly (it settles with
+  its gap), the flat face not at all (it slides on the rims); the pocket in reach turns deep. A release
+  seats the ligand in the nearest empty pocket within half a pitch sideways and 3.2 nm above; a miss says
+  why on the bench ("no pocket in reach", "that pocket is taken") and the ligand goes home. The try is
+  staged: while the reader's ligand holds a pocket the rest of the field stays still and pale (Play
+  pauses), the bench reads "rest of the field paused", and the reader's pair is the one deep pair, its
+  clock over its pocket ("Yours: bound … s"; on phones under the close-up, which shows the reader's pair
+  live), its bar growing, the count the still's plus its own. The hold is an exponential draw from the
+  fit's dwell, redrawn until it falls within 0.3–2.5 τ. When it ends the field returns to full strength,
+  the signal is painted from the count, and the reader's bar stays as a ghost with its length until the
+  next try or a control change. Wrong shape rests askew on the rims, pale receptor, and reports the time
+  it rested ("Touched 0.6 s, not held"). The bench keeps one row per fit tried, each with its last hold
+  and the tries ("each hold is random; fit sets the average"). A seated ligand that is pulled stretches
+  away from its pocket before it comes free, the snug one over a longer pull; pulled out, the try is not
+  recorded. A pointer left on a receptor raises no name card when the ligand leaves it. The reader's
+  ligand is the stage's first keyboard stop. Every event is announced. Reduced motion: moves are cuts;
+  holds run in real time; a drop sets nothing else moving.
 
-  CONTROLS (below the stage):
-  - Segmented control "Fit": Snug | Look-alike | Wrong shape (default Snug). Each option shows a tiny
-    icon of the ligand shape (not color alone).
-  - Slider "Ligand molecules": 4 → 80, default 20 (phones: 3 → 54, default 14). Adding or removing
-    molecules fades them in or out at random free positions.
-  - Play/Pause and Reset buttons.
+  RULES (illustrative rates, per simulated second). Capture while a free ligand's seat lies in an EMPTY
+  pocket's capture zone: Snug 30 s⁻¹, Look-alike 30 s⁻¹, Wrong shape 1.5 s⁻¹ (equal capture for Snug and
+  Look-alike on purpose: affinity differences come mostly from how long a complex lasts). Dwell: exponential,
+  mean 8, 0.8 and 0.08 s; nothing stays bound for good. A contact under 0.15 s is a touch: neither counted
+  nor signalling. Play (or, with reduced motion, Run 10 seconds) runs the model in space: free ligands
+  drift as a damped random walk; the capture zone's area and shape, per layout, are the tuned parameters.
+  The stills are seeded draws of the same kinetics, with the zone reduced to its measured on-rate per
+  free ligand.
 
-  READOUTS (to the right of the stage on desktop, below it on phones):
-  - Big number: "Receptors occupied: 9 of 12".
-  - "Signal inside the cell": a horizontal bar equal to the occupied fraction, with a "+" icon.
+  CONTROLS. Stepper (4 steps; steps set Fit, never the slider). Fit: Snug | Look-alike | Wrong shape, each
+  with its shape icon; a change morphs every ligand, bound ones too. Ligand molecules: 4–80, default 20
+  (phones 3–54, default 14). Play/Pause; Reset (default count, fresh ligands, Fit kept); Run 10 seconds
+  under reduced motion. Hover, tap or keyboard names every part.
 
-  TUNING TARGETS. Tune the capture-zone size and drift speed, never the τ ratios. Check the targets
-  numerically: run each setting for 60 simulated seconds headless and log mean occupancy.
-  - Snug at default count: ≥ ~70% occupied, yet individual ligands visibly come and go.
-  - Look-alike at default count: ~15–30%.
-  - Look-alike at the maximum count: ≥ ~55%, so concentration visibly compensates for a weak fit.
-  - Wrong shape at the maximum count: < 5%.
-  (A mass-action estimate with ligand depletion, using a 10× difference in τ, gives about 70%,
-  25% and 60% for the first three. The targets are mutually consistent.)
-
-  MOBILE. Use a 4:5 stage with 8 receptors. Controls stack vertically, with touch targets ≥44 px.
-  Readouts sit below the controls.
-
-  PERFORMANCE / MOTION. Pause the loop when the figure is off-screen or the tab is hidden. With
-  prefers-reduced-motion, do not autoplay. Show a static snapshot sampled at equilibrium for the
-  current settings, plus a "Run 10 seconds" button that animates once and stops. Changing a control
-  recomputes the snapshot.
+  TUNING TARGETS (checked headless, 60 s per setting). Snug at 20: 8 to 9 of 12 (≥ 70%). Look-alike at 20:
+  about a quarter. Look-alike at 80: about 7 of 12. Wrong shape at 80: under 5%.
 steps:
-  1. Receptors (cups) sit in a cell's membrane while ligand molecules drift by at random. When a ligand's shape and charges match a receptor's binding site, it binds, and the receptor's inner tail lights up to pass the signal inside.
-  2. Even a snug-fitting ligand eventually dissociates. Each receptor cycles between bound and free, and the snugger the fit (the higher the affinity), the longer each binding tends to last.
-  3. Switch to the look-alike: it binds with lower affinity, so fewer receptors are occupied at any moment. This is how one receptor can respond to several similar targets, sometimes including the wrong one. Adding more ligand molecules raises occupancy, so many weak binders can do what a few strong ones do.
-  4. Try the wrong shape: almost nothing binds, however many molecules you add.
+  1. Receptors sit in a cell's membrane while ligand molecules drift by at random. The better a ligand's shape and charges match the binding site, the more firmly it binds; while bound, the receptor's inner tail signals inside.
+  2. Even a snug-fitting ligand eventually dissociates. Each receptor cycles between bound and free, and the snugger the fit (the higher the affinity), the longer each binding tends to last. Drag your own ligand into a pocket and time it.
+  3. Switch to the look-alike: it binds with lower affinity, so fewer receptors are occupied at any moment. This is how one receptor can respond to several similar targets, sometimes including the wrong one. Adding more ligand molecules raises occupancy, so many weak binders can do much of what a few strong ones do.
+  4. Try the wrong shape: almost nothing binds, even at the highest amount shown.
 data: |
-  Simulation parameters are illustrative, chosen to make relative effects visible; time is compressed and not to scale. Real dwell times range from about a second (T-cell receptors) to hours (high-affinity antibodies) [17, 18]. Only a few ligand molecules are shown, so they can run out; the textbook occupancy formula in the Go-deeper box assumes ligand is in excess.
-alt: A simulation of receptor molecules in a cell membrane and ligand molecules drifting above them. Ligands with a snug fit stay bound for a long time and keep most receptors occupied, though each one eventually dissociates. Look-alike ligands stay bound only briefly, so fewer receptors are occupied unless many more ligand molecules are added. Wrongly shaped ligands almost never bind. A meter shows the fraction of receptors occupied, which sets the strength of the signal inside the cell.
+  Simulation parameters are illustrative, chosen to make relative effects visible; time is compressed and not to scale. Real dwell times range from about a second (T-cell receptors) to hours (high-affinity antibodies) [17, 18]. Only a few ligand molecules are shown, so they can run out; the textbook occupancy formula in the Go-deeper box assumes ligand is in excess. Each step shows a still drawn from the same model; Play runs it. Here the signal tracks only how many receptors are occupied (averaged over the last second while the model runs); real cells amplify it and level off. Here every bound ligand signals; in real cells some near-fits occupy the site without activating it and block the natural ligand (the caffeine example).
+alt: Receptor molecules in a cell membrane with ligand molecules above them, and one ligand the reader can move into a receptor's pocket. A snug ligand's knob fills the pocket, its plus charge on the pocket's minus; it stays bound for seconds, and most receptors are occupied, though each binding ends at a random moment. A look-alike missing half its knob stays bound only briefly, so fewer receptors are occupied unless many more ligand molecules are added. A wrong-shaped ligand only rests on the rim and almost never binds. Each occupied receptor's tail signals inside the cell; a count and a signal bar show how many receptors are occupied.
 :::
 
 :::key-idea
