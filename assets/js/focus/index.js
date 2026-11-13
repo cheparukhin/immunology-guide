@@ -1,7 +1,7 @@
 // Focus kit: one import for a figure module.
 //   import * as F from '../focus/index.js';      (from assets/js/figures/<id>.js)
 // API and conventions: README.md in this folder.
-// The drawing modules (glyphs, molecules, groove, cells, marks, pathogens, organelles, places), the canvas sprites and
+// The drawing modules (glyphs, molecules, groove, cells, marks, pathogens, organelles, places, dna), the canvas sprites and
 // the hero frame are re-exported whole, so what they add is in F at once; the stage, type, readout,
 // naming, audit and motion modules are listed by name, and those names win any clash (there is none
 // today: keep every exported name unique across the kit).
@@ -15,6 +15,7 @@ export * from './marks.js';
 export * from './pathogens.js';
 export * from './organelles.js';
 export * from './places.js';
+export * from './dna.js';
 export * from './sprites.js';
 export * from './hero.js';
 export { loupe, magnifier } from './loupe.js';

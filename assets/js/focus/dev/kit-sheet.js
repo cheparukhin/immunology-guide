@@ -295,6 +295,64 @@ export async function drawSheet(into) {
     cap(svg, 1004, 330, 'magnifier({ x, y, w, h })');
   }
 
+  // ================================================================== DNA: the ribbon, and letters
+  {
+    const W = 1152, H = 424;
+    const svg = panel('DNA', 'dnaRibbon · dnaSegment · dnaCut · dnaSeam · dnaRing · geneRow · letterRow · nucleotide · codonBrackets · segmentTone (dna.js) · tile (glyphs.js)', W, H);
+    const tn = F.segmentTone, gold = (e) => tn(ROLE.gold, e), pale = { subject: 0.72, context: 0.85, faint: 0.91 };
+    // the ribbon: three families of segment, told apart by tile shape and tone; breaks, a cut, a join
+    const y1 = 84, th = 9;
+    const fams = { a: ['m2', 24, { w: 16, h: 34, r: 2.4 }], b: ['mdsc', 26, { w: 17, h: 21, r: 2 }], c: ['mastGranule', 34, { w: 24, h: 27, r: 12 }] };
+    let x = 40;
+    const seg = (fam, emph, ends = [0, 0]) => {
+      const [key, w, box] = fams[fam];
+      F.dnaSegment(svg, { x: x + w / 2, y: y1, w, th, tile: box, tone: tn(key, emph), lw: emph === 'subject' ? 1.3 : 1, ends });
+      x += w;
+    };
+    const brk = (w = 30) => { F.dnaRibbon(svg, { x0: x, x1: x + w, y: y1, th, breaks: [{ x: x + w / 2, gap: 10 }] }); x += w; };
+    seg('a', 'context', [14, 0]); seg('a', 'context'); seg('a', 'subject'); seg('a', 'context'); brk();
+    seg('b', 'context'); const xCut = x; seg('b', 'subject'); seg('b', 'context'); seg('b', 'faint'); brk();
+    seg('c', 'context'); const xSeam = x; seg('c', 'subject'); seg('c', 'context', [0, 14]);
+    F.dnaCut(svg, { x: xCut, y: y1, th });
+    F.dnaSeam(svg, { x: xSeam, y: y1, th, h: 27 });
+    cap(svg, 228, 132, 'dnaSegment({ w, tile, tone }) · dnaRibbon({ breaks })');
+    cap(svg, 228, 148, 'dnaCut() at a boundary · dnaSeam() at a join');
+    F.dnaRing(svg, { cx: 520, cy: y1, r: 30, th });
+    cap(svg, 520, 148, 'dnaRing()');
+    F.geneRow(svg, { x: 640, y: y1, w: 460, ground: INK.plate, parts: [
+      { w: 70 }, { w: 120, tone: tn('m2', 'subject') }, { w: 9, tone: gold('subject'), h: 14, r: 2 }, { w: 36, tone: tn('mdsc', 'subject') },
+      { w: 20, brk: true }, { w: 90, tone: tn('healthy', 'subject', { levels: pale }) }, { w: 70 },
+    ] });
+    cap(svg, 870, 132, 'geneRow({ parts: [{ w, tone, h?, r? } | { w, brk: true } | { w }], ground })');
+    // letters: two strands of one stretch, read in threes, and a second frame one letter on
+    const seq = 'ATGGTGCATCTGACTCCT', P = 26, x0 = 40;
+    F.codonBrackets(svg, { x: x0, pitch: P, to: seq.length, y: 196, dir: 1 });
+    F.letterRow(svg, seq, { x: x0, y: 236, pitch: P, barDy: -22 });
+    F.letterRow(svg, F.complement(seq), { x: x0, y: 260, pitch: P });
+    const fr = tn('mastGranule', 'subject');
+    F.codonBrackets(svg, { x: x0, pitch: P, from: 1, to: seq.length, y: 286, d: 6, inset: 2.6, color: F.mix(fr.lit, fr.line, 0.4), w: 3.4, join: 'miter' });
+    cap(svg, 274, 310, 'letterRow(seq, { barDy: −22 }) over letterRow(complement(seq))');
+    cap(svg, 274, 326, 'codonBrackets({ dir: 1 }), and a second frame: { from: 1, inset, color, w }');
+    F.letterRow(svg, seq, { x: x0, y: 362, pitch: P, rna: true, tone: tn('treg', 'subject') });
+    cap(svg, 274, 396, 'letterRow(seq, { rna: true, tone })');
+    // letters toned by where they came from, some of them one part
+    const from = (s, key) => [...s].map((ch) => ({ ch, tone: tn(key, 'subject') }));
+    const row = F.letterRow(svg, [...from('CTGAC', 'm2'), ...[...'GGAC'].map((ch) => ({ ch, tone: gold('subject'), part: 'added' })), ...from('TTCAG', 'mastGranule')], { x: 640, y: 236, pitch: P });
+    el('path', { d: F.bracketD(row.xs[5] - P / 2 + 3, row.xs[8] + P / 2 - 3, 260, -1, 6), fill: 'none', stroke: ROLE.gold.line, 'stroke-width': 1.6 }, svg);
+    cap(svg, 822, 284, 'letterRow([{ ch, tone, part }]) → parts.added · bracketD()');
+    F.nucleotide(svg, { x: 1050, y: 236, ch: 'G', pitch: P });
+    F.nucleotide(svg, { x: 1080, y: 236, pitch: P, tone: tn('healthy', 'faint') });
+    cap(svg, 1065, 284, 'nucleotide()');
+    // tile tones: palette anchors walked to one lightness per emphasis, and a role paled toward the paper
+    const cols = [['m2', (e) => tn('m2', e)], ['mdsc', (e) => tn('mdsc', e)], ['mastGranule', (e) => tn('mastGranule', e)], ['healthy, paler', (e) => tn('healthy', e, { levels: pale })], ['ROLE.gold', gold]];
+    ['subject', 'context', 'faint'].forEach((emph, j) => {
+      cap(svg, 700, 326 + j * 22, emph, 'end');
+      cols.forEach(([, t], i) => F.tile(svg, 750 + i * 84, 322 + j * 22, 44, 14, 3, t(emph)));
+    });
+    cols.forEach(([name], i) => cap(svg, 750 + i * 84, 396, name));
+    cap(svg, 870, 414, 'segmentTone(key | role, emph, { levels }) on tile()');
+  }
+
   // ================================================================== loupe
   {
     const W = 1152, H = 440;

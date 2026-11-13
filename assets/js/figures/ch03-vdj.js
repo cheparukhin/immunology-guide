@@ -28,10 +28,11 @@
 // Captions are the draft's (content/drafts/03-adaptive.md). Hover, tap or keyboard names every
 // part (F.namer). Nothing moves on its own; reduced motion lands on end states.
 //
-// Drawn locally in the kit's grammar (kit requests): segment tiles and tones (segTone, palcheck
-// passed), the DNA ribbon, break marks, the RAG cut mark, the repair seam, the excised DNA circle,
-// letter rows (nucleotides over strand bars), triplet and frame brackets, gene blocks, and the
-// identity sign's bars (its head is F.cloneKey).
+// The DNA is the kit's (focus/dna.js): the ribbon and its break marks, segment tiles, the RAG cut
+// mark, the repair seam, the excised DNA circle, letter rows (nucleotides over strand bars), triplet
+// and frame brackets, gene rows. Local to this figure: the families' anchors and tile shapes
+// (segTone, tileSize; palcheck passed), the deck's layout (flow), and the identity sign's bars (its
+// head is F.cloneKey).
 import * as F from '../focus/index.js';
 
 const ID = 'ch03-vdj';
@@ -127,51 +128,19 @@ const numOf = (k) => +k.slice(1);
 const cutDJ = (c) => KEYS.filter((k) => (k[0] === 'D' && numOf(k) > c.d) || k === 'b2' || (k[0] === 'J' && numOf(k) < c.j));
 const cutVD = (c) => KEYS.filter((k) => (k[0] === 'V' && numOf(k) > c.v) || k === 'b1' || (k[0] === 'D' && numOf(k) < c.d));
 
-// segment tones: each family walks its palette anchor's ramp to a fixed lightness, so V, D and J read
-// apart in hue at equal value (tools/out/batch5/ch03-vdj/palcheck2.mjs: C2 and C3 pass for every
-// pair, with gold and the B cell)
+// segment tones (F.segmentTone): each family walks its palette anchor's ramp to a fixed lightness, so
+// V, D and J read apart in hue at equal value (tools/out/batch5/ch03-vdj/palcheck2.mjs: C2 and C3
+// pass for every pair, with gold and the B cell). C is paler at every emphasis; the added letters
+// (N) are the gold role
 const SEG_ANCHOR = { V: 'm2', D: 'mdsc', J: 'mastGranule', C: 'healthy' };
-const SEG_L = { deep: 0.56, mid: 0.74, faint: 0.87 }, C_L = { deep: 0.72, mid: 0.85, faint: 0.91 };
-const segCache = new Map();
-function atL(a, b, L) {
-  let lo = 0, hi = 1;
-  for (let i = 0; i < 22; i++) { const m = (lo + hi) / 2; if (F.oklab(mix(a, b, m))[0] > L) lo = m; else hi = m; }
-  return mix(a, b, (lo + hi) / 2);
-}
-function segTone(fam, emph = 'mid') {
-  const key = `${fam}|${emph}`;
-  if (segCache.has(key)) return segCache.get(key);
-  let t;
-  if (fam === 'N') {
-    const G0 = ROLE.gold;
-    t = emph === 'deep' ? { ...G0 } : { lit: mix(G0.lit, INK.paper, emph === 'mid' ? 0.35 : 0.6), sh: mix(G0.sh, INK.paper, emph === 'mid' ? 0.35 : 0.6), line: mix(G0.line, INK.paper, emph === 'mid' ? 0.2 : 0.45), text: G0.text };
-  } else {
-    const R = F.ramp(SEG_ANCHOR[fam]);
-    const L = (fam === 'C' ? C_L : SEG_L)[emph];
-    const chain = [R.wash, R.body, R.mid, R.rim];
-    let lit = L > F.oklab(chain[0])[0] ? chain[0] : chain[3];
-    for (let i = 0; i < 3; i++) if (F.oklab(chain[i])[0] >= L && F.oklab(chain[i + 1])[0] <= L) { lit = atL(chain[i], chain[i + 1], L); break; }
-    const line = emph === 'deep' ? R.rim : mix(lit, R.rim, emph === 'mid' ? 0.55 : 0.3);
-    t = { lit, sh: mix(lit, R.rim, 0.22), line, text: F.textOn(mix(R.mid, R.rim, 0.55)) };
-  }
-  segCache.set(key, t);
-  return t;
-}
-const segText = (fam) => (fam === 'N' ? ROLE.gold.text : segTone(fam, 'deep').text);
-const RIB = { fill: mix(ROLE.self.lit, INK.paper, 0.25), line: mix(INK.type3, INK.paper, 0.3) };
-const RAG = { lit: INK.type2, sh: INK.type, line: INK.type };
-const TRIP = mix(INK.type2, INK.type3, 0.35);   // the gene's triplet brackets
+const C_L = { subject: 0.72, context: 0.85, faint: 0.91 };
+const segTone = (fam, emph = 'context') => (fam === 'N' ? F.segmentTone(ROLE.gold, emph) : F.segmentTone(SEG_ANCHOR[fam], emph, fam === 'C' ? { levels: C_L } : {}));
+const segText = (fam) => (fam === 'N' ? ROLE.gold.text : segTone(fam, 'subject').text);
+/** letters { ch, fam } as the kit's letterRow takes them: each bar in its origin's tone, the added (N) letters one part */
+const rowOf = (letters) => letters.map((L) => L && { ch: L.ch, tone: segTone(L.fam, 'subject'), part: L.fam === 'N' ? 'added' : null });
 const bt = F.tone('bCell');
 const T = (x, y, a = 0, s = 1) => `translate(${fx(x)} ${fx(y)}) rotate(${fx(a)}) scale(${fx(s)})`;
 
-/** a cheap faceted rounded rect (no clip path): the shade, the lit face toward the light, the contour */
-function tileRect(p, cx, cy, w, h, r, t, lw = 1) {
-  const e = F.facet(Math.min(w, h)), ex = e * 0.55, ey = e * 0.835;
-  const x = cx - w / 2, y = cy - h / 2, rr = Math.min(r, w / 2, h / 2);
-  el('rect', { x: fx(x), y: fx(y), width: fx(w), height: fx(h), rx: fx(rr), fill: t.sh }, p);
-  el('rect', { x: fx(x), y: fx(y), width: fx(Math.max(0.5, w - ex)), height: fx(Math.max(0.5, h - ey)), rx: fx(rr), fill: t.lit }, p);
-  el('rect', { x: fx(x), y: fx(y), width: fx(w), height: fx(h), rx: fx(rr), fill: 'none', stroke: t.line, 'stroke-width': lw }, p);
-}
 /** a tile's size for family fam at pitch p and strand height H */
 function tileSize(fam, p, H) {
   if (fam === 'V') { const w = p * 0.68; return [w, H, Math.min(2.4, w * 0.3)]; }
@@ -183,24 +152,11 @@ function tileSize(fam, p, H) {
  * One item of the deck at (0, 0), its ribbon running along x: a segment tile on its stretch of
  * ribbon, or a break mark ("//": a long stretch of DNA not drawn). ends: extend the ribbon left/right.
  */
-function drawItem(p, key, { pitch, H, th, emph = 'mid', ends = [0, 0], paper = INK.paper }) {
+function drawItem(p, key, { pitch, H, th, emph = 'context', ends = [0, 0] }) {
   const fam = famOf(key), w = pitch[fam];
-  const grp = g(p);
-  const x0 = -w / 2 - ends[0], x1 = w / 2 + ends[1];
-  if (fam === 'brk') {
-    const gap = Math.min(10, w * 0.34);
-    for (const [a, b] of [[x0, -gap / 2], [gap / 2, x1]]) {
-      el('rect', { x: fx(a), y: fx(-th / 2), width: fx(b - a), height: fx(th), fill: RIB.fill }, grp);
-      for (const dy of [-th / 2, th / 2]) el('line', { x1: fx(a), y1: fx(dy), x2: fx(b), y2: fx(dy), stroke: RIB.line, 'stroke-width': 1.1 }, grp);
-    }
-    for (const dx of [-2.6, 2.6]) el('line', { x1: fx(dx - 3.2), y1: fx(th / 2 + 4), x2: fx(dx + 3.2), y2: fx(-th / 2 - 4), stroke: INK.type3, 'stroke-width': 1.3, 'stroke-linecap': 'round' }, grp);
-    return grp;
-  }
-  el('rect', { x: fx(x0), y: fx(-th / 2), width: fx(x1 - x0), height: fx(th), fill: RIB.fill }, grp);
-  for (const dy of [-th / 2, th / 2]) el('line', { x1: fx(x0), y1: fx(dy), x2: fx(x1), y2: fx(dy), stroke: RIB.line, 'stroke-width': 1.1 }, grp);
+  if (fam === 'brk') return F.dnaRibbon(p, { x0: -w / 2 - ends[0], x1: w / 2 + ends[1], th, breaks: [{ x: 0, gap: Math.min(10, w * 0.34) }] });
   const [tw, tH, tr] = tileSize(fam, w, H);
-  tileRect(grp, 0, 0, tw, tH, tr, segTone(fam, emph), emph === 'deep' ? 1.3 : 1);
-  return grp;
+  return F.dnaSegment(p, { w, th, ends, tile: { w: tw, h: tH, r: tr }, tone: segTone(fam, emph), lw: emph === 'subject' ? 1.3 : 1 });
 }
 /**
  * Lay keys out along rows [{ y, x0, x1 }]: a new row when the next item overflows, or before a key in
@@ -226,32 +182,6 @@ function flow(keys, { rows, pitch, breaks = [] }) {
   const pk = Object.fromEntries(Object.entries(pitch).map(([f, v]) => [f, v * k]));
   return { pos: out.pos, k, pitch: pk };
 }
-/** the RAG cut: a dark wedge above and below the ribbon, pointing at the cut, and the cut line */
-function cutMark(p, x, y, { th, s = 1 }) {
-  const grp = g(p);
-  for (const sg of [-1, 1]) {
-    const y0 = y + sg * (th / 2 + 3 * s);
-    F.solid(grp, F.polyD([[x, y0], [x - 6 * s, y0 + sg * 11 * s], [x + 6 * s, y0 + sg * 11 * s]], true), RAG, { size: 10 * s });
-  }
-  el('line', { x1: fx(x), y1: fx(y - th / 2 - 2), x2: fx(x), y2: fx(y + th / 2 + 2), stroke: INK.type, 'stroke-width': 1.8 }, grp);
-  return grp;
-}
-/** the repair seam: two stitches across the ribbon where DNA-repair enzymes joined the cut ends */
-function seamMark(p, x, y, { th, h = 0 }) {
-  const grp = g(p);
-  const hh = Math.max(th / 2 + 5, h / 2 + 3);
-  for (const dx of [-2.2, 2.2]) el('line', { x1: fx(x + dx), y1: fx(y - hh), x2: fx(x + dx), y2: fx(y + hh), stroke: INK.type, 'stroke-width': 1.4, 'stroke-linecap': 'round' }, grp);
-  return grp;
-}
-/** the excised stretch's ring: the ribbon closed into a circle (its tiles move onto it) */
-function ringMark(p, cx, cy, r, th) {
-  const grp = g(p);
-  el('circle', { cx: fx(cx), cy: fx(cy), r: fx(r), fill: 'none', stroke: RIB.fill, 'stroke-width': th }, grp);
-  for (const dr of [-th / 2, th / 2]) el('circle', { cx: fx(cx), cy: fx(cy), r: fx(r + dr), fill: 'none', stroke: RIB.line, 'stroke-width': 1.1 }, grp);
-  return grp;
-}
-/** a bracket over (up = -1) or under (+1) x0..x1 at y */
-const bracketD = (x0, x1, y, dir, d = 5) => `M${fx(x0)},${fx(y + dir * d)}V${fx(y)}H${fx(x1)}V${fx(y + dir * d)}`;
 /** the identity sign: the clone key's head (F.cloneKey, gold) over five bars set by the junction letters */
 function idSign(p, { cx, cy, mark, s = 10 }) {
   const grp = g(p);
@@ -497,12 +427,12 @@ export default async function mount(fig, ctx) {
       const fam = famOf(k);
       const ends = k === 'V1' ? [10, 0] : k === 'C' ? [0, 10] : [0, 0];
       const w = g(S.grp, { transform: T(start[k][0], start[k][1]) });
-      drawItem(w, k, { pitch: P0.pitch, H: M.H, th: M.th, emph: 'mid', ends });
+      drawItem(w, k, { pitch: P0.pitch, H: M.H, th: M.th, emph: 'context', ends });
       if ((fam === 'V' && numOf(k) === c.v) || (fam === 'D' && numOf(k) === c.d) || (fam === 'J' && numOf(k) === c.j)) {
-        S.deep[fam] = hidden(drawItem(w, k, { pitch: P0.pitch, H: M.H, th: M.th, emph: 'deep', ends }));
+        S.deep[fam] = hidden(drawItem(w, k, { pitch: P0.pitch, H: M.H, th: M.th, emph: 'subject', ends }));
         // the repair seams ride on their right-hand segment: D–J on J, V–D on D
-        if (fam === 'J') S.seamDJ = seamMark(w, -P0.pitch.J / 2, 0, { th: M.th, h: M.H });
-        if (fam === 'D') S.seamVD = seamMark(w, -P0.pitch.D / 2, 0, { th: M.th, h: M.H });
+        if (fam === 'J') S.seamDJ = F.dnaSeam(w, { x: -P0.pitch.J / 2, y: 0, th: M.th, h: M.H });
+        if (fam === 'D') S.seamVD = F.dnaSeam(w, { x: -P0.pitch.D / 2, y: 0, th: M.th, h: M.H });
       }
       S.items[k] = w;
     }
@@ -576,14 +506,14 @@ export default async function mount(fig, ctx) {
   }
 
   // ---------------------------------------------------------------- zoomed rows (W2: D and J; W4: V)
-  function zoomRows(I, keys, { rows, emph = 'mid', chosen = [] }) {
+  function zoomRows(I, keys, { rows, emph = 'context', chosen = [] }) {
     const Z = G.zoom;
     const fl = flow(keys, { rows, pitch: Z.pitch, breaks: [] });
     const items = {};
     for (const k of keys) {
       const w = g(I, { transform: T(fl.pos[k][0], fl.pos[k][1]) });
       const first = k === keys[0], last = k === keys[keys.length - 1];
-      drawItem(w, k, { pitch: fl.pitch, H: Z.H, th: Z.th, emph: chosen.includes(k) ? 'deep' : emph, ends: [first ? 14 : 0, last ? 14 : 0] });
+      drawItem(w, k, { pitch: fl.pitch, H: Z.H, th: Z.th, emph: chosen.includes(k) ? 'subject' : emph, ends: [first ? 14 : 0, last ? 14 : 0] });
       items[k] = w;
     }
     return { items, pos: fl.pos, pitch: fl.pitch };
@@ -600,12 +530,12 @@ export default async function mount(fig, ctx) {
     // before (context): the DNA as it was
     const nB = spec.beforeRows || 1;
     w.before = g(I);
-    const B = zoomRows(w.before, keysBefore, { rows: rowsOf(spec.before, nB), emph: 'mid' });
+    const B = zoomRows(w.before, keysBefore, { rows: rowsOf(spec.before, nB), emph: 'context' });
     // the cut marks on the before row, at the two cut points
     const iL = keysBefore.indexOf(leftKey), iR = keysBefore.indexOf(rightKey);
     const cutX = (k, side) => B.pos[k][0] + side * B.pitch[famOf(k)] / 2;
     const cuts = [[cutX(leftKey, 1), B.pos[leftKey][1]], [cutX(keysBefore[iR - 1], 1), B.pos[keysBefore[iR - 1]][1]]];
-    w.cuts = cuts.map(([x, y]) => hidden(cutMark(I, x, y, { th: Z.th, s: G.narrow ? 0.85 : 1 })));
+    w.cuts = cuts.map(([x, y]) => hidden(F.dnaCut(I, { x, y, th: Z.th, s: G.narrow ? 0.85 : 1 })));
     names.add(w.cuts[0], nm('rag', INK.type)); names.add(w.cuts[1], nm('rag', INK.type));
     // after: an intact copy of the same DNA, then the stretch between the cuts lifts out
     const keep = keysBefore.filter((k) => !cut.has(k));
@@ -619,7 +549,7 @@ export default async function mount(fig, ctx) {
       const it = g(after, { transform: T(A0.pos[k][0], A0.pos[k][1]) });
       const first = k === keysBefore[0], last = k === keysBefore[keysBefore.length - 1];
       const deep = k === leftKey || k === rightKey;
-      drawItem(it, k, { pitch: B.pitch, H: Z.H, th: Z.th, emph: deep ? 'deep' : 'mid', ends: [first ? 14 : 0, last ? 14 : 0] });
+      drawItem(it, k, { pitch: B.pitch, H: Z.H, th: Z.th, emph: deep ? 'subject' : 'context', ends: [first ? 14 : 0, last ? 14 : 0] });
       w.items[k] = it;
     }
     w.A0 = A0.pos; w.A1 = A1.pos;
@@ -641,7 +571,7 @@ export default async function mount(fig, ctx) {
     let lw = widthOf(), cx = fit(lw);
     if (!fits(cx, lw)) { ringLabel.gloss = labels.ring(exc, true); lw = widthOf(); cx = fit(lw); }
     const sc = Math.min(1, (2 * Math.PI * r * 0.94) / len);
-    w.ring = hidden(ringMark(I, cx, cy, r, Z.th * sc));
+    w.ring = hidden(F.dnaRing(I, { cx, cy, r, th: Z.th * sc }));
     w.ring.setAttribute('class', 'vdj-ring');
     names.add(w.ring, nm('ring', INK.type));
     let acc = 0;
@@ -656,7 +586,7 @@ export default async function mount(fig, ctx) {
     w.exc = exc; w.keep = keep; w.circle = [cx, cy, r];
     // the seam on the after row, where the two cut ends meet
     const sx = A1.pos[rightKey][0] - B.pitch[famOf(rightKey)] / 2, sy = A1.pos[rightKey][1];
-    w.seam = hidden(seamMark(I, sx, sy, { th: Z.th, h: Z.H }));
+    w.seam = hidden(F.dnaSeam(I, { x: sx, y: sy, th: Z.th, h: Z.H }));
     names.add(w.seam, nm('seam', INK.type));
     w.seamAt = [sx, sy];
     // faint links: the stretch between the cut marks became the circle
@@ -743,10 +673,10 @@ export default async function mount(fig, ctx) {
     const nA = c.vd.add.length;
     let ty = V.y - 8;
     if (V.letters) {
-      const row = letterRow(e.w4.vd, jl.joined, { x: x0, y: V.y, P, cls: 'fk-head', barH: 6 });
+      const row = F.letterRow(e.w4.vd, rowOf(jl.joined), { x: x0, y: V.y, pitch: P, cls: 'fk-head', barH: 6 });
       if (nA) {
         const bx0 = row.xs[jl.nL] - P / 2 + 2, bx1 = row.xs[jl.nL + nA - 1] + P / 2 - 2;
-        el('path', { d: bracketD(bx0, bx1, V.y + 18, -1), fill: 'none', stroke: ROLE.gold.line, 'stroke-width': 1.6 }, e.w4.vd);
+        el('path', { d: F.bracketD(bx0, bx1, V.y + 18, -1), fill: 'none', stroke: ROLE.gold.line, 'stroke-width': 1.6 }, e.w4.vd);
       }
       ty = V.y + 46;
     }
@@ -766,19 +696,6 @@ export default async function mount(fig, ctx) {
     const keptL = L.slice(0, L.length - jn.tl), keptR = Rr.slice(jn.tr);
     const joined = [...[...keptL].map((ch) => ({ ch, fam: lf })), ...[...jn.add].map((ch) => ({ ch, fam: 'N' })), ...[...keptR].map((ch) => ({ ch, fam: rf }))];
     return { L, R: Rr, lf, rf, jn, joined, nL: keptL.length };
-  }
-  /** a row of nucleotides, each over its strand bar in its origin's tone; the added (N) letters in their own group. → { grp, n, xs } */
-  function letterRow(p, letters, { x, y, P, cls, barH = 7, emph = 'deep' }) {
-    const grp = g(p), n = g(grp), xs = [];
-    letters.forEach((L, i) => {
-      const cx = x + i * P + P / 2;
-      xs.push(cx);
-      if (!L) return;
-      const q = L.fam === 'N' ? n : grp;
-      tileRect(q, cx, y + 10, P - 5, barH, 2, segTone(L.fam, L.emph || emph), 1);
-      F.text(q, cx, y, L.ch, cls, { anchor: 'middle', fill: INK.type });
-    });
-    return { grp, n, xs };
   }
   function drawW3(e) {
     const c = e.b.copies[0], W = boxOf(G.low), S = G.w3, S1 = e.map.s1;
@@ -801,11 +718,10 @@ export default async function mount(fig, ctx) {
       if (!L) return;
       const cx = x0 + i * P + P / 2;
       const it = g(w.rowA, { transform: T(cx, S.rowA) });
-      tileRect(it, 0, 10, P - 5, 7, 2, segTone(L.fam, 'deep'), 1);
-      const ltr = F.text(it, 0, 0, L.ch, S.cls, { anchor: 'middle', fill: INK.type });
+      const ltr = F.nucleotide(it, { ch: L.ch, pitch: P, cls: S.cls, tone: segTone(L.fam, 'subject') });
       if (L.cut) {
         const pale = hidden(g(it));
-        tileRect(pale, 0, 10, P - 5, 7, 2, segTone(L.fam, 'faint'), 1);
+        F.nucleotide(pale, { pitch: P, tone: segTone(L.fam, 'faint') });
         const k = w.fall.length;
         // each falls outward from the gap, the farther ones farther, so no two land on each other
         const side = L.fam === 'D' ? -1 : 1;
@@ -818,17 +734,16 @@ export default async function mount(fig, ctx) {
     names.add(w.trimmed, nm('trimmed', INK.type2));
     // row B: the joined sequence
     w.rowB = hidden(g(I));
-    const rowB = letterRow(w.rowB, jl.joined, { x: x0, y: S.rowB, P, cls: S.cls });
+    const rowB = F.letterRow(w.rowB, rowOf(jl.joined), { x: x0, y: S.rowB, pitch: P, cls: S.cls });
     w.added = hidden(g(I));
     const xs = rowB.xs;
     if (nA) {
       const bx0 = xs[jl.nL] - P / 2 + 3, bx1 = xs[jl.nL + nA - 1] + P / 2 - 3, by = S.rowB + 24;
-      el('path', { d: bracketD(bx0, bx1, by, -1, 6), fill: 'none', stroke: ROLE.gold.line, 'stroke-width': 1.6 }, w.added);
+      el('path', { d: F.bracketD(bx0, bx1, by, -1, 6), fill: 'none', stroke: ROLE.gold.line, 'stroke-width': 1.6 }, w.added);
       w.labAdded = F.label(w.added, { x: (bx0 + bx1) / 2, y: by + 26, name: 'Added at random', gloss: ['copied from no template'], anchor: 'middle', fill: ROLE.gold.text }).grp;
     }
     // the added letters, as their own entity
-    rowB.n.setAttribute('class', 'vdj-added');
-    if (nA) names.add(rowB.n, nm('added', ROLE.gold.text));
+    if (nA) { rowB.parts.added.setAttribute('class', 'vdj-added'); names.add(rowB.parts.added, nm('added', ROLE.gold.text)); }
     // labels
     w.caps = g(labs);
     F.caps(labs, W.x + 20, W.y + 30, G.compact ? 'The D–J junction' : `The D${c.d}–J${c.j} junction, letter by letter`, { fill: INK.type2 });
@@ -902,32 +817,26 @@ export default async function mount(fig, ctx) {
       const ly = y0 + S.ly;
       F.caps(blk.labs, W.x + 20, y0, ci === 0 ? 'Copy from one parent' : 'Copy from the other parent', { fill: INK.type2 });
       if (ci === 1 && !G.compact) F.text(blk.labs, W.x + 20 + 222, y0, '· its D–J join was made already', 'fk-gloss', { fill: INK.type3 });
-      letterRow(blk.grp, shown.map((q) => ({ ch: q.ch, fam: q.fam })), { x: x0, y: ly, P, cls: S.cls, barH: 6 });
+      F.letterRow(blk.grp, rowOf(shown), { x: x0, y: ly, pitch: P, cls: S.cls, barH: 6 });
       const xL = (i) => x0 + (i - i0) * P;            // left edge of gene letter i
       F.text(blk.labs, x0 - 6, ly, '…', S.cls, { anchor: 'end', fill: INK.type3 });
       F.text(blk.labs, x0 + shown.length * P + 6, ly, '…', S.cls, { fill: INK.type3 });
       // the gene's triplets, in threes from its start, under the bars (swept in by a clip)
       const yb = ly + 22;
-      blk.trip = g(blk.grp);
+      // thin and grey, one tone along the whole gene: J's own frame (below) is the heavy indigo one
+      blk.trip = F.codonBrackets(blk.grp, { x: x0, pitch: P, from: Math.ceil(i0 / 3) * 3 - i0, to: lastJ + 1 - i0, y: yb }).grp;
       const clipId = `${ID}-rf-${G.name}-${ci}`;
       const cp = el('clipPath', { id: clipId }, blk.grp);
       blk.clip = el('rect', { x: fx(x0 - 2), y: fx(yb - 10), width: 0, height: 22 }, cp);
       blk.trip.setAttribute('clip-path', `url(#${clipId})`);
-      // thin and grey, one tone along the whole gene: J's own frame (below) is the heavy indigo one
-      for (let t = Math.ceil(i0 / 3) * 3; t + 3 <= lastJ + 1; t += 3) {
-        el('path', { d: bracketD(xL(t) + 1.5, xL(t + 3) - 1.5, yb, -1, 5), fill: 'none', stroke: TRIP, 'stroke-width': 1.3 }, blk.trip);
-      }
       names.add(blk.trip, nm('triplets', INK.type));
       // J's own frame, over the J letters, from J's inherited first letter
       const yt = ly - (big ? 44 : 27);
       blk.jf = hidden(g(blk.grp, { class: ci ? 'vdj-jframe vdj-jframe2' : 'vdj-jframe' }));
-      const jt = segTone('J', 'deep'), jLine = mix(jt.lit, jt.line, 0.4);   // J's frame: heavy, in J's own indigo
-      const jTicks = [];
-      for (let t = c.jg; t + 3 <= lastJ + 1; t += 3) {
-        if (t < jStart) continue;
-        el('path', { d: bracketD(xL(t) + 2.6, xL(t + 3) - 2.6, yt, 1, 6), fill: 'none', stroke: jLine, 'stroke-width': 3.4, 'stroke-linejoin': 'miter' }, blk.jf);
-        jTicks.push(t);
-      }
+      const jt = segTone('J', 'subject'), jLine = mix(jt.lit, jt.line, 0.4);   // J's frame: heavy, in J's own indigo
+      let tj = c.jg;
+      while (tj < jStart) tj += 3;
+      const jTicks = F.codonBrackets(blk.jf, { x: x0, pitch: P, from: tj - i0, to: lastJ + 1 - i0, y: yt, dir: 1, d: 6, inset: 2.6, color: jLine, w: 3.4, join: 'miter' }).at.map((t) => t + i0);
       names.add(blk.jf, nm('jFrame', segText('J')));
       // where they meet: a guide from J's first frame boundary down through the letters
       const tJ = jTicks[0] ?? c.jg + 3;
@@ -1036,27 +945,9 @@ export default async function mount(fig, ctx) {
   }
 
   // ---------------------------------------------------------------- step 6: the two new genes, as blocks
-  function geneRow(p, x, y, w, parts, { h = 24 }) {
-    const grp = g(p);
-    const total = parts.reduce((s, q) => s + q.w, 0);
-    const k = w / total;
-    let xx = x;
-    el('rect', { x: fx(x - 10), y: fx(y - 3.5), width: fx(w + 20), height: 7, fill: RIB.fill }, grp);
-    for (const dy of [-3.5, 3.5]) el('line', { x1: fx(x - 10), y1: fx(y + dy), x2: fx(x + w + 10), y2: fx(y + dy), stroke: RIB.line, 'stroke-width': 1.1 }, grp);
-    const centres = [];
-    for (const q of parts) {
-      const ww = q.w * k;
-      if (q.fam === 'brk') {
-        el('rect', { x: fx(xx + 2), y: fx(y - 5), width: fx(ww - 4), height: 10, fill: INK.paper }, grp);
-        for (const dx of [-2.6, 2.6]) el('line', { x1: fx(xx + ww / 2 + dx - 3), y1: fx(y + 7), x2: fx(xx + ww / 2 + dx + 3), y2: fx(y - 7), stroke: INK.type3, 'stroke-width': 1.3, 'stroke-linecap': 'round' }, grp);
-      } else {
-        tileRect(grp, xx + ww / 2, y, Math.max(2, ww - 2), q.fam === 'N' ? h * 0.6 : h, q.fam === 'N' ? 2 : 4, segTone(q.fam, 'deep'), 1.2);
-      }
-      centres.push(xx + ww / 2);
-      xx += ww;
-    }
-    return { grp, centres };
-  }
+  const GENE_H = 24;
+  /** a gene row's part (F.geneRow) for family fam: the added letters a lower block, "brk" the break before C */
+  const genePart = ({ fam, w }) => (fam === 'brk' ? { w, brk: true } : { w, tone: segTone(fam, 'subject'), ...(fam === 'N' ? { h: GENE_H * 0.6, r: 2 } : {}) });
   function drawGenes(e) {
     const b = e.b;
     e.genes = { grp: hidden(g(e.top)) };
@@ -1070,13 +961,13 @@ export default async function mount(fig, ctx) {
     const rowAt = (i) => (G.genes.inMap ? [X + i * (Wd + 60), Y] : [X, Y + i * dy]);
     const [hx, hy] = rowAt(0), [lx, ly] = rowAt(1);
     F.caps(grp, hx, hy - 30, 'Heavy-chain gene', { fill: INK.type2 });
-    const H = geneRow(grp, hx, hy, Wd, heavy, {});
+    const H = F.geneRow(grp, { x: hx, y: hy, w: Wd, parts: heavy.map(genePart), h: GENE_H });
     const hn = [[0, `V${c.v}`, 'V'], [2, `D${c.d}`, 'D'], [4, `J${c.j}`, 'J'], [6, 'C', 'C']];
     for (const [i, s, f] of hn) F.text(grp, H.centres[i], hy + 32, s, 'fk-name', { anchor: 'middle', fill: segText(f) });
     names.add(H.grp, nm('heavyGene', INK.type, { kind: 'gene' }));
     F.caps(grp, lx, ly - 30, G.compact ? 'Light-chain gene' : 'Light-chain gene: one V, one J', { fill: INK.type2 });
     F.text(grp, lx + Wd, ly - 30, '≈325 choices', 'fk-gloss', { anchor: 'end', fill: INK.type2 });
-    const Lg = geneRow(grp, lx, ly, Wd, light, {});
+    const Lg = F.geneRow(grp, { x: lx, y: ly, w: Wd, parts: light.map(genePart), h: GENE_H });
     for (const [i, s, f] of [[0, 'V', 'V'], [2, 'J', 'J'], [4, 'C', 'C']]) F.text(grp, Lg.centres[i], ly + 32, s, 'fk-name', { anchor: 'middle', fill: segText(f) });
     names.add(Lg.grp, nm('lightGene', INK.type, { kind: 'gene' }));
     F.note(grp, lx, ly + 52, 'Simplified: here the light chain always works.');
@@ -1127,7 +1018,7 @@ export default async function mount(fig, ctx) {
       const w = g(grp, { transform: T(x, cy) });
       const kk = narrow ? 1.25 : 1.6;
       const pitch = { V: Z.pitch.V * 2 * kk, D: Z.pitch.D * kk, J: Z.pitch.J * kk, C: Z.pitch.C * kk, brk: 30 };
-      drawItem(w, k, { pitch, H: Z.H * kk, th: Z.th * 1.2, emph: 'mid', ends: [16, 16] });
+      drawItem(w, k, { pitch, H: Z.H * kk, th: Z.th * 1.2, emph: 'context', ends: [16, 16] });
       names.add(w, nm(fam, segText(fam), { kind: fam }));
       const ty = cy + (Z.H * kk) / 2 + 26;
       F.text(grp, x, ty, fam, 'fk-name', { anchor: 'middle', fill: segText(fam) });

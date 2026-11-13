@@ -59,6 +59,18 @@ export function dot(parent, x, y, r, role, attrs = {}) {
   return grp;
 }
 
+/** A cheap faceted rounded rect centred on (cx, cy) (no clip path), for many tiles: the shade, the lit face toward the light, the contour (lw: 0 for none). */
+export function tile(parent, cx, cy, w, h, r, role, { lw = 1, attrs = {} } = {}) {
+  const R = roleOf(role);
+  const grp = g(parent, attrs);
+  const e = facet(Math.min(w, h)), ex = e * -LIGHT.x, ey = e * -LIGHT.y;
+  const x = cx - w / 2, y = cy - h / 2, rr = Math.min(r, w / 2, h / 2);
+  el('rect', { x: fx(x), y: fx(y), width: fx(w), height: fx(h), rx: fx(rr), fill: R.sh }, grp);
+  el('rect', { x: fx(x), y: fx(y), width: fx(Math.max(0.5, w - ex)), height: fx(Math.max(0.5, h - ey)), rx: fx(rr), fill: R.lit }, grp);
+  if (lw) el('rect', { x: fx(x), y: fx(y), width: fx(w), height: fx(h), rx: fx(rr), fill: 'none', stroke: R.line, 'stroke-width': lw }, grp);
+  return grp;
+}
+
 /**
  * Ig-family domain centred on (cx, cy), long axis vertical. w, h in px.
  * rot turns the domain about its centre; turn is the rotation of a frame it is already drawn in
