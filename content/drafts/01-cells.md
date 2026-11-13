@@ -194,9 +194,9 @@ Most single-base changes have smaller effects. Some are silent, because several 
 
 :::figure ch01-gene-to-protein
 title: From gene to protein
-goal: After using this, the reader understands the flow DNA → mRNA → protein: the recipe is copied, read three letters at a time into amino acids, and folded into a working shape. They also see that a single-letter change can do nothing, swap one amino acid, or stop the protein short. The real sickle-cell change turns one charged amino acid into an oily one with dramatic consequences, while a different change at the same spot is far milder.
+goal: After using this, the reader understands the flow DNA → mRNA → protein: the recipe is copied, read three letters at a time into amino acids, and folded into a working shape. They also see that a single-letter change can do nothing, swap one amino acid, or stop the protein short. The real sickle-cell change turns one charged amino acid into a hydrophobic one with dramatic consequences, while a different change at the same spot is far milder.
 kind: stepper
-stage: dark
+stage: focus
 spec: |
   REAL SEQUENCE. Use the true start of the human HBB gene (hemoglobin subunit beta; NCBI RefSeq
   NM_000518.5, coding sequence). Use the first 27 coding letters, i.e. 9 codons, on the DNA coding
@@ -208,25 +208,24 @@ spec: |
   (Val = 1 ... Lys = 8). This matches standard hemoglobin numbering, because the starting methionine
   is trimmed off as the chain is made. So the sickle position is codon "6", the first GAG.
 
-  LAYOUT (desktop 16:9). Build the steps with ctx.ui.stepper; the last step unlocks the sandbox
-  (guided, then free). A small "Skip to the sandbox" text link sits above the stage and jumps to
-  step 6. "Not to scale" stage tag. Left 40% of the stage: the nucleus, a large softly glowing circle with a faint
-  double-layered border and one visible pore. Inside it is a short DNA double helix, drawn as a
-  flattened ladder for legibility: two backbones with letter-rungs. Right 60%: the cytoplasm, with a
-  ribosome (two-lobed bean shape, warm gray-violet; not cell-coded). Across the bottom of the stage
-  runs the SEQUENCE STRIP: 9 codon groups of 3 large monospace letter tiles (Inter Mono or similar,
-  ≥18 px), with small gaps between codons. Under each codon is its amino-acid label (3-letter code),
-  shown once it has been translated; hover or focus shows the full name (e.g. "valine"). Base
-  colors: A, C, G and T/U each get a distinct muted hue AND the letter itself (never color alone).
-
+  LAYOUT. Build the steps with ctx.ui.stepper; the last step unlocks the sandbox (guided, then
+  free). A small "Skip to the sandbox" text link sits above the stage and jumps to step 6. "Not to
+  scale" stage tag. The stage is one magnified window across the edge of a developing red cell's
+  nucleus (bone marrow): the nucleus above its envelope (one pore), the cytoplasm below. DNA, the
+  mRNA copy and the amino acids lie in rows on one column grid, so a column reads DNA base → mRNA
+  base → amino acid. A base is a letter tile whose far end is shaped (A a point and T/U its notch,
+  G a knob and C its socket), in DNA, mRNA and tRNA anticodons alike, so a pair visibly fits. A band
+  under the window holds the larger view: the pairing rule, the cell, the protein and, in the
+  sandbox, what the change does. Desktop shows all 27 letters; tablets and phones show five or three
+  codons that pan to what is working, with the SEQUENCE STRIP (all 27 letters, codon numbers and
+  amino-acid codes) under the band. Each letter carries its letter, never colour alone.
   AMINO-ACID BEADS. Three visual classes, carried by color AND shape/glyph, with a 3-item legend on
   the stage:
-    oily (G A V L I M F W P): round bead, warm amber-gray, no glyph
-    charged (K R H positive; D E negative): round bead with a "+" glyph (blue) or a "−" glyph
-      (red-orange)
-    other (S T C Y N Q): rounded square, soft cyan
-  (Histidine is only weakly charged in the body. Grouping it with the positives is an accepted
-  simplification.)
+    hydrophobic (G A V L I M F W P): round bead, ochre, no glyph
+    charged (K R positive; D E negative): round blue bead with a drawn "+" or "−" (one colour
+      for the class; the sign tells the charge)
+    other (S T C Y N Q H): rounded square, green. Histidine is mostly uncharged at body pH, so
+      it is drawn as "other".
 
   STEP STATES (Next/Back buttons plus a step dot indicator; each transition is a 1–2 s GSAP tween):
   1. DNA helix in the nucleus. The 27-letter segment is highlighted, and the strip shows the DNA
@@ -242,34 +241,40 @@ spec: |
      codon in the strip. After codon 8, a counter reads "+ 138 more amino acids", and the chain
      lengthens quickly offscreen; the finished beta chain has 146. The STOP codon itself (TAA, at
      the end of the real gene) is not shown in the strip; only mention it in the caption.
-  5. The chain folds into ONE compact globular blob, with oily beads moving inward and charged beads
-     facing outward. A smooth biconcave red blood cell fades in beside it, labeled "hemoglobin (four
-     chains like this) fills red blood cells". Do not animate the four-chain assembly here.
-  6. SANDBOX: "Change one letter." The PRIMARY path is four "Try this" chips above the strip
+  5. The chain folds into ONE compact globular blob, with hydrophobic beads moving inward and charged beads
+     facing outward. Beside it, hemoglobin ("Four chains, two of them like this one") and a mature
+     red blood cell, named "Red blood cell, no nucleus". The start methionine is drawn trimmed from
+     here on.
+  6. SANDBOX: "Change one letter." The PRIMARY path is four "Try this" chips under the stage
      (ctx.ui.chips), each applying one change in a tap: "A silent change" (codon 6 GAG→GAA),
      "The sickle-cell change" (codon 6 GAG→GTG), "Hemoglobin C" (codon 6 GAG→AAG) and "A stop"
-     (codon 6 GAG→TAG). SECONDARY: the strip's tiles also become tappable (hover/focus states);
-     tapping a letter shows its 3 alternative letters in the infoCard (ctx.ui.infoCard: beside the
-     stage on desktop, an inline panel under the stage on phones). The START codon is locked; its
+     (codon 6 GAG→TAG). SECONDARY: the coding-strand letters (the strip on tablets and phones) also
+     become tappable (hover/focus states); tapping a letter shows its 3 alternative letters (beside it
+     on the stage on wider stages, in the info card under the stage on phones). The START codon is
+     locked; its
      note reads "Changing the start signal would stop the protein being made at all." Only ONE
      letter may differ from the original at a time: choosing a new change reverts the previous one.
-     A "Reset" button restores the original. On each change: the tile flashes, the codon is re-translated using the standard genetic code
-     (table below), the bead in the chain at that position swaps class/glyph, and a VERDICT CARD
-     (text below, shown verbatim) appears. For the sickle case only, show four simplified blobs
-     joined as one hemoglobin unit, then several such units sticking end to end into a fiber under a
-     "low oxygen" label, and morph the red blood cell into a rigid crescent. For every other case,
-     keep the red blood cell normal.
+     A "Reset" button restores the original. On each change a paper column lights the codon from
+     DNA to amino acid: the codon is re-translated using the standard genetic code (table below), its
+     tRNA (or, for a stop, a release factor) sits under it, the bead at that position swaps
+     class/glyph, and a VERDICT CARD (text below, shown verbatim) appears. The band under the window
+     shows what the change does: for the sickle case, hemoglobin molecules joined knob-in-pocket into
+     a fiber ("Both copies changed, low oxygen: the molecules chain into a fiber") and a sickled cell;
+     for hemoglobin C and the silent change, molecules that stay apart ("Low oxygen: no fibers form"
+     for hemoglobin C, which can still crystallize) and "The red cell does not sickle"; for a stop,
+     the released fragment against the full chain.
 
   VERDICT CARD TEXT (pick by rule; fill in amino-acid names):
   • Same amino acid (synonymous): "Silent. GAG→GAA still means glutamic acid: several codons can
     stand for the same amino acid. The protein is unchanged." (Substitute the actual codons and
     amino acid.)
-  • Codon 6, GAG→GTG: "This is the sickle-cell mutation. Valine, an oily amino acid, replaces glutamic
-    acid, a charged one, on the protein's surface. When oxygen is low, the altered hemoglobin
-    molecules stick together into long fibers that bend red blood cells into rigid sickles. The
-    disease develops mainly when both copies of the gene, one from each parent, carry this change."
+  • Codon 6, GAG→GTG: "This is the sickle-cell mutation. Valine, a hydrophobic amino acid, replaces
+    glutamic acid, a charged one, on the protein's surface. When oxygen is low, the altered hemoglobin
+    molecules bind to one another and stack into long fibers that bend red blood cells into rigid
+    sickles. The disease develops mainly when both copies of the gene, one from each parent, carry
+    this change."
   • Codon 6, GAG→AAG: "Same position, another real variant: lysine instead of glutamic acid. This is
-    hemoglobin C. Lysine is charged (positively, where glutamic acid is negative), not oily, so
+    hemoglobin C. Lysine is charged (positively, where glutamic acid is negative), not hydrophobic, so
     hemoglobin C does not form sickle fibers. It is less soluble than normal hemoglobin, though,
     and can form crystals inside red cells. One copy causes no symptoms; two usually cause only
     mild anemia. Inherited together with the sickle-cell change from the other parent, it causes a
@@ -290,20 +295,18 @@ spec: |
   In captions and cards, use full amino-acid names (glutamic acid, valine ...) and 3-letter codes
   only in the strip.
 
-  MOBILE (≤480 px). The strip wraps into 3 rows of 3 codons, with tiles ≥32 px. The nucleus and
-  cytoplasm stack vertically in a 4:5 stage, nucleus on top. The "Try this" chips wrap to two rows.
-  The infoCard (letter choices as 3 large buttons, then the verdict card) sits inline below the
-  stage, never over it.
-
+  PHONES. The strip wraps into 3 rows of 3 codons with 44 px pads; the letter choices open in the
+  info card under the stage (three large buttons), then the verdict card. On wider stages a tapped
+  letter opens its choices beside it on the stage. The "Try this" chips wrap.
   ACCESSIBILITY. Every tile is a button with an aria-label ("codon 6, letter 2, A"). The verdict card
   is an aria-live polite region. Reduced motion: transitions become instant state swaps, and the
   sickling morph becomes a crossfade.
 steps:
-  1. A short stretch of DNA: the start of the gene for beta-globin, one of the protein chains that make up hemoglobin. Its bases are written as four letters, A, C, G and T.
-  2. To use a gene, the cell first copies it. The two DNA strands part, and a matching strand of messenger RNA is built base by base. The copy reads like the gene, except that RNA uses U (uracil) where DNA uses T (thymine).
+  1. A short stretch of DNA: the start of the protein-coding part of the gene for beta-globin, one of the protein chains that make up hemoglobin. Its bases are written as four letters, A, C, G and T.
+  2. To use a gene, the cell first copies it. The two DNA strands part, a short stretch at a time, and a matching strand of messenger RNA is built base by base. The copy reads like the gene, except that RNA uses U (uracil) where DNA uses T (thymine).
   3. The mRNA copy leaves the nucleus through a pore and travels to a ribosome, the cell's protein-building machine. The DNA stays in the nucleus.
-  4. The ribosome reads the mRNA three bases at a time. Each codon specifies one amino acid: AUG means "start" (methionine), GUG means valine, CAU means histidine, and so on. The chain grows one amino acid at a time until a "stop" codon ends it.
-  5. As it grows, the chain folds into a compact shape: hydrophobic amino acids pack into the interior, and charged ones face the surrounding water. Four chains like this one make a hemoglobin molecule, the oxygen carrier that fills red blood cells.
+  4. The ribosome reads the mRNA three bases at a time. Each codon specifies one amino acid or a stop: AUG means "start" (methionine), GUG means valine, CAU means histidine, and so on. The chain grows one amino acid at a time until a "stop" codon ends it.
+  5. As it grows, the chain folds into a compact shape: hydrophobic amino acids pack into the interior, and charged ones face the surrounding water. Four chains, two of them like this one, make a hemoglobin molecule, the oxygen carrier that fills red blood cells.
   6. Change one base: tap any letter and pick a replacement, or start with one of the suggestions, and see what happens to the amino acid and the protein.
 data: |
   Sequence: Homo sapiens HBB, NCBI RefSeq NM_000518.5, CDS positions 1–27 (ATG GTG CAT CTG ACT CCT GAG GAG AAG). Mature beta chain = 146 amino acids.
