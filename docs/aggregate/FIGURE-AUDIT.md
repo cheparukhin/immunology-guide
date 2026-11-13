@@ -70,14 +70,14 @@ Risk tags: **Sci** = scientific accuracy, **Mob** = phone layout, **Perf** = per
 ## 2. Overlaps and decisions
 
 **A. Brakes cluster** (ch04-three-signals sequel, ch05-brakes, ch05-kill step 8, ch05-exhaustion, ch08-blockade, ch08-two-brakes, ch07-tme drug, ch11-four-fixes, ch12-resistance chip 1). Decision: **differentiate, with shared parts.** Each figure owns one question:
-- **ch05-brakes** owns *why brakes exist and how they work*, with no drugs. It is rebuilt as a **stepper** (its 6 captions already exist) with a knockout toggle per scene. The free 0–72 h and 0–48 h scrubbers are dropped (XL → L). The ledger is the shared `activity-meter`.
+- **ch05-brakes** owns *why brakes exist and how they work*, with no drugs. It is rebuilt as a **stepper** (its 6 captions already exist) with a knockout toggle per scene. The free 0–72 h and 0–48 h scrubbers are dropped (XL → L).
 - **ch05-exhaustion** owns *the stem-like reserve*. Implement it as deterministic keyframed populations (not a stochastic sim): XL → L.
-- **ch08-blockade** owns *the molecular act of blocking*. It is the only drug close-up, built on the shared `synapse` scene.
+- **ch08-blockade** owns *the molecular act of blocking*. It is the only drug close-up.
 - **ch08-two-brakes** owns *where each drug acts, and what the combination costs*. Its tumor panel reuses ch05-exhaustion's stem-like/terminal vocabulary verbatim and teaches nothing new about exhaustion. The same task builds both, so they match.
 - **ch04-three-signals:** **cut the "Then what?" CTLA-4 sequel** (ch05-brakes scene 1 owns it) and the memory strip. Keep one line under the outcome readout: "The brake that follows → Chapter 5."
 - The spec's request to build ch05-brakes scenes "for reuse by ch08-two-brakes" is **void**: the two scenes differ, and coupling them would serialize the build.
 
-**B. Cancer-immunity cycle** (ch07-cycle, ch12-resistance, ch12-combinations). Decision: **shared component + differentiate.** All three use `shared/cycle-wheel.js` with one data module, `shared/cycle-data.js` (replacing the spec's `ch07-cycle-data.js`): STEPS, THERAPIES, MECHANISMS (resistance chips) and PROFILES (combination profiles). Roles:
+**B. Cancer-immunity cycle** (ch07-cycle, ch12-resistance, ch12-combinations). Decision: **shared component + differentiate.** All three draw the wheel with the kit and share one data module, `shared/cycle-data.js`: STEPS, THERAPIES, MECHANISMS (resistance chips) and PROFILES (combination profiles). Roles:
 - ch07 *learns* the steps (wheel-led).
 - ch12-resistance *diagnoses*. It is led by its vignette; the wheel is a compact locator about 40% wide, with no tour.
 - ch12-combinations *treats*. It is led by the wheel, with strength bars, meters and a tray.
@@ -123,10 +123,10 @@ Drawing is shared through the **Focus kit**, `assets/js/focus/` (API: its `READM
 | Naming on hover, tap and keyboard | `namer()` | every illustrated figure (§4 rule 22) |
 | Readouts on illustrated figures | `dial`, `bar`, `tally` | the "out of 100" figures (§2L), the activity readouts of ch05-brakes, ch08-blockade, ch08-two-brakes, ch10-build-a-car, ch10-logic-gates, ch11-four-fixes, ch12-resistance, ch12-combinations |
 | Motion | `Spring`, `settle`, `EASE`, `DUR`, `fade`, `move` | every figure that moves |
-| Crowds on canvas (about 150 moving cells or more) | the kit's `crowd()` (`sprites.js`), drawn with the same glyphs | the simulations and home-hero |
+| Crowds on canvas (about 150 moving cells or more; `BUILD.md`, Performance) | the kit's `crowd()` (`sprites.js`), drawn with the same glyphs | the simulations and home-hero |
 | Seeded simulation logic | `shared/agents.js`: `rng`, `fixedStep`, `rateToP`, `spatialHash`, `walk`, `relax` | the simulations |
 | Heroes | `focusHero`, `heroFrame`, `HERO`, `scatter` (`hero.js`) | 13 heroes |
-| The cancer-immunity cycle | `shared/cycle-wheel.js` + `shared/cycle-data.js`: STEPS, THERAPIES, MECHANISMS, PROFILES, and STATUS, the single source for every "approved / in trials / company-reported" phrase | ch07-cycle, ch12-resistance, ch12-combinations |
+| The cancer-immunity cycle | `shared/cycle-data.js` (the wheel is drawn with the kit): STEPS, THERAPIES, MECHANISMS, PROFILES, and STATUS, the single source for every "approved / in trials / company-reported" phrase | ch07-cycle, ch12-resistance, ch12-combinations |
 | Charts and their unit grids | `shared/chart.js`, `shared/unit-grid.js`, on the plate | the 10 charts |
 | Controls and stage chrome | `ctx.ui.chips`, `ctx.ui.infoCard` (replaces every "bottom sheet" in the specs), `ctx.ui.badge`, `ctx.tag`, `ctx.ui.clock`, icons | about 30 figures |
 
@@ -145,8 +145,8 @@ Every figure, chart and hero is drawn in the **Focus** language with the kit in 
 - **B. The value rule.** One subject per state, deep and saturated; context pale (`emph: 'context'`); background faint. To point at something, make it the subject. Never add a hue, a glow or a flash. Draw only the objects the state needs.
 - **C. Architecture.** Molecules are drawn by their domains and chains at nm scale (`s` px per nm, membranes `SYN.gap` apart in a synapse), and as the kit's pins at cell scale. Cells are told apart by silhouette and nucleus as well as colour. No faces or eyes on cells.
 - **D. Colour is the palette** (Polychromie: the kit's `PALETTE`, `ROLE` and `tone()`; `--c-*` for a figure's HTML chrome). No hex values in a figure, no new hue for an existing entity, and no meaning carried by colour alone: every distinction also has a shape, a sign, a label or a position. A new tone passes the kit's palette check (`dev/palcheck.js`) before it enters the kit.
-- **E. Type** is Jost, with Greek from Didact Gothic, in the kit's `fk-*` classes. Rendered text is at least 12 px at every stage width from 360 to 1600 px. Labels never overlap each other, never sit on drawn art, and their leaders never cross: the kit's audit checks all of this.
-- **F. Motion is the reader's.** Nothing moves on its own: no ambient loops, breathing or drift. A step or control change moves on springs (`EASE`, `settle`), and reduced motion lands on the end state. Nothing flashes.
+- **E. Type** is Jost, with Greek from Didact Gothic, in the kit's `fk-*` classes. Rendered text is at least 12 px at every page width from 360 to 1600 px. Labels never overlap each other, never sit on drawn art, and their leaders never cross: the kit's audit checks all of this.
+- **F. Motion is the reader's.** Nothing moves on its own: no ambient loops, breathing or drift. The one exception is a stepper's first step, which plays once when the figure scrolls into view. A step or control change moves on springs (`EASE`, `settle`), and reduced motion lands on the end state. Nothing flashes.
 
 **Vocabulary.**
 
@@ -158,7 +158,7 @@ Every figure, chart and hero is drawn in the **Focus** language with the kit in 
 6. **Kill grammar** (ch05-kill is the reference): dock and flatten → granules move to the contact and dock (`granule({ docked })`) → perforin and granzymes cross the cleft (`payload`, `pore`) only at lens scale → the target turns apoptotic (shrunken, blebbed, its nucleus condensed and broken: `state: 'apoptotic'`) → the killer detaches intact → optionally, a macrophage clears up. NK cells use the same grammar in their own tone. In crowds the target shrinks and fades. Never an explosion, never engulfing. Every "brief flash" in the specs (ch07-tme, ch08-blockade) becomes a recognition ring.
 7. **PD-1 / PD-L1:** `pd1` (Prussian ink, one IgV on a long stalk) **on T cells only**; `pdl1` (light carmine, IgC under IgV) on tumour, myeloid or tissue cells. At cell scale they are `pd1Pin` (a square head) and `pdl1Pin` (a stack of two domains, never a bead, so it never reads as MHC). An engaged pair has its faces in contact and one "−" chip on the T cell's side. **⊣ never stands for PD-L1.**
 8. **CD28 / CTLA-4 / B7:** `cd28` (viridian, "+"), `ctla4` (the T cell's ink, a brake, "−"), `b7` (pale mint, **no sign**: the "+" belongs to CD28). CTLA-4 appears only on activated T cells and Tregs.
-9. **Drug antibodies** are `igg({ variant: 'drug' })`: sand with an ink outline, at `k = 0.6` beside the target, and `yPin` at cell scale. One arm tip sits on the target's face, Fc pointing away. They never kill and never sit on a cell type their target isn't on. **Natural antibodies** are `variant: 'antibody'` (umber outline). A bispecific is one antibody with two different arms. **ADC payloads** are the `adc` warheads (umber hexagons on grey linkers), never four-point stars, which are danger signals. Mouse-derived parts take the `mouse` tone plus a hatch. CAR tails are `car({ costim })`: the 4-1BB hexagon or the CD28 block, then CD3ζ with three ITAMs.
+9. **Drug antibodies** are `igg({ variant: 'drug' })`: the antibody's ochre with an ink outline, at `k = 0.6` beside the target, and `yPin` at cell scale. One arm tip sits on the target's face, Fc pointing away. They never kill and never sit on a cell type their target isn't on. **Natural antibodies** are `variant: 'antibody'` (umber outline). A bispecific is one antibody with two different arms. **ADC payloads** are the `adc` warheads (umber hexagons on grey linkers), never four-point stars, which are danger signals. Mouse-derived parts take the `mouse` tone plus a hatch. CAR tails are `car({ costim })`: the 4-1BB hexagon or the CD28 block, then CD3ζ with three ITAMs.
 10. **Signals and outcomes.** One sign, one meaning. Activating is a "+" chip (viridian), inhibitory a "−" chip (carmine). A chip is `'on'` (filled: signalling), `'silent'` (a hollow ring with its sign: engaged, sending nothing) or `'off'` (an empty dashed ring: no signal, blocked or nothing bound); no other mark in the same figure uses a dashed ring. ✓ = passes or recognized; ✕ = fails or dies (ch05-thymus "deleted" uses ✕, not "−"); ≈ = partial; ~ = varies; ⊣ (carmine) = a blocked step or gate.
 11. **Danger:** dying or burst cells release `danger` stars (pale gold). An alarmed DC is `dendritic({ state: 'mature' })`; a quiet one is `'immature'`. In ch02, molecular DAMPs keep their specific tokens.
 12. **Cytokines** are dots in the **sender's** colour (`cytokine({ from })`): IL-6 from macrophages, IL-12 from dendritic cells. **Interferons have their own sign, never a plain dot:** IFN-γ is `ifng` (a dimer in the T cell's tint), and the type I interferons of ch02 and ch11-oncolytic share one sign.
@@ -171,7 +171,7 @@ Every figure, chart and hero is drawn in the **Focus** language with the kit in 
 19. **Real vs stylized numbers:** real data never shares a readout with a teaching model's output. Real data carries a visible source line (12 px, `--fg-3`) and per-mark source details. Teaching-model outputs are words, meters or tiers labelled "Illustrative, not measured", **never percentages**. A sim counter that looks like data (ch11-oncolytic) gets an "Illustrative" tag beside it.
 20. **Chart colour:** data series use `--chart-1…5`, not entity colours, unless the series *is* an entity (T-cell counts in the killer's tone, cancer DNA in the cancer tone). ch08-tail's series are chart tokens plus line styles; int-timeline lanes map to chart tokens.
 21. **Guided-then-free:** every explorer with Back/Next runs through `ctx.ui.stepper` and ends by unlocking all controls. There are no hand-rolled steppers.
-22. **Names:** plain names on the stage; any entity a reader may ask about is named on hover, tap or keyboard with the kit's `namer()` (a name and one to three short gloss lines, in the stage). A technical term is always glossed. In-stage text stays at 1–4 words per label; explanations go in the caption.
+22. **Names:** plain names on the stage; any entity a reader may ask about is named on hover, tap or keyboard with the kit's `namer()` (a name and one to three short gloss lines, in the stage). A technical term is always glossed. A name is one to four words; what else stays on the stage is in `BUILD.md` (Words on the stage).
 
 ---
 
@@ -244,51 +244,3 @@ Every figure, chart and hero is drawn in the **Focus** language with the kit in 
 10. **ch08-tail:** the smoothing footnote and "earlier trial" note must remain visible on phones, not collapsed.
 11. **Checked and fine:** ch06-typo-to-target's "1.6%" (Parkhurst 2019, confirmed against the PubMed abstract, doi:10.1158/2159-8290.CD-18-1494); the ch06-tmb ratios (≈150×, ≈11×, ≈37×); the ch08-tail decline rates; the ch08-side-effects death ratios; the int-timeline milestone count (28).
 
----
-
-## 8. Build plan
-
-**Task list** (effort in units; target 5–8 per agent; XL figures run solo):
-
-| Task | Scope | Units | Depends on |
-|---|---|---|---|
-| **P1** Foundation additions | chips, infoCard, badge, stage tags, clock, icons | 4 | — |
-| **P2** Art additions | items ①–⑩ (§3), delivered in that order | 7 | — |
-| **P3** Chart kit | `chart.js`, `unit-grid.js` + **ch07-evidence**, **ch06-tmb** | 8 | P1 |
-| **P4** Cell kit | `cell-actions.js`, `agents.js`, `activity-meter.js`, `synapse.js` + **ch05-kill** | 7 | P2 ① |
-| **P5** Cycle wheel | `cycle-wheel.js`, `cycle-data.js` + **ch07-cycle** | 6 | P1 |
-| F1 | ch01-scale | 5 | — |
-| F2 | ch01-gene-to-protein + ch01-binding | 7 | — (binding adopts `agents.js` if ready) |
-| F3 | ch03-vdj + ch03-numbers | 7 | P3 for numbers (build vdj first) |
-| F4 | ch06-clonal-evolution | 5 | — |
-| F5 | ch02-pattern-recognition + ch02-macrophage-spectrum | 6 | P1, P2 |
-| F6 | ch02-inflammation | 5 | P2, P4 |
-| F7 | ch02-nk-missing-self + ch04-mhc1-pathway + ch04-cross-presentation | 7 | P2, P4 |
-| F8 | ch03-clonal-selection + ch04-lymph-node-search | 7 | P2–P4 |
-| F9 | ch03-antibody + ch09-humanization | 7 | P2, P4 |
-| F10 | ch04-peptide-plus-groove + ch06-typo-to-target | 6 | P2–P4 |
-| F11 | ch04-three-signals + ch05-brakes | 7 | P2, P4 |
-| F12 | ch05-thymus | 5 | P2–P4 |
-| F13 | ch05-exhaustion + ch08-two-brakes | 7 | P2–P4 |
-| F14 | ch06-antigen-kinds + ch11-personal-vaccine | 5 | P1–P4; ch06-clonal-evolution tree (F4) |
-| F15 | ch07-immunoediting | 5 | P3, P4 |
-| F16 | ch07-tme + ch11-four-fixes | 6 | P1, P2, P4 |
-| F17 | ch08-blockade + ch08-tail + ch08-side-effects | 6 | P1–P4 |
-| F18 | ch09-wiring + ch09-adc + ch09-bridge | 5 | P2, P4 |
-| F19 | ch10-build-a-car + ch10-crs + ch10-logic-gates | 6 | P3, P4 |
-| F20 | ch11-oncolytic + ch12-neoadjuvant | 6 | P2, P4 |
-| F21 | ch12-resistance + ch12-combinations | 7 | P1, P4, P5 |
-| F22 | ch01-census + ch11-hpv + ch12-ctdna | 6 | P1, P2 (mast hue), P3 |
-| F23 | int-timeline + ch10-journey | 6 | P1, P3 |
-| H | `hero-kit.js` + 13 heroes (art agent) | 6 | P2, P4 |
-| Q | Cross-figure vocabulary QA: screenshots of all 50 at 1440 and 390, against §4; fixes routed to owners | 4 | all |
-
-That is **5 platform tasks and 24 figure tasks (F1–F23 plus H)**, then one QA pass. Several platform tasks also build figures (ch05-kill, ch07-evidence, ch06-tmb, ch07-cycle), so each kit has a real first user.
-
-**Waves** (at most 20 concurrent agents):
-- **Wave 0** (9 agents): P1–P5 and F1–F4. F1–F4 need no new shared code. P2 is the critical path, so it delivers in two drops: ①–⑤ early, ⑥–⑩ by the end of the wave. P3 publishes its API in `docs/FIGURES.md` §16 (foundation edit via P1) before building its own figures.
-- **Wave 1** (16 agents, starting when P1–P5 are done; ≤ 20 with F1–F4 still running): F5–F13 and F15–F21. Longest first: F8, F11, F13, F21, F7, F9.
-- **Wave 2** (4 agents, as slots free up): F14 (after F4, for the tree style), F22, F23, H.
-- **Wave 3** (1 agent): Q.
-
-**Rules for every builder:** the builder brief, `docs/BUILD.md`. In short: read §4 before drawing anything; draw with the kit and never a local copy of a part it has; keep figure CSS inside the module; take captions from the draft's `:::figure` block, verbatim; if a spec conflicts with §4, follow §4 and say so in the report.

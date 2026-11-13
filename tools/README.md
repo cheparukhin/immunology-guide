@@ -2,7 +2,7 @@
 
 Nothing here ships with the site. The site itself has no build step: plain HTML, CSS and ES modules. These tools generate chapter pages from drafts and check the result. Every tool starts its **own** static server on a free port, so any number of agents can run them at the same time.
 
-Setup (once): `cd tools && npm install` (Playwright's Chromium is already installed).
+Setup (once): `cd tools && npm install && npx playwright install chromium`.
 Run everything **from the repo root**.
 
 **Reports.** `shot.mjs`, `check.mjs`, `stepper-check.mjs` and `measure-figures.mjs` write their full report to a file and print a short summary: one line with ok or NOT OK, the counts that matter for the tool and the report's path, then, only when something failed, a line per failure (at most 20, then "and N more"). The failure lines name what to look up in the report. Reports go to `tools/out/reports/` (`shot.mjs` with `--out <dir>`: that directory, beside its shots). Each is named after its tool (and figure) and ends in `-<YYYYMMDD-HHMMSS>-<pid>`, the time the file was created and the process id; it is created exclusively, so concurrent runs never overwrite one another. `shot.mjs` and `check.mjs` write theirs when the run ends; `stepper-check.mjs` and `measure-figures.mjs` create theirs when the run starts and add each line as they go, so a run stopped part-way leaves the lines up to that point, without the closing line a finished run writes. `--json` prints the full report on stdout instead and writes no file: JSON from `shot.mjs` and `check.mjs`, plain text from `stepper-check.mjs` and `measure-figures.mjs`. Exit codes are the same either way.
@@ -25,7 +25,7 @@ node tools/build-content.mjs --glossary-report     # + docs/reviews/glossary-con
 * Warnings to act on: undefined glossary terms, citations without a source, figures without alt text, quiz options without explanations, unknown directives. Duplicate glossary ids are listed once per chapter.
 * House style applied by the build: a citation marker always follows `. , ; :` ("you.¹", even if the draft wrote "you¹."). Quiz options are shuffled with a fixed seed (page id + question text), so the drafted order doesn't matter and the order never changes between builds. A warning appears when the key is the longest option in more than half of a page's questions.
 * Chapter end: Next card (from the next draft's frontmatter: title, first sentence of `subtitle`, `reading_time`, `hero`), then the collapsed Sources, then the pager (Previous only). The last chapter gets the end-of-book panel, with text from its frontmatter `coda:`.
-* Per-chapter CSS: create `assets/css/chapters/chNN.css`, then re-run the build so the page links it.
+* Per-chapter CSS for prose: create `assets/css/chapters/chNN.css`, then re-run the build so the page links it. Figure CSS goes in the figure's module.
 * Stages: a `:::figure` block's `stage:` is `dark` (default), `light` or `focus` (the Focus plate). Chapter heroes take theirs from the frontmatter `hero_stage:` (default `dark`), in the chapter hero and in the previous chapter's Next card; a hero `:::figure` block's own `stage:` wins.
 * Reserved shape before mount (no layout shift): `assets/data/figure-sizes.json` when measured, else the module's first literal `ctx.setAspect(a, b)`, else a Focus module's `layouts` literal (`{ desktop: { w, h }, tablet: { w, h }, compact: { w, h } }`, entries may carry `from` and `max`: `desktop` (else the first non-`compact` layout) on wide stages, `tablet` on stages 600–1151 px wide, capped at its height × `max`, `compact` on narrow ones), else the draft's `aspect:`, else dark 16:9 / 4:5, focus 16:10 / 1:2, light 16:9.
 * Delete `_preview-*.html` files when you're done (`tools/check.mjs` ignores them).
@@ -44,8 +44,8 @@ node tools/shot.mjs --page _sample.html --click "[data-menu-toggle]" --viewport 
 node tools/shot.mjs --page _sample.html --figure demo-stepper --focus next --key ArrowRight --times 2
 node tools/shot.mjs --page _sample.html --selector ".quiz" --click ".quiz__option[data-correct=false]"
 node tools/shot.mjs --page _sample.html --eval "document.querySelector('.deep-dive').open = true" --selector ".deep-dive"
-node tools/shot.mjs --figure ch05-thymus --states explorations/redraw/ch05-thymus/states.json --viewport all --theme light,dark   # named states
-node tools/shot.mjs --figure ch05-thymus --states explorations/redraw/ch05-thymus/states.json --state run-1000 --crop stage
+node tools/shot.mjs --figure ch05-thymus --states tools/states/ch05-thymus.json --viewport all --theme light,dark   # named states
+node tools/shot.mjs --figure ch05-thymus --states tools/states/ch05-thymus.json --state run-1000 --crop stage
 node tools/shot.mjs --figure ch04-mhc1-pathway --compare --viewport all --theme light,dark                   # this checkout vs main
 node tools/shot.mjs --help
 ```
@@ -83,7 +83,7 @@ The report is `tools/out/reports/shot-<figure id, --name or page>-<YYYYMMDD-HHMM
 | `{ "eval": "fig.querySelector('…').click()" }` | JS in the page; `fig` is the `<figure>` |
 | `{ "pause": 800 }` | just wait |
 
-Examples: `explorations/round6/focus-build/tools/states/*.json`. Files are named `<id>-<state>-<viewport>-<theme>.png`.
+Examples: `tools/states/*.json`. Files are named `<id>-<state>-<viewport>-<theme>.png`.
 
 **Compare** (`--compare [ref]`): `git archive <ref>` is extracted to `tools/out/compare/<ref>-<sha>/` (reused until the ref moves; no worktree, the checkout is untouched) and served on a second port. The same page (or the page holding `--figure` in each tree), figure and states are shot from both, as `<id>-<state>-<branch|main>-<viewport>-<theme>.png` (state `default` for a plain shot, `00`, `01`… for `--click` runs; a ref other than `main` is named after itself). The ref holds only committed work, so `--compare main` on `main` itself shows your uncommitted changes against the last commit. Pixel-identical pairs mean nothing visible changed: `cmp a.png b.png`.
 
@@ -153,7 +153,7 @@ node tools/site-audit.mjs file       [pages…]   # file:// shows figure descrip
 node tools/site-audit.mjs meta                  # lang, title, description, Open Graph/Twitter, icons, theme-color; dev pages unlinked + noindex
 node tools/site-audit.mjs all  [--json out.json] [--quiet]
 ```
-Default pages are the reader-facing ones (chapters.json pages + extras); dev pages are only audited when named. Findings in shared code are errors; findings inside a figure are listed by figure id (warnings). Exit code 1 on errors. `npm install` in `tools/` brings `@axe-core/playwright`; the extra engines need `npx playwright install webkit firefox`. (On this Mac, Firefox 155 refuses to start headless under the agent session, "Could not find profile folder"; the audit skips it with a warning.) The figure loader records `loadMs`/`mountMs` per figure in `window.__so.figures()`, which `perf` uses.
+Default pages are the reader-facing ones (chapters.json pages + extras); dev pages are only audited when named. Findings in shared code are errors; findings inside a figure are listed by figure id (warnings). Exit code 1 on errors. `npm install` in `tools/` brings `@axe-core/playwright`; the extra engines need `npx playwright install webkit firefox`. An engine that cannot start is skipped with a warning. The figure loader records `loadMs`/`mountMs` per figure in `window.__so.figures()`, which `perf` uses.
 
 ## make-images.mjs: share card and PNG icons
 
@@ -164,7 +164,7 @@ The share card is the live home hero (its reduced-motion still: a killer T cell 
 
 ## Fonts
 
-Jost (`jost-latin-wght-normal.woff2`, variable weight, latin) and Didact Gothic (`didact-gothic-greek-400-normal.woff2`, Greek only, through `unicode-range`) set the type inside Focus stages (`--font-focus`, `fonts.css`). They were copied by hand from `explorations/round6/focus-build/assets/fonts/`, with their OFL texts (`OFL-jost.txt`, `OFL-didact-gothic.txt`); `vendor.mjs` doesn't manage them.
+Jost (`jost-latin-wght-normal.woff2`, variable weight, latin) and Didact Gothic (`didact-gothic-greek-400-normal.woff2`, Greek only, through `unicode-range`) set the type inside Focus stages (`--font-focus`, `fonts.css`). Their OFL texts are beside them (`OFL-jost.txt`, `OFL-didact-gothic.txt`); `vendor.mjs` doesn't manage them.
 
 `assets/fonts/` holds the variable woff2 files from `vendor.mjs` plus one hand-made subset, `fraunces-amp-italic.woff2`: the italic ampersand of the header brand, so pages that use no other Fraunces italic skip the 146 KB face. After upgrading Fraunces, regenerate it (fontTools: `pip install fonttools brotli`):
 ```bash
@@ -180,13 +180,7 @@ The site is plain static files with relative paths: no build step at serve time,
   python3 -m http.server 8000        # → http://localhost:8000/
   npx serve .                        # or any static server
   ```
-* **Deploy** to any static host (GitHub Pages, Netlify, Cloudflare Pages, S3, a plain web server), at the domain root or under a subpath (`/repo/` works as is). Before deploying: set `site.url` in `assets/data/chapters.json` and run `node tools/build-content.mjs`. Upload the site files only:
-  ```bash
-  rsync -a --delete --exclude '.*' \
-    --exclude '/tools/' --exclude '/content/' --exclude '/docs/' --exclude '/dist/' --exclude '/h-*/' \
-    --exclude '/_*.html' --exclude '/art-gallery.html' --exclude '/*.txt' \
-    ./ dist/                          # then publish dist/ (≈ 7 MB)
-  ```
+* **Deploy** to any static host (GitHub Pages, Netlify, Cloudflare Pages, S3, a plain web server), at the domain root or under a subpath (`/repo/` works as is). Before deploying: set `site.url` in `assets/data/chapters.json` and run `node tools/build-content.mjs`. The repo's own deploy is `.github/workflows/pages.yml`, whose `rsync` exclude list defines the published files; for another host, use the same list and also exclude untracked local folders (`explorations/`).
   Let the host gzip/brotli text files. Nothing is fingerprinted, so cache HTML, `assets/js/` and `assets/data/` briefly (or revalidate) and `assets/fonts/`, `assets/img/` and `assets/vendor/` for long.
 
 ## Files
@@ -202,8 +196,12 @@ tools/
   site-audit.mjs      site-level QA: axe, keyboard, WebKit/Firefox, performance, lazy loading, reduced motion, subpath, file://, metadata
   make-images.mjs     share card (1200×630) + PNG icons from the live site
   vendor.mjs          fonts + GSAP vendoring
+  reading-copy.py     drafts → docs/aggregate/book-reading-copy*.md (git-ignored)
+  amass.sh            Amass REST helper for fact checks (PLAN §2)
+  stage-artifact.sh   packages the site as a Claude Artifact
   lib/template.mjs    page shell (header, footer, <head>); shared by the build
   lib/server.mjs      ephemeral static server, viewports, probes
+  lib/site-pages.mjs  the list of site pages, shared by the tools
   lib/report.mjs      report files and summaries of shot, check, stepper-check and measure-figures
   out/                screenshots (scratch); out/reports/: the QA tools' reports; out/compare/: git-archive trees for shot.mjs --compare; out/set-sheet/: set-sheet.mjs's shots
 ```

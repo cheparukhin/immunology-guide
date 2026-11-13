@@ -1,6 +1,6 @@
 # Building figures: the module contract
 
-Every interactive figure on the site is one ES module, `assets/js/figures/<figure-id>.js`, loaded only when the reader scrolls near it. This document is the contract between those modules and the page. Every figure in the guide is drawn in Focus on the kit in `assets/js/focus/` (API and conventions: its `README.md`); the builder's workflow is `docs/BUILD.md`, and the reference Focus figures are `ch05-thymus`, `ch07-tme` and `ch08-blockade` (and `ch04-hero` for a hero). The demo modules below show the rest of the contract (stepper, canvas, charts, the UI kit) on the dark and light stages of the sample page:
+Every interactive figure on the site is one ES module, `assets/js/figures/<figure-id>.js`, loaded only when the reader scrolls near it. This document is the contract between those modules and the page. Every figure in the guide is drawn in Focus on the kit in `assets/js/focus/` (API and conventions: its `README.md`); the builder's workflow is `docs/BUILD.md`, and the reference Focus figures are named there. The demo modules below show the rest of the contract (stepper, canvas, charts, the UI kit) on the dark and light stages of the sample page:
 
 | File | Shows |
 |---|---|
@@ -90,7 +90,7 @@ The build (`tools/build-content.mjs`) turns that into:
 
 Hero figures: frontmatter `hero: <figure-id>` puts a figure under the chapter title, and `hero_stage:` sets its stage (`focus`, or the default `dark`) both there and in the previous chapter's Next card; a hero `:::figure` block's own `stage:` wins. If a `:::figure` block with that id exists, its alt text is used. Otherwise the hero is decorative (`aria-hidden`), so it must not contain controls.
 
-Never hand-edit the generated HTML. If you need per-chapter CSS, create `assets/css/chapters/chNN.css` (the interlude uses `chapters/interlude-history.css`) and re-run the build. It gets linked automatically, and `tools/check.mjs` warns if it isn't.
+Never hand-edit the generated HTML. Figure CSS goes in the module, as one `<style>` scoped by `[data-figure="id"]` (FIGURE-AUDIT §3).
 
 ---
 
@@ -190,18 +190,17 @@ const stepper = ctx.ui.stepper({
     { enter(tl) { tl.fromTo(cell, { opacity: 0 }, { opacity: 1 }); } },              // caption = ctx.steps[0]
     { enter(tl) { tl.to(cell, { attr: { transform: 'translate(600 270)' } })
                     .to(label, { opacity: 1, duration: 0.4 }, '-=0.2'); } },
-    { title: 'Custom', caption: 'Override the writer’s caption (rarely needed).', enter(tl) { … } },
   ],
   reset() { /* draw the scene in its "before step 1" state (called before every (re)build) */ },
   onChange(i, { direction, instant, from, initial }) { /* side effects that depend only on i */ },
-  autoplay: false,   // true: play all steps the first time the figure scrolls into view
+  autoplay: false,   // true: play all steps the first time the figure scrolls into view (never on a Focus stage)
   loop: false,       // play-all wraps around
   dwell: undefined,  // pause after a step's animation during play-all (default: reading pace, below)
   maxStep: 9,        // play-all cap per step at 1× (animation + pause); raise only if a step truly needs it
   scene: undefined,  // element veiled during jumps (default: the stage's first svg/canvas)
   phases: undefined, // grouped, labeled dots: [{ label: 'The alarm', short: 'Alarm', steps: [0, 1] }, …]
                      // (or { label, count } for consecutive groups); phones show "Alarm · 2 / 9"
-  onComplete() {},   // once, when the last step is first reached: unlock free controls (§4 rule 21)
+  onComplete() {},   // once, when the last step is first reached: unlock free controls (FIGURE-AUDIT §4 rule 21)
 });
 // → { el, go(i, { instant }), next(), prev(), play(), pause(), replay(), rebuild(),
 //     index, count, playing, timeline }
@@ -209,13 +208,13 @@ const stepper = ctx.ui.stepper({
 
 **Phases** (FIGURE-AUDIT §4 rule 16): pass `phases` instead of hand-rolling grouped pips. Each group gets a small-caps label above its dots, the current phase is highlighted, a hairline separates groups, the caption reads "Step 3 of 9 · The four signs", and phones show `Four signs · 3 / 9`. Phases must cover every step once, in order (console warning otherwise). Reference: `demo-stepper.js`.
 
-What the reader gets: ‹ Back, step dots with titles (a "2 / 5" counter on phones), Next ›, Play all / Pause / Replay, ←/→/Home/End when focus is on the controls, and captions with "Step 2 of 5 · Title". Each change is announced to screen readers. The first step animates in when the figure is 35% visible. Any interaction stops play-all, and play-all pauses while off-screen.
+What the reader gets: ‹ Back, step dots with titles (a "2 / 5" counter on phones), Next ›, Play all / Pause / Replay, ←/→/Home/End when focus is on the controls, and captions with "Step 2 of 5 · Title". Each change is announced to screen readers. The first step plays once, when the figure is 35% visible: the one motion a Focus figure starts by itself. Any interaction stops play-all, and play-all pauses while off-screen.
 
-**Caption placement** (POLISH S2). In chapters, the step caption always sits **directly under the stepper bar, before your own controls**. After `mount()` returns, the frame moves the stepper and its caption into a `.fig__stepbar` slot between the stage and `ctx.controls`: stage → stepper → caption → your controls (legends, toggles, notes) → `figcaption` (anything you appended to `ctx.caption`). You don't need to do anything. Keep creating the stepper with the default `parent`. While `mount()` runs, the captions are still in `ctx.caption` (`ctx.caption.querySelectorAll('.fig__steps > .fig__step')` works). After mount, look them up under `ctx.el`. The home page keeps its own layout.
+**Caption placement**. In chapters, the step caption always sits **directly under the stepper bar, before your own controls**. After `mount()` returns, the frame moves the stepper and its caption into a `.fig__stepbar` slot between the stage and `ctx.controls`: stage → stepper → caption → your controls (legends, toggles, notes) → `figcaption` (anything you appended to `ctx.caption`). You don't need to do anything. Keep creating the stepper with the default `parent`. While `mount()` runs, the captions are still in `ctx.caption` (`ctx.caption.querySelectorAll('.fig__steps > .fig__step')` works). After mount, look them up under `ctx.el`. The home page keeps its own layout.
 
-**Caption height** (POLISH S5). The caption box is as tall as the active caption, but never shorter than the median caption. Short captions leave no big gap, and a long one grows the box smoothly, which only moves content below the Next button. Before mount, the page reserves the first caption only.
+**Caption height**. The caption box is as tall as the active caption, but never shorter than the median caption. Short captions leave no big gap, and a long one grows the box smoothly, which only moves content below the Next button. Before mount, the page reserves the first caption only.
 
-**Play-all pacing** (POLISH S1). Each step gets its animation plus about 0.25 s per caption word: **5–9 s in all at 1×** (`maxStep`), never slower than a reader. A custom `dwell` is the pause after the animation, and it is capped the same way. Short custom dwells are kept. While playing, the active dot fills as a thin progress bar (on phones, a line under "3 / 9"), and a **1× / 2×** toggle appears next to Pause. 2× halves both the animation and the pause and is remembered per viewer. Don't pass long dwells to "slow the story down". If a step needs more time, make its animation say less.
+**Play-all pacing**. Each step gets its animation plus about 0.25 s per caption word: **5–9 s in all at 1×** (`maxStep`), never slower than a reader. A custom `dwell` is the pause after the animation, and it is capped the same way. Short custom dwells are kept. While playing, the active dot fills as a thin progress bar (on phones, a line under "3 / 9"), and a **1× / 2×** toggle appears next to Pause. 2× halves both the animation and the pause and is remembered per viewer. Don't pass long dwells to "slow the story down". If a step needs more time, make its animation say less.
 
 ### Rules for `enter(tl, { index, ctx, compact })`
 `tl` is a fresh sub-timeline (defaults: `duration 0.9, ease 'so.inOut'`). Positions inside it are relative to the step's start.
@@ -263,7 +262,7 @@ Icons available: `prev next play pause replay reset check x close menu sun moon 
 
 On phones (stage < 600px), sliders take a full row and stepper button labels collapse to icons. Order your controls so that still reads well: play first, then the main slider, then secondary buttons, the stat, and the legend last.
 
-### Control vocabulary (POLISH S8)
+### Control vocabulary
 Every figure uses the same words, so no figure feels like learning a new app:
 
 | Label | Icon | Means | Not |
@@ -280,9 +279,9 @@ Every figure uses the same words, so no figure feels like learning a new app:
 
 ---
 
-## 6b. Figure UI kit additions
+## 6b. Figure UI kit: chips, cards, badges, tags, clock
 
-Added for the figure build (FIGURE-AUDIT §3/§4). Signatures are **frozen**; options marked *optional* have the defaults shown. All factories follow the §6 conventions: `parent` defaults to `ctx.controls` (pass `null` to place it yourself) unless noted, and handles expose `el`.
+Options marked *optional* have the defaults shown. All factories follow the §6 conventions: `parent` defaults to `ctx.controls` (pass `null` to place it yourself) unless noted, and handles expose `el`.
 
 ### Chips (`ctx.ui.chips`): card/chip tray, toggle buttons with `aria-pressed`
 ```js
@@ -332,14 +331,14 @@ ctx.ui.badge({ kind: 'yes' | 'partial' | 'no' | 'varies', label?: 'Recognized', 
 ctx.ui.badgeHTML('partial', 'Sometimes')      // → HTML string (for info cards, tooltips, captions)
 ctx.badgeSVG('no', { x, y, r: 11 }, parent?)  // → SVG <g> disc with glyph, for use inside the stage
 ```
-Vocabulary (§4 rule 10): **yes ✓** passes / recognized / works · **partial ≈** partly · **no ✕** fails / dies / blocked outcome · **varies ~** depends. Shape *and* color carry meaning (green · amber · crimson · slate).
+Vocabulary (FIGURE-AUDIT §4 rule 10): **yes ✓** passes / recognized / works · **partial ≈** partly · **no ✕** fails / dies / blocked outcome · **varies ~** depends. Shape *and* color carry meaning (green · amber · crimson · slate).
 
 ### Stage tags (`ctx.tag`): "Illustrative", "Not to scale", "Time compressed"
 ```js
 const t = ctx.tag('Illustrative', 'top-right');   // corner: 'top-right' (default) | 'top-left' | 'bottom-right' | 'bottom-left'
 // → { el, set(text), remove() }
 ```
-Small caps, `--fg-3`, overlaid on the stage (no pointer events). Two at most per figure (§4 rule 17).
+Small caps, `--fg-3`, overlaid on the stage (no pointer events). Two at most per figure (FIGURE-AUDIT §4 rule 17).
 
 ### Clock HUD (`ctx.ui.clock`): time/phase badge, top-left of the stage
 ```js
@@ -347,36 +346,26 @@ const clock = ctx.ui.clock({ value: 'Day 0', icon: 'clock', corner: 'top-left' }
 clock.set('Day 12');        // any string or number; tabular figures
 // → { el, set(value), value }
 ```
-Use phrases ("Hours", "Day 3", "Week 6") and pair with `ctx.tag('Time compressed')` when time is compressed. Never count backward (§4 rule 16).
+Use phrases ("Hours", "Day 3", "Week 6") and pair with `ctx.tag('Time compressed')` when time is compressed. Never count backward (FIGURE-AUDIT §4 rule 16).
 
 ### Icons
-New names for `icon(name)` (HTML) and `ctx.iconSVG(name, { x, y, size = 20, color }, parent?)` (in-stage `<g>`):
+More names for `icon(name)` (HTML) and `ctx.iconSVG(name, { x, y, size = 20, color }, parent?)` (in-stage `<g>`):
 `scalpel syringe pill plane thermometer drop bolt padlock sun smoke shield block` (⊣, a blocked step) `tilde approx` plus the existing set (§6).
 
 ### Loops and play buttons
-* `ctx.loop(fn, opts)` now also stops when the reader switches on reduced motion at runtime and resumes (if it was playing) when they switch it off. `loop.onChange(playing => …)` fires whenever its play state changes.
+* `ctx.loop(fn, opts)` stops when the reader switches on reduced motion at runtime and resumes (if it was playing) when they switch it off. `loop.onChange(playing => …)` fires whenever its play state changes.
 * `ctx.ui.playPause({ loop })` binds a button to a loop both ways (no `onChange` needed).
 
 ### Stepper: guided-then-free
-`ctx.ui.stepper({ …, onComplete(){} })` fires once the reader reaches the last step (any route). Use it to unlock free controls (§4 rule 21).
+`ctx.ui.stepper({ …, onComplete(){} })` fires once the reader reaches the last step (any route). Use it to unlock free controls (FIGURE-AUDIT §4 rule 21).
 
 ---
 
 ## 6c. Shared components (`docs/shared/`)
 
-Larger building blocks shared by many figures live in `assets/js/figures/shared/`. Import them from a figure as `./shared/<name>.js`, and read their doc before use. Each owner documents its component in `docs/shared/` (index: [`docs/shared/README.md`](shared/README.md)):
+Larger building blocks shared by many figures live in `assets/js/figures/shared/`. Import them from a figure as `./shared/<name>.js`, and read their doc before use: [`docs/shared/README.md`](shared/README.md) lists them and says what a Focus figure uses.
 
-| Doc | Module | What it gives you |
-|---|---|---|
-| [`chart.md`](shared/chart.md) | `shared/chart.js` | scales, axes, lines, bars, bands, thresholds, direct labels, focusable rows, cursor; `theme: 'light' \| 'stage-dark'` |
-| [`unit-grid.md`](shared/unit-grid.md) | `shared/unit-grid.js` | unit charts (squares, circles, people, beads) with states and re-layout |
-| [`cell-actions.md`](shared/cell-actions.md) | `shared/cell-actions.js` | stepper-safe approach / dock / recognize / kill / divide / emit builders |
-| [`agents.md`](shared/agents.md) | `shared/agents.js` | canvas crowd kit: walks, spatial hash, sprite states, kill and division effects |
-| [`activity-meter.md`](shared/activity-meter.md) | `shared/activity-meter.js` | ledger / gauge / segment meters with + / − signs |
-| [`synapse.md`](shared/synapse.md) | `shared/synapse.js` | the molecular gap between two cells (TCR–MHC, PD-1–PD-L1, CD28–B7…) |
-| [`cycle-wheel.md`](shared/cycle-wheel.md) | `shared/cycle-wheel.js` + `cycle-data.js` | the cancer-immunity cycle wheel and its shared data/status strings |
-
-Their APIs are frozen once published; request changes rather than forking. The modules that draw with the art library (`cell-actions`, `activity-meter`, `synapse`, `hero-kit`, and the sprites and effects of `agents`) belong to the dark and light stages. A Focus figure takes those parts from the kit (`docs/shared/README.md`, FIGURE-AUDIT §3) and uses `chart.js`, `unit-grid.js`, `cycle-data.js` and the seeded helpers of `agents.js` as they are.
+Request a change rather than forking one. The modules that draw with the art library (`cell-actions`, `activity-meter`, `synapse`, `hero-kit`, and the sprites and effects of `agents`) belong to the dark and light stages. A Focus figure takes those parts from the kit (`docs/shared/README.md`, FIGURE-AUDIT §3) and uses `chart.js`, `unit-grid.js`, `cycle-data.js` and the seeded helpers of `agents.js` as they are.
 
 ---
 
@@ -399,7 +388,7 @@ Vendored GSAP 3.15 (ES modules, minified per file) lives in `assets/vendor/gsap/
 |---|---|
 | Idle motion (breathing membranes, jiggling bacteria) | None on a Focus stage: nothing moves on its own. On dark and light stages, `ctx.ambient(tween)` on wrapper groups; it stops off-screen and never runs under reduced motion. |
 | Continuous simulation | `ctx.loop(fn, { autoplay: false })`, or the kit's `crowd()` for crowds, started by the reader's Play: on a Focus stage nothing starts on its own. Render one static frame with `loop.tick(0)` or your own `render()`. |
-| Step animations | Automatic: the stepper jumps straight to end states when `ctx.reducedMotion`. |
+| Step animations | Automatic: the stepper plays step 1 once when the figure scrolls into view, and jumps straight to end states when `ctx.reducedMotion`. |
 | Reader-driven motion (drags, controls, hero gestures) | The kit's springs (`F.settle`, `F.Spring`): they run on `ctx.loop` only while one moves, and snap under reduced motion. |
 | CSS animations inside the stage | Pause them under `.fig.is-offscreen` and `@media (prefers-reduced-motion: reduce)`. |
 | Your own timers | Pause in `api.pause()`, resume in `api.resume()`. |
@@ -435,53 +424,22 @@ Measurements, when present, win over all of these. When your figure's layout is 
 
 ## 11. Performance
 
-* SVG for most figures; canvas when more than ~150 things move. A Focus figure's crowds go through the kit's `crowd()`, which pre-draws each glyph into bitmaps (`_focus-sprites.html`).
+* SVG for most figures, up to about 60 cells on a stage; canvas for a crowd of about 150 moving cells or more. A Focus figure's crowds go through the kit's `crowd()`, which pre-draws each glyph into bitmaps (`_focus-sprites.html`).
 * No work while hidden (`ctx.loop`/`ctx.ambient` handle it). No layout reads inside animation loops.
 * No filters on a Focus stage. On a dark stage, one `ctx.glowFilter` on a handful of nodes is fine, not on hundreds.
 * Keep modules small. Import only the GSAP plugins you use beyond the default four.
 
 ---
 
-## 12. Testing: the builder checklist
+## 12. Testing
 
-The full loop for a Focus figure is in `docs/BUILD.md` (Verify). Before you report a figure as done:
-
-```bash
-# 1. Every state at 1440, 768, 390 and 360 px, light + dark page themes (the plate must look identical in both);
-#    each shot runs the kit's label audit (states file format: tools/README.md)
-node tools/shot.mjs --figure ch04-mhc1-pathway --states tools/states/ch04-mhc1-pathway.json --viewport all,small --theme light,dark
-# 2. The same, side by side with main
-node tools/shot.mjs --figure ch04-mhc1-pathway --states tools/states/ch04-mhc1-pathway.json --compare --viewport all --theme light,dark
-# 3. Stepper state consistency (Back, dot jumps, rapid clicks, reduced motion)
-node tools/stepper-check.mjs --page 04-presentation.html --figure ch04-mhc1-pathway
-# 4. Keyboard focus
-node tools/shot.mjs --page 04-presentation.html --figure ch04-mhc1-pathway --focus next --key ArrowRight --times 2
-# 5. Whole page
-node tools/check.mjs 04-presentation.html
-# 6. Reserve its space so the page doesn't jump while figures load (§9), then rebuild
-node tools/measure-figures.mjs 04-presentation.html && node tools/build-content.mjs --only 04
-```
-
-- [ ] Every state looks right at 1440, 768, 390 and 360 px wide, in light and dark page themes. Nothing is clipped, and there is no horizontal scroll.
-- [ ] The label audit passes everywhere: text at least 12 px, no overlaps, no text off the stage or on drawn art, no crossing leaders (`shot.mjs` says `ok`; details with `window.__fk.audit()` in the page).
-- [ ] Teaches the draft's `goal`, and follows its `spec`. Step captions come from the draft, verbatim.
-- [ ] `stepper-check` says `ok … N paths agree` (steppers).
-- [ ] Every control tested with real clicks, taps and keys, with motion on and under reduced motion. Nothing moves on its own, and reduced motion lands on end states.
-- [ ] Keyboard: every control is reachable, with visible focus. Arrows step through steppers.
-- [ ] No console errors or warnings, and no failed requests.
-- [ ] Drawing comes from the kit where it has the part, without restyling it; colours from the kit's palette and roles. Meaning never relies on color alone.
-- [ ] Off-screen: nothing runs.
+The verify loop, with its commands, is in `docs/BUILD.md` (Verify).
 
 ---
 
 ## 13. Hero figures
 
-Frontmatter `hero: <figure-id>` puts a figure in the chapter hero, and `hero_stage: focus` puts it on the Focus plate: a round lens beside the title on wide screens (≥ 75rem), a 2:1 band under the dek on narrower ones, and a small round thumb in the previous chapter's Next card. If the draft also has a `:::figure <same id>` block, its alt text describes the hero; otherwise the hero is decorative (`aria-hidden`).
-
-* One still picture of the chapter's idea: no text, no controls, no captions, no steps (`ctx.ui.*` controls would be hidden anyway). **Nothing moves unless the reader acts:** a hero may have one gesture (hovering or tapping the plate, or hovering or focusing the Next card) that moves the scene on springs; leaving returns to the key picture, which is also what reduced motion shows.
-* **CSS decides the shape.** Don't call `ctx.setAspect`. The kit's `focusHero` (`assets/js/focus/hero.js`) draws the lens, band and thumb from one module at 1 unit = 1 CSS px, redraws on every size change, and keeps the subject whole in each.
-* `ctx.hero` is `true`, so one module can serve both as a hero and as a normal figure.
-* Reference: `ch04-hero.js`. The vignettes are in FIGURE-AUDIT §6.
+The front matter keys `hero:` and `hero_stage:` are in §2. A hero module draws with the kit's `focusHero` (`assets/js/focus/README.md`, Heroes), and CSS decides its shape: don't call `ctx.setAspect`. `ctx.hero` is `true`, so one module can serve as a hero and as a normal figure; `ctx.ui` controls are hidden in a hero. The rules and each chapter's vignette are in FIGURE-AUDIT §6. Reference: `ch04-hero.js`.
 
 ---
 
@@ -489,7 +447,7 @@ Frontmatter `hero: <figure-id>` puts a figure in the chapter hero, and `hero_sta
 
 Cells, molecules, pathogens, marks, labels, readouts, motion, canvas crowds and heroes come from `assets/js/focus/`. Its `README.md` is the reference: the quick start, the conventions (layouts, the value rule, colour, light, ids, fonts), the API, the stepper pattern ("With the site's stepper and controls") and the decisions the figures share. The dev pages show every part live: `_focus-kit.html`, `_focus-roster.html` (every entity at three emphases) and `_focus-sprites.html`.
 
-* **Import** `* as F from '../focus/index.js'`, plus `../focus/sprites.js` for crowds and `../focus/hero.js` for heroes. Not `../art/`.
+* **Import** `* as F from '../focus/index.js'` (crowds and heroes included). Not `../art/`.
 * **Draw inside `focusStage({ draw })`.** A layout change clears and redraws the root, so keep references to the elements a step animates in variables that `draw()` refills, and rebuild the stepper from `onLayout`.
 * **Steps** use `tl.to` / `fromTo` / `set` with `F.EASE.move` and `F.fade` (§5 rules hold). **Controls** come from `ctx.ui`, so they keep the site's look.
 * **Labels and names:** the kit's `label()` (leaders included) for the labels a state needs, `namer()` for the rest. Both are audited.

@@ -65,11 +65,11 @@ export default function mount(fig, ctx) {
 
 ## 3. Color rules
 
-**Cells keep their canonical colors everywhere on the site.** Never recolor a cell type, never
-invent a new hue for an existing entity, and never rely on color alone (PLAN §4): every
+**On dark and light stages, cells keep these colors.** Never recolor a cell type, never
+invent a new hue for an existing entity, and never rely on color alone: every
 distinction is also carried by silhouette, texture, an icon or a label.
 
-`PALETTE` (exact PLAN hexes; the foundation's CSS `--c-*` tokens use the same values):
+`PALETTE` (the `:root` `--c-*` tokens in `tokens.css` use the same values):
 
 | key | hex | entity | key | hex | entity |
 |---|---|---|---|---|---|
@@ -178,7 +178,7 @@ Colors default to the canonical ones (TCR = CD8 blue unless you pass `color: 'cd
 | `lfa1` | `state: 'extended'|'bent'` | integrin: two legs + headpiece; bent = resting (folded over) | `legs`, `head`, `i-domain` |
 | `icam1` | – | five Ig beads on a slightly bent stalk (LFA-1's partner on APCs, targets, endothelium) | `beads` |
 | `cd8`, `cd4` | – | coreceptors: CD8 αβ (two short stalks, Ig heads) · CD4 (one chain of four Ig domains) | `heads` / `domains` |
-| `interferon` | `color` (**sender's** color), default size 6 | **hollow ring** + soft glow, centred. Cytokines are solid dots, interferons rings (FIGURE-AUDIT rule 12: coral in ch02, blue IFN-γ in ch05/07/12, sand in ch11) | `glow`, `ring` |
+| `interferon` | `color` (**sender's** color), default size 6 | **hollow ring** + soft glow, centred. Cytokines are solid dots, interferons rings | `glow`, `ring` |
 | `dangerSpark` | `size` (8), `rotation`, `color` (default `PALETTE.danger` #FFE6A6) | pale-gold four-point star = danger signal released by dying/burst cells (rule 11). Never use for ADC payloads (those are hexagons) | `glow`, `star` |
 | `receptor` / `ligand` | `profile: 'notch'|'round'|'triangle'|'wave'|'step'`, ligand `fit: 0..1` | shape-fit teaching pair. Dock: put the ligand at `(0, +receptor.getAttribute('data-dock-y'))` in the receptor's frame. fit 1 = snug, 0 = wrong shape (lift it a little to show it can't seat). | `stalk`, `head` / `body` |
 | `antigen` | `shape: 'circle'|'diamond'|'triangle'|'square'|'hex'|'star'`, `color` | generic surface target (CD19, HER2, BCMA…) — **shape carries identity** | `stalk`, `head` |
@@ -194,7 +194,7 @@ Colors default to the canonical ones (TCR = CD8 blue unless you pass `color: 'cd
 
 ### 5b. Clone identity: `tcrKey` / `epitopeKey` (`keys.js`)
 
-FIGURE-AUDIT rule 13: a clone's identity is the **notch on its receptor tip**; the one antigen it
+A clone's identity is the **notch on its receptor tip**; the one antigen it
 recognizes carries the **complementary plug**.
 
 | Function | Options | Notes |
@@ -320,7 +320,7 @@ so a drug can cap a target head with one tip, Fc pointing away (rule 9).
 | `ecmFibers` | `width, height, x, y, count, seed, stage, angle, spread, waviness, opacity, color` | 2 paths total — cheap. |
 | `particleField` | `width, height, x, y, count, seed, stage, color, size: [min,max], opacity` | individual circles (`data-part="particle"`) for `drift()` |
 | `bloodVessel` | `length (500), width (110, outer diameter), wall (14), seed, stage, leaky, gaps: [x…], rbc (14), streaks, wallColor` | `cellInfo(v) → { lumenTop, lumenBottom, wallTop, wallBottom, gaps: [{ x, wall, width }] }`. Parts: `lumen`, `flow`, `rbcs`, `wall-top`, `wall-bottom` (> `endothelial`), `basement`, `gaps`. Neutrophils extravasate through `gaps` on the bottom wall. |
-| `lymphNodeField` | `width, height, x, y, seed, stage, follicles (3), mesh (true), dots (true), density (1), label (false → "LYMPH NODE" t-caps)` | **Area piece** for scenes *inside* a node (rule 14): soft oval capsule + subcapsular sinus, fine reticular mesh (the scaffolding T cells crawl along), central blue T-cell zone, gold B-cell follicles near the rim, faint resident dots. `cellInfo → { cx, cy, rx, ry, tZone:{cx,cy,rx,ry}, follicles:[{x,y,r}], inside(x,y), randomPoint(rng) }` — use `inside()` to keep walkers in the oval. Parts: `capsule`, `sinus`, `tzone`, `follicles`, `mesh`, `residents`, `label`. Draw it as the SVG background behind a canvas crowd. |
+| `lymphNodeField` | `width, height, x, y, seed, stage, follicles (3), mesh (true), dots (true), density (1), label (false → "LYMPH NODE" t-caps)` | **Area piece** for scenes *inside* a node: soft oval capsule + subcapsular sinus, fine reticular mesh (the scaffolding T cells crawl along), central blue T-cell zone, gold B-cell follicles near the rim, faint resident dots. `cellInfo → { cx, cy, rx, ry, tZone:{cx,cy,rx,ry}, follicles:[{x,y,r}], inside(x,y), randomPoint(rng) }` — use `inside()` to keep walkers in the oval. Parts: `capsule`, `sinus`, `tzone`, `follicles`, `mesh`, `residents`, `label`. Draw it as the SVG background behind a canvas crowd. |
 | `lymphaticVessel` | `length, width, valves, seed, stage, flow (±1)` | parts: `lumen`, `wall-top`, `wall-bottom`, `valves` |
 | `lymphNode` | `r (170, half-width), seed, stage, follicles (5), afferent (3), cells (true)` | bean with capsule + subcapsular sinus, gold B-cell follicles with germinal centres, blue T-cell paracortex (dot texture = lymphocytes), medullary cords, HEVs, afferent / efferent lymphatics, artery + vein at the hilum (right). `cellInfo → { follicles:[{x,y,r}], paracortex:{x,y}, afferent:[{x,y,ox,oy,angle}], efferent:{x,y}, hev:[{x,y}] }` |
 | `membraneSurface` | `width, thickness (12), color (cell color), stage, detail, depth (cytoplasm tint), side: 'up'|'down'` | Lipid bilayer; outer surface at y = 0; extracellular side up (or down when `side:'down'`). Seat molecules with `placeAlong(m, 'tcr', { y: 0 })`. |
@@ -487,7 +487,7 @@ drawSprite(cv.g, imgs[0], x, y, { rotation: 0, scale: 1, alpha: 1 });
   grayscale / deuteranopia / protanopia view — check your figure the same way).
 * Keep a cell's `seed` constant across steps so it stays the same individual.
 * Use `stage: 'light'` (via `stageFor`) on light-stage figures; the dark luminous look belongs on dark stages.
-* Label cells (PLAN: "always with labels") with `label()` or HTML overlays.
+* Label cells with `label()` or HTML overlays.
 * Honor reduced motion: the helpers do; your GSAP timelines must too (`ctx.reducedMotion`, `ctx.ambient`).
 
 **Don't**

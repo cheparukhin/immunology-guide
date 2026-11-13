@@ -23,10 +23,11 @@ Then open http://localhost:8000. Or read it online at https://cheparukhin.github
 | `index.html`, `01-cells.html` … `12-frontier.html`, `interlude-history.html`, `glossary.html`, `sources.html`, `about.html` | The pages. Chapter, glossary and sources pages are **generated**; don't edit them by hand. |
 | `content/drafts/*.md` | The chapter text: Markdown plus directives for figures, "Go deeper" boxes, quizzes, glossary entries and sources. Edit these. |
 | `content/glossary.md` | Canonical glossary definitions (they override the chapter drafts). |
-| `assets/js/figures/*.js` | One module per interactive figure. `shared/` holds reusable kits: charts, cell animations, the cancer-immunity-cycle wheel and others. |
-| `assets/js/art/` | The illustration library of cells and molecules. `art-gallery.html` shows every piece. |
+| `assets/js/figures/*.js` | One module per interactive figure. `shared/` holds charts, unit grids and shared data. |
+| `assets/js/focus/` | The Focus kit, which draws the guide's figures: cells, molecules, labels, readouts, motion. See its `README.md`. |
+| `assets/js/art/` | The earlier illustration library, for dark and light stages. `art-gallery.html` shows every piece. |
 | `assets/js/site.js`, `assets/js/ui/`, `assets/css/` | Site shell, components and design system. |
-| `docs/` | Plan, style guide (`STYLE.md`), design system, figure contract (`FIGURES.md`), art library (`ART.md`), and the review and QA reports from the build (`docs/reviews`, `docs/aggregate`). |
+| `docs/` | Plan, style guide (`STYLE.md`), design system, figure contract (`FIGURES.md`), figure builder brief (`BUILD.md`), art library (`ART.md`), and the review and QA reports from the build (`docs/reviews`, `docs/aggregate`). |
 | `tools/` | Dev-only tooling. See `tools/README.md`. |
 
 ## Editing workflow
@@ -50,4 +51,4 @@ Writing follows `docs/STYLE.md`: plain, exact prose for an intelligent non-speci
 
 - **Text, figures and illustrations** are licensed under [Creative Commons Attribution-NonCommercial 4.0](https://creativecommons.org/licenses/by-nc/4.0/) (CC BY-NC 4.0); see [`LICENSE-CONTENT.md`](LICENSE-CONTENT.md). This covers the chapter text and glossary (`content/`, `assets/data/`), the rendered pages, the figure and illustration modules (`assets/js/figures/`, `assets/js/art/`), images (`assets/img/`) and `docs/`.
 - **Code** (the site shell, UI components, styles and tooling: `assets/js/site.js`, `assets/js/ui/`, `assets/css/`, `tools/`) is licensed under the [MIT License](LICENSE).
-- **Third-party:** GSAP (`assets/vendor/gsap/`) is used under GreenSock's standard no-charge license. The fonts in `assets/fonts/` (Fraunces, Inter, Source Serif 4) are under the SIL Open Font License; their license files are included.
+- **Third-party:** GSAP (`assets/vendor/gsap/`) is used under GreenSock's standard no-charge license. The fonts in `assets/fonts/` (Fraunces, Inter, Source Serif 4, Jost, Didact Gothic) are under the SIL Open Font License; their license files are included.
