@@ -119,7 +119,8 @@ Three figures run in parallel per batch, which is the measured unit. After each 
 - **Namer issues:** a name card's hit pad over a seated peptide blocks the pockets under it, and the browser's focus outline on an SVG group includes its hidden children (`ch04-peptide-plus-groove`); a card picks its spot before it is pulled inside the stage, so it can land on the stage tags (`ch04-cross-presentation`, `ch04-lymph-node-search`).
 
 - **Emphasis gaps** (the retrofits of `ch02-nk-missing-self` and `ch05-exhaustion`; the colour pass): an emphasis option on `chip()`; `vessel()` draws its red cells at subject inside a context vessel; the dashed "off" ring and a dying cell are too weak to show an absence; `marks.js` keeps the old healthy-cell line colour; `ch07-tme` and `ch05-thymus` hard-code colours that should follow the tokens.
-- **Tool output, before batch 7:** `shot.mjs`, `check.mjs`, `stepper-check.mjs` and `measure-figures.mjs` write their full output to a file and print one line (ok, counts, the file's path) by default, since command output was the largest thing in a builder's context. A tool change: built by Opus, reviewed by Fable, and verified to change no pixels and no audit result.
+- **Name cards:** an option on `namer()` to keep a card clear of given boxes (`ch05-exhaustion` moves its mark names out of a card's way locally).
+- **Phone-only states:** `ch05-kill` and `ch08-two-brakes` have states that cannot run at desktop width; give them the states-file key `"viewports"` (`tools/README.md`) at the next curation, so their desktop runs report ok.
 
 **Order:** the chapters around the pilots come first, because the kit already has their vocabulary. Then chapters 4 → 1, which extend the kit from molecules out to the cell roster. Then the rest.
 
@@ -165,7 +166,7 @@ A built figure changes after its batch in two ways: a kit-wide change (colour to
 
 **Pass rule:** a change is merged only if, after the polish, no judge ranks the built figure ahead on legibility. If the second judge still does, the change is dropped or goes to a decision.
 
-**Retrofit candidates,** from the set sheet and the colour pass: figures that draw nearly everything at subject, or whose context outweighs their subject: `ch03-antibody` (after decision 8, since the antibody's own tone is part of it), `ch04-three-signals`, `ch05-thymus`, `ch07-cycle` (its overview). `ch05-exhaustion` is a candidate with a condition: its function table and its release tally draw the figure's two comparisons, and a retrofit must keep them as pictures; replacing them with labels lost on legibility twice.
+**Retrofit candidates,** from the set sheet and the colour pass: figures that draw nearly everything at subject, or whose context outweighs their subject: `ch03-antibody` (after decision 8, since the antibody's own tone is part of it), `ch04-three-signals`, `ch05-thymus`, `ch07-cycle` (its overview). A retrofit starts from a Fable direction (decision 3), as a new figure does: `ch05-exhaustion` took five builder passes without one, and passed once its function tables and release tally were kept as pictures and its cells held one size and one tone per state.
 
 ## Stop rules
 
@@ -187,7 +188,7 @@ Shares of one weekly limit (all models).
 - Batch 6 used about 8%: three xhigh builds of 3–5 h with accuracy reviews, fixes and one judge each, and a short polish pass on the judges' points. All three judges found the build clearly more legible and narrowly better looking. Batch 7's packets and prototypes (about 1.5%) ran at the end of the same week.
 - After each batch, the checks, `codex-review` and their fixes used about 2%. The kit curation after batch 1 used about 2%; the one after batch 2 used about 10% (eleven items, a chart port, the cycle data and a ten-figure regression at three widths); the two before batches 4 and 5, of two items each, about 1% or less.
 - Each build took 1 h 50 min to 3 h 30 min. The pilots took about an hour, with two layouts and two audit widths; the builds now have three layouts, four audit widths and both themes.
-- The set review used about 27%: the set-level tools (about 2%), a kit-wide colour change with its review and two rounds of judging (about 7%), four retrofits, each with a review, two judges and a polish pass (about 3.5% each), and mock-ups for decision 8 (about 1.5%).
+- The set review used about 27%: the set-level tools (about 2%), a kit-wide colour change with its review and two rounds of judging (about 7%), four retrofits, each with a review, two judges and a polish pass (about 3.5% each; `ch05-exhaustion` needed three more passes before it was merged), and mock-ups for decision 8 (about 1.5%).
 - Where the batches' spend went (batches 1–6, by price): builds 54%, fixes 20%, prototypes 6%, packets 4%, accuracy reviews 3%, judges 2%, with the supervisor session about 9% on top. About a quarter of it was context re-read after waits longer than five minutes, which `BUILD.md` (Work cheaply) now rules out.
 
 From batch 4 each figure gets one judge (about 0.3% each, measured with Opus judges; judges and kit curation are Fable's from batch 7, which these anchors do not yet reflect). That puts a batch at about 12–14%, or about 4–4.5% per figure, before its checks and curation.
@@ -201,7 +202,7 @@ From batch 4 each figure gets one judge (about 0.3% each, measured with Opus jud
 | Heroes (13) | 20–30% | estimate, scaled by batch 1's overrun on the old estimates |
 | Charts (10) and home page (4) | 15–25% | estimate, scaled the same way |
 | Prose colour pass | 3–5% | estimate |
-| Retrofits of built figures (five candidates) | 15–20% | measured: about 3.5% each |
+| Retrofits of built figures (four candidates) | 12–16% | measured: about 3.5% each |
 | Checks, kit curation and regression shots (11 more rounds) | 40–90% | measured: about 2% of checks plus 2–10% of curation per round |
 | Before the merge (QA, judge sample, documents) | 5–8% | estimate |
 | **Total** | **about 290–410%** | |
