@@ -1,7 +1,10 @@
 {
+  "ch01-gene-to-protein": "chip-sickle",
+  "ch01-binding": "s1-receptors-and-ligands",
   "ch02-pattern-recognition": "bacterium-surface",
   "ch02-inflammation": "s7-stick-squeeze",
   "ch02-nk-missing-self": "cancer-emptied-window-killed",
+  "ch02-macrophage-spectrum": "fight-end",
   "ch03-vdj": "s3-dj-junction",
   "ch03-clonal-selection": "s3-expansion",
   "ch03-antibody": "nk-with",
