@@ -349,54 +349,39 @@ The reverse is also true: inflammation that never resolves can help *start* canc
 title: Fight mode, repair mode
 goal: After using this, the reader understands that a macrophage's behavior is set by the signals around it along a continuum from "fight" to "repair", that "M1" and "M2" are textbook labels for the two ends of that continuum, and that tumors push macrophages toward the repair end, so a tumor can be inflamed in a way that feeds it and quiets T cells.
 kind: explorer
-stage: dark
+stage: focus
 spec: |
-  LAYOUT (desktop, landscape viewBox about 1000x560).
-  - Stage tag (top right, t-caps): "Illustrative".
-  - Let s be the slider value, from 0 (fight end) to 1 (repair end); the default on load is s = 0.3.
-  - Center: one large macrophage drawn with the art library's continuous `polarization` parameter set to s
-    (0 = coral fight form, 1 = dusky-rose repair form). Fight end = more ruffled and spiky, with small
-    vacuoles; repair end = smoother, slightly elongated, calmer. Shape and color interpolate smoothly; never
-    snap between states.
-  - Around it, six labeled "output" vignettes (1–4 words each), three per side, whose opacity follows the slider:
-      FIGHT outputs (opacity = 1 − s), on the left:
-        (a) "Kills microbes": two or three chartreuse bacteria near the cell; they shrink and fade.
-        (b) "Calls reinforcements": solid coral dots streaming outward (inflammatory cytokines).
-        (c) "Wakes T cells": a small killer T cell (art library, blue) at the lower edge brightens, with the
-            green-cyan "+" signal icon.
-      REPAIR outputs (opacity = s), on the right:
-        (d) "Grows blood vessels": a thin blood-vessel sprout (art library vessel style) grows from the stage
-            edge toward the macrophage.
-        (e) "Rebuilds tissue": a spindle-shaped fibroblast (art library, gray-beige) lays down a few fine fibers.
-        (f) "Calms T cells": the same T cell dims, with the crimson "−" bar signal icon.
-    At mid-slider, both sets are partly visible: mixed states are real, so this is intended.
-  - Slider (HTML, full width under the stage): "Signals in the neighborhood". Left end label: "Danger:
-    microbes, IFN-γ". Right end label: "Calm-down and repair signals: IL-4, IL-10, TGF-β". Under the two
-    ends, small gray labels in quotes: "'M1'" and "'M2'", with a footnote line: "Textbook labels for the two
-    ends of a spectrum."
-  - One toggle, "Place it in a tumor": cancer cells (art library, violet-magenta, lumpy, 5–7 of them) fade in
-    around the edges and emit small violet dots that drift toward the macrophage (legend: "tumor signals:
-    CSF-1, IL-10, TGF-β, lactate, low oxygen"). A small arrow above the slider reads "tumor signals push this
-    way →". When the toggle is switched ON, the slider thumb glides ONCE (over ~2 s) to s = 0.85; after that it
-    stays fully under the reader's control (never auto-drifts again). The macrophage switches to the art
-    library's tumor-associated variant at the same polarization and gets the label "tumor-associated
-    macrophage" (never "M2"); the vessel sprout grows toward the cancer cells. Switching the toggle OFF removes
-    the cancer cells and the label but leaves the slider where it is.
-  CAPTION STATES (HTML caption under the stage; shown verbatim; pick by state):
-    Toggle off, s < 0.33: "Fight mode. Surrounded by microbial signals and IFN-γ, the macrophage kills what it eats and calls for help."
-    Toggle off, 0.33 ≤ s ≤ 0.66: "In between. Real macrophages often run parts of both programs at once; 'M1' and 'M2' are just labels for the two ends."
-    Toggle off, s > 0.66: "Repair mode. After the danger has passed, the macrophage calms inflammation, grows blood vessels and rebuilds tissue."
-    Toggle on (any s): "Inside a tumor, signals from cancer cells push the macrophage toward repair mode. The tumor is inflamed, but in the wrong way: it feeds the tumor's blood supply and quiets T cells, like a wound that never heals."
+  Drawn in Focus on the kit (FIGURE-AUDIT §4 A–F and rules 2, 5, 7, 10, 12, 17, 22). One stage tag, top right: "Illustrative" (`ctx.tag`).
+
+  THE IDEA: one large macrophage fills the middle of the stage and does its six jobs with things the reader can count: fight on the left (bacteria engulfed and broken down; its cytokines run to a venule and neutrophils crawl back), repair on the right (a capillary sprouts from a vessel along its signals; a fibroblast lays collagen under them), and one helper T cell docked on its rim. The tissue and the six job names keep their places; only what the cell does changes. Let s be the slider value, 0 (fight end) to 1 (repair end), default 0.3. Everything drawn is a function of s on a spring: the outline morphs from ruffled (fight) to smooth and drawn out (repair); each counted item fades in or out at its own slot over a short band of s. The macrophage is the subject in every state, and the largest and deepest thing on the stage.
+  - Danger signals (IFN-γ dimers, bacteria) arrive over the upper-left rim; calm-down and repair signals over the upper right (IL-4/IL-13 as one mark, IL-10, TGF-β).
+  - Kills microbes: a bacterium half-wrapped in a cup of membrane, one whole in a phagosome, one in pieces.
+  - Recruits more cells: its cytokines (dots in its own colour) run to the venule; up to two neutrophils (about 1.3 × the T cell's radius) crawl back.
+  - Helps activate T cells: up to three MHC class II–TCR contacts, the first ringed, "+" chip filled. One contact stays at every s, unringed from the repair side on ("+" hollow: engaged, outweighed).
+  - Quiets T cells: the macrophage's own IL-10 and TGF-β reaching the T cell, more as s rises ("−" chip filled). PD-L1 is not drawn along the slider (IFN-γ, a fight signal, is its strongest inducer).
+  - Helps grow blood vessels: a capillary sprout (a blind tip cell) grows from the vessel toward the macrophage along its signals. Helps rebuild tissue: up to eight collagen fibres under a fibroblast that its signals reach. The tip cell and the fibroblast do the building.
+  - From s ≈ 0.63 on (the top of the mixed range), a dead neutrophil (three chromatin fragments) is eaten, in a phagosome, so clearing debris shows across the whole repair range; not with the tumor.
+  A job's name has three strengths, set by its output: grey and bare at zero; paler and bare when one item is left (in the tumor: one neutrophil, one digesting phagosome; "Danger signals" over the lone IFN-γ); in the macrophage's colour with one short gloss when more. The signal names follow the same rule. At the two ends the mode line under the cell's name reads "fight mode, the 'M1' end" and "repair mode, the 'M2' end"; never with the tumor on. Every mark answers a tap, hover or keyboard stop with its name, the unengaged T-cell receptors and the cancer cells' MHC class I included.
+
+  CONTROLS (HTML under the stage). Slider "Signals in the neighborhood", readout Fight end / Mostly fight / Mixed / Mostly repair / Repair end (breaks 0.15, 0.33, 0.66, 0.85); ends "Danger: microbes, IFN-γ" ('M1') and "Calm-down and repair signals: IL-4, IL-13, IL-10, TGF-β" ('M2'), footnote "Textbook labels for the two ends of a spectrum." Arrow keys, Home and End move it. Toggle "Place it in a tumor": two or three cancer cells (keeping their MHC class I), drawn full size and running off the stage's edges, in a stippled low-oxygen patch that reaches the macrophage's rim; their signals (CSF-1, IL-10, TGF-β, lactate) fill the calm-down lane, named "Signals in the tumor"; the macrophage turns the `tam` tone and is named "Tumor-associated macrophage" (never "M2"); the neutrophils step back to context (the `tam` tone is near theirs); the sprout turns from the macrophage to end, in a long visible run, on a cancer cell in full view; three PD-L1–PD-1 pairs meet at the T cell. The hint "tumor signals push this way →" appears over the slider, which glides once to 0.75 if it is below (toward, not at, the repair end: something of every fight output remains), then is the reader's. Off: the tumor goes, the slider stays.
+  CAPTIONS are the steps below: s < 0.33, 0.33–0.66, s > 0.66 (toggle off), and the tumor (toggle on, any s).
 
   SCIENCE: DO NOT CHANGE.
   - The same macrophage can move in either direction; the slider must be fully reversible (plasticity).
   - Repair mode is not "bad": it is essential for healing. Only its hijacking by tumors is harmful.
   - IFN-γ plus microbial products push toward fight; IL-4/IL-13, IL-10 and TGF-β push toward repair.
   - Do not label the tumor-associated macrophage "M2"; it sits toward, not at, the repair end.
-  MOBILE: portrait viewBox (about 420x600) with the macrophage centered, fight vignettes above it and repair
-  vignettes below; the slider and toggle stack full-width below the stage.
-  REDUCED MOTION: no drifting particles; outputs change opacity instantly; the tumor toggle sets s = 0.85 instantly.
-alt: A single macrophage changes color and shape as a slider moves from danger signals to anti-inflammatory and repair signals. At the fight end it kills bacteria, releases inflammatory cytokines and activates a T cell; at the repair end it grows blood vessels, helps rebuild tissue and quiets the T cell; in between, it does some of both. Placing it in a tumor pushes it toward the repair end: the tumor is inflamed, but in a way that helps it.
+  - A helper T cell reads MHC class II. Macrophages restimulate T cells at the site; they prime naive T cells poorly ("Helps activate").
+  - The macrophage signals; endothelial cells build the sprout and a fibroblast lays the collagen ("Helps grow", "Helps rebuild").
+  - Scale: macrophage about 3 × a resting T cell, about 2 × a neutrophil; cancer cells about 1.5–2 × a resting T cell, smaller than the macrophage; a bacterium under 1/10 of the macrophage.
+  LAYOUTS: wide, the cell centred with fight on the left and repair on the right, the T cell in a bay under it; tablet, the T cell docked on the cell's right, signals above, neutrophils, fibroblast and sprout below with their names under them, and in the tumor a second cancer cell by the vessel takes the sprout; phones, every name beside what it names: each signal kind in a cluster by its name, "Kills microbes" over the bacteria, the T cell docked at the cell's right middle with its jobs above and below it, and below the cell the neutrophils (left), the fibroblast and its collagen (middle) and the sprout (right), each with its name under it on a short leader; in the tumor one whole cancer cell stands between them and takes the sprout.
+  REDUCED MOTION: the springs land at once; the tumor toggle sets s = 0.75 at once.
+steps:
+  1. Fight mode. Surrounded by microbial signals and IFN-γ, the macrophage kills what it engulfs, recruits other immune cells and helps activate T cells.
+  2. In between. Real macrophages often run parts of both programs at once; 'M1' and 'M2' are just labels for the two ends.
+  3. Repair mode. As the danger passes, the macrophage clears debris, calms inflammation and helps grow blood vessels and rebuild tissue.
+  4. Inside a tumor, local signals push the macrophage toward repair mode. The tumor is inflamed, but in the wrong way: it feeds the tumor's blood supply and quiets T cells, like a wound that never heals.
+alt: A single macrophage changes shape as a slider moves from danger signals to calm-down and repair signals. At the fight end it engulfs and breaks down bacteria, sends out cytokines that bring neutrophils from a nearby vessel, and helps activate a helper T cell; at the repair end it eats a dead neutrophil, its signals make a capillary sprout toward it and a fibroblast lay down collagen, and it quiets the T cell; in between, it does some of both. Placing it in a tumor pushes it toward the repair end: cancer cells in a low-oxygen patch release signals, the new capillary grows toward them, and brake molecules quiet the T cell: the tumor is inflamed, but in a way that helps it.
 :::
 
 ## The bridge to adaptive immunity
