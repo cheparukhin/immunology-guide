@@ -298,7 +298,7 @@ export async function drawSheet(into) {
   // ================================================================== DNA: the ribbon, and letters
   {
     const W = 1152, H = 424;
-    const svg = panel('DNA', 'dnaRibbon · dnaSegment · dnaCut · dnaSeam · dnaRing · geneRow · letterRow · nucleotide · codonBrackets · segmentTone (dna.js) · tile (glyphs.js)', W, H);
+    const svg = panel('DNA', 'dnaRibbon · dnaSegment · dnaCut · dnaSeam · dnaRing · geneRow · letterRow · nucleotide · pairedStrand · codonBrackets · bracketD · segmentTone · DNA (dna.js) · tile (glyphs.js)', W, H);
     const tn = F.segmentTone, gold = (e) => tn(ROLE.gold, e), pale = { subject: 0.72, context: 0.85, faint: 0.91 };
     // the ribbon: three families of segment, told apart by tile shape and tone; breaks, a cut, a join
     const y1 = 84, th = 9;
@@ -306,7 +306,7 @@ export async function drawSheet(into) {
     let x = 40;
     const seg = (fam, emph, ends = [0, 0]) => {
       const [key, w, box] = fams[fam];
-      F.dnaSegment(svg, { x: x + w / 2, y: y1, w, th, tile: box, tone: tn(key, emph), lw: emph === 'subject' ? 1.3 : 1, ends });
+      F.dnaSegment(svg, { cx: x + w / 2, cy: y1, w, th, tile: box, tone: tn(key, emph), lw: emph === 'subject' ? 1.3 : 1, ends });
       x += w;
     };
     const brk = (w = 30) => { F.dnaRibbon(svg, { x0: x, x1: x + w, y: y1, th, breaks: [{ x: x + w / 2, gap: 10 }] }); x += w; };
@@ -315,31 +315,33 @@ export async function drawSheet(into) {
     seg('c', 'context'); const xSeam = x; seg('c', 'subject'); seg('c', 'context', [0, 14]);
     F.dnaCut(svg, { x: xCut, y: y1, th });
     F.dnaSeam(svg, { x: xSeam, y: y1, th, h: 27 });
-    cap(svg, 228, 132, 'dnaSegment({ w, tile, tone }) · dnaRibbon({ breaks })');
+    cap(svg, 228, 132, 'dnaSegment({ cx, cy, w, tile, tone }) · dnaRibbon({ breaks })');
     cap(svg, 228, 148, 'dnaCut() at a boundary · dnaSeam() at a join');
     F.dnaRing(svg, { cx: 520, cy: y1, r: 30, th });
     cap(svg, 520, 148, 'dnaRing()');
-    F.geneRow(svg, { x: 640, y: y1, w: 460, ground: INK.plate, parts: [
+    F.geneRow(svg, { x: 640, y: y1, w: 460, parts: [
       { w: 70 }, { w: 120, tone: tn('m2', 'subject') }, { w: 9, tone: gold('subject'), h: 14, r: 2 }, { w: 36, tone: tn('mdsc', 'subject') },
       { w: 20, brk: true }, { w: 90, tone: tn('healthy', 'subject', { levels: pale }) }, { w: 70 },
     ] });
-    cap(svg, 870, 132, 'geneRow({ parts: [{ w, tone, h?, r? } | { w, brk: true } | { w }], ground })');
+    cap(svg, 870, 132, 'geneRow({ parts: [{ w, tone, h?, r? } | { w, brk: true } | { w }] }) → { centres, spans }');
     // letters: two strands of one stretch, read in threes, and a second frame one letter on
     const seq = 'ATGGTGCATCTGACTCCT', P = 26, x0 = 40;
     F.codonBrackets(svg, { x: x0, pitch: P, to: seq.length, y: 196, dir: 1 });
     F.letterRow(svg, seq, { x: x0, y: 236, pitch: P, barDy: -22 });
-    F.letterRow(svg, F.complement(seq), { x: x0, y: 260, pitch: P });
+    F.letterRow(svg, F.pairedStrand(seq), { x: x0, y: 260, pitch: P });
     const fr = tn('mastGranule', 'subject');
-    F.codonBrackets(svg, { x: x0, pitch: P, from: 1, to: seq.length, y: 286, d: 6, inset: 2.6, color: F.mix(fr.lit, fr.line, 0.4), w: 3.4, join: 'miter' });
-    cap(svg, 274, 310, 'letterRow(seq, { barDy: −22 }) over letterRow(complement(seq))');
+    F.codonBrackets(svg, { x: x0, pitch: P, from: 1, to: seq.length, y: 286, d: 6, inset: 2.6, color: F.mix(fr.lit, fr.line, 0.4), w: 3.4 });
+    cap(svg, 274, 310, 'letterRow(seq, { barDy: −22 }) over letterRow(pairedStrand(seq)), bars in DNA.strand');
     cap(svg, 274, 326, 'codonBrackets({ dir: 1 }), and a second frame: { from: 1, inset, color, w }');
-    F.letterRow(svg, seq, { x: x0, y: 362, pitch: P, rna: true, tone: tn('treg', 'subject') });
+    F.letterRow(svg, seq, { x: x0, y: 362, pitch: P, rna: true, tone: fr });
     cap(svg, 274, 396, 'letterRow(seq, { rna: true, tone })');
-    // letters toned by where they came from, some of them one part
+    // letters toned by where they came from, some of them one part with their own ink; one faded by its handle
     const from = (s, key) => [...s].map((ch) => ({ ch, tone: tn(key, 'subject') }));
-    const row = F.letterRow(svg, [...from('CTGAC', 'm2'), ...[...'GGAC'].map((ch) => ({ ch, tone: gold('subject'), part: 'added' })), ...from('TTCAG', 'mastGranule')], { x: 640, y: 236, pitch: P });
+    const row = F.letterRow(svg, [...from('CTGAC', 'm2'), ...[...'GGAC'].map((ch) => ({ ch, tone: gold('subject'), fill: ROLE.gold.text, part: 'added' })), ...from('TTCAG', 'mastGranule')], { x: 640, y: 236, pitch: P });
+    row.items[0].grp.setAttribute('opacity', 0.4);
     el('path', { d: F.bracketD(row.xs[5] - P / 2 + 3, row.xs[8] + P / 2 - 3, 260, -1, 6), fill: 'none', stroke: ROLE.gold.line, 'stroke-width': 1.6 }, svg);
-    cap(svg, 822, 284, 'letterRow([{ ch, tone, part }]) → parts.added · bracketD()');
+    cap(svg, 822, 284, 'letterRow([{ ch, tone, fill, part }]) → parts.added · bracketD()');
+    cap(svg, 822, 300, 'items[i] = { grp, text }: the first letter faded by its group');
     F.nucleotide(svg, { x: 1050, y: 236, ch: 'G', pitch: P });
     F.nucleotide(svg, { x: 1080, y: 236, pitch: P, tone: tn('healthy', 'faint') });
     cap(svg, 1065, 284, 'nucleotide()');

@@ -12,7 +12,11 @@
 // T2/T3: C2 and C3 on the fills cells are drawn in, tone(k, emph) { lit, nuc, line }, at subject and at
 // context emphasis, for the cells of each scene (tonecheck(); it takes any tone function, so two token
 // sets can be compared).
+// DNA (dna.js): C2 and C3 on tile tones { lit, sh, line }. One scene holds the tones that share a row
+// of letters or a gene row, every pair; the other sets the default strand bar, DNA.strand, against
+// segmentTone(k) of every palette anchor at each emphasis.
 import { PALETTE, ROLE, ramp, mix, oklab, hexToRgb, rgbToHex, contrast, tone } from '../tokens.js';
+import { DNA, segmentTone } from '../dna.js';
 
 const STAGE = '#F8F4EA';
 const lin = (c) => { c /= 255; return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); };
@@ -71,6 +75,12 @@ function pairDE(A, B, kind = null) {
   for (let i = 0; i < A.length; i++) m = Math.max(m, dE(f(A[i]), f(B[i])));
   return m;
 }
+// DNA tiles that share a row: the default strand, ch03-vdj's families at subject (V, D, J; C on the
+// stone ramp, paler) and the gold of letters added at a join
+const DNA_TILES = {
+  strand: DNA.strand, m2: segmentTone('m2'), mdsc: segmentTone('mdsc'), mastGranule: segmentTone('mastGranule'),
+  'healthy, paler': segmentTone('healthy', 'subject', { levels: { subject: 0.72 } }), gold: ROLE.gold,
+};
 const combos = (ks) => { const out = []; for (let i = 0; i < ks.length; i++) for (let j = i + 1; j < ks.length; j++) out.push([ks[i], ks[j]]); return out; };
 const skip = (a, b) => (a === 'inhibitory' && b === 'pdl1') || (a === 'pdl1' && b === 'inhibitory') || ((a === 'virus' && b === 'foreignPeptide') || (a === 'foreignPeptide' && b === 'virus'));
 
@@ -119,6 +129,23 @@ export function palcheck() {
     }
     families[`roles: ${name}`] = { min: +rmin.toFixed(3), minPair: rminPair, minCvd: +rcvd.toFixed(3), minCvdPair: rcvdPair, byDesign };
   }
+  // DNA: tile tones as [lit, sh, line]
+  const tileScene = (name, set, pairs) => {
+    let mn = Infinity, mc = Infinity, worst = '', worstC = '';
+    const tri = (k) => [set[k].lit, set[k].sh, set[k].line];
+    for (const [a, b] of pairs) {
+      const n = pairDE(tri(a), tri(b)), c = Math.min(pairDE(tri(a), tri(b), 'deutan'), pairDE(tri(a), tri(b), 'protan'));
+      if (n < mn) { mn = n; worst = `${a}/${b}`; }
+      if (c < mc) { mc = c; worstC = `${a}/${b}`; }
+      if (n < 0.10) fails.push(`C2 ${name}: ${a}/${b} ${n.toFixed(3)}`);
+      if (c < 0.05) fails.push(`C3 ${name}: ${a}/${b} under CVD ${c.toFixed(3)}`);
+    }
+    scenes[name] = { min: +mn.toFixed(3), minPair: worst, minCvd: +mc.toFixed(3), minCvdPair: worstC };
+  };
+  tileScene('DNA tiles in one row (dna.js)', DNA_TILES, combos(Object.keys(DNA_TILES)));
+  const every = { strand: DNA.strand };
+  for (const k of Object.keys(PALETTE)) for (const emph of Object.keys(DNA.levels)) every[`${k} ${emph}`] = segmentTone(k, emph);
+  tileScene('DNA.strand against every anchor (dna.js)', every, Object.keys(every).slice(1).map((k) => ['strand', k]));
   return { fails, scenes, families, tones: tonecheck() };
 }
 

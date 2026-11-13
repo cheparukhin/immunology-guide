@@ -836,7 +836,7 @@ export default async function mount(fig, ctx) {
       const jt = segTone('J', 'subject'), jLine = mix(jt.lit, jt.line, 0.4);   // J's frame: heavy, in J's own indigo
       let tj = c.jg;
       while (tj < jStart) tj += 3;
-      const jTicks = F.codonBrackets(blk.jf, { x: x0, pitch: P, from: tj - i0, to: lastJ + 1 - i0, y: yt, dir: 1, d: 6, inset: 2.6, color: jLine, w: 3.4, join: 'miter' }).at.map((t) => t + i0);
+      const jTicks = F.codonBrackets(blk.jf, { x: x0, pitch: P, from: tj - i0, to: lastJ + 1 - i0, y: yt, dir: 1, d: 6, inset: 2.6, color: jLine, w: 3.4 }).starts.map((t) => t + i0);
       names.add(blk.jf, nm('jFrame', segText('J')));
       // where they meet: a guide from J's first frame boundary down through the letters
       const tJ = jTicks[0] ?? c.jg + 3;
