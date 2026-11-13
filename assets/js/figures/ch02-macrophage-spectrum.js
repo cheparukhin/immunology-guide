@@ -817,10 +817,11 @@ export default async function mount(fig, ctx) {
     }
     if (V.lab.eaten && V.ph.eaten) V.lab.eaten.retarget(compact ? [V.ph.eaten[0], V.ph.eaten[1] - V.ph.eaten[2] - 1] : [V.ph.eaten[0] - V.ph.eaten[2] - 1, V.ph.eaten[1] + 2]);
     if (V.lab.recruits && J.recruits) {
-      const vis = V.neut.filter((n, i) => m.neut[i] > 0.5), box = V.lab.recruits.box;
+      // the threshold jobs() counts by (level(): 0.5 and up), so a neutrophil at exactly 0.5 counts here too
+      const vis = V.neut.filter((n, i) => m.neut[i] >= 0.5), box = V.lab.recruits.box;
       const lx = (box.x0 + box.x1) / 2, ly = compact ? (box.y0 + box.y1) / 2 : box.y0;
       const n = vis.reduce((b, q) => (Math.hypot(q.n.x - lx, q.n.y - ly) < Math.hypot(b.n.x - lx, b.n.y - ly) ? q : b), vis[0]);
-      V.lab.recruits.retarget(n.n.edge(Math.atan2(ly - n.n.y, lx - n.n.x) / D2R, 2));
+      if (n) V.lab.recruits.retarget(n.n.edge(Math.atan2(ly - n.n.y, lx - n.n.x) / D2R, 2));
     }
     if (compact && V.lab.rebuilds && J.rebuilds) {
       // up to the lowest fibre laid so far
@@ -952,6 +953,13 @@ export default async function mount(fig, ctx) {
       if (gliding) springs.s.set(...GLIDE);
       motion.to('s', TUMOR_S);
       if (!gliding) ctrl.slider.set(TUMOR_S);
+    }
+    if (!on && gliding) {
+      // turned off mid-glide: the slider stops where the glide has brought it
+      gliding = false; springs.s.set(...FOLLOW);
+      ctrl.slider.set(springs.s.x);
+      S.s = ctrl.slider.value;   // on the slider's own step, so the caption reads what it shows
+      motion.to('s', S.s);
     }
     if (instant()) { motion.snap(); ctrl.slider.set(S.s); gliding = false; springs.s.set(...FOLLOW); }
     setCaption(true);
