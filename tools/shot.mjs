@@ -251,6 +251,9 @@ for (const t of targets) t.server = await startServer(t.root);
 const browser = await chromium.launch();
 const results = [];
 let skipped = 0;   // states not shot at a viewport their "viewports" leave out
+// a run's result → its problems that are setup failures (the state's figure missing, failed or timed
+// out before any action ran), for the summary; the JSON report lists them with the other problems
+const setupFailures = new WeakMap();
 const anyActing = opt.click || opt.tap || opt.key;
 
 async function runOne(T, vp, theme) {
@@ -273,6 +276,8 @@ async function runOne(T, vp, theme) {
   const diag = collectDiagnostics(page, T.server.url);
   const shots = [];
   const problems = [];
+  const setup = new Set();
+  setupFailures.set(result, setup);
   const audits = {};
   const pageBase = (opt.name || pageFile.replace(/\.html.*$/, '')).replace(/^.*\//, '');
   const legacyBase = [
@@ -437,13 +442,13 @@ async function runOne(T, vp, theme) {
       for (const st of states) {
         if (st.viewports && !st.viewports.includes(vp.name)) { skipped++; continue; }   // not shot at this viewport
         await open();
-        if (!(await fig.count())) { problems.push(`${st.name}: no figure with data-figure="${opt.figure}" on ${pageFile}`); continue; }
+        if (!(await fig.count())) { problems.push(`${st.name}: no figure with data-figure="${opt.figure}" on ${pageFile}`); setup.add(problems.at(-1)); continue; }
         await recenter();
         const status = await page.waitForFunction((id) => {
           const f = window.__so?.figure?.(id);
           return f && (f.status === 'mounted' || f.status === 'failed') ? f.status : false;
         }, opt.figure, { timeout: 20000 }).then((h) => h.jsonValue()).catch(() => 'timeout');
-        if (status !== 'mounted') { problems.push(`${st.name}: figure ${status}`); continue; }
+        if (status !== 'mounted') { problems.push(`${st.name}: figure ${status}`); setup.add(problems.at(-1)); continue; }
         await sleep(400);
         try {
           for (const a of st.actions || (st.action ? [st.action] : [])) await act(a, st.name);
@@ -526,20 +531,21 @@ else {
 }
 
 // The summary: one line (ok, counts, the report's path), then a line per failure: run-level problems
-// first, then audit failures, then failed actions, each group in the states' order. A failure is a
-// state or shot (none for a run-level problem) and a message: the failed action's, or the audit
-// checks that found something, with their counts. The same failure in several runs (target,
-// viewport, theme) is one line that names the runs.
+// first, then setup failures, then audit failures, then failed actions, each group in the states'
+// order. A failure is a state or shot (none for a run-level problem) and a message: the failed
+// setup's or action's, or the audit checks that found something, with their counts. The same failure
+// in several runs (target, viewport, theme) is one line that names the runs. An audit that did not
+// run (null: the audit module could not be loaded) is counted apart, neither passing nor failing.
 function summarize(name, file) {
   const CHECKS = ['small', 'overlaps', 'offStage', 'crossings', 'throughText', 'onArt'];
-  const RUN = 0, AUDIT = 1, ACTION = 2;
+  const RUN = 0, SETUP = 1, AUDIT = 2, ACTION = 3;
   const found = new Map();   // [kind, state or shot, message] → { kind, key, msg, runs }
   const add = (kind, key, msg, r) => {
     const id = JSON.stringify([kind, key, msg]);
     if (!found.has(id)) found.set(id, { kind, key, msg, runs: new Set() });
     found.get(id).runs.add(r);
   };
-  let shots = 0, audits = 0, auditsOk = 0, failedActions = 0;
+  let shots = 0, audits = 0, auditsOk = 0, auditsNotRun = 0, failedSetups = 0, failedActions = 0;
   for (const r of results) {
     shots += r.screenshots?.length || 0;
     if (r.error) add(RUN, null, firstLine(r.error), r);
@@ -551,15 +557,17 @@ function summarize(name, file) {
     for (const [id, byShot] of Object.entries(r.audit || {})) {
       for (const [key, a] of Object.entries(byShot)) {
         audits++;
-        if (!a || a.ok) { auditsOk++; continue; }
+        if (!a) { auditsNotRun++; continue; }
+        if (a.ok) { auditsOk++; continue; }
         add(AUDIT, key, `audit${opt.figure ? '' : ` ${id}`} ${CHECKS.filter((c) => a[c]?.length).map((c) => `${c} ${a[c].length}`).join(', ')}`, r);
       }
     }
     for (const p of r.problems || []) {
       if (p.includes(': note: ')) continue;
-      failedActions++;
+      const setup = setupFailures.get(r)?.has(p);
+      if (setup) failedSetups++; else failedActions++;
       const i = p.indexOf(': ');
-      add(ACTION, p.slice(0, i), firstLine(p.slice(i + 2)), r);
+      add(setup ? SETUP : ACTION, p.slice(0, i), `${setup ? 'setup failed: ' : ''}${firstLine(p.slice(i + 2))}`, r);
     }
   }
   // The runs, compactly: "mobile light"; "desktop, tablet × light, dark" for each of those viewports
@@ -587,7 +595,8 @@ function summarize(name, file) {
     states && plural(states.length, 'state'),
     plural(shots, 'shot'),
     skipped && `${skipped} skipped by "viewports"`,
-    audits && `audit ok ${auditsOk}/${audits}`,
+    audits && `audit ok ${auditsOk}/${audits}${auditsNotRun ? ` · ${auditsNotRun} not run` : ''}`,
+    failedSetups && plural(failedSetups, 'failed setup'),
     failedActions && plural(failedActions, 'failed action'),
     `report ${shown(file)}`,
   ].filter(Boolean).join(' · '), details);

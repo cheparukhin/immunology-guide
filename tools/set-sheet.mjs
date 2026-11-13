@@ -70,7 +70,10 @@ const shoots = [];
 for (const c of cells) {
   if (!built.includes(c.id)) { c.missing = `no tools/states/${c.id}.json`; continue; }
   const names = JSON.parse(fs.readFileSync(path.join(STATES, `${c.id}.json`), 'utf8'));
-  if (!(Array.isArray(names) ? names : names.states).some((s) => s.name === c.state)) { c.missing = `no state "${c.state}" in tools/states/${c.id}.json`; continue; }
+  const def = (Array.isArray(names) ? names : names.states).find((s) => s.name === c.state);
+  if (!def) { c.missing = `no state "${c.state}" in tools/states/${c.id}.json`; continue; }
+  // a state whose "viewports" leave out this viewport has no shot at it (shot.mjs skips it): no older shot stands in
+  if (def.viewports && !def.viewports.includes(opt.viewport)) { c.missing = `state "${c.state}" is shot only at ${def.viewports.join(', ')} ("viewports" in tools/states/${c.id}.json), not ${opt.viewport}`; continue; }
   shoots.push(c);
 }
 const shotDir = opt.from || path.join(opt.out, 'set-sheet');
