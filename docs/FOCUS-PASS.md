@@ -96,7 +96,7 @@ Three figures per batch, built in parallel.
 | 10. Polish | Opus, xhigh | if legibility is short of "clearly": one pass on the judge's points, step 8 again, then a fresh judge. After a clear verdict, a pass on the judge's concrete flaws is optional and takes five points at most; a longer list or a recomposed layout costs as much as a build |
 
 **Done for a figure:**
-- the audit passes at 360, 390, 768 and 1440 px in both themes;
+- the audit passes at 360, 390, 768 and 1440 px on every state in the light theme, and on three states in the dark theme (the plate is the same in both);
 - `tools/stepper-check.mjs` and `tools/check.mjs` are clean, and the console has no errors;
 - every control has been tested with real input;
 - every review item is applied, or rejected with a reason;
@@ -124,7 +124,6 @@ Faults to fix in the kit or the built figures:
 - **Lymph node:** `lymphNode`'s inside test should follow the bean outline, not an ellipse, and follicles bulge past the capsule when `fr` is above about 0.2.
 - **Namer:** a hit pad is its entity's bounding box, so a long diagonal shape or a wrapper round spread pins takes taps meant for its neighbours (`ch02-macrophage-spectrum`); a name card's hit pad over a seated peptide blocks the pockets under it, and the browser's focus outline on an SVG group includes its hidden children (`ch04-peptide-plus-groove`); a card picks its spot before it is pulled inside the stage, so it can land on the stage tags (`ch04-cross-presentation`, `ch04-lymph-node-search`); `namer()` needs an option to keep a card clear of given boxes (`ch05-exhaustion` moves its mark names out of a card's way locally).
 - **Emphasis:** `chip()` has no emphasis option; `vessel()` draws its red cells at subject inside a context vessel; the dashed "off" ring and a dying cell are too weak to show an absence; `marks.js` keeps the old healthy-cell line colour; `ch07-tme` and `ch05-thymus` hard-code colours that should follow the tokens.
-- **Phone-only states:** `ch05-kill` and `ch08-two-brakes` have states that cannot run at desktop width; give them the states-file key `"viewports"` (`tools/README.md`), so their desktop runs report ok.
 - **`ch02-macrophage-spectrum` on phones:** the "Helper T cell" label under its cell reads as a row heading, and the tumour signals sit far from the cancer cell.
 
 ## Changes to built figures

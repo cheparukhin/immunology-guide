@@ -40,11 +40,12 @@ You are building one figure of "Self & Other", an illustrated, interactive guide
 ## Verify (loop until it is right)
 1. Rebuild the page: `node tools/build-content.mjs --only NN` (safe to run concurrently).
 2. Write or extend `tools/states/<id>.json` so it covers every state: each step, each control setting, a naming card, and the moves back. The format is in `tools/README.md` (States files).
-3. Shoot every state at 1440, 768 and 390 px, and at 360, in both themes, as the whole figure and as the stage alone:
+3. Shoot every state at 1440, 768 and 390 px, and at 360, as the whole figure and as the stage alone, in one run (the stage crops land in `<dir>/stage/`):
    ```bash
-   node tools/shot.mjs --figure <id> --states tools/states/<id>.json --viewport all,small --theme light,dark
-   node tools/shot.mjs --figure <id> --states tools/states/<id>.json --viewport all,small --theme light,dark --crop stage
+   node tools/shot.mjs --figure <id> --states tools/states/<id>.json --viewport all,small --theme light --crop figure,stage --out tools/out/<dir>
+   node tools/shot.mjs --figure <id> --states tools/states/<id>.json --viewport all,small --theme dark --state <first>,<a naming card>,<last> --out tools/out/<dir>/dark
    ```
+   The plate is the same in both themes, so the dark run takes three states and checks the figure's chrome. The light run takes two to three minutes; start it in the background (`run_in_background`) and go on working until it reports.
    Every shot runs the kit's label audit, and the summary line of both commands must say `ok`, not `NOT OK`. For the details of a failure, run `window.__fk.audit()` in the page. **Look at every shot**, as an art director and as a scientist: does each state teach its point at a glance? Look at each key state in greyscale and at thumbnail size too: can you still point to its subject? For each key state, write one line on what the picture shows, without reading any text, about why its outcome happens: a shape that fits or doesn't, a count, a thing that moved. If the honest answer is "the label (or checklist) says so", the state isn't done. Where the figure on `main` makes a mechanism physical (a part that visibly fits or fails), yours must show that mechanism at least as directly.
 4. Compare with `main`: the same command with `--compare`. These pairs are what the judges see.
 5. Test every control with real clicks, taps and keys, with motion on (`--motion`), then under reduced motion. Every control is reachable by keyboard with a visible focus ring (`node tools/shot.mjs --page NN-slug.html --figure <id> --focus next --key ArrowRight --times 2`). The console stays clean.
@@ -53,7 +54,7 @@ You are building one figure of "Self & Other", an illustrated, interactive guide
 
 Scratch files go under `tools/out/`, which is git-ignored.
 
-**Work cheaply.** `shot.mjs`, `check.mjs`, `stepper-check.mjs` and `measure-figures.mjs` write their full report to a file and print a short summary with its path; when something fails, read only the fields you need from that report, never all of it, and leave `--json` (the report on stdout) to scripts. Never block for more than about four minutes on one command: split a long shot run by state or viewport, or wait in steps of four minutes at most with a progress check between them (an agent's context is re-read in full after five idle minutes). After a fix, reshoot the states the fix touched; shoot the whole set once, at the end.
+**Work cheaply.** `shot.mjs`, `check.mjs`, `stepper-check.mjs` and `measure-figures.mjs` write their full report to a file and print a short summary with its path; when something fails, read only the fields you need from that report, never all of it, and leave `--json` (the report on stdout) to scripts. Never block for more than about four minutes on one command (an agent's context is re-read in full after five idle minutes): run anything longer than a minute in the background and keep working, or wait in steps of four minutes at most with a progress check between them. `shot.mjs` shoots states in parallel, so run one `shot.mjs` at a time. After a fix, reshoot the states the fix touched (`--state a,b`); shoot the whole set once, at the end.
 
 ## Fixing an accuracy review
 Apply every MUST-FIX and SHOULD-FIX item, picture and labels alike; caption changes go into the draft. If you think an item is wrong, say why instead of applying it. Then repeat the verify loop on the changed states.

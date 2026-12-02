@@ -24,13 +24,13 @@
   {"name": "jump-8-to-1", "actions": [{"step": 8, "wait": 1200}, {"step": 1}], "wait": 1800},
   {"name": "replay-step4", "actions": [{"step": 4, "wait": 1200}, {"click": "Replay"}], "wait": 2000},
   {"name": "play-all-4s", "actions": [{"click": "Play all steps", "wait": 4000}], "wait": 800},
-  {"name": "phone-step2-show-cells", "actions": [{"step": 2, "wait": 1200}, {"click": "Show the cells"}], "wait": 1200},
-  {"name": "phone-step4-show-cells", "actions": [{"step": 4, "wait": 1200}, {"click": "Show the cells"}], "wait": 1200},
+  {"name": "phone-step2-show-cells", "viewports": ["mobile", "small"], "actions": [{"step": 2, "wait": 1200}, {"click": "Show the cells"}], "wait": 1200},
+  {"name": "phone-step4-show-cells", "viewports": ["mobile", "small"], "actions": [{"step": 4, "wait": 1200}, {"click": "Show the cells"}], "wait": 1200},
   {"name": "back-4-to-3", "actions": [{"step": 4, "wait": 1200}, {"click": "Previous step"}], "wait": 1800},
   {"name": "back-6-to-5", "actions": [{"step": 6, "wait": 1200}, {"click": "Previous step"}], "wait": 1800},
   {"name": "card-tcr-step2", "actions": [{"step": 2, "wait": 1500}, {"selector": "[data-kl=tcr]"}], "wait": 900},
   {"name": "card-macrophage-step6", "actions": [{"step": 6, "wait": 1500}, {"selector": "[data-kl=mac]"}], "wait": 900},
-  {"name": "cancer-phone-step4-show-cells", "actions": [{"click": "Cancer cell", "wait": 1000}, {"step": 4, "wait": 1200}, {"click": "Show the cells"}], "wait": 1200},
-  {"name": "phone-step4-show-cells-back", "actions": [{"step": 4, "wait": 1200}, {"click": "Show the cells", "wait": 800}, {"click": "Back to the close-up"}], "wait": 1200},
-  {"name": "phone-step4-key-cells", "actions": [{"step": 4, "wait": 1200}, {"key": "Enter", "focus": ".kl-peekbtn"}], "wait": 1200}
+  {"name": "cancer-phone-step4-show-cells", "viewports": ["mobile", "small"], "actions": [{"click": "Cancer cell", "wait": 1000}, {"step": 4, "wait": 1200}, {"click": "Show the cells"}], "wait": 1200},
+  {"name": "phone-step4-show-cells-back", "viewports": ["mobile", "small"], "actions": [{"step": 4, "wait": 1200}, {"click": "Show the cells", "wait": 800}, {"click": "Back to the close-up"}], "wait": 1200},
+  {"name": "phone-step4-key-cells", "viewports": ["mobile", "small"], "actions": [{"step": 4, "wait": 1200}, {"key": "Enter", "focus": ".kl-peekbtn"}], "wait": 1200}
 ]

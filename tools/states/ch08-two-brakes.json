@@ -22,12 +22,12 @@
   {"name": "step4-name-fresh", "actions": [{"step": 4, "wait": 1200}, {"selector": "[aria-label='Fresh killer T cell']"}], "wait": 1200},
   {"name": "step4-name-arrival", "actions": [{"step": 4, "wait": 1200}, {"selector": "[aria-label='Newly arrived T cell']"}], "wait": 1200},
   {"name": "step5-key-tab", "actions": [{"step": 5, "wait": 1200}, {"key": "Tab", "focus": "svg"}], "wait": 1200},
-  {"name": "phone-step5-tumor-tap-both", "actions": [{"step": 5, "wait": 1200}, {"tap": "Lymph node", "wait": 800}, {"tap": "Tumor", "wait": 800}], "wait": 1500},
-  {"name": "phone-step5-tumor-tap-ctla4-only", "actions": [{"step": 5, "wait": 1200}, {"tap": "Anti-PD-1 / PD-L1", "wait": 800}], "wait": 1500},
-  {"name": "phone-step5-tumor-tap-pd1-only", "actions": [{"step": 5, "wait": 1200}, {"tap": "Anti-CTLA-4", "wait": 800}], "wait": 1500},
-  {"name": "phone-step5-tumor-tap-none", "actions": [{"step": 5, "wait": 1200}, {"tap": "Anti-CTLA-4", "wait": 800}, {"tap": "Anti-PD-1 / PD-L1", "wait": 800}], "wait": 1500},
-  {"name": "phone-step5-node-tap-both", "actions": [{"step": 5, "wait": 1200}, {"tap": "Lymph node", "wait": 800}], "wait": 1500},
-  {"name": "phone-step5-node-tap-ctla4-only", "actions": [{"step": 5, "wait": 1200}, {"tap": "Lymph node", "wait": 800}, {"tap": "Anti-PD-1 / PD-L1", "wait": 800}], "wait": 1500},
-  {"name": "phone-step5-node-tap-pd1-only", "actions": [{"step": 5, "wait": 1200}, {"tap": "Lymph node", "wait": 800}, {"tap": "Anti-CTLA-4", "wait": 800}], "wait": 1500},
-  {"name": "phone-step5-node-tap-none", "actions": [{"step": 5, "wait": 1200}, {"tap": "Lymph node", "wait": 800}, {"tap": "Anti-CTLA-4", "wait": 800}, {"tap": "Anti-PD-1 / PD-L1", "wait": 800}], "wait": 1500}
+  {"name": "phone-step5-tumor-tap-both", "viewports": ["mobile", "small"], "actions": [{"step": 5, "wait": 1200}, {"tap": "Lymph node", "wait": 800}, {"tap": "Tumor", "wait": 800}], "wait": 1500},
+  {"name": "phone-step5-tumor-tap-ctla4-only", "viewports": ["mobile", "small"], "actions": [{"step": 5, "wait": 1200}, {"tap": "Anti-PD-1 / PD-L1", "wait": 800}], "wait": 1500},
+  {"name": "phone-step5-tumor-tap-pd1-only", "viewports": ["mobile", "small"], "actions": [{"step": 5, "wait": 1200}, {"tap": "Anti-CTLA-4", "wait": 800}], "wait": 1500},
+  {"name": "phone-step5-tumor-tap-none", "viewports": ["mobile", "small"], "actions": [{"step": 5, "wait": 1200}, {"tap": "Anti-CTLA-4", "wait": 800}, {"tap": "Anti-PD-1 / PD-L1", "wait": 800}], "wait": 1500},
+  {"name": "phone-step5-node-tap-both", "viewports": ["mobile", "small"], "actions": [{"step": 5, "wait": 1200}, {"tap": "Lymph node", "wait": 800}], "wait": 1500},
+  {"name": "phone-step5-node-tap-ctla4-only", "viewports": ["mobile", "small"], "actions": [{"step": 5, "wait": 1200}, {"tap": "Lymph node", "wait": 800}, {"tap": "Anti-PD-1 / PD-L1", "wait": 800}], "wait": 1500},
+  {"name": "phone-step5-node-tap-pd1-only", "viewports": ["mobile", "small"], "actions": [{"step": 5, "wait": 1200}, {"tap": "Lymph node", "wait": 800}, {"tap": "Anti-CTLA-4", "wait": 800}], "wait": 1500},
+  {"name": "phone-step5-node-tap-none", "viewports": ["mobile", "small"], "actions": [{"step": 5, "wait": 1200}, {"tap": "Lymph node", "wait": 800}, {"tap": "Anti-CTLA-4", "wait": 800}, {"tap": "Anti-PD-1 / PD-L1", "wait": 800}], "wait": 1500}
 ]

@@ -57,7 +57,8 @@ node tools/shot.mjs --help
 | `--theme` | `light` / `dark` (emulates the OS preference). Comma list allowed |
 | `--full` | full-page shot (scrolls first so lazy figures mount) |
 | `--figure <id>` / `--selector <css>` | element shot (fixed header/TOC hidden during capture) |
-| `--crop figure\|stage` | with `--figure`: the whole `<figure>` (default) or the stage alone, each plus 12 px |
+| `--crop figure\|stage` | with `--figure`: the whole `<figure>` (default) or the stage alone, each plus 12 px. `--crop figure,stage` takes both in one run; the stage crops go to `<out>/stage/` under the same file names |
+| `--jobs N` | with `--states`: the states are shot in chunks of four, up to N chunks at once, each in its own browser context (default 12, fewer on a small machine; 1 shoots them one after another). The shots are the same either way. All eight runs of a 35-state figure, both crops, take about three minutes |
 | `--states <file.json>`, `--state a,b` | with `--figure`: shoot named states (below); `--state` picks some |
 | `--compare [ref]` | shoot the same page, figure and states from git `ref` too (default `main`), side by side (below) |
 | `--motion` | with `--states`/`--compare`: keep motion on (they emulate reduced motion by default, so stills are stable and step changes land on their end state) |

@@ -16,6 +16,7 @@
 // summary is printed; --json prints the report on stdout instead.
 // Full option list: node tools/shot.mjs --help   (and tools/README.md)
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
@@ -36,7 +37,8 @@ const HELP = `Usage: node tools/shot.mjs [--page file.html] [options]
   --theme <t>[,<t>]      light | dark   (emulates prefers-color-scheme; default light)
   --full                 full-page screenshot (scrolls first so lazy figures mount)
   --figure <id>          screenshot one figure (scrolled into view, waits for mount)
-  --crop figure|stage    with --figure: the whole <figure> (default) or the stage alone, plus 12 px
+  --crop figure|stage    with --figure: the whole <figure> (default) or the stage alone, plus 12 px;
+                         figure,stage takes both in one run, the stage crops in <out>/stage/
   --selector <css>       screenshot one element
   --scroll <css|px>      scroll an element (or a y offset) into view before the shot
   --click <css|next|prev|play> [--times N]
@@ -58,6 +60,8 @@ const HELP = `Usage: node tools/shot.mjs [--page file.html] [options]
                          port. Reduced motion is on unless --motion
   --motion               with --states / --compare: keep motion on (no reduced-motion emulation)
   --dpr <n>              device pixel ratio (default 1; 2 for mobile/small)
+  --jobs <n>             with --states: how many chunks of states are shot at once, each in its own
+                         browser context (default 12, fewer on a small machine; 1 = one after another)
   --out <dir>            output directory, for shots and the report (default tools/out; the report:
                          tools/out/reports)
   --name <prefix>        file name prefix (default: page name; with --states/--compare: figure id)
@@ -101,6 +105,7 @@ for (let i = 0; i < argv.length; i++) {
     case '--compare': opt.compare = argv[i + 1] && !argv[i + 1].startsWith('--') ? next() : 'main'; break;
     case '--motion': opt.motion = true; break;
     case '--dpr': opt.dpr = Number(next()); break;
+    case '--jobs': opt.jobs = Math.max(1, Math.floor(Number(next())) || 1); break;
     case '--out': opt.out = opt.reports = path.resolve(next()); break;
     case '--name': opt.name = next(); break;
     case '--no-shot': opt.noShot = true; break;
@@ -111,7 +116,8 @@ for (let i = 0; i < argv.length; i++) {
   }
 }
 const fail = (msg) => { console.error(msg); process.exit(2); };
-if (!['figure', 'stage'].includes(opt.crop)) fail(`--crop is figure or stage, not "${opt.crop}"`);
+const crops = [...new Set(opt.crop.split(',').map((c) => c.trim()))];
+if (!crops.length || crops.some((c) => !['figure', 'stage'].includes(c))) fail(`--crop is figure, stage or figure,stage, not "${opt.crop}"`);
 if (opt.states && !opt.figure) fail('--states needs --figure');
 if (opt.states && (opt.click || opt.tap || opt.key)) fail('--states replaces --click/--tap/--key (put actions in the states file)');
 // "Named" mode: file names by figure and state (states files, compare runs); stills by default.
@@ -136,6 +142,9 @@ const settle = opt.wait ?? (opt.figure ? 1800 : 500);
 const viewports = opt.viewport.split(',').flatMap((v) => (v.trim() === 'all' ? ['desktop', 'tablet', 'mobile'] : [v.trim()])).map((v) => parseViewport(v));
 const themes = opt.theme.split(',').map((t) => t.trim());
 fs.mkdirSync(opt.out, { recursive: true });
+// both crops in one run: the stage crops go to <out>/stage/ under the same file names
+const cropDir = (crop) => (crops.length > 1 && crop === 'stage' ? path.join(opt.out, 'stage') : opt.out);
+if (crops.length > 1) fs.mkdirSync(cropDir('stage'), { recursive: true });
 
 let states = null;
 if (opt.states) {
@@ -256,7 +265,7 @@ let skipped = 0;   // states not shot at a viewport their "viewports" leave out
 const setupFailures = new WeakMap();
 const anyActing = opt.click || opt.tap || opt.key;
 
-async function runOne(T, vp, theme) {
+async function runOne(T, vp, theme, subset = states) {
   const pageFile = pageIn(T.root);
   const result = { page: pageFile, ...(T.tag ? { target: T.tag } : {}), ...(T.sha ? { ref: `${T.ref} ${T.sha.slice(0, 12)}` } : {}), viewport: `${vp.name} ${vp.width}x${vp.height}`, theme, reducedMotion: !!opt.reducedMotion };
   if (!pageFile) {
@@ -327,29 +336,31 @@ async function runOne(T, vp, theme) {
     if (named) await unhover();
     if (opt.figure) await runAudit(named ? state : suffix.replace(/^-/, '') || 'shot');
     if (opt.noShot) return;
-    const file = path.join(opt.out, `${fileFor(state, suffix)}.png`);
     // Fixed chrome (header, progress bar, TOC rail) is meaningless in element and
     // full-page captures and lands in odd places: hide it for the capture.
     const chrome = target || opt.full
       ? await page.addStyleTag({ content: `.progress,.toc{visibility:hidden!important}${target ? '.site-header{visibility:hidden!important}' : ''}` })
       : null;
-    if (target) {
-      // Clip a screenshot to the element (plus a little air). If it fits the viewport,
-      // capture the viewport as is: a full-page capture resizes the viewport, which makes
-      // figures briefly think they are off-screen (pausing their animations).
-      const box = await page.locator(target).first().evaluate((el, [pad, crop]) => {
-        const r = (crop === 'stage' && el.querySelector('.fig__stage') || el).getBoundingClientRect();
-        const fits = r.top - pad >= 0 && r.bottom + pad <= innerHeight;
-        const x = Math.max(0, r.left - pad);
-        const y = fits ? r.top - pad : Math.max(0, r.top + scrollY - pad);
-        return { fits, x: x + (fits ? 0 : scrollX), y, width: Math.min(document.documentElement.clientWidth - x, r.width + 2 * pad), height: r.height + 2 * pad };
-      }, [opt.figure ? 12 : 0, opt.figure ? opt.crop : 'figure']);
-      const { fits, ...clip } = box;
-      await page.screenshot({ path: file, fullPage: !fits, clip });
-      if (!fits) await recenter();
-    } else await page.screenshot({ path: file, fullPage: !!opt.full });
+    for (const crop of (opt.figure ? crops : ['figure'])) {
+      const file = path.join(cropDir(crop), `${fileFor(state, suffix)}.png`);
+      if (target) {
+        // Clip a screenshot to the element (plus a little air). If it fits the viewport,
+        // capture the viewport as is: a full-page capture resizes the viewport, which makes
+        // figures briefly think they are off-screen (pausing their animations).
+        const box = await page.locator(target).first().evaluate((el, [pad, crop]) => {
+          const r = (crop === 'stage' && el.querySelector('.fig__stage') || el).getBoundingClientRect();
+          const fits = r.top - pad >= 0 && r.bottom + pad <= innerHeight;
+          const x = Math.max(0, r.left - pad);
+          const y = fits ? r.top - pad : Math.max(0, r.top + scrollY - pad);
+          return { fits, x: x + (fits ? 0 : scrollX), y, width: Math.min(document.documentElement.clientWidth - x, r.width + 2 * pad), height: r.height + 2 * pad };
+        }, [opt.figure ? 12 : 0, crop]);
+        const { fits, ...clip } = box;
+        await page.screenshot({ path: file, fullPage: !fits, clip });
+        if (!fits) await recenter();
+      } else await page.screenshot({ path: file, fullPage: !!opt.full });
+      shots.push(path.relative(process.cwd(), file));
+    }
     if (chrome) await chrome.evaluate((n) => n.remove());
-    shots.push(path.relative(process.cwd(), file));
   };
 
   // ---- states-file actions (see tools/README.md)
@@ -439,7 +450,7 @@ async function runOne(T, vp, theme) {
   try {
     if (states) {
       // Every state starts from a fresh page load, then runs its actions in order.
-      for (const st of states) {
+      for (const st of subset) {
         if (st.viewports && !st.viewports.includes(vp.name)) { skipped++; continue; }   // not shot at this viewport
         await open();
         if (!(await fig.count())) { problems.push(`${st.name}: no figure with data-figure="${opt.figure}" on ${pageFile}`); setup.add(problems.at(-1)); continue; }
@@ -510,12 +521,54 @@ async function runOne(T, vp, theme) {
   return result;
 }
 
+// One run per target, viewport and theme. A states run is split into chunks of a few states (each state
+// loads a fresh page, so chunks are independent) and up to --jobs chunks run at once, each in its own
+// browser context; a run's chunks are merged back into one result, in the states' order.
+const combos = [];
+for (const T of targets) for (const vp of viewports) for (const theme of themes) combos.push({ T, vp, theme });
+const CHUNK = 4;
+const perCombo = states ? Math.ceil(states.length / CHUNK) : 1;
+const jobs = Math.min(opt.jobs ?? (named ? Math.min(12, Math.max(1, Math.round(os.cpus().length * 1.5))) : 1), combos.length * perCombo);
+const tasks = [];
+combos.forEach((c, ci) => {
+  if (states && jobs > 1) for (let k = 0; k * CHUNK < states.length; k++) tasks.push({ ci, k, c, subset: states.slice(k * CHUNK, (k + 1) * CHUNK) });
+  else tasks.push({ ci, k: 0, c, subset: states });
+});
+const parts = combos.map(() => []);
+const mergeParts = (list) => {
+  if (list.length === 1) return list[0];
+  const cat = (key) => list.flatMap((r) => r[key] || []);
+  const merged = { ...list[0] };
+  const error = list.find((r) => r.error)?.error;
+  if (error) merged.error = error;
+  Object.assign(merged, {
+    screenshots: cat('screenshots'),
+    consoleErrors: cat('consoleErrors'),
+    consoleWarnings: cat('consoleWarnings'),
+    pageErrors: cat('pageErrors'),
+    failedRequests: [...new Set(cat('failedRequests'))],
+    overflow: (list.find((r) => r.overflow?.detected) || list[0]).overflow,
+    figures: list[0].figures && { ...list[0].figures, failed: [...new Map(list.flatMap((r) => r.figures?.failed || []).map((f) => [f.id, f])).values()] },
+    ok: list.every((r) => r.ok),
+  });
+  const problems = cat('problems');
+  if (problems.length) merged.problems = problems; else delete merged.problems;
+  const audit = {};
+  for (const r of list) for (const [id, byShot] of Object.entries(r.audit || {})) Object.assign(audit[id] ||= {}, byShot);
+  if (Object.keys(audit).length) merged.audit = audit; else delete merged.audit;
+  setupFailures.set(merged, new Set(list.flatMap((r) => [...(setupFailures.get(r) || [])])));
+  return merged;
+};
 try {
-  for (const T of targets) {
-    for (const vp of viewports) {
-      for (const theme of themes) results.push(await runOne(T, vp, theme));
+  let cursor = 0;
+  await Promise.all(Array.from({ length: jobs }, async () => {
+    while (cursor < tasks.length) {
+      const t = tasks[cursor++];
+      try { parts[t.ci][t.k] = await runOne(t.c.T, t.c.vp, t.c.theme, t.subset); }
+      catch (err) { parts[t.ci][t.k] = { error: String(err.stack || err), ok: false }; }
     }
-  }
+  }));
+  for (const list of parts) results.push(mergeParts(list));
 } catch (err) {
   results.push({ error: String(err.stack || err) });
 } finally {
