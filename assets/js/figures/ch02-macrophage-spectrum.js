@@ -1,26 +1,35 @@
 // ch02-macrophage-spectrum · Figure 2.4 "Fight mode, repair mode", on the Focus kit (assets/js/focus/).
 //
-// One large macrophage fills the middle of the stage and does its six jobs with things the reader can
-// count: fight on the left (bacteria engulfed whole and broken into pieces; its cytokines run to a
-// venule and neutrophils crawl back), repair on the right (a capillary sprouts from a vessel along its
-// signals; a fibroblast lays collagen under them), and one helper T cell docked on its rim (MHC class
-// II meets the T cell's receptor, "+"; the macrophage's own IL-10 and TGF-β reach it, "−"). The tissue
-// and the six job names keep their places; only what the cell does changes.
+// One large macrophage stands alone in clear plate where four streams of marks cross: signals in from
+// the upper corners (danger on the left, calm-down and repair on the right), its work out to the lower
+// corners (fight: bacteria engulfed whole and broken into pieces, its cytokines running to a venule and
+// neutrophils crawling back; repair: a capillary sprouting from a vessel along its signals, a fibroblast
+// laying collagen under them), and one helper T cell docked on its rim (MHC class II meets the T cell's
+// receptor, "+"; the macrophage's own IL-10 and TGF-β reach it, "−"). It is the largest cell and has the
+// heaviest outline on the stage. The neutrophils are drawn at full strength while it recruits them
+// (smaller and lighter-edged than it), pale when one is left; the venule, the vessel and the fibroblast
+// are faint while their job is at zero, so the half at work is lit. Partners sit in the corners, cropped
+// by the frame; each run of marks is one stream, loosened by small seeded offsets. The tissue and the
+// six job names keep their places; only what the cell does changes.
 //
 // The slider "Signals in the neighborhood" sets s, 0 (fight end) to 1 (repair end), on a spring
 // (F.settle): everything drawn is a function of the spring's s, so the picture is right at every value,
 // not only at the named states. The outline morphs from ruffled to smooth and drawn out; each counted
 // item fades in or out at its own slot over a short band of s (model()). "Place it in a tumor" springs
-// a second value, tu, that cross-fades the macrophage to the tumour-associated tone, brings cancer cells
-// (about 1.6 × the T cell) in low-oxygen stipple (on tablets one of them by the vessel; on phones one,
-// whole, below the cell) whose signals fill the calm-down lane, turns the sprout to end on a cancer cell
-// in full view, steps the neutrophils back to context (the tumour-associated tone is near theirs) and
-// puts PD-L1–PD-1 pairs at the contact; it glides the slider once to 0.75 if it is below.
+// a second value, tu, that cross-fades the macrophage to the tumour-associated tone and brings cancer
+// cells (about 1.6 × the T cell; those at the edge cropped and faint) in a low-oxygen stipple named on
+// itself. Their signals run in their own file from a cancer cell to the rim (on phones the lane's marks
+// take their kinds and one mark stands between the cell and the rim); the sprout turns to run long, in
+// full view, to a whole cancer cell named on the stage; PD-L1–PD-1 pairs meet at the contact; a
+// neutrophil left over from the fight goes, and recruited ones stand halfway in strength (the
+// tumour-associated tone is near theirs). It glides the slider once to 0.75 if it is below.
 // PD-L1 does not follow the slider (IFN-γ, a fight signal, is its strongest inducer): along the
 // slider the T cell is quieted by the macrophage's IL-10 and TGF-β.
-// A job's name has three strengths, set by its output (jobs()): grey and bare at zero, paler and bare
-// when one item is left, its colour and gloss when more. At the two ends (not in a tumor) the mode line
-// names the textbook labels, 'M1' and 'M2'.
+// A job's name has three strengths, set by its output (jobs()): pale grey and bare at zero; a tone
+// halfway between its colour and grey, bare and without a leader, when one item is left; its colour,
+// gloss and leader when more (darkest to palest in greyscale too). A signal that is off is an empty
+// dashed ring, "+" and "−" alike. At the two ends (not in a tumor) the mode line names the textbook
+// labels, 'M1' and 'M2'.
 //
 // Captions are the draft's steps (content/drafts/02-innate.md), in this order: fight (s < 0.33),
 // in between (0.33–0.66), repair (s > 0.66), tumor (toggle on). Hover, tap or keyboard names every
@@ -95,7 +104,7 @@ const sum = (a) => a.reduce((x, y) => x + y, 0);
 const level = (n, hi = 1.5) => (n < 0.5 ? 0 : n < hi ? 1 : 2);
 const jobs = (m) => ({
   kills: level(m.cup + sum(m.free) + m.whole + m.pieces),   // the tumor's 0.75: one digesting phagosome
-  recruits: level(sum(m.neut)),                               // the tumor's 0.75: one neutrophil
+  recruits: level(sum(m.neut)),                               // the tumor's 0.75: one, not drawn there (two of its cytokines show it)
   activates: m.ring < 0.5 ? 0 : level(sum(m.mhc)),            // ringed contacts
   quiets: m.pd > 0.5 ? 2 : level(sum(m.quiet)),
   grows: m.grow <= 0.1 ? 0 : m.grow < 0.4 ? 1 : 2,            // the sprout's length
@@ -105,85 +114,132 @@ const jobs = (m) => ({
 });
 
 // ------------------------------------------------------------------ layouts (1 unit = 1 px)
-const LAYOUTS = { desktop: { w: 1152, h: 700 }, tablet: { w: 600, h: 720 }, compact: { w: 328, h: 672 } };
+const LAYOUTS = { desktop: { w: 1152, h: 660 }, tablet: { w: 600, h: 660 }, compact: { w: 328, h: 560 } };
 
-// Desktop: fight on the left, repair on the right, the T cell in a bay under the cell.
+/** n points in one straight, even file from a (nearest the rim) to b; `abreast` > 0 sets them in pairs
+ *  that far apart, across the file */
+function fileOf(a, b, n, abreast = 0) {
+  const m = abreast ? n / 2 : n, dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy) || 1;
+  const px = (-dy / L) * abreast / 2, py = (dx / L) * abreast / 2, pts = [];
+  for (let i = 0; i < m; i++) {
+    const t = m === 1 ? 0 : i / (m - 1), x = a[0] + dx * t, y = a[1] + dy * t;
+    if (abreast) pts.push([x - px, y - py], [x + px, y + py]);
+    else pts.push([x, y]);
+  }
+  return pts;
+}
+/** a file loosened: each point moved by a seeded offset, up to `across` units across the file (first
+ *  point to last) and `along` units along it, so the marks read as molecules in one stream, not a ruler */
+function loosen(pts, seed, across = 4, along = 5) {
+  const q = F.rng(seed), [a, b] = [pts[0], pts[pts.length - 1]];
+  return pts.map((p) => [...jog(p, a, b, [q() * 2 - 1, q() * 2 - 1], along, across), ...p.slice(2)]);
+}
+/** seeded unit offsets [u, v] for marks placed every frame (jog() scales them) */
+const jogs = (n, seed) => { const q = F.rng(seed); return Array.from({ length: n }, () => [q() * 2 - 1, q() * 2 - 1]); };
+/** a point of a file from a to b moved by its offset [u, v]: u × `along` along the file, v × `across` across it */
+function jog([x, y], a, b, [u, v], along, across) {
+  const d = Math.atan2(b[1] - a[1], b[0] - a[0]), ux = Math.cos(d), uy = Math.sin(d);
+  return [x + ux * u * along - uy * v * across, y + uy * u * along + ux * v * across];
+}
+
+// Desktop: the macrophage at the crossing of four streams (signals in from the upper corners, its work
+// out to the lower corners), the T cell in a bay under it; partners in the corners, cropped by the frame.
+// A clear zone round the rim holds only what touches it or travels to it.
 const GD = {
-  k: 1, sig: 1.3, ps: 1.6,
-  mac: { x: 576, y: 286, r: 154, lw: 2.8, ang: -6 },
-  T: { deg: 90, r: 52, gap: 36, side: -1, chipP: [-86, 6], chipM: [86, 6], chipR: 12 },
+  k: 1, sig: 1.2, ps: 1.8,
+  mac: { x: 576, y: 262, r: 160, lw: 3.5, ang: -6 },
+  T: { deg: 90, r: 53, gap: 32, side: -1, chipP: [-88, 4], chipM: [88, 4], chipR: 12 },
   bl: 30, bw: 12, cupDeg: 203,
-  free: [[352, 190, 28], [292, 250, -16], [304, 132, 62]],
-  ifn: [[-120, 34], [-140, 62], [-108, 64], [-128, 92]],
-  calm: [[-60, 32], [-40, 62], [-72, 62], [-54, 96], [-30, 98], [-18, 64]],
-  venule: [[-24, 300], [40, 398], [62, 540], [44, 726]], vw: 54, rbcV: [0.3, 0.52, 0.74, 0.92],
-  rec: { deg: 175, end: [82, 392] },
-  neut: [[270, 432, -20], [165, 600, -45]], nr: 66,
-  vessel: [[1180, 300], [1112, 372], [1100, 540], [1116, 726]], rbcR: [0.25, 0.5, 0.72, 0.92],
-  sprout: { root: [1078, 440], deg: 12, w: 28, via: [1012, 430], to: [962, 338], vegfTo: [1000, 404] },
-  fib: { x: 946, y: 560, len: 136, w: 21, ang: -7 }, fibDeg: 36, colGap: 7,
+  free: [[366, 172, 24], [298, 152, 4], [248, 116, 40]],
+  // the signal files, slot 0 nearest the rim: IFN-γ (4), the calm-down marks two abreast (6)
+  ifnAt: loosen([[470, 96], [458, 72], [446, 48], [434, 24]], 11, 4, 3),
+  calmAt: loosen([[702, 88], [678, 82], [712, 61], [688, 55], [722, 34], [698, 28]], 12, 3, 3),
+  // in the tumor the lane's marks file from the rim (at deg, out) to the cancer cell, two abreast
+  tfile: { deg: -18, out: 12, to: [864, 168], abreast: 24 },
+  venule: [[-30, 372], [44, 478], [128, 574], [176, 704]], vw: 54, rbcV: [0.3, 0.55, 0.8],
+  rec: { deg: 172, end: [62, 446] },
+  neut: [[232, 448, -26], [100, 592, -50]], nr: 60,
+  vessel: [[1190, 392], [1132, 492], [1070, 584], [1032, 704]], rbcR: [0.3, 0.55, 0.8],
+  // the sprout stops `stop` units short of the rim (the clear zone)
+  sprout: { root: [1108, 478], deg: 22, stop: 46, w: 34, via: [1092, 360], to: [978, 240], vegfTo: [1040, 372] },
+  fib: { x: 930, y: 552, len: 118, w: 20, ang: -7 }, fibDeg: 26, colGap: 7,
   quiet: { deg: 56, tDeg: -14, bow: 34 },
-  // [x, y, r, seed, MHC I pins]: about 1.6 × the T cell, running off the top and right edges (clear of the
-  // stage tag); the sprout ends on the third. The pin count sets where the kit's pins point.
-  cancer: [[968, -12, 80, 3, 6], [1122, 168, 84, 8, 4], [930, 262, 82, 5, 4]],
-  oxy: [[[912, -4], [1046, -4], [1046, 42], [1160, 42], [1160, 262], [1066, 296], [1000, 360], [912, 372], [836, 336], [790, 296], [744, 240], [770, 180], [840, 132], [892, 100]]],
-  tumorSig: [[904, 122, 'csf1'], [846, 204, 'lactate'], [848, 140, 'tgfb']],
+  // [x, y, r, seed, MHC I pins, emphasis]: about 1.6 × the T cell. The sprout ends on the first, whole
+  // and named (first, so the keyboard reaches it and its pins first); two run off the top and right
+  // edges, faint. The pin count sets where the kit's pins point.
+  cancer: [[950, 160, 78, 5, 2, 'context'], [980, -28, 84, 3, 3, 'faint'], [1160, 132, 84, 8, 3, 'faint']],
+  oxy: [[[750, 132], [800, 106], [870, 96], [1152, 96], [1152, 300], [1064, 300], [1010, 296], [960, 296], [930, 246], [800, 246], [754, 236]]],
+  tumorSig: [[0, 0, 'csf1'], [0, 0, 'lactate'], [0, 0, 'tgfb']],
 };
 // Tablet: the T cell docked on the cell's right (its jobs above and below it, its name beside it);
-// signals above; neutrophils, the fibroblast and the sprout below the cell, their names under them. In a
-// tumor the branch turns up the vessel and into the side of the second cancer cell.
+// signal files in from the upper corners; the venule and the vessel cut the lower corners, the
+// neutrophils by the one, the sprout from the other, the fibroblast between them, their names under
+// them. In a tumor the upper cancer cell, cropped by the right edge, sends its signals' file to the rim,
+// and the branch runs from the vessel to the lower one, whole and named.
 // (The wide plan, with the T cell in a bay under the cell, leaves no room at 600 units for two
 // neutrophils and puts the "Quiets" label across the path of the cell's signals to the fibroblast.)
 const GT = {
-  k: 0.8, sig: 1.15, ps: 1.3,
-  mac: { x: 238, y: 300, r: 112, lw: 2.5, ang: -6, phase: 3.176 },   // a bay at 22°, where the T cell docks
-  T: { deg: 22, r: 38, gap: 26, side: 1, chipP: [0, -60], chipM: [0, 62], chipR: 11 },
+  k: 0.8, sig: 1.1, ps: 1.45,
+  mac: { x: 244, y: 262, r: 112, lw: 3.1, ang: -6, phase: 3.176 },   // a bay at 22°, where the T cell docks
+  T: { deg: 22, r: 38, gap: 24, side: 1, chipP: [0, -60], chipM: [0, 62], chipR: 11 },
   bl: 24, bw: 10, cupDeg: 203, killsVia: 214,
-  free: [[84, 220, 34], [50, 268, -12], [104, 182, 62]],
-  ifn: [[-122, 26], [-142, 48], [-106, 50], [-130, 72]],
-  calm: [[-60, 26], [-40, 48], [-72, 50], [-54, 74], [-30, 72], [-20, 46]],
-  venule: [[-30, 380], [16, 470], [26, 580], [16, 740]], vw: 40, rbcV: [0.3, 0.6, 0.85],
-  rec: { deg: 146, end: [46, 468] },
-  neut: [[108, 492, -52], [160, 600, -30]], nr: 50,
-  vessel: [[640, 430], [598, 510], [590, 610], [598, 740]], vw2: 40, rbcR: [0.35, 0.7],
-  sprout: { root: [572, 578], viaN: [440, 520], deg: 70, w: 22, via: [556, 500], to: [497, 508], vegfTo: [380, 470] },
-  fib: { x: 360, y: 598, len: 100, w: 16, ang: -8 }, fibDeg: 92, colGap: 6,
+  free: [[108, 204, 20], [60, 186, 4], [20, 160, 30]],
+  ifnAt: loosen(fileOf([186, 146], [154, 76], 4), 21, 3.5, 3),
+  calmAt: loosen(fileOf([314, 150], [366, 104], 6, 20), 22, 3, 3),
+  tfile: { deg: -24, out: 18, to: [516, 184], abreast: 20 },
+  venule: [[-30, 420], [20, 500], [70, 580], [100, 690]], vw: 40, rbcV: [0.35, 0.7],
+  rec: { deg: 150, end: [30, 472] },
+  neut: [[154, 456, -40], [70, 574, -60]], nr: 44,
+  vessel: [[640, 450], [598, 525], [560, 600], [540, 690]], vw2: 40, rbcR: [0.35, 0.7],
+  sprout: { root: [584, 540], viaN: [440, 470], deg: 62, stop: 34, w: 28, via: [520, 516], to: [462, 500], vegfTo: [400, 400] },
+  fib: { x: 318, y: 548, len: 96, w: 16, ang: -8 }, fibDeg: 96, colGap: 6,
   quiet: { deg: 44, tDeg: 150, bow: 12 },
-  cancer: [[574, 212, 60, 3, 4], [440, 520, 58, 8, 3]],   // the second's pins point up, lower right and left: clear of the collagen
-  oxy: [[[400, 136], [604, 132], [604, 280], [540, 284], [440, 276], [372, 252], [350, 210]], [[382, 446], [524, 444], [572, 480], [566, 604], [484, 606], [382, 582]]],
-  tumorSig: [[392, 160, 'csf1'], [414, 210, 'lactate']],
-};
-// Phones: every name beside what it names. Each signal kind stands in a cluster by its name over the
-// cell (IFN-γ beside "Danger signals", the calm-down marks under theirs); "Kills microbes" over the queue
-// of bacteria, its leader dropping onto the one being engulfed (or the phagosome). The T cell docks at
-// the cell's right middle, its jobs above and below it. Below the cell three outputs fan out, each with
-// its own stream of the cell's dots and its name under it on a short leader: the neutrophils by the
-// venule (left), the fibroblast and its collagen (middle), the sprout from the vessel (right). Tumor: one
-// cancer cell, whole, stands between the fibroblast's stream and the T cell, and the sprout turns to it.
-const GC = {
-  k: 0.6, sig: 1.0, ps: 1.1,
-  mac: { x: 110, y: 272, r: 78, lw: 2.2, ang: -6, phase: 5.061 },   // a bay at −5°, where the T cell docks
-  T: { deg: -5, r: 28, gap: 24, side: 1, chipP: [-22, -40], chipM: [0, 0], chipMAt: [214, 354], chipR: 10, spread: [16, 19] },
-  bl: 20, bw: 8, cupDeg: 214,
-  free: [[46, 176, 40], [20, 200, 74], [82, 170, 16]],
-  ifn: [[0, 0], [0, 0], [0, 0], [0, 0]], ifnAt: [[128, 84], [150, 100], [124, 106], [154, 76]],
-  calm: [[0, 0], [0, 0], [0, 0], [0, 0], [0, 0], [0, 0]], calmAt: [[206, 136], [234, 140], [262, 134], [220, 156], [250, 158], [276, 150]],
-  ph: { whole: { u: -0.2, v: -0.55 }, pieces: { u: -0.58, v: -0.32 }, eaten: [-0.1, -0.5] },
-  venule: [[-16, 340], [12, 430], [16, 520], [-24, 600]], vw: 26, rbcV: [0.3, 0.6],
-  rec: { deg: 156, end: [18, 412] },
-  neut: [[94, 402, -56], [34, 522, -80]], nr: 37,
-  vessel: [[352, 380], [312, 440], [302, 520], [326, 590], [372, 640]], rbcR: [0.3, 0.55],
-  sprout: { root: [302, 556], viaN: [230, 470], deg: 58, w: 17, via: [256, 540], to: [224, 466], vegfTo: [180, 392] },
-  fib: { x: 164, y: 526, len: 80, w: 14, ang: -4 }, fibDeg: 82, colGap: 6,
-  quiet: { deg: 40, tDeg: 95, bow: 6 },
-  cancer: [[196, 446, 34, 8, 3]],
-  oxy: [[[150, 360], [236, 390], [272, 450], [254, 500], [180, 504], [140, 462], [136, 392]]],
-  tumorSig: [[300, 142, 'csf1']],
+  // the branch's cell first (whole and named), then the one cropped by the right edge
+  cancer: [[420, 486, 48, 8, 3, 'context'], [600, 184, 60, 3, 3, 'context']],
+  oxy: [[[370, 176], [430, 142], [600, 128], [600, 250], [530, 248], [440, 244], [374, 236]]],
+  tumorSig: [[0, 0, 'csf1'], [0, 0, 'lactate']],
   lab: {
-    title: [10, 28], danger: [10, 80], dangerTo: [126, 84], calm: [318, 80], calmTo: [230, 136],
-    kills: [10, 130], eaten: [76, 172],
-    act: [318, 196], tname: [318, 332], quiets: [318, 360],
-    recruits: [10, 610], grows: [318, 610], rebuild: [116, 610],
+    title: [16, 30], danger: [16, 84], calm: [584, 84], kills: [16, 146], eaten: [16, 178],
+    cancer: [478, 470], lowO2: [470, 162],
+    recruits: [186, 628], rebuild: [324, 628], grows: [462, 628],
+  },
+};
+// Phones: every name beside what it names. Each signal kind files from its name to the rim (IFN-γ
+// beside "Danger signals", the calm-down marks under theirs); "Kills microbes" over the queue of
+// bacteria, its leader dropping onto the one being engulfed (or the phagosome). The T cell docks at the
+// cell's right middle, its jobs above and below it. Below the cell the venule and the vessel cut the
+// lower corners: the neutrophils by the venule (left, one cropped), the fibroblast and its collagen
+// (middle), the sprout from the vessel (right), their two-line names in one row under them; the job
+// glosses are on their name cards. Tumor: one cancer cell, whole and named, lower right, a tumor mark
+// between it and the rim, and the sprout turns to it.
+const GC = {
+  k: 0.6, sig: 1.0, ps: 1.2,
+  mac: { x: 118, y: 246, r: 78, lw: 3, ang: -6, phase: 5.061 },   // a bay at −5°, where the T cell docks
+  T: { deg: -5, r: 26, gap: 22, side: 1, chipP: [-22, -38], chipM: [0, 0], chipMAt: [210, 315], chipR: 10, spread: [16, 19] },
+  bl: 20, bw: 8, cupDeg: 232,
+  // a loose cluster coming in from the upper left, each turned its own way and nearly two body lengths
+  // from the next, left of the leader that drops from "Kills microbes" onto the cup
+  free: [[26, 188, 36], [7, 148, 80], [44, 132, -4]],
+  // slot 0, the last to go, beside its name ("Danger signals"); the calm-down file clear of the names
+  ifnAt: loosen(fileOf([140, 76], [122, 150], 4), 31, 3, 2.5),
+  calmAt: loosen(fileOf([200, 160], [232, 131], 6, 18), 32, 2.5, 2.5),
+  ph: { whole: { u: -0.2, v: -0.55 }, pieces: { u: -0.58, v: -0.32 }, eaten: [-0.1, -0.5] },
+  venule: [[-30, 330], [20, 400], [30, 460], [-30, 530]], vw: 26, rbcV: [0.3, 0.7],
+  rec: { deg: 150, end: [30, 392] },
+  neut: [[78, 392, -60], [6, 462, -40]], nr: 31,
+  vessel: [[372, 340], [314, 400], [306, 456], [372, 516]], rbcR: [0.3, 0.7],
+  sprout: { root: [312, 470], viaN: [240, 380], deg: 52, stop: 22, w: 20, via: [276, 470], to: [244, 447], vegfTo: [180, 380] },
+  fib: { x: 134, y: 444, len: 62, w: 12, ang: -4 }, fibDeg: 86, colGap: 6,
+  quiet: { deg: 40, tDeg: 125, bow: 6 },
+  cancer: [[214, 428, 28, 8, 3, 'context']],
+  oxy: [[[190, 366], [292, 362], [292, 470], [190, 472], [186, 420]]],
+  tumorSig: [[204, 360, 'csf1']],
+  lab: {
+    title: [10, 28], danger: [10, 76], calm: [318, 76],
+    kills: [10, 117], eaten: [10, 172],
+    act: [318, 182], tname: [318, 294], quiets: [318, 320],
+    cancer: [178, 414], lowO2: [236, 384],
+    recruits: [10, 530], grows: [318, 530], rebuild: [110, 530],
   },
 };
 const GEOM = { desktop: GD, tablet: GT, compact: GC };
@@ -224,7 +280,11 @@ function spectrumMac(p, { x, y, r, s, tu = 0, ang = -6, phase = 1.5 * Math.PI, l
   };
   const t = mixTone(tone('macrophage', emph), tone('tam', emph), tu);
   const grp = g(p, { class: tu > 0.5 ? 'fk-tam' : 'fk-macrophage' });
-  F.cellBody(grp, F.blobD(x, y, R, { n: 160 }), t, { size: 2 * r, lw });
+  // the heaviest outline on the stage, one solid line (the kit cases a line of 3 or more with a lit
+  // core, which at this size reads as two hairlines)
+  const d = F.blobD(x, y, R, { n: 160 });
+  const body = F.cellBody(grp, d, t, { size: 2 * r, lw: Math.min(lw, 2.9) });
+  if (lw > 2.9) el('path', { d, fill: 'none', stroke: t.line, 'stroke-width': lw, 'stroke-linejoin': 'round' }, body.grp);
   const at = {};
   const nx = x - r * 0.08, ny = y + r * 0.16;
   F.solid(grp, F.blobD(nx, ny, (a) => r * 0.34 * (1 + 0.26 * Math.cos(2 * (a - rot)))), { lit: t.nuc, sh: t.nucSh }, { size: r * 0.6 });
@@ -310,32 +370,65 @@ const SIGNAL = {
 /**
  * sprout: a new capillary budding from a blood vessel (the kit's vesselAlong has no blind end). pts:
  * [x, y, deg] samples from the root on the parent vessel to where the tip would end; grow (0..1): how
- * far along them the sprout has come. The lumen narrows to a closed tip cell whose filopodia reach ahead.
+ * far along them the sprout has come. Drawn as its parent is (vesselAlong, blood): the same lumen wash
+ * between the same thin walls, a pale band with a hairline, in the parent's emphasis, so it reads as a
+ * branch of that vessel. Its end is closed by one tip cell, a plain rounded cap in the wall's tone with
+ * a flat nucleus. Short, it is a bud on the vessel: an open neck and the cap.
  * → { grp, tip: [x, y, deg] | null }
  */
-function sprout(p, { pts, w = 18, grow = 1, emph = 'subject' }) {
+function sprout(p, { pts, w = 18, grow = 1, emph = 'context', parent }) {
   const grp = g(p, { class: 'fk-sprout' });
   if (grow < 0.05) return { grp, tip: null };
-  const n = Math.max(3, Math.round((pts.length - 1) * grow));
-  const P = pts.slice(0, n + 1);
-  const b = tone('endothelium', emph);
-  const half = (i) => (w / 2) * (1 - 0.42 * Math.pow(i / n, 1.6));
-  const L = P.map(([x, y, deg], i) => polar(x, y, -half(i), deg - 90));
-  const R = P.map(([x, y, deg], i) => polar(x, y, half(i), deg - 90));
-  el('path', { d: F.polyD([...L, ...[...R].reverse()], true), fill: mix(tone('rbc', 'faint').wash, INK.paper, 0.35), stroke: 'none' }, grp);
-  for (const sd of [L, R]) {
-    el('path', { d: F.polyD(sd), fill: 'none', stroke: b.lit, 'stroke-width': 5.5 }, grp);
-    el('path', { d: F.polyD(sd), fill: 'none', stroke: b.line, 'stroke-width': 1.3 }, grp);
+  // cut at an arc length, the end interpolated, so it grows and retracts smoothly
+  const total = arcLen(pts).at(-1), Lg = total * Math.max(grow, 3 / (pts.length - 1));
+  const P = cutAt(pts, Lg, 'to'), n = P.length - 1;
+  const b = tone('endothelium', emph), h = w / 2;
+  const side = (Q, sg) => Q.map(([x, y, deg]) => polar(x, y, h, deg + sg * 90));
+  const [tx, ty, deg] = P[n];
+  const cap = Array.from({ length: 13 }, (_, i) => polar(tx, ty, h, deg - 90 + i * 15));
+  // where it leaves the parent vessel: its lumen runs back into the parent's, through the parent's wall
+  // (an opening), and its walls start on the parent's wall line
+  const pw = parent.w / 2, dPar = (q) => distTo(parent.c.pts, q);
+  const [rx, ry, rd] = P[0], back = [];
+  for (let s = 2, q = P[0]; s <= 2 * pw && side([q], -1).concat(side([q], 1)).some((v) => dPar(v) > pw - 4); s += 2) {
+    q = [...polar(rx, ry, -s, rd), rd];
+    back.unshift(q);
   }
-  const [tx, ty, deg] = P[n], h0 = half(n);
-  F.cellBody(grp, F.blobD(tx, ty, (a) => h0 * (1.1 + 0.6 * Math.max(0, Math.cos(a - deg * D2R))), { n: 48 }), b, { size: w, lw: 1.4 });
-  el('ellipse', { cx: fx(tx), cy: fx(ty), rx: fx(h0 * 0.55), ry: fx(h0 * 0.36), transform: `rotate(${fx(deg)} ${fx(tx)} ${fx(ty)})`, fill: b.nuc || b.line, opacity: 0.8 }, grp);
-  for (const q of [-1, 0, 1]) {
-    const [ax, ay] = polar(tx, ty, h0 * 1.5, deg + q * 26);
-    const [bx, by] = polar(tx, ty, h0 * 1.5 + 11 - Math.abs(q) * 3, deg + q * 34);
-    el('path', { d: `M${fx(ax)},${fx(ay)}L${fx(bx)},${fx(by)}`, stroke: b.line, 'stroke-width': 1.2, 'stroke-linecap': 'round', fill: 'none' }, grp);
-  }
+  const B = [...back, ...P];
+  el('path', { d: F.polyD([...side(B, -1), ...cap, ...side(B, 1).reverse()], true), fill: mix(tone('rbc', 'faint').wash, INK.paper, 0.35), stroke: 'none' }, grp);
+  // a wall from where it crosses the parent's wall line
+  const outside = (s) => {
+    const i = s.findIndex((v) => dPar(v) >= pw);
+    if (i <= 0) return i ? [] : s;
+    const d0 = dPar(s[i - 1]), d1 = dPar(s[i]);
+    return [lerp2(s[i - 1], s[i], (pw - d0) / (d1 - d0 || 1)), ...s.slice(i)];
+  };
+  const outer = [...outside(side(B, -1)), ...cap, ...outside(side(B, 1)).reverse()];
+  // the tip cell: the tube's last stretch, its rear face a shallow arc toward the root
+  const tipLen = Math.min(w * 0.9, Lg * 0.5);
+  const Q = cutAt(P, Lg - tipLen, 'from'), [qx, qy, qd] = Q[0];
+  const [ax, ay] = polar(qx, qy, h, qd - 90), [bx, by] = polar(qx, qy, h, qd + 90);
+  const [cx, cy] = polar(qx, qy, -h * 0.45, qd);
+  const rear = `M${fx(bx)},${fx(by)}Q${fx(cx)},${fx(cy)} ${fx(ax)},${fx(ay)}`;
+  el('path', { d: F.polyD([...side(Q, -1), ...cap, ...side(Q, 1).reverse()]) + rear.replace('M', 'L') + 'Z', fill: b.lit, stroke: 'none' }, grp);
+  // the walls as the parent's: a pale band, a hairline on it
+  for (const [stroke, sw] of [[b.lit, 5], [b.line, 1.2]]) el('path', { d: F.polyD(outer), fill: 'none', stroke, 'stroke-width': sw, 'stroke-linejoin': 'round' }, grp);
+  el('path', { d: rear, fill: 'none', stroke: b.line, 'stroke-width': 1.2 }, grp);
+  // the tip cell's nucleus, flat along its outer wall
+  const [nx, ny] = polar(...polar(tx, ty, -Math.min(tipLen * 0.3, h * 0.35), deg), h * 0.4, deg - 90);
+  const nrx = Math.min(tipLen * 0.32, h * 0.55);
+  if (nrx >= 4) el('ellipse', { cx: fx(nx), cy: fx(ny), rx: fx(nrx), ry: fx(Math.min(h * 0.18, nrx * 0.4)), transform: `rotate(${fx(deg)} ${fx(nx)} ${fx(ny)})`, fill: b.nuc }, grp);
   return { grp, tip: [tx, ty, deg] };
+}
+
+/** a faint cancer cell at the tumor's edge, made to read as deliberate context: its outline and its
+ *  nucleus's in the context line (the faint line nearly vanishes on its fill); the fill stays faint */
+function ghost(c) {
+  const body = c.grp.firstElementChild, line = tone('cancer', 'context').line;
+  body.querySelector(':scope > path[fill="none"]')?.setAttribute('stroke', line);
+  const nuc = body.nextElementSibling;
+  const d = nuc?.querySelector(':scope > path')?.getAttribute('d');
+  if (d) el('path', { d, fill: 'none', stroke: mix(line, tone('cancer', 'faint').nuc, 0.5), 'stroke-width': 1 }, nuc);
 }
 
 // curves: a quadratic through three points, sampled; and two sampled curves blended point by point
@@ -356,6 +449,30 @@ function withDeg(pts) {
 const blend = (A, B, k) => (k <= 0.001 ? A : k >= 0.999 ? B : withDeg(A.map(([x, y], i) => [x + (B[i][0] - x) * k, y + (B[i][1] - y) * k])));
 const atT = (pts, t) => pts[Math.round(clamp(t, 0, 1) * (pts.length - 1))];
 const lerp2 = (a, b, k) => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k];
+/** cumulative arc lengths of [x, y, …] samples */
+function arcLen(pts) {
+  const len = [0];
+  for (let i = 1; i < pts.length; i++) len.push(len[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
+  return len;
+}
+/** [x, y, deg] samples cut at arc length L: the part 'to' it or 'from' it, the cut point interpolated */
+function cutAt(pts, L, part) {
+  const len = arcLen(pts);
+  const i = clamp(len.findIndex((v) => v >= L), 1, pts.length - 1);
+  const k = clamp((L - len[i - 1]) / (len[i] - len[i - 1] || 1), 0, 1);
+  const a = pts[i - 1], b = pts[i], c = [...lerp2(a, b, k), a[2] + ((((b[2] - a[2]) % 360) + 540) % 360 - 180) * k];
+  return part === 'to' ? [...pts.slice(0, i), c] : [c, ...pts.slice(i)];
+}
+/** the distance from q to a polyline */
+function distTo(line, [x, y]) {
+  let d = Infinity;
+  for (let i = 1; i < line.length; i++) {
+    const [ax, ay] = line[i - 1], ex = line[i][0] - ax, ey = line[i][1] - ay;
+    const t = clamp(((x - ax) * ex + (y - ay) * ey) / (ex * ex + ey * ey || 1), 0, 1);
+    d = Math.min(d, Math.hypot(x - ax - t * ex, y - ay - t * ey));
+  }
+  return d;
+}
 /** the inner group of a named wrapper, emptied for a new frame: the wrapper itself keeps the namer's
  *  hit pad, which a frame must not remove */
 function fresh(w) {
@@ -395,7 +512,7 @@ const NAMES = {
   tgfb: () => ['TGF-β', 'A calm-down and repair signal.'],
   csf1: () => ['CSF-1', 'A growth factor for macrophages, released in the tumor: it draws them in and pushes them toward repair.'],
   lactate: () => ['Lactate', 'Released by cancer cells that burn sugar fast; it pushes macrophages toward repair.'],
-  lowO2: () => ['Low oxygen', 'Far from a working blood supply: a condition of the place, not a molecule.'],
+  lowO2: () => ['Low oxygen', 'Far from a working blood supply: a condition of the place, not a molecule. It too pushes macrophages toward repair.'],
   rec: () => ['Its cytokines', 'Inflammatory cytokines and chemokines from the macrophage: they make the venule’s lining sticky and call neutrophils.'],
   neutrophil: () => ['Neutrophil', 'Called out of the blood by the macrophage’s cytokines, it crawls to the site.'],
   venule: () => ['Venule', 'A small vein, where white blood cells leave the blood.'],
@@ -413,7 +530,7 @@ const NAMES = {
   pdl1: () => ['PD-L1 and PD-1', 'PD-L1 on the macrophage meets PD-1, a brake receptor on the T cell.'],
   mhc1: () => ['MHC class I', 'The cancer cells still show fragments of their proteins on it; red: a mutant one.'],
   plus: (S) => ['“+” signal', S.ring ? 'The T cell is being activated.'
-    : `Hollow: the receptor reads the fragment, but ${S.tumor ? 'the calm-down signals and PD-L1 outweigh' : 'the calm-down signals outweigh'} it.`],
+    : `Dashed: the receptor reads the fragment, but ${S.tumor ? 'the calm-down signals and PD-L1 outweigh' : 'the calm-down signals outweigh'} it.`],
   minus: (S) => ['“−” signal', S.quiet ? 'The T cell is held back.'
     : 'Dashed: the calm-down signals are not reaching it. (IFN-γ also raises the brake PD-L1, not drawn here.)'],
   cancer: () => ['Cancer cells', 'They keep their MHC class I; their signals push the macrophage toward repair.'],
@@ -484,29 +601,42 @@ export default async function mount(fig, ctx) {
     const back = g(root), art = g(root), mid = g(root), front = g(root), labs = g(root, { class: 'ms-labels', style: 'pointer-events:none' });
     V = { G, L, labs, lab: null, labKey: null };
 
-    // the tissue that is always there: a venule (left), a vessel (right), a fibroblast and its collagen
+    // the tissue that is always there: a venule (left), a vessel (right), a fibroblast and its collagen.
+    // Each is drawn twice, faint and context: paint() shows the context look only while its job is done.
     const venW = g(back);
-    F.vesselAlong(venW, { c: F.spline(G.venule), w: G.vw, kind: 'blood', emph: 'context', rbc: G.rbcV });
+    V.venLo = g(venW); V.venHi = g(venW);
+    F.vesselAlong(V.venLo, { c: F.spline(G.venule), w: G.vw, kind: 'blood', emph: 'faint', rbc: G.rbcV });
+    F.vesselAlong(V.venHi, { c: F.spline(G.venule), w: G.vw, kind: 'blood', emph: 'context', rbc: G.rbcV });
     nm(venW, 'venule');
     const vesW = g(back);
-    F.vesselAlong(vesW, { c: F.spline(G.vessel), w: G.vw2 || G.vw, kind: 'blood', emph: 'context', rbc: G.rbcR, seed: 5 });
+    V.vesLo = g(vesW); V.vesHi = g(vesW);
+    V.vesParent = { c: F.spline(G.vessel), w: G.vw2 || G.vw };
+    F.vesselAlong(V.vesLo, { c: V.vesParent.c, w: V.vesParent.w, kind: 'blood', emph: 'faint', rbc: G.rbcR, seed: 5 });
+    F.vesselAlong(V.vesHi, { c: F.spline(G.vessel), w: G.vw2 || G.vw, kind: 'blood', emph: 'context', rbc: G.rbcR, seed: 5 });
     nm(vesW, 'vessel');
 
     // the tumor (faded by tu): a low-oxygen patch reaching the macrophage, cancer cells keeping their MHC I
     V.tumorBack = g(back);
     for (const pts of G.oxy) F.lowOxygen(V.tumorBack, { pts, compact: L.name === 'compact' });
+    // a pad of plate under the stipple's own name (buildLabels() sizes it), so no dot shows through
+    V.oxyPad = el('rect', { class: 'fk-ground', 'data-fk-ground': '', fill: INK.plate, width: 0, height: 0 }, V.tumorBack);
     nm(V.tumorBack, 'lowO2');
     V.tumorCells = g(mid);
     // the cells, then their MHC class I pins over every cell, each pin named on its own (a hit pad is a
-    // box: one round a cell's pins would cover the cell)
-    const cells = G.cancer.map(([x, y, r, seed, mhc]) => { const w = g(V.tumorCells); const c = F.cancerCell(w, { x, y, r, seed, mhc, emph: 'context' }); nm(w, 'cancer'); return c; });
+    // box: one round a cell's pins would cover the cell). A faint cell's pins are as pale as it is.
+    const cells = G.cancer.map(([x, y, r, seed, mhc, emph = 'context']) => { const w = g(V.tumorCells); const c = F.cancerCell(w, { x, y, r, seed, mhc, emph }); if (emph === 'faint') ghost(c); nm(w, 'cancer'); c.emph = emph; return c; });
     const pinsAll = g(V.tumorCells);
-    for (const c of cells) for (const pin of c.pins ? [...c.pins.children] : []) { const w = g(pinsAll); w.append(pin); nm(w, 'mhc1'); }
+    for (const c of cells) for (const pin of c.pins ? [...c.pins.children] : []) {
+      const w = g(pinsAll, c.emph === 'faint' ? { opacity: F.EMPH.faint } : {});
+      w.append(pin); nm(w, 'mhc1');
+    }
 
     // the fibroblast and up to eight collagen fibres under it (fibre 0 nearest it)
     const Fb = G.fib;
     const fibW = g(mid);
-    V.fib = F.fibroblast(fibW, { ...Fb, emph: 'context' });
+    V.fibLo = g(fibW); V.fibHi = g(fibW);
+    F.fibroblast(V.fibLo, { ...Fb, emph: 'faint' });
+    V.fib = F.fibroblast(V.fibHi, { ...Fb, emph: 'context' });
     nm(fibW, 'fibroblast');
     const ca = Math.cos(Fb.ang * D2R), sa = Math.sin(Fb.ang * D2R), half = Fb.len * 0.72, dy = 12 * k + Fb.w * 0.5 + 3.5 * G.colGap;
     const cx0 = Fb.x - sa * dy, cy0 = Fb.y + ca * dy;
@@ -515,14 +645,15 @@ export default async function mount(fig, ctx) {
     V.fibres = [...V.colW.firstChild.children];
     nm(V.colW, 'collagen');
 
-    // the neutrophils its cytokines call (crawling toward it): subject, and context in a tumor, where the
-    // tumour-associated macrophage's tone is near theirs (the subject look fades off the context one)
+    // the neutrophils its cytokines call (crawling toward it), drawn twice: at full strength while it
+    // recruits them, pale when one is left over (paint()). In a tumor they stay pale: the
+    // tumour-associated tone is near theirs.
     V.neut = G.neut.map(([x, y, pol], i) => {
       const w = g(mid), lo = g(w), hi = g(w);
       F.neutrophil(lo, { x, y, r: G.nr, state: 'crawling', polarity: pol, seed: 3 + i, emph: 'context' });
       const n = F.neutrophil(hi, { x, y, r: G.nr, state: 'crawling', polarity: pol, seed: 3 + i, emph: 'subject' });
       nm(w, 'neutrophil');
-      return { w, n, lo, hi };
+      return { w, n, hi };
     });
 
     // free bacteria queueing in from the upper left
@@ -552,16 +683,21 @@ export default async function mount(fig, ctx) {
     V.chips = W(front);
     V.plusW = W(V.chips, 'plus');
     V.minusW = W(V.chips, 'minus');
-    V.ifnW = G.ifn.map(() => W(front, 'ifng'));
+    V.ifnW = G.ifnAt.map(() => W(front, 'ifng'));
     const kindsN = ['il10', 'tgfb', 'il4', 'il10', 'tgfb', 'il4'], kindsT = ['csf1', 'il10', 'tgfb', 'lactate', 'csf1', 'tgfb'];
-    V.calmN = G.calm.map((_, i) => W(front, kindsN[i]));
-    V.calmT = G.calm.map((_, i) => W(front, kindsT[i]));
+    V.calmN = G.calmAt.map((_, i) => W(front, kindsN[i]));
+    V.calmT = G.calmAt.map((_, i) => W(front, kindsT[i]));
     V.calmKinds = [kindsN, kindsT];
     V.tumorSigW = G.tumorSig.map(([, , kind]) => W(front, kind));
     V.recW = TH.rec.map(() => W(front, 'rec'));
     V.vegfW = TH.vegf.map(() => W(front, 'vegf'));
     V.fibDotW = TH.fibDots.map(() => W(front, 'fibDots'));
     V.quietW = TH.quiet.map((_, i) => W(front, i % 2 ? 'ownTgfb' : 'ownIl10'));
+    // seeded offsets that loosen the files placed every frame (its cytokines, its signals for the sprout
+    // and the fibroblast, the tumor's file, its IL-10 and TGF-β), and a small turn for each mark that has
+    // a direction
+    V.jit = { rec: jogs(8, 41), vegf: jogs(5, 42), fib: jogs(4, 43), tum: jogs(10, 44), quiet: jogs(4, 45) };
+    V.turn = jogs(12, 46).map(([u]) => u * 18);
 
     paint(springs.s.x, springs.tu.x);
   }
@@ -580,6 +716,10 @@ export default async function mount(fig, ctx) {
 
     // ---- tumor parts
     F.setAlpha([V.tumorBack, V.tumorCells], tu);
+    // ---- idle tissue is faint: each part takes its context look as its job starts
+    F.setAlpha(V.venHi, clamp(sum(m.neut), 0, 1));
+    F.setAlpha(V.vesHi, clamp(m.grow * 4, 0, 1));
+    F.setAlpha(V.fibHi, clamp(sum(m.fibres), 0, 1));
 
     // ---- the macrophage: the subject at every s
     const macC = fresh(V.macW);
@@ -596,54 +736,61 @@ export default async function mount(fig, ctx) {
     V.M = Mx;
     contents(Mx, phago, m, tu);
 
-    // ---- signals arriving over the rim: danger (upper left), calm-down and repair (upper right)
-    const sig = { danger: [], calm: [] };
-    // (on the phone each kind stands in a cluster by its name, over the rim: G.ifnAt, G.calmAt)
-    G.ifn.forEach(([deg, out], i) => {
+    // ---- signals arriving over the rim: danger (upper left), calm-down and repair (upper right), each
+    //      kind in one straight file from its name to the rim (G.ifnAt, G.calmAt; slot 0 nearest the rim).
+    //      In a tumor the lane's marks take the tumor's kinds and, where the layout has one, their own
+    //      file from the rim to a cancer cell (G.tfile), two abreast: the lane's six marks nearest the rim,
+    //      the tumor's own (G.tumorSig) nearest the cell.
+    const tA = G.tfile ? Mx.edge(G.tfile.deg, G.tfile.out) : null;
+    const tFile = G.tfile ? fileOf(tA, G.tfile.to, 6 + 2 * Math.ceil(G.tumorSig.length / 2), G.tfile.abreast).map((q, i) => jog(q, tA, G.tfile.to, V.jit.tum[i], 4 * k, 3 * k)) : null;
+    // a mark with a direction turns a little, each its own way (V.turn)
+    const turned = (c, x, y, i) => g(c, { transform: `rotate(${fx(V.turn[i % V.turn.length])} ${fx(x)} ${fx(y)})` });
+    G.ifnAt.forEach(([x, y], i) => {
       const w = V.ifnW[i];
-      const [x, y] = G.ifnAt ? G.ifnAt[i] : Mx.edge(deg, out * k + (1 - k) * 8);
-      SIGNAL.ifng(fresh(w), x, y, sg);
+      SIGNAL.ifng(turned(fresh(w), x, y, i), x, y, sg);
       F.setAlpha(w, m.ifn[i]);
-      if (m.ifn[i] > 0.5) sig.danger.push([x, y]);
     });
-    G.calm.forEach(([deg, out], i) => {
-      const [x, y] = G.calmAt ? G.calmAt[i] : Mx.edge(deg, out * k + (1 - k) * 8);
+    G.calmAt.forEach(([x, y], i) => {
+      const cT = tFile ? tFile[i] : [x, y];
       for (const [j, w] of [[0, V.calmN[i]], [1, V.calmT[i]]]) {
-        SIGNAL[V.calmKinds[j][i]](fresh(w), x, y, sg, i);
+        const [X, Y] = j ? cT : [x, y];
+        SIGNAL[V.calmKinds[j][i]](turned(fresh(w), X, Y, 4 + i), X, Y, sg, i);
         F.setAlpha(w, m.calm[i] * (j ? tu : 1 - tu));
       }
-      if (m.calm[i] > 0.5) sig.calm.push([x, y]);
     });
-    G.tumorSig.forEach(([x, y, kind], i) => {
-      const w = V.tumorSigW[i];
-      SIGNAL[kind](fresh(w), x, y, sg, i + 2);
+    G.tumorSig.forEach(([x0, y0, kind], i) => {
+      const w = V.tumorSigW[i], [x, y] = tFile ? tFile[6 + i] : [x0, y0];
+      SIGNAL[kind](turned(fresh(w), x, y, 2 + i), x, y, sg, i + 2);
       F.setAlpha(w, tu);
-      if (tu > 0.5) sig.calm.push([x, y]);
     });
 
     // ---- free bacteria (fight work 1: microbes go in whole and end in pieces)
     V.free.forEach((b, i) => F.setAlpha(b.w, m.free[i]));
 
-    // ---- fight work 2: its cytokines run to the venule; neutrophils crawl back
-    const trail = (ws, a, b, ops, wob) => ws.map((w, i) => {
-      const t = (i + 0.5) / ws.length;
-      const x = a[0] + (b[0] - a[0]) * t + Math.sin(i * 2.1) * wob * k, y = a[1] + (b[1] - a[1]) * t + Math.cos(i * 1.7) * wob * k;
+    // ---- fight work 2: its cytokines run to the venule in one loose stream; neutrophils crawl back
+    const nudge = ([x, y], [u, v], amt) => [x + u * amt, y + v * amt];
+    const recA = Mx.edge(G.rec.deg, 14 * k);
+    V.recW.forEach((w, i) => {
+      const [x, y] = jog(lerp2(recA, G.rec.end, (i + 0.5) / V.recW.length), recA, G.rec.end, V.jit.rec[i], 7 * k, 6 * k);
       SIGNAL.own(fresh(w), x, y, sg, ownHex);
-      F.setAlpha(w, ops[i]);
-      return [x, y];
+      F.setAlpha(w, m.rec[i]);
     });
-    trail(V.recW, Mx.edge(G.rec.deg, 14 * k), G.rec.end, m.rec, 7);
-    V.neut.forEach((n, i) => { F.setAlpha(n.w, m.neut[i]); F.setAlpha(n.lo, tu > 0.002 ? 1 : 0); F.setAlpha(n.hi, 1 - tu); });
+    // the neutrophils: at full strength while it recruits them (both on their way), pale when one is
+    // left; in a tumor, recruited, they stand halfway (paler than the tumour-associated macrophage, whose
+    // tone is near theirs), and the one left over from the fight goes
+    const recK = clamp(sum(m.neut) - 1, 0, 1);
+    V.neut.forEach((n, i) => { F.setAlpha(n.w, m.neut[i] * (1 - tu * (1 - recK))); F.setAlpha(n.hi, recK * (1 - 0.45 * tu)); });
 
-    // ---- repair work 1: a capillary sprouts from the vessel along its signals (in a tumor, toward a cancer cell)
+    // ---- repair work 1: a capillary sprouts from the vessel along its signals (in a tumor, toward a
+    //      cancer cell); it stops short of the rim, outside the clear zone
     const Sp = G.sprout, root = Sp.root;
-    const toN = Mx.edge(Sp.deg, 8 * k);
+    const toN = Mx.edge(Sp.deg, Sp.stop);
     const viaN = Sp.viaN || [(root[0] + toN[0]) / 2, (root[1] + toN[1]) / 2 - 10 * k];
     const ptsN = quad(root, viaN, toN), ptsT = quad(root, Sp.via, Sp.to);
     const pts = blend(ptsN, ptsT, tu);
     const tipEnd = 0.9 * (1 - tu) + 1 * tu;
     V.spPts = pts.slice(0, Math.round((pts.length - 1) * tipEnd) + 1);
-    V.sp = sprout(fresh(V.sproutW), { pts: V.spPts, w: Sp.w, grow: m.grow, emph: 'subject' });
+    V.sp = sprout(fresh(V.sproutW), { pts: V.spPts, w: Sp.w, grow: m.grow, emph: 'context', parent: V.vesParent });
     // its signals for the sprout: on the path ahead of the tip (toward the cell); in a tumor, from its rim
     // toward the new branch
     const vegfN = [0.97, 0.85, 0.72, 0.59, 0.46], tipT = tipEnd * m.grow;
@@ -651,7 +798,7 @@ export default async function mount(fig, ctx) {
     V.vegfW.forEach((w, i) => {
       const pN = atT(ptsN, vegfN[i]);
       const pT = lerp2(vegfA, vegfB, (i + 0.5) / V.vegfW.length);
-      const [x, y] = lerp2(pN, pT, tu);
+      const [x, y] = nudge(lerp2(pN, pT, tu), V.jit.vegf[i], 5 * k);
       SIGNAL.own(fresh(w), x, y, sg, ownHex);
       const ahead = clamp((vegfN[i] - tipT - 0.03) / 0.04, 0, 1);
       F.setAlpha(w, m.vegf[i] * ((1 - tu) * ahead + tu));
@@ -662,8 +809,8 @@ export default async function mount(fig, ctx) {
     const fA = Mx.edge(G.fibDeg, 12 * k);
     V.fibDotW.forEach((w, i) => {
       const t = 1 - (i + 0.6) / (V.fibDotW.length + 0.4);   // slot 0 nearest the fibroblast
-      const [x, y] = lerp2(fA, fEnd, t);
-      SIGNAL.own(fresh(w), x + Math.sin(i * 2.3) * 4 * k, y + Math.cos(i * 1.9) * 4 * k, sg, ownHex);
+      const [x, y] = nudge(lerp2(fA, fEnd, t), V.jit.fib[i], 5 * k);
+      SIGNAL.own(fresh(w), x, y, sg, ownHex);
       F.setAlpha(w, m.fibDots[i]);
     });
     V.fibres.forEach((f, i) => F.setAlpha(f, m.fibres[i]));
@@ -694,9 +841,10 @@ export default async function mount(fig, ctx) {
         if (i === 0) ringAt = mp.head;
       }
       F.setAlpha(w, o);
+      // a receptor no MHC class II meets: paler (it reads nothing)
       const fw = V.tcrFree[i], fc = fresh(fw);
       if (o < 0.99) F.tcrPin(fc, { x: A.Q[0], y: A.Q[1], ang: A.qa, len: 9 * ps, cup: cupR });
-      F.setAlpha(fw, 1 - o);
+      F.setAlpha(fw, (1 - o) * F.EMPH.context);
       // the brake side: PD-L1 on the macrophage meets PD-1 on the T cell (the tumor only)
       const B = pair(i, -Tg.side);
       const pw = V.pdW[i], pc = fresh(pw);
@@ -720,8 +868,8 @@ export default async function mount(fig, ctx) {
       .reduce((a, b) => (Math.hypot(a[0] - Mx.x, a[1] - Mx.y) > Math.hypot(b[0] - Mx.x, b[1] - Mx.y) ? a : b));
     const qPts = quad(qA, qC, qB, 24);
     V.quietW.forEach((w, i) => {
-      const [x, y] = atT(qPts, 0.88 - i * 0.25), c = fresh(w);
-      if (i % 2) SIGNAL.tgfb(c, x, y, sg); else SIGNAL.own(c, x, y, sg, ownHex);
+      const [x, y] = nudge(atT(qPts, 0.88 - i * 0.25), V.jit.quiet[i], 3 * k), c = fresh(w);
+      if (i % 2) SIGNAL.tgfb(turned(c, x, y, 9 + i), x, y, sg); else SIGNAL.own(c, x, y, sg, ownHex);
       F.setAlpha(w, m.quiet[i]);
     });
     // the two signal chips beside the T cell
@@ -730,13 +878,14 @@ export default async function mount(fig, ctx) {
     V.chipP = chipP; V.chipM = chipM;
     const pC = fresh(V.plusW), mC = fresh(V.minusW);
     F.setAlpha(F.chip(pC, { x: chipP[0], y: chipP[1], r: Tg.chipR, sign: 1, state: 'on' }), m.ring);
-    F.setAlpha(F.chip(pC, { x: chipP[0], y: chipP[1], r: Tg.chipR, sign: 1, state: 'silent' }), 1 - m.ring);
+    // off is one mark for both signs: the empty dashed ring (FIGURE-AUDIT §4 rule 10)
+    F.setAlpha(F.chip(pC, { x: chipP[0], y: chipP[1], r: Tg.chipR, sign: 1, state: 'off' }), 1 - m.ring);
     const qOn = Math.max(m.quiet[0], m.pd);
     F.setAlpha(F.chip(mC, { x: chipM[0], y: chipM[1], r: Tg.chipR, sign: -1, state: 'on' }), qOn);
     F.setAlpha(F.chip(mC, { x: chipM[0], y: chipM[1], r: Tg.chipR, sign: -1, state: 'off' }), 1 - qOn);
 
     // ---- words on the stage
-    words(m, J, sig, tu);
+    words(m, J, tu);
 
     // once the springs come to rest, the keyboard stops and hit pads follow what is shown
     if (syncDue && springs.s.settled() && springs.tu.settled()) { syncDue = false; names.sync(); }
@@ -786,7 +935,7 @@ export default async function mount(fig, ctx) {
   // the cell is doing (jobs()): grey and bare at zero; a middle strength, bare, when one item is left; its
   // colour and its gloss when more are. The signal names follow the same rule. Labels are rebuilt only
   // when what they say changes; leaders follow their targets each frame.
-  function words(m, J, sig, tu) {
+  function words(m, J, tu) {
     const { G, L } = V, name = L.name, tumor = tu > 0.5;
     // only a phagosome left to show the killing: on narrow stages the label then needs a leader to it
     const onlyPh = m.cup < 0.5 && m.free[0] < 0.5;
@@ -797,13 +946,10 @@ export default async function mount(fig, ctx) {
       V.labs.replaceChildren();
       V.lab = buildLabels(name, G, m, J, tumor, macText);
     }
-    // leaders that follow what they name
-    const nearest = (pts, [x, y]) => pts.reduce((b, p) => (Math.hypot(p[0] - x, p[1] - y) < Math.hypot(b[0] - x, b[1] - y) ? p : b), pts[0]);
-    const T = V.lab.targets;
-    if (T.danger && sig.danger.length) V.lab.danger.retarget(nearest(sig.danger, T.danger));
-    if (T.calm && sig.calm.length) V.lab.calm.retarget(nearest(sig.calm, T.calm));
+    // leaders that follow what they name (the signal files start at their names: no leaders)
     const compact = name === 'compact';
-    if (V.lab.kills && J.kills && (name === 'desktop' || compact || onlyPh)) {
+    // a leader only at full strength (a job with one item left is named bare)
+    if (V.lab.kills && J.kills >= 2 && (name === 'desktop' || compact || onlyPh)) {
       const free = V.free.find((b, i) => m.free[i] > 0.5);
       const pc = V.ph.pieces;
       // on the phone the leader drops onto what it names; elsewhere it meets it from the side
@@ -816,19 +962,19 @@ export default async function mount(fig, ctx) {
       V.lab.kills.retarget(at, { via: e ? [[Math.max(e.x1 + 30, G.killsVia || 0), V.lab.kills.box.y1 + 10]] : [] });
     }
     if (V.lab.eaten && V.ph.eaten) V.lab.eaten.retarget(compact ? [V.ph.eaten[0], V.ph.eaten[1] - V.ph.eaten[2] - 1] : [V.ph.eaten[0] - V.ph.eaten[2] - 1, V.ph.eaten[1] + 2]);
-    if (V.lab.recruits && J.recruits) {
+    if (V.lab.recruits && J.recruits >= 2) {
       // the threshold jobs() counts by (level(): 0.5 and up), so a neutrophil at exactly 0.5 counts here too
       const vis = V.neut.filter((n, i) => m.neut[i] >= 0.5), box = V.lab.recruits.box;
       const lx = (box.x0 + box.x1) / 2, ly = compact ? (box.y0 + box.y1) / 2 : box.y0;
       const n = vis.reduce((b, q) => (Math.hypot(q.n.x - lx, q.n.y - ly) < Math.hypot(b.n.x - lx, b.n.y - ly) ? q : b), vis[0]);
       if (n) V.lab.recruits.retarget(n.n.edge(Math.atan2(ly - n.n.y, lx - n.n.x) / D2R, 2));
     }
-    if (compact && V.lab.rebuilds && J.rebuilds) {
+    if (compact && V.lab.rebuilds && J.rebuilds >= 2) {
       // up to the lowest fibre laid so far
       const last = V.fibres.filter((f, i) => m.fibres[i] > 0.5).pop();
       if (last) { const b = last.getBBox(), lb = V.lab.rebuilds.box; V.lab.rebuilds.retarget([clamp((lb.x0 + lb.x1) / 2, b.x + 6, b.x + b.width - 6), b.y + b.height + 3]); }
     }
-    if (V.lab.grows && J.grows && V.sp.tip) {
+    if (V.lab.grows && J.grows >= 2 && V.sp.tip) {
       // the nearest drawn point of the sprout, so the leader stays short
       const b = V.lab.grows.box, lx = (b.x0 + b.x1) / 2, ly = (b.y0 + b.y1) / 2;
       const n = Math.max(2, Math.round((V.spPts.length - 1) * m.grow) - 2);
@@ -838,9 +984,12 @@ export default async function mount(fig, ctx) {
   }
 
   function buildLabels(name, G, m, J, tumor, macText) {
-    const p = V.labs, o = { targets: {} };
-    // the middle strength: the job's own colour, paled toward the plate (still 4.6:1 or more on it)
-    const tint = (lv, full) => (lv >= 2 ? full : lv === 1 ? mix(full, INK.plate, 0.2) : INK.type3);
+    const p = V.labs, o = {};
+    // three strengths, darkest to palest in colour and in greyscale: its colour (gloss and leader) when
+    // at work; halfway between its colour and the off grey, bare, with one item left; a pale grey, bare,
+    // at zero (4.66:1 on the plate)
+    const OFF = mix(INK.type3, INK.plate, 0.08);
+    const tint = (lv, full) => (lv >= 2 ? full : lv === 1 ? mix(full, OFF, 0.5) : OFF);
     const job = (lv, opts) => F.label(p, { ...opts, fill: tint(lv, macText), gloss: lv >= 2 ? opts.gloss || [] : [] });
     const lane = (lv, opts) => F.label(p, { ...opts, fill: tint(lv, INK.type), gloss: lv >= 2 ? opts.gloss || [] : [] });
     const jobStacked = (lv, opts) => stacked(p, { ...opts, fill: tint(lv, macText), gloss: lv >= 2 ? opts.gloss || [] : [] });
@@ -849,59 +998,68 @@ export default async function mount(fig, ctx) {
     const mode = modeWord(m.s, tumor);
     const tumorFill = tone('cancer', 'subject').text;
     const cd4Fill = tone('cd4', 'subject').text;
-    const quietGloss = tumor ? ['PD-L1 meets PD-1, a brake;', 'IL-10, TGF-β'] : ['IL-10, TGF-β'];
-    const T = V.T, cP = V.chipP, cM = V.chipM;
+    const T = V.T, cP = V.chipP, cM = V.chipM, B = G.lab;
+    // in the tumor: the cell the branch reaches, named; the stipple named on itself
+    const tumorNames = (cancer, lowO2, anchor = 'start', twoLines = false) => {
+      if (twoLines) stacked(p, { x: cancer[0], y: cancer[1], anchor, names: ['Cancer', 'cells'], fill: tumorFill });
+      else F.label(p, { x: cancer[0], y: cancer[1], anchor, name: 'Cancer cells', fill: tumorFill });
+      const t = twoLines ? F.lines(p, lowO2[0], lowO2[1], ['Low', 'oxygen'], 'fk-caps', { lh: 15, fill: INK.type2 })
+        : F.text(p, lowO2[0], lowO2[1], 'Low oxygen', 'fk-caps', { anchor: 'middle', fill: INK.type2 });
+      // the stipple knocked out under its name
+      const b = t.getBBox(), pad = 5;
+      for (const [a, v] of Object.entries({ x: b.x - pad, y: b.y - pad + 1, width: b.width + 2 * pad, height: b.height + 2 * pad - 2, rx: 4 })) V.oxyPad.setAttribute(a, fx(v));
+    };
     if (name === 'desktop') {
-      F.label(p, { x: G.mac.x, y: 36, anchor: 'middle', name: macName, gloss: [mode], fill: macText });
-      o.danger = lane(J.danger, { x: 404, y: 62, anchor: 'end', name: 'Danger signals', gloss: ['microbes, IFN-γ'] });
-      o.targets.danger = J.danger ? [410, 80] : null;
-      if (!tumor) o.calm = lane(J.calm, { x: 748, y: 62, name: 'Calm-down and repair signals', gloss: ['IL-4, IL-13, IL-10, TGF-β'] });
-      else o.calm = F.label(p, { x: 748, y: 62, name: 'Signals in the tumor', gloss: ['CSF-1, IL-10, TGF-β,', 'lactate, low oxygen'], fill: tumorFill });
-      o.targets.calm = J.calm || tumor ? [746, 84] : null;
-      o.kills = job(J.kills, { x: 236, y: 186, anchor: 'end', name: 'Kills microbes', gloss: ['engulfs and digests them'] });
-      if (m.eaten > 0.5) o.eaten = F.label(p, { x: 236, y: 262, anchor: 'end', name: 'A dead neutrophil, eaten', fill: macText });
-      o.recruits = job(J.recruits, { x: 280, y: 640, name: 'Recruits more cells', gloss: ['its cytokines call neutrophils'] });
+      F.label(p, { x: G.mac.x, y: 32, anchor: 'middle', name: macName, gloss: [mode], fill: macText });
+      lane(J.danger, { x: 384, y: 50, anchor: 'end', name: 'Danger signals', gloss: ['microbes, IFN-γ'] });
+      if (!tumor) lane(J.calm, { x: 740, y: 50, name: 'Calm-down and repair signals', gloss: ['IL-4, IL-13, IL-10, TGF-β'] });
+      else F.label(p, { x: 740, y: 50, name: 'Signals in the tumor', gloss: ['CSF-1, IL-10, TGF-β, lactate'], fill: tumorFill });
+      if (tumor) tumorNames([912, 274], [1096, 284], 'end');
+      o.kills = job(J.kills, { x: 300, y: 232, anchor: 'end', name: 'Kills microbes', gloss: ['engulfs and digests them'] });
+      // under "Kills microbes" (over it, the grey job name would read as its gloss)
+      if (m.eaten > 0.5) o.eaten = F.label(p, { x: 300, y: 290, anchor: 'end', name: 'A dead neutrophil, eaten', fill: macText });
+      o.recruits = job(J.recruits, { x: 214, y: 592, name: 'Recruits more cells', gloss: ['its cytokines call neutrophils'] });
       job(J.activates, { x: cP[0] - 20, y: cP[1] - 3, anchor: 'end', name: 'Helps activate T cells', gloss: ['shows it a microbe’s fragment'] });
-      job(J.quiets, { x: cM[0] + 20, y: cM[1] - 3, name: 'Quiets T cells', gloss: quietGloss });
-      F.label(p, { x: T.x, y: T.y + T.r + 26, anchor: 'middle', name: 'Helper T cell', fill: cd4Fill });
-      o.grows = job(J.grows, { x: 846, y: 470, name: 'Helps grow blood vessels', gloss: [tumor ? 'a branch reaches the tumor' : 'a capillary sprouts toward it'] });
-      job(J.rebuilds, { x: 846, y: 664, name: 'Helps rebuild tissue', gloss: ['a fibroblast lays collagen'] });
+      job(J.quiets, { x: cM[0] + 20, y: cM[1] - 3, name: 'Quiets T cells', gloss: tumor ? ['PD-L1 meets PD-1, a brake;', 'IL-10, TGF-β'] : ['IL-10, TGF-β'] });
+      F.label(p, { x: T.x, y: T.y + T.r + 22, anchor: 'middle', name: 'Helper T cell', fill: cd4Fill });
+      o.grows = job(J.grows, { x: 866, y: 478, name: 'Helps grow blood vessels', gloss: [tumor ? 'a branch reaches the tumor' : 'a capillary sprouts toward it'] });
+      job(J.rebuilds, { x: 826, y: 598, anchor: 'end', name: 'Helps rebuild tissue', gloss: ['a fibroblast lays collagen'] });
     } else if (name === 'tablet') {
       // the T cell's jobs above and below it, its name beside it; glosses only on the signal names
-      const R = 584, x0 = 16;
-      F.label(p, { x: x0, y: 30, name: macName, gloss: [mode], fill: macText });
-      o.danger = lane(J.danger, { x: x0, y: 84, name: 'Danger signals', gloss: ['microbes, IFN-γ'] });
-      if (tumor) stacked(p, { x: R, y: 84, anchor: 'end', names: ['Signals in the tumor'], gloss: ['CSF-1, IL-10, TGF-β,', 'lactate, low oxygen'], fill: tumorFill });
-      else lane(J.calm, { x: R, y: 84, anchor: 'end', name: 'Calm-down and repair signals', gloss: ['IL-4, IL-13, IL-10, TGF-β'] });
-      o.kills = job(J.kills, { x: x0, y: 150, name: 'Kills microbes' });
+      F.label(p, { x: B.title[0], y: B.title[1], name: macName, gloss: [mode], fill: macText });
+      lane(J.danger, { x: B.danger[0], y: B.danger[1], name: 'Danger signals', gloss: ['microbes, IFN-γ'] });
+      if (tumor) F.label(p, { x: B.calm[0], y: B.calm[1], anchor: 'end', name: 'Signals in the tumor', gloss: ['CSF-1, IL-10, TGF-β, lactate'], fill: tumorFill });
+      else lane(J.calm, { x: B.calm[0], y: B.calm[1], anchor: 'end', name: 'Calm-down and repair signals', gloss: ['IL-4, IL-13, IL-10, TGF-β'] });
+      if (tumor) tumorNames(B.cancer, B.lowO2);
+      o.kills = job(J.kills, { x: B.kills[0], y: B.kills[1], name: 'Kills microbes' });
       if (m.eaten > 0.5) {
         // on two lines, clear of the last IFN-γ dimer over the rim (it stays to about 0.87)
-        o.eaten = F.label(p, { x: x0, y: 182, name: 'A dead neutrophil,', fill: macText });
-        F.lines(o.eaten.grp, x0, 182 + F.TYPE.nameToGloss, ['eaten'], 'fk-name', { fill: macText });
+        o.eaten = F.label(p, { x: B.eaten[0], y: B.eaten[1], name: 'A dead neutrophil,', fill: macText });
+        F.lines(o.eaten.grp, B.eaten[0], B.eaten[1] + F.TYPE.nameToGloss, ['eaten'], 'fk-name', { fill: macText });
       }
       jobStacked(J.activates, { x: cP[0] + 20, y: cP[1] - 3, names: ['Helps activate', 'T cells'] });
       F.label(p, { x: T.x + T.r + 12, y: T.y + 5, name: 'Helper T cell', fill: cd4Fill });
       job(J.quiets, { x: cM[0] + 20, y: cM[1] + 5, name: 'Quiets T cells' });
-      o.grows = jobStacked(J.grows, { x: 556, y: 642, anchor: 'end', names: ['Helps grow', 'blood vessels'] });
-      job(J.rebuilds, { x: 360, y: 700, anchor: 'middle', name: 'Helps rebuild tissue' });
-      o.recruits = job(J.recruits, { x: 44, y: 700, name: 'Recruits more cells' });
+      o.recruits = jobStacked(J.recruits, { x: B.recruits[0], y: B.recruits[1], anchor: 'middle', names: ['Recruits', 'more cells'] });
+      o.rebuilds = jobStacked(J.rebuilds, { x: B.rebuild[0], y: B.rebuild[1], anchor: 'middle', names: ['Helps rebuild', 'tissue'] });
+      o.grows = jobStacked(J.grows, { x: B.grows[0], y: B.grows[1], anchor: 'middle', names: ['Helps grow', 'blood vessels'] });
     } else {
-      // phones: every name beside what it names (G.lab), with a short leader where it is not touching
-      const B = G.lab;
+      // phones: every name beside what it names (G.lab); the job glosses are on their name cards
       F.label(p, { x: B.title[0], y: B.title[1], name: macName, gloss: [mode], fill: macText });
-      o.danger = lane(J.danger, { x: B.danger[0], y: B.danger[1], name: 'Danger signals', gloss: ['microbes, IFN-γ'] });
-      o.targets.danger = J.danger ? B.dangerTo : null;
-      if (tumor) o.calm = stacked(p, { x: B.calm[0], y: B.calm[1], anchor: 'end', names: ['Signals in the tumor'], gloss: ['CSF-1, IL-10, TGF-β,', 'lactate, low oxygen'], fill: tumorFill });
-      else o.calm = laneStacked(J.calm, { x: B.calm[0], y: B.calm[1], anchor: 'end', names: ['Calm-down and', 'repair signals'], gloss: ['IL-4, IL-13, IL-10, TGF-β'] });
-      o.targets.calm = J.calm || tumor ? B.calmTo : null;
-      o.kills = job(J.kills, { x: B.kills[0], y: B.kills[1], name: 'Kills microbes', gloss: ['engulfs and digests them'] });
+      lane(J.danger, { x: B.danger[0], y: B.danger[1], name: 'Danger signals', gloss: ['microbes, IFN-γ'] });
+      if (tumor) stacked(p, { x: B.calm[0], y: B.calm[1], anchor: 'end', names: ['Signals in the tumor'], gloss: ['CSF-1, IL-10, TGF-β,', 'lactate'], fill: tumorFill });
+      else laneStacked(J.calm, { x: B.calm[0], y: B.calm[1], anchor: 'end', names: ['Calm-down and', 'repair signals'], gloss: ['IL-4, IL-13, IL-10, TGF-β'] });
+      if (tumor) tumorNames(B.cancer, B.lowO2, 'end', true);
+      o.kills = job(J.kills, { x: B.kills[0], y: B.kills[1], name: 'Kills microbes' });
       if (m.eaten > 0.5) o.eaten = stacked(p, { x: B.eaten[0], y: B.eaten[1], names: ['A dead neutrophil,', 'eaten'], fill: macText });
       jobStacked(J.activates, { x: B.act[0], y: B.act[1], anchor: 'end', names: ['Helps activate', 'T cells'] });
       F.label(p, { x: B.tname[0], y: B.tname[1], anchor: 'end', name: 'Helper T cell', fill: cd4Fill });
       job(J.quiets, { x: B.quiets[0], y: B.quiets[1], anchor: 'end', name: 'Quiets T cells', gloss: tumor ? ['PD-L1 meets PD-1;', 'IL-10, TGF-β'] : ['IL-10, TGF-β'] });
-      o.recruits = jobStacked(J.recruits, { x: B.recruits[0], y: B.recruits[1], names: ['Recruits', 'more cells'], gloss: ['its cytokines', 'call neutrophils'] });
-      o.grows = jobStacked(J.grows, { x: B.grows[0], y: B.grows[1], anchor: 'end', names: ['Helps grow', 'blood vessels'], gloss: tumor ? ['a branch reaches', 'the tumor'] : ['a capillary', 'sprouts'] });
-      o.rebuilds = jobStacked(J.rebuilds, { x: B.rebuild[0], y: B.rebuild[1], names: ['Helps rebuild', 'tissue'], gloss: ['a fibroblast', 'lays collagen'] });
+      o.recruits = jobStacked(J.recruits, { x: B.recruits[0], y: B.recruits[1], names: ['Recruits', 'more cells'] });
+      o.rebuilds = jobStacked(J.rebuilds, { x: B.rebuild[0], y: B.rebuild[1], names: ['Helps rebuild', 'tissue'] });
+      // in the tumor the gloss stays, so the block stands two lines higher
+      const gy = tumor && J.grows >= 2 ? B.grows[1] - 2 * F.TYPE.glossStep : B.grows[1];
+      o.grows = jobStacked(J.grows, { x: B.grows[0], y: gy, anchor: 'end', names: ['Helps grow', 'blood vessels'], gloss: tumor ? ['a branch reaches', 'the tumor'] : [] });
     }
     return o;
   }

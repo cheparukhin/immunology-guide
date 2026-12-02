@@ -71,15 +71,15 @@
   },
   "ch02-macrophage-spectrum": {
     "desktop": {
-      "aspect": 1.6457,
+      "aspect": 1.7455,
       "extra": 275
     },
     "mobile": {
-      "aspect": 0.4881,
+      "aspect": 0.5857,
       "extra": 357
     },
     "tablet": {
-      "aspect": 0.8333,
+      "aspect": 0.9091,
       "extra": 274
     }
   },
@@ -104,7 +104,7 @@
     },
     "mobile": {
       "aspect": 0.3313,
-      "extra": 742
+      "extra": 721
     },
     "tablet": {
       "aspect": 0.7059,
@@ -226,7 +226,7 @@
   "ch04-three-signals": {
     "desktop": {
       "aspect": 1.6364,
-      "extra": 340
+      "extra": 321
     },
     "mobile": {
       "aspect": 0.3388,
@@ -234,7 +234,7 @@
     },
     "tablet": {
       "aspect": 0.7229,
-      "extra": 341
+      "extra": 322
     }
   },
   "ch05-brakes": {
