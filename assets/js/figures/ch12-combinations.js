@@ -17,8 +17,11 @@
 //               ✕ ≈ ✓. B's T cells are held in the stroma band; C has few T cells and an idle dendritic
 //               cell; D's cells carry no MHC pins. Anti-PD-1 caps PD-1 on every T cell with a drug Y.
 //   Readouts    the status line (✓ ≈ ✕), a three-zone tumor-control bar and the side effects, one row of
-//               tiles per treatment, end to end over three zones: words and tiers, "Illustrative, not
-//               measured" (rule 19), never numbers.
+//               tiles per treatment, end to end over three zones, each row's name inside one zone: words and
+//               tiers, "Illustrative, not measured" (rule 19), never numbers. With them, the tumor heading
+//               (its type and fault) and a key of every mark the state draws.
+//   Phones      the treatments, the key of the scene's marks and the heading run on under the ring; the scene
+//               follows them and takes the height left (its scale fits the stage), so no blank band opens.
 //   HTML        profile chips (a select on phones) and the profile's description; the prompt; the tray
 //               (seven tiles, at most three) with its count and Reset; a phone result strip; the outcome
 //               message, the footnote (always shown) and the trial cards, newest first.
@@ -47,18 +50,19 @@ const D2R = Math.PI / 180;
 const MOVE = F.EASE.move;
 const FADE = F.EASE.fade;
 
-const LAYOUTS = { desktop: { w: 1152, h: 672 }, tablet: { w: 600, h: 752 }, compact: { w: 328, h: 974 } };
+const LAYOUTS = { desktop: { w: 1152, h: 672 }, tablet: { w: 600, h: 836 }, compact: { w: 328, h: 992 } };
 
 // ------------------------------------------------------------------ words held here (rulings)
 const PROFILE_IDS = ['A', 'B', 'C', 'D'];
+// short, fault: the stage's tumor heading (its type and what is wrong with it)
 const PROFILE = {
-  A: { label: 'Inflamed but braked', mech: 'brake-on',
+  A: { label: 'Inflamed but braked', mech: 'brake-on', short: 'Inflamed but braked', fault: 'PD-L1 brakes its T cells',
     desc: 'T cells are inside and recognize the tumor, but PD-L1 brakes them.' },
-  B: { label: 'Excluded', mech: 'excluded',
+  B: { label: 'Excluded', mech: 'excluded', short: 'Excluded', fault: 'stroma holds T cells at its edge',
     desc: 'T cells are primed and reach the edge, but stroma keeps them there, and those that get in are braked.' },
-  C: { label: 'Desert', mech: 'no-scouts',
+  C: { label: 'Desert', mech: 'no-scouts', short: 'Desert', fault: 'few T cells are primed against it',
     desc: 'Little antigen is released, dendritic cells stay idle, few T cells are primed, and PD-L1 brakes those that arrive.' },
-  D: { label: 'Inflamed but hidden (MHC loss)', mech: 'shop-window',
+  D: { label: 'Inflamed but hidden (MHC loss)', mech: 'shop-window', short: 'Inflamed but hidden', fault: 'its cells lack MHC class I',
     desc: 'T cells arrive, but the cancer cells have lost MHC class I, and PD-L1 partly brakes the T cells that reach them.' },
 };
 const PROMPT = 'Pick a tumor and add up to three treatments. Which breaks can you repair, and what does it cost in side effects?';
@@ -130,6 +134,62 @@ const HOW = {
 const tx = (e) => F.tone(e).text;
 const tile = (id) => TRAY.find((t) => t.id === id);
 const ORDER = { broken: 0, weak: 1, ok: 2, skipped: 2, replaced: 2 };
+/** a line's step from the one above it: 15 px type (name, body) and 13 px gloss */
+const lineStep = (cls, prev) => (/fk-body/.test(cls) ? 18 : /fk-name|fk-body/.test(prev) ? 17 : 16);
+
+/** the hub's signal chips in a state: 'plus' | 'plusOff' | 'minus' | 'minusOff' (what drawHub draws) */
+function hubMarks(H) {
+  const s = new Set();
+  for (const sl of H.slots) {
+    if (!sl.who || !sl.docked) continue;
+    s.add(sl.plus === 'on' ? 'plus' : 'plusOff');
+    if (sl.minus) s.add(sl.minus === 'on' ? 'minus' : 'minusOff');
+  }
+  if (H.bystander) s.add('plusOff');
+  if (H.spares && !H.pd1 && H.pid === 'A') s.add('minus');
+  return s;
+}
+
+/** the key: each mark the state draws, with what it means. pieces: the ring's pieces too (phones name
+ *  them in the treatment rows, whose swatches are the pieces) */
+function keyItems(M, pieces) {
+  const ring = [], hub = [];
+  if (pieces) {
+    const on = M.links.filter((l) => l.kind);
+    if (on.some((l) => l.kind === 'bridge')) ring.push(['bridge', 'repairs']);
+    if (on.some((l) => l.kind === 'neck')) ring.push(['neck', 'repairs part-way']);
+    const fr = on.filter((l) => l.kind === 'frame');
+    if (fr.length) ring.push(['frame', fr.every((l) => l.b === 'ok') ? 'nothing to repair' : fr.every((l) => l.b !== 'ok') ? 'adds nothing' : 'changes nothing']);
+    if (M.also) ring.push(['ring3', 'helps a little']);
+  }
+  const mk = hubMarks(M.hub);
+  if (mk.has('plus')) hub.push(['plus', 'reads its target']);
+  if (mk.has('minus')) hub.push(['minus', 'braked by PD-L1']);
+  const lifted = mk.has('minusOff'), blind = mk.has('plusOff');
+  if (lifted || blind) hub.push(['off', lifted && blind ? 'no signal' : lifted ? 'brake lifted' : 'nothing to read']);
+  return { ring, hub };
+}
+
+/** a key's mark, its left edge at x and its middle at y: a piece (bridge, neck, frame), the ring round
+ *  badge 3, or a signal chip (s: its scale) */
+function keyGlyph(p, kind, x, y, s = 1) {
+  const w = 22 * s, h = 11 * s;
+  if (kind === 'bridge' || kind === 'neck') {
+    const hh = kind === 'neck' ? Math.max(4.5, h * 0.45) : h;
+    F.el('rect', { x: x + 1, y: y - hh / 2, width: w - 2, height: hh, rx: 1.2, fill: ROLE.drug.lit, stroke: ROLE.drug.line, 'stroke-width': 1.6 }, p);
+  } else if (kind === 'frame') {
+    F.el('rect', { x: x + 0.8, y: y - h / 2 - 0.6, width: w - 1.6, height: h + 1.2, rx: 1.5, fill: INK.plate, stroke: ROLE.drug.line, 'stroke-width': 1.6 }, p);
+    F.el('rect', { x: x + 2.6, y: y - h / 2 + 1.2, width: w - 5.2, height: h - 2.4, rx: 1, fill: 'none', stroke: ROLE.drug.lit, 'stroke-width': 2 }, p);
+  } else if (kind === 'ring3') {
+    const r = 7.5 * s;
+    F.el('circle', { cx: x + w / 2, cy: y, r: r + 3.6, fill: 'none', stroke: ROLE.drug.line, 'stroke-width': 3.8 }, p);
+    F.el('circle', { cx: x + w / 2, cy: y, r: r + 3.6, fill: 'none', stroke: ROLE.drug.lit, 'stroke-width': 1.9 }, p);
+    F.badge(p, x + w / 2, y, 3, { fill: INK.type2, r });
+  } else {
+    const sign = kind === 'minus' ? -1 : 1;
+    F.chip(p, { x: x + w / 2, y, r: 6.8 * s, sign, state: kind === 'off' ? 'off' : 'on' });
+  }
+}
 
 // ------------------------------------------------------------------ geometry per layout
 // W: the ring (loop()); road, neck: link widths; br: badge radius; lab: label radius; ang: a step's label
@@ -142,22 +202,28 @@ function geom(name) {
       W: { kind: 'circle', cx: 430, cy: 328, R: 224 }, road: 40, neck: 12, br: 14, lab: 258, ang: { 3: 30 },
       place: { node: [8, 262, 'start'], blood: [52, 262, 'start'], tumor: [167.1, 262, 'end'] },
       zones: ['keeps growing', 'partial control', 'strong response'],
-      spur: { len: 50, r: 16, txt: ['join here: steps 1–3 not needed'] },
+      spur: { len: 50, r: 16, txt: ['join here;', 'steps 1–3 not needed'] },
       hub: { cx: 430, cy: 328, k: 1 },
       note: [1128, 34, 'end'],
+      sub: 'fk-body',
+      head: { mode: 'panel', x: 814, y: 70 },
       read: { mode: 'side', x: 814, w: 314, y: 150 },
+      key: { x: 814, w: 314, caps: true },
     };
   }
   if (name === 'tablet') {
     return {
       name, narrow: false,
-      W: { kind: 'circle', cx: 300, cy: 272, R: 184 }, road: 34, neck: 10, br: 13, lab: 214, ang: { 2: -27, 3: 30, 6: 207 },
+      W: { kind: 'circle', cx: 300, cy: 300, R: 184 }, road: 34, neck: 10, br: 13, lab: 214, ang: { 2: -27, 3: 30, 6: 207 },
       place: { node: [12, 214, 'start', true], blood: [53, 216, 'start'], tumor: [165, 216, 'end'] },
       zones: ['growing', 'partial', 'strong'],
       spur: { len: 40, r: 14, txt: ['join here;', 'steps 1–3 not needed'] },
-      hub: { cx: 300, cy: 272, k: 0.78 },
+      hub: { cx: 300, cy: 300, k: 0.78 },
       note: [584, 24, 'end'],
-      read: { mode: 'below', y: 588, cols: [[16, 268], [316, 268]] },
+      sub: 'fk-gloss',
+      head: { mode: 'line', x: 16, y: 26, w: 404 },
+      read: { mode: 'below', y: 616, cols: [[16, 268], [316, 268]] },
+      key: { x: 16, w: 268, caps: false },
     };
   }
   return {
@@ -166,10 +232,11 @@ function geom(name) {
     place: null,
     zones: ['growing', 'partial', 'strong'],
     spur: { len: 22, r: 9, txt: null },
-    hub: { cx: 164, cy: 584, k: 0.75 },
+    hub: { cx: 164, cy: 584, k: 0.75 },   // cy: set per state, under the key (phoneBand)
     note: [312, 20, 'end'],
+    sub: 'fk-gloss',
     key: { x: 16, y: 300 },
-    read: { mode: 'stack', x: 16, w: 296, y: 752 },
+    read: { mode: 'stack', x: 16, w: 296, y: 752 },   // y: set per state, under the scene
   };
 }
 
@@ -359,7 +426,7 @@ function hubPlan(pid, ev, picked) {
 
 // ------------------------------------------------------------------ module CSS (the HTML around the stage)
 const CSS = `
-[data-figure="${ID}"] .fk-svg text.c12-strong { font-weight: 600; }
+[data-figure="${ID}"] .fk-svg :is(text, tspan).c12-strong { font-weight: 600; }
 [data-figure="${ID}"] .c12-labels { transition: opacity 0.2s ease-out; }
 [data-figure="${ID}"] .c12-labels.is-off { opacity: 0 !important; }
 @media (prefers-reduced-motion: reduce) { [data-figure="${ID}"] .c12-labels { transition: none; } }
@@ -570,6 +637,14 @@ export default async function mount(fig, ctx) {
 
   // ---------------------------------------------------------------- views and transitions
   function finish() { if (tl) { const t = tl; tl = null; t.progress(1); t.kill(); } }
+  /** a text's width in the stage's type (parts: a string or tspans) */
+  function measure(parts, cls) {
+    const t = F.text(E.root, 0, -50, parts, cls);
+    let w = 0;
+    try { w = t.getComputedTextLength(); } catch { w = (typeof parts === 'string' ? parts : parts.map((q) => q[0]).join('')).length * 7; }
+    t.remove();
+    return w;
+  }
 
   function show({ animate = false, kind = 'profile', initial = false } = {}) {
     const M = model(S.pid, S.picked);
@@ -619,8 +694,19 @@ export default async function mount(fig, ctx) {
     F.fade(T, v.base, 1, t0, 0.4);
     F.fade(T, prev.base, 0, t0 + 0.25, 0.35);
     F.fade(T, prev.pieceL, 0, t0 + 0.25, 0.35);
+    // phones: the scene follows the key under the ring and takes the height left, so old and new glide
+    // (and scale) together to the new place first
+    const moved = v.cy != null && prev.cy != null && (Math.abs(v.cy - prev.cy) > 0.5 || Math.abs(v.k - prev.k) > 0.002);
+    if (moved) {
+      const cx = E.G.hub.cx, at = (cyA, s, cyB) => `translate(${F.fx(cx)} ${F.fx(cyA)}) scale(${s.toFixed(4)}) translate(${F.fx(-cx)} ${F.fx(-cyB)})`;
+      const rd = (q) => q.readY;
+      T.fromTo(v.hub, { attr: { transform: at(prev.cy, prev.k / v.k, v.cy) } }, { attr: { transform: at(v.cy, 1, v.cy) }, duration: 0.45, ease: MOVE }, t0);
+      T.fromTo(prev.hub, { attr: { transform: at(prev.cy, 1, prev.cy) } }, { attr: { transform: at(v.cy, v.k / prev.k, prev.cy) }, duration: 0.45, ease: MOVE }, t0);
+      T.fromTo(v.read, { attr: { transform: `translate(0 ${F.fx(rd(prev) - rd(v))})` } }, { attr: { transform: 'translate(0 0)' }, duration: 0.45, ease: MOVE }, t0);
+      T.fromTo(prev.read, { attr: { transform: 'translate(0 0)' } }, { attr: { transform: `translate(0 ${F.fx(rd(v) - rd(prev))})` }, duration: 0.45, ease: MOVE }, t0);
+    }
     // the hub answers: it fades in place, the drug's Ys land on PD-1
-    const th = t0 + (profile ? 0.1 : 0.2);
+    const th = t0 + (profile ? 0.1 : 0.2) + (moved ? 0.25 : 0);
     F.fade(T, v.hub, 1, th, 0.45);
     F.fade(T, prev.hub, 0, th + 0.3, 0.35);
     if (M.hub.pd1 && !P.hub.pd1 && !profile) {
@@ -645,6 +731,7 @@ export default async function mount(fig, ctx) {
     for (const q of v.pieces) { F.setAlpha(q.grp, 1); for (const p of q.paths) { p.removeAttribute('stroke-dasharray'); p.removeAttribute('stroke-dashoffset'); } }
     if (v.spur) { F.setAlpha(v.spur.cell, 1); for (const p of v.spur.paths) { p.removeAttribute('stroke-dasharray'); p.removeAttribute('stroke-dashoffset'); } }
     for (const y of v.ys) gsap.set(y.grp, { x: 0, y: 0 });
+    if (v.cy != null) { v.hub.removeAttribute('transform'); v.read.removeAttribute('transform'); }
     v.bar.set(v.M.ev.control);
     if (prev && prev !== v) prev.root.remove();
     if (sync) names.sync();
@@ -663,15 +750,28 @@ export default async function mount(fig, ctx) {
 
   /** one state's whole picture: { root, base, pieceL, hub, read, pieces, pieceAt, spur, ys, bar, M } */
   function buildView(M) {
-    const G = E.G;
+    let G = E.G;
     const root = F.g(E.layer, { class: 'c12-view', 'data-view': `${M.pid}-${M.picked.join('-') || 'none'}` });
     const base = F.g(root), pieceL = F.g(root), hub = F.g(root), read = F.g(root);
-    const v = { root, base, pieceL, hub, read, pieces: [], pieceAt: new Map(), spur: null, ys: [], bar: null, M };
+    const v = { root, base, pieceL, hub, read, pieces: [], pieceAt: new Map(), spur: null, ys: [], bar: null, M, cy: null };
     // the ring's layers, back to front: road, pieces (own layer), marks, badges, words
     const road = F.g(base), marks = F.g(base), badges = F.g(base), words = F.g(base, { class: 'c12-labels' });
     drawRing(v, M, G, { road, marks, badges, words });
+    if (G.narrow) {
+      // phones: the treatments, the key of the scene's marks and the tumor's heading run on from the ring;
+      // the scene follows them and takes the height left above the readouts (its scale k: the label's last
+      // line sits 172k above its centre, its lowest chip 190k below, the readouts 14 under that)
+      const last = phoneBand(v, M, G, words);
+      const Rd = 78 + 12 + trayPlan(M, G, { x: G.read.x, w: G.read.w }).hh + 26;
+      const room = E.L.h - 8 - last - 14 - Rd;
+      const k = Math.max(0.6, Math.min(0.9, room / 362));
+      const cy = last + 172 * k, gap = 14 + Math.max(0, Math.min(18, room - 362 * k));
+      G = { ...G, hub: { ...G.hub, cy, k }, read: { ...G.read, y: cy + 190 * k + gap } };
+      v.cy = cy; v.k = k; v.readY = G.read.y;
+    }
     drawHub(v, M, G);
     drawReadouts(v, M, G);
+    if (!G.narrow) drawLegend(v, M, G);
     return v;
   }
 
@@ -682,9 +782,9 @@ export default async function mount(fig, ctx) {
     const pad = (G.br + (G.narrow ? 4 : 7)) / stepLen;
     const arcOf = (k) => (m = 0) => Lp.pts(k - 1 + pad - m / stepLen, k - pad + m / stepLen, 0, 32);
     const tones = {
-      tumor: F.mix(F.ramp('cancer').wash, F.ramp('cancer').body, 0.34),
-      node: F.mix(F.ramp('lymph').wash, F.ramp('lymph').body, 0.48),
-      blood: F.mix(F.ramp('rbc').wash, F.ramp('rbc').body, 0.27),
+      tumor: F.mix(F.ramp('cancer').wash, F.ramp('cancer').body, 0.46),
+      node: F.mix(F.ramp('lymph').wash, F.ramp('lymph').body, 0.64),
+      blood: F.mix(F.ramp('rbc').wash, F.ramp('rbc').body, 0.4),
     };
     const placeAt = (pos) => { const u = ((pos % 7) + 7) % 7; return u >= 1 && u < 2.5 ? 'node' : u >= 2.5 && u < 3.5 ? 'blood' : 'tumor'; };
     // a link in its place colours, split where the place changes (ground: the step's name is beside it)
@@ -695,8 +795,8 @@ export default async function mount(fig, ctx) {
       }
     };
     const chevron = (p, k, color) => {
-      const hh = G.narrow ? 3.4 : 5, [mx, my] = Lp.at(k - 0.5), dir = Lp.ang(k - 0.5) + 90, tip = F.polar(mx, my, hh * 0.7, dir);
-      F.el('path', { d: F.polyD([F.polar(tip[0], tip[1], hh * 1.6, dir + 148), tip, F.polar(tip[0], tip[1], hh * 1.6, dir - 148)]), fill: 'none', stroke: color, 'stroke-width': G.narrow ? 1.4 : 1.8, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, p);
+      const hh = G.narrow ? 4.2 : G.name === 'tablet' ? 6.4 : 7.2, [mx, my] = Lp.at(k - 0.5), dir = Lp.ang(k - 0.5) + 90, tip = F.polar(mx, my, hh * 0.7, dir);
+      F.el('path', { d: F.polyD([F.polar(tip[0], tip[1], hh * 1.6, dir + 142), tip, F.polar(tip[0], tip[1], hh * 1.6, dir - 142)]), fill: 'none', stroke: color, 'stroke-width': G.narrow ? 1.8 : 2.6, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, p);
     };
     for (const lk of M.links) {
       const { k, b, skipped, kind } = lk;
@@ -714,7 +814,7 @@ export default async function mount(fig, ctx) {
         names.add(q.top, { kind: `piece${k}`, name: nm, gloss: gl, fill: ROLE.drug.text, label: `${nm} on step ${k}` });
       }
       const whole = b !== 'broken' || kind === 'bridge' || kind === 'neck';
-      if (whole && !skipped) chevron(marks, k, kind === 'bridge' || kind === 'neck' ? ROLE.drug.line : INK.type3);
+      if (whole && !skipped) chevron(marks, k, kind === 'bridge' || kind === 'neck' ? ROLE.drug.line : INK.type2);
       if (lk.n === 'broken') {
         const pos = k - 1 + pad + (G.narrow ? 9 : 15) / stepLen, [x, y] = Lp.at(pos);
         blockMark(marks, { x, y, dir: Lp.tan(pos), len: G.road - (G.narrow ? 2 : 6), stem: G.narrow ? 7 : 11, w: G.narrow ? 2.6 : 3.2 });
@@ -731,9 +831,9 @@ export default async function mount(fig, ctx) {
       names.add(cell, { kind: 'spur', name: NAMES.spur[0], gloss: NAMES.spur[1], fill: ROLE.drug.text });
       v.spur = { paths: sp.paths, cell, at: [cx, cy] };
       if (G.spur.txt) {
-        const tx0 = cx + G.spur.r + 10;
+        const tx0 = cx + G.spur.r + 10, sub = G.sub;
         F.text(words, tx0, cy - 2, 'Engineered killers', 'fk-name', { fill: ROLE.drug.text });
-        F.lines(words, tx0, cy + 15, G.spur.txt, 'fk-gloss', { fill: INK.type2 });
+        F.lines(words, tx0, cy - 2 + lineStep(sub, 'fk-name'), G.spur.txt, sub, { fill: INK.type2, lh: lineStep(sub, sub) });
       }
     }
     // anti-PD-1's lesser site: a thin ochre ring round badge 3
@@ -749,22 +849,29 @@ export default async function mount(fig, ctx) {
       F.badge(grp, x, y, k, { fill: lk.n === 'broken' ? INK.type : lk.skipped ? INK.type3 : INK.type2, r: G.br });
       names.add(grp, { kind: `step${k}`, name: `Step ${k} · ${STEPS[k - 1].short}`, gloss: stepGloss(M, lk), fill: INK.type, label: `Step ${k}, ${STEPS[k - 1].short}` });
     }
-    // words: each step's name outside its own stretch, its state and its treatments under it
-    const blocks = [];
+    // words: each step's name outside its own stretch, its state ("Infiltration · weak") and its treatments
+    // under it, each with what it did there
+    const blocks = [], sub = G.sub;
     for (const lk of M.links) {
       const k = lk.k;
       const a = G.ang[k] ?? Lp.ang(k - 0.5);
       const ls = [];
-      ls.push([STEPS[k - 1].short, G.narrow ? 'fk-gloss c12-strong' : 'fk-name', lk.skipped ? INK.type3 : lk.n === 'ok' || lk.n === 'replaced' ? INK.type2 : INK.type]);
-      if (lk.n === 'broken' || lk.n === 'weak') ls.push([lk.n, 'fk-gloss', ROLE.brake.text]);
-      if (!G.narrow) {
+      const nm = STEPS[k - 1].short, nmFill = lk.skipped ? INK.type3 : lk.n === 'ok' || lk.n === 'replaced' ? INK.type2 : INK.type;
+      const state = lk.n === 'broken' || lk.n === 'weak' ? lk.n : null;
+      if (G.narrow) {
+        ls.push([nm, 'fk-gloss c12-strong', nmFill]);
+        if (state) ls.push([state, 'fk-gloss', ROLE.brake.text]);
+      } else {
+        // the state on the name's line; on two lines where that line is too wide
+        if (state) ls.push({ parts: [[nm, 'fk-name', nmFill], [' · ', sub, INK.type3], [state, sub, ROLE.brake.text]], cls: 'fk-name', alt: [[nm, 'fk-name', nmFill], [state, sub, ROLE.brake.text]] });
+        else ls.push([nm, 'fk-name', nmFill]);
         for (const gp of lk.groups) {
           const joined = gp.names.join(' + ');
           if (gp.names.length > 1 && joined.length <= 24) ls.push([joined, 'fk-name', ROLE.drug.text]);
-          else for (const nm of gp.names) ls.push([nm, 'fk-name', ROLE.drug.text]);
-          ls.push([gp.res, 'fk-gloss', INK.type2]);
+          else for (const q of gp.names) ls.push([q, 'fk-name', ROLE.drug.text]);
+          ls.push([gp.res, sub, INK.type2]);
         }
-        if (k === 3 && M.also) ls.push(['anti-PD-1 helps a little', 'fk-gloss', ROLE.drug.text]);
+        if (k === 3 && M.also) ls.push(['anti-PD-1 helps a little', sub, ROLE.drug.text]);
       }
       const bg = F.g(words);
       block(bg, F.polar(W.cx, W.cy, G.lab, a), a, ls);
@@ -785,26 +892,30 @@ export default async function mount(fig, ctx) {
         }
       }
     }
-    // phones: the treatments in a key under the ring, each with the mark it lays
-    if (G.key) drawKey(v, M, G, words);
   }
 
-  /** a block of lines [str, cls, fill] beside the ring at point (x, y), angle a (deg): set outward; a line
-   *  too wide for the plate breaks at a space */
+  /** a block of lines beside the ring at point (x, y), angle a (deg), set outward in one aligned column.
+   *  A line is [str, cls, fill] (too wide for the plate, it breaks at a space) or { parts, cls, alt }
+   *  (tspans; too wide, it is set as the lines in alt) */
   function block(p, [x, y], a, ls0) {
     const c = Math.cos(a * D2R), s = Math.sin(a * D2R);
     const anchor = c > 0.3 ? 'start' : c < -0.3 ? 'end' : 'middle';
     const Wd = E.L.w, room = anchor === 'start' ? Wd - 24 - x : anchor === 'end' ? x - 24 : 2 * Math.min(x - 10, Wd - 10 - x);
-    const width = (str, cls) => { const t = F.text(p, 0, 0, str, cls); let w = 0; try { w = t.getComputedTextLength(); } catch { w = str.length * 7; } t.remove(); return w; };
     const ls = [];
     for (const L of ls0) {
-      if (!L[0].includes(' ') || width(L[0], L[1]) <= room) { ls.push(L); continue; }
-      const wd = L[0].split(' ');
+      if (!Array.isArray(L)) {
+        if (measure(L.parts, L.cls) <= room || !L.alt) ls.push({ parts: L.parts, cls: L.cls });
+        else for (const [s0, c0, f0] of L.alt) ls.push({ parts: s0, cls: c0, fill: f0 });
+        continue;
+      }
+      const [str, cls, fill] = L;
+      if (!str.includes(' ') || measure(str, cls) <= room) { ls.push({ parts: str, cls, fill }); continue; }
+      const wd = str.split(' ');
       let i = wd.length - 1;
-      while (i > 1 && width(wd.slice(0, i).join(' '), L[1]) > room) i--;
-      ls.push([wd.slice(0, i).join(' '), L[1], L[2]], [wd.slice(i).join(' '), L[1], L[2]]);
+      while (i > 1 && measure(wd.slice(0, i).join(' '), cls) > room) i--;
+      ls.push({ parts: wd.slice(0, i).join(' '), cls, fill }, { parts: wd.slice(i).join(' '), cls, fill });
     }
-    const steps = ls.map((l, i) => (i === 0 ? 0 : ls[i - 1][1] === 'fk-name' ? 17 : 16));
+    const steps = ls.map((l, i) => (i === 0 ? 0 : lineStep(l.cls, ls[i - 1].cls)));
     const span = steps.reduce((q, d) => q + d, 0);
     let y0;
     if (anchor === 'middle') y0 = s < 0 ? y - span - 2 : y + 11;
@@ -819,8 +930,12 @@ export default async function mount(fig, ctx) {
       const half = dy < rOut ? Math.sqrt(rOut * rOut - dy * dy) : 0;
       return anchor === 'start' ? Math.max(x, W.cx + half) : Math.min(x, W.cx - half);
     };
+    // one column: every line at the x that clears the ring for all of them
     let yy = y0;
-    ls.forEach(([str, cls, fill], i) => { yy += steps[i]; F.text(p, clearX(yy), yy, str, cls, { anchor, fill }); });
+    const ys = steps.map((d) => (yy += d));
+    const xs = ys.map(clearX);
+    const xu = anchor === 'start' ? Math.max(...xs) : anchor === 'end' ? Math.min(...xs) : x;
+    ls.forEach((l, i) => F.text(p, xu, ys[i], l.parts, l.cls, { anchor, fill: l.fill }));
   }
 
   function stepGloss(M, lk) {
@@ -837,39 +952,101 @@ export default async function mount(fig, ctx) {
     return out.join(' ');
   }
 
-  /** phones: one row per treatment: its mark, its name and what it did */
-  function drawKey(v, M, G, words) {
-    const { x, y } = G.key;
-    let yy = y;
+  /** phones, under the ring: one row per treatment (its piece, its name and what it did, on one line where it
+   *  fits), then the key of the scene's marks and the tumor's heading. Returns the baseline of the scene
+   *  label's last line: the scene follows them, so no blank band opens between the key and the scene. */
+  function phoneBand(v, M, G, words) {
+    const x = G.key.x, wd = E.L.w - 2 * x, tx0 = x + 28;
+    let y = G.key.y;
     const rows = [];
     for (const id of M.picked) {
       const t = tile(id);
       if (id === 'engineered') { rows.push({ kind: 'bridge', name: t.label, res: 'join at 4: no priming, no MHC' }); continue; }
       const on = M.links.filter((lk) => lk.acting.includes(id));
-      const parts = on.map((lk) => {
-        const gp = lk.groups.find((q) => q.ids.includes(id));
-        const r = gp ? gp.res : '';
-        return r === 'repairs it' || r === 'repair it' ? `repairs ${lk.k}` : r === 'part-way' ? `${lk.k} part-way` : r === 'nothing to repair' ? `nothing to repair at ${lk.k}` : `adds nothing at ${lk.k}`;
-      });
+      // what it did, step by step, the steps with the same result named together ("nothing to repair at 4 and 5")
+      const by = new Map();
+      for (const lk of on) {
+        const gp = lk.groups.find((q) => q.ids.includes(id)), r = gp ? gp.res : '';
+        const key = r === 'repairs it' || r === 'repair it' ? 'fix' : r === 'part-way' ? 'part' : r === 'nothing to repair' ? 'none' : 'nil';
+        by.set(key, [...(by.get(key) || []), lk.k]);
+      }
+      const ks = (a) => a.join(' and ');
+      const parts = [...by].map(([key, a]) => (key === 'fix' ? `repairs ${ks(a)}` : key === 'part' ? `${ks(a)} part-way` : key === 'none' ? `nothing to repair at ${ks(a)}` : `adds nothing at ${ks(a)}`));
       if (id === 'anti-pd1' && M.also) parts.push('helps 3 a little');
       const kind = on.some((lk) => lk.kind === 'bridge') ? 'bridge' : on.some((lk) => lk.kind === 'neck') ? 'neck' : 'frame';
       rows.push({ kind, name: t.label, res: parts.join('; ') });
     }
-    if (!rows.length) { F.text(words, x, yy, 'No treatment chosen', 'fk-gloss', { fill: INK.type3 }); return; }
+    if (!rows.length) { F.text(words, x, y, 'No treatment chosen', 'fk-gloss', { fill: INK.type3 }); y += 20; }
     for (const r of rows) {
-      const sw = F.g(words);
-      if (r.kind === 'frame') {
-        F.el('rect', { x: x + 0.8, y: yy - 11.2, width: 18.4, height: 12.4, rx: 1.5, fill: INK.plate, stroke: ROLE.drug.line, 'stroke-width': 1.6 }, sw);
-        F.el('rect', { x: x + 2.6, y: yy - 9.4, width: 14.8, height: 8.8, rx: 1, fill: 'none', stroke: ROLE.drug.lit, 'stroke-width': 2 }, sw);
-      } else {
-        const hh = r.kind === 'neck' ? 5 : 10;
-        F.el('rect', { x: x + 1, y: yy - 5 - hh / 2, width: 18, height: hh, rx: 1.2, fill: ROLE.drug.lit, stroke: ROLE.drug.line, 'stroke-width': 1.6 }, sw);
-      }
-      F.text(words, x + 28, yy, r.name, 'fk-gloss', { fill: ROLE.drug.text }).classList.add('c12-strong');
-      yy += 17;
-      F.text(words, x + 28, yy, r.res, 'fk-gloss', { fill: INK.type2 });
-      yy += 21;
+      keyGlyph(F.g(words), r.kind, x - 2, y - 4.5, 0.9);
+      const one = [[r.name, 'fk-gloss c12-strong', ROLE.drug.text], [`: ${r.res}`, 'fk-gloss', INK.type2]];
+      if (measure(one, 'fk-gloss') <= wd - 28) { F.text(words, tx0, y, one, 'fk-gloss'); y += 21; continue; }
+      F.text(words, tx0, y, r.name, 'fk-gloss c12-strong', { fill: ROLE.drug.text });
+      F.text(words, tx0, y + 16, r.res, 'fk-gloss', { fill: INK.type2 });
+      y += 37;
     }
+    // the scene's heading and the key of its marks go with the scene (they glide with it)
+    const lay = F.g(v.hub, { class: 'c12-labels' });
+    const { hub: items } = keyItems(M, false);
+    if (items.length) {
+      y += 4;
+      let xx = x;
+      for (const [kind, str] of items) {
+        const w = 26 + measure(str, 'fk-gloss');
+        if (xx > x && xx + w > x + wd) { xx = x; y += 21; }
+        keyGlyph(lay, kind, xx - 2, y - 4.5, 0.9);
+        F.text(lay, xx + 24, y, str, 'fk-gloss', { fill: INK.type2 });
+        xx += w + 14;
+      }
+      y += 21;
+    }
+    y += 6;
+    y = tumorHead(lay, M, x, y, wd, 'fk-gloss');
+    // the hub's own label, over the scene (drawHub sets it from the scene's centre)
+    const H = M.hub, L = H.label;
+    const g = H.car && H.kill === 2 && L.gloss.length > 1 ? 1 : L.gloss.length;
+    return y + 24 + (g ? 16 * g + 1 : 0);
+  }
+
+  /** the tumor's heading: "TUMOR  Excluded · stroma keeps the T cells at its edge", on one line where it fits
+   *  in width wd, else the fault on the line below. (x, y): the first baseline; returns the last */
+  function tumorHead(p, M, x, y, wd, sub) {
+    const P = PROFILE[M.pid];
+    const head = [['TUMOR', 'fk-caps', INK.type2], [' ', sub], [P.short, 'fk-name', tx('cancer')]];
+    const one = [...head, [' · ', sub, INK.type3], [P.fault, sub, INK.type2]];
+    if (measure(one, sub) <= wd) { F.text(p, x, y, one, sub); return y; }
+    F.text(p, x, y, head, sub);
+    F.text(p, x, y + lineStep(sub, 'fk-name'), P.fault, sub, { fill: INK.type2 });
+    return y + lineStep(sub, 'fk-name');
+  }
+
+  /** desktop and tablet: the tumor's heading, and the key of every mark the state draws */
+  function drawLegend(v, M, G) {
+    const lay = F.g(v.read, { class: 'c12-labels' }), sub = G.sub;
+    const P = PROFILE[M.pid];
+    const Hd = G.head;
+    if (Hd.mode === 'panel') {
+      F.caps(lay, Hd.x, Hd.y, 'Tumor', { fill: INK.type2 });
+      F.text(lay, Hd.x, Hd.y + 22, P.short, 'fk-name', { fill: tx('cancer') });
+      F.text(lay, Hd.x, Hd.y + 22 + lineStep(sub, 'fk-name'), P.fault, sub, { fill: INK.type2 });
+    } else tumorHead(lay, M, Hd.x, Hd.y, Hd.w, sub);
+    // the key: the ring's pieces in one column, the scene's signals in the other
+    const K = G.key, { ring, hub } = keyItems(M, true);
+    const cols = [ring, hub].filter((c) => c.length);
+    if (!cols.length) return;
+    let y = v.keyY;
+    if (K.caps) { F.caps(lay, K.x, y, 'Key', { fill: INK.type2 }); y += 26; }
+    const pitch = sub === 'fk-body' ? 25 : 22, off = 28, gap = 14;
+    const colW = cols.map((c) => Math.max(...c.map(([, str]) => off + measure(str, sub))));
+    const two = cols.length === 2 && colW[0] + gap + colW[1] <= K.w;
+    const grid = two || cols.length === 1 ? cols : [cols.flat()];
+    const xs = [K.x, K.x + Math.max(colW[0] + gap, two ? K.w / 2 : 0)];
+    if (two && xs[1] + colW[1] > K.x + K.w) xs[1] = K.x + colW[0] + gap;
+    grid.forEach((c, j) => c.forEach(([kind, str], i) => {
+      const xx = xs[j], yy = y + i * pitch;
+      keyGlyph(lay, kind, xx, yy - (sub === 'fk-body' ? 5 : 4.5), 1);
+      F.text(lay, xx + off, yy, str, sub, { fill: INK.type2 });
+    }));
   }
 
   // ---------------------------------------------------------------- the hub: the tumor
@@ -905,6 +1082,17 @@ export default async function mount(fig, ctx) {
         const [x, y] = F.polar(cx, cy, band.held, a);
         const fw = nm(cellsL, 'fibroblast', { fill: tx('fibroblast') });
         F.fibroblast(fw, { x, y, len: 46 * k, w: 10 * k, ang: a + 90, emph: 'context' });
+      }
+      // its name, at its outer edge low on the left: in the gap before the road, or on phones beside the
+      // scene with a leader
+      const sfill = F.mix(tx('ecm'), INK.type, 0.25);
+      if (G.narrow) {
+        const [ex, ey] = F.polar(cx, cy, band.r1 + 1, 140), lx = 16, ly = cy + 155 * k;
+        F.text(labs, lx, ly, 'Stroma', 'fk-gloss c12-strong', { fill: sfill });
+        F.leader(labs, [[lx + measure('Stroma', 'fk-gloss c12-strong') + 4, ly - 4], [ex, ey]]);
+      } else {
+        const rIn = G.W.R - G.road / 2 - 6, [lx, ly] = F.polar(cx, cy, (band.r1 + rIn) / 2, 124);
+        F.text(labs, lx, ly + 5, 'Stroma', 'fk-name', { anchor: 'middle', fill: sfill });
       }
     }
     const tCellOf = (p, who, o) => (who === 'c' ? F.carT(p, { ...o, car: o.carAng }) : F.killerT(p, o));
@@ -1044,11 +1232,13 @@ export default async function mount(fig, ctx) {
     const L = H.label;
     // phones: a CAR T cell's second line goes when the picture shows it (Ys on every cell, three deaths)
     const gloss = G.narrow && H.car && H.kill === 2 && L.gloss.length > 1 ? L.gloss.slice(0, 1) : L.gloss;
-    const lines = [[L.name, 'fk-name', L.fill], ...gloss.map((g) => [g, 'fk-gloss', INK.type2])];
-    const span = lines.slice(1).reduce((q) => q + 16, 0) + (lines.length > 1 ? 1 : 0);
+    const sub = G.sub;
+    const lines = [[L.name, 'fk-name', L.fill], ...gloss.map((g) => [g, sub, INK.type2])];
+    const steps = lines.map(([, cls], i) => (i ? lineStep(cls, lines[i - 1][1]) : 0));
+    const span = steps.reduce((q, d) => q + d, 0);
     const last = G.narrow ? cy - 172 * k : cy - (B ? 166 : 128) * k;
     let yy = last - span;
-    lines.forEach(([s, cls, fill], i) => { F.text(labs, cx, yy, s, cls, { anchor: 'middle', fill }); yy += i === 0 ? 17 : 16; });
+    lines.forEach(([s, cls, fill], i) => { yy += steps[i]; F.text(labs, cx, yy, s, cls, { anchor: 'middle', fill }); });
     if (H.second) {
       // under its cell, between the plate's (or the ring's) edge and the bottom cancer cell; a line too
       // wide for that span breaks at a space
@@ -1057,34 +1247,69 @@ export default async function mount(fig, ctx) {
       const W = G.W, rIn = W.R - G.road / 2 - 6;
       const edgeX = (yy) => (G.narrow ? (left ? 12 : E.L.w - 12) : W.cx + (left ? -1 : 1) * Math.sqrt(Math.max(0, rIn * rIn - (yy - W.cy) ** 2)));
       const cellX = cx + (left ? -1 : 1) * (rc + 6);
-      const width = (str, cls) => { const t = F.text(labs, 0, 0, str, cls); let w = 0; try { w = t.getComputedTextLength(); } catch { w = str.length * 7; } t.remove(); return w; };
-      const ls0 = [[S2.name, 'fk-name', S2.fill], ...S2.gloss.map((g) => [g, 'fk-gloss', INK.type2])];
+      const width = measure;
+      const ls0 = [[S2.name, 'fk-name', S2.fill], ...S2.gloss.map((g) => [g, sub, INK.type2])];
       let y2 = y0;
-      ls0.forEach(([s, cls, fill], i) => {
+      ls0.forEach(([s, cls, fill]) => {
         const span = () => { const a = edgeX(y2), b = cellX; return [Math.min(a, b), Math.max(a, b)]; };
         const put = (str) => {
           const [lo, hi] = span(), w = width(str, cls);
           F.text(labs, Math.max(lo + w / 2, Math.min(hi - w / 2, x)), y2, str, cls, { anchor: 'middle', fill });
-          y2 += cls === 'fk-name' ? 17 : 16;
+          y2 += lineStep(sub, cls);
         };
         const [lo, hi] = span();
         if (width(s, cls) <= hi - lo || !s.includes(' ')) { put(s); return; }
+        // the most even break that fits
         const wd = s.split(' ');
-        let j = wd.length - 1;
-        while (j > 1 && width(wd.slice(0, j).join(' '), cls) > hi - lo) j--;
-        put(wd.slice(0, j).join(' '));
-        put(wd.slice(j).join(' '));
+        let best = 1, bw = Infinity;
+        for (let j = 1; j < wd.length; j++) {
+          const a = width(wd.slice(0, j).join(' '), cls), b = width(wd.slice(j).join(' '), cls);
+          if (a <= hi - lo && Math.max(a, b) < bw) { best = j; bw = Math.max(a, b); }
+        }
+        put(wd.slice(0, best).join(' '));
+        put(wd.slice(best).join(' '));
       });
     }
   }
 
   // ---------------------------------------------------------------- the readouts
+  /** the side-effect tray's rows: each row's name over its tiles and inside one zone, from the row's first
+   *  tile rightwards to each later zone it reaches, on two lines where one is too wide; hh: the tray's height
+   *  (phones keep room for three rows, so the tray keeps its size) */
+  function trayPlan(M, G, se) {
+    const cols = 12, step = se.w / cols, cell = Math.min(15, step - 5);
+    const rowH = G.narrow ? 30 : 36, tileDy = G.narrow ? 23 : 27;
+    const zoneX = (z) => se.x + z * 4 * step;
+    const fitIn = (ls, r, x0) => {
+      const w = Math.max(...ls.map((s) => measure(s, 'fk-gloss')));
+      for (let z = Math.floor(r.n0 / 4); z <= Math.floor((r.n0 + r.n - 1) / 4); z++) {
+        const x = Math.max(x0, zoneX(z) + 4);
+        if (x + w <= zoneX(z + 1) - 3) return x;
+      }
+      return null;
+    };
+    const plan = M.rows.map((r) => {
+      const x0 = se.x + r.n0 * step + (step - cell) / 2;
+      let ls = [r.label], x = fitIn(ls, r, x0);
+      if (x == null && r.label.includes(' ')) {
+        const wd = r.label.split(' '), i = Math.ceil(wd.length / 2);
+        ls = [wd.slice(0, i).join(' '), wd.slice(i).join(' ')];
+        x = fitIn(ls, r, x0);
+      }
+      return { r, ls, x: x ?? x0 };
+    });
+    const extra = plan.map((q) => 16 * (q.ls.length - 1));
+    let hh = Math.max(1, M.rows.length) * rowH + extra.reduce((q, d) => q + d, 0) + 6;
+    if (G.narrow) hh = Math.max(hh, 3 * rowH + 6);
+    return { plan, extra, hh, step, cell, rowH, tileDy };
+  }
+
   function drawReadouts(v, M, G) {
     const R = G.read, p = v.read, ev = M.ev;
     let ctl, se;
     if (R.mode === 'side') { ctl = { x: R.x, y: R.y, w: R.w }; se = { x: R.x, y: R.y + 178, w: R.w }; }
     else if (R.mode === 'below') { ctl = { x: R.cols[0][0], y: R.y, w: R.cols[0][1] }; se = { x: R.cols[1][0], y: R.y, w: R.cols[1][1] }; }
-    else { ctl = { x: R.x, y: R.y, w: R.w }; se = { x: R.x, y: R.y + 84, w: R.w }; }
+    else { ctl = { x: R.x, y: R.y, w: R.w }; se = { x: R.x, y: R.y + 78, w: R.w }; }
     // tumor control: the status line (not on phones: it is in the ring), then the bar
     F.caps(p, ctl.x, ctl.y, 'Tumor control · model', { fill: INK.type2 });
     let by = ctl.y + 20;
@@ -1100,12 +1325,11 @@ export default async function mount(fig, ctx) {
     v.bar = F.bar(p, { x: ctl.x, y: by, w: ctl.w, h: 14, zones: [{ to: 0.4, name: names3[0] }, { to: 0.7, name: names3[1] }, { to: 1, name: names3[2] }], level: ev.control, role: 'ink' });
     v.bar.set(ev.control);
     // side effects: one row of tiles per treatment, end to end over three zones, each row's name over its
-    // first tile (the zones are ground)
-    const cols = 12, step = se.w / cols, cell = Math.min(15, step - 5);
-    const rowH = G.narrow ? 31 : 36, tileDy = G.narrow ? 23 : 27;
+    // tiles and inside one zone, on two lines where one is too wide (the zones are ground)
     F.caps(p, se.x, se.y, 'Side effects', { fill: INK.type2 });
     verdictDisc(p, se.x + se.w - 10, se.y - 4, SIDE[ev.sideTier].kind, 9);
-    const n = Math.max(1, M.rows.length), y0 = se.y + 12, hh = n * rowH + 6;
+    const { plan, extra, hh, step, cell, rowH, tileDy } = trayPlan(M, G, se);
+    const y0 = se.y + 12;
     const tints = ['#e3e9ef', '#d6e0ea', '#c8d5e3'];
     const zones = [['manageable', 0, 4], ['substantial', 4, 8], ['too much', 8, 12]];
     zones.forEach(([zn, a, b], i) => {
@@ -1115,23 +1339,22 @@ export default async function mount(fig, ctx) {
       if (on) t.classList.add('is-on');
     });
     const grey = { lit: INK.type2, sh: INK.type, line: INK.type };
-    M.rows.forEach((r, i) => {
-      const cyy = y0 + i * rowH + tileDy;
-      const x0 = se.x + r.n0 * step + (step - cell) / 2;
-      const t = F.text(p, x0, cyy - 13, r.label, 'fk-gloss', { fill: INK.type });
-      let w = 0;
-      try { w = t.getComputedTextLength(); } catch { w = 7 * r.label.length; }
-      if (x0 + w > se.x + se.w - 4) { t.setAttribute('x', F.fx(se.x + (r.n0 + r.n) * step - (step - cell) / 2)); t.setAttribute('text-anchor', 'end'); }
+    let cyy = y0;
+    plan.forEach(({ r, ls, x }, i) => {
+      cyy += (i ? rowH : tileDy) + extra[i];
+      ls.forEach((s, j) => F.text(p, x, cyy - 13 - 16 * (ls.length - 1 - j), s, 'fk-gloss', { fill: INK.type }));
       for (let j = 0; j < r.n; j++) F.tile(p, se.x + (r.n0 + j) * step + step / 2, cyy, cell, G.narrow ? 11 : 13, 2, grey, { lw: 0 });
     });
     if (!M.rows.length) F.text(p, se.x + 8, y0 + 24, 'None chosen', 'fk-gloss', { fill: INK.type3 });
-    // phones: the status sits in the ring's hub
+    // where the key starts: under the tray (desktop), or under the bar in the left column (tablet)
+    v.keyY = R.mode === 'side' ? y0 + hh + 20 + 34 : by + 39 + 27;
+    // phones: the status sits in the ring's hub (with the ring: it stays when the scene glides)
     if (R.mode === 'stack') {
-      const W = G.W, [a, b] = M.status.text.split(': ');
-      verdictDisc(p, W.cx, W.cy - 18, M.status.kind, 10);
+      const W = G.W, [a, b] = M.status.text.split(': '), q = F.g(v.base);
+      verdictDisc(q, W.cx, W.cy - 18, M.status.kind, 10);
       const fill = M.status.kind === 'no' ? ROLE.brake.text : INK.type;
-      if (b) { F.text(p, W.cx, W.cy + 10, `${a}:`, 'fk-gloss', { anchor: 'middle', fill: INK.type2 }); F.text(p, W.cx, W.cy + 28, b, 'fk-name', { anchor: 'middle', fill }); }
-      else F.text(p, W.cx, W.cy + 16, a, 'fk-name', { anchor: 'middle', fill });
+      if (b) { F.text(q, W.cx, W.cy + 10, `${a}:`, 'fk-gloss', { anchor: 'middle', fill: INK.type2 }); F.text(q, W.cx, W.cy + 28, b, 'fk-name', { anchor: 'middle', fill }); }
+      else F.text(q, W.cx, W.cy + 16, a, 'fk-name', { anchor: 'middle', fill });
     }
   }
 

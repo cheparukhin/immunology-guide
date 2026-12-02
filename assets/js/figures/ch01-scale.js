@@ -115,25 +115,17 @@ function geom(name, W, Hv) {
   const G = { name, C, T, u, W, Hv, fh, pk };
   G.read = pk({ m: 24, cy: 34, vy: 72, py: 92 }, { m: 18, cy: 30, vy: 68, py: 88 }, { m: 14, cy: 26, vy: 62, py: 81 });
 
-  // ---- stop 1: a hand. Desktop and tablet: fingers pointing left, thumb above, palm at the right
-  // edge; phone: upright. Fingers { tip, base } in u (tip to base crease), widths wt → wb in u.
-  // the thumb lies along the index finger, its tip at the index's middle joint; the web between them
-  // opens into the palm (palm: a polygon in u, filled with no outline, so it joins thumb and fingers)
-  const F1 = pk(
-    { ring: [[0.95, 6.25], [7.7, 6.5], 1.5, 1.8], middle: [[0.4, 4.45], [7.7, 4.75], 1.6, 1.9], index: [[0.95, 2.6], [7.6, 2.9], 1.55, 1.85],
-      thumb: [[5.6, 0.72], [12.2, 3.42], 1.8, 2.6], core: [2.4, 2.65], frame: [1, 1.625],
-      web: null, palm: [[13, 3.7], [13, 9], [6.2, 9], [6.2, 2.4], [7.4, 2.3]] },
-    { little: [[2.1, 8.35], [7.7, 8.55], 1.35, 1.6], ring: [[0.95, 6.65], [7.7, 6.95], 1.5, 1.8], middle: [[0.4, 4.85], [7.7, 5.15], 1.6, 1.9], index: [[0.95, 3.0], [7.6, 3.3], 1.55, 1.85],
-      thumb: [[5.6, 1.12], [12.2, 3.82], 1.8, 2.6], core: [2.4, 3.05], frame: [1, 2.025],
-      web: null, palm: [[13, 4.1], [13, 10], [6.2, 10], [6.2, 2.8], [7.4, 2.7]] },
-    { little: [[9.55, 5.0], [9.5, 10.5], 1.3, 1.6], ring: [[7.95, 3.1], [8.15, 10.0], 1.5, 1.8], middle: [[6.15, 2.3], [6.7, 9.8], 1.6, 1.9], index: [[4.35, 3.1], [5.2, 9.9], 1.55, 1.85],
-      thumb: [[1.3, 8.4], [4.3, 13.4], 2.0, 2.5], core: [5.3, 4.0], frame: [4, 2.75],
-      web: { iS: 0.84, iSide: 1, tS: 0.5, tSide: -1, bend: [0.2, 0.6] }, palm: [[4.0, 15], [12, 15], [12, 9.7], [5.6, 9.6]] });
-  G.s1 = F1;
+  // ---- stop 1: a hand, palm up (HANDM), placed by its index fingertip: the tip (u), the way the index
+  // points (deg, on the page) and m, the thumb's side (−1: above the index, fingers pointing left, on a
+  // wide plate; +1: left of it, upright, on a phone). The frame stands on the index's pad.
+  const H1 = pk({ tip: [8.95, 2.6], ang: -15, m: 1, thumb: 18, frame: [8, 1.85] },
+    { tip: [8.95, 3.55], ang: -15, m: 1, thumb: 19, frame: [8, 2.8] },
+    { tip: [4.35, 3.1], ang: -97.1, m: 1, thumb: 30, frame: [4, 2.75], core: [5.3, 4.0] });
+  G.s1 = handGeom(H1, u);
   G.f = [];
-  G.f[0] = U(F1.frame);
+  G.f[0] = U(H1.frame);
   // ---- stop 2: the pad's ridges, a whorl round the core; the fingertip's edge crosses the view
-  G.s2 = { core: [(F1.core[0] * u - G.f[0][0]) * 10, (F1.core[1] * u - G.f[0][1]) * 10] };
+  G.s2 = { core: [(G.s1.core[0] - G.f[0][0]) * 10, (G.s1.core[1] - G.f[0][1]) * 10] };
   G.f[1] = U(pk([6, 3.5], [6, 4.2], [4, 6.2]));
   // ---- stop 3: the skin cut across. Junction: papillae every 2.5u (two per ridge), tops at xp;
   // the frame stands on the papilla whose top is stop 4's basement-membrane apex
@@ -196,31 +188,114 @@ function geom(name, W, Hv) {
 // ================================================================== local parts (kit requests)
 const HR = ramp('healthy');
 const HAND = {
-  ctx: { lit: mix(HR.body, HR.mid, 0.42), line: mix(HR.rim, HR.mid, 0.4) },
+  ctx: { lit: mix(HR.body, HR.mid, 0.42), sh: mix(HR.body, HR.mid, 0.62), line: mix(HR.rim, HR.mid, 0.4) },
   sub: { lit: HR.mid, sh: mix(HR.mid, HR.rim, 0.2), line: HR.rim },
 };
 
-/** a finger or thumb, palm side, from its tip to its base crease: fill, outline, pad and creases */
-function fingerGeom(tip, base, wt, wb) {
+/**
+ * A finger or the thumb, palm side, from its tip to its base crease and on into the palm by ext (so the
+ * hand's outline is one union): the whole digit, the part from the tip to the crease (deep, for the
+ * index), its open contour, the pad, and its creases (two pairs on a finger, one on the thumb).
+ */
+function fingerGeom(tip, base, wt, wb, { ext = 0, thumb = false } = {}) {
   const ax = base[0] - tip[0], ay = base[1] - tip[1], len = Math.hypot(ax, ay);
   const a = [ax / len, ay / len], n = [-a[1], a[0]];
   // the cap is a half disc of radius rc; the sides leave it with the same half-width (no step, which
-  // stop 2 would show ten times larger), taper to the base and swell a little at the pad
-  const rc = wt / 2, hw1 = wb / 2;
-  const hw = (s) => rc + ((hw1 - rc) * (s - rc)) / (len - rc) + rc * 0.035 * Math.sin(Math.PI * clamp((s - rc) / (0.36 * len), 0, 1));
+  // stop 2 would show ten times larger), taper to the base and swell a little over each segment's pad,
+  // so the creases fall at the waists
+  const rc = wt / 2, J = thumb ? [0.45 * len] : [0.33 * len, 0.64 * len];
+  const bump = (s, s0, s1, k) => (s > s0 && s < s1 ? k * wt * Math.sin((Math.PI * (s - s0)) / (s1 - s0)) : 0);
+  const segs = [rc, ...J, len];
+  const hw = (s) => {
+    let h = rc + (wb / 2 - rc) * clamp((s - rc) / (len - rc), 0, 1);
+    for (let i = 0; i < segs.length - 1; i++) h += bump(s, segs[i], segs[i + 1], i === 0 ? 0.03 : 0.02);
+    return h;
+  };
   const at = (s, side, k = 1) => [tip[0] + a[0] * s + n[0] * hw(s) * side * k, tip[1] + a[1] * s + n[1] * hw(s) * side * k];
+  // a point on the outline itself (round the cap near the tip), k of the way out from the axis
+  const rim = (s, side, k = 1) => { const h = s < rc ? Math.sqrt(Math.max(0, rc * rc - (rc - s) * (rc - s))) : hw(s); return [tip[0] + a[0] * s + n[0] * h * side * k, tip[1] + a[1] * s + n[1] * h * side * k]; };
   const Tc = [tip[0] + a[0] * rc, tip[1] + a[1] * rc];
   const cap = [];
   for (let i = 0; i <= 96; i++) { const th = -Math.PI / 2 + (i / 96) * Math.PI; cap.push([Tc[0] - a[0] * rc * Math.cos(th) + n[0] * rc * Math.sin(th), Tc[1] - a[1] * rc * Math.cos(th) + n[1] * rc * Math.sin(th)]); }
-  const side = (sg, s1 = len) => { const pts = []; for (let i = 0; i <= 48; i++) pts.push(at(rc + ((s1 - rc) * i) / 48, sg)); return pts; };
-  const plus = side(1), minus = side(-1);
-  const fill = polyD([...cap, ...plus, ...minus.slice().reverse()], true);
-  const edge = polyD([...minus.slice().reverse(), ...cap, ...plus]);
-  const dC = 0.33 * len;   // the distal crease, the pad's lower edge
-  const pad = polyD([...cap, ...side(1, dC), ...side(-1, dC).reverse()], true);
-  const crease = (s, bow) => { const A = at(s, -1, 0.92), B = at(s, 1, 0.92), M = [(A[0] + B[0]) / 2 - a[0] * bow, (A[1] + B[1]) / 2 - a[1] * bow]; return `M${fx(A[0])},${fx(A[1])}Q${fx(M[0])},${fx(M[1])} ${fx(B[0])},${fx(B[1])}`; };
-  const creases = crease(dC, wt * 0.08) + crease(dC + wt * 0.06, wt * 0.08) + crease(0.66 * len, wt * 0.06) + crease(0.66 * len + wt * 0.06, wt * 0.06);
-  return { fill, edge, pad, creases, baseLine: crease(len, -wt * 0.04), pts: [...cap, ...plus, ...minus.slice().reverse()], a, n, len, at };
+  const side = (sg, s1) => { const pts = []; for (let i = 0; i <= 64; i++) pts.push(at(rc + ((s1 - rc) * i) / 64, sg)); return pts; };
+  const plus = side(1, len + ext), minus = side(-1, len + ext);
+  const pts = [...cap, ...plus, ...minus.slice().reverse()];
+  // a crease: a shallow curve across the digit, bowed toward the tip
+  const quad = (A, M, B) => `M${fx(A[0])},${fx(A[1])}Q${fx(M[0])},${fx(M[1])} ${fx(B[0])},${fx(B[1])}`;
+  const crease = (s, bw, k = 0.9) => { const A = at(s, -1, k), B = at(s, 1, k); return [A, [(A[0] + B[0]) / 2 - a[0] * bw, (A[1] + B[1]) / 2 - a[1] * bw], B]; };
+  const J0 = J[0], bw = wt * 0.08;
+  const creases = J.map((s, i) => quad(...crease(s, bw)) + quad(...crease(s + wt * (i ? 0.07 : 0.06), bw))).join('');
+  // the pad: from the tip to the first crease, which closes it (the deep fingertip, and the print's clip)
+  const [cA, cM, cB] = crease(J0, bw, 1), cC = [];
+  for (let i = 1; i < 16; i++) { const t = i / 16; cC.push([0, 1].map((k) => (1 - t) * (1 - t) * cB[k] + 2 * t * (1 - t) * cM[k] + t * t * cA[k])); }
+  const pL = side(1, J0), mL = side(-1, J0);
+  return {
+    fill: polyD(pts, true),
+    pad: polyD([...cap, ...pL, ...cC, ...mL.slice().reverse()], true),
+    padEdge: polyD([...mL.slice().reverse(), ...cap, ...pL]),
+    padCrease: quad(cA, cM, cB),
+    creases,
+    pts, a, n, len, at, rim, rc,
+  };
+}
+
+// The hand at stop 1, in cm in its own frame: palm side up, fingers along +y, the thumb toward −x.
+// b: where a digit leaves the palm (a finger's palmar crease; the thumb's crease with its ball); len: b
+// to the tip; wt, wb: widths at the tip and at b; fan: the digit's angle off the hand's axis, toward the
+// thumb (deg). An adult's: index 1.6–1.9 cm wide, the hand 19 cm from wrist to fingertip.
+const HANDM = {
+  index: { b: [-2.7, -0.35], len: 6.2, wt: 1.55, wb: 1.85, fan: 7 },
+  middle: { b: [-0.85, 0], len: 6.9, wt: 1.6, wb: 1.9, fan: 1 },
+  ring: { b: [0.98, -0.42], len: 6.4, wt: 1.5, wb: 1.8, fan: -5 },
+  little: { b: [2.65, -1.4], len: 5.0, wt: 1.35, wb: 1.6, fan: -12 },
+  thumb: { b: [-4.05, -3.4], len: 5.3, wt: 1.8, wb: 2.25, fan: 30 },
+};
+/** the hand placed on the page (geom's H1): its digits, palm and creases in px */
+function handGeom(H, u) {
+  const th = (H.ang + H.m * HANDM.index.fan) * D2R;   // the hand's axis (the index points fan° off it)
+  const ey = [Math.cos(th), Math.sin(th)], ex = [-H.m * Math.sin(th), H.m * Math.cos(th)];
+  const dg = (k) => (k === 'thumb' && H.thumb != null ? { ...HANDM.thumb, fan: H.thumb } : HANDM[k]);
+  const dir = (d) => [-Math.sin(d.fan * D2R), Math.cos(d.fan * D2R)], nrm = (d) => [Math.cos(d.fan * D2R), Math.sin(d.fan * D2R)];
+  // a digit's point t cm from b toward its tip, k half-widths toward the little finger
+  const hwL = (d, t) => (d.wb + (d.wt - d.wb) * clamp(t / d.len, 0, 1)) / 2;
+  const on = (d, t, k = 0) => { const D = dir(d), N = nrm(d), h = hwL(d, t) * k; return [d.b[0] + D[0] * t + N[0] * h, d.b[1] + D[1] * t + N[1] * h]; };
+  const ix = dg('index'), T0 = on(ix, ix.len);
+  const loc = (l) => [l[0] * ex[0] + l[1] * ey[0], l[0] * ex[1] + l[1] * ey[1]];
+  const O = [H.tip[0] - loc(T0)[0], H.tip[1] - loc(T0)[1]];
+  const P = (l) => { const q = loc(l); return [(O[0] + q[0]) * u, (O[1] + q[1]) * u]; };
+  const digits = {};
+  for (const k of ['index', 'middle', 'ring', 'little', 'thumb']) {
+    const d = dg(k);
+    digits[k] = { tip: P(on(d, d.len)), base: P(d.b), wt: d.wt * u, wb: d.wb * u, ext: (k === 'thumb' ? 1.6 : 1.5) * u };
+  }
+  // the palm: the web from the index to the thumb, the ball of the thumb, the wrist, the little finger's
+  // edge, then the webs between the fingers. Each web is a fillet tangent to the two edges it joins: the
+  // curve from a point r out along one edge, through the edges' meeting point, to the point r out along
+  // the other (r: the thumb's web reaches the index's crease; between fingers 0.35 cm)
+  const tb = dg('thumb'), mi = dg('middle'), ri = dg('ring'), li = dg('little');
+  const edge = (d, k) => { const D = dir(d), N = nrm(d), dh = (k * (d.wt - d.wb)) / (2 * d.len), q = [D[0] + N[0] * dh, D[1] + N[1] * dh], l = Math.hypot(q[0], q[1]); return { p: on(d, 0, k), d: [q[0] / l, q[1] / l] }; };
+  const fillet = (e1, e2, r, deep = 0.55) => {
+    const den = e1.d[0] * e2.d[1] - e1.d[1] * e2.d[0];
+    const s = ((e2.p[0] - e1.p[0]) * e2.d[1] - (e2.p[1] - e1.p[1]) * e2.d[0]) / den;
+    const X = [e1.p[0] + e1.d[0] * s, e1.p[1] + e1.d[1] * s];
+    const rr = r ?? Math.hypot(e1.p[0] - X[0], e1.p[1] - X[1]);
+    const A = [X[0] + e1.d[0] * rr, X[1] + e1.d[1] * rr], B = [X[0] + e2.d[0] * rr, X[1] + e2.d[1] * rr];
+    // the web's skin spans the gap: its curve dips only part way toward the meeting point
+    const M = [0, 1].map((k) => (A[k] + B[k]) / 2 + (X[k] - (A[k] + B[k]) / 2) * deep), out = [];
+    for (let i = 0; i <= 14; i++) { const t = i / 14; out.push([0, 1].map((k) => (1 - t) * (1 - t) * A[k] + 2 * t * (1 - t) * M[k] + t * t * B[k])); }
+    return out;
+  };
+  const web = fillet(edge(ix, -1), edge(tb, 1), null, 0.4);
+  const outer = F.spline([on(tb, 0.9), on(tb, 0.2, -1), on(tb, -0.9, -1.12), [-4.75, -6.6], [-4.0, -8.8], [-3.1, -11], [-2.6, -12.5], [3.2, -12.5],
+    [3.9, -10], [4.25, -7.2], [4.2, -4.6], on(li, -0.3, 1)], 160).pts.map((q) => [q[0], q[1]]);
+  const palm = polyD([...web, ...outer, on(li, 0.3), ...fillet(edge(li, -1), edge(ri, 1), 0.9), on(ri, 0.25),
+    ...fillet(edge(ri, -1), edge(mi, 1), 0.9), on(mi, 0.25), ...fillet(edge(mi, -1), edge(ix, 1), 0.9), on(ix, 0.25)].map(P), true);
+  // the palm's creases: the heart line, the head line and the life line round the ball of the thumb
+  const quad = (p0, c, p1) => { const [a0, c0, b0] = [P(p0), P(c), P(p1)]; return `M${fx(a0[0])},${fx(a0[1])}Q${fx(c0[0])},${fx(c0[1])} ${fx(b0[0])},${fx(b0[1])}`; };
+  const creases = quad([4.2, -2.8], [1.2, -1.3], [-1.6, -0.65]) + quad(on(ix, -1.1, -1.02), [0, -2.3], [3.6, -4.9]) + quad(on(ix, -1.15, -0.85), [-0.7, -5.2], [-1.6, -10.5]);
+  const ixd = digits.index, la = Math.hypot(ixd.base[0] - ixd.tip[0], ixd.base[1] - ixd.tip[1]);
+  const core = H.core ? [H.core[0] * u, H.core[1] * u] : [ixd.tip[0] + ((ixd.base[0] - ixd.tip[0]) / la) * 1.45 * u, ixd.tip[1] + ((ixd.base[1] - ixd.tip[1]) / la) * 1.45 * u];
+  return { digits, palm, creases, core };
 }
 
 /** ridge circles round a whorl's core at a pitch, as one path, limited to radii that reach the box */
@@ -314,26 +389,18 @@ function yOneArm(p, at, k) {
 function tCellRest(p, { x, y, r, emph = 'subject', villi = null, detail = false }) {
   const t = tone('cd8', emph), grp = g(p, { class: 'sc-tcell' });
   const lw = r >= 22 ? 3.4 : Math.max(1.6, r * 0.15);
-  let d = circleD(x, y, r);
+  const d = circleD(x, y, r);
   let villiPath = null;
   if (villi) {
-    // microvilli: short fingers of membrane with rounded tips, as part of the outline
-    const fingers = villi;
-    const minHw = Math.min(...fingers.map((f) => f.hw));
-    const R = (th) => {
-      let e = 0;
-      for (const f of fingers) {
-        const dd = Math.atan2(Math.sin(th - f.th), Math.cos(th - f.th)) / f.hw;
-        if (Math.abs(dd) < 1) { const tr = f.hw * r; e = Math.max(e, f.L - tr + tr * Math.sqrt(1 - dd * dd)); }
-      }
-      return r + e;
-    };
-    const n = Math.ceil(TAU / (minHw / 5)), pts = [];
-    for (let i = 0; i < n; i++) { const th = (i / n) * TAU; const rr = R(th); pts.push([x + rr * Math.cos(th), y + rr * Math.sin(th)]); }
-    d = polyD(pts, true);
-    villiPath = d;
-  }
-  F.cellBody(grp, d, t, { size: 2 * r, lw });
+    // microvilli: fingers of membrane, each its own bent capsule rooted just inside the cell (the body,
+    // drawn over them, hides the roots), of uneven length, lean and spacing. Each contour drawn twice
+    // as wide under all the fills leaves the outline of the cell and its fingers as one shape.
+    const fingers = villi.map((f) => villusD(x, y, r, f)), lwV = 2.2;
+    for (const fd of [d, ...fingers]) el('path', { d: fd, fill: 'none', stroke: t.line, 'stroke-width': 2 * lwV, 'stroke-linejoin': 'round' }, grp);
+    villi.forEach((f, i) => F.solid(grp, fingers[i], t, { size: f.w }));
+    F.solid(grp, d, t, { size: 2 * r });
+    villiPath = circleD(x, y, r + 0.45 * Math.max(...villi.map((f) => f.L)));
+  } else F.cellBody(grp, d, t, { size: 2 * r, lw });
   const nr = r * 0.83, nc = [x + r * 0.05, y + r * 0.04];
   const nucG = g(grp);
   F.solid(nucG, circleD(nc[0], nc[1], nr), { lit: t.nuc, sh: t.nucSh }, { size: r });
@@ -366,6 +433,21 @@ function tCellRest(p, { x, y, r, emph = 'subject', villi = null, detail = false 
   return { grp, nuc: nucG, x, y, r, villiPath };
 }
 
+/** one microvillus: a capsule along a bent line, rooted inside the membrane (tCellRest) */
+function villusD(cx, cy, r, { th, L, w, tilt, bend }) {
+  const N = 10, root = w * 0.8, step = (L + root) / N, cl = [[cx + (r - root) * Math.cos(th), cy + (r - root) * Math.sin(th)]];
+  let a = th + tilt;
+  for (let i = 0; i < N; i++) { a += bend / N; const p = cl[i]; cl.push([p[0] + Math.cos(a) * step, p[1] + Math.sin(a) * step]); }
+  const s1 = [], s2 = [];
+  cl.forEach((p, i) => {
+    const j = Math.min(i, N - 1), dx = cl[j + 1][0] - cl[j][0], dy = cl[j + 1][1] - cl[j][1], l = Math.hypot(dx, dy), h = (w / 2) * (1 - (0.15 * i) / N);
+    s1.push([p[0] - (dy / l) * h, p[1] + (dx / l) * h]); s2.push([p[0] + (dy / l) * h, p[1] - (dx / l) * h]);
+  });
+  const T = cl[N], hT = (w / 2) * 0.85, cap = [];
+  for (let k = 1; k < 12; k++) { const ph = Math.PI / 2 - (k / 12) * Math.PI; cap.push([T[0] + hT * Math.cos(a + ph), T[1] + hT * Math.sin(a + ph)]); }
+  return polyD([...s1, ...cap, ...s2.reverse()], true);
+}
+
 /** the kit's rod bacterium (pathogens.js) with a thin envelope: E. coli's is 30–40 nm (kit request: lw) */
 function rod(p, { x, y, len, w, ang, lw, emph = 'subject' }) {
   const t = tone('bacteria', emph), grp = g(p, { class: 'fk-bacterium fk-bacterium-rod' });
@@ -375,9 +457,16 @@ function rod(p, { x, y, len, w, ang, lw, emph = 'subject' }) {
   for (let i = 0; i <= 16; i++) { const a = -90 + (i * 180) / 16; pts.push(P2(L - Wd + Math.cos(a * D2R) * Wd, Math.sin(a * D2R) * Wd)); }
   for (let i = 0; i <= 16; i++) { const a = 90 + (i * 180) / 16; pts.push(P2(-L + Wd + Math.cos(a * D2R) * Wd, Math.sin(a * D2R) * Wd)); }
   F.cellBody(grp, polyD(pts, true), t, { size: w, lw });
-  const loop = [];
-  for (let i = 0; i <= 40; i++) { const a = (i / 40) * TAU; loop.push(P2(Math.cos(a) * (L - Wd) * 0.75 + Math.sin(3 * a) * Wd * 0.12, Math.sin(a) * Wd * 0.32 + Math.cos(4 * a) * Wd * 0.08)); }
-  el('path', { d: polyD(loop, true), fill: 'none', stroke: t.nucSh, 'stroke-width': Math.max(1, w * 0.06), 'stroke-linejoin': 'round' }, grp);
+  // the nucleoid: the cell's one circular chromosome, a single thread supercoiled on itself in the
+  // middle of the cell, with no membrane round it (too small to draw in a speck)
+  if (w >= 30) {
+    const Lr = (L - Wd) * 0.62 + Wd * 0.22, Wr = Wd * 0.3, rc = w * 0.042, coil = [];
+    for (let i = 0; i <= 900; i++) {
+      const s = (i / 900) * TAU;
+      coil.push(P2(Lr * Math.cos(s) * (1 + 0.07 * Math.sin(3 * s)) + rc * Math.cos(46 * s), Wr * Math.sin(s) * (1 + 0.18 * Math.cos(2 * s + 0.6)) + rc * Math.sin(46 * s)));
+    }
+    el('path', { d: polyD(coil, true), fill: 'none', stroke: t.nucSh, 'stroke-width': Math.max(0.8, w * 0.017), 'stroke-linejoin': 'round', opacity: 0.85 }, grp);
+  }
   return { grp, ends: [P2(L, 0), P2(-L, 0)], P2 };
 }
 
@@ -422,8 +511,12 @@ function beadField(p, { W, Hv, nm, mx, my, tilt }) {
   const pickN = (arr) => arr.sort((a, b) => Math.abs(a.x - mx) - Math.abs(b.x - mx)).slice(0, 6);
   const abHit = pickN(sites.filter((s) => s.hit && s.kind !== 3)), spHit = pickN(sites.filter((s) => s.hit && s.kind === 3));
   const deep = new Set([...abHit, ...spHit]);
-  const AB = paleRole(ROLE.ab, 0.55), ABL = paleRole(ROLE.abL, 0.4), SP = paleRole(ROLE.virus, 0.42);
-  const ABd = { lit: mix(ROLE.ab.lit, ROLE.ab.sh, 0.6), sh: mix(ROLE.ab.sh, ROLE.ab.line, 0.28), line: ROLE.ab.line }, ABLd = ROLE.ab;
+  // the two domains in two tones, both solid enough to hold in greyscale: the heavy chain's in the
+  // antibody's own amber, the light chain's in its paler peach; the touching beads a step deeper
+  const A0 = ROLE.ab, L0 = ROLE.abL;
+  const AB = { lit: mix(A0.lit, A0.sh, 0.15), sh: mix(A0.sh, A0.line, 0.12), line: A0.line }, ABL = { lit: L0.lit, sh: mix(L0.sh, A0.sh, 0.25), line: A0.line };
+  const ABd = { lit: mix(A0.sh, A0.line, 0.16), sh: mix(A0.sh, A0.line, 0.38), line: A0.line }, ABLd = { lit: mix(A0.sh, A0.line, 0.06), sh: mix(A0.sh, A0.line, 0.28), line: A0.line };
+  const SP = paleRole(ROLE.virus, 0.42);
   const roles = { 1: [AB, ABd], 2: [ABL, ABLd], 3: [SP, ROLE.virus] };
   const grp = g(p, { class: 'sc-beads' });
   const groups = { 1: g(grp, { class: 'sc-heavy' }), 2: g(grp, { class: 'sc-light' }), 3: g(grp, { class: 'sc-head' }) };
@@ -497,12 +590,17 @@ function dim(p, a, b, { tick = 6, color = INK.type } = {}) {
 /** a dotted hairline drop (the frame's drops to its division; a cell's extent to the ruler) */
 const drop = (p, x, y0, y1) => el('line', { x1: x, y1: y0, x2: x, y2: y1, stroke: INK.lead, 'stroke-width': 0.9, 'stroke-dasharray': '1.5 5', 'stroke-linecap': 'round', class: 'sc-drop' }, p);
 
-/** the next view: a dashed frame in the plate's proportions, one division wide, with its drops */
-function nextBox(p, x, y, w, h, Hv) {
+/** the next view: a dashed frame in the plate's proportions, one division wide, with its drops (broken
+ *  where a label's box [x0, y0, x1, y1] lies across one) */
+function nextBox(p, x, y, w, h, Hv, skip = []) {
   const b = g(p, { class: 'sc-next' });
   el('rect', { x, y, width: w, height: h, fill: 'none', stroke: INK.plate, 'stroke-width': 3.2 }, b);
   el('rect', { x, y, width: w, height: h, fill: 'none', stroke: INK.type, 'stroke-width': 1.4, 'stroke-dasharray': '6 4' }, b);
-  for (const xx of [x, x + w]) drop(b, xx, y + h + 3, Hv + 40);
+  for (const xx of [x, x + w]) {
+    let y0 = y + h + 3;
+    for (const [a0, b0, a1, b1] of skip.filter((q) => q[0] - 4 < xx && q[2] + 4 > xx).sort((m, n) => m[1] - n[1])) { if (b0 - 6 > y0) drop(b, xx, y0, b0 - 6); y0 = Math.max(y0, b1 + 6); }
+    drop(b, xx, y0, Hv + 40);
+  }
   return b;
 }
 
@@ -511,51 +609,59 @@ function nextBox(p, x, y, w, h, Hv) {
 
 function scene1(V, G) {
   const { art, labs, names } = V, { u } = G, S = G.s1;
-  const U = (p) => [p[0] * u, p[1] * u];
-  const fg = (k) => { const [tp, bs, wt, wb] = S[k]; return fingerGeom(U(tp), U(bs), wt * u, wb * u); };
   const handG = g(art, { class: 'sc-hand' });
-  const C = HAND.ctx, ridgeC = mix(C.line, C.lit, 0.62);
-  // palm and thumb filled first with no outline, so they read as one hand; the web between the thumb
-  // and the index finger is the palm's only edge in view
-  const th = fg('thumb'), ix = fg('index'), Wb = S.web;
-  if (Wb) {
-    // upright (phone): the web is a curve from the index finger's side to the thumb's
-    const A = ix.at(Wb.iS * ix.len, Wb.iSide), B = th.at(Wb.tS * th.len, Wb.tSide);
-    const Cw = [(A[0] + B[0]) / 2 + Wb.bend[0] * u, (A[1] + B[1]) / 2 + Wb.bend[1] * u];
-    const web = [];
-    for (let i = 0; i <= 16; i++) { const t = i / 16; web.push([(1 - t) * (1 - t) * A[0] + 2 * t * (1 - t) * Cw[0] + t * t * B[0], (1 - t) * (1 - t) * A[1] + 2 * t * (1 - t) * Cw[1] + t * t * B[1]]); }
-    el('path', { d: polyD([...web, th.at(th.len, Wb.tSide), ...S.palm.map(U)], true), fill: C.lit }, handG);
-    el('path', { d: polyD(web), fill: 'none', stroke: C.line, 'stroke-width': 1.5, 'stroke-linecap': 'round' }, handG);
-  } else {
-    // fingers pointing left: the palm lies under the thumb, which rises from it at an angle; the V
-    // between the thumb and the index finger is the web
-    el('path', { d: polyD([th.at(0.5 * th.len, 1), th.at(th.len, 1), ...S.palm.map(U)], true), fill: C.lit }, handG);
-  }
-  const ctxFinger = (fgm, core) => {
-    el('path', { d: fgm.fill, fill: C.lit }, handG);
-    el('path', { d: fgm.edge, fill: 'none', stroke: C.line, 'stroke-width': 1.5, 'stroke-linejoin': 'round' }, handG);
-    el('path', { d: fgm.creases, fill: 'none', stroke: mix(C.line, C.lit, 0.3), 'stroke-width': 1.1, 'stroke-linecap': 'round' }, handG);
-    if (G.C) return;
+  const C = HAND.ctx, ridgeC = mix(C.line, C.lit, 0.62), creaseC = mix(C.line, C.lit, 0.3), lw = 1.5;
+  const keys = ['thumb', 'little', 'ring', 'middle', 'index'], dgs = {};
+  for (const k of keys) { const d = S.digits[k]; dgs[k] = fingerGeom(d.tip, d.base, d.wt, d.wb, { ext: d.ext, thumb: k === 'thumb' }); }
+  // one hand, not overlapping pieces: each part's contour, drawn twice as wide under all the fills,
+  // leaves only the outline of the whole; then one step of form shading over the whole (the kit's
+  // solid, on the union of the parts)
+  const parts = [S.palm, ...keys.map((k) => dgs[k].fill)];
+  const cid = F.uid(art, 'hand');
+  const cp = el('clipPath', { id: cid }, handG);
+  for (const d of parts) el('path', { d }, cp);
+  for (const d of parts) el('path', { d, fill: 'none', stroke: C.line, 'stroke-width': 2 * lw, 'stroke-linejoin': 'round' }, handG);
+  for (const d of parts) el('path', { d, fill: C.sh }, handG);
+  const e = F.facet(1.6 * u);
+  const litG = g(g(handG, { 'clip-path': `url(#${cid})` }), { transform: `translate(${fx(F.LIGHT.x * e)},${fx(F.LIGHT.y * e)})` });
+  for (const d of parts) el('path', { d, fill: C.lit }, litG);
+  // the creases: across each digit at its joints, and the palm's own (fainter)
+  el('path', { d: S.creases, fill: 'none', stroke: mix(C.line, C.lit, 0.45), 'stroke-width': 1.1, 'stroke-linecap': 'round', 'clip-path': `url(#${cid})` }, handG);
+  // the thumb, seen from the palm, turns its side to us: the side away from the index shows its nail
+  const th = dgs.thumb, ixB = S.digits.index.base;
+  const away = Math.hypot(th.at(u, 1)[0] - ixB[0], th.at(u, 1)[1] - ixB[1]) > Math.hypot(th.at(u, -1)[0] - ixB[0], th.at(u, -1)[1] - ixB[1]) ? 1 : -1;
+  for (const k of ['thumb', 'little', 'ring', 'middle', 'index']) {
+    const fgm = dgs[k];
+    el('path', { d: fgm.creases, fill: 'none', stroke: creaseC, 'stroke-width': 1.1, 'stroke-linecap': 'round' }, handG);
+    if (G.C || k === 'index') continue;
+    // a print on each pad, faint (the thumb's turned toward the index)
     const id = F.uid(art, 'pad');
     el('path', { d: fgm.pad }, el('clipPath', { id }, handG));
-    const box = [Math.min(...fgm.pts.map((q) => q[0])), Math.min(...fgm.pts.map((q) => q[1])), Math.max(...fgm.pts.map((q) => q[0])), Math.max(...fgm.pts.map((q) => q[1]))];
+    const sh = k === 'thumb' ? -away * 0.3 : 0;
+    const core = [fgm.at(0, 0)[0] + fgm.a[0] * 1.3 * u + fgm.n[0] * sh * u, fgm.at(0, 0)[1] + fgm.a[1] * 1.3 * u + fgm.n[1] * sh * u];
+    const box = [core[0] - 1.6 * u, core[1] - 1.6 * u, core[0] + 1.6 * u, core[1] + 1.6 * u];
     el('path', { d: whorlD(core[0], core[1], 0.05 * u, box).d, fill: 'none', stroke: ridgeC, 'stroke-width': 0.7, 'clip-path': `url(#${id})` }, handG);
-  };
-  const padCore = (fgm, k) => [S[k][0][0] * u + fgm.a[0] * 1.3 * u, S[k][0][1] * u + fgm.a[1] * 1.3 * u];
-  ctxFinger(th, padCore(th, 'thumb'));
-  for (const k of ['little', 'ring', 'middle']) if (S[k]) { const fgm = fg(k); ctxFinger(fgm, padCore(fgm, k)); }
+  }
+  // the thumbnail in profile: a lens along that side, from near the tip over most of the last segment
+  const s0 = 0.3 * th.rc, s1 = 1.7 * u, nail = [], back = [];
+  for (let i = 0; i <= 24; i++) {
+    const s = s0 + ((s1 - s0) * i) / 24, w = Math.sin((Math.PI * i) / 24);
+    nail.push(th.rim(s, away, 1));
+    back.push(th.rim(s, away, 1 - 0.28 * Math.pow(w, 0.6)));
+  }
+  F.solid(handG, polyD([...nail, ...back.reverse()], true), { lit: mix(C.lit, INK.plate, 0.55), sh: mix(C.lit, INK.plate, 0.25), line: C.line }, { size: 0.3 * u, line: true, lw: 1.1 });
   names.add(handG, { kind: 'hand', name: NAMES.hand[0], gloss: NAMES.hand[1], fill: tone('healthy').text });
-  // the index finger: the subject, its print to scale (ridges 0.5 mm apart round a whorl)
-  const I = HAND.sub, ixG = g(art, { class: 'sc-index' });
-  F.solid(ixG, ix.fill, I, { size: 1.6 * u });
+  // the subject: the index fingertip, from its tip to its first crease, with its print to scale (ridges
+  // 0.5 mm apart round a whorl); the finger runs on, pale, into the hand
+  const I = HAND.sub, ixG = g(art, { class: 'sc-index' }), ix = dgs.index;
+  el('path', { d: ix.padEdge, fill: 'none', stroke: I.line, 'stroke-width': 2 * 1.6, 'stroke-linejoin': 'round' }, ixG);
+  F.solid(ixG, ix.pad, I, { size: 1.6 * u });
   const id = F.uid(art, 'ipad');
   el('path', { d: ix.pad }, el('clipPath', { id }, ixG));
-  const core = U(S.core), xsI = ix.pts.map((q) => q[0]), ysI = ix.pts.map((q) => q[1]);
+  const core = S.core, xsI = ix.pts.map((q) => q[0]), ysI = ix.pts.map((q) => q[1]);
   const box = [Math.min(...xsI), Math.min(...ysI), Math.max(...xsI), Math.max(...ysI)];
   el('path', { d: whorlD(core[0], core[1], 0.05 * u, box).d, fill: 'none', stroke: mix(I.line, I.lit, 0.5), 'stroke-width': G.C ? 0.6 : G.T ? 0.8 : 1.05, 'clip-path': `url(#${id})` }, ixG);
-  el('path', { d: ix.creases, fill: 'none', stroke: mix(I.line, I.lit, 0.25), 'stroke-width': 1.3, 'stroke-linecap': 'round' }, ixG);
-  el('path', { d: ix.baseLine, fill: 'none', stroke: I.line, 'stroke-width': 1.4, 'stroke-linecap': 'round' }, ixG);
-  el('path', { d: ix.edge, fill: 'none', stroke: I.line, 'stroke-width': 2.2, 'stroke-linejoin': 'round' }, ixG);
+  el('path', { d: ix.padCrease, fill: 'none', stroke: mix(I.line, I.lit, 0.15), 'stroke-width': 1.4, 'stroke-linecap': 'round' }, ixG);
   names.add(ixG, { kind: 'finger', name: NAMES.finger[0], gloss: NAMES.finger[1], fill: tone('healthy').text });
   V.index = ix;
   const [bx, by] = G.f[0];
@@ -563,7 +669,7 @@ function scene1(V, G) {
   // words: the fingertip and what the frame is
   const fill = tone('healthy').text;
   if (G.C) F.label(labs, { x: 14, y: 3.7 * u, name: 'Fingertip', gloss: ['dashed frame:', 'the next view'], fill, to: [bx - 3, by + G.fh / 2] });
-  else F.label(labs, { x: (G.T ? 3.1 : 2.7) * u, y: G.T ? 1.25 * u : 0.98 * u, name: 'Fingertip', gloss: ['the dashed frame', 'is the next view'], fill, to: [bx + u * (G.T ? 0.85 : 0.7), by - 3] });
+  else F.label(labs, { x: (G.T ? 5.0 : 5.45) * u, y: G.T ? 0.95 * u : 0.55 * u, name: 'Fingertip', gloss: ['the dashed frame', 'is the next view'], fill, to: [bx + 0.3 * u, by - 3] });
 }
 
 function scene2(V, G) {
@@ -643,8 +749,13 @@ function scene3(V, G) {
   }
   el('path', { d: `M-8,${fx(yP)}H${fx(W + 8)}`, stroke: en.line, 'stroke-width': vw + 2.4, fill: 'none', class: 'sc-scale' }, vess);
   el('path', { d: `M-8,${fx(yP)}H${fx(W + 8)}`, stroke: RB.lit, 'stroke-width': vw, fill: 'none', class: 'sc-scale' }, vess);
-  el('path', { d: loops, fill: 'none', stroke: en.line, 'stroke-width': tw + 2.4, 'stroke-linejoin': 'round', class: 'sc-scale' }, vess);
-  el('path', { d: loops, fill: 'none', stroke: RB.lit, 'stroke-width': tw, 'stroke-linejoin': 'round', class: 'sc-scale' }, vess);
+  if (2 * 0.08 * u - tw - 2.4 >= 3) {
+    el('path', { d: loops, fill: 'none', stroke: en.line, 'stroke-width': tw + 2.4, 'stroke-linejoin': 'round', class: 'sc-scale' }, vess);
+    el('path', { d: loops, fill: 'none', stroke: RB.lit, 'stroke-width': tw, 'stroke-linejoin': 'round', class: 'sc-scale' }, vess);
+  } else {
+    // too small to case: each loop a fine red hairpin, its two limbs apart, so it reads as a loop
+    el('path', { d: loops, fill: 'none', stroke: mix(RB.lit, en.line, 0.3), 'stroke-width': Math.max(1.3, tw * 0.5), 'stroke-linejoin': 'round', 'stroke-linecap': 'round', class: 'sc-scale' }, vess);
+  }
   names.add(vess, { kind: 'loop', name: NAMES.loop[0], gloss: NAMES.loop[1], fill: tone('rbc').text });
   const [bx, by] = G.f[2];
   V.frame = nextBox(art, bx, by, u, G.fh, Hv);
@@ -674,7 +785,9 @@ function scene4(V, G) {
   // packed edge to edge; the basal row sits on the membrane. Pale: the loop is the subject.
   const ep = g(art, { class: 'sc-epi fk-ground' });
   const epiD = polyD([...xs.map((x) => [x, S.bm(x)]), [W + 8, -8], [-8, -8]], true);
-  const et = tone('healthy', 'context');
+  // in stop 3's colours, so the reader sees the same cells ten times larger: a tan mosaic, each cell
+  // with its nucleus (stronger than context: the caption's "individual cells")
+  const et = { lit: mix(HR.body, HR.mid, 0.4), line: mix(HR.mid, HR.rim, 0.32), nuc: mix(HR.mid, HR.rim, 0.1), nucSh: mix(HR.mid, HR.rim, 0.24) };
   el('path', { d: epiD, fill: et.lit }, ep);
   const eid = F.uid(art, 'epi');
   el('path', { d: epiD }, el('clipPath', { id: eid }, ep));
@@ -701,7 +814,7 @@ function scene4(V, G) {
     if (c0[0] > -nr && c0[0] < W + nr && c0[1] > -nr) nuclei.push([c0, nr]);
   }
   el('path', { d: walls, fill: 'none', stroke: et.line, 'stroke-width': G.C ? 1.1 : 1.5, 'stroke-linejoin': 'round' }, mg);
-  for (const [[nx, ny], nr] of nuclei) F.solid(mg, circleD(nx, ny, nr), { lit: et.nuc, sh: et.nucSh }, { size: 2 * nr, line: mix(et.line, et.nuc, 0.4), lw: 1 });
+  for (const [[nx, ny], nr] of nuclei) F.solid(mg, circleD(nx, ny, nr), { lit: et.nuc, sh: et.nucSh }, { size: 2 * nr, line: mix(HR.mid, HR.rim, 0.55), lw: 1.1 });
   names.add(ep, { kind: 'skin', name: NAMES.skin[0], gloss: NAMES.skin[1], fill: tone('healthy').text });
   const bmG = g(art, { class: 'sc-bm' });
   el('path', { d: polyD(xs.map((x) => [x, S.bm(x)])), fill: 'none', stroke: mix(HR.rim, HR.mid, 0.2), 'stroke-width': 2.2 }, bmG);
@@ -727,15 +840,17 @@ function scene4(V, G) {
   const tc = tCellRest(art, { x: S.tcell[0], y: S.tcell[1], r: 0.35 * u });
   names.add(tc.grp, { kind: 'tcell', name: NAMES.tcell[0], gloss: NAMES.tcell[1], fill: tone('cd8').text });
   const [bx0, by0, ba] = S.bact;
-  rod(art, { x: bx0, y: by0, len: 0.2 * u, w: 0.1 * u, ang: ba, lw: 1, emph: 'context' });
+  const bac4 = rod(art, { x: bx0, y: by0, len: 0.2 * u, w: 0.1 * u, ang: ba, lw: 1.2 });
+  names.add(bac4.grp, { kind: 'bact', name: NAMES.bact[0], gloss: NAMES.bact[1], fill: tone('bacteria').text, pad: 6 });
   const [bx, by] = G.f[3];
-  V.frame = nextBox(art, bx, by, u, G.fh, Hv);
+  const skip = [];
   // words
   const rbcAt = c.at(G.C ? 0.66 : 0.68), capAt = c.at(0.86);
   if (G.C) {
     const rl = c.at(0.2);
     F.label(labs, { x: 12, y: 6.75 * u, name: 'Red blood cells', gloss: ['in single file', 'through a capillary'], fill: tone('rbc').text, to: [rl[0] - 0.3 * u, rl[1]] });
-    F.label(labs, { x: W - 12, y: 6.95 * u, anchor: 'end', name: 'T cell', gloss: '7 µm', fill: tone('cd8').text, to: [S.tcell[0] + 0.2 * u, S.tcell[1] + 0.34 * u] });
+    const tl = F.label(labs, { x: W - 12, y: 6.95 * u, anchor: 'end', name: 'T cell', gloss: ['7 µm; beside it,', 'a bacterium, 2 µm'], fill: tone('cd8').text, to: [S.tcell[0] + 0.2 * u, S.tcell[1] + 0.34 * u] });
+    skip.push([tl.box.x0, tl.box.y0, tl.box.x1, tl.box.y1]);
     F.label(labs, { x: 12, y: 11.55 * u, name: 'Macrophage', gloss: 'about 18 µm', fill: tone('macrophage').text });
   } else if (G.T) {
     // tablet: the left column between the macrophage and the loop, the right column past the frame
@@ -743,16 +858,20 @@ function scene4(V, G) {
     F.label(labs, { x: 2.1 * u, y: 3.5 * u, name: 'Red blood cells', gloss: ['7–8 µm,', 'in single file'], fill: tone('rbc').text, to: [rbcL[0] - 0.2 * u, rbcL[1]] });
     F.label(labs, { x: 0.3 * u, y: 6.95 * u, name: 'Macrophage', gloss: 'about 18 µm', fill: tone('macrophage').text });
     F.label(labs, { x: 8.15 * u, y: S.tcell[1] - 0.05 * u, name: 'T cell', gloss: '7 µm', fill: tone('cd8').text });
+    F.label(labs, { x: 8.15 * u, y: S.tcell[1] + 1.05 * u, name: 'Bacterium', gloss: '2 µm', fill: tone('bacteria').text, to: [bx0 - 0.02 * u, by0 + 0.08 * u], via: [[bx0 + 0.05 * u, by + G.fh + 0.3 * u]] });
     F.label(labs, { x: W - 10, y: 5.0 * u, anchor: 'end', name: 'Body cells', gloss: '10–20 µm each', fill: tone('healthy').text, to: [9.6 * u, S.bm(9.6 * u) - 0.55 * u] });
     F.label(labs, { x: W - 10, y: 6.45 * u, anchor: 'end', name: 'Capillary', gloss: 'one red cell wide', fill: tone('endothelium').text, to: [capAt[0] + S.tube / 2 + 1, capAt[1]] });
   } else {
+    // the capillary named beside its left leg, clear of the frame's drops
     const yl = 4.62 * u, rbcL = c.at(0.22);
-    F.label(labs, { x: 6.75 * u, y: yl, name: 'Capillary', gloss: 'one red cell wide', fill: tone('endothelium').text, to: [capAt[0] + S.tube / 2 + 1, capAt[1]] });
+    F.label(labs, { x: xl - S.tube / 2 - 0.22 * u, y: 5.36 * u, anchor: 'end', name: 'Capillary', gloss: 'one red cell wide', fill: tone('endothelium').text, to: [xl - S.tube / 2 - 1, 5.28 * u] });
+    F.label(labs, { x: bx + 0.1 * u, y: by + G.fh + 0.46 * u, name: 'Bacterium', gloss: '2 µm', fill: tone('bacteria').text, to: [bx0, by0 + 0.05 * u] });
     F.label(labs, { x: 2.62 * u, y: 3.25 * u, name: 'Red blood cells', gloss: '7–8 µm, in single file', fill: tone('rbc').text, to: [rbcL[0] - 0.2 * u, rbcL[1]] });
     F.label(labs, { x: 8.2 * u, y: S.tcell[1] - 0.05 * u, name: 'T cell', gloss: '7 µm', fill: tone('cd8').text });
     F.label(labs, { x: S.mac[0] + 1.15 * u, y: S.mac[1] - 0.15 * u, name: 'Macrophage', gloss: 'about 18 µm', fill: tone('macrophage').text });
     F.label(labs, { x: 8.15 * u, y: yl, name: 'Body cells', gloss: '10–20 µm each', fill: tone('healthy').text, to: [9.35 * u, S.bm(9.35 * u) - 0.55 * u] });
   }
+  V.frame = nextBox(art, bx, by, u, G.fh, Hv, skip);
 }
 
 function scene5(V, G) {
@@ -760,11 +879,12 @@ function scene5(V, G) {
   const [cx, cy] = [S.cell[0] * u, S.cell[1] * u], r = 3.5 * u;
   const [fx0, fy0] = G.f[4];
   // microvilli all round except over the frame, where stop 6 shows the bare membrane
+  // microvilli 0.1 µm thick and up to half a micrometre long, unevenly spaced, leaning and bent
   const q = F.rng(41), villi = [];
   const skip = Math.atan2(fy0 + G.fh * 0.8 - cy, fx0 + u / 2 - cx);
-  for (let th = 0; th < TAU; th += ((0.2 + 0.16 * q()) * u) / r) {
+  for (let th = q() * 0.1; th < TAU; th += ((0.12 + 0.4 * Math.pow(q(), 2.4)) * u) / r) {
     if (Math.abs(Math.atan2(Math.sin(th - skip), Math.cos(th - skip))) < (0.95 * u) / r) continue;
-    villi.push({ th, hw: ((0.045 + 0.02 * q()) * u) / r, L: (0.14 + 0.26 * q()) * u });
+    villi.push({ th, L: (0.12 + 0.36 * Math.pow(q(), 1.3)) * u, w: (0.085 + 0.035 * q()) * u, tilt: (q() - 0.5) * 0.8, bend: (q() - 0.5) * 1.0 });
   }
   const tc = tCellRest(art, { x: cx, y: cy, r, villi, detail: true });
   names.add(tc.grp, { kind: 'tcell', name: NAMES.tcell[0], gloss: NAMES.tcell[1], fill: tone('cd8').text });
@@ -810,7 +930,7 @@ function scene5(V, G) {
   dim(labs, [bac.ends[1][0] + o[0], bac.ends[1][1] + o[1]], [bac.ends[0][0] + o[0], bac.ends[0][1] + o[1]]);
   const bf = tone('bacteria').text;
   if (G.C) F.label(labs, { x: W - 12, y: 6.35 * u, anchor: 'end', name: 'Bacterium', gloss: '2 µm long', fill: bf });
-  else F.label(labs, { x: 0.3 * u, y: (by + 1.55) * u, name: 'Bacterium', gloss: '2 µm long', fill: bf });
+  else F.label(labs, { x: (G.T ? 0.45 : 0.62) * u, y: (by + (G.T ? 1.35 : 1.3)) * u, name: 'Bacterium', gloss: '2 µm long', fill: bf });
   // the specks
   const vf = tone('virus').text, sx = fx0 + G.s6.virions[2].x / 10, sy = fy0 + G.s6.virions[2].y / 10;
   if (G.C) F.label(labs, { x: 5.3 * u, y: fy0 + 0.12 * u, name: 'Virus particles', gloss: '0.1 µm: specks', fill: vf, to: [sx + vr * 2, sy] });
@@ -920,14 +1040,26 @@ function scene7(V, G) {
   // leaders end on the arm tips: the free one, and the one seated on the spike's head
   const t2 = [lerp(A.tip2[0], A.hinge[0], 0.12), lerp(A.tip2[1], A.hinge[1], 0.12)];
   const t1 = [lerp(A.tip1[0], A.hinge[0], 0.14), lerp(A.tip1[1], A.hinge[1], 0.14)];
+  // the seated tip's leader comes in from outside the antibody: past the free arm's tip, under that
+  // arm, to the seated tip's outer edge (on the side toward the free arm)
+  const d1 = [A.tip1[0] - A.hinge[0], A.tip1[1] - A.hinge[1]], l1 = Math.hypot(d1[0], d1[1]);
+  const sg = (-d1[1] * (A.tip2[0] - A.tip1[0]) + d1[0] * (A.tip2[1] - A.tip1[1])) > 0 ? 1 : -1;
+  const n1 = [(-d1[1] / l1) * sg, (d1[0] / l1) * sg], P1 = [t1[0] + n1[0] * 2.5 * s, t1[1] + n1[1] * 2.5 * s];
+  const via1 = G.T ? [A.tip2[0] + 2.6 * s, A.tip2[1] + 2.4 * s] : [Math.max(A.tip2[0], P1[0]) + 2.6 * s, P1[1] - 1.2 * s];
+  // the free tip's leader ends on its outer end
+  const d2 = [A.tip2[0] - A.hinge[0], A.tip2[1] - A.hinge[1]], l2 = Math.hypot(d2[0], d2[1]);
+  const T2 = [A.tip2[0] + (d2[0] / l2) * 0.3 * s, A.tip2[1] + (d2[1] / l2) * 0.3 * s];
+  // phone: the label stands right of the antibody; the seated tip's leader passes left of it all
+  const P1c = [t1[0] - n1[0] * 2.5 * s, t1[1] - n1[1] * 2.5 * s];
+  const viaC = [Math.min(A.fcEnd[0], A.hinge[0], A.tip1[0]) - 3.2 * s, Math.min(A.hinge[1], P1c[1] - 3 * s)];
   if (G.C) {
     F.label(labs, { x: seat[0] + dx + 8, y: midY + 0.2 * u, name: 'Spike', gloss: '25 nm', fill: vf });
-    F.label(labs, { x: W - 12, y: 3.4 * u, anchor: 'end', name: 'Antibody', gloss: ['about 15 nm; one of', 'its two arm tips binds'], fill: af, to: [t2, t1] });
+    F.label(labs, { x: W - 12, y: 3.4 * u, anchor: 'end', name: 'Antibody', gloss: ['about 15 nm; one of', 'its two arm tips binds'], fill: af, to: [t2, P1c], via: [[t2], [viaC]] });
     F.label(labs, { x: 14, y: bare.top[1] - 1.45 * u, name: 'Bare spike', gloss: 'nothing bound', fill: INK.type, to: [bare.top[0] - 0.1 * u, bare.top[1] - 0.12 * u] });
   } else {
     F.label(labs, { x: seat[0] + dx - 0.3 * u, y: midY + 0.05 * u, anchor: 'end', name: 'Spike', gloss: '25 nm tall', fill: vf });
     F.label(labs, { x: A.fcEnd[0] - 0.45 * u, y: A.fcEnd[1] - 0.1 * u, anchor: 'end', name: 'Antibody', gloss: ['about 15 nm across;', 'its stem points away'], fill: af, to: [A.fcEnd[0] - 0.12 * u, A.fcEnd[1] + 0.02 * u] });
-    F.label(labs, { x: G.T ? 6.95 * u : A.tip2[0] + 0.45 * u, y: G.T ? 0.62 * u : A.tip2[1] - 0.45 * u, name: 'Binding sites', gloss: ['one at each arm tip;', 'here one of the two binds'], fill: af, to: [t2, t1] });
+    F.label(labs, { x: G.T ? 6.95 * u : A.tip2[0] + 0.45 * u, y: G.T ? 0.62 * u : A.tip2[1] - 0.45 * u, name: 'Binding sites', gloss: ['one at each arm tip;', 'here one of the two binds'], fill: af, to: [T2, P1], via: [[T2], [via1]] });
     F.label(labs, { x: 0.85 * u, y: bare.top[1] - 0.85 * u, name: 'Bare spike', gloss: 'nothing bound', fill: INK.type, to: [bare.top[0] - 0.25 * u, bare.top[1] + 0.05 * u] });
     F.caps(labs, cx, Hv - (G.T ? 0.32 : 0.22) * u, 'Inside the virus', { fill: vf, anchor: 'middle' });
   }
@@ -1120,7 +1252,7 @@ export default async function mount(fig, ctx) {
     const h = g(root, { class: 'sc-hud', style: 'pointer-events:none' });
     // a plate behind the readout: invisible on the cream at a stop, it keeps the words clear while
     // art passes under them in a zoom
-    const plate = el('rect', { x: R.m - 9, y: R.cy - 18, rx: 3, fill: INK.plate, opacity: 0.9, class: 'fk-ground' }, h);
+    const plate = el('rect', { x: R.m - 9, y: R.cy - 18, rx: 3, fill: INK.plate, class: 'fk-ground' }, h);
     const capT = F.caps(h, R.m, R.cy, 'Width of view', { fill: INK.type2 });
     const val = F.text(h, R.m - 1, R.vy, '', 'fk-read fk-num', { fill: INK.type });
     const plain = F.text(h, R.m, R.py, '', 'fk-gloss', { fill: INK.type2 });
@@ -1212,7 +1344,9 @@ export default async function mount(fig, ctx) {
       let w = 0;
       try { w = Math.max(H.capT.getComputedTextLength(), H.val.getComputedTextLength() + 2, po > 0.5 ? H.plain.getComputedTextLength() : 0); } catch { w = 180; }
       H.plate.setAttribute('width', fx(w + 18));
-      H.plate.setAttribute('height', fx((po > 0.5 ? H.R.py + 6 : H.R.vy + 8) - (H.R.cy - 18)));
+      // between stops the plate still reaches the plain line's place, so a frame growing up the
+      // view passes behind it rather than under the value's descenders
+      H.plate.setAttribute('height', fx(H.R.py + 6 - (H.R.cy - 18)));
     }
     // majors: this stop's divisions, spreading apart as the camera moves in
     const X0 = xf[k0];

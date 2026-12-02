@@ -4,15 +4,18 @@
 // receptors on the membrane (the guide's one bespoke receptor, FIGURE-AUDIT §4 rule 4), a run along
 // the membrane's inner face to KRAS, relay proteins (two drawn, for a longer chain), a gene in the nucleus. Each link is a viridian
 // arrow when the signal passes and a hairline when it does not, so every state shows where the signal
-// starts; "+" chips at the kinases and at the gene are filled (on) or dashed rings (off).
+// starts; each part of the route is deep while it signals and pale while silent (the receptors'
+// kinases, KRAS, the relays), and the "+" chip at the gene is filled (on) or a dashed ring (off).
 //
 //   a  normal, no drug    a growth factor sits in each receptor's cup, the receptors pair, KRAS's lever
-//                         stands out, every link is lit: signal to divide
+//                         stands up, every link is lit: signal to divide
 //   b  normal + drug      cetuximab's tip fills each cup (Fc away); the growth factors wait outside
-//                         behind a carmine ⊣, the receptors part, the lever folds, every link goes dark
+//                         behind a carmine ⊣, the receptors part, their kinases pale, the lever folds
+//                         down, every link goes dark
 //   c  mutant, no drug    as a, the receptor end at full strength (it still signals), but a vermilion
-//                         segment of KRAS's own hinge props the lever out: stuck on
-//   d  mutant + drug      the receptors are blocked and pale, yet three arrows start at KRAS
+//                         segment of KRAS's own hinge props the lever up: stuck on
+//   d  mutant + drug      above the membrane exactly as b (the drug present and blocking), the kinases
+//                         pale, yet three arrows start at KRAS
 //
 // The lever stands for KRAS's switch regions, the vermilion hinge segment for the mutation (one changed
 // amino acid) that removes its off-step; KRAS is drawn no larger than one kinase lobe.
@@ -39,35 +42,41 @@ const NOTE = 'Simplified: real cells have several parallel chains';
 
 // The growth factor's own token: the activating anchor (viridian), a round head on a short tail.
 const GF_ROLE = ROLE.cd28;
-// Cetuximab's mouse-derived variable domains (the `mouse` anchor, hatched).
-const MOUSE = (() => { const R = ramp('mouse'); return { lit: R.mid, sh: mix(R.mid, R.rim, 0.3), line: INK.type, text: F.textOn(R.rim) }; })();
+// Cetuximab's mouse-derived variable domains (the `mouse` anchor, hatched, FIGURE-AUDIT §4 rule 9): one
+// light slate for VH and VL, hatched in the anchor's own rim, so the tips read as one quiet part of the
+// drug and never outweigh the receptor they cover.
+const MOUSE = (() => { const R = ramp('mouse'); return { lit: mix(R.body, R.mid, 0.45), sh: mix(R.body, R.mid, 0.8), line: INK.type, hatch: R.rim, text: F.textOn(R.rim) }; })();
 // KRAS's lever: the body's plum, a step lighter, so the moving part reads apart from the body.
 const LEVER = { lit: mix(ROLE.plum.lit, INK.white, 0.3), sh: mix(ROLE.plum.lit, INK.white, 0.12), line: ROLE.plum.line };
 const AB = { fab1: -135, fab2: -19, fc: 103 };   // a right-hand antibody's angles (compass); mirrored on the left
 
 // ------------------------------------------------------------------ geometry per layout (1 unit = 1 px)
+// leverOn / leverOff: the lever's angle (compass from the hinge, 0 = right, 90 = down) when on and off;
+// hang: KRAS's extra drop below the inner face (in nm), so the raised lever clears the membrane;
+// free: growth factors loose in the fluid outside ([x, y, tail angle]), where the plate has room
 function geom(name) {
   if (name === 'compact') {
     return {
-      s: 7.3, apex: [150, 246], rad: 1500, gap: 11, chipR: 10, sw: 2.8, head: 8,
-      krasX: 248, ks: 1.0, leverOn: 32, relayR: 17, relays: [[290, 398, -24], [214, 454, -24]],
-      nuc: { cx: 164, cy: 836, r: 316 }, gene: { x: 108, y: 556, w: 100, h: 22 }, chipOut: [236, 556, 16],
-      chipIn: 'below', outcome: [158, 592, 'middle'],
+      s: 7.3, apex: [150, 246], rad: 1500, gap: 11, sw: 2.8, head: 8,
+      krasX: 248, ks: 1.0, leverOn: -18, leverOff: 92, hang: 0.8, relayR: 17, relays: [[290, 398, -24], [214, 454, -24]],
+      nuc: { cx: 164, cy: 836, r: 316 }, gene: { x: 108, y: 550, w: 100, h: 22 }, chipOut: [236, 550, 16],
+      outcome: [158, 583, 'middle'], free: [],
     };
   }
   if (name === 'tablet') {
     return {
-      s: 8.5, apex: [196, 272], rad: 2800, gap: 13, chipR: 10, sw: 3, head: 9,
-      krasX: 372, ks: 1.0, leverOn: 26, relayR: 20, relays: [[456, 372, 28], [512, 450, 28]],
+      s: 8.5, apex: [196, 272], rad: 2800, gap: 13, sw: 3, head: 9,
+      krasX: 372, ks: 1.0, leverOn: -20, leverOff: 92, hang: 0.8, relayR: 20, relays: [[456, 372, 28], [512, 450, 28]],
       nuc: { cx: 520, cy: 862, r: 330 }, gene: { x: 430, y: 578, w: 116, h: 24 }, chipOut: [574, 578, 17],
-      chipIn: 'right', outcome: [492, 624, 'middle'],
+      outcome: [492, 624, 'middle'], free: [[466, 112, -35], [566, 152, -160]],
     };
   }
   return {
-    s: 14, apex: [318, 350], rad: 6000, gap: 24, chipR: 12, sw: 3.8, head: 11,
-    krasX: 552, ks: 1.0, leverOn: 18, relayR: 28, relays: [[760, 452, 24], [900, 480, 28]],
+    s: 14, apex: [318, 350], rad: 6000, gap: 24, sw: 4.4, head: 12, big: true,
+    krasX: 552, ks: 1.0, leverOn: -22, leverOff: 92, hang: 0.85, relayR: 28, relays: [[760, 462, 24], [900, 490, 28]],
     nuc: { cx: 1124, cy: 1024, r: 520 }, gene: { x: 890, y: 624, w: 160, h: 30 }, chipOut: [1092, 624, 21],
-    chipIn: 'right', outcome: [970, 678, 'middle'], nucCaps: [1124, 702, 'end'], relayL: [760, 514, 'middle'],
+    outcome: [970, 684, 'middle'], nucCaps: [742, 702, 'start'], relayL: [760, 530, 'middle'],
+    free: [[770, 250, -150], [905, 140, -40], [1010, 285, -165]],
   };
 }
 
@@ -116,14 +125,17 @@ function growthFactor(p, { s }) {
 
 /**
  * KRAS, a switch hanging from the membrane's inner face by its lipid anchor: a body and a lever hinged
- * at its upper right corner. The lever folds down against the body (off) or swings out (on); the
- * mutant's joint is recoloured vermilion (the mutation), so the lever stays out.
- * (x, y): where the anchor meets the inner face. Size: no larger than one EGFR kinase lobe.
+ * at its upper right corner. The lever folds down against the body (off) or swings up (on); the
+ * mutant's joint is recoloured vermilion (the mutation), so the lever stays up.
+ * (x, y): where the anchor meets the inner face; hang: the anchor's extra length (nm). Size: no larger
+ * than one EGFR kinase lobe.
  */
-function kras(p, pm, { x, y, s }) {
+function kras(p, pm, { x, y, s, hang = 0 }) {
   const grp = g(p), mut = g(pm), R = ROLE.plum, lw = 1.3;
-  const bw = 4.2 * s, bh = 3.6 * s, cx = x, cy = y + 1.15 * s + bh / 2;
-  const zz = [[x, cy - bh / 2 + 2], [x - 0.3 * s, y + 0.8 * s], [x + 0.3 * s, y + 0.42 * s], [x - 0.22 * s, y + 0.05 * s], [x, y - 0.5 * s]];
+  const bw = 4.2 * s, bh = 3.6 * s, cx = x, cy = y + (1.15 + hang) * s + bh / 2;
+  // the lipid anchor: a short zigzag from the inner face down to the body's top
+  const top = y - 0.5 * s, bot = cy - bh / 2 + 2, span = bot - top;
+  const zz = [[x, bot], [x - 0.3 * s, bot - span * 0.22], [x + 0.3 * s, bot - span * 0.42], [x - 0.3 * s, bot - span * 0.62], [x + 0.22 * s, bot - span * 0.8], [x, top]];
   const anchor = el('path', { d: polyD(zz), fill: 'none', stroke: R.line, 'stroke-width': Math.max(1.6, 0.28 * s), 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }, grp);
   const hx = cx + bw / 2 - 0.1 * s, hy = cy - bh / 2 + 0.75 * s;
   const len = 4.0 * s, tk = 1.4 * s;
@@ -216,8 +228,8 @@ function mouseTips(p, { hinge, s, k = 0.6, fabs = [] }) {
       const id = F.uid(p, 'mh'), cp = el('clipPath', { id }, pg);
       el('path', { d: rrect(cx, cy, w - 1.6, h - 1.6, w * 0.36) }, cp);
       let d = '';
-      for (let t = -h; t < h; t += 4.2) d += `M${fx(cx - w)},${fx(cy + t + w)}L${fx(cx + w)},${fx(cy + t - w)}`;
-      el('path', { d, fill: 'none', stroke: INK.type, 'stroke-width': 0.9, opacity: 0.55, 'clip-path': `url(#${id})` }, pg);
+      for (let t = -h; t < h; t += 5) d += `M${fx(cx - w)},${fx(cy + t + w)}L${fx(cx + w)},${fx(cy + t - w)}`;
+      el('path', { d, fill: 'none', stroke: MOUSE.hatch, 'stroke-width': 1, opacity: 0.6, 'clip-path': `url(#${id})` }, pg);
     }
   }
   return grp;
@@ -354,6 +366,16 @@ export default async function mount(fig, ctx) {
       // marker tethered to the cell surface)
       return { side, wrap: wrapG, gf, from: cup, to: fl, a0: seatAng, a1: side > 0 ? -60 : -120, toCup, cupApart };
     });
+    // more growth factor loose in the fluid, where the plate has room: present in every state, so with
+    // the drug on it is plain that the factor is still there and only its seat is covered; idle, so
+    // at context
+    V.free = G.free.map(([x, y, a]) => {
+      const wrapF = g(mol, { 'data-hit': 'gf', transform: `translate(${fx(x)},${fx(y)})` });
+      const gf = growthFactor(wrapF, { s });
+      gf.tail.setAttribute('transform', `rotate(${fx(a)})`);
+      op(wrapF, 0.8);
+      return { wrap: wrapF };
+    });
     const abL = g(mol), tipsL = g(mol);
     V.ab = V.rec.map(({ side, R }, i) => {
       const wrapA = g(abL, { 'data-hit': 'drug' });
@@ -370,21 +392,18 @@ export default async function mount(fig, ctx) {
       return blockMark(marks, { x: b[0], y: b[1], ang: fx(q.toCup), len: 2.1 * s, bar: 1.6 * s });
     });
 
-    // ---- the receptors' signal: a chip beside the kinases, then the run along the inner face to KRAS
-    const K = kras(mol, marks, { x: G.krasX, y: yIn(G.krasX), s: s * G.ks });
+    // ---- the receptors' signal: the first link runs from the right-hand kinase along the inner face to
+    // KRAS (its tail follows the kinase as the receptors part)
+    const K = kras(mol, marks, { x: G.krasX, y: yIn(G.krasX), s: s * G.ks, hang: G.hang || 0 });
     K.grp.setAttribute('data-hit', 'kras');
     K.hit.setAttribute('data-hit', 'mutation');
     V.K = K;
     const kOut = V.rec[1].R.at.kinaseOut, kEnd = V.rec[1].R.at.kinaseEnd;
-    const chipR = G.chipR;
-    const chipAt = G.chipIn === 'below' ? [ax, kEnd[1] + chipR + 8] : [ax + d0 + G.gap + 2.15 * s + chipR + 8, kOut[1]];
-    V.chipIn = { on: F.chip(marks, { x: chipAt[0], y: chipAt[1], r: chipR, sign: 1, state: 'on' }), off: F.chip(marks, { x: chipAt[0], y: chipAt[1], r: chipR, sign: 1, state: 'off' }) };
+    const below = [ax, kEnd[1] + 18];   // a reference point under the kinases, for the compact labels
     const kIn = [K.at.left[0] - 6, K.at.left[1]];
-    const r1 = G.chipIn === 'below'
-      ? [[chipAt[0] + chipR + 4, chipAt[1]], [kIn[0] - 30, chipAt[1]], kIn]
-      : [[chipAt[0] + chipR + 5, chipAt[1]], kIn];
+    const pad = Math.max(5, 0.45 * s);
     const lk = { w: G.sw, head: G.head };
-    V.links = [link(route, r1, null, lk)];
+    V.links = [link(route, [[kOut[0] + pad, kOut[1]], kIn], [[kOut[0] + G.gap + pad, kOut[1]], kIn], lk)];
 
     // ---- relays, the gene, the outcome
     V.rel = relays.map(([x, y, a]) => { const w = g(mol, { 'data-hit': 'relay' }); relay(w, { x, y, r: G.relayR, ang: a }); return { wrap: w, c: [x, y] }; });
@@ -404,12 +423,12 @@ export default async function mount(fig, ctx) {
     V.chipOut = { on: F.chip(marks, { x: ox, y: oy, r: orr, sign: 1, state: 'on' }), off: F.chip(marks, { x: ox, y: oy, r: orr, sign: 1, state: 'off' }) };
 
     // the mutation is named apart from KRAS (the recoloured joint)
-    V.Z = { ax, ay, yIn, yOut, chipAt, kIn, tipOn, c1, c2, geneIn };
+    V.Z = { ax, ay, yIn, yOut, below, kIn, tipOn, c1, c2, geneIn };
     (L.name === 'compact' ? labelsCompact : L.name === 'tablet' ? labelsTablet : labelsDesktop)(labs, root);
 
     // ---------------------------------------------------------- names
     const nameOf = (kind, fill) => ({ kind, fill, name: () => NAMES[kind](state)[0], gloss: () => NAMES[kind](state)[1] });
-    V.gf.forEach((q) => names.add(q.wrap, nameOf('gf', GF_ROLE.text)));
+    [...V.gf, ...V.free].forEach((q) => names.add(q.wrap, nameOf('gf', GF_ROLE.text)));
     V.rec.forEach((r) => { names.add(r.R.outer, nameOf('egfr', ROLE.plum.text)); names.add(r.R.kin, nameOf('kin', ROLE.plum.text)); });
     V.ab.forEach((a) => { names.add(a.wrap, nameOf('drug', ROLE.drug.text)); names.add(a.tipsW, nameOf('mouse', MOUSE.text)); });
     names.add(K.grp, nameOf('kras', ROLE.plum.text));
@@ -422,13 +441,21 @@ export default async function mount(fig, ctx) {
   }
 
   // ---------------------------------------------------------------- labels
+  // On the desktop plate the labels are a step larger (names 17 px, glosses 15 px, the outcome 21 px):
+  // the kit's own classes one size up, so the words hold their own beside parts drawn at 14 px per nm.
   function addLabel(p, opts, f) {
-    const lb = F.label(p, { ...opts });
-    V.labels.push({ grp: lb.grp, f });
-    return lb;
+    let grp;
+    if (V.G.big) {
+      const { x, y, name, gloss = [], anchor = 'start', fill = INK.type } = opts;
+      grp = g(p, { class: 'fk-label' });
+      if (name) F.text(grp, x, y, name, 'fk-head', { anchor, fill });
+      if (gloss.length) F.lines(grp, x, y + (name ? 21 : 0), gloss, 'fk-body', { anchor, fill: INK.type2, lh: 19 });
+    } else grp = F.label(p, { ...opts }).grp;
+    V.labels.push({ grp, f });
+    return grp;
   }
-  function addText(p, x, y, str, cls, fill, f, anchor = 'start') {
-    const t = F.text(p, x, y, str, cls, { fill, anchor });
+  function addText(p, x, y, str, cls, fill, f, anchor = 'start', size = null) {
+    const t = F.text(p, x, y, str, cls, { fill, anchor, attrs: size ? { style: `fill:${fill};font-size:${size}px` } : {} });
     const w = g(p); w.append(t);
     V.labels.push({ grp: w, f });
     return w;
@@ -449,8 +476,9 @@ export default async function mount(fig, ctx) {
       addLabel(p, { ...gfL.seated, name: 'Growth factor', gloss: gfL.seatedGloss ?? ['bound to the receptor'], fill: gfT }, W.rx);
       addLabel(p, { ...gfL.out, name: 'Growth factor', fill: gfT }, W.blocked);
     }
-    addText(p, blockedL.x, blockedL.y, 'Blocked', 'fk-name', ROLE.brake.text, W.blocked, blockedL.anchor);
-    addText(p, blockedR.x, blockedR.y, 'Blocked', 'fk-name', ROLE.brake.text, W.blocked, blockedR.anchor);
+    const nameCls = V.G.big ? 'fk-head' : 'fk-name';
+    addText(p, blockedL.x, blockedL.y, 'Blocked', nameCls, ROLE.brake.text, W.blocked, blockedL.anchor);
+    addText(p, blockedR.x, blockedR.y, 'Blocked', nameCls, ROLE.brake.text, W.blocked, blockedR.anchor);
     // EGFR
     addLabel(p, { ...egfr, name: 'EGFR', gloss: glossOne ? ['paired, signaling'] : ['growth receptors,', 'paired and signaling'], fill: plum }, W.rx);
     addLabel(p, { ...egfr, name: 'EGFR', gloss: glossOne ? ['apart, silent'] : ['growth receptors,', 'apart and silent'], fill: plum }, W.blocked);
@@ -465,8 +493,9 @@ export default async function mount(fig, ctx) {
     addLabel(p, { ...relayL, name: 'Relay proteins', gloss: ['pass the signal on'], fill: plum }, W.run);
     addLabel(p, { ...relayL, name: 'Relay proteins', gloss: ['no signal'], fill: plum }, W.idle);
     // the outcome
-    addText(p, outcome.x, outcome.y, 'Signal to divide', outcome.cls || 'fk-head', go, W.out, outcome.anchor);
-    addText(p, outcome.x, outcome.y, 'No signal to divide', outcome.cls || 'fk-head', INK.type3, W.noOut, outcome.anchor);
+    const oSize = V.G.big ? 21 : null;
+    addText(p, outcome.x, outcome.y, 'Signal to divide', outcome.cls || 'fk-head', go, W.out, outcome.anchor, oSize);
+    addText(p, outcome.x, outcome.y, 'No signal to divide', outcome.cls || 'fk-head', INK.type3, W.noOut, outcome.anchor, oSize);
     for (const [x, y, str, anchor] of caps) F.caps(V.fixed, x, y, str, { anchor });
   }
 
@@ -514,9 +543,8 @@ export default async function mount(fig, ctx) {
     const gl = V.gf[0], gr = V.gf[1];
     const kb = K.at.box;
     const kinL = V.rec[0].R.at.kinase;
-    // the note is a caveat on the whole figure: top left, clear of the nucleus and the outcome
-    F.note(V.fixed, 14, 48, 'Simplified: real cells have');
-    F.note(V.fixed, 14, 64, 'several parallel chains');
+    // the note is a caveat on the chain: inside the cell, one line across the foot of the nucleus
+    F.note(V.fixed, Wd / 2, H - 13, NOTE, { anchor: 'middle' });
     commonLabels(p, {
       glossOne: true,
       gfL: { split: true, seated: { x: gr.from[0] + gr.gf.r + 14, y: gr.from[1] - 14, anchor: 'start' }, seatedGloss: ['bound'], out: { x: gr.to[0] + gr.gf.r + 8, y: gr.to[1] - 22, anchor: 'start' } },
@@ -526,10 +554,10 @@ export default async function mount(fig, ctx) {
       drugL: { x: Z.ax, y: Z.ay - 140, anchor: 'middle', fill: ROLE.drug.text, gloss: ['the drug'] },
       // KRAS's name stands right under it, below the chip's run and left of the lever's link, so no
       // leader joins the two links there
-      kras: { x: K.at.body[0] + 14, y: Z.chipAt[1] + 22, anchor: 'end', on: ['a switch: on'], off: ['a switch: off'], c: ['stuck on'], d: ['stuck on: the', 'signal starts here'] },
+      kras: { x: K.at.body[0] + 14, y: Z.below[1] + 22, anchor: 'end', on: ['a switch: on'], off: ['a switch: off'], c: ['stuck on'], d: ['stuck on: the', 'signal starts here'] },
       relayL: { x: Z.c2[0] - 32, y: Z.c2[1] - 2, anchor: 'end' },
       outcome: { x: G.outcome[0], y: G.outcome[1], anchor: G.outcome[2] },
-      caps: [[14, 26, 'Outside the cell'], [14, Z.chipAt[1] + 96, 'Inside the cell'], [Wd - 14, H - 14, 'Nucleus', 'end']],
+      caps: [[14, 26, 'Outside the cell'], [14, Z.below[1] + 96, 'Inside the cell'], [Wd - 14, G.outcome[1], 'Nucleus', 'end']],
     });
   }
 
@@ -537,28 +565,27 @@ export default async function mount(fig, ctx) {
   function render(v) {
     const { G, K } = V, s = G.s;
     const dr = c01(v.drug), mu = c01(v.mut), kk = v.k;
-    // the receptors part as the antibodies come in; they pale (silent context) only in d
+    const ls = [v.l1, v.l2, v.l3, v.l4].map(c01);
+    // the receptors part as the antibodies come in; their kinases (the inside half) pale while silent,
+    // in b and d alike, so above KRAS the two drug states are the same picture
     const part = smooth(seg(dr, 0.25, 0.85));
-    const recOp = 1 - 0.5 * smooth(seg(dr, 0.5, 1)) * mu;
-    V.rec.forEach((r) => { shift(r.wrap, r.side * G.gap * part); op(r.wrap, recOp); });
+    V.rec.forEach((r) => { shift(r.wrap, r.side * G.gap * part); op(r.R.kin, 0.5 + 0.5 * ls[0]); });
     // growth factors leave the cup for the flank
     V.gf.forEach((q) => {
       const t = smooth(seg(dr, 0.05, 0.7));
       const x = lerp(q.from[0], q.to[0], t), y = lerp(q.from[1], q.to[1], t) - Math.sin(t * Math.PI) * 1.2 * s;
       q.wrap.setAttribute('transform', `translate(${fx(x)},${fx(y)})`);
       q.gf.tail.setAttribute('transform', `rotate(${fx(lerp(q.a0, unwrap(q.a0, q.a1), t))})`);
-      op(q.wrap, recOp);
     });
-    // the antibodies slide in from outside and fade up
-    // in d the whole blocked end recedes (context): the subject is KRAS and the route below it
-    const endOp = 1 - 0.5 * mu;
+    // the antibodies slide in from outside and fade up; the drug and its block stay at full strength
+    // with mutant KRAS too: present and working, only no longer deciding the outcome
     V.ab.forEach((a) => {
       const t = seg(dr, 0, 0.6), e = 1 - smooth(t);
-      for (const w of [a.wrap, a.tipsW]) { shift(w, a.side * 3.5 * s * e, -3.5 * s * e); op(w, smooth(t) * endOp); }
+      for (const w of [a.wrap, a.tipsW]) { shift(w, a.side * 3.5 * s * e, -3.5 * s * e); op(w, smooth(t)); }
     });
-    V.blocks.forEach((b) => op(b, smooth(seg(dr, 0.7, 1)) * endOp));
-    // KRAS: the lever's angle, the mutant joint; context while off
-    const aOn = G.leverOn, a = lerp(90, aOn, kk);
+    V.blocks.forEach((b) => op(b, smooth(seg(dr, 0.7, 1))));
+    // KRAS: the lever's angle (folded down off, up on), the mutant joint; context while off
+    const a = lerp(G.leverOff, G.leverOn, kk);
     const [hx, hy] = K.at.hinge;
     const rot = `rotate(${fx(a - 90)} ${fx(hx)} ${fx(hy)})`;
     K.lever.setAttribute('transform', rot);
@@ -567,9 +594,7 @@ export default async function mount(fig, ctx) {
     op(K.hit, mu > 0.5 ? 1 : 0);
     op(K.grp, 0.5 + 0.5 * c01(Math.max(kk, mu)));
     // the links
-    const ls = [v.l1, v.l2, v.l3, v.l4].map(c01);
     V.links.forEach((lk, i) => { op(lk.on, ls[i]); op(lk.off, 1 - ls[i]); });
-    op(V.chipIn.on, ls[0]); op(V.chipIn.off, 1 - ls[0]);
     // relays and gene: deep while the signal passes
     V.rel.forEach((r, i) => op(r.wrap, 0.5 + 0.5 * ls[i + 1]));
     const o = c01(v.out);

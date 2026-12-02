@@ -4,12 +4,13 @@
 // cancer cell's surface. It never moves. Each part is hatched slate where it is mouse protein and the
 // guide's antibody sand where it is human, so at the last stop it looks like the patient's own
 // antibodies beside it, ink outline and dark hinge (the kit's drug sign) aside. Those antibodies, the
-// same molecule at the same scale, cap only what is still slate: five at mouse (both arms, the hinge
-// region, the stem), two at chimeric (the variable regions), one at humanized (the free arm's mouse
-// loops), one paler at fully human (its loops are a shape new to the body). A loupe on the bound end
-// shows the six loops that form
-// the binding site round the target's head: four under it, two beside it, mouse slate until the fully
-// human stop, where a new antibody's own loops, a different set, take their place.
+// same molecule at the same scale, cap only what is still slate: five at mouse (the free arm's tip and
+// flank, the bound arm's constant domain by the hinge, the stem's side and its end), each a Y set round
+// the drug with clear ground between them (on the wide stage the last enters from the plate's edge); two at chimeric (the free arm's variable region); one at
+// humanized (the free arm's mouse loops); one paler at fully human (its loops are a shape new to the body).
+// A loupe set in the cell above the bound end shows the six loops that form the binding site round the
+// target's head: four under it, two beside it, mouse slate until the fully human stop, where a new
+// antibody's own loops, a different set, take their place.
 //
 // Stops (a four-stop slider, also four buttons): mouse, chimeric, humanized, fully human. A change
 // recolours the domains in place, stem first, arm ends last; an antibody whose footing turned human backs
@@ -50,8 +51,10 @@ const STOPS = [
 ];
 
 // where a patient's antibody can land: [part, x, y] in that part's frame (nm; -y runs out along it)
+// (the Fc's frame is turned 180°: +x there is the stem's left on the page; L and R below are the page's)
 const ANCHOR = {
-  tip1: ['fab1', 0, -(LNM + 0.5)], fcEnd: ['fc', 0, -(LNM + 0.1)], VL1: ['fab1', -SIDE, ROW[1]], VH1: ['fab1', SIDE, ROW[1]], CL1: ['fab1', -SIDE, ROW[0]],
+  tip1: ['fab1', 0, -(LNM + 0.5)], fcEnd: ['fc', 0, -(LNM + 0.1)], fcEndL: ['fc', SIDE * 0.62, -(LNM + 0.1)], fcEndR: ['fc', -SIDE * 0.62, -(LNM + 0.1)],
+  VL1: ['fab1', -SIDE, ROW[1]], VH1: ['fab1', SIDE, ROW[1]], CL1: ['fab1', -SIDE, ROW[0]],
   VL2: ['fab2', SIDE, ROW[1]], CL2: ['fab2', SIDE, ROW[0]],
   CH2L: ['fc', SIDE, ROW[0]], CH2R: ['fc', -SIDE, ROW[0]], CH3L: ['fc', SIDE, ROW[1]], CH3R: ['fc', -SIDE, ROW[1]],
 };
@@ -64,63 +67,63 @@ function partPt(H, s, part, lx, ly) {
 function heavySign(a, other) { const vo = vec(other); return Math.cos(a * D2R) * vo[0] + Math.sin(a * D2R) * vo[1] > 0 ? 1 : -1; }
 
 // ------------------------------------------------------------------ layouts (1 unit = 1 px)
-const LAYOUTS = { desktop: { w: 1152, h: 740 }, tablet: { w: 600, h: 900 }, compact: { w: 328, h: 1010 } };
+const LAYOUTS = { desktop: { w: 1152, h: 740 }, tablet: { w: 600, h: 900 }, compact: { w: 328, h: 870 } };
 // The patient's antibodies, per layout: anchor, the compass direction their binding arm points in,
 // which way the rest turns (side), the half-angle of their Y, and the stops they hold on (placed with
 // a capsule-overlap search so none touches another, the drug's other parts, the loupe or a label).
-const ADA_OP = [0.4, 0.4, 0.4, 0.32];   // context; the last one paler: "now and then"
+const ADA_OP = [0.32, 0.36, 0.38, 0.3];   // context, paler while there are many; the last "now and then"
 // Text places are [x, y, anchor]; lp: the loupe's labels (absolute; their leaders reach into it).
 function geom(name) {
   if (name === 'compact') {
     return {
-      s: 10, H: [164, 262], mth: 12, cell: { rad: 150, a1: 205, dx: 8 },
-      cellCaps: [316, 92, 'end'],
-      loupe: { c: [164, 654], r: 86, sm: 26 }, hair: 321,
-      lp: { target: [316, 646, 'end'], loops: [164, 764, 'middle'], specks: [12, 528, 'start'] },
-      drugLab: [150, 152, 'middle'], human: [188, 420, 'start'],
-      ada: { many: [12, 512, 'start'], one: [12, 404, 'start'] },
-      name: [16, 822], meters: { x: 16, y: 920, row: true },
+      s: 7, H: [164, 440], mth: 12, cell: { rad: 40, a1: 200, dx: 8 },
+      cellCaps: [316, 318, 'end'],
+      loupe: { c: [262, 175], r: 60, sm: 22 },
+      lp: { target: [184, 44, 'end'], loops: [184, 82, 'end'], specks: [184, 138, 'end'] },
+      drugLab: [184, 200, 'end'], drugTo: 'fab1', human: [316, 606, 'end'],
+      ada: { many: [12, 618, 'start'], two: [12, 566, 'start'], one: [12, 550, 'start'], manyTo: ['R'], twoTo: ['W'], oneTo: ['T'] },
+      name: [16, 690], meters: { x: 16, y: 800, row: true },
       adas: [
-        { id: 'T', at: 'tip1', dir: 147, side: 1, half: 24, on: [1, 1, 1, 1] },
-        { id: 'W', at: 'VL2', dir: 288, side: 1, half: 24, on: [1, 1, 0, 0] },
-        { id: 'C', at: 'CL1', dir: 77, side: 1, half: 42, on: [1, 0, 0, 0] },
-        { id: 'R', at: 'CH2R', dir: 325, side: 1, half: 42, on: [1, 0, 0, 0] },
-        { id: 'B', at: 'fcEnd', dir: 45, side: 1, half: 24, on: [1, 0, 0, 0] },
+        { id: 'T', at: 'tip1', dir: 156, side: 1, half: 44, on: [1, 1, 1, 1] },
+        { id: 'W', at: 'VL1', dir: 64, side: -1, half: 44, on: [1, 1, 0, 0] },
+        { id: 'C', at: 'CL2', dir: 292, side: 1, half: 44, on: [1, 0, 0, 0] },
+        { id: 'R', at: 'CH3L', dir: 56, side: -1, half: 22, on: [1, 0, 0, 0] },
+        { id: 'B', at: 'fcEndR', dir: 336, side: 1, half: 26, on: [1, 0, 0, 0] },
       ],
     };
   }
   if (name === 'tablet') {
     return {
-      s: 13, H: [250, 330], mth: 16, cell: { rad: 150, a1: 205, dx: 14 },
-      cellCaps: [584, 132, 'end'],
-      loupe: { c: [478, 590], r: 96, sm: 30 },
-      lp: { target: [588, 470, 'end'], loops: [478, 718, 'middle'], specks: [370, 700, 'end'] },
-      drugLab: [250, 150, 'middle'], human: [40, 560, 'start'],
-      ada: { many: [16, 680, 'start'], one: [16, 340, 'start'] },
+      s: 11, H: [270, 400], mth: 16, cell: { rad: 150, a1: 200, dx: 14 },
+      cellCaps: [252, 132, 'start'],
+      loupe: { c: [470, 150], r: 80, sm: 28 },
+      lp: { target: [590, 266, 'end'], loops: [590, 302, 'end'], specks: [590, 356, 'end'] },
+      drugLab: [288, 264, 'middle'], human: [360, 650, 'start'],
+      ada: { many: [16, 44, 'start'], one: [16, 44, 'start'], manyTo: ['T'], oneTo: ['T'] },
       name: [24, 790], meters: { x: 330, y: 776 },
       adas: [
-        { id: 'T', at: 'tip1', dir: 137, side: 1, half: 26, on: [1, 1, 1, 1] },
-        { id: 'W', at: 'VL2', dir: 283, side: 1, half: 26, on: [1, 1, 0, 0] },
-        { id: 'C', at: 'CL1', dir: 77, side: 1, half: 26, on: [1, 0, 0, 0] },
-        { id: 'R', at: 'CH2R', dir: 305, side: -1, half: 38, on: [1, 0, 0, 0] },
-        { id: 'B', at: 'fcEnd', dir: 40, side: 1, half: 38, on: [1, 0, 0, 0] },
+        { id: 'T', at: 'tip1', dir: 144, side: -1, half: 26, on: [1, 1, 1, 1] },
+        { id: 'W', at: 'VL1', dir: 64, side: -1, half: 30, on: [1, 1, 0, 0] },
+        { id: 'C', at: 'CL2', dir: 288, side: -1, half: 22, on: [1, 0, 0, 0] },
+        { id: 'R', at: 'CH3L', dir: 60, side: -1, half: 22, on: [1, 0, 0, 0] },
+        { id: 'B', at: 'fcEndR', dir: 354, side: 1, half: 22, on: [1, 0, 0, 0] },
       ],
     };
   }
   return {
-    s: 15, H: [440, 380], mth: 18, cell: { rad: 140, a1: 200, dx: 18 },
-    cellCaps: [830, 100, 'middle'],
-    loupe: { c: [972, 352], r: 120, sm: 36 },
-    lp: { target: [1066, 492, 'start'], loops: [968, 508, 'middle'], specks: [846, 476, 'end'] },
-    drugLab: [440, 178, 'middle'], human: [500, 560, 'start'],
-    ada: { many: [24, 572, 'start'], one: [24, 392, 'start'] },
-    name: [24, 40], meters: { x: 832, y: 628 },
+    s: 14, H: [470, 405], mth: 18, cell: { rad: 140, a1: 200, dx: 18 },
+    cellCaps: [740, 116, 'middle'],
+    loupe: { c: [975, 240], r: 118, sm: 34 },
+    lp: { target: [1140, 394, 'end'], loops: [962, 394, 'middle'], specks: [842, 380, 'end'] },
+    drugLab: [470, 232, 'middle'], human: [536, 584, 'start'],
+    ada: { many: [24, 196, 'start'], one: [24, 196, 'start'], manyTo: ['T'], oneTo: ['T'] },
+    name: [24, 648], meters: { x: 832, y: 628 },
     adas: [
-      { id: 'T', at: 'tip1', dir: 92, side: -1, half: 30, on: [1, 1, 1, 1] },
-      { id: 'W', at: 'VL2', dir: 288, side: 1, half: 30, on: [1, 1, 0, 0] },
-      { id: 'C', at: 'CL1', dir: 62, side: 1, half: 42, on: [1, 0, 0, 0] },
-      { id: 'R', at: 'CH2R', dir: 315, side: -1, half: 42, on: [1, 0, 0, 0] },
-      { id: 'B', at: 'fcEnd', dir: 30, side: 1, half: 42, on: [1, 0, 0, 0] },
+      { id: 'T', at: 'tip1', dir: 164, side: 1, half: 26, on: [1, 1, 1, 1] },
+      { id: 'W', at: 'VL1', dir: 72, side: 1, half: 26, on: [1, 1, 0, 0] },
+      { id: 'C', at: 'CL2', dir: 290, side: -1, half: 26, on: [1, 0, 0, 0] },
+      { id: 'R', at: 'CH3L', dir: 60, side: 1, half: 30, on: [1, 0, 0, 0] },
+      { id: 'B', at: 'fcEndR', dir: 340, side: 1, half: 34, on: [1, 0, 0, 0] },
     ],
   };
 }
@@ -381,6 +384,8 @@ const CSS = `
 [data-figure="${ID}"] .hz-note { margin: 0.45rem 0 0; font-size: var(--text-2xs); line-height: 1.45; color: var(--ink-3); text-align: center; }
 [data-figure="${ID}"] .hz-note b { color: var(--ink-2); font-weight: 650; }
 [data-figure="${ID}"] .hz-labels { transition: opacity 0.2s ease-out; }
+/* the wide stage's glosses a step up, so they hold their own beside the big drawing */
+[data-figure="${ID}"] svg.hz-wide .fk-gloss { font-size: 14px; }
 [data-figure="${ID}"] .hz-labels.is-off { opacity: 0; }
 @media (prefers-reduced-motion: reduce) { [data-figure="${ID}"] .hz-labels { transition: none; } }
 `;
@@ -456,6 +461,7 @@ export default async function mount(fig, ctx) {
     const G = geom(L.name);
     const { s, H, mth } = G;
     const compact = L.name === 'compact';
+    root.classList.toggle('hz-wide', L.name === 'desktop');
     const O = { c3: [], c2: [], c1: [], v: [], loopsM: [], loopsH: [], specks: [] };
     V = { G, L, O, adas: [], labels: [], tiers: [] };
     const reg = (node, kind) => {
@@ -519,9 +525,10 @@ export default async function mount(fig, ctx) {
     const vTop = (part) => partPt(H, s, part, heavySign(PART_ANG[part], part === 'fab1' ? FAB2 : FAB1) * LAT, ROW[1] - 0.4);
     const loopsAt = (part) => partPt(H, s, part, heavySign(PART_ANG[part], part === 'fab1' ? FAB2 : FAB1) * 0.9, -LNM - 0.45);
     const [dx, dy, da] = G.drugLab;
-    lab(onStop('mouse'), { x: dx, y: dy, anchor: da, name: 'Mouse protein', gloss: 'every part', fill: MOUSE.text, to: [vTop('fab1'), vTop('fab2')] });
-    lab(onStop('chimeric'), { x: dx, y: dy, anchor: da, name: 'Still mouse', gloss: compact ? ['the variable', 'regions'] : 'the variable regions', fill: MOUSE.text, to: [vTop('fab1'), vTop('fab2')] });
-    lab(onStop('humanized'), { x: dx, y: dy, anchor: da, name: 'Still mouse', gloss: 'mainly the loops', fill: MOUSE.text, to: [loopsAt('fab1'), loopsAt('fab2')] });
+    const arms = G.drugTo ? [G.drugTo] : ['fab1', 'fab2'];
+    lab(onStop('mouse'), { x: dx, y: dy, anchor: da, name: 'Mouse protein', gloss: 'every part', fill: MOUSE.text, to: arms.map(vTop) });
+    lab(onStop('chimeric'), { x: dx, y: dy, anchor: da, name: 'Still mouse', gloss: 'the variable regions', fill: MOUSE.text, to: arms.map(vTop) });
+    lab(onStop('humanized'), { x: dx, y: dy, anchor: da, name: 'Still mouse', gloss: 'mainly the loops', fill: MOUSE.text, to: arms.map(loopsAt) });
     const [hx, hy, ha] = G.human;
     const stemPt = partPt(H, s, 'fc', (hx < H[0] ? 1 : -1) * SIDE * 0.55, ROW[0] - 0.4);   // the stem's side that faces the label
     lab(onStop('chimeric'), { x: hx, y: hy, anchor: ha, name: 'Human protein', gloss: 'the constant regions', fill: HUMAN_TEXT, to: stemPt });
@@ -547,10 +554,12 @@ export default async function mount(fig, ctx) {
     };
     const [mx, my2, ma] = G.ada.many, [ox, oy, oa] = G.ada.one;
     const manyIds = V.adas.filter((A) => A.on[0] && !A.on[2]).map((A) => A.id);
-    lab(onStop('mouse'), { x: mx, y: my2, anchor: ma, name: 'Anti-drug antibodies', gloss: adaGloss.many, fill: AB_TEXT, to: nearest([mx + 60, my2], manyIds) });
-    lab(onStop('chimeric'), { x: ox, y: oy, anchor: oa, name: 'Anti-drug antibodies', gloss: adaGloss.many, fill: AB_TEXT, to: tAt });
-    lab(onStop('humanized'), { x: ox, y: oy, anchor: oa, name: 'Anti-drug antibody', gloss: adaGloss.one, fill: AB_TEXT, to: tAt });
-    lab(onStop('human'), { x: ox, y: oy, anchor: oa, name: 'Anti-drug antibody', gloss: adaGloss.rare, fill: AB_TEXT, to: tAt });
+    lab(onStop('mouse'), { x: mx, y: my2, anchor: ma, name: 'Anti-drug antibodies', gloss: adaGloss.many, fill: AB_TEXT, to: nearest([mx + 60, my2], G.ada.manyTo ?? manyIds) });
+    const oneAt = G.ada.oneTo ? nearest([ox + 60, oy], G.ada.oneTo) : tAt;
+    const [wx, wy, wa] = G.ada.two ?? G.ada.one;
+    lab(onStop('chimeric'), { x: wx, y: wy, anchor: wa, name: 'Anti-drug antibodies', gloss: adaGloss.many, fill: AB_TEXT, to: G.ada.twoTo ? nearest([wx + 60, wy], G.ada.twoTo) : oneAt });
+    lab(onStop('humanized'), { x: ox, y: oy, anchor: oa, name: 'Anti-drug antibody', gloss: adaGloss.one, fill: AB_TEXT, to: oneAt });
+    lab(onStop('human'), { x: ox, y: oy, anchor: oa, name: 'Anti-drug antibody', gloss: adaGloss.rare, fill: AB_TEXT, to: oneAt });
     // the cell
     F.caps(labs, G.cellCaps[0], G.cellCaps[1], 'Cancer cell', { fill: CANCER_TEXT, anchor: G.cellCaps[2] });
     // the loupe: the loops, the target, the framework amino acids
@@ -562,7 +571,10 @@ export default async function mount(fig, ctx) {
     }
     const tgtAt = [Cl[0] + HEAD.R * sm * 0.35, Cl[1] + HEAD.R * sm * 0.1];
     F.label(labs, { x: LP2.target[0], y: LP2.target[1], anchor: LP2.target[2], name: 'Target', fill: TARGET_TEXT, to: lpTo(tgtAt) });
-    const spAt = lpArm(sH2 * 1.78, -LNM + 1.35);
+    // the framework disc the label points at: one inside the loupe's window, nearest the label
+    const spAt = [[sH2 * 1.78, -LNM + 1.35], [sH2 * 0.72, -LNM + 0.85], [-sH2 * 1.12, -LNM + 0.95]].map(([x, y]) => lpArm(x, y))
+      .filter((P) => Math.hypot(P[0], P[1]) < LP.r - 10)
+      .sort((a, b) => Math.hypot(...lpTo(a).map((v, i) => v - LP2.specks[i])) - Math.hypot(...lpTo(b).map((v, i) => v - LP2.specks[i])))[0] ?? lpArm(sH2 * 0.72, -LNM + 0.85);
     lab(onStop('humanized'), { x: LP2.specks[0], y: LP2.specks[1], anchor: LP2.specks[2], name: 'A few mouse amino acids', gloss: 'hold the loops in shape', fill: MOUSE.text, to: lpTo(spAt) });
 
     // ---------------------------------------------------------------- the example drug's name and the meters
@@ -622,7 +634,7 @@ export default async function mount(fig, ctx) {
   }
   // when each part recolours (s): the stem first, the arm ends last
   const WHEN = { c3: 0.05, c2: 0.17, c1: 0.29, v: 0.43, loopsM: 0.57, loopsH: 0.57, specks: 0.62 };
-  const FOOT = { tip1: 'loopsM', VL1: 'v', VH1: 'v', VL2: 'v', CL1: 'c1', CL2: 'c1', CH2L: 'c2', CH2R: 'c2', CH3L: 'c3', CH3R: 'c3', fcEnd: 'c3' };
+  const FOOT = { tip1: 'loopsM', VL1: 'v', VH1: 'v', VL2: 'v', CL1: 'c1', CL2: 'c1', CH2L: 'c2', CH2R: 'c2', CH3L: 'c3', CH3R: 'c3', fcEnd: 'c3', fcEndL: 'c3', fcEndR: 'c3' };
   function animate(from, to, reveal) {
     const a = looks(from), b = looks(to);
     const t = gsap.timeline({ onComplete: () => { if (tl === t) tl = null; names.sync(); } });

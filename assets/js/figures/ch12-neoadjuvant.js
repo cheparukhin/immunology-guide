@@ -22,7 +22,7 @@ import * as F from '../focus/index.js';
 
 const { g, el, fx, polar, INK, ROLE } = F;
 const ID = 'ch12-neoadjuvant';
-const LAYOUTS = { desktop: { w: 1152, h: 744 }, tablet: { w: 600, h: 470 }, compact: { w: 328, h: 886 } };
+const LAYOUTS = { desktop: { w: 1152, h: 792 }, tablet: { w: 600, h: 470 }, compact: { w: 328, h: 886 } };
 const KEYS = ['triangle', 'star', 'diamond'];
 const LETTERS = ['A', 'B', 'C'];
 const CLOCK = ['Diagnosis', 'Weeks 0–3', 'Weeks 0–6', 'Weeks 3–8', 'Weeks 6–9', 'Up to month 24'];
@@ -108,8 +108,9 @@ function scalpel(p, { x, y, s = 1, color = INK.type }) {
   return grp;
 }
 /** a lane's time strip: week 0 to week 12, a break, month 24. events: [{ id, kind: 'dose' | 'cut', w }
- *  or { id, tail: 0..1 } for a dose past the break] → { grp, marks: { id: { grp, x } }, ph, X, xm } */
-function timeStrip(p, { x, y, u, brk, tail, size, cutS, events, labels, labY, tf = null }) {
+ *  or { id, tail: 0..1 } for a dose past the break]; edge: the end dates flush with the strip's ends
+ *  → { grp, marks: { id: { grp, x } }, ph, X, xm } */
+function timeStrip(p, { x, y, u, brk, tail, size, cutS, events, labels, labY, tf = null, edge = false }) {
   const grp = g(p, { class: 'na-time' });
   const x12 = x + 12 * u, xb = x12 + brk / 2, xt = x12 + brk, xm = xt + tail;
   const line = (a, b) => el('line', { x1: fx(a), y1: y, x2: fx(b), y2: y, stroke: INK.type3, 'stroke-width': 1.2 }, grp);
@@ -127,9 +128,9 @@ function timeStrip(p, { x, y, u, brk, tail, size, cutS, events, labels, labY, tf
   const ph = g(grp, { class: 'na-now' });
   el('path', { d: `M0,${y + 2.5}l4.6,7.5h-9.2Z`, fill: INK.type }, ph);
   if (labels) {
-    F.text(grp, x, labY, 'Week 0', 'fk-gloss', { anchor: 'middle', fill: INK.type2 });
+    F.text(grp, edge ? x - 6 : x, labY, 'Week 0', 'fk-gloss', { anchor: edge ? 'start' : 'middle', fill: INK.type2 });
     F.text(grp, x12, labY, 'Week 12', 'fk-gloss', { anchor: 'middle', fill: INK.type2 });
-    F.text(grp, xm, labY, 'Month 24', 'fk-gloss', { anchor: 'middle', fill: INK.type2 });
+    F.text(grp, edge ? xm + 6 : xm, labY, 'Month 24', 'fk-gloss', { anchor: edge ? 'end' : 'middle', fill: INK.type2 });
   }
   return { grp, marks, ph, X, xm };
 }
@@ -147,24 +148,28 @@ function slide(p, { x, y, w, h }) {
 
 // ================================================================== geometry
 // Wide stages: chains are rows, read left to right. Phones and tablets: chains are columns, read down.
-const WIDE_STRIP = { x: 736, u: 17, brk: 28, tail: 132, size: 8.5, cutS: 1, tf: { t1: 0.1, t2: 0.28, t3: 0.46, v1: 0.1, v2: 0.26 } };
+// The strip sits under its lane's title, on the lane's left margin. In the node the rows are 74 apart and
+// the drug sits low on the side away from the row's next cell, so no receptor meets the drug above it.
+const WIDE_STRIP = { x: 46, u: 15, brk: 26, tail: 104, size: 8.5, cutS: 1, edge: true, tf: { t1: 0.12, t2: 0.31, t3: 0.5, v1: 0.1, v2: 0.26 } };
 function geoWide(id, y0) {
-  const yc = y0 + 172, row = (k) => yc + (k - 1) * 64, fx0 = 444;
+  const yc = y0 + 192, row = (k) => yc + 5 + (k - 1) * 74, fx0 = 436, cw = 42;
   const dep = (k) => [840, row(k)];
   return {
     C: false, id, y0, yc, row,
     T: 15, KR: 9.5, DCR: 15, CR: 30, DR: 12.5, DS: 8.5, TDC: 13, stalk: 4, pin: 4,
-    title: [40, y0 + 24], title2: [40, y0 + 44],
-    strip: { ...WIDE_STRIP, y: y0 + 30, labY: y0 + 54, labels: id === 'adj' },
-    tum: [168, yc], ring: [0, 60, 120, 180, 240, 300], shapes: ['star', 'triangle', 'diamond', 'star', 'diamond', 'triangle'],
-    dock: { triangle: 5, star: 3, diamond: 2 }, dockPin: null, dead5: [2, 3, 4, 5],
-    cut: 64,
-    vessel: [[258, yc + 2], [282, yc - 8], [306, yc + 5], [332, yc]], vw: 24, valves: [0.55],
-    node: { cx: 466, cy: yc, rx: 142, ry: 120 }, nodeCap: [466, y0 + 44, 'middle'],
-    slot: (k, i) => [fx0 + 38 * i, row(k)], dcPinAng: 0,
-    fAng: 180, freeAng: -90, dockAng: 0, drugAng: 50, drugNaive: true,
-    blood: { pts: [[676, yc - 92], [676, yc + 96]], w: 34, rbc: [0.1, 0.36, 0.62, 0.9] },
-    bloodCap: [676, yc + 122, 'middle'], bloodCopy: (k) => [676, row(k)],
+    title: [40, y0 + 24],
+    strip: { ...WIDE_STRIP, y: y0 + 58, labY: y0 + 80, labels: id === 'adj' },
+    // the tumour's docking cells face down and left, where its T cells have room; their drug sits
+    // across their path, not out toward the frame
+    tum: [168, yc], ring: [30, 90, 150, 210, 270, 330], shapes: ['diamond', 'star', 'triangle', 'star', 'triangle', 'diamond'],
+    dock: { diamond: 0, triangle: 2, star: 3 }, dockPin: null, dead5: [0, 1, 2, 3], tumDrug: { star: 270, triangle: 90, diamond: 90 },
+    cut: 60,
+    vessel: [[256, yc + 2], [280, yc - 8], [306, yc + 5], [334, yc]], vw: 24, valves: [0.55],
+    node: { cx: 470, cy: yc, rx: 160, ry: 136 }, nodeCap: [470, y0 + 46, 'middle'],
+    slot: (k, i) => [fx0 + cw * i, row(k)], dcPinAng: 0,
+    fAng: 180, freeAng: -90, dockAng: 0, drugAng: 130, fDrugAng: 90,
+    blood: { pts: [[680, yc - 104], [680, yc + 110]], w: 34, rbc: [0.05, 0.34, 0.68, 0.96] },
+    bloodCap: [680, yc + 134, 'middle'], bloodCopy: (k) => [680, row(k)],
     dep, depCells: [[-13, 0, 180], [9, -11.5, -28], [9, 11.5, 28]],
     letter: (k) => [888, row(k) + 5],
     grown: [
@@ -173,18 +178,19 @@ function geoWide(id, y0) {
     ],
     grownKeys: [[[0, 180], [4, -90], [7, 70]], [[0, 180], [8, 90], [10, 0]]],
     letterGrown: (k) => [k === 1 ? 986 : 966, row(k) + 5],
-    scans: [840, yc + 122, 'middle'],
-    counts: { chips: [384, y0 + 308], r: 8.5, gap: 26, text: [456, y0 + 314], dep: [784, y0 + 314] },
-    tumLab: (which) => (which === 'shrinking' ? [190, yc + 124, 'middle'] : [168, yc + 124, 'middle']),
-    note: [40, y0 + 314],
-    route: id === 'adj' ? { from: [dep(0)[0] - 36, row(0) - 24], ctrl: [680, yc - 130], to: [588, yc - 64] } : null,
+    scans: [840, yc + 134, 'middle'],
+    counts: { chips: [384, y0 + 346], r: 8.5, gap: 26, text: [456, y0 + 352], dep: [784, y0 + 352] },
+    tumLab: () => [168, yc + 124, 'middle'],
+    note: [40, y0 + 352],
+    route: id === 'adj' ? { from: [dep(0)[0] - 36, row(0) - 24], ctrl: [692, yc - 156], toDeg: -38 } : null,
     dying: [168 + 30 * 3.05, yc + 2], danger: [[168 + 30 * 3.35, yc - 20, 6, 0], [168 + 30 * 3.55, yc + 22, 5, 20]],
     slideBox: { x: 168, y: yc + 6, w: 112, h: 52, rr: 6, live: 5 },
     labels: {
-      one: { x: 40, y: y0 + 64 }, nothing: { x: 470, y: yc + 30 }, nofit: { x: 910, y: row(1) - 4 },
-      relapse: { x: 1010, y: yc + 30 }, stream: { x: 214, y: y0 + 64 },
+      one: { x: 40, y: y0 + 104 }, nothing: { x: 478, y: yc + 36 }, nofit: { x: 910, y: row(1) - 4 },
+      relapse: { x: 1010, y: yc + 34 }, stream: { x: 236, y: y0 + 96 }, streamGloss: ['keep bringing', 'all three'],
       path: { x: 168, y: yc + 88, anchor: 'middle' }, cr: { x: 168, y: yc + 88, anchor: 'middle' },
       removed: [168, yc - 30],
+      drug: { x: 478, y: row(0) + 50 }, persist: { x: 680, y: y0 + 74, anchor: 'middle' },
     },
   };
 }
@@ -194,23 +200,24 @@ function geoWide(id, y0) {
 const TALL_TOP = 4, TALL_DROP = 20;
 function geoTall(id, ox, oy, dates) {
   const X = (x) => ox + x, d = dates ? 0 : -10, Y = (y) => oy + y + d + TALL_TOP, YT = (y) => oy + y;
-  const col = (k) => X(168 + 46 * k);
+  const col = (k) => X(164 + 49 * k);
   const dep = (k) => [col(k), Y(334 + TALL_DROP)];
   return {
     C: true, id, y0: oy, yc: Y(178), row: () => Y(178), col,
     T: 11, KR: 7.6, DCR: 11.5, CR: 12.5, DR: 9.5, DS: 0, TDC: 0, stalk: 3, pin: 3,
-    title: [X(6), YT(16)], title2: null,
+    title: [X(6), YT(16)],
     strip: { x: X(24), y: YT(44), u: 12, brk: 20, tail: 80, size: 6.3, cutS: 0.78, labY: YT(68), labels: dates,
       tf: { t1: 0.12, t2: 0.36, t3: 0.6, v1: 0.1, v2: 0.26 } },
     tum: [X(50), Y(112)], ring: [30, 90, 150, 210, 270, 330], shapes: ['diamond', 'star', 'triangle', 'star', 'diamond', 'triangle'],
-    dock: { diamond: 0, star: 1, triangle: 2 }, dockPin: 90, dead5: [0, 1, 2, 4],
+    // the docking keys fan out below the tumour, so its three T cells stand apart
+    dock: { diamond: 0, star: 1, triangle: 2 }, dockPin: { triangle: 110, star: 90, diamond: 70 }, dead5: [0, 1, 2, 4],
     cut: 34,
     vessel: [[X(90), Y(114)], [X(104), Y(119)], [X(116), Y(130)], [X(127), Y(138)]], vw: 12, valves: [],
     node: { cx: X(204), cy: Y(176), rx: 92, ry: 90 }, nodeCap: [X(292), Y(78), 'end'],
     slot: (k, i) => [col(k), Y(170 + 22 * i)], dcPinAng: 90,
-    fAng: -90, freeAng: 180, dockAng: 90, drugAng: 0, drugNaive: false,
-    blood: { pts: [[X(122), Y(284)], [X(296), Y(284)]], w: 14, rbc: [0.5, 0.75, 0.95] },
-    bloodCap: [X(292), Y(274), 'end'], bloodCopy: null,
+    fAng: -90, freeAng: 180, dockAng: 90, drugAng: 0,
+    blood: { pts: [[X(122), Y(285)], [X(296), Y(285)]], w: 22, rbc: [0.1, 0.32, 0.52, 0.72, 0.93] },
+    bloodCap: [X(292), Y(269), 'end'], bloodCopy: null,
     dep, depCells: [[0, -9, -90], [-10, 8, 112], [10, 8, 68]],
     letter: (k) => [col(k), Y(380 + TALL_DROP)],
     grown: [
@@ -219,17 +226,17 @@ function geoTall(id, ox, oy, dates) {
     ],
     grownKeys: [[[3, 215]], [[4, -35]]],
     letterGrown: (k) => [col(k), Y(380 + TALL_DROP)],
-    scans: null,
-    counts: { chips: [X(14), Y(236)], r: 6.8, gap: 21, lines: [X(6), Y(260)], dep: [X(6), Y(332)] },
-    tumLab: (which) => (which === 'plain' ? [X(50), Y(174), 'middle'] : which === 'shrinking' ? [X(6), Y(204), 'start'] : [X(6), Y(174), 'start']),
+    scans: [X(6), Y(380 + TALL_DROP), 'start'],
+    counts: { chips: [X(14), Y(248)], r: 6.8, gap: 21, lines: [X(6), Y(272)], dep: [X(6), Y(340)] },
+    tumLab: (which) => (which === 'plain' ? [X(50), Y(174), 'middle'] : which === 'shrinking' ? [X(6), Y(210), 'start'] : [X(6), Y(174), 'start']),
     note: null,
     // from deposit A, under the blood, round its left end, into the node's lower-left rim (toDeg)
-    route: id === 'adj' ? { from: [col(0) - 17, Y(338)], via: [[X(118), Y(316)], [X(108), Y(286)], [X(114), Y(266)]], toDeg: 140 } : null,
+    route: id === 'adj' ? { from: [col(0) - 17, Y(338)], via: [[X(119), Y(316)], [X(112), Y(286)], [X(117), Y(266)]], toDeg: 140 } : null,
     dying: null, danger: [],
     slideBox: { x: X(50), y: Y(112), w: 92, h: 42, rr: 4.4, live: 4 },
     labels: {
       one: { x: X(6), y: Y(176) }, nothing: { x: X(188), y: Y(204) }, nofit: { x: X(236), y: Y(309) },
-      relapse: { x: X(6), y: Y(374) }, stream: null,
+      relapse: { x: X(6), y: Y(380) }, stream: null, persist: id === 'neo' ? { x: X(6), y: Y(380) } : null,
       path: { x: X(6), y: Y(170), anchor: 'start' }, cr: { x: X(6), y: Y(166), anchor: 'start' },
       removed: [X(50), Y(117)],
     },
@@ -298,11 +305,7 @@ export default async function mount(fig, ctx) {
     if (neo) {
       op(t1, (i, V) => (i === LAST && V === 'none' ? 0 : 1), 'title');
       const tv = g(labs);
-      if (G.C) F.text(tv, G.title[0], G.title[1], [['Drug only', 'fk-head'], ['  a different cancer', 'fk-gloss', ink2]], 'fk-head', { fill: INK.type });
-      else {
-        F.text(tv, G.title[0], G.title[1], 'Drug only', 'fk-head', { fill: INK.type });
-        F.text(tv, G.title2[0], G.title2[1], 'a different cancer: rectal, mismatch-repair deficient', 'fk-gloss', { fill: ink2 });
-      }
+      F.text(tv, G.title[0], G.title[1], [['Drug only', 'fk-head'], [G.C ? '  a different cancer' : '  a different cancer: rectal, mismatch-repair deficient', 'fk-gloss', ink2]], 'fk-head', { fill: INK.type });
       op(tv, (i, V) => (i === LAST && V === 'none' ? 1 : 0), 'title');
     }
 
@@ -376,7 +379,7 @@ export default async function mount(fig, ctx) {
       }
       if (j == null) return;
       const shape = G.shapes[j], docking = G.dock[shape] === j;
-      const a = docking && G.dockPin != null ? G.dockPin : G.ring[j];
+      const a = docking && G.dockPin ? G.dockPin[shape] : G.ring[j];
       const kg = g(tumKeysG);
       const ag = antigenOn(kg, cS, { a, len: G.pin, kr: akr(G, shape), shape });
       if (docking) tumKey[shape] = { key: ag.key, a };
@@ -456,7 +459,7 @@ export default async function mount(fig, ctx) {
       founderLock[k] = [s0[0] + fNs.lock[0], s0[1] + fNs.lock[1]];
       const row = { f: fW };
       if (expanded(k)) {
-        const fR = tLook(fW, { shape, state: 'resting', lockAng: G.fAng, drug: G.drugAng });
+        const fR = tLook(fW, { shape, state: 'resting', lockAng: G.fAng, drug: G.fDrugAng ?? G.drugAng });
         op(fNc.grp, at7([1, 1, 0, 0, 0, 0, 0]), 'look');
         op(fNs.grp, at7([0, 0, 1, 1, 0, 0, 0]), 'look');
         op(fR.grp, at7([0, 0, 0, 0, 1, 0, 0]), (i) => (i === 4 ? (neo ? 'leave' : 'look') : 'look'));
@@ -612,6 +615,7 @@ export default async function mount(fig, ctx) {
       const dn = { kind: 'clone', name: `${shape[0].toUpperCase() + shape.slice(1)} clone at deposit ${LETTERS[k]}`, fill: F.tone('cd8').text, gloss: ['Its receptor fits the antigen there:', 'it kills those cells.'] };
       names.add(dS.body, dn); names.add(dC.body, dn);
       const K = dockKey(k), D = [K[0] - dS.lock[0], K[1] - dS.lock[1]];
+      R.dockAt = D;
       op(c3.rS.grp, at7([0, 0, 0, 0, 1, 0, 0]), (i) => (i === 3 ? 'divide' : 'look'));
       op(dS.grp, at7([0, 0, 0, 0, 0, 1, 0]), (i) => (i === 4 ? 'look' : 'ctx'));
       op(dC.grp, at7([0, 0, 0, 0, 0, 0, 1]), 'ctx');
@@ -629,7 +633,7 @@ export default async function mount(fig, ctx) {
       } else {
         const W = g(tcells, { class: 'na-t' });
         const tk = tumKey[shape];
-        const tc = tLook(W, { shape, state: 'activated', lockAng: tk.a + 180, drug: tk.a, polarity: tk.a + 180 });
+        const tc = tLook(W, { shape, state: 'activated', lockAng: tk.a + 180, drug: G.tumDrug?.[shape] ?? tk.a, polarity: tk.a + 180 });
         names.add(tc.body, { kind: 'clone', name: `${shape[0].toUpperCase() + shape.slice(1)} clone in the tumor`, fill: F.tone('cd8').text, gloss: ['Copies also reach the tumor itself', 'and kill the cells that fit.'] });
         const Pt = [tk.key[0] - tc.lock[0], tk.key[1] - tc.lock[1]];
         const from = polar(Pt[0], Pt[1], 26, tk.a);
@@ -728,10 +732,16 @@ export default async function mount(fig, ctx) {
         const sc = F.text(labs, G.scans[0], G.scans[1], 'too small for scans', 'fk-gloss', { anchor: G.scans[2], fill: ink2 });
         op(sc, at7([1, 1, 1, 1, 1, 1, 0]), 'lab');
       }
+      // once, where the clones first carry it: what the Y on a T cell is
+      if (LB.drug) {
+        const [sx, sy] = G.slot(0, 2), tip = polar(sx, sy, G.T + 4 + G.DS * 1.45, G.drugAng);
+        const dt = F.label(labs, { x: LB.drug.x, y: LB.drug.y, name: 'Drug on PD-1', fill: ROLE.knot.text || INK.type, to: [tip] });
+        op(dt.grp, at7([0, 0, 0, 0, 1, 0, 0]), 'lab');
+      }
     } else {
       if (LB.stream) {
         const sv = vAt(0.3);
-        const s = F.label(labs, { x: LB.stream.x, y: LB.stream.y, name: 'Dendritic cells', gloss: ['keep bringing all three'], fill: F.tone('dc').text, to: [[sv[0], sv[1] - 30]] });
+        const s = F.label(labs, { x: LB.stream.x, y: LB.stream.y, name: 'Dendritic cells', gloss: LB.streamGloss || ['keep bringing all three'], fill: F.tone('dc').text, to: [[sv[0], sv[1] - 30]] });
         op(s.grp, at7([0, 0, 0, 1, 0, 0, 0]), 'lab');
       }
       if (G.note) {
@@ -750,6 +760,14 @@ export default async function mount(fig, ctx) {
         ? F.label(labs, { x: LB.cr.x, y: LB.cr.y, gloss: ['Rectal cancer,', 'mismatch-repair', 'deficient:', 'no sign of cancer'], anchor: LB.cr.anchor, fill: INK.type })
         : F.label(labs, { x: LB.cr.x, y: LB.cr.y, name: 'Clinical complete response', gloss: ['no sign of cancer on any exam'], anchor: LB.cr.anchor, fill: INK.type });
       op(cr.grp, (i, V) => (i === LAST && V === 'none' ? 1 : 0), 'lab');
+    }
+    // at the outcome the T cells step back to context: they are still there
+    if (LB.persist) {
+      const pz = G.bloodCopy
+        ? F.label(labs, { x: LB.persist.x, y: LB.persist.y, name: 'Clones persist', anchor: LB.persist.anchor, fill: F.tone('cd8').text, to: [[G.bloodCopy(0)[0], G.bloodCopy(0)[1] - G.T - 1]] })
+        : F.label(labs, { x: LB.persist.x, y: LB.persist.y, name: 'Clones persist', fill: F.tone('cd8').text, to: [[T[0].dockAt[0] - G.T - 1, T[0].dockAt[1]]] });
+      // on phones it points at the copy on deposit A, which the no-surgery course does not draw
+      op(pz.grp, G.bloodCopy ? at7([0, 0, 0, 0, 0, 0, 1]) : (i, V) => (i === LAST && !noDeposits(id, i, V) ? 1 : 0), 'lab');
     }
     // the names that stay
     F.caps(labs, G.nodeCap[0], G.nodeCap[1], 'Lymph node', { fill: F.tone('lymph').text, anchor: G.nodeCap[2] });
@@ -815,10 +833,10 @@ export default async function mount(fig, ctx) {
       return lg;
     };
     if (wide) {
-      legend(770, 34);
-      el('line', { x1: 40, y1: 384, x2: 1112, y2: 384, stroke: INK.frame, 'stroke-width': 1 }, root);
-      drawLane(root, geoWide('adj', 58), 'adj');
-      drawLane(root, geoWide('neo', 394), 'neo');
+      legend(200, 34);
+      el('line', { x1: 40, y1: 414, x2: 1112, y2: 414, stroke: INK.frame, 'stroke-width': 1 }, root);
+      drawLane(root, geoWide('adj', 52), 'adj');
+      drawLane(root, geoWide('neo', 422), 'neo');
     } else if (tab) {
       legend(196, 22);
       el('line', { x1: 298, y1: 62, x2: 298, y2: 456, stroke: INK.frame, 'stroke-width': 1 }, root);

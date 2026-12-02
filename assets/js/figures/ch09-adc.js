@@ -45,9 +45,9 @@ const LAYOUTS = { desktop: { w: 1152, h: 680 }, tablet: { w: 600, h: 640 }, comp
 // HER2's foot sits on the endosome (screen deg from its centre); cell: the small whole cell.
 const ROUTE = {
   desktop: {
-    C: [576, 940], R: 684, sA: 8, s: 15, alpha: 48, span: 62, her2: [-37, -27, 19, 28.5, 38.5], bind: -12,
-    pit: { a: 9, depth: 92, rg: 40, rf: 15 },
-    endo: [424, 482], comp: 14, phi: 100, lyso0: [664, 548, 36], nuc: [894, 512, 132], cell: [88, 96, 44], dnaW: 8,
+    C: [576, 940], R: 684, sA: 8, s: 15, alpha: 48, span: 62, her2: [-37, -27, 22.5, 31, 39], bind: -12,
+    pit: { a: 13.5, neck: 30, rf: 15 },
+    endo: [424, 482], comp: 14, phi: 100, lyso0: [600, 612, 36], nuc: [950, 530, 112], cell: [88, 96, 44], dnaW: 8,
     loose: [[-0.56, -0.5], [0.12, -0.72], [0.66, -0.36], [-0.72, 0.12], [-0.44, 0.6], [0.36, 0.64]], out: [[1.26, 0.06], [1.5, 0.4]],
     way: [[0.34, -0.06], [0.56, 0.12], [0.76, -0.04]], inNuc: [[-0.18, -0.16], [0.5, 0.36]],
   },
@@ -58,8 +58,8 @@ const ROUTE = {
     way: [[0.36, 0.0], [0.58, 0.16], [0.76, 0.02]], inNuc: [[-0.2, -0.2], [0.46, 0.4]],
   },
   compact: {
-    C: [164, 724], R: 460, sA: 5.8, s: 9.6, alpha: 48, span: 40, her2: [-22, -11], bind: 4.5, pit: null,
-    endo: [124, 406], comp: 12, phi: 100, lyso0: [272, 462, 24], nuc: [214, 662, 98], cell: [34, 48, 22], dnaW: 6,
+    C: [164, 654], R: 460, sA: 5.8, s: 9.6, alpha: 48, span: 40, her2: [-15.5], bind: 6, pit: null,
+    endo: [124, 336], comp: 12, phi: 100, lyso0: [272, 350, 24], nuc: [222, 582, 92], cell: [34, 64, 22], dnaW: 6,
     loose: [[-0.56, -0.5], [0.12, -0.72], [0.66, -0.36], [-0.72, 0.12], [-0.62, 0.44], [0.36, 0.64]], out: [[1.06, 0.78], [0.6, 1.3]],
     way: [[0.22, -0.02], [0.42, 0.04], [0.62, -0.03]], inNuc: [[-0.36, -0.12], [0.34, 0.02]],
   },
@@ -98,6 +98,23 @@ const OUTCOME = {
 };
 const DEAD_OP = 0.5;   // a dead cell's body, so its condensed nucleus never reads as payload
 const dies = (drug, kind) => kind === 'rich' || (drug === 'tdxd' && kind !== 'far');
+
+/** a cancer cell dying by apoptosis that holds on the cream: the kit's apoptotic cell at DEAD_OP (its
+ *  condensed nucleus stays grey, never read as payload) laid on an opaque pale-plum body, with a firm
+ *  outline between the two, so the blebs read as pale bubbles on the edge. Kit request: an apoptotic
+ *  cell that holds on a light ground. */
+function deadCell(p, o) {
+  const base = F.g(p);
+  const cc = F.cancerCell(F.g(p, { opacity: DEAD_OP }), { ...o, state: 'apoptotic' });
+  // three of the kit's five blebs, spread round the rim (its children: body, three chromatin pieces,
+  // five blebs): enough to read as blebbing, few enough to keep a cluster calm. Kit request: a bleb count.
+  const kids = [...cc.grp.children];
+  if (kids.length === 9) [kids[5], kids[7]].forEach((k) => k.remove());
+  const d = F.polyD(Array.from({ length: 120 }, (_, i) => cc.edge(i * 3, 0).slice(0, 2)), true);
+  F.el('path', { d, fill: F.tone('cancer', 'context').lit }, base);
+  F.el('path', { d, fill: 'none', stroke: F.tone('cancer', 'subject').line, 'stroke-width': 1.8, 'stroke-linejoin': 'round' }, base);
+  return cc;
+}
 
 // ================================================================== parts the kit lacks
 /** a bilayer along any centreline (pts: a dense polyline), in the kit membrane's grammar: a core band,
@@ -333,13 +350,14 @@ export default async function mount(fig, ctx) {
     // the nucleus: faint, its DNA one unbroken thread; deep in step 4, broken where the payload sits
     const [nx, ny, nr] = G.nuc;
     const tF = F.tone('cancer', 'faint'), tS = F.tone('cancer', 'subject');
+    // idle until step 4: light, so it never outweighs the drug's route
     A.nucFaint = F.g(mid);
-    F.solid(A.nucFaint, F.circleD(nx, ny, nr), { lit: F.mix(tF.nuc, tC.wash, 0.35), sh: F.mix(tF.nucSh, tC.wash, 0.35) }, { size: 2 * nr, line: F.mix(tF.line, tF.nuc, 0.2), lw: 1.4 });
+    F.solid(A.nucFaint, F.circleD(nx, ny, nr), { lit: F.mix(tF.nuc, tC.wash, 0.62), sh: F.mix(tF.nucSh, tC.wash, 0.62) }, { size: 2 * nr, line: F.mix(tF.line, tC.wash, 0.35), lw: 1.2 });
     A.nucDeep = F.g(mid);
     F.solid(A.nucDeep, F.circleD(nx, ny, nr), { lit: tS.nuc, sh: tS.nucSh }, { size: 2 * nr, line: tS.line, lw: 1.6 });
     const sp = F.spline([[-0.74, -0.36], [-0.22, -0.58], [0.4, -0.44], [0.62, -0.04], [0.18, 0.18], [-0.42, 0.12], [-0.66, 0.44], [-0.1, 0.68], [0.5, 0.56]].map(([u, v]) => [nx + u * nr, ny + v * nr]), 160);
     const along = (a, b) => { const q = []; for (let i = 0; i <= 48; i++) { const [x, y] = sp.at(a + ((b - a) * i) / 48); q.push([x, y]); } return q; };
-    A.dnaWhole = F.g(A.nucFaint, { opacity: 0.7 });
+    A.dnaWhole = F.g(A.nucFaint, { opacity: 0.45 });
     thread(A.dnaWhole, along(0, 1), G.dnaW);
     A.dnaBroken = F.g(A.nucDeep);
     const gapT = (G.dnaW * 2.6) / sp.len, breaks = [0.2, 0.52, 0.84], jam = [];
@@ -472,24 +490,33 @@ export default async function mount(fig, ctx) {
     names.add(A.clamps, { kind: 'topo', name: 'Topoisomerase I', fill: F.tone('cancer').text, gloss: 'An enzyme that cuts one DNA strand to relieve twisting, then reseals it. Jammed, it leaves breaks.', pad: 4 });
     names.add(A.dnaBroken, { kind: 'dna', name: 'DNA, broken', fill: INK.type2, gloss: 'Breaks build up where the jammed enzyme meets the copying of DNA.', pad: 6 });
 
-    // the second pair in an open pocket (wide stages, step 2)
-    // on wide stages, a pocket elsewhere: the membrane folding in round an idle HER2 (step 2), as it
-    // does all the time; the HER2 that stood there in step 1 sinks with it
+    // on wide stages, a second pair in an open pocket (step 2): the membrane folding in round another
+    // HER2 with a drug bound, as it does all the time; the endosome's twin, its neck still open. The
+    // HER2 that stood there in step 1 sinks with it.
     if (G.pit) {
-      const Pt = G.pit, aS = -90 + Pt.a, W = Pt.rg + Pt.rf + 40;
-      const om = omega(-W, W, 0, 0, -(Pt.depth - Pt.rg), Pt.rg, Pt.rf);
-      const map = ([x, y]) => F.polar(cx, cy, G.R + y, aS + (x / G.R) / D2R);
-      const w0 = W / G.R / D2R;
-      const pts = [...arcPts(-spanX, Pt.a - w0), ...om.pts.map(map).slice(1, -1), ...arcPts(Pt.a + w0, spanX)];
+      const Pt = G.pit, rf = Pt.rf, dx = Pt.neck + rf, a = Pt.a * D2R;
+      // the pair, drawn upright at the pocket's turn, and the ring that holds it as the endosome holds its own
+      const P2 = pair(F.g(mid), { emph: 'context', cuttable: false, tilt: Pt.a });
+      const mid2 = place(P2.mid, [0, 0], Pt.a), dF2 = Math.hypot(...mid2);
+      const dM2 = Math.max(...P2.key.slice(1).map((q) => { const w = place(q, [0, 0], Pt.a); return Math.hypot(w[0] - mid2[0], w[1] - mid2[1]); })) + hexReach(G);
+      const lum2 = Math.max(dF2, dM2 + 4), rg = lum2 + th / 2;
+      const dc = rf + Math.sqrt((rg + rf) ** 2 - dx ** 2);   // the pocket's centre, below the dome line
+      const om = omega(-dx, dx, 0, 0, -dc, rg, rf);
+      // a rigid frame at the pocket (x along the dome, y outward), bent onto the dome near its line
+      const T = [Math.cos(a), Math.sin(a)], N = [Math.sin(a), -Math.cos(a)], D0 = onDome(Pt.a, G.R);
+      const map = ([x, y]) => { const k = Math.max(0, Math.min(1, 1 + y / 40)), yy = y - (k * x * x) / (2 * G.R); return [D0[0] + x * T[0] + yy * N[0], D0[1] + x * T[1] + yy * N[1]]; };
+      const w0 = dx / G.R / D2R;
+      const pts = [...arcPts(-spanX, Pt.a - w0), ...om.pts.slice(1, -1).map(map), ...arcPts(Pt.a + w0, spanX)];
       A.domePit = F.g(clip, { class: 'adc-dome' });
       bilayer(A.domePit, pts, th, mt);
       A.pit = F.g(mid);
-      const foot2 = map([0, -Pt.depth + th / 2]);
-      her2(A.pit, foot2, Pt.a, G.sA, { emph: 'context' });
+      A.pit.append(P2.grp.parentNode);
+      const cP = map([0, -dc]), uP = [mid2[0] / dF2, mid2[1] / dF2];
+      P2.grp.setAttribute('transform', trStr([cP[0] - uP[0] * lum2, cP[1] - uP[1] * lum2], Pt.a));
       A.pitIdle = F.g(mid);
       her2(A.pitIdle, onDome(Pt.a), Pt.a, G.sA, { emph: 'context' });
-      A.pitAt = map([Pt.rg * 0.55, -Pt.depth * 0.42]);
-      names.add(A.pit, { kind: 'pocket', name: 'The membrane folding in', fill: F.tone('cancer').text, gloss: 'The cell draws in patches of its membrane all the time, with whatever stands on them.' });
+      A.pitAt = map([rg * Math.cos(50 * D2R), -dc + rg * Math.sin(50 * D2R)]);
+      names.add(A.pit, { kind: 'pocket', name: 'The membrane folding in', fill: F.tone('cancer').text, gloss: 'The cell draws in patches of its membrane all the time, with whatever stands on them: here another HER2, its drug bound.' });
     }
 
     // the small whole cell: alive and pale, then apoptotic; it glides into the patch in step 5
@@ -507,10 +534,10 @@ export default async function mount(fig, ctx) {
     return A;
   }
 
-  // the HER2-rich cancer cell at cell scale: seed 5, nine HER2 pins (kept on the dead cell)
-  const PIN_DEGS = [-70, -30, 10, 50, 90, 130, 170, 210, 250];
+  // the HER2-rich cancer cell at cell scale: seed 5, six HER2 pins (kept on the dead cell)
+  const PIN_DEGS = [-70, -10, 50, 110, 170, 230];
   function smallCell(p, r, state, emph) {
-    const c = F.cancerCell(F.g(p, state === 'apoptotic' ? { opacity: DEAD_OP } : {}), { x: 0, y: 0, r, seed: 5, state, emph });
+    const c = state === 'apoptotic' ? deadCell(p, { x: 0, y: 0, r, seed: 5, emph }) : F.cancerCell(p, { x: 0, y: 0, r, seed: 5, state, emph });
     const pins = F.g(p);
     const pr = Math.max(2.6, r * 0.095), len = r * 0.16;
     for (const d of PIN_DEGS) { const [px, py, a] = c.edge(d, 0.4); F.antigenPin(pins, { x: px, y: py, ang: a, len, r: pr, shape: 'diamond' }); }
@@ -530,12 +557,13 @@ export default async function mount(fig, ctx) {
       const c = { kind, dead, x, y, i };
       c.wrap = F.g(cellsG);
       const seed = i === G.mid ? 5 : 3 + i * 2;
-      const n = kind === 'rich' ? 9 : kind === 'low' ? 2 : 0;
-      const degs = i === G.mid ? PIN_DEGS : kind === 'rich' ? Array.from({ length: 9 }, (_, j) => j * 40 + i * 13) : kind === 'low' ? [-80 + i * 20, 100 + i * 20] : [];
+      const n = kind === 'rich' ? 6 : kind === 'low' ? 2 : 0;
+      const degs = i === G.mid ? PIN_DEGS : kind === 'rich' ? Array.from({ length: 6 }, (_, j) => j * 60 + i * 13) : kind === 'low' ? [-80 + i * 20, 100 + i * 20] : [];
       for (const st of dead ? ['alive', 'apoptotic'] : ['alive']) {
         const sg = F.g(c.wrap);
-        // a dead cell is pale: its body and condensed nucleus recede, so the payload in it reads apart
-        const cc = F.cancerCell(F.g(sg, st === 'apoptotic' ? { opacity: DEAD_OP } : {}), { x, y, r: R, seed, state: st, emph: 'subject' });
+        // a dead cell is pale but firm-edged: its condensed nucleus recedes, so the payload in it reads apart
+        const o = { x, y, r: R, seed, emph: 'subject' };
+        const cc = st === 'apoptotic' ? deadCell(sg, o) : F.cancerCell(sg, { ...o, state: st });
         const pins = F.g(sg);
         for (let j = 0; j < n; j++) { const [px, py, a] = cc.edge(degs[j], 0.4); F.antigenPin(pins, { x: px, y: py, ang: a, len, r: pr, shape: 'diamond' }); }
         if (st === 'alive') { c.alive = sg; c.R = (deg) => cc.edge(deg, 0); c.nuc = cc.at.nucleus; } else c.deadG = sg;
@@ -635,7 +663,7 @@ export default async function mount(fig, ctx) {
 
   function cellGloss(kind) {
     const o = OUTCOME[drug][kind];
-    const pins = { rich: 'Nine HER2 shown: it takes in much of the drug.', low: 'Two HER2 shown: it takes in a little.', zero: 'No HER2: no drug binds it.', far: 'No HER2, and two cell-widths from the nearest drug-loaded cell.' }[kind];
+    const pins = { rich: 'Six HER2 shown: it takes in much of the drug.', low: 'Two HER2 shown: it takes in a little.', zero: 'No HER2: no drug binds it.', far: 'No HER2, and two cell-widths from the nearest drug-loaded cell.' }[kind];
     return `${pins} ${o[1][0].toUpperCase()}${o[1].slice(1)}.`;
   }
 
@@ -671,7 +699,7 @@ export default async function mount(fig, ctx) {
     const common = F.g(words);
     const [sx, sy, sr] = A.cellAt;
     // the small cell's name, on every step 1–4; its gloss changes at step 4
-    const cn = cmp ? [sx + sr + 10, sy + 4] : wide ? [sx - sr + 2, sy + sr + 30] : [sx + sr + 16, sy - 4];
+    const cn = cmp ? [12, sy + sr + 26] : wide ? [sx - sr + 2, sy + sr + 30] : [sx + sr + 16, sy - 4];
     F.caps(common, cn[0], cn[1], 'Cancer cell', { fill: caT });
     const g13 = F.g(common), g4 = F.g(common);
     F.text(g13, cn[0], cn[1] + 17, cmp ? 'below: its edge' : 'below: its edge, close up', 'fk-gloss', { fill: INK.type2 });
@@ -696,9 +724,9 @@ export default async function mount(fig, ctx) {
         F.label(labs[0], { x: 330, y: 156, name: 'Payload', gloss: ['eight drug molecules, each', 'tied on by a linker'], fill: ROLE.warhead.text, to: [right[0][0] + hr + 1, right[0][1]] });
         F.label(labs[0], { x: 330, y: 224, name: 'HER2', gloss: ['one arm tip binds it'], fill: ROLE.antigen.text, to: [hd[0] + 13, hd[1] + 2] });
       } else {
-        F.label(labs[0], { x: 16, y: 104, name: 'Antibody–drug conjugate', fill: ROLE.knot.text, to: toBind([at.fcEnd[0] - 10, at.fcEnd[1] + 16]) });
-        F.label(labs[0], { x: 232, y: 142, name: 'Payload', gloss: ['eight, each', 'on a linker'], fill: ROLE.warhead.text, to: [right[0][0] + hr + 1, right[0][1]] });
-        F.label(labs[0], { x: 232, y: 214, name: 'HER2', gloss: ['one arm tip', 'binds it'], fill: ROLE.antigen.text, to: [hd[0] + 11, hd[1] + 2] });
+        F.label(labs[0], { x: 16, y: 26, name: 'Antibody–drug conjugate', fill: ROLE.knot.text, to: toBind([at.fcEnd[0] - 10, at.fcEnd[1] + 16]) });
+        F.label(labs[0], { x: 244, y: 80, name: 'Payload', gloss: ['eight, each', 'on a linker'], fill: ROLE.warhead.text, to: [right[0][0] + hr + 1, right[0][1]] });
+        F.label(labs[0], { x: 244, y: 144, name: 'HER2', gloss: ['one arm tip', 'binds it'], fill: ROLE.antigen.text, to: [hd[0] + 11, hd[1] + 2] });
       }
     }
     // step 2: endosome, the pocket (wide), lysosome
@@ -707,12 +735,12 @@ export default async function mount(fig, ctx) {
       if (wide) {
         F.label(labs[1], { x: 130, y: 512, name: 'Endosome', gloss: ['a closed pocket of the', 'cell’s own membrane'], fill: caT, to: F.polar(ex, ey, er + A.th / 2, 160) });
         if (A.pitAt) F.label(labs[1], { x: 790, y: 176, name: 'The membrane folds in', gloss: ['and pinches off, all the time'], fill: caT, to: A.pitAt });
-        F.label(labs[1], { x: lx, y: ly + lr + 26, name: 'Lysosome', gloss: ['digests what the cell takes in'], anchor: 'middle', fill: caT });
+        F.label(labs[1], { x: lx + lr + 16, y: ly - 2, name: 'Lysosome', gloss: ['digests what the cell takes in'], fill: caT });
       } else if (!cmp) {
         F.label(labs[1], { x: 24, y: 572, name: 'Endosome', gloss: ['a closed pocket of the', 'cell’s own membrane'], fill: caT, to: F.polar(ex, ey, er + A.th / 2, 128) });
         F.label(labs[1], { x: lx, y: ly + lr + 26, name: 'Lysosome', gloss: ['digests what the cell takes in'], anchor: 'middle', fill: caT });
       } else {
-        F.label(labs[1], { x: 16, y: 520, name: 'Endosome', gloss: ['a closed pocket of', 'the cell’s membrane'], fill: caT, to: F.polar(ex, ey, er + A.th / 2, 122) });
+        F.label(labs[1], { x: 16, y: 450, name: 'Endosome', gloss: ['a closed pocket of', 'the cell’s membrane'], fill: caT, to: F.polar(ex, ey, er + A.th / 2, 122) });
         F.label(labs[1], { x: 312, y: ly + lr + 24, name: 'Lysosome', gloss: ['digests what the', 'cell takes in'], anchor: 'end', fill: caT, to: F.polar(lx, ly, lr + 3, 90) });
       }
     }
@@ -731,9 +759,9 @@ export default async function mount(fig, ctx) {
         F.label(labs[2], { x: 196, y: 600, name: 'Protease', gloss: ['cuts each linker'], fill: caT, to: [protFree[0] + 4, protFree[1] + 8] });
         F.label(labs[2], { x: 330, y: 304, name: 'Payload, set free', gloss: ['all eight are loose'], fill: ROLE.warhead.text, to: [far[0] + hr * 0.6, far[1] - hr * 1.1] });
       } else {
-        F.label(labs[2], { x: 16, y: 532, name: 'Lysosome', gloss: ['acidic, full of', 'proteases'], fill: caT, to: F.polar(kc[0], kc[1], R3, 122) });
-        F.label(labs[2], { x: 312, y: 300, name: 'Protease', gloss: ['cuts each', 'linker'], anchor: 'end', fill: caT, to: (() => { const q = [...A.protAt].sort((u, v) => (v[0] - v[1]) - (u[0] - u[1]))[0]; return [q[0] + A.G.s * 0.7, q[1] - A.G.s * 0.3]; })() });
-        F.label(labs[2], { x: 16, y: 600, name: 'Payload, set free', gloss: ['all eight', 'are loose'], fill: ROLE.warhead.text, to: [far[0] - hr * 1.2, far[1] + hr * 0.6] });
+        F.label(labs[2], { x: 16, y: 462, name: 'Lysosome', gloss: ['acidic, full of', 'proteases'], fill: caT, to: F.polar(kc[0], kc[1], R3, 122) });
+        F.label(labs[2], { x: 312, y: 268, name: 'Protease', gloss: ['cuts each', 'linker'], anchor: 'end', fill: caT, to: (() => { const q = [...A.protAt].sort((u, v) => (v[0] - v[1]) - (u[0] - u[1]))[0]; return [q[0] + A.G.s * 0.7, q[1] - A.G.s * 0.3]; })() });
+        F.label(labs[2], { x: 16, y: 530, name: 'Payload, set free', gloss: ['all eight', 'are loose'], fill: ROLE.warhead.text, to: [far[0] - hr * 1.2, far[1] + hr * 0.6] });
       }
     }
     // step 4: DNA breaks
@@ -741,7 +769,7 @@ export default async function mount(fig, ctx) {
       const j = A.jam[1];
       if (wide) F.label(labs[3], { x: 548, y: 606, name: 'DNA breaks', gloss: ['payload jams the enzyme that', 'cuts and reseals DNA'], fill: ROLE.warhead.text, to: [j[0] - hr * 2.4, j[1] + 4] });
       else if (!cmp) F.label(labs[3], { x: 24, y: 580, name: 'DNA breaks', gloss: ['payload jams the enzyme', 'that cuts and reseals DNA'], fill: ROLE.warhead.text, to: [A.jam[0][0] - hr * 2.4, A.jam[0][1] + 2] });
-      else F.label(labs[3], { x: 16, y: 520, name: 'DNA breaks', gloss: ['payload jams the', 'enzyme that cuts', 'and reseals DNA'], fill: ROLE.warhead.text, to: [A.jam[0][0] - hr * 2.2, A.jam[0][1] - hr * 0.6] });
+      else F.label(labs[3], { x: 16, y: 476, name: 'DNA breaks', gloss: ['payload jams the', 'enzyme that cuts', 'and reseals DNA'], fill: ROLE.warhead.text, to: [A.jam[0][0] - hr * 2.2, A.jam[0][1] - hr * 0.6] });
     }
     return labs;
   }
@@ -838,6 +866,7 @@ export default async function mount(fig, ctx) {
         F.fade(tl, A.prot, 0, 0, 0.4);
         tl.to(A.comp, { opacity: 0.5, duration: 0.6, ease: F.EASE.fade }, 0.1);
         tl.to(A.pair.cutWrap, { opacity: 0.55, duration: 0.6, ease: F.EASE.fade }, 0.1);
+        tl.to(A.pair.her2, { opacity: 0.18, duration: 0.6, ease: F.EASE.fade }, 0.1);
         A.hexes.forEach((h, k) => tl.to(h.g, { attr: { transform: `translate(${fx(h.nuc[0])} ${fx(h.nuc[1])})` }, duration: 1.1, ease: MV }, 0.1 + k * 0.05));
         F.fade(tl, A.nucDeep, 1, 0.9, 0.6);
         F.fade(tl, A.nucFaint, 0, 1.3, 0.4);

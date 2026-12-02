@@ -34,7 +34,8 @@ const ID = 'ch06-clonal-evolution';
 const { INK, g, el, fx, mix, clamp } = F;
 
 // ============================================================================ MODEL
-// main's engine (assets/js/figures/ch06-clonal-evolution.js on main), unchanged but for the three marked lines
+// main's engine (assets/js/figures/ch06-clonal-evolution.js on main), unchanged but for the lines marked "changed"
+// (none of them draws on the random stream, so one seed and grid still give main's numbers)
 
 const TICKS_PER_YEAR = 40;
 const BASE_DIV = 0.02;                         // share of cells that divide per tick in plain homeostasis
@@ -104,6 +105,7 @@ export function createTissue({ cols, rows, epiRows, seed = 1, muD = 0, faulty = 
   const S = {
     occ: new Uint8Array(N), drv: new Uint8Array(N), clone: new Int32Array(N), pas: new Int32Array(N),
     born: new Int32Array(N), memb: new Int8Array(N).fill(-1), lin: new Array(N).fill(null),
+    xing: new Int32Array(cols).fill(-1),   // changed: the tick a cell first crossed into each column (drawing only)
     occList: [], tick: 0, maxD: 0, nodeId: 0, firstInvasion: -1,
     clones: [], cancer: null,      // cancer: { clone, root, founded, invaded, size, branches: [...] }
   };
@@ -153,6 +155,7 @@ export function createTissue({ cols, rows, epiRows, seed = 1, muD = 0, faulty = 
       }
       S.memb[j] = S.memb[i];
       if (!isEpi[j]) {
+        if (isEpi[i] && S.xing[j % cols] < 0) S.xing[j % cols] = S.tick;   // changed: where it crossed (drawing only)
         if (S.firstInvasion < 0) S.firstInvasion = S.tick;          // a growth that invades is a cancer
         if (S.cancer && S.cancer.invaded < 0 && rootOf(S.lin[j]) === S.cancer.root) S.cancer.invaded = S.tick;
       }
@@ -297,7 +300,7 @@ export function createTissue({ cols, rows, epiRows, seed = 1, muD = 0, faulty = 
 
   function snapshot() {
     return {
-      occ: S.occ.slice(), drv: S.drv.slice(), clone: S.clone.slice(), pas: S.pas.slice(), born: S.born.slice(), memb: S.memb.slice(),
+      occ: S.occ.slice(), drv: S.drv.slice(), clone: S.clone.slice(), pas: S.pas.slice(), born: S.born.slice(), memb: S.memb.slice(), xing: S.xing.slice(),
       lin: S.lin.slice(), occList: S.occList.slice(), tick: S.tick, maxD: S.maxD, nodeId: S.nodeId, rng: R.get(), firstInvasion: S.firstInvasion,
       clones: S.clones.map((c) => ({ ...c })),
       cancer: S.cancer && { ...S.cancer, branches: S.cancer.branches.map((b) => ({ ...b })) },
@@ -305,7 +308,7 @@ export function createTissue({ cols, rows, epiRows, seed = 1, muD = 0, faulty = 
     };
   }
   function restore(sn) {
-    S.occ.set(sn.occ); S.drv.set(sn.drv); S.clone.set(sn.clone); S.pas.set(sn.pas); S.born.set(sn.born); S.memb.set(sn.memb);
+    S.occ.set(sn.occ); S.drv.set(sn.drv); S.clone.set(sn.clone); S.pas.set(sn.pas); S.born.set(sn.born); S.memb.set(sn.memb); S.xing.set(sn.xing);
     S.lin = sn.lin.slice(); S.occList = sn.occList.slice(); S.tick = sn.tick; S.maxD = sn.maxD; S.nodeId = sn.nodeId; R.set(sn.rng); S.firstInvasion = sn.firstInvasion;
     S.clones = sn.clones.map((c) => ({ ...c }));
     S.cancer = sn.cancer && { ...sn.cancer, branches: sn.cancer.branches.map((b) => ({ ...b })) };
@@ -338,7 +341,9 @@ export const GRIDS = {
   wide: { cols: 25, epi: 15, stroma: 7, driverYears: 4.2, seed: 66853, d1: 26, extras: [37, 38.5, 40, 41, 42.5, 44, 45], second: 48.5, third: 54, near: 64 },
   tall: { cols: 15, epi: 14, stroma: 6, driverYears: 5.5, seed: 68339, d1: 26, extras: [37, 38.5, 40, 41.5, 43, 44.5], second: 48.5, third: 54, near: 20 },
 };
-export const STEP_END = [18, 36, 47, 53, 57.5, 62];               // model years at the end of steps 1–6
+// model years at the end of steps 1–6 (step 5 holds at 59: cells first cross at 54–55, and by 59 they fill a
+// tongue of tissue beneath, through a breach two cells wide)
+export const STEP_END = [18, 36, 47, 53, 59, 62];
 const STEP_SECONDS = [4.5, 6, 6.5, 5, 5, 5.5, 1.2];             // animation length of each step
 const FREE_YEARS = 80;
 const SPEEDS = { 1: 0.5, 4: 2, 16: 8 };                         // model years per second
@@ -384,7 +389,7 @@ export function applyStoryEvent(m, ev, G) {
 // ============================================================================ END MODEL
 
 // ============================================================================ LAYOUTS (1 unit = 1 px)
-const LAYOUTS = { desktop: { w: 1152, h: 540 }, tablet: { w: 600, h: 720 }, compact: { w: 328, h: 870 } };
+const LAYOUTS = { desktop: { w: 1152, h: 540 }, tablet: { w: 600, h: 720 }, compact: { w: 328, h: 856 } };
 // The block: C × R sites at pitch p; a row toward the back moves right by s and up by q. yF: the top face's
 // front edge; colH: the front row's height in profile; mem: the membrane's thickness; sp: the stroma's row
 // step. The tree: vert (trunk down) or across; dt between trunk nodes; combs of other clones, branches.
@@ -404,7 +409,7 @@ const GEO = {
   compact: {
     grid: 'tall', p: 18, q: 11.4, s: 3.2, x0: 4, yF: 260, colH: 44, mem: 5, sp: 15.2, sPad: 10, sBot: 12,
     clock: [4, 24],
-    tree: { vert: false, x: 18, y: 558, dt: 70, busT: 24, stub0: 22, stubStep: 14, stubLen: 26, nStub: 6, rS: 4.4, r0: 10, rMin: 7.5, rMax: 14, fan: 44, fan2: 26, rise: 30, rise2: 24, rB: 8.5, nTick: 4, combGap: 22 },
+    tree: { vert: false, x: 18, y: 558, dt: 70, busT: 24, stub0: 22, stubStep: 12, stubLen: 26, nStub: 6, rS: 4.4, r0: 10, rMin: 7.5, rMax: 14, fan: 46, fan2: 28, rise: 32, rise2: 26, rB: 11, nTick: 4, combGap: 22 },
     read: { x: 4, y: 0, w: 220 }, share: { x: 4, y: 0, w: 220 }, tally: { x: 4, y: 0 }, sum: { x: 4, y: 0 },
   },
 };
@@ -435,9 +440,10 @@ const cancerTone = (emph = 'subject', k = 0) => shiftTone(F.tone('cancer', emph)
 
 /** the look of a lining cell by its number of drivers (0, 1, 2): body, nucleus, line, nucleus size */
 function liningTone(d, emph = 'context') {
-  const t = F.tone('healthy', emph), c = F.tone('cancer', emph === 'faint' ? 'context' : emph);
+  const t = F.tone('healthy', emph), c = F.tone('cancer', emph);
   if (d === 0) return { body: { lit: t.lit, sh: t.sh }, nuc: { lit: t.nuc, sh: t.nucSh }, line: t.line, nr: 0.33 };
-  const cs = F.tone('cancer', 'subject'), k1 = emph === 'subject' ? 1 : 0.42;   // a one-driver cell's mark stays readable as context
+  // a one-driver cell's mark stays readable as context; faint (step 5's receding sheet) pales it
+  const cs = F.tone('cancer', 'subject'), k1 = emph === 'subject' ? 1 : emph === 'faint' ? 0.35 : 0.62;
   if (d === 1) return { body: { lit: t.lit, sh: t.sh }, nuc: { lit: mix(c.lit, cs.lit, k1), sh: mix(c.sh, cs.sh, k1) }, line: emph === 'subject' ? mix(t.line, c.line, 0.35) : t.line, nr: 0.4 };
   return { body: { lit: mix(t.lit, c.lit, 0.42), sh: mix(t.sh, c.sh, 0.42) }, nuc: { lit: c.nuc, sh: c.nucSh }, line: mix(t.line, c.line, 0.6), nr: 0.5 };
 }
@@ -510,8 +516,11 @@ function columnCell(p, { x, w, yTop, yBase, d = 0, emph = 'context', nucAt = 0.6
 
 const fbT = F.tone('fibroblast', 'subject');
 const MEMBRANE = { line: mix(fbT.line, INK.type, 0.35), lit: fbT.lit };
-/** the basement membrane at the cut edge: a band from x0 to x1, missing over each gap, its ends frayed
- *  (invading cells digest it: EARLY-ACCURACY 9) */
+// a clone's outline on the top face: the subject's in the cancer's deep line, another clone's in its paler one
+const OUTLINE = F.tone('cancer', 'subject').line, OUTLINE2 = F.tone('cancer', 'context').line;
+const MEASURED = mix(INK.type3, INK.paper, 0.4);   // the measured range: a neutral band, not the model's plum
+/** the basement membrane at the cut edge: a band from x0 to x1, missing over each gap, its torn ends bent
+ *  down into the breach by the cells that pushed through (invading cells digest it: EARLY-ACCURACY 9) */
 function basementMembrane(p, { x0, x1, y, th = 6, gaps = [] }) {
   const grp = g(p, { class: 'ce-membrane' });
   const seg = (a, b) => {
@@ -520,14 +529,18 @@ function basementMembrane(p, { x0, x1, y, th = 6, gaps = [] }) {
     el('path', { d, fill: 'none', stroke: MEMBRANE.line, 'stroke-width': th, 'stroke-linecap': 'butt' }, grp);
     el('path', { d: `M${fx(a + 1)},${fx(y - th * 0.18)}H${fx(b - 1)}`, fill: 'none', stroke: MEMBRANE.lit, 'stroke-width': th * 0.3, opacity: 0.55 }, grp);
   };
-  const fray = (x, dir) => {   // dir +1: the band continues to the right of x (a gap's right end)
-    for (const [dy, len] of [[-th * 0.32, 5.5], [0, 8], [th * 0.32, 4.5]]) el('path', { d: `M${fx(x)},${fx(y + dy)}l${fx(-dir * len)},${fx(dy * 0.5)}`, fill: 'none', stroke: MEMBRANE.line, 'stroke-width': 1.3, 'stroke-linecap': 'round' }, grp);
+  // dir +1: the breach lies to the right of x (the band's end at a gap's left side)
+  const flap = (x, dir, len) => {
+    const tx = x + dir * len * 0.55, ty = y + len * 0.85;
+    el('path', { d: `M${fx(x - dir * 2)},${fx(y)}Q${fx(x + dir * len * 0.3)},${fx(y)} ${fx(tx)},${fx(ty)}`, fill: 'none', stroke: MEMBRANE.line, 'stroke-width': fx(th * 0.82), 'stroke-linecap': 'round' }, grp);
+    el('path', { d: `M${fx(x + dir * len * 0.4)},${fx(y + len * 0.3)}l${fx(dir * len * 0.35)},${fx(len * 0.75)}`, fill: 'none', stroke: MEMBRANE.line, 'stroke-width': 1.2, 'stroke-linecap': 'round' }, grp);
   };
   let at = x0;
   for (const [ga, gb] of gaps) {
     seg(at, ga);
-    if (ga > x0 + 2) fray(ga, -1);
-    if (gb < x1 - 2) fray(gb, 1);
+    const len = clamp((gb - ga) / 2 - 4, 3, th * 1.9);
+    if (ga > x0 + 2) flap(ga, 1, len);
+    if (gb < x1 - 2) flap(gb, -1, len);
     at = gb;
   }
   seg(at, x1);
@@ -743,6 +756,15 @@ export default async function mount(fig, ctx) {
     }
     const e = { root, L };
     E = e;
+    // a mat in the plate's colour round the block, over the canvas: the block's faces cut the cells at its edges
+    // as a blade would, so the block keeps its edges when the cancer overgrows it (the judge's flaw 1)
+    {
+      const { xL, xR, bx, by, yF, yB } = GE, yT = yF - by - 2;
+      const o = [Math.max(L.x0 ?? 0, xL - 28), yT - 26, Math.min(L.x1 ?? L.w, xR + bx + 28), yB + 24];
+      const d = `M${fx(o[0])},${fx(o[1])}H${fx(o[2])}V${fx(o[3])}H${fx(o[0])}Z`
+        + `M${fx(xL)},${fx(yB)}V${fx(yF)}L${fx(xL + bx)},${fx(yT)}H${fx(xR + bx)}V${fx(yB - by)}L${fx(xR)},${fx(yB)}Z`;
+      el('path', { d, fill: INK.plate, 'fill-rule': 'evenodd', class: 'fk-ground ce-mat', 'data-fk-ground': '', 'pointer-events': 'none' }, root);
+    }
     e.cards = g(root, { class: 'ce-hits' });         // named parts of the block (transparent targets)
     e.front = g(root, { class: 'ce-front' });        // the cut edge: columns, membrane
     e.sheet = g(root, { class: 'ce-sheet' });        // on the top face: contour, rings, the shed cell
@@ -877,6 +899,10 @@ export default async function mount(fig, ctx) {
     v.outline = ring || (v.step >= 2 && !v.free ? subj : v.pick || cardSel?.type === 'clone' ? subj : null);
     if (v.step === 6 && !v.free && !v.pick && !(cardSel?.type === 'clone')) v.outline = (i) => S.drv[i] >= 3 && inCancer(i);
     if ((v.step === 1 || v.step === 5) && !cardSel) v.outline = null;   // step 5's subject is below the membrane (judge's flaw 6)
+    // step 3: the other first-driver clones still alive ("a few grow into patches"), outlined lightly, a half step deeper
+    v.co = null;
+    if (v.step === 3 && !v.free && !v.pick && !cardSel && v.d1) v.co = (i) => S.occ[i] && S.drv[i] === 1 && S.clone[i] !== v.d1.id;
+    v.recede = v.step === 5 && !v.free && !cardSel;
     // the branch tone of each cancer cell (0: the trunk's plum); a lit trunk paints every cell plum, hatches kept
     v.slot = v.cancer ? branchSlots(v.cancer.branches) : [];
     v.brK = (i) => { const mb = brOf(i); return mb >= 0 ? v.slot[mb] ?? 0 : 0; };
@@ -902,7 +928,8 @@ export default async function mount(fig, ctx) {
     v.h = (i) => (i < NE && dep[i] ? hmax * Math.min(1, (dep[i] - 0.35) / 3.2) ** 0.8 : 0);
     return v;
   }
-  const emphOf = (v, i) => (v.subj(i) ? 2 : 1);
+  // step 5: the rest of the sheet recedes a little toward faint, so the cells crossing the membrane are the one deep thing
+const emphOf = (v, i) => (v.subj(i) ? 2 : v.co && v.co(i) ? 1.6 : v.recede ? 0.3 : 1);
 
   // ---------------------------------------------------------------- render a frame
   function render() {
@@ -967,13 +994,19 @@ export default async function mount(fig, ctx) {
       const i = (R - 1) * C + c;
       row.push({ c, i, d: S.drv[i], x: siteXY(i)[0], H: v.h(i), e: v.subj(i) ? 'subject' : 'context' });
     }
-    const gaps = [];
+    // the membrane is open where a cell has crossed it (cells beneath then spread under its intact stretches);
+    // where cells crossed all along a long stretch (free play, overrun) it is perforated: a hole at each crossing,
+    // shreds between, so its line still runs across the cut edge
+    const runs = [];
     for (let c = 0; c < C; c++) {
-      const i = R * C + c;
-      if (!S.occ[i]) continue;
-      const x = siteXY(i)[0] - hash(c, 0, 3) * 1.8;
-      const ga = x - p / 2 + 1.5, gb = x + p / 2 - 1.5;
-      if (gaps.length && ga <= gaps[gaps.length - 1][1] + 6) gaps[gaps.length - 1][1] = gb; else gaps.push([ga, gb]);
+      if (S.xing[c] < 0) continue;
+      const x = siteXY(R * C + c)[0] - hash(c, 0, 3) * 1.8;
+      if (runs.length && c === runs[runs.length - 1].c1 + 1) { runs[runs.length - 1].c1 = c; runs[runs.length - 1].xs.push(x); } else runs.push({ c1: c, xs: [x] });
+    }
+    const gaps = [];
+    for (const { xs } of runs) {
+      if (xs.length <= 8) gaps.push([xs[0] - p / 2 + 1.5, xs[xs.length - 1] + p / 2 - 1.5]);
+      else for (const x of xs) gaps.push([x - p * 0.28, x + p * 0.28]);
     }
     const sig = `${row.map((q) => `${q.d}${q.e[0]}${fx(q.H)}`).join(',')}|${gaps.map((q) => q.map(fx).join('-')).join(',')}|${a.toFixed(2)}`;
     if (E.sig.front === sig) return;
@@ -1011,31 +1044,36 @@ export default async function mount(fig, ctx) {
     return [x - M[0] * y, M[1] * y];
   }
   const HEX_ANG = [0, 180, 240, 300, 120, 60];   // E, W, NW, NE, SW, SE (the model's direction index)
-  function drawSheetMarks(v, a) {
+  /** the contour round the sites that pass `test`, on the top face: its path and the midpoints of its edges */
+  function contour(v, test) {
     const { S, m } = v, { C, R, M } = GE, NE = C * R;
-    // the outline of the subject, on the top face
     let d = '';
-    const cpts = [];
-    if (v.outline) {
-      for (let i = 0; i < NE; i++) {
-        if (!S.occ[i] || !v.outline(i)) continue;
-        const [x, y0] = siteXY(i), y = y0 - v.h(i);
-        const have = new Set();
-        const edge = (dir) => {
-          const ang = HEX_ANG[dir], v1 = hexV(ang - 30, M), v2 = hexV(ang + 30, M);
-          d += `M${fx(x + v1[0])},${fx(y + v1[1])}L${fx(x + v2[0])},${fx(y + v2[1])}`;
-          cpts.push([x + (v1[0] + v2[0]) / 2, y + (v1[1] + v2[1]) / 2]);
-        };
-        for (let q = 0; q < m.nbN[i]; q++) {
-          const j = m.nb[i * 6 + q], dir = m.nbDir[i * 6 + q];
-          have.add(dir);
-          if (j < NE && v.outline(j)) continue;
-          if (j >= NE && Math.floor(i / C) !== R - 1) continue;
-          edge(dir);
-        }
-        for (let dir = 0; dir < 6; dir++) if (!have.has(dir)) edge(dir);
+    const pts = [];
+    for (let i = 0; i < NE; i++) {
+      if (!S.occ[i] || !test(i)) continue;
+      const [x, y0] = siteXY(i), y = y0 - v.h(i);
+      const have = new Set();
+      const edge = (dir) => {
+        const ang = HEX_ANG[dir], v1 = hexV(ang - 30, M), v2 = hexV(ang + 30, M);
+        d += `M${fx(x + v1[0])},${fx(y + v1[1])}L${fx(x + v2[0])},${fx(y + v2[1])}`;
+        pts.push([x + (v1[0] + v2[0]) / 2, y + (v1[1] + v2[1]) / 2]);
+      };
+      for (let q = 0; q < m.nbN[i]; q++) {
+        const j = m.nb[i * 6 + q], dir = m.nbDir[i * 6 + q];
+        have.add(dir);
+        if (j < NE && test(j)) continue;
+        if (j >= NE && Math.floor(i / C) !== R - 1) continue;
+        edge(dir);
       }
+      for (let dir = 0; dir < 6; dir++) if (!have.has(dir)) edge(dir);
     }
+    return { d, pts };
+  }
+  function drawSheetMarks(v, a) {
+    const { S } = v, { C, R, M } = GE, NE = C * R;
+    // the outline of the subject, on the top face; in step 3 a lighter one round the other clones still alive
+    const { d, pts: cpts } = v.outline ? contour(v, v.outline) : { d: '', pts: [] };
+    const d2 = v.co ? contour(v, v.co).d : '';
     E.cpts = cpts;
     // hollow rings where the first-driver clones that died out ended (step 3), each over the ordinary cell
     // that took its place (EARLY-ACCURACY 5); the latest one's last cell is drawn shed, lifted out of the sheet
@@ -1047,14 +1085,15 @@ export default async function mount(fig, ctx) {
     E.rings = rings.map((q) => { const [x, y] = siteXY(q.i); return [x, y - v.h(q.i), q.i]; });
     E.shedPt = null;
     if (rings.length) { const [x, y] = E.rings[0]; E.shedPt = [x, y - GE.r * 1.25, GE.r * 0.95]; }
-    const sig = `${d}|${E.rings.map((q) => q.map(fx).join(' ')).join(',')}|${a.toFixed(2)}`;
+    const sig = `${d}|${d2}|${E.rings.map((q) => q.map(fx).join(' ')).join(',')}|${a.toFixed(2)}`;
     if (E.sig.sheet === sig) return;
     E.sig.sheet = sig;
     E.sheet.replaceChildren();
     E.sheet.setAttribute('opacity', fx(a));
     showW(E.W.shed, false, a);
     if (E.shedPt) showW(E.W.shed, true, a);
-    if (d) el('path', { d, fill: 'none', stroke: INK.type, 'stroke-width': L.name === 'compact' ? 1.6 : 1.9, 'stroke-linecap': 'round' }, E.sheet);
+    if (d2) el('path', { d: d2, fill: 'none', stroke: OUTLINE2, 'stroke-width': 1.1, 'stroke-linecap': 'round' }, E.sheet);
+    if (d) el('path', { d, fill: 'none', stroke: OUTLINE, 'stroke-width': L.name === 'compact' ? 1.35 : 1.5, 'stroke-linecap': 'round' }, E.sheet);
     for (const [x, y] of E.rings) ring(E.sheet, x, y, GE.r * 0.82, GE.r * 0.82 * M[1]);
     if (E.shedPt) {
       const [x, y, r] = E.shedPt;
@@ -1109,7 +1148,9 @@ export default async function mount(fig, ctx) {
       if (!kids.length) continue;
       const alive = kids.filter((c) => v.lin[c.id] > 0).sort((p, q) => v.lin[q.id] - v.lin[p.id]);
       const dead = kids.filter((c) => !v.lin[c.id]).sort((p, q) => q.dead - p.dead);
-      const show = [...alive, ...dead].slice(0, v.free ? T.nStub - 1 : T.nStub);
+      // in free play a comb is a sample of many (its count is in words): four stubs on desktop leave a gutter
+      // between the combs and the readout column
+      const show = [...alive, ...dead].slice(0, v.free ? (T.vert ? 4 : T.nStub - 1) : T.nStub);
       const bt = k === 0 ? T.busT : v.ts[k] + (T.vert ? T.combGap : T.busT);
       const step = v.free ? T.stubStep * 0.86 : T.stubStep;
       const oMax = T.stub0 + (show.length - 1) * step;
@@ -1290,7 +1331,7 @@ export default async function mount(fig, ctx) {
     if (focusLabel) { const again = [E.trunkBtn, ...(E.branchBtns || [])].find((b) => b && b.getAttribute('aria-label').split(':')[0] === focusLabel.split(':')[0]); again?.focus({ preventScroll: true }); }
     const v = E.v;
     if (!pick || !v.cancer) { ctx.announce('Selection cleared'); return; }
-    if (pick.type === 'trunk') ctx.announce(`Trunk: ${trunkText(v)}, in this model. Its mutations are in all ${v.cancer.size} cancer cells.`);
+    if (pick.type === 'trunk') ctx.announce(`Trunk: ${trunkText(v)}, in this model. Its mutations are in all ${v.cancer.size} cancer cells, inherited from the founding cell.`);
     else { const b = v.cancer.branches[pick.k]; if (b) ctx.announce(`Branch ${b.letter}: ${branchText(v, pick.k)}, in this model. Its mutations are in ${b.size} of the ${v.cancer.size} cancer cells.`); }
   }
   /** the mutations every cancer cell shares: those of the living cancer cells' most recent common ancestor */
@@ -1344,13 +1385,15 @@ export default async function mount(fig, ctx) {
       && !avoid.some((pts) => pts.some((q, k) => k && segBox(pts[k - 1], q, [x0, x1, y0, y1], 4)));
     const top = yM + mem / 2 + 17;
     const out = [];   // labels that go below the block, left to right
+    // a leader from below the block up to the membrane, only where no cell beneath lies on its way
+    const clearUp = (x) => !under.some((q) => Math.abs(q.x - x) < rf + 3 && q.y + rf > yM);
     if (compact) {
       const mw = 72, R = [xR - 6 - mw, xR - 6, top - 13, top + 19], Lf = [xL + 6, xL + 6 + mw, top - 13, top + 19];
       const side = free(R) ? 'R' : free(Lf) ? 'L' : null;
       if (side) F.lines(p, side === 'R' ? xR - 6 : xL + 6, top, ['Basement', 'membrane'], 'fk-gloss', { anchor: side === 'R' ? 'end' : null, fill: INK.type, lh: 15 });
       else out.push('membrane');
       const tw = 112, BL = [xL + 6, xL + 6 + tw, yB - 22, yB - 6], BR2 = [xR - 6 - tw, xR - 6, yB - 22, yB - 6];
-      const memLeft = !side && !(E.gaps || []).some(([ga]) => ga < xL + 24);   // its leader runs up the left edge
+      const memLeft = !side && !(E.gaps || []).some(([ga]) => ga < xL + 24) && clearUp(xL + 10);   // its leader runs up the left edge
       if (free(BL) && !memLeft) F.caps(p, xL + 6, yB - 10, 'Tissue beneath', { fill: INK.type3 });
       else if (free(BR2)) F.caps(p, xR - 6, yB - 10, 'Tissue beneath', { fill: INK.type3, anchor: 'end' });
       else out.push('tissue');
@@ -1383,11 +1426,12 @@ export default async function mount(fig, ctx) {
           memSide = right;
           const lx = right ? xR - 10 : xL + 10;
           F.text(p, right ? xR - 2 : xL + 2, y - 2, 'Basement membrane', 'fk-gloss', { anchor: right ? 'end' : null, fill: INK.type });
-          F.leader(p, [[lx, y - 15], [lx, yM + mem / 2 + 1]], { dot: true });
+          if (clearUp(lx)) F.leader(p, [[lx, y - 15], [lx, yM + mem / 2 + 1]], { dot: true });
           if (!right) x += 136;
         } else {
+          // the cells beneath cover the membrane's ends: its name heads the row of the block's names, no leader
+          // (the membrane's line and shreds stay drawn across the cut edge)
           F.text(p, x + 2, y, 'Basement membrane', 'fk-name', { fill: INK.type });
-          F.leader(p, [[x - 4, y - 5], [xL - 8, y - 5], [xL - 8, yM], [xL + 4, yM]], { dot: true });
           x += 164;
         }
       } else if (k === 'view') { F.lines(p, x, y, ['The cut edge,', 'seen from the side'], 'fk-caps', { fill: INK.type2, lh: 16 }); x += 170; }
@@ -1448,13 +1492,17 @@ export default async function mount(fig, ctx) {
       const ny = n0.y + T.rMax + 18;
       kept(F.lines(steady, n0.x - n0.r, ny, ['Original', 'cell'], 'fk-gloss', { fill: INK.type2, lh: 15 }));
       let end = n0.x - n0.r + 52;
+      // on a phone the subject's name and outcome stand as a block in the readout slot above the meter (where step 6
+      // puts the trunk's or a branch's share), its name in the row coloured only
+      const bold = (k) => k === sub && !compact;
       for (let k = 1; k < nodes.length; k++) {
-        const nd = nodes[k], isSub = k === sub, w = ORD[k].length * (isSub ? 7.8 : 6.6);
+        const nd = nodes[k], isSub = k === sub, w = ORD[k].length * (bold(k) ? 7.8 : 6.6);
         let cx = Math.max(nd.x, end + 8 + w / 2);
         cx = Math.min(cx, L.w - 4 - w / 2);
-        kept(F.text(isSub ? per : steady, cx, ny, ORD[k], isSub ? 'fk-name' : 'fk-gloss', { anchor: 'middle', fill: isSub ? (k >= 2 ? cTx : INK.type) : INK.type2 }));
+        kept(F.text(isSub ? per : steady, cx, ny, ORD[k], bold(k) ? 'fk-name' : 'fk-gloss', { anchor: 'middle', fill: isSub ? (k >= 2 ? cTx : INK.type) : INK.type2 }));
         end = cx + w / 2;
-        if (isSub) {
+        if (isSub && compact) kept(F.label(per, { x: 4, y: L.h - 192, name: ORD[k], gloss: gloss[k], fill: k >= 2 ? cTx : INK.type }).grp);
+        else if (isSub) {
           const gw = Math.max(...gloss[k].map((s) => s.length)) * 6.6;
           const gx = clamp(cx, gw / 2 + 4, L.w - gw / 2 - 4);
           kept(F.lines(per, gx, ny + 32, gloss[k], 'fk-gloss', { anchor: 'middle', fill: INK.type2 }));
@@ -1469,14 +1517,15 @@ export default async function mount(fig, ctx) {
         const at = [cb0.end[0] + 16, cb0.end[1] + 5];
         if (step === 3) kept(F.label(per, { x: at[0], y: at[1] - 4, name: txt, gloss: ['each while still', 'a few cells'], fill: INK.type }).grp);
         else kept(F.text(steady, at[0], at[1], txt, 'fk-gloss', { fill: INK.type2 }));
-      } else kept(F.text(steady, cb0.end[0] + 12, cb0.end[1] + 5, txt, step === 3 ? 'fk-name' : 'fk-gloss', { fill: step === 3 ? INK.type : INK.type2 }));
+      } else kept(F.text(steady, cb0.end[0] + 12, T.y - (T.stub0 + cb0.oMax) / 2 + 5, txt, step === 3 ? 'fk-name' : 'fk-gloss', { fill: step === 3 ? INK.type : INK.type2 }));
+      // across, the comb's words stand at its middle, clear of the block's names above it
     }
     // free play: how many driver clones arose and died out (a clone whose lineage lives on in the cancer is not dead)
     if (v.free && v.combs.length) {
       const all = v.combs.reduce((s, q) => s + q.alive.length + q.dead.length, 0) + (v.spine.length - 1);
       const dead = v.combs.reduce((s, q) => s + q.dead.length, 0);
       if (vert) kept(F.label(steady, { x: GE.sum.x, y: GE.sum.y, name: `${all} driver clones arose`, gloss: [`${dead} died out`], fill: INK.type }).grp);
-      else kept(F.lines(steady, v.combs[0].end[0] + 12, v.combs[0].end[1] + 5, [`${all} driver clones arose,`, `${dead} died out`], 'fk-gloss', { fill: INK.type2 }));
+      else kept(F.lines(steady, v.combs[0].end[0] + 12, T.y - v.combs[0].oMax + 5, [`${all} driver clones arose,`, `${dead} died out`], 'fk-gloss', { fill: INK.type2 }));
     }
     // ---- the trunk's name, its marks keyed, the branch letters
     if (v.trunkOn) {
@@ -1496,24 +1545,46 @@ export default async function mount(fig, ctx) {
       }
       v.branchPts.forEach((b, k) => {
         const on = !brSel || v.pick.k === k;
-        const left = vert && b.o < 0;
-        const lx = vert ? b.x + (left ? -b.r - 8 : b.r + 8) : b.x + b.r + 7;
+        const left = vert ? b.o < 0 : b.x + b.r + 20 > L.w;   // across: the letter goes left of a tip at the stage's edge
+        const lx = vert ? b.x + (left ? -b.r - 8 : b.r + 8) : b.x + (left ? -b.r - 7 : b.r + 7);
         kept(F.text(steady, lx, b.y + 5, b.letter, on && brSel ? 'fk-name' : 'fk-gloss', { anchor: left ? 'end' : null, fill: on && brSel ? cancerTone('subject', v.slot[k]).text : INK.type2 }));
       });
+    }
+    // ---- step 3 (desktop): the other first-driver clone still alive, named on the plate beside the block
+    if (!v.free && step === 3 && v.co && vert) {
+      const pts = [];
+      for (let i = 0; i < GE.C * GE.R; i++) if (v.co(i)) { const [x, y] = siteXY(i); pts.push([x, y - v.h(i)]); }
+      if (pts.length >= 3) {
+        const lx = GE.xR + GE.bx + 5, my = pts.reduce((s, q) => s + q[1], 0) / pts.length;
+        const ly = clamp(my - 8, GE.yF - GE.by + 52, GE.yF - 60);
+        const tgt = pts.reduce((b, q) => (Math.hypot(q[0] - lx, q[1] - ly) < Math.hypot(b[0] - lx, b[1] - ly) ? q : b));
+        kept(F.lines(per, lx, ly, ['Another clone', 'that survived'], 'fk-gloss', { fill: INK.type2 }));
+        const A = [lx - 5, ly - 4], B = [tgt[0] + GE.r * 0.55, tgt[1] - 1];
+        F.leader(per, [A, B], { dot: true });
+        for (let k = 0; k < 4; k++) { const t0 = k / 4, t1 = (k + 1) / 4; keep.push([Math.min(A[0] + (B[0] - A[0]) * t0, A[0] + (B[0] - A[0]) * t1), Math.max(A[0] + (B[0] - A[0]) * t0, A[0] + (B[0] - A[0]) * t1), Math.min(A[1] + (B[1] - A[1]) * t0, A[1] + (B[1] - A[1]) * t1), Math.max(A[1] + (B[1] - A[1]) * t0, A[1] + (B[1] - A[1]) * t1)]); }
+      }
     }
     // ---- the one leader, from the subject's node to the subject on the block, clear of the words above
     // on a tablet the readout column stands under the block's right end: the leader keeps out of it too
     const keepL = L.name === 'tablet' ? [...keep, [GE.read.x - 6, L.w, TAB_RY - 16, L.h]] : keep;
     let plan = leaderPlan(v, sub, keepL);
-    const bn = g(steady, { class: 'ce-block-names' });
-    blockNames(bn, v, plan ? [plan.pts] : []);
+    let bn = g(steady, { class: 'ce-block-names' });
+    // on a phone the block's names keep to one row under it and the leader finds its way round them; where it
+    // cannot, they make way for the leader as on the other layouts
+    blockNames(bn, v, plan && !compact ? [plan.pts] : []);
     if (plan) {
-      const more = [...bn.children].map(boxOf).filter(Boolean);
+      let more = [...bn.children].map(boxOf).filter(Boolean);
       const hits = (pl) => more.some((b) => pl.pts.some((q, j) => j && segBox(pl.pts[j - 1], q, b, 2)));
       if (hits(plan)) {
         const again = leaderPlan(v, sub, [...keepL, ...more]);
         if (again && !hits(again)) plan = again;
-        else {
+        else if (compact) {
+          bn.remove();
+          bn = g(steady, { class: 'ce-block-names' });
+          blockNames(bn, v, [plan.pts]);
+          more = [...bn.children].map(boxOf).filter(Boolean);
+        }
+        if (plan !== again && hits(plan)) {
           // through the widest gap between the names in the way, then on to the nearest cell it can reach
           const row = more.filter((b) => plan.pts.some((q, j) => j && segBox(plan.pts[j - 1], q, b, 2)));
           const y0 = Math.min(...row.map((b) => b[2])), y1 = Math.max(...row.map((b) => b[3]));
@@ -1650,47 +1721,56 @@ export default async function mount(fig, ctx) {
     E.read.replaceChildren();
     E.read.setAttribute('opacity', fx(a));
     const p = g(E.read);
-    // where each block goes: the right-hand column on desktop and tablets, stacked under the tree on phones
+    // where each block goes: the right-hand column on desktop and tablets, stacked under the tree on phones. On a
+    // phone the meter stands at the foot of the stage in every step, and the trunk's or a branch's share, the hint
+    // or the tally above it, so no step ends in an empty band. A share replaces the tally while it is shown.
     let ry, sy, ty;
-    if (compact) {
-      const y0 = GE.tree.y + GE.tree.rMax + 98;
-      sy = y0; ry = shareOn && (share || !v.free) ? y0 + 84 : y0; ty = y0; if (tallyOn) ry = share ? y0 + 84 : y0 + 84;
-    } else if (L.name === 'tablet') { ry = TAB_RY; sy = 628; ty = 600; if (tallyOn) sy = 600; }
-    else if (tallyOn) { ry = 160; ty = 312; sy = 440; }
+    if (compact) { ry = L.h - 116; ty = ry - 86; }
+    else if (L.name === 'tablet') { ry = TAB_RY; sy = 632; ty = 614; if (tallyOn) sy = 614; }
+    else if (tallyOn) { ry = 168; ty = sy = 340; }
     else { ry = Q.y; sy = GE.share.y; }
-    // the trunk's or a branch's share of the cancer (drawn first: on phones its height sets the meter's place)
-    let dy = 0;
+    // the trunk's or a branch's share of the cancer, drawn at 0 and moved into place once its height is known
     if (shareOn) {
-      const sx = GE.share.x;
+      const sx = GE.share.x, sg = g(p);
+      let dy = 0, end = 0;
       if (share) {
         const b = share.k >= 0 ? v.cancer.branches[share.k] : null;
         const tn = cancerTone('subject', b ? v.slot[share.k] : 0);
         // the counts are the model's: "in this model" beside the heading where it fits, else under it; a count
         // too long for the column breaks before "on top of"
         const room = L.w - sx - 14;
-        const head = F.text(p, sx, sy, b ? `Branch ${b.letter}’s mutations` : 'The trunk’s mutations', 'fk-name', { fill: b ? tn.text : cTx });
+        const head = F.text(sg, sx, 0, b ? `Branch ${b.letter}’s mutations` : 'The trunk’s mutations', 'fk-name', { fill: b ? tn.text : cTx });
         const qual = el('tspan', { dx: 8, class: 'fk-note', style: { fill: INK.type3 }, text: 'in this model' }, head);
-        if (head.getComputedTextLength() > room) { qual.remove(); F.text(p, sx, sy + 17, 'in this model', 'fk-note', { fill: INK.type3 }); dy = 17; }
-        const cnt = b ? branchText(v, share.k) : trunkText(v), cut = cnt.indexOf(' on top of ');
-        const ct = F.text(p, sx, sy + 18 + dy, cnt, 'fk-gloss', { fill: INK.type2 });
+        if (head.getComputedTextLength() > room) { qual.remove(); F.text(sg, sx, 17, 'in this model', 'fk-note', { fill: INK.type3 }); dy = 17; }
+        const cnt = b ? branchText(v, share.k) : `${trunkText(v)},`, cut = cnt.indexOf(' on top of ');
+        const ct = F.text(sg, sx, 18 + dy, cnt, 'fk-gloss', { fill: INK.type2 });
         if (cut > 0 && ct.getComputedTextLength() > room) {
           ct.remove();
-          F.lines(p, sx, sy + 18 + dy, [cnt.slice(0, cut), cnt.slice(cut + 1)], 'fk-gloss', { fill: INK.type2 });
+          F.lines(sg, sx, 18 + dy, [cnt.slice(0, cut), cnt.slice(cut + 1)], 'fk-gloss', { fill: INK.type2 });
           dy += F.TYPE.glossStep;
         }
-        shareBar(p, { x: sx, y: sy + 28 + dy, w: GE.share.w, part: share.part, whole: v.cancer.size, tone: tn, hatch: b ? BR[v.slot[share.k]].hatch : null });
+        // the trunk's mutations were all in the cell that founded the cancer (the judge's flaw 3)
+        if (!b) { F.text(sg, sx, 34 + dy, 'inherited from the founding cell', 'fk-gloss', { fill: INK.type2 }); dy += 16; }
         // faulty repair can found a second cancer: the trunk is this one's
         let other = 0;
         for (const i of v.S.occList) if (v.S.drv[i] >= 3 && !v.inCancer(i)) other++;
         const of = other ? 'cells of this cancer' : 'cancer cells';
-        F.text(p, sx, sy + 58 + dy, b ? `in ${b.size} of the ${v.cancer.size} ${of}` : `in all ${v.cancer.size} ${of}`, 'fk-gloss', { fill: INK.type2 });
+        const inW = b ? `in ${b.size} of the ${v.cancer.size} ${of}` : `in all ${v.cancer.size} ${of}`;
+        // on a phone the trunk's count stands beside a shorter bar
+        const beside = compact && !b && !other, bw = beside ? 150 : GE.share.w;
+        shareBar(sg, { x: sx, y: 28 + dy, w: bw, part: share.part, whole: v.cancer.size, tone: tn, hatch: b ? BR[v.slot[share.k]].hatch : null });
+        if (beside) { F.text(sg, sx + bw + 8, 37 + dy, inW, 'fk-gloss', { fill: INK.type2 }); end = 38 + dy; }
+        else { F.text(sg, sx, 58 + dy, inW, 'fk-gloss', { fill: INK.type2 }); end = 58 + dy; }
       } else if (!v.free && hintDone < 2) {
-        F.text(p, sx, sy + 10, hintDone >= 1 ? 'Now tap a branch' : 'Tap the trunk', 'fk-name', { fill: cTx });
-        F.text(p, sx, sy + 28, hintDone >= 1 ? 'its mutations are in only some cells' : 'then a branch', 'fk-gloss', { fill: INK.type2 });
+        F.text(sg, sx, 10, hintDone >= 1 ? 'Now tap a branch' : 'Tap the trunk', 'fk-name', { fill: cTx });
+        F.text(sg, sx, 28, hintDone >= 1 ? 'its mutations are in only some cells' : 'then a branch', 'fk-gloss', { fill: INK.type2 });
+        end = 28;
       }
+      if (compact) sy = ry - 24 - end;
+      sg.setAttribute('transform', `translate(0 ${fx(sy)})`);
     }
-    if (compact && share) ry += dy;
-    // the model's readout: a word and a meter filled to the share it names; the measured line kept apart (rule 19)
+    // the model's readout: a word and a meter filled to the share it names; the measured range on a strip of its
+    // own below it, to the same scale, with its source (rule 19: never on the model's meter)
     const W = Q.w;
     F.caps(p, Q.x, ry, 'Cells with a driver', { fill: INK.type2 });
     F.text(p, Q.x, ry + 25, word, 'fk-head', { fill: INK.type });
@@ -1704,19 +1784,22 @@ export default async function mount(fig, ctx) {
     const mm = E.W.measured.inner;
     mm.replaceChildren();
     showW(E.W.measured, true, a);
-    const one = compact || L.name === 'tablet';
-    if (one) F.text(mm, Q.x, ry + 86, 'Measured in normal eyelid skin: 18–32%', 'fk-gloss', { fill: INK.type2 });
-    else F.lines(mm, Q.x, ry + 86, ['Measured in normal', 'eyelid skin: 18–32%'], 'fk-gloss', { fill: INK.type2 });
-    F.note(mm, Q.x, ry + (one ? 102 : 118), 'Martincorena et al., Science 2015');
+    const one = compact || L.name === 'tablet', my = ry + (compact ? 82 : 86), sk = my + (one ? 6 : 22);
+    if (one) F.text(mm, Q.x, my, 'Measured in normal eyelid skin: 18–32%', 'fk-gloss', { fill: INK.type2 });
+    else F.lines(mm, Q.x, my, ['Measured in normal', 'eyelid skin: 18–32%'], 'fk-gloss', { fill: INK.type2 });
+    el('rect', { x: Q.x, y: sk, width: W, height: 5, fill: INK.paper, stroke: INK.frame, 'stroke-width': 1 }, mm);
+    el('rect', { x: fx(Q.x + W * 0.18), y: sk, width: fx(W * 0.14), height: 5, fill: MEASURED, stroke: INK.type3, 'stroke-width': 1 }, mm);
+    F.note(mm, Q.x, sk + 23, 'Martincorena et al., Science 2015');
     E.needSync = true;
     // free play: a tile per run, filled when it made a cancer
-    if (tallyOn && !((compact || L.name === 'tablet') && share)) {
+    if (tallyOn && !share) {
       const tx = Q.x;
       F.caps(p, tx, ty, 'Cancer by year 80', { fill: INK.type2 });
-      F.text(p, tx, ty + 17, 'in this model, not a lifetime risk', 'fk-note', { fill: INK.type3 });
-      const inline = compact, maxT = inline ? 6 : 12;
+      // phones and tablets: each row's tiles and words on one line
+      const inline = compact || L.name === 'tablet', maxT = compact ? 6 : inline ? 4 : 12;
+      F.text(p, tx, ty + (inline ? 16 : 17), 'in this model, not a lifetime risk', 'fk-note', { fill: INK.type3 });
       [['faulty', 'Faulty repair'], ['normal', 'Normal repair']].forEach(([k, name], j) => {
-        const list = runs[k], y = ty + 28 + j * (inline ? 22 : 42), n = list.length, yes = list.filter(Boolean).length;
+        const list = runs[k], y = ty + (inline ? 26 + j * 20 : 28 + j * 42), n = list.length, yes = list.filter(Boolean).length;
         list.slice(-maxT).forEach((on, q) => {
           const x = tx + q * 15;
           if (on) el('rect', { x, y, width: 12, height: 12, fill: R.lit, stroke: R.line, 'stroke-width': 1 }, p);
