@@ -8,15 +8,15 @@
 //   1 Brake on       PD-1 meets PD-L1 ("−" beside the recognition "+"); granules held back. Drug: a Y on
 //                    every PD-1, the "−" goes out, granules dock at the contact, the cell dies.
 //   2 Nothing new    five killed cells kept their neoantigen beads; three hatched ones with self beads
-//                    only divide. A short non-looping sequence (Replay): the counter runs 5 → 0.
+//                    only divide. A short non-looping sequence (Replay): living cells showing one, 5 of 8 → 0 of 3.
 //   3 Shop window    no MHC class I pins (they sink into a sac inside); the cups reach into an empty gap.
 //                    "Who else could detect it?": an NK cell docks, its fork on a stress ligand ("+"),
 //                    its pad on bare membrane (no brake), and the cell dies.
 //   4 Interferon     IFN-γ dimers bind both cells; JAK1 and JAK2 relay STAT1 into one nucleus; the other
 //                    cell has one JAK seat empty, so nothing is passed on, and it keeps dividing.
-//   5 Excluded       ch07-tme's nest: seven T cells held in the collagen wall; with the drug each is capped
-//                    and none has moved ("0 of 7").
-//   6 Idle DCs       an immature dendritic cell, ⊣, a node with one naive T cell; one T cell ringed by
+//   5 Excluded       ch07-tme's nest of small packed cells: seven T cells spread round the collagen wall, by the
+//                    vessel they came in; with the drug each is capped and none has moved ("0 of 7").
+//   6 Idle DCs       an immature dendritic cell travels to a node, where a ⊣ stands before its one naive T cell; one T cell ringed by
 //                    suppressors; T-cell activity at one sixth, half with the drug (Illustrative).
 //   7 Host factors   a static trio (HLA, gut bacteria, medicines) with hairlines to the node and the tumor.
 // The wheel: seven steps on a road coloured by place, numbered and named; a marked step is a medallion
@@ -47,7 +47,7 @@ const D2R = Math.PI / 180;
 const MOVE = F.EASE.move;
 const FADE = F.EASE.fade;
 
-const LAYOUTS = { desktop: { w: 1152, h: 640 }, tablet: { w: 600, h: 760 }, compact: { w: 328, h: 838 } };
+const LAYOUTS = { desktop: { w: 1152, h: 640 }, tablet: { w: 600, h: 760 }, compact: { w: 328, h: 768 } };
 
 // ------------------------------------------------------------------ the mechanisms (rulings held here)
 // marks: the wheel's marked steps; emb: the emblem variant at a marked step (default 'ok')
@@ -108,6 +108,7 @@ const NAMES = {
   collagen: ['Collagen', 'Dense fibres laid down by fibroblasts: a wall round the tumor.'],
   tgfb: ['TGF-β', 'A cytokine that drives scarring and helps hold T cells in the wall.'],
   nest: ['Cancer cells', 'The tumor’s core, out of the T cells’ reach.'],
+  vessel: ['Blood vessel', 'T cells, and the drug, reach the tumor in the blood.'],
   wallT: ['Killer T cell', 'It reached the tumor but is held in the wall.'],
   killed: ['Killed cancer cell', 'It showed a neoantigen; T cells killed it.'],
   survivor: ['Cancer cell with no neoantigen', 'Only self peptides: nothing to recognize. It divides.'],
@@ -148,9 +149,10 @@ function geom(name) {
   }
   return {
     name, form: 'tall',
-    W: { cx: 88, cy: 140, R: 60, road: 22, mr: 20, br: 9, names: false, zones: false },
-    side: { x: 172, y: 96, chars: 19 },
-    T: { X: (x) => x, Y: (y) => y, S: (r) => r },
+    // the two tags on one line above: everything 22 units higher than the first build
+    W: { cx: 88, cy: 110, R: 60, road: 22, mr: 20, br: 9, names: false, zones: false },
+    side: { x: 172, y: 66, chars: 19 },
+    T: { X: (x) => x, Y: (y) => y - 22, S: (r) => r },
   };
 }
 
@@ -295,9 +297,14 @@ function jakSeats(p, { x, y, ang, len = 12, r = 5.5, sep = 4.8, seats = ['on', '
   });
   return { grp, seats: out, beads, end: F.polar(x, y, -(len + r * 2), ang) };
 }
-/** STAT1: a small viridian diamond (the signal carried from the JAKs to the nucleus) */
+/** STAT1: a small viridian diamond (the signal carried from the JAKs to the nucleus), on a paper rim so it
+ *  reads on a deep cell */
 function statMark(p, { x, y, r = 4.5 }) {
-  return F.solid(p, F.polyD([[x, y - r], [x + r * 0.8, y], [x, y + r], [x - r * 0.8, y]], true), 'go', { size: 2 * r, line: true, lw: 0.9 }).grp;
+  const d = F.polyD([[x, y - r], [x + r * 0.8, y], [x, y + r], [x - r * 0.8, y]], true);
+  const grp = F.g(p);
+  F.el('path', { d, fill: INK.paper, stroke: INK.paper, 'stroke-width': 2.8, 'stroke-linejoin': 'round' }, grp);
+  F.solid(grp, d, 'go', { size: 2 * r, line: true, lw: 0.9 });
+  return grp;
 }
 /** an NK cell's receptor at cell scale, in the NK cell's line: 'act' (two short prongs: an activating
  *  receptor) or 'inh' (one stalk with a flat pad: an inhibitory receptor that reads MHC class I; padAng
@@ -390,6 +397,17 @@ function docked(p, x, y, r, deg) {
   return w;
 }
 const mid = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+/** a subject cell finished with one fine contour (the kit's refine), and its nucleus, where it is one disc,
+ *  set smaller and off-centre: nuc = [du, dv, k] */
+const fine = (cell, nuc = null) => F.refine(cell, { lw: F.HERO.line(cell.r), nucleus: nuc ? { at: [nuc[0], nuc[1]], k: nuc[2] } : null });
+const NUC_C = [0.07, -0.06, 0.84];   // a cancer cell's nucleus
+/** the drug Y (the kit's yPin, its dark stem the drug sign) with a finer ink casing, so the sand arms
+ *  read light beside the cells */
+function drugY(p, o) {
+  const y = F.yPin(p, o), s = (o.size ?? 7) / 7;
+  y.grp.firstElementChild?.setAttribute('stroke-width', F.fx(2.4 * s + 1.7));
+  return y;
+}
 
 // ================================================================== mount
 export default async function mount(fig, ctx) {
@@ -608,7 +626,8 @@ export default async function mount(fig, ctx) {
     const nameW = F.g(p);
     names.add(nameW, { kind: 'wheel', name: NAMES.wheel[0], gloss: NAMES.wheel[1], fill: INK.type });
     const arrows = F.g(p), nodes = F.g(p), txt = F.g(p);
-    const roadTone = { tumor: F.tone('cancer', 'faint').wash, node: F.tone('lymph', 'faint').wash, blood: F.mix(F.tone('rbc', 'faint').wash, INK.plate, 0.25) };
+    // the road: its places' pale tones, firm enough to read as a band on the plate
+    const roadTone = { tumor: F.mix(F.ramp('cancer').wash, F.tone('cancer', 'context').lit, 0.8), node: F.mix(F.ramp('lymph').wash, F.ramp('lymph').body, 0.75), blood: F.mix(F.ramp('rbc').wash, F.tone('rbc', 'context').lit, 0.7) };
     for (const [key, a, b] of [['tumor', 3.5, 8], ['node', 1, 2.5], ['blood', 2.5, 3.5]]) {
       F.el('path', { d: F.polyD(pts(a, b, 60)), fill: 'none', stroke: roadTone[key], 'stroke-width': W.road, class: 'fk-ground', 'data-fk-ground': '' }, nameW);
     }
@@ -649,7 +668,7 @@ export default async function mount(fig, ctx) {
         const sz = k === 7 ? (G.form === 'tall' ? 9 : 11) : 8;
         const ya = -90;
         const [yx, yy] = F.polar(x, y, r + sz + 3, ya);
-        F.yPin(nodes, { x: yx, y: yy, ang: ya, size: sz });
+        drugY(nodes, { x: yx, y: yy, ang: ya, size: sz });
       }
       // names: every step on wide layouts (a marked one in name type, with its state under it)
       if (W.names) {
@@ -683,8 +702,15 @@ export default async function mount(fig, ctx) {
         F.text(labs, x + 33, y + 32, vh, 'fk-head', { fill: INK.type });
         y += 32;
         if (vr) { const ls = F.wrap(vr, V.chars); F.lines(labs, x + 33, y + 20, ls, 'fk-gloss', { fill: INK.type2 }); y += 20 + (ls.length - 1) * 16; }
-        F.yPin(labs, { x: x + 12, y: y + 26, ang: -90, size: 8 });
+        drugY(labs, { x: x + 12, y: y + 26, ang: -90, size: 8 });
         F.text(labs, x + 33, y + 31, drugKey, 'fk-gloss', { fill: INK.type3 });
+      } else {
+        // the drug off: the verdict's place holds the question it will answer, its disc an empty ring
+        const V = G.verdict, x = V.x, y = V.y;
+        F.caps(labs, x, y, 'With anti-PD-1', { fill: INK.type3 });
+        F.el('circle', { cx: x + 12, cy: y + 26, r: 11.2, fill: 'none', stroke: INK.lead, 'stroke-width': 1.4 }, labs);
+        F.text(labs, x + 33, y + 32, 'Not added yet', 'fk-name', { fill: INK.type2 });
+        F.text(labs, x + 33, y + 52, 'Does releasing the brake help?', 'fk-gloss', { fill: INK.type2 });
       }
     } else {
       // the column beside the wheel (tablet, phone)
@@ -734,7 +760,7 @@ export default async function mount(fig, ctx) {
     F.pd1Pin(nm(p, 'pd1', ROLE.ink.text, { pad: 5 }), { x, y, ang: a, len: 6 * sc, r: 4.4 * sc });
     const w = nm(p, 'drug', ROLE.drug.text, { pad: 4 });
     const [hx, hy] = F.polar(x, y, 6 * sc + 10 * sc, a);
-    F.yPin(w, { x: hx, y: hy, ang: a, size: 10 * sc });
+    drugY(w, { x: hx, y: hy, ang: a, size: 10 * sc });
     return { w, a };
   });
   /** the Ys travel to PD-1 (a drug switched on) */
@@ -755,10 +781,12 @@ export default async function mount(fig, ctx) {
 
   // ---------------------------------------------------------------- vignettes 1 and 3: one T cell, one cancer cell
   const ENC = {
-    wide: { cx: 872, cy: 372, rc: 166, rt: 76, gap: 54, tAng: 200, nkAng: -56, rn: 76, k: 1.75, tcr: [-74, 132], pd1: [92, 205, 268],
+    // the pair a sixth smaller than the scene's first build, the cancer cell clear of the right edge, a
+    // column for its pins' names beside it
+    wide: { cx: 816, cy: 352, rc: 141, rt: 65, gap: 46, tAng: 200, nkAng: -56, rn: 64, k: 1.5, tcr: [-74, 132], pd1: [92, 205, 268],
       pins: [[236, 'hot'], [266, 'pdl1'], [304, 'stress'], [334, 'pep'], [2, 'pdl1'], [34, 'hot'], [70, 'pep'], [100, 'stress'], [138, 'pdl1']] },
     // phone: no pins on the T cell's left flank, where a leader runs down the margin
-    tall: { cx: 174, cy: 640, rc: 124, rt: 47, gap: 32, tAng: 245, nkAng: -63, rn: 47, k: 1.16, tcr: [-50], pd1: [190, 260],
+    tall: { cx: 174, cy: 540, rc: 108, rt: 42, gap: 28, tAng: 245, nkAng: -63, rn: 42, k: 1.02, tcr: [-50], pd1: [190, 260],
       pins: [[297, 'stress'], [327, 'pep'], [350, 'pdl1'], [18, 'hot'], [66, 'stress'], [104, 'pep'], [142, 'pdl1'], [166, 'hot'], [205, 'pdl1']] },
   };
   const NKA = -15, NKI = 16, NKG = [-4.5, 5.5];   // NK contact, offsets from its axis (× k): the activating and inhibitory receptors, the docked granules
@@ -783,17 +811,20 @@ export default async function mount(fig, ctx) {
 
     // --- the cancer cell: alive (and, when it dies, the apoptotic cell it becomes)
     const aliveW = nm(cellsL, mode === 'bare' || mode === 'nk' ? 'hider' : 'cancer', tx('cancer'));
-    const live = F.cancerCell(aliveW, { x: cx, y: cy, r: rc, seed: 3 });
+    const live = fine(F.cancerCell(aliveW, { x: cx, y: cy, r: rc, seed: 3 }), NUC_C);
     const pC = (d) => edgeAt(live, o, u, d, tAng), pT0 = (d) => edgeAt(TT, o, u, d, polDeg);
     const surf = F.g(aliveW);   // its surface pins (go with the living cell)
     const mhcSurf = [];
+    const head = {};            // each pin's outer end, by its angle (for the names beside the cell)
     for (const [a, kind] of D.pins) {
       const [x, y, na] = live.edge(a, 0.4);
       if (kind === 'stress' && mode === 'nk' && a === (wide ? 304 : 297)) continue;   // the NK's contact ligand stands in for it
-      if (kind === 'stress') { const w = nm(surf, 'stress', ROLE.alarm.text || INK.type2, { pad: 6 }); const sp = F.stressPin(w, { x, y, ang: na, len: 10 * k, r: 5.6 * k }); if (!pts.stress || a === (wide ? 100 : 66)) pts.stress = sp.head; if (a === (wide ? 304 : 297)) pts.nkStress = { x, y, na }; }
-      else if (kind === 'pdl1') { const w = nm(surf, 'pdl1', ROLE.pdl1.text, { pad: 6 }); F.pdl1Pin(w, { x, y, ang: na, len: Ll, r: rl }); }
-      else if (mode === 'brake' || mode === 'drug') { const w = nm(surf, kind === 'hot' ? 'mhcNeo' : 'mhcSelf', kind === 'hot' ? ROLE.hot.text : ROLE.pep.text, { pad: 6 }); F.mhcPin(w, { x, y, ang: na, len: 11 * k, r: bm, role: kind }); }
+      let r0 = null;
+      if (kind === 'stress') { const w = nm(surf, 'stress', ROLE.alarm.text || INK.type2, { pad: 6 }); const sp = r0 = F.stressPin(w, { x, y, ang: na, len: 10 * k, r: 5.6 * k }); if (!pts.stress || a === (wide ? 100 : 66)) pts.stress = sp.head; if (a === (wide ? 304 : 297)) pts.nkStress = { x, y, na }; }
+      else if (kind === 'pdl1') { const w = nm(surf, 'pdl1', ROLE.pdl1.text, { pad: 6 }); r0 = F.pdl1Pin(w, { x, y, ang: na, len: Ll, r: rl }); }
+      else if (mode === 'brake' || mode === 'drug') { const w = nm(surf, kind === 'hot' ? 'mhcNeo' : 'mhcSelf', kind === 'hot' ? ROLE.hot.text : ROLE.pep.text, { pad: 6 }); r0 = F.mhcPin(w, { x, y, ang: na, len: 11 * k, r: bm, role: kind }); }
       else mhcSurf.push({ x, y, na, kind });
+      if (r0) head[a] = r0.tip;
     }
     let deadW = null, DEAD = null, sh = [0, 0];
     if (dying) {
@@ -805,12 +836,12 @@ export default async function mount(fig, ctx) {
         sh = [lx - dx0, ly - dy0];
       }
       deadW = nm(cellsL, 'dying', tx('cancer'));
-      DEAD = F.cancerCell(deadW, { x: cx + sh[0], y: cy + sh[1], r: rc, seed: 3, state: 'apoptotic' });
+      DEAD = fine(F.cancerCell(deadW, { x: cx + sh[0], y: cy + sh[1], r: rc, seed: 3, state: 'apoptotic' }));
     }
 
     // --- the killer T cell (context once the NK cell is the subject)
     const tW = nm(cellsL, mode === 'nk' ? 'tcellCtx' : 'tcell', tx('cd8'));
-    const TT = F.tCell(tW, { x: tcx, y: tcy, r: rt, kind: 'cd8', state: 'activated', polarity: polDeg, granules: false, emph: mode === 'nk' ? 'context' : 'subject' });
+    const TT = fine(F.tCell(tW, { x: tcx, y: tcy, r: rt, kind: 'cd8', state: 'activated', polarity: polDeg, granules: false, emph: mode === 'nk' ? 'context' : 'subject' }), [0, 0, 0.86]);
     const pT = pT0;
     const tPins = F.g(pinsL, mode === 'nk' ? { opacity: 0.55 } : {});
     for (const da of D.tcr) { const [x, y, a] = TT.edge(polDeg + da, 0); const w = nm(tPins, 'tcr', ROLE.ink.text, { pad: 6 }); F.tcrPin(w, { x, y, ang: a, len: 12 * k, cup }); }
@@ -819,7 +850,7 @@ export default async function mount(fig, ctx) {
       const [x, y, a] = TT.edge(polDeg + da, 0);
       const w = nm(tPins, 'pd1', ROLE.ink.text, { pad: 6 });
       F.pd1Pin(w, { x, y, ang: a, len: 8 * k, r: rp });
-      if (drug) { const yw = nm(tPins, 'drug', ROLE.drug.text, { pad: 6 }); const [hx, hy] = F.polar(x, y, 8 * k + ysz, a); F.yPin(yw, { x: hx, y: hy, ang: a, size: ysz }); ys.push({ w: yw, a }); }
+      if (drug) { const yw = nm(tPins, 'drug', ROLE.drug.text, { pad: 6 }); const [hx, hy] = F.polar(x, y, 8 * k + ysz, a); drugY(yw, { x: hx, y: hy, ang: a, size: ysz }); ys.push({ w: yw, a }); }
     }
 
     // --- the contact
@@ -847,9 +878,10 @@ export default async function mount(fig, ctx) {
         F.pd1Pin(nm(drugW, 'pd1', ROLE.ink.text, { pad: 6 }), { x: a2[0], y: a2[1], ang: polDeg, len: 5 * k, r: rp });
         const yw = nm(drugW, 'drug', ROLE.drug.text, { pad: 6 });
         const [hx, hy] = F.polar(a2[0], a2[1], 5 * k + ysz, polDeg);
-        F.yPin(yw, { x: hx, y: hy, ang: polDeg, size: ysz });
+        const yc = drugY(yw, { x: hx, y: hy, ang: polDeg, size: ysz });
         ys.push({ w: yw, a: polDeg + 180 });
         pts.pair = [hx, hy];
+        pts.ystem = yc.at.stem;
       } else pts.pair = F.polar(a2[0], a2[1], Lp + rp, polDeg);
       const cm = [a2[0] + n[0] * 24 * k + u[0] * 4, a2[1] + n[1] * 24 * k + u[1] * 4];
       const chOn = F.chip(front, { x: cm[0], y: cm[1], r: 8 * k, sign: -1, state: 'on' });
@@ -861,7 +893,7 @@ export default async function mount(fig, ctx) {
       for (const d of [-16 * k, 4 * k]) { const a = pT(d); F.tcrPin(nm(tPins, 'tcr', ROLE.ink.text, { pad: 6 }), { x: a[0], y: a[1], ang: polDeg, len: 13 * k, cup }); }
       const a2 = pT(24 * k);
       F.pd1Pin(nm(tPins, 'pd1', ROLE.ink.text, { pad: 6 }), { x: a2[0], y: a2[1], ang: polDeg, len: 8 * k, r: rp });
-      if (drug) { const yw = nm(tPins, 'drug', ROLE.drug.text, { pad: 6 }); const [hx, hy] = F.polar(a2[0], a2[1], 8 * k + ysz, polDeg); F.yPin(yw, { x: hx, y: hy, ang: polDeg, size: ysz }); ys.push({ w: yw, a: polDeg + 180 }); }
+      if (drug) { const yw = nm(tPins, 'drug', ROLE.drug.text, { pad: 6 }); const [hx, hy] = F.polar(a2[0], a2[1], 8 * k + ysz, polDeg); drugY(yw, { x: hx, y: hy, ang: polDeg, size: ysz }); ys.push({ w: yw, a: polDeg + 180 }); }
       const a0 = pT(-16 * k);
       const cp = [a0[0] - n[0] * 22 * k + u[0] * 14 * k, a0[1] - n[1] * 22 * k + u[1] * 14 * k];
       if (mode === 'bare') F.chip(front, { x: cp[0], y: cp[1], r: 8 * k, sign: 1, state: 'off' });
@@ -884,17 +916,18 @@ export default async function mount(fig, ctx) {
       anim.grans = restAt.map((q, i) => { const w = F.g(gW); F.granule(w, { x: ends[i][0], y: ends[i][1], r: gr }); return { w, dx: q[0] - ends[i][0], dy: q[1] - ends[i][1], dock: i < 2 }; });
       anim.domes = dockAt.map((q) => docked(gW, q[0], q[1], gr * 1.25, polDeg));
       anim.grans.forEach((g0) => { if (g0.dock) F.setAlpha(g0.w, 0); });
-      pts.gran = dockAt[1];
+      pts.gran = frontAt[2];      // the label's pointer: a granule massed at the contact
     } else {
       for (const q of restAt) F.granule(gW, { x: q[0], y: q[1], r: gr });
-      pts.gran = restAt[0];
+      pts.gran = restAt[4];       // one held back near the top
     }
 
     // --- vignette 3: MHC class I held inside
     let sac = null, sinkers = [];
     if (mode === 'bare' || mode === 'nk') {
-      const sa = wide ? tAng - 38 : 128;
-      const [sx, sy] = F.polar(cx, cy, rc * 0.62, sa);
+      // just inside the membrane, under the contact the receptors reach for
+      const sa = wide ? tAng - 30 : 116;
+      const [sx, sy] = F.polar(cx, cy, wide ? rc * 0.66 : rc * 0.64, sa);
       const sw0 = nm(aliveW, 'sac', tx('cancer'));
       sac = stuckMhc(sw0, { x: sx, y: sy, w: 50 * k, h: 22 * k, ang: sa + 90, n: 3 });
       pts.stuck = [sx, sy];
@@ -912,7 +945,7 @@ export default async function mount(fig, ctx) {
       const [nx, ny] = F.polar(ax, ay, 30 * k + rn, nkA);
       const nkW = F.g(cellsL);
       const NKw = nm(nkW, 'nk', tx('nk'));
-      const NK = F.nkCell(NKw, { x: nx, y: ny, r: rn });
+      const NK = fine(F.nkCell(NKw, { x: nx, y: ny, r: rn }));
       const on = [nx, ny];
       // the dying cell's membrane (the end state) met by a line parallel to the axis at offset d: its body, or
       // one of its blebs where a bleb stands nearer (blebs as the kit's cancerCell places them)
@@ -953,55 +986,84 @@ export default async function mount(fig, ctx) {
 
     // --- words
     if (wide) {
+      // names on the parts: the T cell's name carries its granules; each chip's label sits beside it, the
+      // "+" one above the contact, the second contact's one below it, each on a short leader
       const nameY = tcy - rt * 1.45 - 34;
-      const tName = (gloss) => lbl(labs, { x: tcx - rt * 0.1, y: gloss ? nameY - 16 : nameY, name: 'Killer T cell', gloss: gloss ? [gloss] : [], anchor: 'middle', fill: tx('cd8') });
-      const plusL = (name, gloss, fill) => lbl(labs, { x: pts.plus[0] - 10, y: T.Y(72), name, gloss, fill, to: pts.plusTop });
-      const cName = (name, gloss) => lbl(labs, { x: T.X(1074), y: T.Y(gloss ? 206 : 222), name, gloss: gloss ? [gloss] : [], anchor: 'middle', fill: tx('cancer') });
-      const stressL = () => lbl(labs, { x: T.X(946), y: T.Y(612), gloss: ['stress ligand'], to: [pts.stress[0], pts.stress[1] + 6 * k] });
+      // the T cell's name over it; with the granules in its gloss, a short pointer to one of them
+      const tName = (gloss, to = null) => lbl(labs, { x: tcx - rt * 0.1, y: gloss ? nameY - 16 : nameY, name: 'Killer T cell', gloss: gloss ? [gloss] : [], anchor: 'middle', fill: tx('cd8'), to });
+      const plusL = (name, gloss, fill) => lbl(labs, { x: pts.plus[0] - 10, y: pts.plusTop[1] - 69 - 16 * (gloss.length - 1), name, gloss, fill, to: pts.plusTop });
+      const lowL = (name, gloss, fill, to) => lbl(labs, { x: pts.minus[0] + 58, y: pts.minus[1] + 60, name, gloss, anchor: 'end', fill, to });
+      // the column right of the cancer cell: its name, then each kind of surface pin named level with one
+      const colX = Math.max(...Object.values(head).map((q) => q[0]), cx + rc) + T.S(18);
+      const cName = (name, gloss) => lbl(labs, { x: colX - T.S(6), y: cy - rc - T.S(gloss ? 26 : 10), name, gloss: gloss ? [gloss] : [], fill: tx('cancer') });
+      const pinL = (text, a) => { const q = head[a]; if (q) lbl(labs, { x: colX, y: q[1] + 4, gloss: [text], glossFill: INK.type2, to: [q[0] + 2, q[1]] }); };
+      const pinCol = (mhc) => {
+        pinL('stress ligand', 304);
+        if (mhc) pinL('normal peptide', 334);
+        pinL('PD-L1', 2);
+        if (mhc) pinL('mutated peptide', 34);
+      };
       if (mode === 'brake') {
-        tName();
-        plusL('Recognized: +', ['its receptor fits the', 'mutated peptide'], ROLE.go.text);
-        lbl(labs, { x: T.X(612), y: T.Y(574), name: 'PD-1 meets PD-L1: −', gloss: ['the brake damps the +'], fill: ROLE.brake.text, to: pts.minus });
-        lbl(labs, { x: T.X(444), y: T.Y(452), name: 'Granules held back', gloss: ['no kill'], fill: ROLE.pay.text, to: pts.gran });
+        tName('granules held back: no kill', pts.gran);
+        plusL('Recognized: +', ['its receptor fits', 'the mutated peptide'], ROLE.go.text);
+        lowL('PD-1 meets PD-L1: −', ['the brake damps the +'], ROLE.brake.text, pts.minus);
         cName('Cancer cell');
-        stressL();
+        pinCol(true);
       } else if (mode === 'drug') {
-        tName();
+        tName('granules at the contact', pts.gran);
         plusL('Recognized: +', ['as before'], ROLE.go.text);
-        lbl(labs, { x: T.X(612), y: T.Y(574), name: 'Anti-PD-1 covers PD-1', gloss: ['PD-L1 cannot bind: no −'], fill: ROLE.drug.text, to: [pts.pair[0] - 2, pts.pair[1] + 4] });
-        lbl(labs, { x: T.X(444), y: T.Y(452), name: 'Granules at the contact', gloss: ['the T cell kills'], fill: ROLE.pay.text, to: pts.gran, via: [[pts.gran[0] - 14 * k, pts.gran[1] + 46 * k]] });
-        cName('The cancer cell dies', 'by apoptosis');
+        // the leader ends on the antibody the heading names; the dashed ring beside it is the "no −"
+        lowL('Anti-PD-1 covers PD-1', ['PD-L1 cannot bind: no −'], ROLE.drug.text, pts.ystem);
+        lbl(labs, { x: DEAD.x + rc * 0.62, y: DEAD.y - rc * 0.86, name: 'The cancer cell dies', gloss: ['by apoptosis'], fill: tx('cancer') });
       } else if (mode === 'bare') {
         tName('finds nothing; moves on');
         plusL('No MHC class I', ['nothing for its receptor', 'to read: no +'], INK.type);
-        lbl(labs, { x: T.X(612), y: T.Y(566), name: 'MHC class I stays inside', gloss: ['and is broken down: without', 'B2M it cannot reach the surface'], fill: tx('cancer'), to: pts.stuck });
+        // below and left of the cell, clear of its outline, on a leader to the sac
+        lbl(labs, { x: cx - rc * 1.12, y: cy + rc + T.S(20), name: 'MHC class I stays inside', gloss: ['and is broken down: without', 'B2M it cannot reach the surface'], anchor: 'end', fill: tx('cancer'), to: pts.stuck });
         cName('Cancer cell');
-        stressL();
+        pinCol(false);
       } else {
         tName('still finds nothing');
-        lbl(labs, { x: pts.NK[0] - pts.rn - 14, y: T.Y(54), name: 'NK cell', gloss: ['stress ligand: +', 'no MHC class I: no brake'], anchor: 'end', fill: tx('nk') });
-        lbl(labs, { x: T.X(1004), y: T.Y(566), name: 'The cancer cell dies', gloss: ['by apoptosis'], anchor: 'middle', fill: tx('cancer') });
+        // the NK cell named beside it; each receptor's phrase beside its own chip
+        lbl(labs, { x: pts.NK[0] + pts.rn + T.S(12), y: pts.NK[1] + 5, name: 'NK cell', fill: tx('nk') });
+        lbl(labs, { x: pts.nkPlus[0] + T.S(18), y: pts.nkPlus[1] + 5, gloss: ['stress ligand: +'], glossFill: INK.type });
+        lbl(labs, { x: pts.nkMinus[0] - T.S(18), y: pts.nkMinus[1] + 5, gloss: ['no MHC class I: no brake'], glossFill: INK.type, anchor: 'end' });
+        lbl(labs, { x: DEAD.x, y: DEAD.y + rc * 1.02 + T.S(30), name: 'The cancer cell dies', gloss: ['by apoptosis'], anchor: 'middle', fill: tx('cancer') });
       }
     } else {
+      // phone: the T cell's name (and the NK cell's) above it; the "+" label beside its chip, right of the
+      // T cell; the brake's label under the T cell's name, its leader down the margin (the T cell fills
+      // the column beside its chip)
       const leftV = (to) => [[11, to[1]]];
+      const plusR = (name, gloss, fill) => lbl(labs, { x: pts.plus[0] + 22, y: pts.plus[1] - 30 - 16 * (gloss.length - 1), name, gloss, fill, to: [pts.plus[0] + 6, pts.plus[1] - 8 * k + 1] });
+      // vignette 1: the T cell's name at its upper right, so the brake's label alone takes the top left
+      const tRight = (gloss) => lbl(labs, { x: 312, y: T.Y(306), name: 'Killer T cell', gloss: [gloss], anchor: 'end', fill: tx('cd8') });
+      const below = cy + rc + T.S(40);   // under the cancer cell
       if (mode === 'brake') {
-        lbl(labs, { x: 16, y: 280, name: 'Killer T cell', gloss: ['granules held back'], fill: tx('cd8') });
-        lbl(labs, { x: 16, y: 328, name: 'PD-1 meets PD-L1: −', gloss: ['the brake damps the +'], fill: ROLE.brake.text, to: [pts.minus[0] - 8 * k - 2, pts.minus[1] - 8 * k + 2], via: leftV(pts.minus) });
-        lbl(labs, { x: 312, y: 300, name: 'Recognized: +', gloss: ['its receptor fits', 'the mutated peptide'], anchor: 'end', fill: ROLE.go.text, to: pts.plusTop });
-        lbl(labs, { x: cx, y: 810, name: 'Cancer cell', anchor: 'middle', fill: tx('cancer') });
+        tRight('granules held back');
+        lbl(labs, { x: 16, y: T.Y(238), name: 'PD-1 meets PD-L1: −', gloss: ['the brake damps the +'], fill: ROLE.brake.text, to: [pts.minus[0] - 8 * k - 2, pts.minus[1] - 8 * k + 2], via: leftV(pts.minus) });
+        plusR('Recognized: +', ['its receptor fits', 'the mutated peptide'], ROLE.go.text);
+        lbl(labs, { x: cx, y: below, name: 'Cancer cell', anchor: 'middle', fill: tx('cancer') });
       } else if (mode === 'drug') {
-        lbl(labs, { x: 16, y: 274, name: 'Killer T cell', gloss: ['granules at the contact'], fill: tx('cd8') });
-        lbl(labs, { x: 16, y: 318, name: 'Anti-PD-1 covers PD-1', gloss: ['PD-L1 cannot bind: no −'], fill: ROLE.drug.text, to: [pts.minus[0] - 8 * k - 2, pts.minus[1] - 8 * k + 2], via: leftV(pts.minus) });
-        lbl(labs, { x: 312, y: 300, name: 'Recognized: +', gloss: ['as before'], anchor: 'end', fill: ROLE.go.text, to: pts.plusTop });
-        lbl(labs, { x: cx, y: 800, name: 'The cancer cell dies', gloss: ['by apoptosis'], anchor: 'middle', fill: tx('cancer') });
+        tRight('granules at the contact');
+        // the leader ends on the antibody the heading names
+        lbl(labs, { x: 16, y: T.Y(238), name: 'Anti-PD-1 covers PD-1', gloss: ['PD-L1 cannot bind: no −'], fill: ROLE.drug.text, to: pts.ystem, via: [[11, pts.ystem[1] + 20]] });
+        plusR('Recognized: +', ['as before'], ROLE.go.text);
+        lbl(labs, { x: cx, y: below - 14, name: 'The cancer cell dies', gloss: ['by apoptosis'], anchor: 'middle', fill: tx('cancer') });
       } else if (mode === 'bare') {
-        lbl(labs, { x: 16, y: 300, name: 'Killer T cell', gloss: ['finds nothing; moves on'], fill: tx('cd8') });
-        lbl(labs, { x: 312, y: 340, name: 'No MHC class I', gloss: ['nothing to read: no +'], anchor: 'end', fill: INK.type, to: pts.plusTop });
-        lbl(labs, { x: 16, y: 800, name: 'MHC class I stays inside', gloss: ['and is broken down (no B2M)'], fill: tx('cancer'), to: pts.stuck });
+        lbl(labs, { x: 16, y: TT.y - rt - (drug ? 64 : 46), name: 'Killer T cell', gloss: ['finds nothing; moves on'], fill: tx('cd8') });
+        plusR('No MHC class I', ['nothing to read: no +'], INK.type);
+        lbl(labs, { x: 16, y: below, name: 'MHC class I stays inside', gloss: ['and is broken down (no B2M)'], fill: tx('cancer'), to: pts.stuck });
       } else {
-        lbl(labs, { x: 16, y: 300, name: 'Killer T cell', gloss: ['still finds nothing'], fill: tx('cd8') });
-        lbl(labs, { x: 312, y: 300, name: 'NK cell', gloss: ['stress ligand: +', 'no MHC class I: no brake'], anchor: 'end', fill: tx('nk') });
-        lbl(labs, { x: cx, y: 800, name: 'The cancer cell dies', gloss: ['by apoptosis'], anchor: 'middle', fill: tx('cancer') });
+        // each name just over its cell; each receptor's phrase beside its own chip
+        lbl(labs, { x: 16, y: TT.y - rt - 46, name: 'Killer T cell', gloss: ['still finds nothing'], fill: tx('cd8') });
+        // over the NK cell: its name, then each receptor's phrase on its own leader to its chip (the "+" one
+        // down the right margin, the "no brake" one down the gap between the two cells)
+        const nkTop = pts.NK[1] - pts.rn;
+        lbl(labs, { x: 316, y: nkTop - 52, name: 'NK cell', anchor: 'end', fill: tx('nk') });
+        lbl(labs, { x: 316, y: nkTop - 34, gloss: ['no MHC class I: no brake'], anchor: 'end', glossFill: INK.type, to: [pts.nkMinus[0] - 2, pts.nkMinus[1] - 7 * k - 2] });
+        lbl(labs, { x: 316, y: nkTop - 17, gloss: ['stress ligand: +'], anchor: 'end', glossFill: INK.type, to: [pts.nkPlus[0] + 8 * k + 2, pts.nkPlus[1]], via: [[323, nkTop - 21], [323, pts.nkPlus[1]]] });
+        lbl(labs, { x: cx, y: below - 14, name: 'The cancer cell dies', gloss: ['by apoptosis'], anchor: 'middle', fill: tx('cancer') });
       }
     }
 
@@ -1074,7 +1136,7 @@ export default async function mount(fig, ctx) {
   function nothingNew(V) {
     const { p, labs, T, s } = V;
     const wide = T.form === 'wide';
-    const C = wide ? { cx: 806, cy: 352, k: 1.16, ky: 1.12, rd: 52, rs: 62, t: { r: 36, ang: -40, gap: 24 } } : { cx: 164, cy: 540, k: 0.6, ky: 0.66, rd: 33, rs: 40, t: { r: 24, ang: -84, gap: 14 } };
+    const C = wide ? { cx: 806, cy: 352, k: 1.16, ky: 1.12, rd: 52, rs: 62, t: { r: 36, ang: -40, gap: 24 } } : { cx: 164, cy: 508, k: 0.6, ky: 0.66, rd: 33, rs: 40, t: { r: 24, ang: -84, gap: 14 } };
     const cx = T.X(C.cx), cy = T.Y(C.cy), K = T.S(C.k), rd = T.S(C.rd), rs = T.S(C.rs);
     const slots = { a1: [-140, -112], a2: [2, -112], a3: [128, -96], b1: [-84, 16], b2: [68, 10], c1: [-138, 128], c2: [18, 134], c3: [152, 104] };
     const KY = T.S(C.ky);
@@ -1085,8 +1147,8 @@ export default async function mount(fig, ctx) {
     ['a1', 'a2', 'b2', 'c1', 'c3'].forEach((key, i) => {
       const [x, y] = at(key);
       const aliveW = nm(cells, 'cancer', tx('cancer')), deadW = nm(cells, 'killed', tx('cancer'));
-      const a = F.cancerCell(aliveW, { x, y, r: rd, seed: 11 + i });
-      const d = F.cancerCell(deadW, { x, y, r: rd, seed: 11 + i, state: 'apoptotic' });
+      const a = fine(F.cancerCell(aliveW, { x, y, r: rd, seed: 11 + i }), NUC_C);
+      const d = fine(F.cancerCell(deadW, { x, y, r: rd, seed: 11 + i, state: 'apoptotic' }));
       for (const da of [-70, 60, 190]) {
         const ang0 = da + i * 37;
         const [ax, ay, an] = a.edge(ang0, 0.4);
@@ -1101,8 +1163,8 @@ export default async function mount(fig, ctx) {
     const survivors = [['a3', 23], ['b1', 5], ['c2', 8]].map(([key, seed], si) => {
       const [x, y] = at(key);
       const oneW = nm(cells, 'survivor', tx('cancer')), twoW = nm(cells, 'survivor', tx('cancer'));
-      const one = F.cancerCell(oneW, { x, y, r: rs * 0.82, seed });
-      const two = F.cancerCell(twoW, { x, y, r: rs, seed, state: 'dividing' });
+      const one = fine(F.cancerCell(oneW, { x, y, r: rs * 0.82, seed }), NUC_C);
+      const two = fine(F.cancerCell(twoW, { x, y, r: rs, seed, state: 'dividing' }));
       const rot = F.rng(seed * 7919 + 13)() * Math.PI;
       const R = (a) => rs * (0.8 + 0.3 * Math.cos(2 * (a - rot))) * (1 + 0.04 * Math.sin(3 * a + rot));
       hatch(twoW, F.blobD(x, y, R, { n: 72 }), { color: F.tone('cancer').line, box: [x - rs * 1.2, y - rs * 1.2, x + rs * 1.2, y + rs * 1.2], gap: 8, w: 1, opacity: 0.4 });
@@ -1121,55 +1183,56 @@ export default async function mount(fig, ctx) {
     const rT = T.S(C.t.r);
     const [tx0, ty0] = F.polar(ex, ey, T.S(C.t.gap) + rT * 1.3 + 10 * K, ta);
     const tW = nm(cells, 'tcell', tx('cd8'));
-    const TT = F.tCell(tW, { x: tx0, y: ty0, r: rT, kind: 'cd8', state: 'activated', polarity: ta + 180 });
-    const nys = s.drug ? capT(pins, TT, [ta + 180 + 60, ta + 180 - 150], K * 1.05) : [];
+    const TT = fine(F.tCell(tW, { x: tx0, y: ty0, r: rT, kind: 'cd8', state: 'activated', polarity: ta + 180 }));
+    // phone: both Ys on the right, clear of the T cell's name on its left
+    const nys = s.drug ? capT(pins, TT, wide ? [ta + 180 + 60, ta + 180 - 150] : [ta + 120, ta + 30], K * 1.05) : [];
     const [px, py] = TT.edge(ta + 180, 0);
     const mh = F.mhcPin(nm(pins, 'mhcSelf', ROLE.pep.text, { pad: 6 }), { x: ex, y: ey, ang: ta, len: 8 * K, r: 5.4 * K, role: 'pep' });
     const reach = Math.max(4, Math.hypot(px - mh.tip[0], py - mh.tip[1]) - 15 * K);   // a gap: the cup does not reach the bead
     F.tcrPin(nm(pins, 'tcr', ROLE.ink.text, { pad: 6 }), { x: px, y: py, ang: ta + 180, len: reach - 6.6 * K, cup: 6.6 * K });
-    const cp = F.polar(mh.head[0], mh.head[1], 30 * K, ta + 90);
-    const plusOff = F.chip(front, { x: cp[0], y: cp[1], r: 10 * K, sign: 1, state: 'off' });
+    // no "+" chip here: the cup short of a self bead, and the T cell's label ("no +"), say it
     // the readout
-    const rx = wide ? T.X(448) : 16, ry = wide ? T.Y(70) : 286;
-    F.caps(front, rx, ry, 'Cells showing a typo', { fill: INK.type2 });
+    // living cells only: the count and the whole run down together as the five die (5 of 8 → 0 of 3)
+    const rx = wide ? T.X(448) : 16, ry = T.Y(wide ? 70 : 260);
+    F.caps(front, rx, ry, 'Living cells showing a typo', { fill: INK.type2 });
     const num = F.text(front, rx, ry + (wide ? 46 : 44), '0', 'fk-read', { fill: ROLE.hot.text });
-    F.text(front, rx + (wide ? 32 : 30), ry + (wide ? 46 : 44), 'of 5 left', 'fk-name', { fill: INK.type2 });
+    const ofN = F.text(front, rx + (wide ? 32 : 30), ry + (wide ? 46 : 44), 'of 3', 'fk-name', { fill: INK.type2 });
+    const count = (n) => { num.textContent = String(n); ofN.textContent = `of ${3 + n}`; };
     // words
     // the killed cell's bead nearest its label
-    const k0 = kills[3], lp = wide ? [T.X(448), T.Y(530)] : [16, 716];
+    const k0 = kills[3], lp = wide ? [T.X(448), T.Y(530)] : [16, T.Y(682)];
     const dHot = [-70, 60, 190].map((da) => k0.d.edge(da + 3 * 37, 8 * K + 5 * K)).sort((a, b) => Math.hypot(a[0] - lp[0], a[1] - lp[1]) - Math.hypot(b[0] - lp[0], b[1] - lp[1]))[0];
     const sv = survivors[2];
     const s0x = () => tx0 - rT * 1.3 - 10;
     if (wide) {
       lbl(labs, { x: T.X(448), y: T.Y(540), name: 'Showed a typo', gloss: ['killed by T cells'], fill: ROLE.hot.text, to: [dHot[0], dHot[1]] });
-      lbl(labs, { x: T.X(1128), y: T.Y(560), name: 'No typo on show', gloss: ['lost, or never had one;', 'these cells divide'], anchor: 'end', fill: tx('cancer'), to: [sv.x + rs * 0.5, sv.y + rs * 0.5] });
+      lbl(labs, { x: sv.x + rs * 1.2, y: T.Y(574), name: 'No typo on show', gloss: ['lost, or never had one;', 'these cells divide'], fill: tx('cancer'), to: [sv.x + rs * 0.5, sv.y + rs * 0.5] });
       lbl(labs, { x: s0x(), y: T.Y(112), name: 'Killer T cell', gloss: ['finds only normal peptides: no +'], anchor: 'end', fill: tx('cd8') });
     } else {
-      lbl(labs, { x: 16, y: 726, name: 'Showed a typo', gloss: ['killed by T cells'], fill: ROLE.hot.text, to: [dHot[0], dHot[1]] });
-      lbl(labs, { x: 312, y: 770, name: 'No typo on show', gloss: ['lost, or never had one;', 'these cells divide'], anchor: 'end', fill: tx('cancer'), to: [sv.x + 8, sv.y + rs * 0.7] });
-      lbl(labs, { x: 312, y: 286, name: 'Killer T cell', gloss: ['finds only normal', 'peptides: no +'], anchor: 'end', fill: tx('cd8') });
+      lbl(labs, { x: 16, y: T.Y(692), name: 'Showed a typo', gloss: ['killed by T cells'], fill: ROLE.hot.text, to: [dHot[0], dHot[1]] });
+      lbl(labs, { x: 312, y: T.Y(700), name: 'No typo on show', gloss: ['lost, or never had one;', 'these cells divide'], anchor: 'end', fill: tx('cancer'), to: [sv.x + 8, sv.y + rs * 0.7] });
+      lbl(labs, { x: tx0 - rT * 1.5 - 4, y: ty0 - 12, name: 'Killer T cell', gloss: ['finds only normal', 'peptides: no +'], anchor: 'end', fill: tx('cd8') });
     }
     // the sequence: the five die one by one (the counter runs down), then the three divide
     const play = ({ from, replay: again }) => {
       if (!again && from && from.m === s.m) return s.drug && !from.drug ? { run(T0) { ysIn(T0, nys, 36); return 1.0; } } : null;
       return { run(T0) {
-        T0.call(() => { num.textContent = '5'; }, null, 0);
+        T0.call(() => count(5), null, 0);
         kills.forEach((q, i) => {
           T0.set(q.aliveW, { autoAlpha: 1 }, 0); T0.set(q.deadW, { autoAlpha: 0 }, 0);
           const t0 = 0.5 + i * 0.42;
           F.fade(T0, q.aliveW, 0, t0, 0.45); F.fade(T0, q.deadW, 1, t0, 0.45);
-          T0.call(() => { num.textContent = String(4 - i); }, null, t0 + 0.25);
+          T0.call(() => count(4 - i), null, t0 + 0.25);
         });
         survivors.forEach((q, i) => {
           T0.set(q.oneW, { autoAlpha: 1 }, 0); T0.set(q.twoW, { autoAlpha: 0 }, 0);
           const t0 = 2.8 + i * 0.12;
           F.fade(T0, q.oneW, 0, t0 + 0.1, 0.4); F.fade(T0, q.twoW, 1, t0, 0.5);
         });
-        T0.fromTo(plusOff, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.3, ease: FADE }, 3.4);
-        return 3.8;
+        return 3.6;
       } };
     };
-    return { play, end() { num.textContent = '0'; } };
+    return { play, end() { count(0); } };
   }
 
   // ---------------------------------------------------------------- vignette 4: ignores interferon
@@ -1177,25 +1240,27 @@ export default async function mount(fig, ctx) {
     const { p, labs, T, s, G } = V;
     const wide = T.form === 'wide';
     const C = wide
-      ? { t: [800, 92, 40], a: [622, 404, 116], b: [1000, 392, 118], k: 1.25 }
-      : { t: [240, 350, 27], a: [86, 580, 70], b: [242, 606, 74], k: 0.88 };
+      ? { t: [812, 96, 38], a: [646, 388, 98], b: [992, 380, 100], k: 1.12 }
+      : { t: [118, 338, 27], a: [88, 532, 60], b: [242, 572, 64], k: 0.84 };
     const k = T.S(C.k);
     const P = (q) => [T.X(q[0]), T.Y(q[1]), T.S(q[2])];
     const [tX, tY, tR] = P(C.t), [aX, aY, aR] = P(C.a), [bX, bY, bR] = P(C.b);
     const cells = F.g(p), pins = F.g(p), front = F.g(p);
     const tW = nm(cells, 'tcell', tx('cd8'));
-    const TC = F.tCell(tW, { x: tX, y: tY, r: tR, kind: 'cd8', state: 'activated', polarity: 90, emph: 'context' });
-    const dys = s.drug ? capT(pins, TC, wide ? [200, 330] : [110, 20], k * 0.9) : [];
-    // left: the relay works (alive, it stops dividing)
+    const TC = fine(F.tCell(tW, { x: tX, y: tY, r: tR, kind: 'cd8', state: 'activated', polarity: 90, emph: 'context' }));
+    const dys = s.drug ? capT(pins, TC, wide ? [200, 330] : [200, 252], k * 0.9) : [];
+    // left: the relay works (alive, it stops dividing). Deep like every living cancer cell: pale is for dying.
     const aW = nm(cells, 'responder', tx('cancer'));
-    const A = F.cancerCell(aW, { x: aX, y: aY, r: aR, seed: 9, emph: 'context' });
+    const A = fine(F.cancerCell(aW, { x: aX, y: aY, r: aR, seed: 9 }), NUC_C);
     const aA = Math.atan2(tY - A.y, tX - A.x) / D2R;
     const [ax, ay] = A.edge(aA, 0);
     const rA = ifngrPin(nm(pins, 'ifngr', ROLE.plum.text, { pad: 6 }), { x: ax, y: ay, ang: aA, len: 10 * k, r: 5.6 * k });
     const jA = jakSeats(nm(front, 'jak', ROLE.go.text, { pad: 4 }), { x: ax, y: ay, ang: aA, len: 10 * k, r: 6.4 * k, sep: 5.9 * k });
     const nA = A.at.nucleus, d0 = jA.end;
     const stats = [0, 1, 2].map((i) => { const t = (i + 0.6) / 3.9; const w = nm(front, 'stat', ROLE.go.text, { pad: 6 }); statMark(w, { x: d0[0] + (nA[0] - d0[0]) * t, y: d0[1] + (nA[1] - d0[1]) * t, r: 5.2 * k }); return { w, dx: jA.seats[0][0] - (d0[0] + (nA[0] - d0[0]) * t), dy: jA.seats[0][1] - (d0[1] + (nA[1] - d0[1]) * t) }; });
-    const arr = F.arrow(front, [mid(d0, nA, 0.8), mid(d0, nA, 0.96)], { color: ROLE.go.line, w: 1.6, head: 6 });
+    const arr = F.g(front), arrPts = [mid(d0, nA, 0.8), mid(d0, nA, 0.96)];
+    F.arrow(arr, arrPts, { color: INK.paper, w: 4, head: 8 });
+    F.arrow(arr, arrPts, { color: ROLE.go.line, w: 1.8, head: 6.5 });
     // its surface: the MHC class I and PD-L1 the signal raised
     const extra = F.g(pins);
     const n0 = wide ? 14 : 10;
@@ -1208,7 +1273,7 @@ export default async function mount(fig, ctx) {
     }
     // right: JAK1 or JAK2 lost. The deep, dividing cell: the subject.
     const bW = nm(cells, 'deaf', tx('cancer'));
-    const B = F.cancerCell(bW, { x: bX, y: bY, r: bR, seed: 2, state: 'dividing' });
+    const B = fine(F.cancerCell(bW, { x: bX, y: bY, r: bR, seed: 2, state: 'dividing' }));
     const aB = Math.atan2(tY - B.y, tX - B.x) / D2R + (wide ? 14 : 8);
     const [bx, by] = B.edge(aB, 0);
     const rB = ifngrPin(nm(pins, 'ifngr', ROLE.plum.text, { pad: 6 }), { x: bx, y: by, ang: aB, len: 10 * k, r: 5.6 * k });
@@ -1224,19 +1289,18 @@ export default async function mount(fig, ctx) {
     for (const [tip, f] of [[rA.tip, 0.34], [rA.tip, 0.68], [rB.tip, 0.34], [rB.tip, 0.68]]) { const w = F.g(ifW); const q = mid(src, tip, f); F.ifng(w, { x: q[0], y: q[1], r: rif }); flying.push({ w, dx: src[0] - q[0], dy: src[1] - q[1] }); }
     // words
     if (wide) {
+      // a head over each cell's receptor (what it has), on a short leader to its JAK pair; its outcome under it
       lbl(labs, { x: tX + tR * 1.6, y: tY - 4, name: 'Killer T cell', gloss: ['releases interferon-gamma'], fill: tx('cd8') });
-      lbl(labs, { x: T.X(446), y: T.Y(210), name: 'JAK1, JAK2', gloss: ['relay the signal: STAT1', 'enters the nucleus'], fill: ROLE.go.text, to: jA.seats[0] });
-      lbl(labs, { x: aX, y: T.Y(590), name: 'More MHC class I and PD-L1', gloss: ['alive; it stops dividing'], anchor: 'middle', fill: INK.type });
-      if (G.name === 'tablet') {
-        lbl(labs, { x: T.X(1128), y: T.Y(554), name: 'One seat empty: JAK1 or JAK2 lost', gloss: ['interferon binds; the pair cannot', 'pass the signal on. No new MHC', 'class I: it keeps dividing'], anchor: 'end', fill: ROLE.brake.text, to: seatOff(70) });
-      } else {
-        lbl(labs, { x: T.X(1128), y: T.Y(162), name: 'One seat empty: JAK1 or JAK2 lost', gloss: ['interferon binds; the pair cannot', 'pass the signal on'], anchor: 'end', fill: ROLE.brake.text, to: seatOff(-15) });
-        lbl(labs, { x: bX, y: T.Y(604), name: 'No new MHC class I', gloss: ['it keeps dividing'], anchor: 'middle', fill: tx('cancer') });
-      }
+      const jPair = mid(jA.seats[0], jA.seats[1], 0.5);
+      lbl(labs, { x: jPair[0] - T.S(34), y: jPair[1] - T.S(84), name: 'JAK1 and JAK2 intact', gloss: ['the signal reaches the nucleus'], anchor: 'end', fill: ROLE.go.text, to: F.polar(jPair[0], jPair[1], 6.4 * k + 4, 200) });
+      lbl(labs, { x: T.X(1128), y: T.Y(G.name === 'tablet' ? 166 : 200), name: 'JAK1 or JAK2 lost', gloss: ['one seat empty: interferon', 'binds; nothing is passed on'], anchor: 'end', fill: ROLE.brake.text, to: seatOff(-15) });
+      lbl(labs, { x: aX, y: T.Y(560), name: 'More MHC class I and PD-L1', gloss: ['alive; it stops dividing'], anchor: 'middle', fill: INK.type });
+      lbl(labs, { x: bX, y: T.Y(560), name: 'No new MHC class I', gloss: ['it keeps dividing'], anchor: 'middle', fill: tx('cancer') });
     } else {
-      lbl(labs, { x: tX - tR * 1.6, y: tY - 8, name: 'Killer T cell', gloss: ['releases', 'interferon-gamma'], anchor: 'end', fill: tx('cd8') });
-      lbl(labs, { x: 16, y: 690, name: 'With JAK1, JAK2', gloss: ['more MHC class I', 'and PD-L1;', 'it stops dividing'], fill: INK.type });
-      lbl(labs, { x: 312, y: 738, name: 'One JAK seat empty', gloss: ['JAK1 or JAK2 lost:', 'nothing passed on;', 'it keeps dividing'], anchor: 'end', fill: ROLE.brake.text, to: seatOff(75) });
+      // phone: the T cell upper left, its name beside it; the lost-JAK cell's head above it, near its seat
+      lbl(labs, { x: tX + tR * 1.7, y: tY - 10, name: 'Killer T cell', gloss: ['releases', 'interferon-gamma'], fill: tx('cd8') });
+      lbl(labs, { x: 16, y: T.Y(652), name: 'JAK1, JAK2 intact', gloss: ['more MHC class I', 'and PD-L1;', 'it stops dividing'], fill: ROLE.go.text });
+      lbl(labs, { x: 312, y: T.Y(394), name: 'JAK1 or JAK2 lost', gloss: ['one seat empty:', 'nothing passed on;', 'it keeps dividing'], anchor: 'end', fill: ROLE.brake.text, to: seatOff(-40) });
     }
     // the signal: IFN-γ travels and binds; STAT1 moves in; more MHC class I and PD-L1 appear
     const play = ({ from, replay: again }) => {
@@ -1258,39 +1322,52 @@ export default async function mount(fig, ctx) {
   function excluded(V) {
     const { p, labs, T, s, G } = V;
     const wide = T.form === 'wide';
-    const C = wide ? { cx: 812, cy: 330, k: 1.28 } : { cx: 166, cy: 524, k: 0.8 };
+    // ch07-tme's nest: small cancer cells packed close, the collagen wall round them, the seven T cells
+    // spread round the wall, and the vessel they arrived by just outside it
+    const C = wide ? { cx: 792, cy: 312, k: 1, ves: [140, 236, 36] } : { cx: 164, cy: 452, k: 0.78, ves: [122, 242, 34] };
     const cx = T.X(C.cx), cy = T.Y(C.cy), k = T.S(C.k);
     const ground = F.g(p), cells = F.g(p), pinsL = F.g(p);
     const R = (a) => 1 + 0.045 * Math.sin(3 * a + 1.1) + 0.03 * Math.sin(5 * a + 2.3);
     const ecm = F.ramp('ecm');
     const P0 = (x, y) => [cx + x, cy + y];
+    const ringR = (i) => (108 + i * 12.4) * k;   // the wall's six fibres
     const colW = nm(ground, 'collagen', INK.type2);
-    F.el('path', { d: polarD(P0, (a) => 196 * k * R(a), 120), fill: F.mix(ecm.wash, INK.plate, 0.35), class: 'fk-ground', 'data-fk-ground': '' }, colW);
-    for (let i = 0; i < 6; i++) wallRing(colW, { cx, cy, R: (a) => (128 + i * 12.4) * k * R(a), ph: i * 1.7, amp: (2.2 + (i % 3) * 0.5) * Math.min(1.2, k), waves: 22 + i * 2, w: Math.max(1.8, 2.6 * Math.min(1, k)) });
-    // the nest: pale, untouched
-    const nest = [[0, 0], ...[0, 1, 2, 3, 4, 5].map((i) => F.polar(0, 0, 72 * k, i * 60 + 12))];
+    F.el('path', { d: polarD(P0, (a) => 186 * k * R(a), 120), fill: F.mix(ecm.wash, INK.plate, 0.35), class: 'fk-ground', 'data-fk-ground': '' }, colW);
+    for (let i = 0; i < 6; i++) wallRing(colW, { cx, cy, R: (a) => ringR(i) * R(a), ph: i * 1.7, amp: (2 + (i % 3) * 0.5) * k, waves: 22 + i * 2, w: Math.max(1.5, 2.1 * k) });
+    // the vessel (a cross-section: wall and red blood cells)
+    const [va, vd, vr] = C.ves, [vx, vy] = F.polar(cx, cy, vd * k, va);
+    F.vessel(nm(cells, 'vessel', tx('endothelium')), { x: vx, y: vy, rx: vr * k, ry: vr * k, wall: Math.max(5, 8 * k), rbc: 3, seed: 5 });
+    // the nest: untouched, deep and alive (pale is for dying cells)
     const nestW = nm(cells, 'nest', tx('cancer'));
-    nest.forEach(([dx, dy], i) => F.cancerCell(nestW, { x: cx + dx, y: cy + dy, r: 33 * k, seed: 30 + i, emph: 'context' }));
-    // fibroblasts in the wall, TGF-β
-    const fibs = [];
-    for (const a of [-70, -15, 40, 100, -132, 172]) { const [x, y] = F.polar(cx, cy, 160 * k * R(a * D2R), a); const w = nm(cells, 'fibroblast', tx('fibroblast')); F.fibroblast(w, { x, y, len: 50 * k, w: 11 * k, ang: a + 90, emph: 'subject' }); fibs.push([x, y]); }
+    const step = 37 * k, jit = F.rng(71);
+    const spots = [[0, 0]];
+    for (const [ring, n, off] of [[1, 6, 8], [2, 12, 23]]) for (let i = 0; i < n; i++) spots.push(F.polar(0, 0, ring * step * (ring === 2 ? 0.985 : 1), off + (i * 360) / n));
+    spots.forEach(([dx, dy], i) => fine(F.cancerCell(nestW, { x: cx + dx + (jit() - 0.5) * 3 * k, y: cy + dy + (jit() - 0.5) * 3 * k, r: 19 * k * (0.93 + jit() * 0.12), seed: 30 + i }), NUC_C));
+    // fibroblasts in the wall's outer fibres, TGF-β in its inner ones, between the T cells
+    const tAngs = [-150, -98, -46, 6, 58, 110, 162];
+    const gaps = tAngs.slice(0, 6).map((a, i) => (a + tAngs[i + 1]) / 2);
+    for (const a of gaps) { const [x, y] = F.polar(cx, cy, 160 * k * R(a * D2R), a); F.fibroblast(nm(cells, 'fibroblast', tx('fibroblast')), { x, y, len: 40 * k, w: 9 * k, ang: a + 90, emph: 'subject' }); }
     const tgfs = [];
-    for (const a of [-42, 10, 70, 140, -100]) { const [x, y] = F.polar(cx, cy, 150 * k * R(a * D2R), a); const w = nm(cells, 'tgfb', tx('mdsc'), { pad: 6 }); F.tgfb(w, { x, y, a: 3.4 * Math.min(1.25, k) }); tgfs.push([x, y]); }
+    for (const a of [gaps[0], gaps[1], gaps[3], gaps[4], gaps[5]]) { const [x, y] = F.polar(cx, cy, 116 * k * R(a * D2R), a); F.tgfb(nm(cells, 'tgfb', tx('mdsc'), { pad: 6 }), { x, y, a: 3.2 * Math.min(1.1, k + 0.15) }); tgfs.push([x, y]); }
     // seven killer T cells, all still in the wall; with the drug every PD-1 is capped
     const ys = [];
-    const ts = [118, 140, 162, 184, 206, 228, 250].map((a, i) => {
-      const rr = (i % 2 ? 150 : 168) * k * R(a * D2R), [x, y] = F.polar(cx, cy, rr, a);
+    const ts = tAngs.map((a, i) => {
+      const rr = (i % 2 ? 132 : 146) * k * R(a * D2R), [x, y] = F.polar(cx, cy, rr, a);
       const w = nm(cells, 'wallT', tx('cd8'));
-      const t = F.tCell(w, { x, y, r: 20 * k, kind: 'cd8', state: 'resting' });
-      if (s.drug) for (const da of [a - 50, a + 55]) { const [px, py, nA] = t.edge(da, 0); const yw = nm(pinsL, 'drug', ROLE.drug.text, { pad: 4 }); const [hx, hy] = F.polar(px, py, 9 * k, nA); F.yPin(yw, { x: hx, y: hy, ang: nA, size: 8.5 * k }); ys.push({ w: yw, a: nA }); }
+      const t = fine(F.tCell(w, { x, y, r: 16.5 * k, kind: 'cd8', state: 'resting' }), [0.1, -0.08, 0.8]);
+      if (s.drug) for (const da of [a - 62, a + 62]) { const [px, py, nA] = t.edge(da, 0); const yw = nm(pinsL, 'drug', ROLE.drug.text, { pad: 4 }); const [hx, hy] = F.polar(px, py, 7.5 * k, nA); drugY(yw, { x: hx, y: hy, ang: nA, size: 7.5 * k }); ys.push({ w: yw, a: nA }); }
       return [x, y];
     });
     // words
     const cap = s.drug ? ['PD-1 capped by the drug,', 'still held in the wall'] : ['they reached the tumor', 'but are held in the wall'];
+    const outer = (deg) => F.polar(cx, cy, ringR(5) * R(deg * D2R), deg);
+    const tTo = (i) => F.polar(ts[i][0], ts[i][1], 16.5 * k + 3, tAngs[i]);
     if (wide) {
-      lbl(labs, { x: T.X(446), y: T.Y(92), name: 'Killer T cells', gloss: cap, fill: tx('cd8'), to: [ts[6][0] - 16 * k, ts[6][1] - 14 * k] });
-      lbl(labs, { x: T.X(1128), y: T.Y(110), name: 'Collagen wall', gloss: ['laid down by fibroblasts'], anchor: 'end', fill: INK.type2, to: [fibs[1][0] + 4, fibs[1][1] - 6] });
-      lbl(labs, { x: T.X(1128), y: T.Y(G.name === 'tablet' ? 452 : 494), name: 'TGF-β', gloss: ['helps hold T cells'], anchor: 'end', fill: tx('mdsc'), to: [tgfs[2][0] + 6, tgfs[2][1] + 4] });
+      // each label beside what it names, on a short leader: a T cell, the wall's outer fibre, a TGF-β, the vessel
+      lbl(labs, { x: T.X(636), y: T.Y(118), name: 'Killer T cells', gloss: cap, anchor: 'end', fill: tx('cd8'), to: tTo(0) });
+      lbl(labs, { x: T.X(1128), y: T.Y(128), name: 'Collagen wall', gloss: ['laid down by fibroblasts'], anchor: 'end', fill: INK.type2, to: outer(-38) });
+      lbl(labs, { x: T.X(1128), y: T.Y(G.name === 'tablet' ? 420 : 440), name: 'TGF-β', gloss: ['helps hold T cells'], anchor: 'end', fill: tx('mdsc'), to: [tgfs[2][0] + 5, tgfs[2][1] + 3] });
+      lbl(labs, { x: vx, y: vy + vr * k + T.S(34), name: 'Blood vessel', gloss: ['where they arrived'], anchor: 'middle', fill: tx('endothelium') });
       if (G.name === 'tablet') {
         F.caps(labs, T.X(1128), T.Y(530), 'T cells among', { anchor: 'end' });
         F.caps(labs, T.X(1128), T.Y(550), 'the cancer cells', { anchor: 'end' });
@@ -1300,16 +1377,18 @@ export default async function mount(fig, ctx) {
         F.text(labs, T.X(1128), T.Y(620), '0 of 7', 'fk-read', { anchor: 'end', fill: tx('cd8') });
       }
     } else {
-      lbl(labs, { x: 16, y: 284, name: 'Killer T cells', gloss: s.drug ? ['PD-1 capped,', 'still in the wall'] : ['held in the wall'], fill: tx('cd8'), to: [ts[6][0] - 4, ts[6][1] - 14 * k] });
-      lbl(labs, { x: 312, y: 284, name: 'Collagen wall', gloss: ['laid down', 'by fibroblasts'], anchor: 'end', fill: INK.type2, to: [fibs[1][0] + 4, fibs[1][1] - 6] });
-      lbl(labs, { x: 312, y: 730, name: 'TGF-β', gloss: ['helps hold T cells'], anchor: 'end', fill: tx('mdsc'), to: [tgfs[2][0] + 4, tgfs[2][1] + 4] });
-      F.caps(labs, 16, 744, 'T cells among', { fill: INK.type2 });
-      F.caps(labs, 16, 760, 'the cancer cells', { fill: INK.type2 });
-      F.text(labs, 16, 806, '0 of 7', 'fk-read', { fill: tx('cd8') });
+      lbl(labs, { x: 16, y: T.Y(250), name: 'Killer T cells', gloss: s.drug ? ['PD-1 capped,', 'still in the wall'] : ['held in the wall'], fill: tx('cd8'), to: tTo(0) });
+      // the vessel's label beside it, the TGF-β one bottom right (to the TGF-β under the nest), the readout under them
+      lbl(labs, { x: 312, y: T.Y(250), name: 'Collagen wall', gloss: ['laid down', 'by fibroblasts'], anchor: 'end', fill: INK.type2, to: outer(-62) });
+      lbl(labs, { x: 312, y: T.Y(668), name: 'TGF-β', gloss: ['helps hold T cells'], anchor: 'end', fill: tx('mdsc'), to: [tgfs[3][0] + 4, tgfs[3][1] + 4] });
+      lbl(labs, { x: vx + vr * k + 10, y: vy + 26, name: 'Blood vessel', gloss: ['where they arrived'], fill: tx('endothelium') });
+      F.caps(labs, 16, T.Y(712), 'T cells among', { fill: INK.type2 });
+      F.caps(labs, 16, T.Y(728), 'the cancer cells', { fill: INK.type2 });
+      F.text(labs, 16, T.Y(772), '0 of 7', 'fk-read', { fill: tx('cd8') });
     }
     const play = ({ from }) => {
       if (!(s.drug && from && from.m === s.m && !from.drug)) return null;
-      return { run(T0) { ys.forEach((y0, i) => { const [dx, dy] = F.polar(0, 0, 34 * k, y0.a); T0.fromTo(y0.w, { x: dx, y: dy, autoAlpha: 0 }, { x: 0, y: 0, autoAlpha: 1, duration: 0.8, ease: MOVE }, 0.05 + (i >> 1) * 0.07); }); return 1.4; } };
+      return { run(T0) { ys.forEach((y0, i) => { const [dx, dy] = F.polar(0, 0, 30 * k, y0.a); T0.fromTo(y0.w, { x: dx, y: dy, autoAlpha: 0 }, { x: 0, y: 0, autoAlpha: 1, duration: 0.8, ease: MOVE }, 0.05 + (i >> 1) * 0.07); }); return 1.4; } };
     };
     return { play };
   }
@@ -1322,37 +1401,38 @@ export default async function mount(fig, ctx) {
     const X = T.X, Y = T.Y, S2 = T.S;
     // --- too little priming
     const Lp = wide
-      ? { caps: [446, 58], cc: [[476, 168, 28], [478, 236, 22]], dc: [566, 204, 30], ln: [716, 204, 68, 52], blk: [632, 204], tc: [728, 204, 13],
+      ? { caps: [446, 58], cc: [[476, 168, 28], [478, 236, 22]], dc: [566, 204, 30], ln: [716, 204, 68, 52], blk: [632, 204], tcs: [[736, 204]], tr: 16,
         dcL: { x: 446, y: 314, a: 'start' }, lnL: { x: 716, y: 314, a: 'middle' } }
-      : { caps: [16, 296], cc: [[34, 342, 22], [36, 392, 18]], dc: [104, 362, 24], ln: [244, 360, 58, 44], blk: [164, 360], tc: [254, 360, 11],
-        dcL: { x: 16, y: 434, a: 'start' }, lnL: { x: 312, y: 434, a: 'end' } };
+      : { caps: [16, 296], cc: [[30, 336, 20], [36, 378, 16]], dc: [100, 356, 24], ln: [240, 352, 64, 44], blk: [164, 356], tcs: [[256, 353]], tr: 13,
+        dcL: { x: 16, y: 424, a: 'start' }, lnL: { x: 312, y: 426, a: 'end' } };
     F.caps(labs, X(Lp.caps[0]), Y(Lp.caps[1]), 'Too little priming');
-    for (const [x, y, r] of Lp.cc) F.cancerCell(nm(cells, 'dying', tx('cancer')), { x: X(x), y: Y(y), r: S2(r), seed: 4 + r, state: 'apoptotic', emph: 'context' });
+    for (const [x, y, r] of Lp.cc) F.cancerCell(nm(cells, 'dying', tx('cancer')), { x: X(x), y: Y(y), r: S2(r), seed: 4 + r, state: 'apoptotic' });
     F.dendritic(nm(cells, 'dc', tx('dc')), { x: X(Lp.dc[0]), y: Y(Lp.dc[1]), r: S2(Lp.dc[2]), arms: 5, seed: 2, state: 'immature', emph: 'subject' });
-    // the immature cell still travels to the node (a plain arrow); there it primes few T cells (⊣ at the naive one)
+    // the immature cell still travels to the node (a plain arrow); there the one naive T cell is not primed (⊣): too few
     const dcR = X(Lp.dc[0]) + S2(Lp.dc[2]) + 4, rimL = X(Lp.ln[0]) - S2(Lp.ln[2]);
     F.arrow(front, [[dcR, Y(Lp.blk[1])], [rimL - 4, Y(Lp.blk[1])]], { color: INK.lead, w: 1.3, head: 6 });
     const lnW = nm(ground, 'node', tx('lymph'));
     F.lymphNode(lnW, { cx: X(Lp.ln[0]), cy: Y(Lp.ln[1]), rx: S2(Lp.ln[2]), ry: S2(Lp.ln[3]), hilum: 0, emph: 'context' });
-    const nT = F.tCell(nm(cells, 'naive', tx('cd8')), { x: X(Lp.tc[0]), y: Y(Lp.tc[1]), r: S2(Lp.tc[2]), kind: 'cd8', state: 'naive' });
-    const barX = nT.edge(180, 0)[0] - 5;
-    blockMark(front, { x: barX, y: Y(Lp.tc[1]), dir: 0, len: 16, stem: wide ? 14 : 11 });
+    const naive = Lp.tcs.map(([x, y], i) => F.tCell(nm(cells, 'naive', tx('cd8')), { x: X(x), y: Y(y), r: S2(Lp.tr), kind: 'cd8', state: 'naive', seed: 3 + i }));
+    const barX = Math.min(...naive.map((t) => t.edge(180, 0)[0])) - 6;
+    blockMark(front, { x: barX, y: naive[0].y, dir: 0, len: wide ? 26 : 22, stem: wide ? 14 : 11 });
     lbl(labs, { x: X(Lp.dcL.x), y: Y(Lp.dcL.y), name: 'Idle dendritic cell', gloss: ['not alerted: little B7,', 'so few T cells are primed'], anchor: Lp.dcL.a, fill: tx('dc') });
     F.caps(labs, X(Lp.lnL.x), Y(Lp.lnL.y) - 2, 'Lymph node', { anchor: Lp.lnL.a, fill: tx('lymph') });
     // --- suppressor cells round the one T cell that arrives
     const Sp = wide
       ? { caps: [800, 58], c: [1052, 282, 62], rt: 34, tAng: 184, treg: [846, 172, 22], mdsc: [828, 336, 20], tam: [930, 432, 32],
         tregL: [812, 132, 'start'], mdscL: [828, 376, 'middle'], tamL: [974, 438, 'start'], sigL: { x: 1128, y: 502 }, tL: [1004, 206, 'middle'] }
-      : { caps: [16, 494], c: [250, 612, 54], rt: 26, tAng: 184, treg: [40, 568, 16], mdsc: [34, 656, 15], tam: [108, 726, 24],
-        tregL: [16, 524, 'start'], mdscL: [16, 692, 'start'], tamL: [140, 732, 'start'], sigL: { x: 312, y: 692 }, tL: [150, 550, 'middle'] };
+      // phone: each suppressor's name on it (above, below), the T cell's above it on the right
+      : { caps: [16, 488], c: [256, 584, 52], rt: 26, tAng: 184, treg: [44, 540, 16], mdsc: [36, 612, 15], tam: [104, 646, 22],
+        tregL: [16, 516, 'start'], mdscL: [16, 645, 'start'], tamL: [104, 686, 'middle'], sigL: { x: 312, y: 656 }, tL: [166, 532, 'start'] };
     F.caps(labs, X(Sp.caps[0]), Y(Sp.caps[1]), 'Suppressor cells');
     const [ccx, ccy, ccr] = [X(Sp.c[0]), Y(Sp.c[1]), S2(Sp.c[2])];
-    const cancer = F.cancerCell(nm(cells, 'cancer', tx('cancer')), { x: ccx, y: ccy, r: ccr, seed: 3, emph: 'context' });
+    const cancer = fine(F.cancerCell(nm(cells, 'cancer', tx('cancer')), { x: ccx, y: ccy, r: ccr, seed: 3 }), NUC_C);
     const tA = Sp.tAng, polDeg = tA + 180;
     const [qx, qy] = cancer.edge(tA, 0);
     const rt = S2(Sp.rt);
     const tW = nm(cells, 'tcell', tx('cd8'));
-    const TT = F.tCell(tW, { x: qx - S2(14) - rt * 1.32, y: qy - 2, r: rt, kind: 'cd8', state: 'activated', polarity: polDeg, granules: true });
+    const TT = fine(F.tCell(tW, { x: qx - S2(14) - rt * 1.32, y: qy - 2, r: rt, kind: 'cd8', state: 'activated', polarity: polDeg, granules: true }), [0, 0, 0.86]);
     const [ex, ey] = TT.edge(polDeg, 0);
     const m = F.mhcPin(nm(pinsL, 'mhcNeo', ROLE.hot.text, { pad: 5 }), { x: qx, y: qy, ang: tA, len: S2(4), r: S2(4.4), role: 'hot' });
     F.tcrPin(nm(pinsL, 'tcr', ROLE.ink.text, { pad: 5 }), { x: ex, y: ey, ang: polDeg, len: Math.max(3, Math.hypot(ex - m.tip[0], ey - m.tip[1]) + 1), cup: S2(5.2) });
@@ -1360,7 +1440,7 @@ export default async function mount(fig, ctx) {
     for (const da of [118, 242]) {
       const [x, y, a] = TT.edge(polDeg + da, 0);
       F.pd1Pin(nm(pinsL, 'pd1', ROLE.ink.text, { pad: 5 }), { x, y, ang: a, len: S2(5), r: S2(3.8) });
-      if (s.drug) { const yw = nm(pinsL, 'drug', ROLE.drug.text, { pad: 4 }); const [hx, hy] = F.polar(x, y, S2(5) + S2(9), a); F.yPin(yw, { x: hx, y: hy, ang: a, size: S2(9) }); ys.push({ w: yw, a }); }
+      if (s.drug) { const yw = nm(pinsL, 'drug', ROLE.drug.text, { pad: 4 }); const [hx, hy] = F.polar(x, y, S2(5) + S2(9), a); drugY(yw, { x: hx, y: hy, ang: a, size: S2(9) }); ys.push({ w: yw, a }); }
     }
     const tregC = [X(Sp.treg[0]), Y(Sp.treg[1])], mdC = [X(Sp.mdsc[0]), Y(Sp.mdsc[1])], tamC = [X(Sp.tam[0]), Y(Sp.tam[1])];
     F.regT(nm(cells, 'treg', tx('treg')), { x: tregC[0], y: tregC[1], r: S2(Sp.treg[2]), emph: 'subject' });
@@ -1371,14 +1451,16 @@ export default async function mount(fig, ctx) {
     const toT = [TT.x, TT.y];
     for (const t of [0.42, 0.64]) { const [x, y] = mid(tregC, toT, t); F.tgfb(sig, { x, y, a: S2(3.2) }); }
     for (const t of [0.4, 0.62]) { const [x, y] = mid(mdC, toT, t); F.adenosine(sig, { x, y, a: S2(4.4) }); }
-    for (const t of [0.42, 0.62]) { const [x, y] = mid(tamC, toT, t); F.cytokine(sig, { x, y, r: S2(3.4), from: 'tam' }); }
+    // the macrophage's signals kept clear of the capped PD-1 under the T cell
+    const tL = Math.hypot(toT[0] - tamC[0], toT[1] - tamC[1]), side = wide ? 0 : 11;   // phone: a step to the left of the line
+    for (const t of wide ? [0.3, 0.48] : [0.2, 0.36]) { const [x, y] = mid(tamC, toT, t); F.cytokine(sig, { x: x + side * (toT[1] - tamC[1]) / tL, y: y - side * (toT[0] - tamC[0]) / tL, r: S2(3.4), from: 'tam' }); }
     F.text(labs, X(Sp.tregL[0]), Y(Sp.tregL[1]), 'Regulatory T cell', 'fk-gloss', { anchor: Sp.tregL[2], fill: tx('treg') });
     F.text(labs, X(Sp.mdscL[0]), Y(Sp.mdscL[1]), 'MDSC', 'fk-gloss', { anchor: Sp.mdscL[2], fill: tx('mdsc') });
     F.text(labs, X(Sp.tamL[0]), Y(Sp.tamL[1]), 'Macrophage', 'fk-gloss', { anchor: Sp.tamL[2], fill: tx('tam') });
     lbl(labs, { x: X(Sp.sigL.x), y: Y(Sp.sigL.y), name: 'Their signals remain', gloss: ['most do not go through PD-1'], anchor: 'end', fill: INK.type });
     lbl(labs, { x: X(Sp.tL[0]), y: Y(Sp.tL[1]), name: 'Killer T cell', anchor: Sp.tL[2], fill: tx('cd8') });
     // --- the meter
-    const B = wide ? { x: X(446), y: Y(G.name === 'tablet' ? 566 : 584), w: T.S(682) } : { x: 16, y: 786, w: 296 };
+    const B = wide ? { x: X(446), y: Y(G.name === 'tablet' ? 566 : 584), w: T.S(682) } : { x: 16, y: Y(734), w: 296 };
     const bar = F.bar(front, { x: B.x, y: B.y, w: B.w, h: 14, zones: ACT.zones, level: s.drug ? ACT.on : ACT.off, threshold: { at: ACT.kill, label: 'needed to kill' }, role: 'ink', title: 'T-cell activity' });
     const play = ({ from }) => {
       if (!(s.drug && from && from.m === s.m && !from.drug)) return null;
@@ -1400,7 +1482,7 @@ export default async function mount(fig, ctx) {
     const X = T.X, Y = T.Y, S2 = T.S;
     const L = wide
       ? { hla: [640, 150], mic: [640, 326], med: [640, 496], ln: [948, 404, 96, 70], cc: [948, 150, 56], lab: { x: 446, dy: -6, a: 'start' } }
-      : { hla: [62, 362], mic: [62, 552], med: [62, 740], ln: [242, 610, 64, 48], cc: [244, 368, 44], lab: { x: 16, dy: -42, a: 'start' } };
+      : { hla: [62, 330], mic: [62, 518], med: [62, 702], ln: [242, 574, 64, 48], cc: [244, 336, 44], lab: { x: 16, dy: -42, a: 'start' } };
     // HLA: a stretch of membrane with two MHC class I pins
     const hw = nm(cells, 'hla', ROLE.self.text);
     const hx = X(L.hla[0]), hy = Y(L.hla[1]), sk = S2(1);
@@ -1415,7 +1497,7 @@ export default async function mount(fig, ctx) {
     F.tCell(lnW, { x: X(L.ln[0]) - 10 * sk, y: Y(L.ln[1]) - 4 * sk, r: 12 * sk, state: 'naive' });
     F.dendritic(lnW, { x: X(L.ln[0]) + 22 * sk, y: Y(L.ln[1]) + 10 * sk, r: 11 * sk, arms: 5, seed: 6, state: 'mature', emph: 'context' });
     const ccW = nm(cells, 'cancer', tx('cancer'));
-    const CC = F.cancerCell(ccW, { x: X(L.cc[0]), y: Y(L.cc[1]), r: S2(L.cc[2]), seed: 5, mhc: 7, emph: 'context' });
+    const CC = fine(F.cancerCell(ccW, { x: X(L.cc[0]), y: Y(L.cc[1]), r: S2(L.cc[2]), seed: 5, mhc: 7 }), NUC_C);
     // hairlines: each factor to the node; HLA also to the tumor (what it can present)
     const rim = (q) => LN.rim(Math.atan2(q[1] - Y(L.ln[1]), q[0] - X(L.ln[0])) / D2R);
     const from = (q) => [q[0] + 50 * sk, q[1]];
@@ -1484,6 +1566,10 @@ const CSS = `
 [data-figure="${ID}"] .r12-hint { font-family: var(--font-ui); font-size: var(--text-xs); color: var(--ink-3); font-style: italic; }
 [data-figure="${ID}"] .r12-row .btn { --btn-h: 2.5rem; font-size: var(--text-xs); }
 [data-figure="${ID}"] [hidden] { display: none !important; }
+/* the stage's two tags ("Not to scale", "Illustrative") on one line */
+[data-figure="${ID}"] .fig__hud-top-right { flex-direction: row; max-width: none; gap: 0; }
+[data-figure="${ID}"] .fig__hud-top-right > * { padding-left: 0; padding-right: 0; }
+[data-figure="${ID}"] .fig__hud-top-right > * + *::before { content: '·'; margin: 0 0.4em; }
 [data-figure="${ID}"] .r12-note { flex: 1 1 100%; margin: 0; font-family: var(--font-ui); font-size: var(--text-xs); line-height: 1.4; color: var(--ink-2); }
 [data-figure="${ID}"] .r12-select-wrap { display: none; flex: 1 1 100%; align-items: center; gap: 10px; }
 [data-figure="${ID}"] .r12-select-wrap label { font-family: var(--font-ui); font-size: var(--text-xs); font-weight: 600; color: var(--ink-2); }
