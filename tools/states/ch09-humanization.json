@@ -1,0 +1,20 @@
+[
+  {"name": "mouse-load", "actions": [], "wait": 5500},
+  {"name": "mouse", "actions": [{"selector": ".hz-stop:nth-child(1)", "wait": 5000}], "wait": 800},
+  {"name": "chimeric", "actions": [{"selector": ".hz-stop:nth-child(2)", "wait": 4000}], "wait": 800},
+  {"name": "humanized", "actions": [{"selector": ".hz-stop:nth-child(3)", "wait": 4000}], "wait": 800},
+  {"name": "fully-human", "actions": [{"selector": ".hz-stop:nth-child(4)", "wait": 4000}], "wait": 800},
+  {"name": "slider-chimeric", "actions": [{"key": "ArrowRight", "focus": ".slider__input", "times": 1, "wait": 4000}], "wait": 800},
+  {"name": "slider-fully-human", "actions": [{"key": "ArrowRight", "focus": ".slider__input", "times": 3, "wait": 4000}], "wait": 800},
+  {"name": "back-fully-human-to-humanized", "actions": [{"selector": ".hz-stop:nth-child(4)", "wait": 4000}, {"selector": ".hz-stop:nth-child(3)", "wait": 4000}], "wait": 800},
+  {"name": "back-humanized-to-chimeric", "actions": [{"selector": ".hz-stop:nth-child(3)", "wait": 4000}, {"selector": ".hz-stop:nth-child(2)", "wait": 4000}], "wait": 800},
+  {"name": "back-chimeric-to-mouse", "actions": [{"selector": ".hz-stop:nth-child(2)", "wait": 4000}, {"selector": ".hz-stop:nth-child(1)", "wait": 5000}], "wait": 800},
+  {"name": "back-slider-fully-human-to-mouse", "actions": [{"key": "ArrowRight", "focus": ".slider__input", "times": 3, "wait": 4000}, {"key": "Home", "focus": ".slider__input", "wait": 5000}], "wait": 800},
+  {"name": "name-loops", "actions": [{"eval": "fig.querySelector(\"[data-hit='loops'][tabindex]\")?.dispatchEvent(new MouseEvent('click', { bubbles: true }))"}], "wait": 900},
+  {"name": "name-hinge", "actions": [{"eval": "fig.querySelector(\"[data-hit='hinge'][tabindex]\")?.dispatchEvent(new MouseEvent('click', { bubbles: true }))"}], "wait": 900},
+  {"name": "name-ada", "actions": [{"eval": "fig.querySelector(\"[data-hit='ada'][tabindex]\")?.dispatchEvent(new MouseEvent('click', { bubbles: true }))"}], "wait": 900},
+  {"name": "fully-human-name-ada", "actions": [{"selector": ".hz-stop:nth-child(4)", "wait": 2500}, {"eval": "fig.querySelector(\"[data-hit='ada'][tabindex]\")?.dispatchEvent(new MouseEvent('click', { bubbles: true }))"}], "wait": 900},
+  {"name": "humanized-name-specks", "actions": [{"selector": ".hz-stop:nth-child(3)", "wait": 2500}, {"eval": "fig.querySelector(\"[data-hit='specks'][tabindex]\")?.dispatchEvent(new MouseEvent('click', { bubbles: true }))"}], "wait": 900},
+  {"name": "chimeric-name-vh", "actions": [{"selector": ".hz-stop:nth-child(2)", "wait": 2500}, {"eval": "fig.querySelector(\"[data-hit='vh'][tabindex]\")?.dispatchEvent(new MouseEvent('click', { bubbles: true }))"}], "wait": 900},
+  {"name": "key-name-target", "actions": [{"key": "Enter", "focus": "[data-hit=\"target\"][tabindex]"}], "wait": 900}
+]

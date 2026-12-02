@@ -5,6 +5,7 @@ subtitle: Cells, genes, proteins and molecular binding: the basic biology behind
 part: I
 reading_time: 23
 hero: ch01-hero
+hero_stage: focus
 ---
 
 Somewhere between 1.5 and 2 trillion immune {{cell|cells}} are at work in your body.[^1] None of them has a brain or a list of targets, yet they leave alone the tens of trillions of cells that make up the rest of you and attack the few things that do not belong: a bacterium in a cut, a virus in your throat or, hardest to detect, one of your own cells that has turned cancerous.
@@ -23,93 +24,48 @@ A virus is not a cell. It is a small amount of genetic material in a coat of {{p
 title: Seven powers of ten
 goal: After using this, the reader has a felt sense of the size ladder (tissue → cell, ~10 µm → bacterium, ~1–2 µm → a typical virus, ~100 nm → antibody, ~10–15 nm → amino acid, under 1 nm) and understands that decisions made by whole immune cells rest on contacts between molecules a few nanometers across.
 kind: explorer
-stage: dark
+stage: focus
 spec: |
-  CONCEPT. A "Powers of Ten" zoom. Cells and molecules come from the art library in canonical colors
-  (redBloodCell, macrophage, tCell, antibody() with 12 domains); only the hand, fingerprint and skin
-  slice are single-use props drawn locally. One continuous zoom parameter z runs from 0 to 7. The stage's
-  width of view is 10 cm × 10^(−z). There are eight stops at whole-number z values: 10 cm, 1 cm,
-  1 mm, 100 µm, 10 µm, 1 µm, 100 nm and 10 nm. Each stop has its own scene. Each scene contains a
-  thin dashed square (1/10 of the view wide) marking where the next scene sits, so zooming feels
-  continuous. Suggested technique: draw each scene k as its own SVG group scaled by 10^(z−k), and
-  crossfade it in during the last ~30% of the approach. It should fade out about one step after you
-  pass it. Raster textures are fine as long as they stay crisp at 2×.
+  Drawn in Focus on the kit. A "Powers of Ten" zoom: one zoom value z from 0 to 7, width of view
+  10 cm × 10^(−z), eight stops at whole values (10 cm, 1 cm, 1 mm, 100 µm, 10 µm, 1 µm, 100 nm, 10 nm).
+  Every stop is a drawing to scale on the cream plate, standing on one ruler of ten divisions under the
+  view. A dashed frame, the next view in the plate's proportions, stands on exactly one division, which is
+  bold and named under the ruler ("Next view: 1 µm"), with dotted drops from the frame to it; so the next
+  picture is one division of this one. What the frame holds is drawn by both stops in one place (the
+  fingertip, its ridges, a capillary loop's tip, the T cell, a virus particle, a spike's head). The camera
+  scales each scene about the point that carries its frame onto the view; the next scene fades in over the
+  last third of the approach (the fingertip-to-section step dissolves earlier: a change of viewpoint). The
+  ruler and the readout run continuously: old divisions spread apart while tenths appear between them.
 
-  SCENES (labels in Inter, minimal, with thin leader lines). Within each scene, objects ARE drawn to
-  scale relative to each other; only the label text is not to scale.
-  0 · 10 cm: A hand silhouette in soft sand (#E9C9A1) line work on the dark stage. The dashed square
-      sits on the index fingertip. Label: "Fingertip".
-  1 · 1 cm: Fingertip skin surface with gently curving fingerprint ridges. Dashed square on a ridge.
-  2 · 1 mm: The skin, sliced. Show layered epidermis: flattened cells near the top, rounder cells
-      deeper, and a looping capillary beneath. Each cell is a sand polygon with a neat round nucleus.
-      Draw cells at ~10–20 µm, so about 50–100 fit across the view (a fine mosaic). Dashed square on
-      the dermis next to the capillary. Label: "Skin, in cross-section".
-  3 · 100 µm: Individual cells (sand polygons, 10–20 µm, 5–10 across). A capillary carries red blood
-      cells (library redBloodCell): biconcave discs 7–8 µm wide, NO nucleus. Between the tissue cells: a
-      macrophage (coral #FF7A6B, ~18 µm, amoeboid with ruffled edges and a kidney-shaped nucleus) and a
-      T cell (electric blue #4C8DFF, 7 µm, round, with fine microvilli fuzz and a large round nucleus
-      that fills most of the cell). Labels: "red blood cells", "macrophage", "T cell", "body cells".
-      Dashed square around the T cell and the edge of a neighboring body cell.
-  4 · 10 µm: The T cell (7 µm) beside an E. coli rod (chartreuse #B5D94A, 2 µm × 1 µm, no nucleus;
-      omit flagella, which in reality are longer than the cell). The edge of a sand body cell is on
-      one side. A few virus particles near its membrane are tiny specks (100 nm = 1% of the view) and
-      should be barely visible, which is the point. Labels: "T cell", "bacterium", "virus particles".
-      Dashed square on the body-cell membrane where the specks are.
-  5 · 1 µm: A curved stretch of body-cell membrane (sand) with 4–6 virus particles (red-coral
-      #FF4D5E). Each is a sphere ~90–100 nm across, bounded by a thin fatty envelope drawn as a fine
-      double line. Club-shaped spikes stand ~25 nm tall, about a quarter of the particle's diameter.
-      They are irregularly spaced (nearest neighbors ~25 nm apart) and tilted at varying angles; for
-      legibility, show only 6–10 around each outline (a stylized, sparse rendering). Two particles touch the membrane. Keep the styling
-      generic and label "virus particles (~100 nm)". Dashed square on part of one particle.
-  6 · 100 nm: Part of one virus particle. Its curved envelope crosses the lower part of the stage;
-      the whole particle, ~90–100 nm plus spikes, is wider than this view. Show 3–4 spikes, each
-      ~25 nm tall: a club-shaped head (~16 nm tall, ~13 nm wide) on a thin ~9 nm stalk, at varying
-      tilts. 2–3 gold antibodies (library antibody(), natural: gold with NO white outline, which is
-      reserved for drug antibodies), each ~14 nm across, bind spike heads BY THEIR ARM TIPS. Each
-      antibody is a Y of 12 compact lumps (protein "domains"): 4 per arm and 4 in the stem, with a
-      short flexible hinge where the arms meet the stem. An antibody is about 0.6× a spike's height. Label: "antibodies (~10–15 nm)". Dashed
-      square around one antibody–spike contact.
-  7 · 10 nm: Only the tip of one antibody arm (two compact domains, each a tight ball of ~110 small
-      gold beads, ~0.5 nm each) pressed against the top of a spike head (also tightly packed beads,
-      red-coral). The ~15–20 beads at the contact patch glow softly. Labels: "each bead = one amino
-      acid (<1 nm)" and "the contact: where recognition happens".
+  STOPS. 1 · a hand (fingers, thumb, palm), the index finger deep, the frame on its pad. 2 · the pad's
+  ridges, 0.5 mm apart round a whorl, with sweat pores; the fingertip's edge crosses the view. 3 · the
+  skin cut across: dead outer layer, a mosaic of living cells, dermal papillae with a capillary loop in
+  each, a vessel beneath. 4 · the papilla's top: the capillary loop with red cells in single file, the
+  basement membrane close over it with skin cells packed edge to edge above it (stop 3's mosaic, ten
+  times larger), a resident macrophage and the T cell in the dermis. 5 · the T cell (7 divisions, nucleus 83 % of its width, microvilli) measured by a bracket
+  outside it, a 2 µm bacterium (envelope 35 nm), virus specks in the frame. 6 · four particles above the
+  T cell's edge (a low horizon), not touching it; envelope, 6–10 irregular tilted spikes, RNA and protein
+  inside, no capsid; on the deep one two antibodies each hold a spike by one arm tip. 7 · the top of that
+  particle: three spikes (stalks through both leaflets), antibodies on two by one arm tip, stem away; one
+  bare; the antibody's arm tips 14 nm apart. 8 · the arm tip (two V domains packed side by side, one from
+  each chain, told apart by tone; the arm narrows where they end) on the spike head as amino-acid beads
+  0.6 nm across; six touching beads of each protein drawn deep.
 
-  SCIENCE CONSTRAINTS (do not violate): bacteria, red blood cells and viruses have no nucleus. A
-  lymphocyte's nucleus fills most of the cell. These viruses are enveloped (a membrane, not a hard
-  shell) with sparse spikes. Antibodies bind with their arm tips, never the stem. Keep these
-  ratios: an antibody is ~7× smaller than the virus diameter, a spike is ~1.5–2× an antibody's size,
-  and a T cell is ~3–4× longer than E. coli. Proteins are compact folded lumps, never straight
-  strings of beads. No faces or eyes anywhere.
-
-  CONTROLS. A full-width horizontal slider under the stage with 8 ticks labeled with the stop widths.
-  On release it snaps gently to the nearest stop, but any in-between value is allowed while dragging.
-  "−" and "+" buttons at either end step one stop. Keyboard: Left/Right arrows step and Home/End jump.
-  Do NOT capture the mouse wheel or pinch on the page. A "Take the tour" button animates z from its
-  current value to 7 over ~10 s, pausing ~1.2 s at each stop; any user input stops the tour.
-
-  READOUTS. Top-left of the stage: "Width of view: 100 µm" with a plain equivalent beneath ("a tenth
-  of a millimeter"). Bottom-right: a scale bar of fixed pixel length whose label updates
-  continuously (e.g. "20 µm").
-
-  CAPTION. Below the stage, show the caption for the nearest stop (steps 1–8 below), in an aria-live
-  polite region. Under it, add a small collapsed disclosure, closed by default: "What if a T cell
-  were your height?" When open, it shows the comparison line for the current stop (text in data).
-
-  MOBILE. Use a 4:5 portrait stage. The slider is full width; label only the 10 cm, 1 mm, 10 µm and
-  100 nm ticks and leave the others unlabeled. Buttons are at least 44 px. Keep in-stage labels at
-  least 13 px. Thin or drop labels at small sizes rather than shrinking them.
-
-  REDUCED MOTION. The slider and buttons jump between stops with a short crossfade, with no
-  continuous scaling animation. The tour is disabled.
+  CONTROLS. Play all / Pause (a tour to stop 8; any input stops it), zoom out / in one step, a slider that
+  moves continuously and settles on the nearest stop on release, a button for each stop, a horizontal
+  drag on the stage, arrows and Home / End on the slider. Readout top left: "Width of view", the value,
+  and a plain equivalent at stops. The caption is the nearest stop's step; under it, "What if a T cell were
+  your height?" (data). Hover, tap or keyboard names the parts. Reduced motion: stops only, with a short
+  crossfade, and no tour. Source line under the controls.
 steps:
   1. A hand. Each step magnifies ten times.
   2. A fingertip, showing the ridges of a fingerprint. Every part of it was built by cells.
   3. A speck of skin in cross-section: tightly packed layers of cells, with small blood vessels beneath.
-  4. Individual cells, most of them 10–20 micrometers across. Red blood cells squeeze through a capillary, and two kinds of immune cell, a large macrophage and a small T cell, move through the tissue.
+  4. Individual cells, most of them 10–20 micrometers across. Red blood cells squeeze through a capillary, and two kinds of immune cell, a large macrophage and a small T cell, sit in the tissue.
   5. A T cell, about 7 micrometers wide, beside a bacterium about 2 micrometers long. Bacteria are complete living cells, far smaller and simpler than ours. The faint specks are viruses.
-  6. Viruses at a cell's surface. Each is about 100 nanometers across, so some seventy would fit across a T cell. A virus is not a cell but genetic material in a protein coat, here wrapped in a membrane envelope studded with spikes.
+  6. Viruses beside a T cell. Each is about 100 nanometers across, so some seventy would fit across a T cell. A virus is not a cell but genetic material packed with protein, here wrapped in a membrane envelope studded with spikes: an enveloped virus, drawn with a coronavirus's sizes.
   7. Part of a single virus. Its spike proteins stand about 25 nanometers tall. Y-shaped antibodies, each about 10–15 nanometers across, have bound the spike heads with the binding sites at the tips of their arms.
-  8. The tip of one antibody arm bound to the head of one spike. Each bead is a single amino acid, less than a nanometer wide, and each protein's chain of amino acids is folded into a compact shape. Recognition happens in this contact patch, a few nanometers across.
+  8. The tip of one antibody arm bound to the head of one spike. Each bead is a single amino acid, less than a nanometer wide, and each protein's chain of amino acids is folded into a compact shape. Recognition happens in this contact patch, a few nanometers across, where some 15 to 20 amino acids on each side touch.
 data: |
   Sizes used (all approximate; nature varies):
   - Typical human body cell: ~10–20 µm across [2]
@@ -117,9 +73,11 @@ data: |
   - Resting lymphocyte (T cell): ~7 µm diameter [4]
   - Macrophage: ~15–20 µm; varies by tissue. Derived from [1]: ~600 g of macrophages / ~2×10^11 cells ≈ 3 ng per cell ≈ 2,800 µm³ ≈ 17–18 µm sphere.
   - E. coli: ~2 µm long × ~1 µm wide [2]
-  - SARS-CoV-2 virion (enveloped): ~90 nm average envelope diameter (89.8 ± 13.7 nm); spikes ~25 nm tall measured from the envelope (trimer head ~16 nm tall and ~13 nm wide, on a ~9 nm stalk); nearest-neighbor spike spacing ~24 nm; on average ~48 spikes per virion (range 25–127) [5]. The scenes draw fewer spikes than this, for legibility.
+  - SARS-CoV-2 virion (enveloped, no capsid): ~90 nm average envelope diameter (89.8 ± 13.7 nm); spikes ~25 nm tall measured from the envelope (trimer head ~16 nm tall and ~13 nm wide, on a ~9 nm stalk); nearest-neighbor spike spacing ~24 nm; about 25–50 spikes per particle (studies differ) [5]. The scenes draw fewer spikes than this, for legibility, and leave out the ~66 sugar chains (glycans) that coat each spike.
+  - The scene is a composite: a coronavirus's sizes and a bacterium beside a T cell in the skin, each drawn to scale.
   - IgG antibody: ~14.5 × 8.5 × 4 nm; antigen-binding tips ~13.7 nm apart [6]; ~1,300 amino acids folded into 12 domains of ~110 each [16]
-  - Typical protein: 3–6 nm diameter [2]; one amino acid: well under 1 nm (~110 Da)
+  - Typical protein: 3–6 nm diameter [2]; one amino acid: well under 1 nm (~110 Da; drawn as a bead about 0.6 nm across)
+  - Antibody–antigen contact: about 15–20 amino acids on each side touch, over a patch a few nm across
   "What if a T cell were your height?" (scale factor 1.7 m / 7 µm ≈ 240,000; arithmetic only):
   - stop 1–3: You would stand about 400 km tall, roughly the altitude at which the International Space Station orbits.
   - stop 4: A red blood cell would be about as wide as you are tall; a macrophage would be as tall as a giraffe (4–5 m).
@@ -127,7 +85,7 @@ data: |
   - stop 6: Each virus particle would be the size of a grape (~2.5 cm).
   - stop 7: Each antibody would be the size of a sesame seed (~3 mm).
   - stop 8: Each amino acid would be about the size of the finest grains of sand (~0.15 mm).
-alt: An interactive zoom from a human hand down to single molecules, in eight steps of ten. It passes through fingerprint ridges, a slice of skin, individual cells about 10–20 micrometers wide, a 7-micrometer T cell beside a 2-micrometer bacterium, enveloped viruses about 100 nanometers wide with sparse spikes, Y-shaped antibodies 10–15 nanometers across bound to the spike heads, and finally the amino acids where an antibody's arm tip touches its target. A scale bar and captions give the size at each step.
+alt: An interactive zoom from a human hand down to single molecules, in eight steps of ten. It passes through fingerprint ridges, a slice of skin, individual cells about 10–20 micrometers wide, a 7-micrometer T cell beside a 2-micrometer bacterium, enveloped viruses about 100 nanometers wide with sparse spikes, Y-shaped antibodies 10–15 nanometers across bound to the spike heads, and finally the amino acids where an antibody's arm tip touches its target. A ruler of ten divisions under each view, a readout of the width of view and captions give the size at each step.
 :::
 
 So an immune cell hundreds of times wider than an antibody decides whether to kill or spare another cell on the basis of contacts between molecules a few nanometers across.

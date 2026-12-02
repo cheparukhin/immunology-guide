@@ -5,6 +5,7 @@ subtitle: Your genes cannot anticipate tomorrow's pathogens, so your body makes 
 part: I
 reading_time: 27
 hero: ch03-hero
+hero_stage: focus
 ---
 
 Through the 1910s and 1920s, first in Vienna and later at the Rockefeller Institute in New York, the physician Karl Landsteiner made small chemical groups in the laboratory, attached them to proteins and injected them into animals. No animal had ever encountered these molecules, so evolution could not have prepared the immune system for them.

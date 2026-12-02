@@ -5,6 +5,7 @@ subtitle: Cancer is evolution within one body. A cancer cell is almost entirely 
 part: II
 reading_time: 24
 hero: ch06-hero
+hero_stage: focus
 ---
 
 In 2015, a team of geneticists near Cambridge, England, examined 234 small samples of normal eyelid skin, removed from four people aged 55 to 73 during routine surgery. They sequenced 74 {{gene|genes}} in which mutations are known to drive cancer. The skin was healthy.
@@ -80,8 +81,21 @@ Clonal evolution gives each tumor a family tree. Mutations from the founding cel
 title: Evolution in a patch of tissue
 goal: After using this, the reader understands that cancer arises from random mutation plus selection — most mutations are harmless passengers, rare drivers let one family of cells out-compete its neighbors, several drivers must pile up in the same lineage — and that the result is a branching family tree in which trunk mutations are in every cancer cell and branch mutations in only some.
 kind: simulation
-stage: dark
+stage: focus
 spec: |
+  FOCUS REDRAW. One block of lining tissue in oblique view: its top face is the sheet seen from above (the
+  model's hex grid, 25 × 15 sites; 15 × 14 on phones), its front face the cut edge, one cell thick on the
+  basement membrane, with the tissue beneath as the model's stroma rows under the front row. Drivers are not
+  named on the stage or in the cards: they are the 1st, 2nd and 3rd driver (APC loss alone makes a colon polyp,
+  so naming APC on a flat patch would contradict the chapter). A driver count is a look: one, a plum nucleus;
+  two, narrower, crowded cells under a raised surface; three, the cancer silhouette, called a cancer cell only
+  once its lineage is below the membrane. The first driver arises in year 26 (hits take 20–30 years). The
+  readout is a word over a meter filled to the share it names, "in this model, not measured"; the measured
+  eyelid figure and its source stand apart (§4 rule 19). Branches are lettered from A and stay shown until
+  they are in every cancer cell, when they join the trunk; at most three. The free-play tally says "in this
+  model". The model is unchanged (one seed and grid give the same numbers as before); the driver interval
+  is retuned for the smaller grids so that normal repair still makes a cancer within 80 years in about 1 run
+  in 4, and faulty repair in every run.
   SHARED PLATFORM (figure audit §2 G, §4). This figure's family tree is the reference style that
   ch11-personal-vaccine copies: a thick labeled "trunk", branches hue-shifted by at most ±25° (`shiftHue`) and
   always carrying a letter label and a hatch pattern (§4 rule 15). Cells come from the art library
@@ -102,7 +116,7 @@ spec: |
 
   TISSUE PANEL. A hexagonal grid (desktop ~44 x 28 ≈ 1,200 sites; mobile ~26 x 24 ≈ 620 — the audit flags canvas
   cost, so keep the mobile grid small and cap the frame rate there). The top ~75% of rows are
-  the epithelium. A thin, softly glowing horizontal line marks the BASEMENT MEMBRANE (label once: "boundary layer").
+  the epithelium. A thin, softly glowing horizontal line marks the BASEMENT MEMBRANE (labeled "Basement membrane").
   The bottom ~25% is STROMA: dark background with a few static spindle-shaped fibroblasts (gray-beige #9C8F80),
   scenery only. Each epithelial site holds one cell drawn as a slightly irregular rounded hexagon with a small
   nucleus.
@@ -113,19 +127,19 @@ spec: |
     3+ drivers ("cancer"): violet-magenta #B65FD8, lumpy irregular outline, large misshapen nucleus (the art
     library's cancer-cell silhouette at small scale).
   - New-mutation mark: whenever a division produces a mutation, a small pale dot swells on the daughter and fades
-    over ~400 ms — a soft pulse, never a flash. Passenger = small neutral spark; driver = a larger spark with a gold ring and a brief floating label
-    naming the gene ("APC", "KRAS", "TP53" in story mode; generic "driver" in free play).
-  - Tapping/hovering a cell opens a small card: "This cell carries N mutations: D drivers (names) and P passengers.
+    over ~400 ms — a soft pulse, never a flash. Passenger = small neutral spark; driver = a larger spark. Drivers
+    are never named by gene, in story mode or free play: they are the 1st, 2nd and 3rd driver.
+  - Tapping/hovering a cell opens a small card: "This cell carries N mutations: D drivers and P passengers.
     Its family: X cells." The cell's whole clone is outlined.
 
   MODEL (agent-based Moran-style competition on the grid; one "tick" ≈ one round of cell turnover; suggested
   parameters, tune to the targets below; provide a dev-only tuning panel behind a URL flag).
   - Homeostasis: each tick, ~2% of epithelial cells attempt to divide. A dividing cell places its daughter into a
     randomly chosen neighboring epithelial site, replacing (killing) the occupant — the tissue stays full, as a real
-    lining does. Division probability per tick = base x (1 + s)^d, where d = number of drivers, base ≈ 0.02 and
-    s ≈ 0.25 (each driver = 25% more division; exaggerated for visibility, and said so in the scientific note; tune
-    s so that a first-driver clone usually grows into a patch rather than sweeping the whole sheet).
-  - Mutation: each division gives the daughter Poisson(1) new passenger mutations (counted, not individually drawn)
+    lining does. Division rate per tick = base x a factor set by d, the number of drivers: x1.2 with one driver,
+    x1.8 with two, x2.6 with three; base ≈ 0.02 (exaggerated for visibility, and said so in the scientific note;
+    tuned so that a first-driver clone usually grows into a patch rather than sweeping the whole sheet).
+  - Mutation: each division gives the daughter Poisson(3) new passenger mutations (counted, not individually drawn)
     and, with a small probability μd, one new driver. Set μd from the timescale rather than as a fixed number: with
     "normal repair", a new driver should appear somewhere in the sheet roughly once every 3–6 "years"; "faulty repair"
     multiplies both passenger and driver rates by 10.
@@ -138,13 +152,13 @@ spec: |
   - Use a seeded RNG ("Replay" reproduces a run). Pause the loop when off-screen or the tab is hidden.
 
   FAMILY TREE PANEL. A left-to-right tree: the root (left) is "the original cell". Each node is a clone founded by a
-  driver mutation; the edge leading to it is labeled with that driver's gene name and its length grows with the
+  driver mutation and is named by the driver's order ("1st driver"), never by gene; the edge's length grows with the
   number of passengers that accumulated on it (passengers shown as small tick marks along the edge, at most ~12
   ticks per edge, then a "+N"). Node circle area ∝ current clone size; color = the cell color for that driver count.
   Extinct clones stay in the tree as hollow gray circles (history matters — most driver clones die out by chance).
   Within the cancer, sub-clones defined by new passengers + any further driver form BRANCHES: once the cancer clone
   exceeds ~150 cells, the simulation starts tracking new passenger mutations that arise in cancer cells; the
-  descendants of a cell carrying a tracked mutation form a "branch" (label B1, B2, B3…), drawn as a new edge off the
+  descendants of a cell carrying a tracked mutation form a "branch" (lettered A, B, C; at most three), drawn as a new edge off the
   cancer node only once it exceeds ~5% of the cancer — as in real sequencing, tiny branches are invisible. Branches
   may nest (a branch within a branch). They are colored by small hue shifts of violet plus a distinct hatch/dot
   pattern so they are distinguishable without color.
@@ -155,7 +169,8 @@ spec: |
 COUNTERS STRIP. Time lives in the clock HUD ("Year 48 · time compressed"), mapped so that the story-mode cancer
   appears at ~40–60 "years". Beside it, one model readout for the eyelid callback — and because it is a teaching
   model, not data, it is given in words, not a percentage (§4 rule 19): "Cells carrying a driver: about a quarter",
-  stepping through "hardly any / about one in ten / about a quarter / about a third". The measured range sits next to
+  stepping through "hardly any / about one in ten / about a fifth / about a quarter / about a third", each word's
+  band bracketing its fraction (a fifth: 13–21%; a quarter: 21–30%). The measured range sits next to
   it as the real number (§4 rule 18): "measured in normal eyelid skin: 18–32% of cells". Average mutations per cell
   and drivers in the largest family belong in the tapped-cell card instead.
 
@@ -165,17 +180,19 @@ COUNTERS STRIP. Time lives in the clock HUD ("Year 48 · time compressed"), mapp
   STORY MODE (each step plays a short scripted stretch, then holds; captions below are verbatim):
   1. Healthy tissue turns over at a steady rate. Sparks of passengers appear constantly; nothing changes visibly.
      Tree: a single root with a lengthening edge of ticks.
-  2. Script a first driver ("APC") into one cell near the center. Its family slowly enlarges into a patch. Tissue
-     still looks normal (cells keep their shape; thin violet rims only).
-  3. Script two more first-driver clones elsewhere; run until at least one of them goes extinct by chance (show it
-     turning hollow gray in the tree) while the APC patch persists. The driver readout climbs into its "about a
-     quarter" band, matching the measured eyelid range shown beside it, by the time this caption appears.
-  4. Script a second driver ("KRAS") inside the APC patch. A faster-growing sub-patch forms and bulges (cells there
-     drawn slightly crowded, as in a benign polyp). Tree: a new node branching off the APC node.
-  5. Script a third driver ("TP53") inside the KRAS patch. Its cells become violet cancer cells and begin pushing
-     through the boundary layer into the stroma (animate the line breaking where they cross). Tree: cancer node,
+  2. Script a first driver (unnamed: the 1st driver) into one cell near the center. Its family slowly enlarges into
+     a patch. Tissue still looks normal (cells keep their shape; thin violet rims only).
+  3. Script more first-driver clones elsewhere; run until at least one of them goes extinct by chance (show it
+     turning hollow gray in the tree) while the first-driver patch persists. The driver readout climbs into the
+     measured eyelid range shown beside it (about a fifth to a quarter) by the time this caption appears.
+  4. Script a second driver inside the first-driver patch. A faster-growing sub-patch forms and bulges (cells there
+     drawn narrower and crowded: a small, benign bulge, not called a polyp, since in the colon the first driver alone
+     can start one). Tree: a new node branching off the first-driver node.
+  5. Script a third driver inside the second-driver patch. Its cells become violet cancer cells and begin pushing
+     through the basement membrane into the stroma (animate the line breaking where they cross). Tree: cancer node,
      trunk highlighted.
-  6. Run on until 2–4 branches (B1–B3) exist within the cancer. Prompt the reader to tap the trunk, then a branch.
+  6. Run on until two or three branches (A–C) exist within the cancer. Prompt the reader to tap the trunk, then a
+     branch.
   7. Hand over to free play.
 
   TUNING TARGETS (more important than exact numbers):
@@ -183,8 +200,8 @@ COUNTERS STRIP. Time lives in the clock HUD ("Year 48 · time compressed"), mapp
     (roughly 1 in 4), so readers see that cancer needs several unlucky hits in one lineage. With faulty repair,
     most runs produce a cancer, and sooner.
   - Most single-driver clones remain small or die out; a few take over patches of tens to hundreds of cells.
-  - At the end of step 3 the driver readout sits in its "about a quarter" band (internally 20–30% of cells), which is
-    the range measured in normal eyelid skin (Martincorena et al. 2015: 18–32% of cells).
+  - At the end of step 3 the driver readout sits in its "about a fifth" or "about a quarter" band (internally 18–30%
+    of cells), within the range measured in normal eyelid skin (Martincorena et al. 2015: 18–32% of cells).
   - PROGRESSIVE DISCLOSURE: steps 1–5 are about the tissue, and the tree panel shows only one node per driver clone
     (no passenger tick marks, no branches). Passenger ticks and the trunk/branch view appear only at step 6, when the
     caption asks for them.
@@ -201,10 +218,10 @@ COUNTERS STRIP. Time lives in the clock HUD ("Year 48 · time compressed"), mapp
   - Reduced motion: no sparks or bulging animation; advance the simulation in larger jumps (redraw ~4 times per
     second) and let each story step jump to its end state.
 steps:
-  1. A healthy epithelium renews itself constantly: cells divide just fast enough to replace those that are lost. Every division leaves a few copying errors, and almost all are passengers that change nothing.
-  2. By chance, one cell picks up a driver mutation. Its descendants divide a little more often than their neighbors, so its clone slowly takes over a patch. The tissue still looks normal.
-  3. Most driver clones stay small, and some die out by chance. Still, in an older body, normal-looking tissue becomes a patchwork of mutant clones, like the eyelid skin.
-  4. A second driver arises inside the enlarged clone. The new subclone grows faster still and forms a small, benign bulge, like a polyp in the colon.
+  1. A healthy epithelium renews itself constantly: cells divide just fast enough to replace those that are lost. Every division leaves a few copying errors, and almost all are passengers that change nothing. The block shows the sheet from above and, at its cut edge, from the side.
+  2. By chance, one cell picks up a driver mutation. Its descendants divide a little more often than their neighbors, or are lost less often, so its clone slowly takes over a patch. The tissue still looks normal.
+  3. Most driver clones die out by chance while still small; a few grow into patches. Still, in an older body, normal-looking tissue becomes a patchwork of mutant clones, like the eyelid skin.
+  4. A second driver arises inside the enlarged clone. The new subclone grows faster still and forms a small, benign bulge. (In the colon, the first driver alone can start a polyp; this model is generic.)
   5. A third driver arises in the same lineage. Its cells now cross the boundary layer, the basement membrane, into the tissue beneath, and a growth that invades is a cancer. (Real cancers usually need between two and eight drivers.)
   6. The cancer keeps mutating as it grows, so its family tree branches. Tap the trunk: its mutations are in every cancer cell. Tap a branch: its mutations are in only some.
   7. Run it yourself: with normal DNA repair, most runs never produce a cancer, because several rare hits must land in the same lineage. Switch repair to faulty and the simulation's mutation rate rises tenfold, so most runs end in cancer, and sooner.

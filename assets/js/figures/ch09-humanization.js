@@ -1,65 +1,370 @@
-// ch09-humanization — "From mouse to human, one part at a time" (Chapter 9). Build task F9.
+// ch09-humanization · Figure 9.1 "From mouse to human, one part at a time", on the Focus kit (assets/js/focus/).
 //
-// One idea: the grip lives in six tiny loops at each arm tip; everything else is a swappable frame.
-// One drug antibody (library antibody(), 12 domains, white outline) grips one target on a strip of
-// cancer-cell membrane with its right tip; a permanent magnifier shows the six loops closing around
-// the target head. A 4-stop slider (also four buttons) swaps mouse parts (slate + hatch, library
-// origin:'mouse') for human ones by sweeping gold up from the stem; the grip never changes, fewer
-// anti-drug antibodies (natural antibodies, gold, no outline) stick, and the name chip updates.
-import { antibody, antibodyTips, antigen, cancerCell, cellInfo, rayHit, PALETTE, mix } from '../art/index.js';
+// One drug antibody stands upright as a Y, one arm's end on its target, a circle-headed protein on the
+// cancer cell's surface. It never moves. Each part is hatched slate where it is mouse protein and the
+// guide's antibody sand where it is human, so at the last stop it looks like the patient's own
+// antibodies beside it, ink outline and dark hinge (the kit's drug sign) aside. Those antibodies, the
+// same molecule at the same scale, cap only what is still slate: five at mouse (both arms, the hinge
+// region, the stem), two at chimeric (the variable regions), one at humanized (the free arm's mouse
+// loops), one paler at fully human (its loops are a shape new to the body). A loupe on the bound end
+// shows the six loops that form
+// the binding site round the target's head: four under it, two beside it, mouse slate until the fully
+// human stop, where a new antibody's own loops, a different set, take their place.
+//
+// Stops (a four-stop slider, also four buttons): mouse, chimeric, humanized, fully human. A change
+// recolours the domains in place, stem first, arm ends last; an antibody whose footing turned human backs
+// out along its arm and leaves, and comes back on the way back. The example drug's name (source letters
+// heavy and underlined) and two word meters appear at the first change. Captions are the draft's steps
+// (content/drafts/09-antibodies.md), one per stop. Hover, tap or keyboard names each part (F.namer).
+// Nothing moves on its own; reduced motion and an off-screen figure land on the end state.
+//
+// Parts the kit lacks, drawn here in its grammar (kit requests):
+//   igg()      ch03-antibody's igg, copied unchanged: each heavy chain's own hinge strand, disulfide rungs
+//   mouse look an origin per domain on igg (the kit's mouse tone plus a hatch, FIGURE-AUDIT §4 rule 9),
+//              painted here over the kit's domains and hinge strands (drawDrug, hatch)
+//   loops()    CDR loops as short knobs on the variable domains' ends, leaning onto a round target
+//              (the accuracy read: real loops form a fairly flat site, not stalked hairpins)
+//   tier()     a word meter: a name in caps, three steps, the level as a word
+import * as F from '../focus/index.js';
 
 const ID = 'ch09-humanization';
-const DEG = Math.PI / 180;
-const WHITE = '#FFFFFF';
-const r2 = (v) => Math.round(v * 100) / 100;
-const dirv = (a) => [Math.cos(a * DEG), Math.sin(a * DEG)];
-const angOf = (dx, dy) => Math.atan2(dy, dx) / DEG;
-const SLATE = PALETTE.mouse;
+const { INK, ROLE, IG, el, g, fx, mix } = F;
+const D2R = Math.PI / 180;
+const vec = (a) => [Math.sin(a * D2R), -Math.cos(a * D2R)];
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
-const STATES = [
-  { id: 'mouse', label: 'Mouse', year: '1986', origin: 'mouse', name: ['ibritum', 'o', 'mab'], drug: 'ibritumomab',
-    reaction: { word: 'High', pct: 90 } },
-  { id: 'chimeric', label: 'Chimeric', year: '1994', origin: 'chimeric', name: ['ritu', 'xi', 'mab'], drug: 'rituximab',
-    reaction: { word: 'Lower', pct: 52 } },
-  { id: 'humanized', label: 'Humanized', year: '1997', origin: 'humanized', name: ['trastu', 'zu', 'mab'], drug: 'trastuzumab',
-    reaction: { word: 'Low', pct: 20 } },
-  { id: 'human', label: 'Fully human', year: '2002', origin: 'human', name: ['daratum', 'u', 'mab'], drug: 'daratumumab',
-    reaction: { word: 'Low', pct: 20 } },
-];
-const KEY = [['o', 'mouse'], ['xi', 'chimeric'], ['zu', 'humanized'], ['u', 'human']];
+// ------------------------------------------------------------------ the molecule, in nm (k = 1)
+const FAB1 = -48, FAB2 = 48, FC = 180;          // compass angles of the drug's free arm, bound arm and Fc
+const LNM = 1 + 2 * IG.h + IG.gap;               // hinge to the arm's end: 9.5 nm
+const LAT = IG.w / 2 + 0.08;                     // a column's centre from the arm's axis
+const SIDE = LAT + IG.w / 2;                     // a column's outer face
+const ROW = [-(1 + IG.h / 2), -(1 + 1.5 * IG.h + IG.gap)];   // centre of the constant (0) and variable (1) rows
+const HEAD = { R: 1.7, c: 1.8 };                 // the target's head (the kit antigen's radius) and its centre past the arm's end
 
-// Where anti-drug antibodies stick, per state (ids of SITES below). Mostly on mouse-rendered parts.
-const ADA_SETS = [
-  ['tipL', 'vlL', 'fcL2', 'ch1R', 'vhL', 'fcR3', 'clL', 'vhR', 'fcL3', 'fcR2'],    // mouse: ~10, all over
-  ['tipL', 'vlL', 'vhL', 'vhR'],                                                   // chimeric: 4, on the arm tips
-  ['tipL', 'tipL2'],                                                               // humanized: 1–2, at the loops
-  ['tipL'],                                                                        // fully human: now and then one
+const M = 'mouse', HU = 'human';
+const STOPS = [
+  { id: 'mouse', label: 'Mouse', year: '1986', name: ['ibritum', 'o', 'mab'], drug: 'ibritumomab', kind: 'mouse', react: [3, 'High'], c: M, v: M, loops: M },
+  { id: 'chimeric', label: 'Chimeric', year: '1994 (a\u00a0fragment)', name: ['ritu', 'xi', 'mab'], drug: 'rituximab', kind: 'chimeric', react: [2, 'Medium'], c: HU, v: M, loops: M },
+  { id: 'humanized', label: 'Humanized', year: '1997', name: ['trastu', 'zu', 'mab'], drug: 'trastuzumab', kind: 'humanized', react: [1, 'Low'], c: HU, v: HU, loops: M, specks: true },
+  { id: 'human', label: 'Fully human', year: '2002', name: ['daratum', 'u', 'mab'], drug: 'daratumumab', kind: 'human', react: [1, 'Low'], c: HU, v: HU, loops: HU },
 ];
 
+// where a patient's antibody can land: [part, x, y] in that part's frame (nm; -y runs out along it)
+const ANCHOR = {
+  tip1: ['fab1', 0, -(LNM + 0.5)], fcEnd: ['fc', 0, -(LNM + 0.1)], VL1: ['fab1', -SIDE, ROW[1]], VH1: ['fab1', SIDE, ROW[1]], CL1: ['fab1', -SIDE, ROW[0]],
+  VL2: ['fab2', SIDE, ROW[1]], CL2: ['fab2', SIDE, ROW[0]],
+  CH2L: ['fc', SIDE, ROW[0]], CH2R: ['fc', -SIDE, ROW[0]], CH3L: ['fc', SIDE, ROW[1]], CH3R: ['fc', -SIDE, ROW[1]],
+};
+const PART_ANG = { fab1: FAB1, fab2: FAB2, fc: FC };
+function partPt(H, s, part, lx, ly) {
+  const a = PART_ANG[part] * D2R, c = Math.cos(a), sn = Math.sin(a);
+  return [H[0] + s * (lx * c - ly * sn), H[1] + s * (lx * sn + ly * c)];
+}
+// the light chain lies on the outside of each arm (the kit's rule)
+function heavySign(a, other) { const vo = vec(other); return Math.cos(a * D2R) * vo[0] + Math.sin(a * D2R) * vo[1] > 0 ? 1 : -1; }
+
+// ------------------------------------------------------------------ layouts (1 unit = 1 px)
+const LAYOUTS = { desktop: { w: 1152, h: 740 }, tablet: { w: 600, h: 900 }, compact: { w: 328, h: 1010 } };
+// The patient's antibodies, per layout: anchor, the compass direction their binding arm points in,
+// which way the rest turns (side), the half-angle of their Y, and the stops they hold on (placed with
+// a capsule-overlap search so none touches another, the drug's other parts, the loupe or a label).
+const ADA_OP = [0.4, 0.4, 0.4, 0.32];   // context; the last one paler: "now and then"
+// Text places are [x, y, anchor]; lp: the loupe's labels (absolute; their leaders reach into it).
+function geom(name) {
+  if (name === 'compact') {
+    return {
+      s: 10, H: [164, 262], mth: 12, cell: { rad: 150, a1: 205, dx: 8 },
+      cellCaps: [316, 92, 'end'],
+      loupe: { c: [164, 654], r: 86, sm: 26 }, hair: 321,
+      lp: { target: [316, 646, 'end'], loops: [164, 764, 'middle'], specks: [12, 528, 'start'] },
+      drugLab: [150, 152, 'middle'], human: [188, 420, 'start'],
+      ada: { many: [12, 512, 'start'], one: [12, 404, 'start'] },
+      name: [16, 822], meters: { x: 16, y: 920, row: true },
+      adas: [
+        { id: 'T', at: 'tip1', dir: 147, side: 1, half: 24, on: [1, 1, 1, 1] },
+        { id: 'W', at: 'VL2', dir: 288, side: 1, half: 24, on: [1, 1, 0, 0] },
+        { id: 'C', at: 'CL1', dir: 77, side: 1, half: 42, on: [1, 0, 0, 0] },
+        { id: 'R', at: 'CH2R', dir: 325, side: 1, half: 42, on: [1, 0, 0, 0] },
+        { id: 'B', at: 'fcEnd', dir: 45, side: 1, half: 24, on: [1, 0, 0, 0] },
+      ],
+    };
+  }
+  if (name === 'tablet') {
+    return {
+      s: 13, H: [250, 330], mth: 16, cell: { rad: 150, a1: 205, dx: 14 },
+      cellCaps: [584, 132, 'end'],
+      loupe: { c: [478, 590], r: 96, sm: 30 },
+      lp: { target: [588, 470, 'end'], loops: [478, 718, 'middle'], specks: [370, 700, 'end'] },
+      drugLab: [250, 150, 'middle'], human: [40, 560, 'start'],
+      ada: { many: [16, 680, 'start'], one: [16, 340, 'start'] },
+      name: [24, 790], meters: { x: 330, y: 776 },
+      adas: [
+        { id: 'T', at: 'tip1', dir: 137, side: 1, half: 26, on: [1, 1, 1, 1] },
+        { id: 'W', at: 'VL2', dir: 283, side: 1, half: 26, on: [1, 1, 0, 0] },
+        { id: 'C', at: 'CL1', dir: 77, side: 1, half: 26, on: [1, 0, 0, 0] },
+        { id: 'R', at: 'CH2R', dir: 305, side: -1, half: 38, on: [1, 0, 0, 0] },
+        { id: 'B', at: 'fcEnd', dir: 40, side: 1, half: 38, on: [1, 0, 0, 0] },
+      ],
+    };
+  }
+  return {
+    s: 15, H: [440, 380], mth: 18, cell: { rad: 140, a1: 200, dx: 18 },
+    cellCaps: [830, 100, 'middle'],
+    loupe: { c: [972, 352], r: 120, sm: 36 },
+    lp: { target: [1066, 492, 'start'], loops: [968, 508, 'middle'], specks: [846, 476, 'end'] },
+    drugLab: [440, 178, 'middle'], human: [500, 560, 'start'],
+    ada: { many: [24, 572, 'start'], one: [24, 392, 'start'] },
+    name: [24, 40], meters: { x: 832, y: 628 },
+    adas: [
+      { id: 'T', at: 'tip1', dir: 92, side: -1, half: 30, on: [1, 1, 1, 1] },
+      { id: 'W', at: 'VL2', dir: 288, side: 1, half: 30, on: [1, 1, 0, 0] },
+      { id: 'C', at: 'CL1', dir: 62, side: 1, half: 42, on: [1, 0, 0, 0] },
+      { id: 'R', at: 'CH2R', dir: 315, side: -1, half: 42, on: [1, 0, 0, 0] },
+      { id: 'B', at: 'fcEnd', dir: 30, side: 1, half: 42, on: [1, 0, 0, 0] },
+    ],
+  };
+}
+
+// ------------------------------------------------------------------ the mouse look (kit request)
+const MT = F.tone('mouse'), MR = F.ramp('mouse');
+const MOUSE = {
+  H: { lit: MT.lit, sh: MT.sh, line: INK.type },
+  L: { lit: mix(MT.lit, MR.wash, 0.38), sh: mix(MT.sh, MR.wash, 0.38), line: INK.type },
+  hatch: MR.rim, rim: MR.rim, core: MR.body, text: MT.text,
+};
+const HUMAN_TEXT = ROLE.drug.text, AB_TEXT = ROLE.ab.text, TARGET_TEXT = ROLE.antigen.text, CANCER_TEXT = F.tone('cancer').text;
+
+/** a hatch inside one domain: "/" strokes on the page whatever the arm's angle */
+function hatch(pg, { cx, cy, w, h, a, pitch, sw }) {
+  const id = F.uid(pg, 'ht');
+  const cp = el('clipPath', { id }, pg);
+  el('path', { d: F.rrect(cx, cy, w - 1.2, h - 1.2, w * 0.4 - 0.6) }, cp);
+  const th = (-45 - a) * D2R, dx = Math.cos(th), dy = Math.sin(th), nx = -dy, ny = dx;
+  const R = Math.hypot(w, h) / 2 + 2, n = Math.ceil(R / pitch);
+  let d = '';
+  for (let i = -n; i <= n; i++) {
+    const ox = cx + nx * i * pitch, oy = cy + ny * i * pitch;
+    d += `M${fx(ox - dx * R)},${fx(oy - dy * R)}L${fx(ox + dx * R)},${fx(oy + dy * R)}`;
+  }
+  el('path', { d, fill: 'none', stroke: MOUSE.hatch, 'stroke-width': sw, opacity: 0.62, 'clip-path': `url(#${id})` }, pg);
+}
+
+/**
+ * The kit's igg with each heavy chain's own hinge, copied unchanged from ch03-antibody.js (kit request
+ * there: igg({ hinge: 'paired' })). The kit runs all four heavy-chain strands into the hinge point,
+ * which reads as one shared chain. Here each heavy chain's strand leaves its own CH1 and runs down a
+ * short leg beside the other chain's to its own CH2, and disulfide bonds (rungs in the chain's line)
+ * join the two legs. Same options as F.igg.
+ */
+function igg(p, o) {
+  const ab = F.igg(p, o);
+  const strands = ab.grp.firstElementChild;
+  if (!strands || strands.tagName !== 'g' || ![...strands.children].every((c) => c.tagName === 'line')) return ab;
+  strands.replaceChildren();
+  const { s = 10, k = 0.6, fab1 = -58, fab2 = 58, fc = 180, variant = 'drug' } = o;
+  const role = ROLE[variant === 'drug' ? 'drug' : 'ab'];
+  const H = ab.at.hinge, off = 1.0 * s, lat = (IG.w * k * s) / 2 + 0.08 * s;
+  const at = (a, cx, cy) => { const ca = Math.cos(a * D2R), sa = Math.sin(a * D2R); return [H[0] + cx * ca - cy * sa, H[1] + cx * sa + cy * ca]; };
+  // each arm's heavy column (the kit's rule: the light chain on the outside), at its base
+  const armBase = (a, other) => {
+    const vo = vec(other), side = Math.cos(a * D2R) * vo[0] + Math.sin(a * D2R) * vo[1] > 0 ? 1 : -1;
+    return at(a, side * lat, -off);
+  };
+  const u = vec(fc), nx = [Math.cos(fc * D2R), Math.sin(fc * D2R)];
+  const tops = [at(fc, -lat, -off), at(fc, lat, -off)];
+  const dl = 0.36 * s, e1 = 0.35 * s, sw = 0.3 * s;
+  const bases = [armBase(fab1, fab2), armBase(fab2, fab1)];
+  // the legs start under the CH1 domains (hidden), so each strand leaves its own CH1
+  const e0 = Math.min(...bases.map((b) => (b[0] - H[0]) * u[0] + (b[1] - H[1]) * u[1])) - 0.25 * s;
+  // one strand each side of the Fc's axis, to the CH2 on that side, so they never cross
+  const legs = [];
+  for (const side of [-1, 1]) {
+    const top = tops[side > 0 ? 1 : 0];
+    const leg = (t) => [H[0] + side * dl * nx[0] + t * u[0], H[1] + side * dl * nx[1] + t * u[1]];
+    const pts = [leg(e0), leg(e1), top];
+    el('path', { d: 'M' + pts.map(([x, y]) => `${fx(x)},${fx(y)}`).join('L'), fill: 'none', stroke: role.sh, 'stroke-width': fx(sw), 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, strands);
+    legs.push(leg);
+  }
+  // the disulfide bonds between the legs, under the strands so only the rung between them shows
+  const bw = Math.max(1, 0.14 * s);
+  if (2 * dl - sw >= 3) {
+    for (const t of [-0.24 * s, 0.14 * s]) {
+      const [P, Q] = legs.map((l) => l(t));
+      strands.prepend(el('line', { x1: fx(P[0]), y1: fx(P[1]), x2: fx(Q[0]), y2: fx(Q[1]), stroke: role.line, 'stroke-width': fx(bw), 'stroke-linecap': 'round' }));
+    }
+  }
+  return ab;
+}
+
+// ------------------------------------------------------------------ CDR loops (kit request)
+// Six short loops per arm end: three on VH, three on VL, at these distances from the arm's axis (nm).
+// The drug's mouse set and its fully human set differ in spacing and width (the human set's widths vary
+// loop by loop): a human antibody picked from human genes has loops of its own. Both sets keep within
+// 1.6 nm of the axis and no human loop stands taller than the tallest mouse one (hmax), so each leans
+// onto the target's head and is as tall as the gap to it: four sit under the head and the outer two
+// beside it, in both sets. The free arm carries the same site, empty.
+const LOOPSETS = {
+  mouse: { H: [0.45, 1.05, 1.62], L: [0.45, 1.05, 1.62], w: 0.3, sw: 0.15 },
+  human: { H: [0.32, 0.9, 1.5], L: [0.48, 1.06, 1.6], wH: [0.42, 0.34, 0.4], wL: [0.36, 0.38, 0.3], w: 0.38, sw: 0.16, hmax: 0.73 },
+  ada: { H: [0.45, 1.05, 1.62], L: [0.45, 1.05, 1.62], w: 0.3, sw: 0.15, upright: 0.42 },
+};
+function loopGeom(set, sH) {
+  const S = LOOPSETS[set], out = [];
+  const C = [0, -(LNM + HEAD.c)];
+  for (const ch of ['H', 'L']) {
+    const sign = ch === 'H' ? sH : -sH;
+    S[ch].forEach((xa, i) => {
+      const w = S['w' + ch]?.[i] ?? S.w;
+      const d0 = Math.abs(xa - LAT), r0 = IG.w * 0.4;
+      const drop = d0 <= IG.w / 2 - r0 ? 0 : r0 - Math.sqrt(Math.max(0, r0 * r0 - (d0 - (IG.w / 2 - r0)) ** 2));
+      const x = sign * xa, y = -LNM + drop + 0.06;
+      if (S.upright) { out.push({ x, y, w, h: S.upright, tilt: 0, ch }); return; }
+      const dx = C[0] - x, dy = C[1] - y;
+      out.push({ x, y, w, h: clamp(Math.hypot(dx, dy) - HEAD.R - 0.04, 0.28, S.hmax ?? 0.95), tilt: Math.atan2(-dx, -dy) / D2R, ch });
+    });
+  }
+  return out;
+}
+/** a short loop: an arch standing on (x, y), legs w apart, h tall, leaning by tilt (deg; + leans to -x) */
+function archPath(x, y, w, h, tilt) {
+  const c = Math.cos(tilt * D2R), sn = Math.sin(tilt * D2R), a = w / 2, k = Math.max(0, h - a) * 1.3 + a * 1.33;
+  const map = ([px, py]) => `${fx(x + px * c - py * sn)},${fx(y - (px * sn + py * c))}`;
+  return `M${map([-a, 0])}C${map([-a, k])} ${map([a, k])} ${map([a, 0])}`;
+}
+/** the loops of one arm end, drawn in the arm's frame (origin at the hinge, the arm along -y) */
+function loops(p, s, set, sH, variant = 'drug') {
+  const S = LOOPSETS[set];
+  const sw = Math.max(1.6, S.sw * s);
+  for (const L of loopGeom(set, sH)) {
+    const d = archPath(L.x * s, L.y * s, L.w * s, L.h * s, L.tilt);
+    if (set === 'mouse') {
+      el('path', { d, fill: 'none', stroke: MOUSE.rim, 'stroke-width': fx(sw * 1.84), 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, p);
+      el('path', { d, fill: 'none', stroke: MOUSE.core, 'stroke-width': fx(sw * 0.62), 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, p);
+    } else {
+      const chain = variant === 'drug' ? (L.ch === 'H' ? 'drug' : 'drugL') : L.ch === 'H' ? 'ab' : 'abL';
+      F.loop(p, d, sw, chain);
+    }
+  }
+}
+/** a few mouse framework amino acids beside the loops (humanized): slate discs on the V domains */
+function specks(p, s, sH) {
+  const r = Math.max(2.4, 0.2 * s);
+  for (const [x, y] of [[sH * 0.72, -LNM + 0.85], [sH * 1.78, -LNM + 1.35], [-sH * 1.12, -LNM + 0.95]]) {
+    el('circle', { cx: fx(x * s), cy: fx(y * s), r: fx(r), fill: MOUSE.H.lit, stroke: MOUSE.rim, 'stroke-width': fx(Math.max(0.9, 0.05 * s)) }, p);
+  }
+}
+
+/**
+ * The drug: the kit's drug IgG (ink outline, its knot on the hinge) at k = 1, hinge at `at`, with a mouse
+ * look painted over every domain and both hinge strands, and both loop sets and the framework discs on
+ * each arm's end. The mouse looks and loop sets are collected in O by when they turn: c3 (CH3), c2
+ * (CH2), c1 (CH1, CL and the hinge strands), v (VH, VL), loopsM, loopsH, specks.
+ */
+function drawDrug(p, { at, s, O, reg }) {
+  const ab = igg(p, { at, s, k: 1, fab1: FAB1, fab2: FAB2, fc: FC, variant: 'drug', labels: false });
+  const strands = ab.grp.firstElementChild;
+  const pgs = [...ab.grp.children].filter((c) => c.hasAttribute('transform'));   // fab1, fab2, fc
+  const w = IG.w * s, h = IG.h * s, lat = LAT * s;
+  const lw = Math.max(1, Math.min(1.5, 0.1 * s));
+  const hp = { pitch: clamp(0.34 * s, 4.2, 8.5), sw: clamp(0.06 * s, 0.9, 1.5) };
+  // the hinge strands in the mouse tone, over the kit's (the rungs stay under both)
+  const ms = g(strands);
+  for (const path of strands.querySelectorAll(':scope > path')) { const c = path.cloneNode(); c.setAttribute('stroke', MOUSE.H.sh); ms.append(c); }
+  O.c1.push(ms);
+  reg?.(ab.knot || strands, 'hinge');
+  [[pgs[0], FAB1, FAB2], [pgs[1], FAB2, FAB1], [pgs[2], FC, null]].forEach(([pg, a, other]) => {
+    const fc = other == null;
+    const sH = fc ? 1 : heavySign(a, other);
+    const cols = fc ? [[-lat, 'H'], [lat, 'H']] : [[sH * lat, 'H'], [-sH * lat, 'L']];
+    const doms = [...pg.children];
+    cols.forEach(([cx, ch], ci) => {
+      for (let r = 0; r < 2; r++) {
+        const dg = doms[ci * 2 + r];
+        const cy = (ROW[r]) * s;
+        const o = g(dg);
+        F.igDomain(o, { cx, cy, w, h, role: MOUSE[ch], line: true, lw, turn: a });
+        hatch(o, { cx, cy, w, h, a, ...hp });
+        O[fc ? (r ? 'c3' : 'c2') : r ? 'v' : 'c1'].push(o);
+        if (!fc) reg?.(dg, r ? (ch === 'H' ? 'vh' : 'vl') : ch === 'H' ? 'ch1' : 'cl');
+      }
+    });
+    if (fc) reg?.(pg, 'fc');
+  });
+  // each arm's end: both loop sets (one shown) and the framework discs
+  const top = g(p);
+  for (const [a, other] of [[FAB1, FAB2], [FAB2, FAB1]]) {
+    const ag = g(top, { transform: `translate(${fx(at[0])},${fx(at[1])}) rotate(${fx(a)})` });
+    const sH = heavySign(a, other);
+    const sp = g(ag);
+    specks(sp, s, sH);
+    O.specks.push(sp);
+    reg?.(sp, 'specks');
+    const lw2 = g(ag);
+    const mL = g(lw2), hL = g(lw2);
+    loops(mL, s, 'mouse', sH);
+    loops(hL, s, 'human', sH);
+    O.loopsM.push(mL); O.loopsH.push(hL);
+    reg?.(lw2, 'loops');
+  }
+  return ab;
+}
+
+/** one of the patient's antibodies, the same molecule at the same scale, its binding arm's loops on `touch` */
+function drawADA(p, { touch, dir, side, half, s }) {
+  const reach = (LNM + 0.48) * s, v = vec(dir);
+  const H = [touch[0] - v[0] * reach, touch[1] - v[1] * reach];
+  const fab2 = dir + 2 * side * half, fc = dir + side * half + 180;
+  const w = g(p), inner = g(w);
+  igg(inner, { at: H, s, k: 1, fab1: dir, fab2, fc, variant: 'antibody', labels: false });
+  for (const [a, o] of [[dir, fab2], [fab2, dir]]) {
+    loops(g(inner, { transform: `translate(${fx(H[0])},${fx(H[1])}) rotate(${fx(a)})` }), s, 'ada', heavySign(a, o), 'antibody');
+  }
+  return { w, H, v, reach, fab2, fc };
+}
+
+/** a word meter: NAME in caps, three steps filled to `level`, the level's word (kit request). → group */
+function tier(p, { x, y, word, level, of = 3 }) {
+  const grp = g(p);
+  const tw = 22, th = 9, gap = 4;
+  for (let i = 0; i < of; i++) {
+    el('rect', { x: x + i * (tw + gap), y, width: tw, height: th, rx: 2, fill: i < level ? INK.type2 : 'none', stroke: i < level ? INK.type2 : INK.lead, 'stroke-width': 1 }, grp);
+  }
+  F.text(grp, x + of * (tw + gap) + 8, y + th, word, 'fk-name', { fill: INK.type });
+  return grp;
+}
+
+/** the cancer cell's edge: a flat membrane whose left end curves up off the plate */
+function cellEdge(p, L, { my, mth, xa, rad, a1 }) {
+  const t = F.tone('cancer', 'context'), mt = F.membraneTone('cancer', 'context');
+  const grp = g(p);
+  const end = F.polar(xa, my - rad, rad, a1);
+  el('path', { d: `M${fx(L.x1 + 2)},-2L${fx(L.x1 + 2)},${fx(my)}L${fx(xa)},${fx(my)}A${rad},${rad} 0 0 1 ${fx(end[0])},${fx(end[1])}L${fx(end[0])},-2Z`, fill: t.wash, class: 'fk-ground' }, grp);
+  F.membrane(grp, xa, L.x1 + 2, my, mth, mt);
+  F.arcMembrane(grp, xa, my - rad, rad, 90, a1, mth, mt);
+  return grp;
+}
+
+// ------------------------------------------------------------------ name cards (hover, tap, keyboard)
+const here = (o) => ` Here: ${o === M ? 'mouse' : 'human'} protein.`;
+const NAMES = {
+  vh: (st) => ['VH domain', `The heavy chain’s variable domain. Three of the six loops sit on its end.${here(st.v)}`, 'v'],
+  vl: (st) => ['VL domain', `The light chain’s variable domain. The other three loops sit on its end.${here(st.v)}`, 'v'],
+  ch1: (st) => ['CH1 domain', `The heavy chain’s first constant domain.${here(st.c)}`, 'c'],
+  cl: (st) => ['CL domain', `The light chain’s constant domain; with VL it makes the light chain.${here(st.c)}`, 'c'],
+  fc: (st) => ['Fc region', `CH2 and CH3 of both heavy chains, the antibody’s stem.${here(st.c)}`, 'c'],
+  hinge: (st) => ['Hinge', `Where the two heavy chains join, drawn dark: the guide’s sign for a drug antibody.${here(st.c)}`, 'c'],
+  loops: (st) => ['CDR loops', `Three per chain at each arm’s end; together they form the binding site.${here(st.loops)}`, 'loops'],
+  specks: () => ['Mouse amino acids', 'A few kept in the human framework to hold the mouse loops in shape.', 'specks'],
+  target: () => ['Target', 'A protein on the cancer cell’s surface. Each example drug binds a different one.', 'target'],
+  ada: () => ['Anti-drug antibody', 'One of the patient’s own antibodies, made against the drug. It binds a part the body treats as foreign, and can clear or block the drug.', 'ada'],
+  cell: () => ['Cancer cell', 'Its surface carries the target.', 'cell'],
+};
+const FILL = { specks: MOUSE.text, target: TARGET_TEXT, ada: AB_TEXT, cell: CANCER_TEXT };
+// a part's name takes the mouse slate or the human sand, as it is drawn at this stop
+const fillOf = (key, st) => (['v', 'c', 'loops'].includes(key) ? (st[key] === M ? MOUSE.text : HUMAN_TEXT) : FILL[key] || INK.type);
+
+// ------------------------------------------------------------------ controls (the live figure's slider and buttons)
 const CSS = `
-[data-figure="${ID}"] .hz-panel { font-family: var(--font-ui); color: var(--ink-2); }
-[data-figure="${ID}"] .hz-name { margin: 0; font-family: var(--font-display); font-variation-settings: var(--fraunces-soft);
-  font-size: 1.85rem; line-height: 1.15; font-weight: 480; color: var(--ink); letter-spacing: 0.005em; }
-[data-figure="${ID}"] .hz-name .dot { color: var(--ink-3); padding: 0 0.04em; }
-[data-figure="${ID}"] .hz-name strong { font-weight: 760; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.16em; color: var(--ink); }
-[data-figure="${ID}"] .hz-key { margin: 0.45rem 0 0; font-size: var(--text-xs); line-height: 1.5; color: var(--ink-3); }
-[data-figure="${ID}"] .hz-key b { color: var(--ink); font-weight: 650; }
-[data-figure="${ID}"] .hz-foot { margin: 0.35rem 0 0; font-size: var(--text-2xs); line-height: 1.45; color: var(--ink-3); }
-[data-figure="${ID}"] .hz-meter { margin-top: 0.95rem; }
-[data-figure="${ID}"] .hz-meter__head { display: flex; justify-content: space-between; gap: 0.6rem; align-items: baseline;
-  font-size: var(--text-xs); font-weight: 560; color: var(--ink-2); }
-[data-figure="${ID}"] .hz-meter__word { font-weight: 680; color: var(--ink); white-space: nowrap; }
-[data-figure="${ID}"] .hz-meter__track { position: relative; height: 0.5rem; margin-top: 0.35rem; border-radius: 999px; background: var(--rule); overflow: hidden; }
-[data-figure="${ID}"] .hz-meter__fill { position: absolute; inset: 0 auto 0 0; border-radius: inherit; transition: width var(--dur-4) var(--ease-in-out); }
-[data-figure="${ID}"] .hz-meter--grip .hz-meter__fill { background: var(--c-antibody-deep, #B98320); }
-[data-figure="${ID}"] .hz-meter--react .hz-meter__fill { background: var(--c-inhibit-deep, #C23B40); }
-:root[data-theme="dark"] [data-figure="${ID}"] .hz-meter--grip .hz-meter__fill { background: var(--c-antibody); }
-:root[data-theme="dark"] [data-figure="${ID}"] .hz-meter--react .hz-meter__fill { background: var(--c-inhibit); }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) [data-figure="${ID}"] .hz-meter--grip .hz-meter__fill { background: var(--c-antibody); }
-  :root:not([data-theme="light"]) [data-figure="${ID}"] .hz-meter--react .hz-meter__fill { background: var(--c-inhibit); } }
-[data-figure="${ID}"] .hz-tag { display: inline-block; margin-top: 0.85rem; font-size: var(--text-2xs); font-weight: 650; letter-spacing: var(--tracking-caps); text-transform: uppercase; color: var(--ink-3); }
-[data-figure="${ID}"] .hz-panel.is-fresh { animation: hz-in var(--dur-4) var(--ease-out); }
-@keyframes hz-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 [data-figure="${ID}"] .hz-ctl { flex: 1 1 100%; min-width: 0; font-family: var(--font-ui); }
 [data-figure="${ID}"] .hz-ctl .slider { --thumb: 1.25rem; width: 100%; }
 [data-figure="${ID}"] .hz-ctl .slider__input { width: calc(75% + var(--thumb)); margin-left: calc(12.5% - var(--thumb) / 2); }
@@ -70,430 +375,297 @@ const CSS = `
 [data-figure="${ID}"] .hz-stop:hover { background: var(--paper-3); color: var(--ink); }
 [data-figure="${ID}"] .hz-stop[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); color: var(--ink); }
 [data-figure="${ID}"] .hz-stop:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+[data-figure="${ID}"] .hz-stop:disabled { cursor: default; }
 [data-figure="${ID}"] .hz-stop__name { font-size: var(--text-xs); font-weight: 620; line-height: 1.2; text-align: center; }
-[data-figure="${ID}"] .hz-stop__year { font-size: var(--text-2xs); font-variant-numeric: tabular-nums; color: var(--ink-3); }
+[data-figure="${ID}"] .hz-stop__year { font-size: var(--text-2xs); font-variant-numeric: tabular-nums; color: var(--ink-3); text-align: center; line-height: 1.25; }
 [data-figure="${ID}"] .hz-note { margin: 0.45rem 0 0; font-size: var(--text-2xs); line-height: 1.45; color: var(--ink-3); text-align: center; }
+[data-figure="${ID}"] .hz-note b { color: var(--ink-2); font-weight: 650; }
+[data-figure="${ID}"] .hz-labels { transition: opacity 0.2s ease-out; }
+[data-figure="${ID}"] .hz-labels.is-off { opacity: 0; }
+@media (prefers-reduced-motion: reduce) { [data-figure="${ID}"] .hz-labels { transition: none; } }
 `;
 function injectCSS() {
   if (document.getElementById(`${ID}-css`)) return;
-  const s = document.createElement('style');
-  s.id = `${ID}-css`;
-  s.textContent = CSS;
-  document.head.append(s);
+  const st = document.createElement('style');
+  st.id = `${ID}-css`;
+  st.textContent = CSS;
+  document.head.append(st);
 }
 
-export default function mount(fig, ctx) {
+export default async function mount(fig, ctx) {
   injectCSS();
   const gsap = ctx.gsap;
-  const S = (tag, attrs, parent) => ctx.svg(tag, attrs, parent);
+  let stop = 0, revealed = false, tl = null, V = null;
+  if ((ctx.steps?.length || 0) < 4) console.warn(`[figure ${ID}] expects 4 captions in the draft's steps, got ${ctx.steps?.length || 0}`);
 
-  let state = 0;
-  let compact = ctx.compact;
-  let revealed = false;           // name chip + meters fade in on the first slider move
-  let G = null;                   // current geometry + layers
-  const live = [];                // running tweens (killed on re-render / state jumps)
-
-  ctx.setAspect(16 / 9, 360 / 540);
-  ctx.tag('Illustrative');
-  ctx.tag('Not to scale');
-  const svg = ctx.createSVG({ viewBox: '0 0 960 540' });
-
-  // ------------------------------------------------------------------ panel (name chip + meters)
-  const card = ctx.ui.infoCard({ empty: 'Move the slider to swap the mouse parts for human ones.', closable: false });
-  const panel = ctx.h('div', { class: 'hz-panel' });
-  const nameEl = ctx.h('p', { class: 'hz-name', 'aria-live': 'off' });
-  const keyEl = ctx.h('p', { class: 'hz-key' });
-  const foot = ctx.h('p', { class: 'hz-foot', html: 'Names chosen since 2017 drop these letters. See “Go deeper” below.' });
-  const meter = (cls, label) => {
-    const word = ctx.h('span', { class: 'hz-meter__word' });
-    const fill = ctx.h('span', { class: 'hz-meter__fill' });
-    const el = ctx.h('div', { class: `hz-meter ${cls}` },
-      ctx.h('div', { class: 'hz-meter__head' }, ctx.h('span', null, label), word),
-      ctx.h('div', { class: 'hz-meter__track', 'aria-hidden': 'true' }, fill));
-    return { el, word, fill };
-  };
-  const grip = meter('hz-meter--grip', 'Binding to the target');
-  const react = meter('hz-meter--react', 'Patient’s immune reaction against the drug');
-  panel.append(nameEl, keyEl, foot, grip.el, react.el, ctx.h('span', { class: 'hz-tag' }, 'Illustrative, not measured'));
-
-  function paintPanel() {
-    const st = STATES[state];
-    nameEl.innerHTML = `<span>${st.name[0]}</span><span class="dot">·</span><strong>${st.name[1]}</strong><span class="dot">·</span><span>${st.name[2]}</span>`;
-    nameEl.setAttribute('aria-label', `${st.drug}: the letters ${st.name[1]} mark a ${st.id === 'human' ? 'fully human' : st.id} antibody`);
-    keyEl.innerHTML = KEY.map(([k, w], i) => `<span style="white-space:nowrap">${i === state ? `<b>-${k}- ${w}</b>` : `-${k}- ${w}`}</span>`).join(' · ');
-    grip.word.textContent = 'Full';
-    grip.fill.style.width = '100%';
-    react.word.textContent = st.reaction.word;
-    react.fill.style.width = `${st.reaction.pct}%`;
-  }
-
-  // ------------------------------------------------------------------ slider: 4 stops, also 4 buttons
+  // ---------------------------------------------------------------- controls: four stops, a slider and four buttons
   const ctl = ctx.h('div', { class: 'hz-ctl' });
   ctx.controls.append(ctl);
   const slider = ctx.ui.slider({
     label: 'Source of the antibody’s parts', min: 0, max: 3, step: 1, value: 0, parent: ctl,
-    format: (v) => STATES[v].label, describe: (v) => `${STATES[v].label} antibody, ${STATES[v].drug}`,
-    onInput: (v) => setState(v),
+    format: (v) => STOPS[v].label, describe: (v) => `${STOPS[v].label} antibody, for example ${STOPS[v].drug}`,
+    onInput: (v) => setStop(v),
   });
   const stops = ctx.h('div', { class: 'hz-stops', role: 'group', 'aria-label': 'Antibody types' });
-  const stopBtns = STATES.map((st, i) => {
-    const b = ctx.h('button', { type: 'button', class: 'hz-stop', 'aria-pressed': String(i === 0), onClick: () => { slider.set(i); setState(i); } },
+  const stopBtns = STOPS.map((st, i) => {
+    const b = ctx.h('button', { type: 'button', class: 'hz-stop', 'aria-pressed': String(i === 0), onClick: () => { slider.set(i); setStop(i); } },
       ctx.h('span', { class: 'hz-stop__name' }, st.label), ctx.h('span', { class: 'hz-stop__year' }, st.year));
     stops.append(b);
     return b;
   });
-  ctl.append(stops, ctx.h('p', { class: 'hz-note' }, 'Year of the first US approval of this kind of antibody, for any disease.'));
+  ctl.append(stops,
+    ctx.h('p', { class: 'hz-note' }, 'Year of the first US approval of this kind of antibody, for any disease. The example drugs bind different targets; the reaction is typical of the kind.'),
+    ctx.h('p', { class: 'hz-note', html: 'Source letters: <b>-o-</b> mouse · <b>-xi-</b> chimeric · <b>-zu-</b> humanized · <b>-u-</b> human. Names chosen since 2017 drop these letters (see “Go deeper” below).' }));
+  // the controls change the drawn stage: off until it is drawn
+  slider.input.disabled = true;
+  stopBtns.forEach((b) => { b.disabled = true; });
 
-  // captions: the writer's four captions, one per stop
+  // captions: the draft's four steps, one per stop
   const capWrap = ctx.h('div', { class: 'fig__steps' });
-  const capEls = STATES.map((_, i) => {
-    const c = ctx.h('div', { class: 'fig__step', 'aria-hidden': 'true' }, ctx.h('p', { class: 'fig__step-text', html: ctx.steps[i]?.html || '' }));
+  const capEls = STOPS.map((_, i) => {
+    const c = ctx.h('div', { class: 'fig__step', 'aria-hidden': 'true' }, ctx.h('p', { class: 'fig__step-text', html: ctx.steps?.[i]?.html || '' }));
     capWrap.append(c);
     return c;
   });
   ctx.caption.prepend(capWrap);
-  const syncCaption = () => capEls.forEach((c, k) => { c.classList.toggle('is-active', k === state); c.setAttribute('aria-hidden', String(k !== state)); });
+  const syncCaption = () => capEls.forEach((c, k) => { c.classList.toggle('is-active', k === stop); c.setAttribute('aria-hidden', String(k !== stop)); });
 
-  // ------------------------------------------------------------------ geometry
-  function layout() {
-    return compact
-      ? { vb: [360, 540], u: 210, base: [150, 476], s: 76, lens: [298, 374, 54], ring: 0.52, cellR: 230, ada: 44,
-        lab: { tip: [122, 240, 'start'], stem: [100, 440, 'end'], ada: [8, 190, 'start'] }, cap: [354, 450, 'end'] }
-      : { vb: [960, 540], u: 318, base: [300, 504], s: 104, lens: [712, 292, 108], ring: 0.52, cellR: 300, ada: 62,
-        lab: { tip: [250, 150, 'middle'], stem: [204, 470, 'end'], ada: [22, 116, 'start'] }, cap: [712, 426, 'middle'] };
-  }
-  /** Arm geometry in the antibody's own (base-anchored) frame — mirrors the library's antibody(). */
-  function armGeom(u) {
-    const hingeY = -0.47 * u, ang = 36 * DEG, La = 0.56 * u;
-    const arm = (s) => {
-      const d = [s * Math.sin(ang), -Math.cos(ang)], p = [s * Math.cos(ang), Math.sin(ang)];
-      const ox = s * 0.035 * u, oy = hingeY - 0.015 * u;
-      return { s, d, p, at: (t, off) => [ox + d[0] * La * t + p[0] * off, oy + d[1] * La * t + p[1] * off] };
-    };
-    return { L: arm(-1), R: arm(1) };
-  }
-  /** Anti-drug-antibody binding sites: [x, y] in the drug frame + outward normal (deg). */
-  function sites(u) {
-    const A = armGeom(u);
-    const nOut = (a) => angOf(a.p[0], a.p[1]);
-    const nIn = (a) => angOf(-a.p[0], -a.p[1]);
-    const nTip = (a) => angOf(a.d[0], a.d[1]);
-    return {
-      fcL3: { p: [-0.122 * u, -0.12 * u], n: 180 }, fcL2: { p: [-0.122 * u, -0.33 * u], n: 180 },
-      fcR3: { p: [0.122 * u, -0.12 * u], n: 0 }, fcR2: { p: [0.122 * u, -0.33 * u], n: 0 },
-      clL: { p: A.L.at(0.34, 0.144 * u), n: nOut(A.L) }, vlL: { p: A.L.at(0.8, 0.144 * u), n: nOut(A.L) },
-      vhL: { p: A.L.at(0.84, -0.076 * u), n: nIn(A.L) },
-      tipL: { p: A.L.at(1.07, 0.1 * u), n: nTip(A.L) - (compact ? 8 : 40) }, tipL2: { p: A.L.at(1.07, -0.045 * u), n: nTip(A.L) + 45 },
-      ch1R: { p: A.R.at(0.3, -0.076 * u), n: nIn(A.R) }, vhR: { p: A.R.at(0.74, -0.076 * u), n: nIn(A.R) },
-    };
-  }
-  /** Pose that caps point P (outward normal n) with one arm tip of an antibody of size a (dockAntibody math). */
-  function capPose(a, P, n, arm = 'right') {
-    const t = antibodyTips(a)[arm];
-    const hx = 0.035 * a * (arm === 'left' ? -1 : 1), hy = -0.485 * a;
-    const alpha = angOf(t[0] - hx, t[1] - hy);
-    const psi = n + 180 - alpha;
-    const c = Math.cos(psi * DEG), s = Math.sin(psi * DEG);
-    return { x: P[0] - (c * t[0] - s * t[1]), y: P[1] - (s * t[0] + c * t[1]), r: psi };
-  }
+  // ---------------------------------------------------------------- stage
+  ctx.tag('Illustrative');
+  ctx.tag('Not to scale');
+  const names = F.namer(ctx, { onChange: (rec) => { V?.labs.classList.toggle('is-off', !!rec); V?.nameG?.classList.toggle('is-off', !!rec); } });
+  // one handle for the figure's lifetime: whatever timeline is current lands when the figure leaves the screen
+  ctx.track({ pause() { if (tl) { const t = tl; tl = null; t.progress(1); } }, resume() {}, stop() { tl?.kill(); tl = null; } });
 
-  // ------------------------------------------------------------------ drawing
-  function drugLayer(parent, u, st, { lens = false } = {}) {
-    const g = S('g', {}, parent);
-    const a = antibody({ size: u, detail: 'high', variant: 'therapeutic', origin: STATES[st].origin, stage: 'dark' });
-    g.append(a);
-    if (lens) {
-      // inside the magnifier: the six loops are drawn in detail instead of the CDR arc, and the
-      // drug's white outline (a whole-molecule cue) would only fill the lens with white
-      for (const sel of ['[data-part="cdr"]', '[data-part="highlight"]']) a.querySelector(sel)?.setAttribute('opacity', '0');
-    }
-    if (STATES[st].id === 'humanized') specks(g, u, lens);
-    return g;
-  }
-  /** Humanized: a few mouse "building blocks" in the frame right next to the loops. */
-  function specks(g, u, lens) {
-    const A = armGeom(u);
-    const r = lens ? 0.011 * u : Math.max(2, 0.011 * u);
-    for (const arm of [A.L, A.R]) {
-      for (const [t, off] of [[0.9, 0.0], [0.86, 0.1 * u], [0.93, 0.05 * u]]) {
-        const [x, y] = arm.at(t, off);
-        S('circle', { cx: r2(x), cy: r2(y), r: r2(r), fill: SLATE, stroke: mix(SLATE, '#0B1024', 0.35), strokeWidth: r2(Math.max(0.6, r * 0.3)) }, g);
-        if (lens) S('path', { d: `M${r2(x - r * 0.6)} ${r2(y + r * 0.6)}L${r2(x + r * 0.6)} ${r2(y - r * 0.6)}`, stroke: mix(SLATE, '#0B1024', 0.5), strokeWidth: r2(r * 0.22), strokeLinecap: 'round' }, g);
-      }
-    }
-  }
-  /** The six loops (three on the heavy chain's tip, three on the light chain's), in lens units:
-   *  fingers from the two variable-domain ends that close around the near half of the target head. */
-  function loops(parent, u, st, map, headC, headR) {
-    const A = armGeom(u);
-    const g = S('g', {}, parent);
-    const mouse = STATES[st].origin !== 'human';
-    const col = mouse ? mix(SLATE, WHITE, 0.12) : mix(PALETTE.antibody, WHITE, 0.3);
-    const rim = mouse ? mix(SLATE, '#0B1024', 0.5) : mix(PALETTE.antibody, '#2A1D05', 0.55);
-    const hw = 0.054 * u;
-    const d = A.R.d;
-    const back = angOf(-d[0], -d[1]);                      // from the head back toward the antibody
-    const ends = [map(A.R.at(0.97, -0.02 * u)), map(A.R.at(0.97, 0.088 * u))];   // VH end, VL end (cap centres)
-    const w = Math.max(4, 0.026 * hw * 10);
-    // VH lies on the arm's inner side (−p), VL on the outer side (+p)
-    const sides = [[22, 52, 82], [-22, -52, -82]];
-    ends.forEach((E, k) => {
-      sides[k].forEach((off, j) => {
-        const qa = (back + off) * DEG;
-        const Q = [headC[0] + Math.cos(qa) * (headR + w * 0.15), headC[1] + Math.sin(qa) * (headR + w * 0.15)];
-        const vx = Q[0] - E[0], vy = Q[1] - E[1], dd = Math.hypot(vx, vy) || 1;
-        const B = [E[0] + (vx / dd) * hw * 0.88, E[1] + (vy / dd) * hw * 0.88];
-        const bend = (k === 0 ? 1 : -1) * (0.35 + 0.12 * j);
-        const mx = (B[0] + Q[0]) / 2 + (-(Q[1] - B[1])) * bend * 0.5, my = (B[1] + Q[1]) / 2 + (Q[0] - B[0]) * bend * 0.5;
-        const path = `M${r2(B[0])} ${r2(B[1])}Q${r2(mx)} ${r2(my)} ${r2(Q[0])} ${r2(Q[1])}`;
-        S('path', { d: path, stroke: rim, strokeWidth: r2(w + 3), strokeLinecap: 'round', fill: 'none' }, g);
-        S('path', { d: path, stroke: col, strokeWidth: r2(w), strokeLinecap: 'round', fill: 'none' }, g);
-        if (mouse) S('path', { d: path, stroke: rim, strokeWidth: r2(w * 0.24), strokeLinecap: 'round', strokeDasharray: `${r2(w * 0.22)} ${r2(w * 0.62)}`, fill: 'none' }, g);
-      });
-    });
-    return g;
-  }
-
-  function label(parent, { x, y, text, anchor = 'start', to = null, cls = 't-label' }) {
-    const g = S('g', {}, parent);
-    if (to) {
-      const sx = anchor === 'end' ? x + 5 : anchor === 'start' ? x - 5 : x;
-      const sy = anchor === 'middle' ? (to[1] > y ? y + 6 : y - 19) : y - 5;
-      S('line', { class: 'leader', x1: r2(sx), y1: r2(sy), x2: r2(to[0]), y2: r2(to[1]) }, g);
-      S('circle', { class: 'leader-dot', cx: r2(to[0]), cy: r2(to[1]), r: 2.4 }, g);
-    }
-    S('text', { class: `${cls} t-halo${anchor === 'middle' ? ' t-mid' : anchor === 'end' ? ' t-end' : ''}`, x: r2(x), y: r2(y), text }, g);
-    return g;
-  }
-
-  function draw() {
-    live.forEach((t) => t.kill());
-    live.length = 0;
-    for (const n of [...svg.children]) if (n !== svg.defs) n.remove();
-    const L = layout();
-    svg.setAttribute('viewBox', `0 0 ${L.vb[0]} ${L.vb[1]}`);
-    const { u, s } = L;
-    const [bx, by] = L.base;
-    const W = (p) => [bx + p[0], by + p[1]];
-    const A = armGeom(u);
-    const tipR = W(antibodyTips(u).right);
-    const dR = A.R.d;
-    const axisOut = angOf(-dR[0], -dR[1]);                  // the target's "up": toward the antibody
-    const agBase = [tipR[0] + dR[0] * 0.96 * s, tipR[1] + dR[1] * 0.96 * s];
-    const rot = axisOut + 90;
-    const [lx, ly, lr] = L.lens;
-    const ringR = L.ring * s;
-    const k = lr / ringR;                                     // magnification: the ring is exactly what the lens shows
-    const F = [tipR[0] + dR[0] * 0.08 * s, tipR[1] + dR[1] * 0.08 * s];   // focus: the grip
-
-    // a large library cancer cell at the upper right; its edge curves away from the magnifier
-    const cellG = S('g', {}, svg);
-    const cArt = cancerCell({ r: L.cellR, seed: 17, mhc: false, glow: false, stage: 'dark' });
-    const th = axisOut * DEG;
-    const hit = rayHit(cellInfo(cArt).outline, th);
-    const rHit = Math.hypot(hit.x, hit.y);
-    const cc = [agBase[0] - Math.cos(th) * rHit, agBase[1] - Math.sin(th) * rHit];
-    const cw = S('g', { transform: `translate(${r2(cc[0])} ${r2(cc[1])})` }, cellG);
-    cw.append(cArt);
-    const ag = antigen({ size: s, shape: 'circle', stage: 'dark' });
-    S('g', { transform: `translate(${r2(agBase[0])} ${r2(agBase[1])}) rotate(${r2(rot)})` }, cellG).append(ag);
-
-    // connector lines run UNDER the antibody (outer tangents between the ring and the lens)
-    const lensLines = S('g', {}, svg);
-    const ddx = lx - F[0], ddy = ly - F[1], dist = Math.hypot(ddx, ddy);
-    const phi = Math.atan2(ddy, ddx), beta = Math.asin(Math.min(0.98, (lr - ringR) / dist));
-    for (const sgn of [-1, 1]) {
-      const nx = Math.cos(phi + sgn * (Math.PI / 2 + beta)), ny = Math.sin(phi + sgn * (Math.PI / 2 + beta));
-      S('line', { x1: r2(F[0] + nx * ringR), y1: r2(F[1] + ny * ringR), x2: r2(lx + nx * lr), y2: r2(ly + ny * lr), stroke: 'rgba(233,236,246,0.4)', strokeWidth: 1, vectorEffect: 'non-scaling-stroke' }, lensLines);
-    }
-
-    // the drug (two layers during a sweep: old under, new revealed from the stem up)
-    const drugG = S('g', { transform: `translate(${bx} ${by})` }, svg);
-    const cur = drugLayer(drugG, u, state);
-    const clipId = `${ID}-sweep-${Math.random().toString(36).slice(2, 8)}`;
-    const clip = S('clipPath', { id: clipId, clipPathUnits: 'userSpaceOnUse' }, svg.defs);
-    const clipRect = S('rect', { x: -0.7 * u, y: 0.1 * u, width: 1.4 * u, height: 0 }, clip);
-
-    // anti-drug antibodies layer
-    const adaG = S('g', {}, svg);
-
-    // magnifier: ring around the grip + lens
-    const lensG = S('g', {}, svg);
-    const map = (p) => [lx + k * (p[0] - F[0]), ly + k * (p[1] - F[1])];         // world → lens
-    S('circle', { cx: r2(F[0]), cy: r2(F[1]), r: r2(ringR), fill: 'none', stroke: 'rgba(233,236,246,0.6)', strokeWidth: 1.2, vectorEffect: 'non-scaling-stroke' }, lensG);
-    const lclip = `${ID}-lens-${Math.random().toString(36).slice(2, 8)}`;
-    const lc = S('clipPath', { id: lclip }, svg.defs);
-    S('circle', { cx: lx, cy: ly, r: lr }, lc);
-    S('circle', { cx: lx, cy: ly, r: lr, fill: '#0D1330', 'fill-opacity': 0.96 }, lensG);
-    const lensIn = S('g', { 'clip-path': `url(#${lclip})` }, lensG);
-    const lagb = map(agBase);
-    S('g', { transform: `translate(${r2(lagb[0])} ${r2(lagb[1])}) rotate(${r2(rot)})` }, lensIn).append(antigen({ size: s * k, shape: 'circle', stage: 'dark' }));
-    const lbase = map([bx, by]);
-    const lDrug = S('g', { transform: `translate(${r2(lbase[0])} ${r2(lbase[1])})` }, lensIn);
-    const lCur = drugLayer(lDrug, u * k, state, { lens: true });
-    const headC = map([tipR[0] + dR[0] * 0.22 * s, tipR[1] + dR[1] * 0.22 * s]);
-    const headR = 0.22 * s * k;
-    const loopG = S('g', {}, lensIn);
-    loops(loopG, u * k, state, (p) => [lbase[0] + p[0], lbase[1] + p[1]], headC, headR);
-    S('circle', { cx: lx, cy: ly, r: lr, fill: 'none', stroke: 'rgba(233,236,246,0.72)', strokeWidth: 1.6, vectorEffect: 'non-scaling-stroke' }, lensG);
-    if (compact) {
-      const t = S('text', { class: 't-small t-mid', x: lx, y: ly + lr + 20 }, lensG);
-      S('tspan', { x: lx, dy: 0, text: 'six CDR loops' }, t);
-      S('tspan', { x: lx, dy: 16, text: 'contact the target' }, t);
-    } else S('text', { class: 't-small t-mid', x: L.cap[0], y: L.cap[1], text: 'six CDR loops contact the target' }, lensG);
-
-    // labels (only "variable region" — "Fab arm" on phones, where the longer term would hit the target label — and "Fc region")
-    const labG = S('g', {}, svg);
-    const tipL = W(A.L.at(0.96, 0.03 * u));
-    label(labG, { x: L.lab.tip[0], y: L.lab.tip[1], text: compact ? 'Fab arm' : 'variable region', anchor: L.lab.tip[2], to: compact ? [tipL[0] + 6, tipL[1] - 2] : [tipL[0] + 8, tipL[1] - 2] });
-    const stemP = W([-0.07 * u, -0.2 * u]);
-    label(labG, { x: L.lab.stem[0], y: L.lab.stem[1], text: 'Fc region', anchor: L.lab.stem[2], to: [stemP[0], stemP[1]] });
-    const cl = [cc[0] + Math.cos(th) * rHit * 0.62, cc[1] + Math.sin(th) * rHit * 0.62];
-    label(labG, compact ? { x: 352, y: Math.max(64, cl[1] - 40), text: 'Cancer cell', anchor: 'end', cls: 't-small' }
-      : { x: cl[0] + 60, y: cl[1] - 10, text: 'Cancer cell', anchor: 'middle', cls: 't-small' });
-    const agMid = [agBase[0] - dR[0] * 0.45 * s, agBase[1] - dR[1] * 0.45 * s];
-    label(labG, compact ? { x: agMid[0] - 18, y: agMid[1] - 8, text: 'target', anchor: 'end', cls: 't-small', to: [agMid[0] - 3, agMid[1] - 2] }
-      : { x: 586, y: 252, text: 'target', anchor: 'start', cls: 't-small', to: [agMid[0] + 6, agMid[1] + 2] });
-
-    const adaLabG = S('g', {}, svg);
-    G = { L, u, k, A, W, adaLabG, drugG, cur, clip, clipId, clipRect, adaG, lDrug, lCur, loopG, headC, headR, lbase, sitesMap: sites(u), ada: new Map() };
-    placeADAs(state, { instant: true });
-  }
-
-  // ------------------------------------------------------------------ anti-drug antibodies
-  function makeADA(id) {
-    const { L, W, sitesMap } = G;
-    const site = sitesMap[id];
-    const a = L.ada;
-    const P = W(site.p);
-    const arm = id.length % 2 ? 'left' : 'right';
-    const pose = capPose(a, P, site.n, arm);
-    const g = S('g', {}, G.adaG);
-    const inner = S('g', {}, g);
-    inner.append(antibody({ size: a, detail: 'high', variant: 'generic', stage: 'dark' }));
-    const out = dirv(site.n), perp = [-out[1], out[0]];
-    const from = { x: pose.x + out[0] * a * 1.9 + perp[0] * a * 0.6, y: pose.y + out[1] * a * 1.9 + perp[1] * a * 0.6, r: pose.r - 26 };
-    const rec = { id, g, inner, pose, from, P, n: site.n, a, arm };
-    if (id === 'tipL') {
-      const fc = [pose.x, pose.y];
-      const at = L.lab.ada || [fc[0] - 8, fc[1] - 40, 'middle'];
-      rec.label = label(G.adaLabG, { x: at[0], y: at[1], text: 'anti-drug antibody', anchor: at[2], cls: 't-small', to: [fc[0], fc[1] + (L.lab.ada ? 3 : -3)] });
-    }
-    return rec;
-  }
-  const poseAttr = (p) => `translate(${r2(p.x)} ${r2(p.y)}) rotate(${r2(p.r)})`;
-
-  function placeADAs(st, { instant = false } = {}) {
-    const want = ADA_SETS[st];
-    const rm = instant || ctx.reducedMotion;
-    // leaving: drift off along the normal and fade
-    for (const [id, rec] of [...G.ada]) {
-      if (want.includes(id)) continue;
-      G.ada.delete(id);
-      if (rm) { rec.g.remove(); rec.label?.remove(); continue; }
-      const off = dirv(rec.n);
-      const to = { x: rec.pose.x + off[0] * rec.a * 1.4, y: rec.pose.y + off[1] * rec.a * 1.4, r: rec.pose.r + 18 };
-      const proxy = { p: 0 };
-      live.push(gsap.to(proxy, { p: 1, duration: 0.9, ease: 'so.in', delay: 0.15 + Math.random() * 0.25,
-        onUpdate: () => { const q = proxy.p; rec.inner.setAttribute('transform', poseAttr({ x: rec.pose.x + (to.x - rec.pose.x) * q, y: rec.pose.y + (to.y - rec.pose.y) * q, r: rec.pose.r + (to.r - rec.pose.r) * q })); rec.g.setAttribute('opacity', String(r2(1 - q))); },
-        onComplete: () => rec.g.remove() }));
-      if (rec.label) rec.label.remove();
-    }
-    // arriving: drift in from the fluid (left side), cap a site with one tip, stem away
-    let i = 0;
-    const span = st === 0 ? 2.8 : 1.2;
-    const lead = st === 3 ? 1.4 : 0.35;
-    for (const id of want) {
-      if (G.ada.has(id)) continue;
-      const rec = makeADA(id);
-      G.ada.set(id, rec);
-      if (rm) {
-        rec.inner.setAttribute('transform', poseAttr(rec.pose));
-        continue;
-      }
-      const delay = lead + (want.length > 1 ? (i / (want.length - 1)) * span : 0);
-      i++;
-      rec.inner.setAttribute('transform', poseAttr(rec.from));
-      rec.g.setAttribute('opacity', '0');
-      if (rec.label) rec.label.setAttribute('opacity', '0');
-      const proxy = { p: 0 };
-      live.push(gsap.to(proxy, { p: 1, duration: 1.5, ease: 'so.out', delay,
-        onUpdate: () => {
-          const q = proxy.p, f = rec.from, p = rec.pose;
-          rec.inner.setAttribute('transform', poseAttr({ x: f.x + (p.x - f.x) * q, y: f.y + (p.y - f.y) * q, r: f.r + (p.r - f.r) * q }));
-          rec.g.setAttribute('opacity', String(r2(Math.min(1, q * 3))));
-          if (rec.label) rec.label.setAttribute('opacity', String(r2(Math.max(0, (q - 0.75) * 4))));
-        } }));
-    }
-  }
-
-  // ------------------------------------------------------------------ state changes
-  function sweep(next) {
-    const { u, drugG, clipId, clipRect, lDrug } = G;
-    const old = G.cur, oldL = G.lCur, oldLoops = G.loopG.firstElementChild;
-    const neu = drugLayer(drugG, u, next);
-    const neuL = drugLayer(lDrug, u * G.k, next, { lens: true });
-    const neuLoops = loops(G.loopG, u * G.k, next, (p) => [G.lbase[0] + p[0], G.lbase[1] + p[1]], G.headC, G.headR);
-    G.cur = neu; G.lCur = neuL;
-    const finish = () => { old.remove(); oldL.remove(); oldLoops?.remove(); neu.removeAttribute('clip-path'); neuL.removeAttribute('opacity'); neuLoops.removeAttribute('opacity'); };
-    if (ctx.reducedMotion) { finish(); return; }
-    neu.setAttribute('clip-path', `url(#${clipId})`);
-    neuL.setAttribute('opacity', '0');
-    neuLoops.setAttribute('opacity', '0');
-    const top = -1.1 * u, bottom = 0.1 * u;
-    const proxy = { p: 0 };
-    live.push(gsap.to(proxy, { p: 1, duration: 0.85, ease: 'so.inOut',
-      onUpdate: () => {
-        const y = bottom + (top - bottom) * proxy.p;
-        clipRect.setAttribute('y', r2(y));
-        clipRect.setAttribute('height', r2(bottom - y));
-        const q = Math.max(0, (proxy.p - 0.62) / 0.38);
-        neuL.setAttribute('opacity', String(r2(q)));
-        neuLoops.setAttribute('opacity', String(r2(q)));
-      },
-      onComplete: finish }));
-  }
-
-  function setState(v) {
-    v = Math.max(0, Math.min(3, Math.round(v)));
-    if (!revealed) {
-      revealed = true;
-      paintPanel();
-      card.show({ kicker: 'Example drug', body: panel });
-      panel.classList.add('is-fresh');
-    }
-    if (v === state) return;
-    // finish any running sweep before starting the next one
-    live.forEach((t) => t.progress(1));
-    live.length = 0;
-    state = v;
-    stopBtns.forEach((b, i) => b.setAttribute('aria-pressed', String(i === v)));
-    if (slider.value !== v) slider.set(v);
-    paintPanel();
-    syncCaption();
-    sweep(v);
-    placeADAs(v);
-    ctx.announce(`${STATES[v].label}: ${STATES[v].drug}. ${ctx.steps[v]?.text || ''}`);
-  }
-
-  ctx.onResize(({ compact: c }) => {
-    if (c === compact && G) return;
-    compact = c;
-    draw();
+  await F.focusStage(ctx, {
+    layouts: LAYOUTS,
+    names,
+    svg: { interactive: true, label: `Figure ${ctx.number || '9.1'}: a drug antibody bound to its target, its mouse parts replaced by human ones stop by stop` },
+    draw: (root, L) => draw(root, L),
+    onLayout: () => { names.hide(); land(); names.sync(); },
   });
-  if (!G) draw();
   syncCaption();
-  // the anti-drug antibodies arrive the first time the figure is seen (mouse: ~10 within 3 s)
-  ctx.onceVisible(() => {
-    if (ctx.reducedMotion || !G || state !== 0) return;
-    for (const rec of G.ada.values()) { rec.g.remove(); rec.label?.remove(); }
-    G.ada.clear();
-    placeADAs(state);
-  }, 0.4);
+  land();
+  names.sync();
+  slider.input.disabled = false;
+  stopBtns.forEach((b) => { b.disabled = false; });
+
+  // ---------------------------------------------------------------- draw (once per layout)
+  function draw(root, L) {
+    tl?.kill(); tl = null;
+    const G = geom(L.name);
+    const { s, H, mth } = G;
+    const compact = L.name === 'compact';
+    const O = { c3: [], c2: [], c1: [], v: [], loopsM: [], loopsH: [], specks: [] };
+    V = { G, L, O, adas: [], labels: [], tiers: [] };
+    const reg = (node, kind) => {
+      if (!node) return;
+      node.setAttribute('data-hit', kind);
+      names.add(node, { kind, fill: () => fillOf(NAMES[kind](STOPS[stop])[2], STOPS[stop]), name: () => NAMES[kind](STOPS[stop])[0], gloss: () => NAMES[kind](STOPS[stop])[1], pad: 6 });
+    };
+
+    // the geometry: both arm ends, the target's head beyond the bound one, the cell's membrane above it
+    const tip2 = partPt(H, s, 'fab2', 0, -LNM);
+    const v2 = vec(FAB2);
+    const C = [tip2[0] + v2[0] * HEAD.c * s, tip2[1] + v2[1] * HEAD.c * s];
+    const foot = C[1] - 5.9 * s;                       // the kit antigen's head sits 5.9 nm from its foot
+    const my = foot - mth / 2;
+    const ground = g(root);
+    const cell = cellEdge(ground, L, { my, mth, xa: C[0] + G.cell.dx, rad: G.cell.rad, a1: G.cell.a1 });
+    reg(cell, 'cell');
+    const tgt = g(ground);
+    F.antigen(tgt, { x: C[0], y: foot, s, dir: 1, th: mth / s, opacity: 0.66, labels: false });
+    reg(tgt, 'target');
+
+    // the patient's antibodies (under the drug), then the drug
+    const adaG = g(root);
+    for (const A of G.adas) {
+      const [part, lx, ly] = ANCHOR[A.at];
+      const touch = partPt(H, s, part, lx, ly);
+      const ada = drawADA(adaG, { touch, dir: A.dir, side: A.side, half: A.half, s });
+      reg(ada.w, 'ada');
+      V.adas.push({ ...A, ...ada, touch });
+    }
+    const drugG = g(root);
+    drawDrug(drugG, { at: H, s, O, reg });
+
+    // the loupe on the bound end: the arm's end, its loops and the target's head at sm px per nm
+    const LP = G.loupe, sm = LP.sm, k = sm / s;
+    const F0 = [(tip2[0] + C[0]) / 2, (tip2[1] + C[1]) / 2];
+    const lp = F.loupe(root, { cx: LP.c[0], cy: LP.c[1], r: LP.r, from: { x: F0[0], y: F0[1], r: LP.r / k }, connector: !G.hair, layout: L.name });
+    if (G.hair) {
+      // one hairline from the source ring down the right margin to the loupe, under everything else
+      const a = F.polar(F0[0], F0[1], LP.r / k, 40), b = F.polar(LP.c[0], LP.c[1], LP.r, -38), mx = G.hair;
+      el('path', { d: `M${fx(a[0])},${fx(a[1])}L${fx(mx)},${fx(a[1] + (mx - a[0]))}L${fx(mx)},${fx(b[1] - (mx - b[0]))}L${fx(b[0])},${fx(b[1])}`, fill: 'none', stroke: INK.lead, 'stroke-width': 1, opacity: 0.8, 'stroke-linejoin': 'round' }, ground);
+    }
+    const toL = (P) => [(P[0] - F0[0]) * k, (P[1] - F0[1]) * k];
+    const Cl = toL(C), Hl = toL(H);
+    const ltg = g(lp.inner);
+    F.antigen(ltg, { x: Cl[0], y: Cl[1] - 5.9 * sm, s: sm, dir: 1, th: mth / s, opacity: 0.66, labels: false });
+    reg(ltg, 'target');
+    const lO = { c3: [], c2: [], c1: [], v: [], loopsM: [], loopsH: [], specks: [] };
+    drawDrug(lp.inner, { at: Hl, s: sm, O: lO, reg: (node, kind) => { if (['loops', 'specks', 'vh', 'vl'].includes(kind)) reg(node, kind); } });
+    for (const key of Object.keys(O)) O[key].push(...lO[key]);
+    // stage points of the loupe's parts, for its labels (local units, mapped by the loupe)
+    const lpArm = (lx, ly) => toL(partPt(H, s, 'fab2', lx, ly));
+    const sH2 = heavySign(FAB2, FAB1);
+
+    // ---------------------------------------------------------------- labels
+    const labs = g(root, { class: 'hz-labels', style: 'pointer-events:none' });
+    V.labs = labs;
+    const lab = (on, opts) => { const lb = F.label(labs, opts); V.labels.push({ lb, on }); return lb; };
+    const onStop = (...ids) => (st) => ids.includes(STOPS[st].id);
+    // what is still mouse, over the cleft; what is human, beside the stem
+    const vTop = (part) => partPt(H, s, part, heavySign(PART_ANG[part], part === 'fab1' ? FAB2 : FAB1) * LAT, ROW[1] - 0.4);
+    const loopsAt = (part) => partPt(H, s, part, heavySign(PART_ANG[part], part === 'fab1' ? FAB2 : FAB1) * 0.9, -LNM - 0.45);
+    const [dx, dy, da] = G.drugLab;
+    lab(onStop('mouse'), { x: dx, y: dy, anchor: da, name: 'Mouse protein', gloss: 'every part', fill: MOUSE.text, to: [vTop('fab1'), vTop('fab2')] });
+    lab(onStop('chimeric'), { x: dx, y: dy, anchor: da, name: 'Still mouse', gloss: compact ? ['the variable', 'regions'] : 'the variable regions', fill: MOUSE.text, to: [vTop('fab1'), vTop('fab2')] });
+    lab(onStop('humanized'), { x: dx, y: dy, anchor: da, name: 'Still mouse', gloss: 'mainly the loops', fill: MOUSE.text, to: [loopsAt('fab1'), loopsAt('fab2')] });
+    const [hx, hy, ha] = G.human;
+    const stemPt = partPt(H, s, 'fc', (hx < H[0] ? 1 : -1) * SIDE * 0.55, ROW[0] - 0.4);   // the stem's side that faces the label
+    lab(onStop('chimeric'), { x: hx, y: hy, anchor: ha, name: 'Human protein', gloss: 'the constant regions', fill: HUMAN_TEXT, to: stemPt });
+    lab(onStop('humanized'), { x: hx, y: hy, anchor: ha, name: 'Human protein', gloss: 'everything else', fill: HUMAN_TEXT, to: stemPt });
+    lab(onStop('human'), { x: hx, y: hy, anchor: ha, name: 'Human protein', gloss: 'every part', fill: HUMAN_TEXT, to: stemPt });
+    // the patient's antibodies
+    const T = V.adas.find((a) => a.id === 'T');
+    const tAt = [T.H[0] + T.v[0] * 3.2 * s, T.H[1] + T.v[1] * 3.2 * s];
+    const adaGloss = compact
+      ? { many: ['the patient’s own: they', 'bind mouse protein and', 'clear the drug'], one: ['the patient’s own: one', 'binds the mouse loops'], rare: ['now and then, one binds', 'a tip: its shape is new', 'to the body'] }
+      : { many: ['the patient’s own: they', 'bind mouse protein and', 'clear the drug'], one: ['the patient’s own: one binds', 'the mouse loops'], rare: ['now and then, one binds a tip:', 'its shape is new to the body'] };
+    // the point of the named antibodies nearest a label: a hinge, or the middle of an Fc or a free arm
+    const nearest = (pt, ids) => {
+      let best = null;
+      for (const A of V.adas.filter((q) => ids.includes(q.id))) {
+        for (const a of [null, A.fc, A.fab2]) {
+          const u = a == null ? [0, 0] : vec(a), P = [A.H[0] + u[0] * A.reach * 0.55, A.H[1] + u[1] * A.reach * 0.55];
+          const d = Math.hypot(P[0] - pt[0], P[1] - pt[1]);
+          if (!best || d < best.d) best = { d, P };
+        }
+      }
+      return best.P;
+    };
+    const [mx, my2, ma] = G.ada.many, [ox, oy, oa] = G.ada.one;
+    const manyIds = V.adas.filter((A) => A.on[0] && !A.on[2]).map((A) => A.id);
+    lab(onStop('mouse'), { x: mx, y: my2, anchor: ma, name: 'Anti-drug antibodies', gloss: adaGloss.many, fill: AB_TEXT, to: nearest([mx + 60, my2], manyIds) });
+    lab(onStop('chimeric'), { x: ox, y: oy, anchor: oa, name: 'Anti-drug antibodies', gloss: adaGloss.many, fill: AB_TEXT, to: tAt });
+    lab(onStop('humanized'), { x: ox, y: oy, anchor: oa, name: 'Anti-drug antibody', gloss: adaGloss.one, fill: AB_TEXT, to: tAt });
+    lab(onStop('human'), { x: ox, y: oy, anchor: oa, name: 'Anti-drug antibody', gloss: adaGloss.rare, fill: AB_TEXT, to: tAt });
+    // the cell
+    F.caps(labs, G.cellCaps[0], G.cellCaps[1], 'Cancer cell', { fill: CANCER_TEXT, anchor: G.cellCaps[2] });
+    // the loupe: the loops, the target, the framework amino acids
+    const LP2 = G.lp;
+    const lpTo = (P) => lp.map(P[0], P[1]);
+    const loopPt = lpArm(-sH2 * 1.6, -LNM - 0.25);
+    for (const [on, nm, gl, fill] of [[onStop('mouse', 'chimeric', 'humanized'), 'Six mouse loops', 'form the binding site', MOUSE.text], [onStop('human'), 'Six human loops', 'selected to fit the target', HUMAN_TEXT]]) {
+      lab(on, { x: LP2.loops[0], y: LP2.loops[1], anchor: LP2.loops[2], name: nm, gloss: gl, fill, to: lpTo(loopPt) });
+    }
+    const tgtAt = [Cl[0] + HEAD.R * sm * 0.35, Cl[1] + HEAD.R * sm * 0.1];
+    F.label(labs, { x: LP2.target[0], y: LP2.target[1], anchor: LP2.target[2], name: 'Target', fill: TARGET_TEXT, to: lpTo(tgtAt) });
+    const spAt = lpArm(sH2 * 1.78, -LNM + 1.35);
+    lab(onStop('humanized'), { x: LP2.specks[0], y: LP2.specks[1], anchor: LP2.specks[2], name: 'A few mouse amino acids', gloss: 'hold the loops in shape', fill: MOUSE.text, to: lpTo(spAt) });
+
+    // ---------------------------------------------------------------- the example drug's name and the meters
+    const panel = g(root, { style: 'pointer-events:none' });
+    V.panel = panel;
+    const [nx, ny] = G.name;
+    // the name block steps back with the labels while a card is open (a ring round a patient's antibody crosses it)
+    const nameG = g(panel, { class: 'hz-labels' });
+    V.nameG = nameG;
+    F.caps(nameG, nx, ny, 'Example of this kind', { fill: INK.type2 });
+    V.nameBlocks = STOPS.map((st) => {
+      const grp = g(nameG);
+      const [a, b, c] = st.name;
+      const by = ny + (compact ? 42 : 46);
+      const t = F.text(grp, nx, by, [[a + '·'], [b], ['·' + c]], 'fk-read', { fill: INK.type });
+      t.children[1].style.fontWeight = 700;
+      const i0 = a.length + 1, i1 = i0 + b.length - 1;
+      try {
+        const x0 = t.getStartPositionOfChar(i0).x, x1 = t.getEndPositionOfChar(i1).x;
+        el('line', { x1: fx(x0), y1: by + 7, x2: fx(x1), y2: by + 7, stroke: INK.type, 'stroke-width': 2.4, 'stroke-linecap': 'round' }, grp);
+      } catch { /* not laid out (hidden): no underline */ }
+      const kw = { mouse: 'mouse', chimeric: 'chimeric', humanized: 'humanized', human: 'human' }[st.kind];
+      F.text(grp, nx, by + 30, [[`-${b}-`, 'fk-name', INK.type], [` in a name: ${kw}`, 'fk-gloss', INK.type2]], 'fk-gloss');
+      return grp;
+    });
+    const MX = G.meters;
+    const mt = compact ? ['Binding', 'Typical reaction'] : L.name === 'tablet' ? ['Binding to the target', 'Typical reaction to this kind'] : ['Binding to the target', 'Typical immune reaction to this kind'];
+    const m2 = MX.row ? [MX.x + 150, MX.y] : [MX.x, MX.y + 52];
+    F.caps(panel, MX.x, MX.y, mt[0], { fill: INK.type2 });
+    tier(panel, { x: MX.x, y: MX.y + 12, word: 'Strong', level: 3 });
+    F.caps(panel, m2[0], m2[1], mt[1], { fill: INK.type2 });
+    V.tiers = STOPS.map((st) => tier(panel, { x: m2[0], y: m2[1] + 12, word: st.react[1], level: st.react[0] }));
+    F.note(panel, MX.x, (MX.row ? MX.y : m2[1]) + 52, 'Illustrative, not measured');
+  }
+
+  // ---------------------------------------------------------------- states
+  const ADA_D = 1.5;   // how far a leaving antibody backs out, in its own reach
+  function adaPose(A, st) {
+    const on = !!A.on[st];
+    return { on, x: on ? 0 : -A.v[0] * A.reach * ADA_D, y: on ? 0 : -A.v[1] * A.reach * ADA_D, o: on ? ADA_OP[st] : 0 };
+  }
+  function looks(st) {
+    const S = STOPS[st];
+    return { c3: S.c === M, c2: S.c === M, c1: S.c === M, v: S.v === M, loopsM: S.loops === M, loopsH: S.loops !== M, specks: !!S.specks };
+  }
+  /** set every part to the stop's look at once */
+  function land() {
+    if (!V) return;
+    tl?.kill(); tl = null;
+    const lk = looks(stop);
+    for (const [key, nodes] of Object.entries(V.O)) F.setAlpha(nodes, lk[key] ? 1 : 0);
+    for (const A of V.adas) { const P = adaPose(A, stop); gsap.set(A.w, { x: P.x, y: P.y }); F.setAlpha(A.w, P.o); }
+    for (const l of V.labels) F.setAlpha(l.lb.grp, l.on(stop) ? 1 : 0);
+    V.nameBlocks.forEach((n, i) => F.setAlpha(n, i === stop ? 1 : 0));
+    V.tiers.forEach((n, i) => F.setAlpha(n, i === stop ? 1 : 0));
+    F.setAlpha(V.panel, revealed ? 1 : 0);
+  }
+  // when each part recolours (s): the stem first, the arm ends last
+  const WHEN = { c3: 0.05, c2: 0.17, c1: 0.29, v: 0.43, loopsM: 0.57, loopsH: 0.57, specks: 0.62 };
+  const FOOT = { tip1: 'loopsM', VL1: 'v', VH1: 'v', VL2: 'v', CL1: 'c1', CL2: 'c1', CH2L: 'c2', CH2R: 'c2', CH3L: 'c3', CH3R: 'c3', fcEnd: 'c3' };
+  function animate(from, to, reveal) {
+    const a = looks(from), b = looks(to);
+    const t = gsap.timeline({ onComplete: () => { if (tl === t) tl = null; names.sync(); } });
+    for (const [key, nodes] of Object.entries(V.O)) if (a[key] !== b[key]) F.fade(t, nodes, b[key] ? 1 : 0, WHEN[key], 0.34);
+    for (const A of V.adas) {
+      const P = adaPose(A, to), Q = adaPose(A, from);
+      if (P.on && !Q.on) {
+        // back in along its arm once the parts have turned
+        t.to(A.w, { x: 0, y: 0, duration: 0.9, ease: F.EASE.move }, 0.62);
+        F.fade(t, A.w, P.o, 0.62, 0.45);
+      } else if (!P.on && Q.on) {
+        // its footing turned human: it backs out along its arm and leaves
+        const at = WHEN[FOOT[A.at]] + 0.12;
+        t.to(A.w, { x: P.x, y: P.y, duration: 0.8, ease: 'power2.in' }, at);
+        F.fade(t, A.w, 0, at + 0.25, 0.5);
+      } else if (P.on && P.o !== Q.o) F.fade(t, A.w, P.o, 0.62, 0.45);
+    }
+    for (const l of V.labels) { const x = l.on(from), y = l.on(to); if (x && !y) F.fade(t, l.lb.grp, 0, 0, 0.22); else if (!x && y) F.fade(t, l.lb.grp, 1, 0.78, 0.35); }
+    V.nameBlocks.forEach((n, i) => { if (i === from && i !== to) F.fade(t, n, 0, 0.1, 0.22); if (i === to && i !== from) F.fade(t, n, 1, 0.34, 0.3); });
+    V.tiers.forEach((n, i) => { if (i === from && i !== to) F.fade(t, n, 0, 0.1, 0.22); if (i === to && i !== from) F.fade(t, n, 1, 0.34, 0.3); });
+    if (reveal) F.fade(t, V.panel, 1, 0, 0.45);
+    return t;
+  }
+
+  function setStop(v) {
+    v = clamp(Math.round(v), 0, 3);
+    const reveal = !revealed;
+    revealed = true;
+    if (v === stop && !reveal) return;
+    const from = stop;
+    stop = v;
+    stopBtns.forEach((b, i) => b.setAttribute('aria-pressed', String(i === v)));
+    if (slider.value !== v) slider.set(v, { silent: true });
+    syncCaption();
+    names.hide();
+    if (tl) { const t = tl; tl = null; t.progress(1); }
+    if (!V) return;
+    if (ctx.reducedMotion || !ctx.visible || document.hidden) { land(); names.sync(); }
+    else tl = animate(from, v, reveal);
+    if (from !== v) ctx.announce(`${STOPS[v].label}: for example ${STOPS[v].drug}. ${ctx.steps?.[v]?.text || ''}`);
+  }
 
   return {
-    pause() { live.forEach((t) => t.pause()); },
-    resume() { live.forEach((t) => t.resume()); },
-    destroy() { live.forEach((t) => t.kill()); },
+    destroy() { tl?.kill(); tl = null; names.hide(); },
   };
 }

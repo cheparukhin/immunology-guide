@@ -5,6 +5,7 @@ subtitle: How the body builds T cells that can recognize almost anything, and ke
 part: I
 reading_time: 29
 hero: ch05-hero
+hero_stage: focus
 ---
 
 Behind the breastbone, just in front of the heart, sits the {{thymus|thymus}}. For centuries its purpose was unknown: it was crowded with small white blood cells, many of them dying, and it shrank with age, so some suspected it was little more than a graveyard.

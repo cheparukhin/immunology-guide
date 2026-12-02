@@ -5,6 +5,7 @@ subtitle: Your immune system may already have destroyed cancers you never knew y
 part: II
 reading_time: 28
 hero: ch07-hero
+hero_stage: focus
 ---
 
 In 1998, a 62-year-old woman died of a brain hemorrhage, and her kidneys were transplanted into two strangers. Sixteen years earlier, she had had a {{melanoma|melanoma}}, a cancer of the skin's pigment cells, removed, and her doctors considered her cured.

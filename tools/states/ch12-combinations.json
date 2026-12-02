@@ -1,0 +1,515 @@
+[
+ {
+  "name": "a-braked",
+  "actions": [],
+  "wait": 1600
+ },
+ {
+  "name": "a-pd1",
+  "actions": [
+   {
+    "selector": ".c12-tray .chip[data-value=\"anti-pd1\"]",
+    "wait": 500
+   }
+  ],
+  "wait": 1600
+ },
+ {
+  "name": "a-ctla4",
+  "actions": [
+   {
+    "selector": ".c12-tray .chip[data-value=\"anti-ctla4\"]",
+    "wait": 500
+   }
+  ],
+  "wait": 1600
+ },
+ {
+  "name": "a-pd1-ctla4",
+  "actions": [
+   {
+    "selector": ".c12-tray .chip[data-value=\"anti-pd1\"]",
+    "wait": 500
+   },
+   {
+    "selector": ".c12-tray .chip[data-value=\"anti-ctla4\"]",
+    "wait": 500
+   }
+  ],
+  "wait": 1600
+ },
+ {
+  "name": "a-pd1-ctla4-engineered",
+  "actions": [
+   {
+    "selector": ".c12-tray .chip[data-value=\"anti-pd1\"]",
+    "wait": 500
+   },
+   {
+    "selector": ".c12-tray .chip[data-value=\"anti-ctla4\"]",
+    "wait": 500
+   },
+   {
+    "selector": ".c12-tray .chip[data-value=\"engineered\"]",
+    "wait": 500
+   }
+  ],
+  "wait": 1600
+ },
+ {
+  "name": "a-ido",
+  "actions": [
+   {
+    "selector": ".c12-tray .chip[data-value=\"ido-inhib\"]",
+    "wait": 500
+   }
+  ],
+  "wait": 1600
+ },
+ {
+  "name": "a-pd1-ido",
+  "actions": [
+   {
+    "selector": ".c12-tray .chip[data-value=\"anti-pd1\"]",
+    "wait": 500
+   },
+   {
+    "selector": ".c12-tray .chip[data-value=\"ido-inhib\"]",
+    "wait": 500
+   }
+  ],
+  "wait": 1600
+ },
+ {
+  "name": "a-tray-full-fourth-refused",
+  "actions": [
+   {
+    "selector": ".c12-tray .chip[data-value=\"anti-pd1\"]",
+    "wait": 500
+   },
+   {
+    "selector": ".c12-tray .chip[data-value=\"anti-ctla4\"]",
+    "wait": 500
+   },
+   {
+    "selector": ".c12-tray .chip[data-value=\"kill-alert\"]",
+    "wait": 500
+   },
+   {
+    "selector": ".c12-tray .chip[data-value=\"vaccine\"]",
+    "wait": 500
+   }
+  ],
+  "wait": 1600
+ },
+ {
+  "name": "a-pd1-removed",
+  "actions": [
+   {
+    "selector": ".c12-tray .chip[data-value=\"anti-pd1\"]",
+    "wait": 500
+   },
+   {
+    "selector": ".c12-tray .chip[data-value=\"anti-pd1\"]",
+    "wait": 500
+   }
+  ],
+  "wait": 1600
+ },
+ {
+  "name": "a-reset-after-two",
+  "actions": [
+   {
+    "selector": ".c12-tray .chip[data-value=\"anti-pd1\"]",
+    "wait": 500
+   },
+   {
+    "selector": ".c12-tray .chip[data-value=\"anti-ctla4\"]",
+    "wait": 500
+   },
+   {
+    "click": "Reset",
+    "wait": 400
+   }
+  ],
+  "wait": 1600
+ },
+ {
+  "name": "b-excluded",
+  "actions": [
+   {
+    "eval": "const b=fig.querySelector('.c12-head .chip[data-value=\"B\"]'); if (b && b.offsetParent) b.click(); else { const s=fig.querySelector('.c12-select'); s.value='B'; s.dispatchEvent(new Event('change',{bubbles:true})); }",
+    "wait": 700
+   }
+  ],
+  "wait": 1600
+ },
+ {
+  "name": "b-pd1",
+  "actions": [
+   {
+    "eval": "const b=fig.querySelector('.c12-head .chip[data-value=\"B\"]'); if (b && b.offsetParent) b.click(); else { const s=fig.querySelector('.c12-select'); s.value='B'; s.dispatchEvent(new Event('change',{bubbles:true})); }",
+    "wait": 700
+   },
+   {
+    "selector": ".c12-tray .chip[data-value=\"anti-pd1\"]",
+    "wait": 500
+   }
+  ],
+  "wait": 1600
+ },
+ {
+  "name": "b-gates",
+  "actions": [
+   {
+    "eval": "const b=fig.querySelector('.c12-head .chip[data-value=\"B\"]'); if (b && b.offsetParent) b.click(); else { const s=fig.querySelector('.c12-select'); s.value='B'; s.dispatchEvent(new Event('change',{bubbles:true})); }",
+    "wait": 700
+   },
+   {
+    "selector": ".c12-tray .chip[data-value=\"gate-openers\"]",
+    "wait": 500
+   }
+  ],
+  "wait": 1600
+ },
+ {
+  "name": "b-pd1-gates",
+  "actions": [
+   {
+    "eval": "const b=fig.querySelector('.c12-head .chip[data-value=\"B\"]'); if (b && b.offsetParent) b.click(); else { const s=fig.querySelector('.c12-select'); s.value='B'; s.dispatchEvent(new Event('change',{bubbles:true})); }",
+    "wait": 700
+   },
+   {
+    "selector": ".c12-tray .chip[data-value=\"anti-pd1\"]",
+    "wait": 500
+   },
+   {
+    "selector": ".c12-tray .chip[data-value=\"gate-openers\"]",
+    "wait": 500
+   }
+  ],
+  "wait": 1600
+ },
+ {
+  "name": "b-engineered",
+  "actions": [
+   {
+    "eval": "const b=fig.querySelector('.c12-head .chip[data-value=\"B\"]'); if (b && b.offsetParent) b.click(); else { const s=fig.querySelector('.c12-select'); s.value='B'; s.dispatchEvent(new Event('change',{bubbles:true})); }",
+    "wait": 700
+   },
+   {
+    "selector": ".c12-tray .chip[data-value=\"engineered\"]",
+    "wait": 500
+   }
+  ],
+  "wait": 1600
+ },
+ {
+  "name": "b-pd1-gates-engineered",
+  "actions": [
+   {
+    "eval": "const b=fig.querySelector('.c12-head .chip[data-value=\"B\"]'); if (b && b.offsetParent) b.click(); else { const s=fig.querySelector('.c12-select'); s.value='B'; s.dispatchEvent(new Event('change',{bubbles:true})); }",
+    "wait": 700
+   },
+   {
+    "selector": ".c12-tray .chip[data-value=\"anti-pd1\"]",
+    "wait": 500
+   },
+   {
+    "selector": ".c12-tray .chip[data-value=\"gate-openers\"]",
+    "wait": 500
+   },
+   {
+    "selector": ".c12-tray .chip[data-value=\"engineered\"]",
+    "wait": 500
+   }
+  ],
+  "wait": 1600
+ },
+ {
+  "name": "c-desert",
+  "actions": [
+   {
+    "eval": "const b=fig.querySelector('.c12-head .chip[data-value=\"C\"]'); if (b && b.offsetParent) b.click(); else { const s=fig.querySelector('.c12-select'); s.value='C'; s.dispatchEvent(new Event('change',{bubbles:true})); }",
+    "wait": 700
+   }
+  ],
+  "wait": 1600
+ },
+ {
+  "name": "c-pd1",
+  "actions": [
+   {
+    "eval": "const b=fig.querySelector('.c12-head .chip[data-value=\"C\"]'); if (b && b.offsetParent) b.click(); else { const s=fig.querySelector('.c12-select'); s.value='C'; s.dispatchEvent(new Event('change',{bubbles:true})); }",
+    "wait": 700
+   },
+   {
+    "selector": ".c12-tray .chip[data-value=\"anti-pd1\"]",
+    "wait": 500
+   }
+  ],
+  "wait": 1600
+ },
+ {
+  "name": "c-kill-alert",
+  "actions": [
+   {
+    "eval": "const b=fig.querySelector('.c12-head .chip[data-value=\"C\"]'); if (b && b.offsetParent) b.click(); else { const s=fig.querySelector('.c12-select'); s.value='C'; s.dispatchEvent(new Event('change',{bubbles:true})); }",
+    "wait": 700
+   },
+   {
+    "selector": ".c12-tray .chip[data-value=\"kill-alert\"]",
+    "wait": 500
+   }
+  ],
+  "wait": 1600
+ },
+ {
+  "name": "c-kill-vaccine",
+  "actions": [
+   {
+    "eval": "const b=fig.querySelector('.c12-head .chip[data-value=\"C\"]'); if (b && b.offsetParent) b.click(); else { const s=fig.querySelector('.c12-select'); s.value='C'; s.dispatchEvent(new Event('change',{bubbles:true})); }",
+    "wait": 700
+   },
+   {
+    "selector": ".c12-tray .chip[data-value=\"kill-alert\"]",
+    "wait": 500
+   },
+   {
+    "selector": ".c12-tray .chip[data-value=\"vaccine\"]",
+    "wait": 500
+   }
+  ],
+  "wait": 1600
+ },
+ {
+  "name": "c-kill-vaccine-pd1",
+  "actions": [
+   {
+    "eval": "const b=fig.querySelector('.c12-head .chip[data-value=\"C\"]'); if (b && b.offsetParent) b.click(); else { const s=fig.querySelector('.c12-select'); s.value='C'; s.dispatchEvent(new Event('change',{bubbles:true})); }",
+    "wait": 700
+   },
+   {
+    "selector": ".c12-tray .chip[data-value=\"kill-alert\"]",
+    "wait": 500
+   },
+   {
+    "selector": ".c12-tray .chip[data-value=\"vaccine\"]",
+    "wait": 500
+   },
+   {
+    "selector": ".c12-tray .chip[data-value=\"anti-pd1\"]",
+    "wait": 500
+   }
+  ],
+  "wait": 1600
+ },
+ {
+  "name": "c-engineered",
+  "actions": [
+   {
+    "eval": "const b=fig.querySelector('.c12-head .chip[data-value=\"C\"]'); if (b && b.offsetParent) b.click(); else { const s=fig.querySelector('.c12-select'); s.value='C'; s.dispatchEvent(new Event('change',{bubbles:true})); }",
+    "wait": 700
+   },
+   {
+    "selector": ".c12-tray .chip[data-value=\"engineered\"]",
+    "wait": 500
+   }
+  ],
+  "wait": 1600
+ },
+ {
+  "name": "c-engineered-pd1",
+  "actions": [
+   {
+    "eval": "const b=fig.querySelector('.c12-head .chip[data-value=\"C\"]'); if (b && b.offsetParent) b.click(); else { const s=fig.querySelector('.c12-select'); s.value='C'; s.dispatchEvent(new Event('change',{bubbles:true})); }",
+    "wait": 700
+   },
+   {
+    "selector": ".c12-tray .chip[data-value=\"engineered\"]",
+    "wait": 500
+   },
+   {
+    "selector": ".c12-tray .chip[data-value=\"anti-pd1\"]",
+    "wait": 500
+   }
+  ],
+  "wait": 1600
+ },
+ {
+  "name": "d-hidden",
+  "actions": [
+   {
+    "eval": "const b=fig.querySelector('.c12-head .chip[data-value=\"D\"]'); if (b && b.offsetParent) b.click(); else { const s=fig.querySelector('.c12-select'); s.value='D'; s.dispatchEvent(new Event('change',{bubbles:true})); }",
+    "wait": 700
+   }
+  ],
+  "wait": 1600
+ },
+ {
+  "name": "d-pd1",
+  "actions": [
+   {
+    "eval": "const b=fig.querySelector('.c12-head .chip[data-value=\"D\"]'); if (b && b.offsetParent) b.click(); else { const s=fig.querySelector('.c12-select'); s.value='D'; s.dispatchEvent(new Event('change',{bubbles:true})); }",
+    "wait": 700
+   },
+   {
+    "selector": ".c12-tray .chip[data-value=\"anti-pd1\"]",
+    "wait": 500
+   }
+  ],
+  "wait": 1600
+ },
+ {
+  "name": "d-engineered",
+  "actions": [
+   {
+    "eval": "const b=fig.querySelector('.c12-head .chip[data-value=\"D\"]'); if (b && b.offsetParent) b.click(); else { const s=fig.querySelector('.c12-select'); s.value='D'; s.dispatchEvent(new Event('change',{bubbles:true})); }",
+    "wait": 700
+   },
+   {
+    "selector": ".c12-tray .chip[data-value=\"engineered\"]",
+    "wait": 500
+   }
+  ],
+  "wait": 1600
+ },
+ {
+  "name": "d-engineered-pd1",
+  "actions": [
+   {
+    "eval": "const b=fig.querySelector('.c12-head .chip[data-value=\"D\"]'); if (b && b.offsetParent) b.click(); else { const s=fig.querySelector('.c12-select'); s.value='D'; s.dispatchEvent(new Event('change',{bubbles:true})); }",
+    "wait": 700
+   },
+   {
+    "selector": ".c12-tray .chip[data-value=\"engineered\"]",
+    "wait": 500
+   },
+   {
+    "selector": ".c12-tray .chip[data-value=\"anti-pd1\"]",
+    "wait": 500
+   }
+  ],
+  "wait": 1600
+ },
+ {
+  "name": "switch-a-pd1-to-b",
+  "actions": [
+   {
+    "selector": ".c12-tray .chip[data-value=\"anti-pd1\"]",
+    "wait": 500
+   },
+   {
+    "eval": "const b=fig.querySelector('.c12-head .chip[data-value=\"B\"]'); if (b && b.offsetParent) b.click(); else { const s=fig.querySelector('.c12-select'); s.value='B'; s.dispatchEvent(new Event('change',{bubbles:true})); }",
+    "wait": 700
+   }
+  ],
+  "wait": 1600
+ },
+ {
+  "name": "about-model-open",
+  "actions": [
+   {
+    "eval": "const b=[...fig.querySelectorAll('button')].find((x)=>/About this model/.test(x.getAttribute('aria-label')||x.textContent)); if (b) b.click();",
+    "wait": 400
+   }
+  ],
+  "wait": 1200
+ },
+ {
+  "name": "b-pd1-tap-step5",
+  "actions": [
+   {
+    "eval": "const b=fig.querySelector('.c12-head .chip[data-value=\"B\"]'); if (b && b.offsetParent) b.click(); else { const s=fig.querySelector('.c12-select'); s.value='B'; s.dispatchEvent(new Event('change',{bubbles:true})); }",
+    "wait": 700
+   },
+   {
+    "selector": ".c12-tray .chip[data-value=\"anti-pd1\"]",
+    "wait": 500
+   },
+   {
+    "eval": "const n=fig.querySelector('.cw-node[data-step=\"5\"]'); n.scrollIntoView({block:'center'}); n.dispatchEvent(new MouseEvent('click',{bubbles:true}));",
+    "wait": 500
+   }
+  ],
+  "wait": 1200
+ },
+ {
+  "name": "phone-select-c-desert",
+  "viewports": [
+   "mobile",
+   "small"
+  ],
+  "actions": [
+   {
+    "eval": "const s=fig.querySelector('.c12-select'); s.value='C'; s.dispatchEvent(new Event('change',{bubbles:true}));",
+    "wait": 700
+   }
+  ],
+  "wait": 1600
+ },
+ {
+  "name": "a-pd1-name-drug",
+  "actions": [
+   {
+    "selector": ".c12-tray .chip[data-value=\"anti-pd1\"]",
+    "wait": 500
+   },
+   {
+    "eval": "const g=fig.querySelector('[aria-label=\"Anti-PD-1 antibody (the drug)\"]'); g.dispatchEvent(new MouseEvent('click',{bubbles:true}));",
+    "wait": 500
+   }
+  ],
+  "wait": 1200
+ },
+ {
+  "name": "d-engineered-name-car",
+  "actions": [
+   {
+    "eval": "const b=fig.querySelector('.c12-head .chip[data-value=\"D\"]'); if (b && b.offsetParent) b.click(); else { const s=fig.querySelector('.c12-select'); s.value='D'; s.dispatchEvent(new Event('change',{bubbles:true})); }",
+    "wait": 700
+   },
+   {
+    "selector": ".c12-tray .chip[data-value=\"engineered\"]",
+    "wait": 500
+   },
+   {
+    "eval": "const g=fig.querySelector('[aria-label=\"CAR T cell\"]'); g.dispatchEvent(new MouseEvent('click',{bubbles:true}));",
+    "wait": 500
+   }
+  ],
+  "wait": 1200
+ },
+ {
+  "name": "a-pd1-name-piece",
+  "actions": [
+   {
+    "selector": ".c12-tray .chip[data-value=\"anti-pd1\"]",
+    "wait": 500
+   },
+   {
+    "eval": "const g=fig.querySelector('[aria-label^=\"Anti-PD-1 on step\"]'); g.dispatchEvent(new MouseEvent('click',{bubbles:true}));",
+    "wait": 500
+   }
+  ],
+  "wait": 1200
+ },
+ {
+  "name": "c-kill-alert-name-dc",
+  "actions": [
+   {
+    "eval": "const b=fig.querySelector('.c12-head .chip[data-value=\"C\"]'); if (b && b.offsetParent) b.click(); else { const s=fig.querySelector('.c12-select'); s.value='C'; s.dispatchEvent(new Event('change',{bubbles:true})); }",
+    "wait": 700
+   },
+   {
+    "selector": ".c12-tray .chip[data-value=\"kill-alert\"]",
+    "wait": 500
+   },
+   {
+    "eval": "const g=fig.querySelector('[aria-label=\"Dendritic cell, weakly alerted\"]'); g.dispatchEvent(new MouseEvent('click',{bubbles:true}));",
+    "wait": 500
+   }
+  ],
+  "wait": 1200
+ }
+]

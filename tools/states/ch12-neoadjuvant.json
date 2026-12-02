@@ -1,0 +1,18 @@
+[
+  {"name": "s1-two-patients", "actions": [], "wait": 2500},
+  {"name": "s2-adjuvant-surgery-first", "actions": [{"step": 2, "wait": 7500}], "wait": 1200},
+  {"name": "s3-neoadjuvant-tumor-in-place", "actions": [{"step": 3, "wait": 8500}], "wait": 1200},
+  {"name": "s4-clones-primed", "actions": [{"step": 4, "wait": 8000}], "wait": 1200},
+  {"name": "s5-patrol-micromets", "actions": [{"step": 5, "wait": 10000}], "wait": 1200},
+  {"name": "s6-outcome-surgery", "actions": [{"step": 6, "wait": 6500}], "wait": 1200},
+  {"name": "s6-outcome-no-surgery", "actions": [{"step": 6, "wait": 6500}, {"click": "No surgery", "wait": 6500}], "wait": 1200},
+  {"name": "s6-no-surgery-back-to-surgery", "actions": [{"step": 6, "wait": 6500}, {"click": "No surgery", "wait": 6500}, {"click": "Surgery", "wait": 6500}], "wait": 1200},
+  {"name": "back-s2-to-s1", "actions": [{"step": 2, "wait": 7500}, {"step": 1, "wait": 3000}], "wait": 1200},
+  {"name": "back-s4-to-s3", "actions": [{"step": 4, "wait": 8000}, {"step": 3, "wait": 8500}], "wait": 1200},
+  {"name": "back-s6-to-s5", "actions": [{"step": 6, "wait": 6500}, {"step": 5, "wait": 10000}], "wait": 1200},
+  {"name": "no-surgery-back-to-s5", "actions": [{"step": 6, "wait": 6500}, {"click": "No surgery", "wait": 6500}, {"step": 5, "wait": 10000}], "wait": 1200},
+  {"name": "play-all-to-end", "actions": [{"click": "Play all steps", "wait": 14000}], "wait": 300},
+  {"name": "card-drug-s4", "actions": [{"step": 4, "wait": 2500}, {"selector": "[data-na=drug]", "wait": 600}], "wait": 800, "viewports": ["desktop", "laptop"]},
+  {"name": "card-subclone-s5", "actions": [{"step": 5, "wait": 2500}, {"selector": "[data-na=dep-adj-B]", "wait": 600}], "wait": 800},
+  {"name": "card-slide-s6", "actions": [{"step": 6, "wait": 2500}, {"selector": "[data-na=slide]", "wait": 600}], "wait": 800}
+]

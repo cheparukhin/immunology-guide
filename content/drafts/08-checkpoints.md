@@ -5,6 +5,7 @@ subtitle: Checkpoint inhibitors do not attack cancer cells; they release brakes 
 part: III
 reading_time: 27
 hero: ch08-hero
+hero_stage: focus
 ---
 
 In August 2015, surgeons in Atlanta removed a small tumor from the liver of Jimmy Carter, the 39th president of the United States, then 90 years old. It was {{melanoma|melanoma}}, and it had already spread: scans found four small tumors in his brain.[^1]

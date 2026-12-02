@@ -5,6 +5,7 @@ subtitle: The most successful cancer vaccines never show the immune system a can
 part: III
 reading_time: 27
 hero: ch11-hero
+hero_stage: focus
 ---
 
 In 2024, public-health researchers in Scotland linked the screening, vaccination and cancer records of women born between 1988 and 1996, and looked for cervical cancer among those vaccinated against {{hpv|human papillomavirus (HPV)}} at school, at age 12 or 13.[^1] They found no cases at all, compared with a rate of 8.4 per 100,000 women per year among unvaccinated women born in the same years.

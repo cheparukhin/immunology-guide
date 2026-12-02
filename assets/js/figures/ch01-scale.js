@@ -1,65 +1,44 @@
-// ch01-scale — "Seven powers of ten" (Figure 1.1)
+// ch01-scale · Figure 1.1 "Seven powers of ten", on the Focus kit (assets/js/focus/).
 //
-// A continuous Powers-of-Ten zoom from a hand down to the amino acids where an
-// antibody grips a virus spike. One zoom parameter z ∈ [0, 7]; the width of view
-// is 10 cm × 10^(−z). Each power of ten has its own scene, drawn TO SCALE in its
-// own frame: 1000 scene units = the width of view at that stop, origin at the
-// centre. Scene k+1 sits inside scene k's dashed frame (1/10 of the width).
+// A continuous zoom from a hand to the amino acids where an antibody's arm tip meets a virus spike,
+// in eight stops a factor of ten apart (width of view 10 cm × 10^−z, z from 0 to 7). Every stop is a
+// drawing to scale standing on one ruler of ten divisions. Its dashed frame, the next view in the
+// plate's proportions, stands on exactly one division, bold and named under the ruler ("Next view:
+// 1 µm"), so the next picture is one division of this one, and what the frame holds is drawn by both
+// stops in one place: the fingertip, its ridges, a capillary loop's tip, a T cell, a virus particle, a
+// spike's head. Readout top left, ruler at the foot, one deep subject on open cream.
 //
-// All scenes are built from ONE shared geometry, so objects line up across levels:
-// the fingerprint ridges on the hand are the ridges of the 1 cm scene, the cells of
-// the skin slice are the cells of the 100 µm scene, the T cell at 100 µm is the
-// same T cell (same seed, same place) at 10 µm, the virus specks at 10 µm are the
-// particles at 1 µm, and so on. Zooming scales the scene groups by 10^(z−k) about
-// a fixed point and crossfades the next scene in over the last ~30 % of a step.
+// Camera: each stop's scene is drawn once per layout in its own units (the view's px at that stop).
+// Zooming from stop k to k+1 scales scene k by m = 10^t about the point that carries its frame onto
+// the whole view, and scene k+1 by m/10 inside that frame; the next scene fades in over the last
+// third of the approach as the old one pales (from the fingertip's surface to the cut through it the
+// dissolve comes earlier: a change of viewpoint, not a zoom into matching detail). Ruler and readout
+// run continuously: the old divisions spread apart while tenths appear between them and grow into
+// the new ones. Labels belong to their stop and show only near it.
 //
-// Controls: slider (continuous, snaps to stops on release), − / + (one stop),
-// stop ticks, horizontal drag on the stage, keyboard (←/→, Home/End) and a tour.
-// Reduced motion: discrete stops with a short crossfade; no tour.
-import {
-  tCell, macrophage, redBloodCell, bacterium, antibody, antibodyTips, ecmFibers, fibroblast,
-  cellInfo, PALETTE, mix, tones, bodyFill, nucleusFill, haloFill, smoothPath, roundedPolygonPath, roundedPolygonPoints, rng,
-  onReducedMotionChange,
-} from '../art/index.js';
+// Controls (as on main): Play all / Pause (a tour to the last stop), zoom out / in one step, a
+// slider that moves continuously and settles on the nearest stop on release, a button for each stop
+// under it, a horizontal drag on the stage, the slider's arrow keys and Home / End. Reduced motion:
+// stops only, with a short crossfade, and no tour. The caption is the nearest stop's step; "What if a
+// T cell were your height?" opens the scaled-up comparison. Hover, tap or keyboard names the parts.
+// QA hook: fig._s1.jump(z) shows any zoom value at once (tools/states/ch01-scale.json).
+import * as F from '../focus/index.js';
 
-// ---------------------------------------------------------------- small math
-const DEG = Math.PI / 180;
-const TAU = Math.PI * 2;
+const ID = 'ch01-scale';
+const { INK, ROLE, el, g, fx, mix, tone, ramp, polar, polyD, circleD } = F;
+const D2R = Math.PI / 180, TAU = Math.PI * 2;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const lerp = (a, b, t) => a + (b - a) * t;
-const sstep = (a, b, x) => { const u = clamp((x - a) / (b - a), 0, 1); return u * u * (3 - 2 * u); };
-const nf = (v) => String(Math.round(v * 10) / 10);
-const circ = (x, y, r) => `M${nf(x - r)} ${nf(y)}a${nf(r)} ${nf(r)} 0 1 0 ${nf(2 * r)} 0a${nf(r)} ${nf(r)} 0 1 0 ${nf(-2 * r)} 0`;
-const ellD = (x, y, rx, ry, a) => {
-  const c = Math.cos(a), s = Math.sin(a);
-  const p = (u, v) => [x + u * c - v * s, y + u * s + v * c];
-  const [p0, p1] = [p(-rx, 0), p(rx, 0)];
-  return `M${nf(p0[0])} ${nf(p0[1])}A${nf(rx)} ${nf(ry)} ${nf(a / DEG)} 1 0 ${nf(p1[0])} ${nf(p1[1])}A${nf(rx)} ${nf(ry)} ${nf(a / DEG)} 1 0 ${nf(p0[0])} ${nf(p0[1])}Z`;
-};
-const polyD = (pts, closed = true) => pts.map((p, i) => `${i ? 'L' : 'M'}${nf(p[0])} ${nf(p[1])}`).join('') + (closed ? 'Z' : '');
-const add = (a, b) => [a[0] + b[0], a[1] + b[1]];
-const sub = (a, b) => [a[0] - b[0], a[1] - b[1]];
-const mul = (a, k) => [a[0] * k, a[1] * k];
-const dot = (a, b) => a[0] * b[0] + a[1] * b[1];
-const len = (a) => Math.hypot(a[0], a[1]);
-const unit = (a) => { const l = len(a) || 1; return [a[0] / l, a[1] / l]; };
-const rot = (a, ang) => { const c = Math.cos(ang), s = Math.sin(ang); return [a[0] * c - a[1] * s, a[0] * s + a[1] * c]; };
-const centroid = (pts) => { let x = 0, y = 0; for (const p of pts) { x += p[0]; y += p[1]; } return [x / pts.length, y / pts.length]; };
-const area = (pts) => { let s = 0; for (let i = 0; i < pts.length; i++) { const a = pts[i], b = pts[(i + 1) % pts.length]; s += a[0] * b[1] - b[0] * a[1]; } return Math.abs(s / 2); };
+const sstep = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
 
-// ---------------------------------------------------------------- palette
-const COL = {
-  bg: '#0B1024',
-  sand: PALETTE.healthy,
-  coral: PALETTE.virus,
-  gold: PALETTE.antibody,
-  rbc: PALETTE.rbc,
-  endo: PALETTE.endothelium,
-  white: '#FFFFFF',
-  cd8: PALETTE.cd8,
-};
+// ------------------------------------------------------------------ layouts (1 unit = 1 px)
+// the view (to scale) over a 38 px ruler rail; desktop 1152 × 684, tablet 4:3, phone 4:5
+const LAYOUTS = { desktop: { w: 1152, h: 722 }, tablet: { w: 600, h: 488 }, compact: { w: 328, h: 448 } };
+const RAIL = 38;
+const LAST = 7;
+const AB_K = 0.85;   // the IgG's domain scale at stop 7 (and, shrunk, at stop 6): see scene7
 
-// ---------------------------------------------------------------- reader-facing text
+// ------------------------------------------------------------------ reader-facing text
 const STOPS = [
   { w: '10 cm', spoken: '10 centimeters', plain: 'a hundred millimeters' },
   { w: '1 cm', spoken: '1 centimeter', plain: 'ten millimeters' },
@@ -70,7 +49,9 @@ const STOPS = [
   { w: '100 nm', spoken: '100 nanometers', plain: 'a ten-thousandth of a millimeter' },
   { w: '10 nm', spoken: '10 nanometers', plain: 'a hundred-thousandth of a millimeter' },
 ];
-// "What if a T cell were your height?" (draft data; scale factor 1.7 m / 7 µm ≈ 240,000)
+// the bold division's name under the ruler at each stop (the next view's width; at the last, one division)
+const NEXT = ['1 cm', '1 mm', '100 µm', '10 µm', '1 µm', '100 nm', '10 nm', '1 nm'];
+// "What if a T cell were your height?" (the draft's data; scale factor 1.7 m / 7 µm ≈ 240,000)
 const SPACE = 'You would stand about 400 km tall, roughly the altitude at which the International Space Station orbits.';
 const TALL = [
   SPACE, SPACE, SPACE,
@@ -80,9 +61,9 @@ const TALL = [
   'Each antibody would be the size of a sesame seed (~3 mm).',
   'Each amino acid would be about the size of the finest grains of sand (~0.15 mm).',
 ];
-const LAST = 7;
+const SOURCE = 'Sizes: Milo and Phillips, Cell Biology by the Numbers (2015); Reth 2013 (lymphocyte); Klein 2020 (virus particle and spikes); Tan 2008 (antibody). A composite scene: each stop is drawn to scale.';
 
-/** Length in meters → "320 µm" (2 significant figures, sensible unit). */
+/** a length in metres → "320 µm" (two significant figures, a sensible unit) */
 function fmtLen(m) {
   const units = [['cm', 1e-2], ['mm', 1e-3], ['µm', 1e-6], ['nm', 1e-9]];
   let i = m >= 0.995e-2 ? 0 : m >= 0.995e-3 ? 1 : m >= 0.995e-6 ? 2 : 3;
@@ -91,513 +72,942 @@ function fmtLen(m) {
   return `${v} ${units[i][0]}`;
 }
 
-/** Like the library's smoothPath (open), but end tangents come from neighbours outside the chunk. */
-function smoothOpen(pts, prev, next, smooth = 0.34) {
-  const N = pts.length;
-  if (N < 2) return '';
-  const at = (i) => (i < 0 ? prev || pts[0] : i >= N ? next || pts[N - 1] : pts[i]);
-  const tan = pts.map((_, i) => unit(sub(at(i + 1), at(i - 1))));
-  let d = `M${nf(pts[0][0])} ${nf(pts[0][1])}`;
-  for (let i = 0; i < N - 1; i++) {
-    const a = pts[i], b = pts[i + 1];
-    const L = len(sub(b, a)) * smooth;
-    d += `C${nf(a[0] + tan[i][0] * L)} ${nf(a[1] + tan[i][1] * L)} ${nf(b[0] - tan[i + 1][0] * L)} ${nf(b[1] - tan[i + 1][1] * L)} ${nf(b[0])} ${nf(b[1])}`;
-  }
-  return d;
-}
-/** Cut a polyline at a polygon's boundary (exact crossings) → runs of points inside. */
-function clipPolyline(pts, closed, poly) {
-  const inside = (p) => insidePoly(poly, p);
-  const cross = (a, b) => {
-    let best = null;
-    for (let i = 0; i < poly.length; i++) {
-      const c = poly[i], d = poly[(i + 1) % poly.length];
-      const r = sub(b, a), s2 = sub(d, c), den = r[0] * s2[1] - r[1] * s2[0];
-      if (Math.abs(den) < 1e-12) continue;
-      const t = ((c[0] - a[0]) * s2[1] - (c[1] - a[1]) * s2[0]) / den, u = ((c[0] - a[0]) * r[1] - (c[1] - a[1]) * r[0]) / den;
-      if (t >= 0 && t <= 1 && u >= 0 && u <= 1 && (!best || t < best.t)) best = { t, p: add(a, mul(r, t)) };
-    }
-    return best ? best.p : a;
+// ------------------------------------------------------------------ name cards (hover, tap, keyboard)
+const NAMES = {
+  finger: ['Fingertip', 'Its pad carries the ridges of a fingerprint. The dashed frame on it is the next view.'],
+  hand: ['Hand', 'About 19 cm from wrist to fingertip; this view is 10 cm wide.'],
+  ridges: ['Fingerprint ridges', 'Raised lines of skin about 0.5 mm apart that help the finger grip.'],
+  pores: ['Sweat pores', 'The openings of sweat glands, in a row along each ridge.'],
+  corneum: ['Dead outer layer', 'Flattened dead skin cells packed with keratin, shed and renewed from below.'],
+  living: ['Living layers', 'Skin cells about 15 µm across. They divide at the bottom and move up as they mature.'],
+  loop: ['Capillary loop', 'The smallest kind of blood vessel. One loop rises into each fold of the dermis.'],
+  dermis: ['Dermis', 'The connective tissue under the skin’s cells, with its blood vessels and nerves.'],
+  cap: ['Capillary', 'A blood vessel so narrow that red blood cells pass through it one at a time.'],
+  rbc: ['Red blood cell', 'A disc 7–8 µm wide with no nucleus. It carries oxygen.'],
+  tcell: ['T cell', 'A memory T cell living in the skin: about 7 µm across, most of it nucleus.'],
+  mac: ['Macrophage', 'A resident macrophage, about 18 µm across. It eats debris and microbes.'],
+  skin: ['Skin cell', 'One of the cells of the epidermis, 10–20 µm across.'],
+  bm: ['Basement membrane', 'A thin sheet of protein under the skin’s cells, between them and the dermis.'],
+  nucleus: ['Nucleus', 'Holds the cell’s DNA. In a resting T cell it fills most of the cell.'],
+  villi: ['Microvilli', 'Short finger-like projections of the T cell’s membrane, about 0.1 µm thick.'],
+  bact: ['Bacterium', 'A complete living cell about 2 µm long. Its DNA lies in the cell’s interior, not in a nucleus.'],
+  specks: ['Virus particles', 'About 0.1 µm each: at this size, specks.'],
+  virion: ['Virus particle', 'About 90–100 nm across: RNA packed with protein, in a membrane envelope studded with spikes.'],
+  env: ['Envelope', 'The virus’s membrane, a double layer of fat taken from the cell it last left.'],
+  ab: ['Antibody', 'A Y-shaped protein about 15 nm across. Each of its two arm tips is a binding site.'],
+  edge: ['T cell', 'Its edge at this zoom: the whole cell is about 7 µm across, some 70 particles wide.'],
+  spike: ['Spike', 'A protein about 25 nm tall: a head 16 nm long on a stalk that crosses the envelope.'],
+  hinge: ['Hinge', 'Where the antibody’s two arms and its stem meet. It lets the arms swing.'],
+  inside: ['RNA and protein', 'The virus’s genes (RNA), packed with protein inside the envelope.'],
+  aa: ['Amino acid', 'One building block of a protein, about 0.6 nm across.'],
+  armtip: ['Antibody arm tip', 'Two folded domains, one from each of the antibody’s chains (heavy and light).'],
+  head: ['Spike head', 'The top of one spike. Its shape is what this antibody recognizes.'],
+};
+
+// ================================================================== geometry per layout
+// Every scene is designed in units of one ruler division, u = W / 10, so every stop is to scale at
+// every width. The chain is solved here: what a frame holds is the next scene shrunk ten times.
+function geom(name, W, Hv) {
+  const C = name === 'compact', T = name === 'tablet';
+  const u = W / 10, fh = Hv / 10;
+  const pk = (d, t, c) => (C ? c : T ? t : d);
+  const U = (p) => [p[0] * u, p[1] * u];
+  const G = { name, C, T, u, W, Hv, fh, pk };
+  G.read = pk({ m: 24, cy: 34, vy: 72, py: 92 }, { m: 18, cy: 30, vy: 68, py: 88 }, { m: 14, cy: 26, vy: 62, py: 81 });
+
+  // ---- stop 1: a hand. Desktop and tablet: fingers pointing left, thumb above, palm at the right
+  // edge; phone: upright. Fingers { tip, base } in u (tip to base crease), widths wt → wb in u.
+  // the thumb lies along the index finger, its tip at the index's middle joint; the web between them
+  // opens into the palm (palm: a polygon in u, filled with no outline, so it joins thumb and fingers)
+  const F1 = pk(
+    { ring: [[0.95, 6.25], [7.7, 6.5], 1.5, 1.8], middle: [[0.4, 4.45], [7.7, 4.75], 1.6, 1.9], index: [[0.95, 2.6], [7.6, 2.9], 1.55, 1.85],
+      thumb: [[5.6, 0.72], [12.2, 3.42], 1.8, 2.6], core: [2.4, 2.65], frame: [1, 1.625],
+      web: null, palm: [[13, 3.7], [13, 9], [6.2, 9], [6.2, 2.4], [7.4, 2.3]] },
+    { little: [[2.1, 8.35], [7.7, 8.55], 1.35, 1.6], ring: [[0.95, 6.65], [7.7, 6.95], 1.5, 1.8], middle: [[0.4, 4.85], [7.7, 5.15], 1.6, 1.9], index: [[0.95, 3.0], [7.6, 3.3], 1.55, 1.85],
+      thumb: [[5.6, 1.12], [12.2, 3.82], 1.8, 2.6], core: [2.4, 3.05], frame: [1, 2.025],
+      web: null, palm: [[13, 4.1], [13, 10], [6.2, 10], [6.2, 2.8], [7.4, 2.7]] },
+    { little: [[9.55, 5.0], [9.5, 10.5], 1.3, 1.6], ring: [[7.95, 3.1], [8.15, 10.0], 1.5, 1.8], middle: [[6.15, 2.3], [6.7, 9.8], 1.6, 1.9], index: [[4.35, 3.1], [5.2, 9.9], 1.55, 1.85],
+      thumb: [[1.3, 8.4], [4.3, 13.4], 2.0, 2.5], core: [5.3, 4.0], frame: [4, 2.75],
+      web: { iS: 0.84, iSide: 1, tS: 0.5, tSide: -1, bend: [0.2, 0.6] }, palm: [[4.0, 15], [12, 15], [12, 9.7], [5.6, 9.6]] });
+  G.s1 = F1;
+  G.f = [];
+  G.f[0] = U(F1.frame);
+  // ---- stop 2: the pad's ridges, a whorl round the core; the fingertip's edge crosses the view
+  G.s2 = { core: [(F1.core[0] * u - G.f[0][0]) * 10, (F1.core[1] * u - G.f[0][1]) * 10] };
+  G.f[1] = U(pk([6, 3.5], [6, 4.2], [4, 6.2]));
+  // ---- stop 3: the skin cut across. Junction: papillae every 2.5u (two per ridge), tops at xp;
+  // the frame stands on the papilla whose top is stop 4's basement-membrane apex
+  const s3 = pk({ s0: 0.95, j0: 3.5, plex: 5.0 }, { s0: 1.85, j0: 4.5, plex: 6.4 }, { s0: 3.4, j0: 6.3, plex: 8.7 });
+  s3.xp = 6.52; s3.sa = 0.45; s3.corn = 1.35; s3.ja = 0.4;
+  s3.yS = (x) => (s3.s0 + s3.sa * (1 - Math.cos((TAU * (x / u - s3.xp + 1.25)) / 5)) / 2) * u;
+  s3.yC = (x) => s3.yS(x) + s3.corn * u;
+  s3.yJ = (x) => (s3.j0 - s3.ja * Math.cos((TAU * (x / u - s3.xp)) / 2.5)) * u;
+  G.s3 = s3;
+  const apex4 = pk(0.868, 1.1, 2.9);   // stop 4's basement membrane at its apex (u)
+  G.f[2] = [6 * u, s3.yJ(s3.xp * u) - (apex4 * u) / 10];
+  // ---- stop 4: the papilla's top. The basement membrane is stop 3's junction ten times larger.
+  const f2 = G.f[2];
+  G.s4 = {
+    bm: (x) => (s3.yJ(f2[0] + x / 10) - f2[1]) * 10,
+    loopX: [4.4 * u, 6.0 * u], loopTop: apex4 * u + 0.95 * u, tube: 0.9 * u,
+    mac: U(pk([1.5, 4.9], [1.5, 5.6], [2.0, 9.9])),
   };
-  const list = closed ? [...pts, pts[0]] : pts;
-  const flags = list.map(inside);
-  if (flags.every(Boolean)) return [{ pts, closed }];
-  const out = [];
-  let cur = [];
-  for (let i = 0; i < list.length; i++) {
-    if (flags[i]) {
-      if (!cur.length && i > 0) cur.push(cross(list[i], list[i - 1]));
-      cur.push(list[i]);
-    } else if (cur.length) {
-      cur.push(cross(list[i - 1], list[i]));
-      if (cur.length > 1) out.push({ pts: cur, closed: false });
-      cur = [];
-    }
-  }
-  if (cur.length > 1) out.push({ pts: cur, closed: false });
-  // a closed ring that was cut: join the run that wraps around the start
-  if (closed && out.length > 1 && flags[0] && flags[flags.length - 1]) {
-    const last = out.pop();
-    out[0].pts = [...last.pts.slice(0, -1), ...out[0].pts];
-  }
-  return out;
-}
-/** Split long polylines into chunks (for spatial tiling); each chunk keeps its neighbours for tangents. */
-function chunked(runs, n = 24) {
-  const out = [];
-  for (const r of runs) {
-    const P = r.closed ? [...r.pts, r.pts[0]] : r.pts;
-    for (let i = 0; i < P.length - 1; i += n) {
-      const seg = P.slice(i, Math.min(P.length, i + n + 1));
-      const prev = i > 0 ? P[i - 1] : r.closed ? P[P.length - 2] : null;
-      const next = i + n + 1 < P.length ? P[i + n + 1] : r.closed ? P[1] : null;
-      out.push({ pts: seg, prev, next, mid: seg[Math.floor(seg.length / 2)] });
-    }
-  }
-  return out;
-}
-/** Group path strings by grid cell so the renderer can cull what is off screen. */
-function tiler(size) {
-  const m = new Map();
-  return {
-    add(p, d, k = 0) { if (!d) return; const key = `${Math.floor(p[0] / size)},${Math.floor(p[1] / size)},${k}`; m.set(key, (m.get(key) || '') + d); },
-    each(fn) { for (const [key, d] of m) fn(d, Number(key.split(',')[2])); },
+  G.f[3] = U(pk([7, 2.6], [7, 3.0], [7, 5.0]));
+  // ---- stop 5: the T cell (7 divisions), the bacterium (2), virus specks in the frame
+  G.s5 = pk(
+    { cell: [6.5, 5.2], frame: [6, 1.207], dimY: 0.85, bact: [1.45, 3.9, -58] },
+    { cell: [6.5, 5.45], frame: [6, 1.327], dimY: 1.0, bact: [1.5, 4.6, -58] },
+    { cell: [3.5, 7.4], frame: [3, 2.86], dimY: 11.25, bact: [8.6, 4.65, -62] });
+  G.f[4] = U(G.s5.frame);
+  G.s4.tcell = [G.f[3][0] + G.s5.cell[0] * u / 10, G.f[3][1] + G.s5.cell[1] * u / 10];
+  G.s4.bact = [G.f[3][0] + G.s5.bact[0] * u / 10, G.f[3][1] + G.s5.bact[1] * u / 10, G.s5.bact[2]];
+  // ---- stop 7 first (stop 6's frame is fixed by it): the top of one particle and its spikes.
+  // A spike's rotation is its angle round the particle + 90 + dt.
+  const D7 = U(pk([5.36, 9.375], [5.36, 10.75], [5.36, 15.0]));
+  G.s7 = {
+    c: D7, R: 4.51 * u,
+    spikes: C ? [{ a: -90, dt: 3, emph: 'subject', ab: 'subject' }, { a: -121, dt: 12, emph: 'context', ab: null }]
+      : [{ a: -90, dt: 3, emph: 'subject', ab: 'subject' }, { a: -60, dt: -16, emph: 'context', ab: 'context' }, { a: -120, dt: 10, emph: 'context', ab: null }],
   };
+  // the bound arm leans 11° on desktop; on narrower plates 40–45°, so at stop 8 it comes in from the
+  // upper right and leaves the readout's corner clear
+  G.abTilt = pk(8, 37, 42);
+  const sp0 = spikeGeom(D7[0], D7[1], G.s7.R, -90, 3, u / 10);
+  G.s7.seat = sp0.seat;
+  // ---- stop 6: four particles above the T cell's edge; the deep one is stop 7's particle
+  const V6 = pk([[5.536, 2.6, 'subject'], [2.34, 3.65, 'context'], [8.4, 1.37, 'context'], [9.05, 3.9, 'context']],
+    [[5.536, 3.3, 'subject'], [2.3, 4.6, 'context'], [8.4, 1.8, 'context'], [8.9, 5.0, 'context']],
+    [[5.536, 6.0, 'subject'], [2.0, 8.3, 'context'], [8.3, 3.7, 'context'], [8.6, 8.6, 'context']]);
+  G.s6 = { virions: V6.map(([x, y, e]) => ({ x: x * u, y: y * u, emph: e })), r: 0.451 * u };
+  G.f[5] = [V6[0][0] * u - D7[0] / 10, V6[0][1] * u - D7[1] / 10];
+  const f4 = G.f[4];
+  G.s6.cell = [(G.s5.cell[0] * u - f4[0]) * 10, (G.s5.cell[1] * u - f4[1]) * 10];
+  G.s6.cellR = 35 * u;
+  // ---- stop 8: the contact, centred where stop 7's frame put it
+  const my = pk(3.54, 5.4, 9.0) * u;
+  G.f[6] = [5 * u, G.s7.seat[1] - my / 10];
+  G.s8 = { mx: (G.s7.seat[0] - 5 * u) * 10, my, tilt: 3 + G.abTilt };
+  // the bold division at each stop: its frame's column; at the last stop, one division
+  G.bar = G.f.map((f) => [f[0], f[0] + u]);
+  G.bar[7] = [5 * u, 6 * u];
+  return G;
 }
 
-// ====================================================================================
-// WORLD GEOMETRY (shared by all scenes)
-// ====================================================================================
+// ================================================================== local parts (kit requests)
+const HR = ramp('healthy');
+const HAND = {
+  ctx: { lit: mix(HR.body, HR.mid, 0.42), line: mix(HR.rim, HR.mid, 0.4) },
+  sub: { lit: HR.mid, sh: mix(HR.mid, HR.rim, 0.2), line: HR.rim },
+};
 
-// ---------- Scene 0/1: the hand (millimetres; scene-0 units = mm × 10)
-function buildHand() {
-  const F = [
-    { id: 'thumb', base: [-37, 55], ang: -118, len: 60, w: 22, joints: [27], sL: 0, sR: 23, core: -1.4, tilt: -14, seed: 5 },
-    { id: 'index', base: [-10, 44], ang: -93, len: 65, w: 17.5, joints: [22.5, 46], sL: 6, sR: 5, core: 1.9, tilt: 9, seed: 1 },
-    { id: 'middle', base: [9.3, 43.5], ang: -88.5, len: 72, w: 17.6, joints: [24, 50], sL: 5, sR: 5, core: -1.2, tilt: -6, seed: 2 },
-    { id: 'ring', base: [27.8, 45.5], ang: -83, len: 66, w: 16.6, joints: [23, 47], sL: 5, sR: 6, core: 1.1, tilt: 12, seed: 3 },
-    { id: 'little', base: [44.5, 51], ang: -75, len: 52, w: 14.6, joints: [19, 37], sL: 6, sR: 0, core: 0.6, tilt: -8, seed: 4 },
-  ];
-  for (const f of F) {
-    const a = f.ang * DEG;
-    f.d = [Math.cos(a), Math.sin(a)];
-    f.n = [-f.d[1], f.d[0]];
-    f.hw = (s) => {
-      let k = 1 - 0.09 * s / f.len;
-      for (const j of f.joints) k += 0.035 * Math.exp(-(((s - (f.len - j)) / 3.2) ** 2));
-      k += 0.05 * Math.exp(-(((f.len - 9 - s) / 5) ** 2));              // the fingertip pulp
-      return (f.w / 2) * k + Math.max(0, 7 - s) * 0.11;               // slight flare into the palm
-    };
-    f.at = (s, off) => [f.base[0] + f.d[0] * s + f.n[0] * off, f.base[1] + f.d[1] * s + f.n[1] * off];
-    f.tipS = f.len - f.hw(f.len);
-  }
-  const side = (f, s0, s1, sign, inset = 0) => {
-    const out = [];
-    const k = Math.max(2, Math.ceil(Math.abs(s1 - s0) / 3));
-    for (let i = 0; i <= k; i++) {
-      const s = lerp(s0, s1, i / k);
-      out.push(f.at(s, sign * (f.hw(s) - inset)));
-    }
-    return out;
-  };
-  const arc = (f, inset = 0) => {
-    const h = f.hw(f.len) - inset;
-    const T = f.at(f.tipS, 0);
-    const out = [];
-    for (let i = 1; i < 12; i++) {
-      const ph = (i / 12) * Math.PI;
-      out.push([T[0] - f.n[0] * h * Math.cos(ph) + f.d[0] * h * Math.sin(ph), T[1] - f.n[1] * h * Math.cos(ph) + f.d[1] * h * Math.sin(ph)]);
-    }
-    return out;
-  };
-  const finger = (f, sL, sR, inset = 0) => [...side(f, sL, f.tipS, -1, inset), ...arc(f, inset), ...side(f, f.tipS, sR, 1, inset)];
-  const web = (f, g) => {
-    const a = f.at(f.sR, f.hw(f.sR)), b = g.at(g.sL, -g.hw(g.sL));
-    return [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2 + 2.2];
-  };
-  const [T, I, M, R, L] = F;
-  const outline = [
-    [-49, 112], [-51, 86], [-49, 68],
-    ...finger(T, T.sL, T.sR),
-    [-22.5, 49.5], [-18.5, 47],
-    ...finger(I, I.sL, I.sR), web(I, M),
-    ...finger(M, M.sL, M.sR), web(M, R),
-    ...finger(R, R.sL, R.sR), web(R, L),
-    ...finger(L, L.sL, L.sR),
-    [56, 70], [57, 90], [56, 112], [3, 116],
-  ];
-  // distal pads (fingerprint regions) and joint creases
-  const pads = F.map((f) => {
-    const s0 = f.len - f.joints[0] + 0.9;
-    return [...side(f, s0, f.tipS, -1, 0.35), ...arc(f, 0.35), ...side(f, f.tipS, s0, 1, 0.35)];
-  });
-  const creases = [];
-  for (const f of F) {
-    f.joints.forEach((j, idx) => {
-      const s = f.len - j;
-      const lines = idx === 0 ? [0] : [-0.55, 0.55];
-      for (const o of lines) {
-        const h = f.hw(s + o) - 1.4;
-        const a = f.at(s + o, -h), b = f.at(s + o, h), c = f.at(s + o + 1.0, 0);
-        creases.push([a, c, b]);
-      }
-    });
-  }
-  // palm creases (visible on tall phone stages)
-  const palm = [
-    [[57, 66], [40, 63.5], [24, 63], [8, 66.5]],
-    [[56, 75], [36, 73], [14, 72.5], [-6, 75], [-16, 79]],
-    [[-12, 58], [-21, 66], [-27, 80], [-29, 100]],
-  ];
-  // fingerprint ridges: offset ellipses around a core, with ridge endings (gaps)
-  const rings = F.map((f) => {
-    const R = rng(f.seed, 'ridges');
-    const fine = f.id === 'index';
-    const core = f.at(f.len - 10.4, f.core);
-    const count = fine ? 36 : 30;
-    const step = fine ? 0.5 : 1.0;
-    const tilt = f.tilt * DEG;
-    const list = [];
-    for (let i = 0; i < count; i++) {
-      const a = 0.3 + i * 0.46, b = 0.95 + i * 0.46;
-      const shift = [0.035 * i, 0.06 * i];
-      const per = TAU * Math.sqrt((a * a + b * b) / 2);
-      const m = Math.max(18, Math.round(per / step));
-      const ph = R.range(0, TAU);
-      const gaps = [];
-      if (i >= 3) {
-        const k = R.pick([0, 1, 1, 2]);
-        for (let q = 0; q < k; q++) gaps.push({ at: R.range(0, TAU), w: R.range(0.35, 0.7) / ((a + b) / 2) });
-      }
-      const inGap = (th) => gaps.some((g) => Math.abs(((th - g.at + Math.PI * 3) % TAU) - Math.PI) < g.w / 2);
-      const pts = [];
-      for (let k = 0; k < m; k++) {
-        const th = (k / m) * TAU;
-        const w = 0.06 * Math.sin(3 * th + i * 0.7 + ph) + 0.04 * Math.sin(5 * th + i * 1.3);
-        let lp = [(a + w) * Math.cos(th) + shift[0], (b + w) * Math.sin(th) + shift[1]];
-        lp = rot(lp, tilt);
-        const p = [core[0] + f.n[0] * lp[0] + f.d[0] * lp[1], core[1] + f.n[1] * lp[0] + f.d[1] * lp[1]];
-        pts.push({ p, gap: inGap(th) });
-      }
-      // split at gaps into open polylines (rotate so we start inside a gap)
-      const start = pts.findIndex((o) => o.gap);
-      if (start < 0) { list.push({ pts: pts.map((o) => o.p), closed: true }); continue; }
-      let cur = [];
-      for (let k = 0; k <= m; k++) {
-        const o = pts[(start + k) % m];
-        if (o.gap) { if (cur.length > 2) list.push({ pts: cur, closed: false }); cur = []; } else cur.push(o.p);
-      }
-      if (cur.length > 2) list.push({ pts: cur, closed: false });
-    }
-    return list;
-  });
-  const padCenter = I.at(I.len - 9, 0);
-  const ridgeChunks = rings.map((list, i) => chunked(list.flatMap((r) => clipPolyline(r.pts, r.closed, pads[i])), i === 1 ? 20 : 30));
-  return { F, outline, pads, creases, palm, rings, ridgeChunks, padCenter };
+/** a finger or thumb, palm side, from its tip to its base crease: fill, outline, pad and creases */
+function fingerGeom(tip, base, wt, wb) {
+  const ax = base[0] - tip[0], ay = base[1] - tip[1], len = Math.hypot(ax, ay);
+  const a = [ax / len, ay / len], n = [-a[1], a[0]];
+  // the cap is a half disc of radius rc; the sides leave it with the same half-width (no step, which
+  // stop 2 would show ten times larger), taper to the base and swell a little at the pad
+  const rc = wt / 2, hw1 = wb / 2;
+  const hw = (s) => rc + ((hw1 - rc) * (s - rc)) / (len - rc) + rc * 0.035 * Math.sin(Math.PI * clamp((s - rc) / (0.36 * len), 0, 1));
+  const at = (s, side, k = 1) => [tip[0] + a[0] * s + n[0] * hw(s) * side * k, tip[1] + a[1] * s + n[1] * hw(s) * side * k];
+  const Tc = [tip[0] + a[0] * rc, tip[1] + a[1] * rc];
+  const cap = [];
+  for (let i = 0; i <= 96; i++) { const th = -Math.PI / 2 + (i / 96) * Math.PI; cap.push([Tc[0] - a[0] * rc * Math.cos(th) + n[0] * rc * Math.sin(th), Tc[1] - a[1] * rc * Math.cos(th) + n[1] * rc * Math.sin(th)]); }
+  const side = (sg, s1 = len) => { const pts = []; for (let i = 0; i <= 48; i++) pts.push(at(rc + ((s1 - rc) * i) / 48, sg)); return pts; };
+  const plus = side(1), minus = side(-1);
+  const fill = polyD([...cap, ...plus, ...minus.slice().reverse()], true);
+  const edge = polyD([...minus.slice().reverse(), ...cap, ...plus]);
+  const dC = 0.33 * len;   // the distal crease, the pad's lower edge
+  const pad = polyD([...cap, ...side(1, dC), ...side(-1, dC).reverse()], true);
+  const crease = (s, bow) => { const A = at(s, -1, 0.92), B = at(s, 1, 0.92), M = [(A[0] + B[0]) / 2 - a[0] * bow, (A[1] + B[1]) / 2 - a[1] * bow]; return `M${fx(A[0])},${fx(A[1])}Q${fx(M[0])},${fx(M[1])} ${fx(B[0])},${fx(B[1])}`; };
+  const creases = crease(dC, wt * 0.08) + crease(dC + wt * 0.06, wt * 0.08) + crease(0.66 * len, wt * 0.06) + crease(0.66 * len + wt * 0.06, wt * 0.06);
+  return { fill, edge, pad, creases, baseLine: crease(len, -wt * 0.04), pts: [...cap, ...plus, ...minus.slice().reverse()], a, n, len, at };
 }
 
-// ---------- Scene 2/3/4: skin cross-section (micrometres)
-const RIDGE = 460;
-function ys(x) { return -268 + 30 * (1 - Math.cos((TAU * x) / RIDGE)) + 2.5 * Math.sin(x / 37); }
-function yGT(x) { return ys(x) + 104; }               // bottom of the stratum corneum
-function yGB(x) { return yGT(x) + 21; }               // bottom of the granular layer
-function yj(x) {                                       // dermal–epidermal junction
-  const c = Math.cos((TAU * (x - 115)) / 230);
-  const peg = 0.5 + 0.5 * Math.cos((TAU * x) / RIDGE);
-  return 12 - 52 * c + 20 * peg * (1 - c) / 2;
+/** ridge circles round a whorl's core at a pitch, as one path, limited to radii that reach the box */
+function whorlD(cx, cy, pitch, box) {
+  const [x0, y0, x1, y1] = box;
+  const dx = Math.max(x0 - cx, 0, cx - x1), dy = Math.max(y0 - cy, 0, cy - y1);
+  const rMin = Math.hypot(dx, dy), rMax = Math.max(...[[x0, y0], [x1, y0], [x0, y1], [x1, y1]].map(([x, y]) => Math.hypot(x - cx, y - cy)));
+  let d = '';
+  const r0 = Math.max(pitch * 0.6, Math.floor(rMin / pitch) * pitch);
+  for (let r = r0; r <= rMax + pitch; r += pitch) d += circleD(cx, cy, r);
+  return { d, rMin: r0, rMax };
 }
-const dyj = (x) => (yj(x + 0.5) - yj(x - 0.5));
 
-function clipHalf(poly, px, py, nx, ny) {
-  const out = [];
-  for (let i = 0; i < poly.length; i++) {
-    const a = poly[i], b = poly[(i + 1) % poly.length];
-    const da = (a[0] - px) * nx + (a[1] - py) * ny, db = (b[0] - px) * nx + (b[1] - py) * ny;
-    if (da <= 0) out.push(a);
-    if ((da < 0 && db > 0) || (da > 0 && db < 0)) {
-      const t = da / (da - db);
-      out.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]);
-    }
-  }
-  return out;
+/** a spike in its own frame: base on the envelope's outer face, up is away from the particle */
+function spikeGeom(cx, cy, R, a, dt, s) {
+  const [bx, by] = polar(cx, cy, R + 2.26 * s, a);
+  const rot = a + 90 + dt, c = Math.cos(rot * D2R), sn = Math.sin(rot * D2R);
+  const W = (x, y) => [bx + (x * c - y * sn) * s, by + (x * sn + y * c) * s];
+  return { base: [bx, by], rot, W, seat: W(0, -24.5), top: W(0, -25.2) };
+}
+/** the spike's head: a club 16 nm tall and 13 nm wide with a shallow seat on top (nm, base at 0) */
+function spikeHeadD(W) {
+  const P = (x, y) => { const q = W(x, y); return `${fx(q[0])},${fx(q[1])}`; };
+  return `M${P(-1.6, -9)}C${P(-5.4, -11.5)} ${P(-7.2, -17)} ${P(-6.4, -21.2)}C${P(-5.9, -24)} ${P(-4.4, -25.2)} ${P(-2.7, -25.1)}Q${P(0, -24.3)} ${P(2.7, -25.1)}C${P(4.4, -25.2)} ${P(5.9, -24)} ${P(6.4, -21.2)}C${P(7.2, -17)} ${P(5.4, -11.5)} ${P(1.6, -9)}Z`;
+}
+const paleRole = (R, k) => ({ lit: mix(R.lit, INK.plate, k), sh: mix(R.sh, INK.plate, k * 0.9), line: mix(R.line, INK.plate, k * 0.8) });
+const spikeRole = (emph) => (emph === 'subject' ? ROLE.virus : paleRole(ROLE.virus, 0.52));
+/** a spike at molecular scale (stop 7): its stalk crosses both leaflets of the envelope */
+function spike(p, G, sp, s) {
+  const grp = g(p, { class: 'sc-spike' });
+  const role = spikeRole(sp.emph), { W, rot } = G;
+  const stalk = polyD([W(-1.1, 4.6), W(1.1, 4.6), W(1.1, -9.6), W(-1.1, -9.6)], true);
+  F.solid(grp, stalk, role, { size: 2.2 * s, line: true, lw: 1.2, rot });
+  F.solid(grp, spikeHeadD(W), role, { size: 13 * s, line: true, lw: 1.5, rot });
+  // the trimer's three subunits: two seams down the head
+  for (const sx of [-1, 1]) { const A = W(sx * 1.5, -24.6), B = W(sx * 2.6, -17), Cq = W(sx * 0.9, -10.4); el('path', { d: `M${fx(A[0])},${fx(A[1])}Q${fx(B[0])},${fx(B[1])} ${fx(Cq[0])},${fx(Cq[1])}`, fill: 'none', stroke: role.line, 'stroke-width': 1, opacity: 0.45 }, grp); }
+  return grp;
+}
+/** a small spike at particle scale (stop 6): the same club, flat */
+function spikeSmall(p, W, emph) {
+  const role = spikeRole(emph);
+  el('path', { d: polyD([W(-1.1, 0), W(1.1, 0), W(1.1, -9.6), W(-1.1, -9.6)], true), fill: role.sh, stroke: role.line, 'stroke-width': 0.6 }, p);
+  el('path', { d: spikeHeadD(W), fill: role.lit, stroke: role.line, 'stroke-width': 0.9 }, p);
 }
 
 /**
- * Intersect a densely sampled closed outline with the region on one side of a graph
- * y = f(x): side = +1 keeps y ≤ f(x) (above it on screen), −1 keeps y ≥ f(x). Where the
- * outline leaves the region, the part outside is replaced by the graph itself, so thin
- * wedges that poke across become a clean edge (no slivers).
+ * An enveloped virus particle (stops 5 and 6): spikes, a membrane envelope, and inside it RNA packed
+ * with protein as a few granules. No capsid: a coronavirus has none (the kit's virus() draws one).
  */
-function clipGraph(pts, f, side) {
-  const g = (p) => side * (p[1] - f(p[0]));
-  const N = pts.length;
-  const start = pts.findIndex((p) => g(p) <= 0);
-  if (start < 0) return [];
-  const out = [];
-  let exitPt = null;
-  for (let k = 0; k <= N; k++) {
-    const a = pts[(start + k) % N], b = pts[(start + k + 1) % N];
-    const ga = g(a), gb = g(b);
-    if (ga <= 0 && k < N) out.push(a);
-    if (ga <= 0 && gb > 0) {
-      const t = ga / (ga - gb);
-      exitPt = add(a, mul(sub(b, a), t));
-      out.push([exitPt[0], f(exitPt[0])]);
-    } else if (ga > 0 && gb <= 0 && exitPt) {
-      const t = ga / (ga - gb);
-      const entry = add(a, mul(sub(b, a), t));
-      const steps = Math.ceil(Math.abs(entry[0] - exitPt[0]) / 1.2);
-      for (let i = 1; i < steps; i++) { const x = lerp(exitPt[0], entry[0], i / steps); out.push([x, f(x)]); }
-      out.push([entry[0], f(entry[0])]);
-      exitPt = null;
-    }
+function virion(p, { x, y, r, s, spikes, emph = 'subject', seed = 1 }) {
+  const grp = g(p, { class: 'sc-virion' });
+  const t = tone('virus', emph), q = F.rng(seed * 31 + 3);
+  if (r < 9) {
+    // a speck: a disc with a few short spikes
+    const R = ROLE.virus;
+    for (const sp of spikes) { const [x1, y1] = polar(x, y, r, sp.a), [x2, y2] = polar(x, y, r * 1.5, sp.a + sp.dt * 0.3); el('line', { x1, y1, x2, y2, stroke: R.line, 'stroke-width': Math.max(0.8, r * 0.16) }, grp); }
+    F.cellBody(grp, circleD(x, y, r), { ...t, lit: mix(t.lit, INK.white, 0.15) }, { size: 2 * r, lw: Math.max(1, r * 0.18) });
+    return { grp };
+  }
+  const env = g(grp);
+  for (const sp of spikes) spikeSmall(grp, spikeGeom(x, y, r, sp.a, sp.dt, s).W, emph);
+  F.cellBody(env, circleD(x, y, r), { ...t, lit: mix(t.lit, INK.white, 0.3), sh: mix(t.sh, INK.white, 0.3) }, { size: 2 * r, lw: Math.max(1.4, r * 0.06) });
+  grp.append(env);
+  const inner = g(grp);
+  const gc = emph === 'subject' ? mix(t.line, t.lit, 0.35) : mix(t.line, INK.plate, 0.45);
+  for (let i = 0; i < 9; i++) { const a = q() * 360, d = r * (0.18 + 0.5 * Math.sqrt(q())); const [gx, gy] = polar(x, y, d, a); el('circle', { cx: gx, cy: gy, r: r * (0.07 + 0.04 * q()), fill: gc }, inner); }
+  return { grp, env, inner };
+}
+/** irregular spike angles round a particle (6–10, tilted), keeping any fixed ones */
+function spikeSet(seed, fixed = []) {
+  const q = F.rng(seed), out = [...fixed];
+  const n = 8 + Math.floor(q() * 2);
+  for (let i = 0; i < n; i++) {
+    const a = -180 + (i + 0.2 + q() * 0.6) * (360 / n);
+    if (out.some((s) => Math.abs(((a - s.a + 540) % 360) - 180) < 24)) continue;
+    out.push({ a, dt: (q() - 0.5) * 34 });
   }
   return out;
 }
 
-/** Points + unit tangents along the curve the library's smoothPath() draws through `pts` (closed). */
-function smoothSample(pts, smooth = 0.3, step = 8, within = Infinity) {
-  const N = pts.length, out = [];
-  const tan = pts.map((_, i) => unit(sub(pts[(i + 1) % N], pts[(i - 1 + N) % N])));
-  for (let i = 0; i < N; i++) {
-    const a = pts[i], b = pts[(i + 1) % N];
-    if (Math.min(len(a), len(b)) > within) continue;
-    const L = len(sub(b, a)) * smooth;
-    const c1 = add(a, mul(tan[i], L)), c2 = sub(b, mul(tan[(i + 1) % N], L));
-    const k = Math.max(2, Math.ceil(len(sub(b, a)) / step));
-    for (let j = 0; j < k; j++) {
-      const t = j / k, u = 1 - t;
-      const p = [u * u * u * a[0] + 3 * u * u * t * c1[0] + 3 * u * t * t * c2[0] + t * t * t * b[0], u * u * u * a[1] + 3 * u * u * t * c1[1] + 3 * u * t * t * c2[1] + t * t * t * b[1]];
-      const d = [3 * u * u * (c1[0] - a[0]) + 6 * u * t * (c2[0] - c1[0]) + 3 * t * t * (b[0] - c2[0]), 3 * u * u * (c1[1] - a[1]) + 6 * u * t * (c2[1] - c1[1]) + 3 * t * t * (b[1] - c2[1])];
-      out.push({ p, t: unit(d) });
+/** a natural antibody bound by one arm tip at particle scale (stop 6): stop 7's IgG shrunk, flat */
+function yOneArm(p, at, k) {
+  const R = ROLE.ab, grp = g(p, { class: 'sc-yarm' });
+  const d = [at.tip1, at.tip2, at.fcEnd].map((q) => `M${fx(at.hinge[0])},${fx(at.hinge[1])}L${fx(q[0])},${fx(q[1])}`).join('');
+  el('path', { d, fill: 'none', stroke: R.line, 'stroke-width': 5.6 * k, 'stroke-linecap': 'round', class: 'sc-scale' }, grp);
+  el('path', { d, fill: 'none', stroke: R.lit, 'stroke-width': 3.4 * k, 'stroke-linecap': 'round', class: 'sc-scale' }, grp);
+  return grp;
+}
+
+/** a resting T cell, nearly all nucleus (5.5–6 µm of its 7): the kit's grammar, nucleus at 83 % */
+function tCellRest(p, { x, y, r, emph = 'subject', villi = null, detail = false }) {
+  const t = tone('cd8', emph), grp = g(p, { class: 'sc-tcell' });
+  const lw = r >= 22 ? 3.4 : Math.max(1.6, r * 0.15);
+  let d = circleD(x, y, r);
+  let villiPath = null;
+  if (villi) {
+    // microvilli: short fingers of membrane with rounded tips, as part of the outline
+    const fingers = villi;
+    const minHw = Math.min(...fingers.map((f) => f.hw));
+    const R = (th) => {
+      let e = 0;
+      for (const f of fingers) {
+        const dd = Math.atan2(Math.sin(th - f.th), Math.cos(th - f.th)) / f.hw;
+        if (Math.abs(dd) < 1) { const tr = f.hw * r; e = Math.max(e, f.L - tr + tr * Math.sqrt(1 - dd * dd)); }
+      }
+      return r + e;
+    };
+    const n = Math.ceil(TAU / (minHw / 5)), pts = [];
+    for (let i = 0; i < n; i++) { const th = (i / n) * TAU; const rr = R(th); pts.push([x + rr * Math.cos(th), y + rr * Math.sin(th)]); }
+    d = polyD(pts, true);
+    villiPath = d;
+  }
+  F.cellBody(grp, d, t, { size: 2 * r, lw });
+  const nr = r * 0.83, nc = [x + r * 0.05, y + r * 0.04];
+  const nucG = g(grp);
+  F.solid(nucG, circleD(nc[0], nc[1], nr), { lit: t.nuc, sh: t.nucSh }, { size: r });
+  if (detail) {
+    // heterochromatin in patches against the nuclear envelope, a nucleolus; mitochondria in the rim
+    // dense chromatin lies in flat patches along the nuclear envelope (a lymphocyte's "clock face")
+    const q = F.rng(17), dark = mix(t.nucSh, INK.type, 0.25);
+    const patch = (cx, cy, rx, ry, rot, seed) => {
+      const pts = [];
+      for (let i = 0; i < 20; i++) { const a = (i / 20) * TAU, k = 1 + 0.16 * Math.sin(3 * a + seed) + 0.08 * Math.sin(5 * a + seed * 2); const ex = Math.cos(a) * rx * k, ey = Math.sin(a) * ry * k; pts.push([cx + ex * Math.cos(rot) - ey * Math.sin(rot), cy + ex * Math.sin(rot) + ey * Math.cos(rot)]); }
+      return polyD(pts, true);
+    };
+    let pd = '';
+    for (let i = 0; i < 22; i++) {
+      const a = (i / 22) * TAU + q() * 0.18, rr = nr * (0.045 + 0.03 * q()), dd = nr - rr * 0.75;
+      pd += patch(nc[0] + Math.cos(a) * dd, nc[1] + Math.sin(a) * dd, rr * 1.7, rr * 0.85, a + Math.PI / 2, i);
+    }
+    for (const [u2, v2, k] of [[-0.34, -0.18, 0.06], [0.22, 0.34, 0.055], [0.38, -0.3, 0.05], [-0.16, 0.46, 0.05], [0.05, -0.5, 0.05]]) pd += patch(nc[0] + u2 * nr, nc[1] + v2 * nr, k * nr * 1.3, k * nr, u2 * 4, k * 99);
+    el('path', { d: pd, fill: dark, opacity: 0.5 }, nucG);
+    el('path', { d: circleD(nc[0] - nr * 0.08, nc[1] + nr * 0.06, nr * 0.12), fill: dark, opacity: 0.85 }, nucG);
+    el('path', { d: circleD(nc[0], nc[1], nr), fill: 'none', stroke: mix(t.nucSh, INK.type, 0.3), 'stroke-width': 1.6 }, nucG);
+    // two mitochondria in the thin rim of cytoplasm
+    const mito = mix(t.lit, t.sh, 0.5);
+    for (const [a, len] of [[-152, 0.2], [-28, 0.18]]) {
+      const [mx, my] = polar(x, y, r * 0.915, a), ang = a + 90;
+      const L2 = len * r / 2, w2 = r * 0.04;
+      el('path', { d: F.rrect(0, 0, 2 * L2, 2 * w2, w2), transform: `translate(${fx(mx)},${fx(my)}) rotate(${fx(ang)})`, fill: mito, stroke: mix(t.line, t.lit, 0.4), 'stroke-width': 1 }, grp);
     }
   }
-  return out;
+  return { grp, nuc: nucG, x, y, r, villiPath };
 }
 
-function insidePoly(pts, p) {
-  let inside = false;
-  for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
-    const a = pts[i], b = pts[j];
-    if ((a[1] > p[1]) !== (b[1] > p[1]) && p[0] < ((b[0] - a[0]) * (p[1] - a[1])) / (b[1] - a[1]) + a[0]) inside = !inside;
-  }
-  return inside;
+/** the kit's rod bacterium (pathogens.js) with a thin envelope: E. coli's is 30–40 nm (kit request: lw) */
+function rod(p, { x, y, len, w, ang, lw, emph = 'subject' }) {
+  const t = tone('bacteria', emph), grp = g(p, { class: 'fk-bacterium fk-bacterium-rod' });
+  const ca = Math.cos(ang * D2R), sa = Math.sin(ang * D2R);
+  const P2 = (a, b) => [x + a * ca - b * sa, y + a * sa + b * ca];
+  const L = len / 2, Wd = w / 2, pts = [];
+  for (let i = 0; i <= 16; i++) { const a = -90 + (i * 180) / 16; pts.push(P2(L - Wd + Math.cos(a * D2R) * Wd, Math.sin(a * D2R) * Wd)); }
+  for (let i = 0; i <= 16; i++) { const a = 90 + (i * 180) / 16; pts.push(P2(-L + Wd + Math.cos(a * D2R) * Wd, Math.sin(a * D2R) * Wd)); }
+  F.cellBody(grp, polyD(pts, true), t, { size: w, lw });
+  const loop = [];
+  for (let i = 0; i <= 40; i++) { const a = (i / 40) * TAU; loop.push(P2(Math.cos(a) * (L - Wd) * 0.75 + Math.sin(3 * a) * Wd * 0.12, Math.sin(a) * Wd * 0.32 + Math.cos(4 * a) * Wd * 0.08)); }
+  el('path', { d: polyD(loop, true), fill: 'none', stroke: t.nucSh, 'stroke-width': Math.max(1, w * 0.06), 'stroke-linejoin': 'round' }, grp);
+  return { grp, ends: [P2(L, 0), P2(-L, 0)], P2 };
 }
 
-function buildSkin() {
-  const R = rng(11, 'skin');
-  const X = 1450;
-  // --- epidermal cells: a basal row along the junction + Poisson fill + Voronoi
-  const pts = [];
-  const G = 16, grid = new Map();
-  const key = (gx, gy) => (gx + 4000) * 10000 + (gy + 4000);
-  const put = (p) => {
-    const k = key(Math.floor(p.x / G), Math.floor(p.y / G));
-    if (!grid.has(k)) grid.set(k, []);
-    grid.get(k).push(p);
+/**
+ * Stop 8: one jittered lattice of beads shared by both proteins, so the two surfaces interlock along
+ * the seam. A site inside the spike head is the spike's; a site inside the arm tip is the antibody's
+ * (heavy chain left, light chain right); beads with a neighbour of the other protein are the contact.
+ * Of the touching beads the six nearest the seam's middle on each side are drawn deep.
+ */
+function beadField(p, { W, Hv, nm, mx, my, tilt }) {
+  const r0 = 0.3 * nm, pitch = 2 * r0 * 1.03, q = F.rng(7);
+  const surf = (x) => my + (0.00012 * (x - mx) * (x - mx) * 115) / nm + 0.26 * nm * Math.exp(-Math.pow((x - mx) / (1.8 * nm), 2)) + 0.08 * nm * Math.sin(x / (0.82 * nm) + 1);
+  // the arm is stop 7's Fab arm ten times larger: 4.4 nm across (igg at k 0.85)
+  const tl = tilt * D2R, half = 2.2 * nm, rc = 1.6 * nm, bot = my + 0.31 * nm;
+  // the arm tip is the two V domains (heavy and light chain) packed face to face, the chains told
+  // apart by tone alone; 3.8 nm from the tip, where stop 7's V domains end, the arm narrows before
+  // the C domains (corners rounded on both sides of the neck)
+  const vEnd = 3.8 * nm, cBeg = 4.25 * nm, rw = 1.0 * nm;
+  const outCorner = (aa, v, r) => aa > half - r && Math.hypot(aa - (half - r), v) > r;
+  const inArm = (x, y) => {
+    const dx = x - mx, dy = y - bot, a = dx * Math.cos(tl) + dy * Math.sin(tl), v = -dx * Math.sin(tl) + dy * Math.cos(tl);
+    const aa = Math.abs(a);
+    if (aa > half || v > 0) return 0;
+    if (v > -rc && outCorner(aa, v + rc, rc)) return 0;
+    if (v <= -vEnd && v > -cBeg) { if (aa > half - rw) return 0; }
+    else if (v > -vEnd && v < -vEnd + rw && outCorner(aa, v + vEnd - rw, rw)) return 0;
+    else if (v <= -cBeg && v > -cBeg - rw && outCorner(aa, v + cBeg + rw, rw)) return 0;
+    return a < 0 ? 1 : 2;
   };
-  const near = (x, y, r) => {
-    const gx = Math.floor(x / G), gy = Math.floor(y / G), out = [];
-    const span = Math.ceil(r / G);
-    for (let i = -span; i <= span; i++) for (let j = -span; j <= span; j++) {
-      const l = grid.get(key(gx + i, gy + j));
-      if (l) for (const p of l) if ((p.x - x) ** 2 + (p.y - y) ** 2 < r * r) out.push(p);
+  const sites = [];
+  const ca = Math.cos(0.26), sa = Math.sin(0.26), J = 0.06 * nm;
+  const span = Math.ceil(Math.max(W, Hv) / pitch) + 6;
+  for (let j = -span; j < span; j++) for (let i = -span; i < span * 1.4; i++) {
+    const lx = (i + (j % 2 ? 0.5 : 0)) * pitch, ly = j * pitch * 0.866;
+    const x = lx * ca - ly * sa + (q() - 0.5) * J, y = lx * sa + ly * ca + (q() - 0.5) * J;
+    if (x < -r0 || x > W + r0 || y < -r0 || y > Hv + r0) continue;
+    const kind = y > surf(x) ? 3 : inArm(x, y);
+    if (kind) sites.push({ x, y, r: r0 * (0.94 + q() * 0.1), kind });
+  }
+  for (const a of sites) for (const b of sites) if ((a.kind === 3) !== (b.kind === 3) && Math.hypot(a.x - b.x, a.y - b.y) < pitch * 1.22) a.hit = true;
+  // six of each side, nearest the seam's middle
+  const pickN = (arr) => arr.sort((a, b) => Math.abs(a.x - mx) - Math.abs(b.x - mx)).slice(0, 6);
+  const abHit = pickN(sites.filter((s) => s.hit && s.kind !== 3)), spHit = pickN(sites.filter((s) => s.hit && s.kind === 3));
+  const deep = new Set([...abHit, ...spHit]);
+  const AB = paleRole(ROLE.ab, 0.55), ABL = paleRole(ROLE.abL, 0.4), SP = paleRole(ROLE.virus, 0.42);
+  const ABd = { lit: mix(ROLE.ab.lit, ROLE.ab.sh, 0.6), sh: mix(ROLE.ab.sh, ROLE.ab.line, 0.28), line: ROLE.ab.line }, ABLd = ROLE.ab;
+  const roles = { 1: [AB, ABd], 2: [ABL, ABLd], 3: [SP, ROLE.virus] };
+  const grp = g(p, { class: 'sc-beads' });
+  const groups = { 1: g(grp, { class: 'sc-heavy' }), 2: g(grp, { class: 'sc-light' }), 3: g(grp, { class: 'sc-head' }) };
+  const deepG = g(grp, { class: 'sc-contact' });
+  for (const s of sites) if (!deep.has(s)) F.dot(groups[s.kind], s.x, s.y, s.r, roles[s.kind][0]);
+  for (const s of deep) F.dot(deepG, s.x, s.y, s.r, roles[s.kind][1]);
+  const arm = sites.filter((s) => s.kind !== 3), head = sites.filter((s) => s.kind === 3);
+  const all = [...deep];
+  return {
+    groups, deepG, arm, head, all,
+    box: [Math.min(...all.map((s) => s.x - s.r)), Math.min(...all.map((s) => s.y - s.r)), Math.max(...all.map((s) => s.x + s.r)), Math.max(...all.map((s) => s.y + s.r))],
+    surf, inArm,
+  };
+}
+
+/**
+ * Stop 3's living layers: an irregular mosaic (each cell the Voronoi cell of a jittered lattice point,
+ * from the circumcentres of its six triangles), rows following the band between yTop and yBot.
+ */
+function mosaicD(x0, x1, yTop, yBot, rows, cw, seed, nucR) {
+  const q = F.rng(seed), P = [];
+  const cols = Math.ceil((x1 - x0) / cw) + 3;
+  for (let j = -1; j <= rows; j++) {
+    const row = [];
+    for (let i = -2; i < cols; i++) {
+      const edge = j < 0 || j === rows;
+      const x = x0 + (i + (j & 1 ? 0.5 : 0)) * cw + (edge ? 0 : (q() - 0.5) * cw * 0.42);
+      const f = j < 0 ? -0.15 : j === rows ? 1.15 : (j + 0.5 + (q() - 0.5) * 0.36) / rows;
+      row.push([x, yTop(x) + (yBot(x) - yTop(x)) * f]);
+    }
+    P.push(row);
+  }
+  // each cell: a box round its point cut by the perpendicular bisector with every point of the rows
+  // around it (a true Voronoi cell, convex however much the rows are squeezed)
+  const cut = (poly, p, o) => {
+    const mx = (p[0] + o[0]) / 2, my = (p[1] + o[1]) / 2, nx = o[0] - p[0], ny = o[1] - p[1];
+    const side = (A) => (A[0] - mx) * nx + (A[1] - my) * ny, out = [];
+    for (let k = 0; k < poly.length; k++) {
+      const A = poly[k], B = poly[(k + 1) % poly.length], sa = side(A), sb = side(B);
+      if (sa <= 0) out.push(A);
+      if ((sa < 0 && sb > 0) || (sa > 0 && sb < 0)) { const t = sa / (sa - sb); out.push([A[0] + (B[0] - A[0]) * t, A[1] + (B[1] - A[1]) * t]); }
     }
     return out;
   };
-  const ghosts = [];
-  for (let x = -X; x < X;) {
-    const y = yj(x), sl = dyj(x);
-    const nrm = unit([sl, -1]);
-    const p = { x: x + nrm[0] * 4.8, y: y + nrm[1] * 4.8, basal: true };
-    pts.push(p); put(p);
-    // ghost seeds just below the junction bound the basal cells (they make no cells)
-    for (const dd of [5.2, 14]) { const q = { x: x - nrm[0] * dd, y: y - nrm[1] * dd, ghost: true }; ghosts.push(q); put(q); }
-    x += (8.6 + R.range(-0.9, 0.9)) / Math.sqrt(1 + sl * sl);
-  }
-  for (let x = -X; x < X; x += 9) { const q = { x, y: yGB(x) - 4.5, ghost: true }; ghosts.push(q); put(q); }
-  const rad = (x, y) => {
-    const d = yj(x) - y;
-    return d < 15 ? 9.6 : lerp(11.6, 15.6, clamp((d - 15) / 85, 0, 1));
-  };
-  const yTopAll = -150, yBotAll = 92;
-  for (let i = 0; i < 30000; i++) {
-    const x = R.range(-X, X), y = R.range(yTopAll, yBotAll);
-    if (y < yGB(x) + 4 || y > yj(x) - 6) continue;
-    const r = rad(x, y);
-    if (near(x, y, r).some((q) => !q.ghost)) continue;
-    const p = { x, y, basal: false };
-    pts.push(p); put(p);
-  }
+  let walls = '', nuc = '';
   const cells = [];
-  for (const p of pts) {
-    let poly = [[p.x - 24, p.y - 24], [p.x + 24, p.y - 24], [p.x + 24, p.y + 24], [p.x - 24, p.y + 24]];
-    for (const q of near(p.x, p.y, 40)) {
-      if (q === p) continue;
-      poly = clipHalf(poly, (p.x + q.x) / 2, (p.y + q.y) / 2, q.x - p.x, q.y - p.y);
-      if (poly.length < 3) break;
-    }
-    if (poly.length < 3) continue;
-    // clamp to the living epidermis (between the granular layer and the junction).
-    // `poly`: vertex-clamped (cheap, for the 1 mm mosaic); `dense`: rounded corners,
-    // densely sampled and clamped point-by-point (for the close-ups).
-    const clampP = ([x, y]) => [x, clamp(y, yGB(x) + 0.3, yj(x) - 0.35)];
-    const raw = poly;
-    poly = raw.map(clampP);
-    let dense = roundedPolygonPoints(raw, 0.27, 6);
-    dense = clipGraph(dense, (x) => yj(x) - 0.35, 1);
-    if (dense.length >= 3) dense = clipGraph(dense, (x) => yGB(x) + 0.3, -1);
-    dense = dense.filter((q, i) => len(sub(q, dense[(i + dense.length - 1) % dense.length])) > 0.2);
-    if (dense.length < 3) continue;
-    const c = centroid(dense);
-    const A = area(dense);
-    if (A < 18) continue;
-    // inset ≈ 0.13 µm for a hairline gap between neighbours
-    const inset = (list) => list.map((v) => { const dv = sub(v, c); const l = len(dv) || 1; return add(c, mul(dv, Math.max(0.55, 1 - 0.13 / l))); });
-    poly = inset(poly); dense = inset(dense);
-    const req = Math.sqrt(A / Math.PI);
-    const depth = yj(c[0]) - c[1];
-    cells.push({ poly, dense, c, req, nr: clamp(req * (p.basal ? 0.42 : 0.36), 2.6, 5.4), basal: p.basal, depth });
-  }
-  // --- granular layer: 2–3 rows of flattened cells
-  const gran = [];
-  for (let row = 0; row < 3; row++) {
-    let x = -X - R.range(0, 20);
-    while (x < X) {
-      const w = R.range(18, 29);
-      const xc = x + w / 2;
-      const y = yGB(xc) - 3.6 - row * 6.6;
-      const sl = (yGB(xc + 1) - yGB(xc - 1)) / 2;
-      gran.push({ x: xc, y, rx: w / 2 - 0.7, ry: 2.7, a: Math.atan(sl), nuc: R.chance(0.55), gr: Array.from({ length: R.int(2, 5) }, () => [R.range(-0.7, 0.7), R.range(-0.5, 0.5)]) });
-      x += w + 0.4;
-    }
-  }
-  // --- stratum corneum: flattened, dead (no nuclei) cells as staggered thin lenses
-  const corn = [];
-  const LAYERS = 15;
-  for (let k = 0; k < LAYERS; k++) {
-    let x = -X - R.range(0, 40);
-    while (x < X) {
-      const w = R.range(26, 44);
-      corn.push({ x0: x, x1: x + w, f: (k + 0.5) / LAYERS });
-      x += w + R.range(1.2, 2.6);
-    }
-  }
-  // --- capillary loops (one per dermal papilla) and the plexus below
-  const vessels = [];
-  for (let k = -6; k <= 5; k++) {
-    const xp = 115 + 230 * k;
-    if (Math.abs(xp) > X + 40) continue;
-    const top = yj(xp) + 13.5, ra = 9, cy = top + ra;
-    const pl = [];
-    for (let y = 238; y > cy; y -= 4) pl.push([xp - ra - (y - cy) * 0.025 + 1.3 * Math.sin((y - cy) / 14 + k), y]);
-    for (let i = 0; i <= 12; i++) { const th = Math.PI - (i / 12) * Math.PI; pl.push([xp + ra * Math.cos(th), cy - ra * Math.sin(th)]); }
-    for (let y = cy + 4; y <= 266; y += 4) pl.push([xp + ra + (y - cy) * 0.035 + 1.5 * Math.sin((y - cy) / 17 + 1 + k), y]);
-    vessels.push({ pts: pl, lumen: 8, wall: 1.1, xp });
-  }
-  const art = [], ven = [];
-  for (let x = -X - 60; x <= X + 60; x += 8) { art.push([x, 240 + 5 * Math.sin(x / 95)]); ven.push([x, 268 + 7 * Math.sin(x / 130 + 1)]); }
-  vessels.push({ pts: art, lumen: 13, wall: 2, plexus: true });
-  vessels.push({ pts: ven, lumen: 19, wall: 2, plexus: true });
-  // a deeper arteriole/venule pair (seen on tall phone stages)
-  const art2 = [], ven2 = [];
-  for (let x = -X - 60; x <= X + 60; x += 10) { art2.push([x, 610 + 14 * Math.sin(x / 210 + 2)]); ven2.push([x, 662 + 12 * Math.sin(x / 260 + 0.5)]); }
-  vessels.push({ pts: art2, lumen: 26, wall: 4, plexus: true });
-  vessels.push({ pts: ven2, lumen: 38, wall: 3, plexus: true });
-  // red blood cells along the vessels (positions + flow direction)
-  const rbcs = [];
-  for (const v of vessels) {
-    let acc = R.range(0, 6);
-    const spacing = v.plexus ? 16 : 9.6;
-    for (let i = 1; i < v.pts.length; i++) {
-      const a = v.pts[i - 1], b = v.pts[i];
-      const L = len(sub(b, a));
-      let t = acc;
-      while (t < L) {
-        if (R.chance(v.plexus ? 0.55 : 0.82)) {
-          const p = add(a, mul(sub(b, a), t / L));
-          const jit = v.plexus ? R.range(-v.lumen * 0.25, v.lumen * 0.25) : 0;
-          const dir = unit(sub(b, a));
-          rbcs.push({ p: add(p, mul([-dir[1], dir[0]], jit)), dir, plexus: !!v.plexus, view: R.pick(['side', 'side', 'tilted']), seed: rbcs.length });
-        }
-        t += spacing + R.range(-1.5, 2.5);
+  for (let j = 0; j < rows; j++) {
+    for (let i = 1; i < P[j + 1].length - 1; i++) {
+      const p0 = P[j + 1][i], R0 = 2.5 * cw;
+      let poly = [[p0[0] - R0, p0[1] - R0], [p0[0] + R0, p0[1] - R0], [p0[0] + R0, p0[1] + R0], [p0[0] - R0, p0[1] + R0]];
+      for (let jj = Math.max(0, j - 1); jj <= Math.min(rows + 1, j + 3); jj++) {
+        for (let ii = Math.max(0, i - 3); ii <= Math.min(P[jj].length - 1, i + 3); ii++) if (jj !== j + 1 || ii !== i) poly = cut(poly, p0, P[jj][ii]);
       }
-      acc = t - L;
+      if (poly.length < 3) continue;
+      walls += polyD(poly, true);
+      if (nucR) nuc += circleD(p0[0], p0[1], nucR);
+      cells.push({ poly, c: p0, row: j });
     }
   }
-  // --- collagen bundles in the dermis
-  const fibers = [];
-  for (let i = 0; i < 150; i++) {
-    const x = R.range(-X, X), y = R.range(-30, 1500);
-    const L = R.range(50, 190), a = R.range(-0.5, 0.5) + (R.chance(0.3) ? Math.PI / 2 * R.range(0.5, 1) : 0);
-    const pl = [];
-    const amp = R.range(2, 7), fr = R.range(1, 3), ph = R.range(0, TAU);
-    for (let k = 0; k <= 10; k++) {
-      const t = k / 10 - 0.5;
-      pl.push([x + Math.cos(a) * L * t - Math.sin(a) * Math.sin(t * fr * TAU + ph) * amp, y + Math.sin(a) * L * t + Math.cos(a) * Math.sin(t * fr * TAU + ph) * amp]);
-    }
-    fibers.push({ pts: pl, w: R.range(1.4, 4.2) });
+  return { walls, nuc, cells };
+}
+/** stop 3's living layers as drawn (the same call), for stop 4 to show ten times larger */
+const s3Mosaic = (G) => mosaicD(-G.u * 0.3, G.W + G.u * 0.3, G.s3.yC, G.s3.yJ, G.C ? 9 : 8, 0.15 * G.u, 5, G.C ? 0 : 0.026 * G.u);
+
+/** a dimension line with end ticks */
+function dim(p, a, b, { tick = 6, color = INK.type } = {}) {
+  const dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy) || 1, nx = (-dy / L) * tick, ny = (dx / L) * tick;
+  const d = `M${fx(a[0])},${fx(a[1])}L${fx(b[0])},${fx(b[1])}M${fx(a[0] - nx)},${fx(a[1] - ny)}L${fx(a[0] + nx)},${fx(a[1] + ny)}M${fx(b[0] - nx)},${fx(b[1] - ny)}L${fx(b[0] + nx)},${fx(b[1] + ny)}`;
+  return el('path', { d, stroke: color, 'stroke-width': 1.1, fill: 'none', class: 'sc-dim' }, p);
+}
+/** a dotted hairline drop (the frame's drops to its division; a cell's extent to the ruler) */
+const drop = (p, x, y0, y1) => el('line', { x1: x, y1: y0, x2: x, y2: y1, stroke: INK.lead, 'stroke-width': 0.9, 'stroke-dasharray': '1.5 5', 'stroke-linecap': 'round', class: 'sc-drop' }, p);
+
+/** the next view: a dashed frame in the plate's proportions, one division wide, with its drops */
+function nextBox(p, x, y, w, h, Hv) {
+  const b = g(p, { class: 'sc-next' });
+  el('rect', { x, y, width: w, height: h, fill: 'none', stroke: INK.plate, 'stroke-width': 3.2 }, b);
+  el('rect', { x, y, width: w, height: h, fill: 'none', stroke: INK.type, 'stroke-width': 1.4, 'stroke-dasharray': '6 4' }, b);
+  for (const xx of [x, x + w]) drop(b, xx, y + h + 3, Hv + 40);
+  return b;
+}
+
+// ================================================================== the scenes
+// Each draws its stop into V.art (its own units) and its words into V.labs, and names its parts.
+
+function scene1(V, G) {
+  const { art, labs, names } = V, { u } = G, S = G.s1;
+  const U = (p) => [p[0] * u, p[1] * u];
+  const fg = (k) => { const [tp, bs, wt, wb] = S[k]; return fingerGeom(U(tp), U(bs), wt * u, wb * u); };
+  const handG = g(art, { class: 'sc-hand' });
+  const C = HAND.ctx, ridgeC = mix(C.line, C.lit, 0.62);
+  // palm and thumb filled first with no outline, so they read as one hand; the web between the thumb
+  // and the index finger is the palm's only edge in view
+  const th = fg('thumb'), ix = fg('index'), Wb = S.web;
+  if (Wb) {
+    // upright (phone): the web is a curve from the index finger's side to the thumb's
+    const A = ix.at(Wb.iS * ix.len, Wb.iSide), B = th.at(Wb.tS * th.len, Wb.tSide);
+    const Cw = [(A[0] + B[0]) / 2 + Wb.bend[0] * u, (A[1] + B[1]) / 2 + Wb.bend[1] * u];
+    const web = [];
+    for (let i = 0; i <= 16; i++) { const t = i / 16; web.push([(1 - t) * (1 - t) * A[0] + 2 * t * (1 - t) * Cw[0] + t * t * B[0], (1 - t) * (1 - t) * A[1] + 2 * t * (1 - t) * Cw[1] + t * t * B[1]]); }
+    el('path', { d: polyD([...web, th.at(th.len, Wb.tSide), ...S.palm.map(U)], true), fill: C.lit }, handG);
+    el('path', { d: polyD(web), fill: 'none', stroke: C.line, 'stroke-width': 1.5, 'stroke-linecap': 'round' }, handG);
+  } else {
+    // fingers pointing left: the palm lies under the thumb, which rises from it at an angle; the V
+    // between the thumb and the index finger is the web
+    el('path', { d: polyD([th.at(0.5 * th.len, 1), th.at(th.len, 1), ...S.palm.map(U)], true), fill: C.lit }, handG);
   }
-  return { cells, gran, corn, vessels, rbcs, fibers, X };
+  const ctxFinger = (fgm, core) => {
+    el('path', { d: fgm.fill, fill: C.lit }, handG);
+    el('path', { d: fgm.edge, fill: 'none', stroke: C.line, 'stroke-width': 1.5, 'stroke-linejoin': 'round' }, handG);
+    el('path', { d: fgm.creases, fill: 'none', stroke: mix(C.line, C.lit, 0.3), 'stroke-width': 1.1, 'stroke-linecap': 'round' }, handG);
+    if (G.C) return;
+    const id = F.uid(art, 'pad');
+    el('path', { d: fgm.pad }, el('clipPath', { id }, handG));
+    const box = [Math.min(...fgm.pts.map((q) => q[0])), Math.min(...fgm.pts.map((q) => q[1])), Math.max(...fgm.pts.map((q) => q[0])), Math.max(...fgm.pts.map((q) => q[1]))];
+    el('path', { d: whorlD(core[0], core[1], 0.05 * u, box).d, fill: 'none', stroke: ridgeC, 'stroke-width': 0.7, 'clip-path': `url(#${id})` }, handG);
+  };
+  const padCore = (fgm, k) => [S[k][0][0] * u + fgm.a[0] * 1.3 * u, S[k][0][1] * u + fgm.a[1] * 1.3 * u];
+  ctxFinger(th, padCore(th, 'thumb'));
+  for (const k of ['little', 'ring', 'middle']) if (S[k]) { const fgm = fg(k); ctxFinger(fgm, padCore(fgm, k)); }
+  names.add(handG, { kind: 'hand', name: NAMES.hand[0], gloss: NAMES.hand[1], fill: tone('healthy').text });
+  // the index finger: the subject, its print to scale (ridges 0.5 mm apart round a whorl)
+  const I = HAND.sub, ixG = g(art, { class: 'sc-index' });
+  F.solid(ixG, ix.fill, I, { size: 1.6 * u });
+  const id = F.uid(art, 'ipad');
+  el('path', { d: ix.pad }, el('clipPath', { id }, ixG));
+  const core = U(S.core), xsI = ix.pts.map((q) => q[0]), ysI = ix.pts.map((q) => q[1]);
+  const box = [Math.min(...xsI), Math.min(...ysI), Math.max(...xsI), Math.max(...ysI)];
+  el('path', { d: whorlD(core[0], core[1], 0.05 * u, box).d, fill: 'none', stroke: mix(I.line, I.lit, 0.5), 'stroke-width': G.C ? 0.6 : G.T ? 0.8 : 1.05, 'clip-path': `url(#${id})` }, ixG);
+  el('path', { d: ix.creases, fill: 'none', stroke: mix(I.line, I.lit, 0.25), 'stroke-width': 1.3, 'stroke-linecap': 'round' }, ixG);
+  el('path', { d: ix.baseLine, fill: 'none', stroke: I.line, 'stroke-width': 1.4, 'stroke-linecap': 'round' }, ixG);
+  el('path', { d: ix.edge, fill: 'none', stroke: I.line, 'stroke-width': 2.2, 'stroke-linejoin': 'round' }, ixG);
+  names.add(ixG, { kind: 'finger', name: NAMES.finger[0], gloss: NAMES.finger[1], fill: tone('healthy').text });
+  V.index = ix;
+  const [bx, by] = G.f[0];
+  V.frame = nextBox(art, bx, by, u, G.fh, G.Hv);
+  // words: the fingertip and what the frame is
+  const fill = tone('healthy').text;
+  if (G.C) F.label(labs, { x: 14, y: 3.7 * u, name: 'Fingertip', gloss: ['dashed frame:', 'the next view'], fill, to: [bx - 3, by + G.fh / 2] });
+  else F.label(labs, { x: (G.T ? 3.1 : 2.7) * u, y: G.T ? 1.25 * u : 0.98 * u, name: 'Fingertip', gloss: ['the dashed frame', 'is the next view'], fill, to: [bx + u * (G.T ? 0.85 : 0.7), by - 3] });
 }
 
-/** Dermis region (below the junction) as a closed polygon, in scene coords via `tf`. */
-function dermisPoly(tf, x0, x1, yBottom, step = 3) {
-  const pts = [];
-  for (let x = x0; x <= x1; x += step) pts.push(tf([x, yj(x)]));
-  pts.push(tf([x1, yBottom]), tf([x0, yBottom]));
-  return pts;
-}
-
-/** Nearest point on any edge of the cells' polygons to p (scene-2 coords). */
-function nearestEdge(cells, p) {
-  let best = null;
-  for (const c of cells) {
-    if (Math.abs(c.c[0] - p[0]) > 30 || Math.abs(c.c[1] - p[1]) > 30) continue;
-    const P = c.dense;
-    for (let i = 0; i < P.length; i++) {
-      const a = P[i], b = P[(i + 1) % P.length];
-      const ab = sub(b, a), L2 = dot(ab, ab);
-      if (L2 < 1) continue;
-      const t = clamp(dot(sub(p, a), ab) / L2, 0, 1);
-      const q = add(a, mul(ab, t));
-      const d = len(sub(p, q));
-      if (!best || d < best.d) best = { d, q, a, b, cell: c, t };
-    }
+function scene2(V, G) {
+  const { art, labs, names } = V, { u, W, Hv } = G;
+  const f0 = G.f[0], M = (q) => [(q[0] - f0[0]) * 10, (q[1] - f0[1]) * 10];
+  // the index finger's outline, ten times larger: here only its rounded end crosses the view
+  const ix = V.s1index, out = polyD(ix.pts.map(M), true);
+  const R = HR, ridge = R.mid, furrow = mix(R.mid, R.rim, 0.42);
+  const grp = g(art, { class: 'sc-print fk-ground' });
+  const id = F.uid(art, 'tip');
+  el('path', { d: out }, el('clipPath', { id }, grp));
+  const inner = g(grp, { 'clip-path': `url(#${id})` });
+  el('path', { d: out, fill: furrow }, inner);
+  const [cx, cy] = G.s2.core, pitch = 0.5 * u;
+  const wh = whorlD(cx, cy, pitch, [0, 0, W, Hv]);
+  const ridges = el('path', { d: wh.d, fill: 'none', stroke: ridge, 'stroke-width': 0.27 * u, class: 'sc-scale' }, inner);
+  // sweat pores along each ridge, about 0.45 mm apart
+  let pd = '';
+  for (let r = wh.rMin; r <= wh.rMax + pitch; r += pitch) {
+    const step = (0.45 * u) / r, off = (r * 7.3) % 1;
+    for (let a = off * step; a < TAU; a += step) { const x = cx + r * Math.cos(a), y = cy + r * Math.sin(a); if (x > -5 && x < W + 5 && y > -5 && y < Hv + 5) pd += circleD(x, y, 0.035 * u); }
   }
-  return best;
+  const pores = el('path', { d: pd, fill: mix(furrow, R.rim, 0.35) }, inner);
+  el('path', { d: out, fill: 'none', stroke: R.rim, 'stroke-width': 2.2 }, grp);
+  names.add(ridges, { kind: 'ridges', name: NAMES.ridges[0], gloss: NAMES.ridges[1], fill: tone('healthy').text });
+  names.add(pores, { kind: 'pores', name: NAMES.pores[0], gloss: NAMES.pores[1], fill: tone('healthy').text });
+  const [bx, by] = G.f[1];
+  V.frame = nextBox(art, bx, by, u, G.fh, Hv);
+  // words, on the cream beyond the fingertip's edge
+  const fill = tone('healthy').text;
+  // a ridge to point at: the one through the frame's top, where it meets the frame
+  const rr = Math.round(Math.hypot(bx + u / 2 - cx, by - cy) / pitch) * pitch;
+  const ang = Math.atan2(by - 0.6 * u - cy, bx + 0.2 * u - cx);
+  const tgt = [cx + rr * Math.cos(ang), cy + rr * Math.sin(ang)];
+  if (G.C) F.label(labs, { x: W - 14, y: 2.0 * u, anchor: 'end', name: 'Ridges', gloss: ['0.5 mm apart,', 'about 20 across'], fill, to: tgt });
+  else F.label(labs, { x: G.T ? 5.2 * u : 4.6 * u, y: G.T ? 1.25 * u : 0.75 * u, name: 'Fingerprint ridges', gloss: 'about 20 across the view: 0.5 mm apart', fill, to: tgt });
 }
 
-// ====================================================================================
-// THE MODULE
-// ====================================================================================
+function scene3(V, G) {
+  const { art, labs, names } = V, { u, W, Hv } = G, S = G.s3;
+  const R = HR, xs = [];
+  for (let x = -6; x <= W + 6; x += Math.max(2, u / 30)) xs.push(x);
+  const band = (f0, f1) => polyD([...xs.map((x) => [x, f0(x)]), ...xs.slice().reverse().map((x) => [x, f1(x)])], true);
+  const skin = g(art, { class: 'sc-skin' });
+  // the dead outer layer: flattened cells as flakes that follow the surface
+  const corn = g(skin, { class: 'fk-ground' });
+  el('path', { d: band(S.yS, S.yC), fill: mix(R.body, R.wash, 0.25) }, corn);
+  let flakes = '';
+  for (let k = 1; k < 8; k++) flakes += polyD(xs.map((x) => [x, S.yS(x) + (S.corn * u * k) / 8 + Math.sin(x / (0.31 * u) + k * 1.7) * 0.012 * u]));
+  el('path', { d: flakes, fill: 'none', stroke: mix(R.body, R.mid, 0.55), 'stroke-width': G.C ? 0.5 : 0.8 }, corn);
+  el('path', { d: polyD(xs.map((x) => [x, S.yS(x)])), fill: 'none', stroke: R.rim, 'stroke-width': 1.6 }, corn);
+  // the living layers: an irregular mosaic of cells about 15 µm across
+  const live = g(skin, { class: 'fk-ground' });
+  const liveD = band(S.yC, S.yJ);
+  el('path', { d: liveD, fill: mix(R.body, R.mid, 0.4) }, live);
+  const id = F.uid(art, 'live');
+  el('path', { d: liveD }, el('clipPath', { id }, live));
+  const mz = s3Mosaic(G);
+  const mg = g(live, { 'clip-path': `url(#${id})` });
+  el('path', { d: mz.walls, fill: 'none', stroke: mix(R.mid, R.rim, 0.35), 'stroke-width': G.C ? 0.45 : G.T ? 0.6 : 0.8, 'stroke-linejoin': 'round' }, mg);
+  if (mz.nuc) el('path', { d: mz.nuc, fill: mix(R.mid, R.rim, 0.55) }, mg);
+  el('path', { d: polyD(xs.map((x) => [x, S.yJ(x)])), fill: 'none', stroke: R.rim, 'stroke-width': 1.3 }, live);
+  names.add(corn, { kind: 'corneum', name: NAMES.corneum[0], gloss: NAMES.corneum[1], fill: tone('healthy').text });
+  names.add(live, { kind: 'living', name: NAMES.living[0], gloss: NAMES.living[1], fill: tone('healthy').text });
+  // capillary loops, one in each papilla, from a small vessel that runs under them
+  const RB = tone('rbc', 'subject'), en = tone('endothelium', 'subject');
+  const tw = 0.09 * u, yP = S.plex * u, vw = 0.2 * u;
+  const vess = g(art, { class: 'sc-vessels' });
+  let loops = '';
+  const tips = [];
+  for (let k = -3; k <= 3; k++) {
+    const x = (S.xp + 2.5 * k) * u;
+    if (x < -u || x > W + u) continue;
+    const yt = S.yJ(x) + 0.095 * u, hw = 0.08 * u;
+    tips.push([x, yt]);
+    loops += `M${fx(x - hw)},${fx(yP)}V${fx(yt + hw)}A${fx(hw)},${fx(hw)} 0 0 1 ${fx(x + hw)},${fx(yt + hw)}V${fx(yP)}`;
+  }
+  el('path', { d: `M-8,${fx(yP)}H${fx(W + 8)}`, stroke: en.line, 'stroke-width': vw + 2.4, fill: 'none', class: 'sc-scale' }, vess);
+  el('path', { d: `M-8,${fx(yP)}H${fx(W + 8)}`, stroke: RB.lit, 'stroke-width': vw, fill: 'none', class: 'sc-scale' }, vess);
+  el('path', { d: loops, fill: 'none', stroke: en.line, 'stroke-width': tw + 2.4, 'stroke-linejoin': 'round', class: 'sc-scale' }, vess);
+  el('path', { d: loops, fill: 'none', stroke: RB.lit, 'stroke-width': tw, 'stroke-linejoin': 'round', class: 'sc-scale' }, vess);
+  names.add(vess, { kind: 'loop', name: NAMES.loop[0], gloss: NAMES.loop[1], fill: tone('rbc').text });
+  const [bx, by] = G.f[2];
+  V.frame = nextBox(art, bx, by, u, G.fh, Hv);
+  // words
+  const hf = tone('healthy').text, rf = tone('rbc').text;
+  // a ridge's crest: where the surface stands highest (yS smallest), over the papilla pair's middle
+  const ridgeTop = [(S.xp - 1.25) * u, S.yS((S.xp - 1.25) * u)];
+  const tipL = tips.find((q) => Math.abs(q[0] - S.xp * u) < 1) || tips[0];
+  const loopTo = [tipL[0] + 0.08 * u + tw / 2 + 1, (tipL[1] + yP) / 2 + 0.25 * u];
+  const liveAt = [3.2 * u, S.yJ(3.2 * u) - 0.25 * u];
+  if (G.C) {
+    F.label(labs, { x: W - 14, y: 1.9 * u, anchor: 'end', name: 'Fingerprint ridge', gloss: 'cut across', fill: hf, to: [ridgeTop[0], ridgeTop[1] - 3] });
+    F.label(labs, { x: 14, y: 10.1 * u, name: 'Living cells', gloss: ['70 across the view,', 'under dead layers'], fill: hf, to: [2.0 * u, S.yJ(2.0 * u) - 0.3 * u] });
+    F.label(labs, { x: W - 14, y: 11.6 * u, anchor: 'end', name: 'Capillary loop', gloss: 'a fine blood vessel', fill: rf, to: [9.02 * u + 0.08 * u + tw, yP - 0.6 * u] });
+  } else {
+    F.label(labs, { x: G.T ? W - 14 : 6.05 * u, y: G.T ? 0.95 * u : 0.42 * u, anchor: G.T ? 'end' : 'start', name: 'Fingerprint ridge', gloss: 'cut across', fill: hf, to: [ridgeTop[0], ridgeTop[1] - 3] });
+    F.label(labs, { x: 1.95 * u, y: (S.j0 + 0.95) * u, name: 'Living cells', gloss: ['70 across the view,', 'under dead layers'], fill: hf, to: liveAt });
+    F.label(labs, { x: 7.18 * u, y: (S.j0 + 0.95) * u, name: 'Capillary loop', gloss: G.T ? ['a fine', 'blood vessel'] : 'a fine blood vessel', fill: rf, to: loopTo });
+  }
+}
+
+function scene4(V, G) {
+  const { art, labs, names } = V, { u, W, Hv } = G, S = G.s4;
+  const xs = [];
+  for (let x = -8; x <= W + 8; x += 4) xs.push(x);
+  // the epidermis above the basement membrane: stop 3's mosaic of living cells, ten times larger,
+  // packed edge to edge; the basal row sits on the membrane. Pale: the loop is the subject.
+  const ep = g(art, { class: 'sc-epi fk-ground' });
+  const epiD = polyD([...xs.map((x) => [x, S.bm(x)]), [W + 8, -8], [-8, -8]], true);
+  const et = tone('healthy', 'context');
+  el('path', { d: epiD, fill: et.lit }, ep);
+  const eid = F.uid(art, 'epi');
+  el('path', { d: epiD }, el('clipPath', { id: eid }, ep));
+  const mg = g(ep, { 'clip-path': `url(#${eid})` });
+  const f2 = G.f[2], M = (q) => [(q[0] - f2[0]) * 10, (q[1] - f2[1]) * 10];
+  // distance from a point to the membrane (sampled), so a basal nucleus stays inside its cell
+  const bmPts = xs.map((x) => [x, S.bm(x)]);
+  const toBm = (p) => Math.min(...bmPts.map((b) => Math.hypot(b[0] - p[0], b[1] - p[1])));
+  const toEdge = (p, P) => Math.min(...P.map((A, k) => {
+    const B = P[(k + 1) % P.length], dx = B[0] - A[0], dy = B[1] - A[1], L2 = dx * dx + dy * dy || 1;
+    const t = clamp(((p[0] - A[0]) * dx + (p[1] - A[1]) * dy) / L2, 0, 1);
+    return Math.hypot(A[0] + t * dx - p[0], A[1] + t * dy - p[1]);
+  }));
+  let walls = '';
+  const nuclei = [];
+  for (const cell of s3Mosaic(G).cells) {
+    const P = cell.poly.map(M);
+    if (P.every((p) => p[0] < -8) || P.every((p) => p[0] > W + 8) || P.every((p) => p[1] < -8) || P.every((p) => p[1] > Hv + 8)) continue;
+    const c0 = M(cell.c);
+    if (c0[1] > S.bm(c0[0])) continue;
+    walls += polyD(P, true);
+    // the nucleus: about half the cell's width, smaller where the cell is flattened
+    const nr = Math.min(0.36 * u, 0.74 * toEdge(c0, P), 0.74 * toBm(c0));
+    if (c0[0] > -nr && c0[0] < W + nr && c0[1] > -nr) nuclei.push([c0, nr]);
+  }
+  el('path', { d: walls, fill: 'none', stroke: et.line, 'stroke-width': G.C ? 1.1 : 1.5, 'stroke-linejoin': 'round' }, mg);
+  for (const [[nx, ny], nr] of nuclei) F.solid(mg, circleD(nx, ny, nr), { lit: et.nuc, sh: et.nucSh }, { size: 2 * nr, line: mix(et.line, et.nuc, 0.4), lw: 1 });
+  names.add(ep, { kind: 'skin', name: NAMES.skin[0], gloss: NAMES.skin[1], fill: tone('healthy').text });
+  const bmG = g(art, { class: 'sc-bm' });
+  el('path', { d: polyD(xs.map((x) => [x, S.bm(x)])), fill: 'none', stroke: mix(HR.rim, HR.mid, 0.2), 'stroke-width': 2.2 }, bmG);
+  names.add(bmG, { kind: 'bm', name: NAMES.bm[0], gloss: NAMES.bm[1], fill: tone('healthy').text, pad: 10 });
+  // the capillary loop, one red cell wide, and its red cells in single file
+  const [xl, xr] = S.loopX, top = S.loopTop, ar = (xr - xl) / 2, xc = (xl + xr) / 2;
+  // the centreline: two straight legs and a true half circle of radius ar (stop 3's loop tip, ten
+  // times larger), with control points spaced evenly enough that the spline cannot overshoot the bend
+  const yc = top + ar, stepL = ar * 0.3, leg = [];
+  for (let y = yc + stepL; y < Hv + u + stepL; y += stepL) leg.push(y);
+  const arc = Array.from({ length: 13 }, (_, i) => { const th = Math.PI - (i / 12) * Math.PI; return [xc + ar * Math.cos(th), yc - ar * Math.sin(th)]; });
+  const c = F.spline([...leg.slice().reverse().map((y) => [xl, y]), ...arc, ...leg.map((y) => [xr, y])], 200);
+  const capG = g(art, { class: 'sc-cap' });
+  F.vesselAlong(capG, { c, w: S.tube, kind: 'blood', emph: 'subject' });
+  names.add(capG, { kind: 'cap', name: NAMES.cap[0], gloss: NAMES.cap[1], fill: tone('endothelium').text });
+  const rbcG = g(art, { class: 'sc-rbcs' });
+  const ts = [0.07, 0.19, 0.31, 0.43, 0.555, 0.68, 0.8, 0.92];
+  ts.forEach((t, i) => { const [x, y, deg] = c.at(t); if (y > Hv + 0.4 * u) return; F.redBloodCell(rbcG, { x, y, r: 0.375 * u, view: 'side', ang: deg + 90 + [8, -12, 4, -6, 10, -4, 12, -8][i] }); });
+  names.add(rbcG, { kind: 'rbc', name: NAMES.rbc[0], gloss: NAMES.rbc[1], fill: tone('rbc').text });
+  // the macrophage, resident, pale; the T cell and a bacterium in the frame
+  const mac = F.macrophage(art, { x: S.mac[0], y: S.mac[1], r: 0.9 * u, emph: 'context' });
+  names.add(mac.grp, { kind: 'mac', name: NAMES.mac[0], gloss: NAMES.mac[1], fill: tone('macrophage').text });
+  const tc = tCellRest(art, { x: S.tcell[0], y: S.tcell[1], r: 0.35 * u });
+  names.add(tc.grp, { kind: 'tcell', name: NAMES.tcell[0], gloss: NAMES.tcell[1], fill: tone('cd8').text });
+  const [bx0, by0, ba] = S.bact;
+  rod(art, { x: bx0, y: by0, len: 0.2 * u, w: 0.1 * u, ang: ba, lw: 1, emph: 'context' });
+  const [bx, by] = G.f[3];
+  V.frame = nextBox(art, bx, by, u, G.fh, Hv);
+  // words
+  const rbcAt = c.at(G.C ? 0.66 : 0.68), capAt = c.at(0.86);
+  if (G.C) {
+    const rl = c.at(0.2);
+    F.label(labs, { x: 12, y: 6.75 * u, name: 'Red blood cells', gloss: ['in single file', 'through a capillary'], fill: tone('rbc').text, to: [rl[0] - 0.3 * u, rl[1]] });
+    F.label(labs, { x: W - 12, y: 6.95 * u, anchor: 'end', name: 'T cell', gloss: '7 µm', fill: tone('cd8').text, to: [S.tcell[0] + 0.2 * u, S.tcell[1] + 0.34 * u] });
+    F.label(labs, { x: 12, y: 11.55 * u, name: 'Macrophage', gloss: 'about 18 µm', fill: tone('macrophage').text });
+  } else if (G.T) {
+    // tablet: the left column between the macrophage and the loop, the right column past the frame
+    const rbcL = c.at(0.22);
+    F.label(labs, { x: 2.1 * u, y: 3.5 * u, name: 'Red blood cells', gloss: ['7–8 µm,', 'in single file'], fill: tone('rbc').text, to: [rbcL[0] - 0.2 * u, rbcL[1]] });
+    F.label(labs, { x: 0.3 * u, y: 6.95 * u, name: 'Macrophage', gloss: 'about 18 µm', fill: tone('macrophage').text });
+    F.label(labs, { x: 8.15 * u, y: S.tcell[1] - 0.05 * u, name: 'T cell', gloss: '7 µm', fill: tone('cd8').text });
+    F.label(labs, { x: W - 10, y: 5.0 * u, anchor: 'end', name: 'Body cells', gloss: '10–20 µm each', fill: tone('healthy').text, to: [9.6 * u, S.bm(9.6 * u) - 0.55 * u] });
+    F.label(labs, { x: W - 10, y: 6.45 * u, anchor: 'end', name: 'Capillary', gloss: 'one red cell wide', fill: tone('endothelium').text, to: [capAt[0] + S.tube / 2 + 1, capAt[1]] });
+  } else {
+    const yl = 4.62 * u, rbcL = c.at(0.22);
+    F.label(labs, { x: 6.75 * u, y: yl, name: 'Capillary', gloss: 'one red cell wide', fill: tone('endothelium').text, to: [capAt[0] + S.tube / 2 + 1, capAt[1]] });
+    F.label(labs, { x: 2.62 * u, y: 3.25 * u, name: 'Red blood cells', gloss: '7–8 µm, in single file', fill: tone('rbc').text, to: [rbcL[0] - 0.2 * u, rbcL[1]] });
+    F.label(labs, { x: 8.2 * u, y: S.tcell[1] - 0.05 * u, name: 'T cell', gloss: '7 µm', fill: tone('cd8').text });
+    F.label(labs, { x: S.mac[0] + 1.15 * u, y: S.mac[1] - 0.15 * u, name: 'Macrophage', gloss: 'about 18 µm', fill: tone('macrophage').text });
+    F.label(labs, { x: 8.15 * u, y: yl, name: 'Body cells', gloss: '10–20 µm each', fill: tone('healthy').text, to: [9.35 * u, S.bm(9.35 * u) - 0.55 * u] });
+  }
+}
+
+function scene5(V, G) {
+  const { art, labs, names } = V, { u, W, Hv } = G, S = G.s5;
+  const [cx, cy] = [S.cell[0] * u, S.cell[1] * u], r = 3.5 * u;
+  const [fx0, fy0] = G.f[4];
+  // microvilli all round except over the frame, where stop 6 shows the bare membrane
+  const q = F.rng(41), villi = [];
+  const skip = Math.atan2(fy0 + G.fh * 0.8 - cy, fx0 + u / 2 - cx);
+  for (let th = 0; th < TAU; th += ((0.2 + 0.16 * q()) * u) / r) {
+    if (Math.abs(Math.atan2(Math.sin(th - skip), Math.cos(th - skip))) < (0.95 * u) / r) continue;
+    villi.push({ th, hw: ((0.045 + 0.02 * q()) * u) / r, L: (0.14 + 0.26 * q()) * u });
+  }
+  const tc = tCellRest(art, { x: cx, y: cy, r, villi, detail: true });
+  names.add(tc.grp, { kind: 'tcell', name: NAMES.tcell[0], gloss: NAMES.tcell[1], fill: tone('cd8').text });
+  names.add(tc.nuc, { kind: 'nucleus', name: NAMES.nucleus[0], gloss: NAMES.nucleus[1], fill: tone('cd8').text });
+  // the microvilli: a band along the fingered outline names them (an invisible hit area, as the hinge's)
+  const vh = el('path', { d: tc.villiPath, fill: 'none', stroke: 'transparent', 'stroke-width': 0.32 * u, 'pointer-events': 'stroke' }, art);
+  names.add(vh, { kind: 'villi', name: NAMES.villi[0], gloss: NAMES.villi[1], fill: tone('cd8').text, pad: 4 });
+  // the bacterium, 2 µm by 1 µm, its envelope about 35 nm
+  const [bx, by, ba] = S.bact;
+  const bac = rod(art, { x: bx * u, y: by * u, len: 2 * u, w: u, ang: ba, lw: Math.max(1.6, 0.035 * u) });
+  names.add(bac.grp, { kind: 'bact', name: NAMES.bact[0], gloss: NAMES.bact[1], fill: tone('bacteria').text });
+  // virus specks: stop 6's particles shrunk ten times, plus a few beside the frame
+  const sp = g(art, { class: 'sc-specks' });
+  const vr = G.s6.r / 10;
+  // each speck's spikes stand where its particle's do at stop 6, so the zoom carries one into the other
+  const fixed = G.s7.spikes.map((q) => ({ a: q.a, dt: q.dt }));
+  G.s6.virions.forEach((v, i) => virion(sp, { x: fx0 + v.x / 10, y: fy0 + v.y / 10, r: vr, s: 0, spikes: i === 0 ? spikeSet(5, fixed) : spikeSet(11 + i * 7), seed: i }));
+  const extra = G.C ? [[-0.55, 0.3], [1.5, 0.15]] : [[1.5, 0.1], [2.3, 0.2], [-1.4, 0.3]];
+  extra.forEach(([dx, dy], i) => virion(sp, { x: fx0 + dx * u, y: fy0 + dy * u, r: vr, s: 0, spikes: spikeSet(70 + i).slice(0, 8), seed: 9 + i }));
+  names.add(sp, { kind: 'specks', name: NAMES.specks[0], gloss: NAMES.specks[1], fill: tone('virus').text, pad: 6 });
+  V.frame = nextBox(art, fx0, fy0, u, G.fh, Hv);
+  const v2 = G.s6.virions[2];
+  // while the camera moves in, the specks keep their name (a fixed place on cream; the leader follows)
+  V.travel = [{ name: 'Virus particles', gloss: '0.1 µm each', at: [fx0 + v2.x / 10 + vr, fy0 + v2.y / 10], fill: tone('virus').text, pos: pk3(G, [7.95, 0.95, 'start'], [7.9, 1.25, 'start'], [9.63, 4.15, 'end']) },
+    { caps: 'T cell', fill: INK.paper, pos: pk3(G, [4.6, 5.72, 'start'], [5.4, 7.15, 'start'], [0.43, 11.65, 'start']) }];
+  // the cell's width: a dimension line outside it, its ends dropped to the ruler (ticks 3 and 10,
+  // or 0 and 7 on a phone, where the line runs under the whole cell)
+  const hf = tone('cd8').text;
+  const x0 = cx - r, x1 = cx + r;
+  if (G.C) {
+    const y = S.dimY * u;
+    dim(labs, [x0 + 1, y], [x1, y]);
+    drop(labs, x1, cy, Hv);
+    F.label(labs, { x: x1 + 8, y: y - 3, name: 'T cell', gloss: '7 µm across', fill: hf });
+  } else {
+    const y = S.dimY * u;
+    dim(labs, [x0, y], [Math.min(x1, W - 1), y]);
+    drop(labs, x0, y + 8, Hv);
+    F.label(labs, { x: cx, y: y - 24, anchor: 'middle', name: 'T cell', gloss: '7 µm across', fill: hf });
+  }
+  // the bacterium's length, beside it
+  const a = ba * D2R, off = G.C ? -0.72 * u : 0.75 * u, o = [-Math.sin(a) * off, Math.cos(a) * off];
+  dim(labs, [bac.ends[1][0] + o[0], bac.ends[1][1] + o[1]], [bac.ends[0][0] + o[0], bac.ends[0][1] + o[1]]);
+  const bf = tone('bacteria').text;
+  if (G.C) F.label(labs, { x: W - 12, y: 6.35 * u, anchor: 'end', name: 'Bacterium', gloss: '2 µm long', fill: bf });
+  else F.label(labs, { x: 0.3 * u, y: (by + 1.55) * u, name: 'Bacterium', gloss: '2 µm long', fill: bf });
+  // the specks
+  const vf = tone('virus').text, sx = fx0 + G.s6.virions[2].x / 10, sy = fy0 + G.s6.virions[2].y / 10;
+  if (G.C) F.label(labs, { x: 5.3 * u, y: fy0 + 0.12 * u, name: 'Virus particles', gloss: '0.1 µm: specks', fill: vf, to: [sx + vr * 2, sy] });
+  else if (G.T) F.label(labs, { x: 3.25 * u, y: 0.55 * u, name: 'Virus particles', gloss: '0.1 µm: specks here', fill: vf, to: [fx0 + G.s6.virions[1].x / 10 - vr * 2, fy0 + G.s6.virions[1].y / 10] });
+  else F.label(labs, { x: fx0 - 0.25 * u, y: fy0 - 0.08 * u, anchor: 'end', name: 'Virus particles', gloss: '0.1 µm each: specks here', fill: vf, to: [fx0 + G.s6.virions[1].x / 10 - vr * 2, fy0 + G.s6.virions[1].y / 10] });
+}
+
+function scene6(V, G) {
+  const { art, labs, names } = V, { u, W, Hv } = G, S = G.s6;
+  // the T cell's edge: a low horizon, pale (ground for its words)
+  const [tx, ty] = S.cell, R = S.cellR;
+  const edgeG = g(art, { class: 'sc-edge fk-ground' });
+  const xs = [];
+  for (let x = -10; x <= W + 10; x += 8) xs.push(x);
+  const hz = (x) => ty - Math.sqrt(R * R - (x - tx) * (x - tx));
+  const t = tone('cd8', 'context');
+  el('path', { d: polyD([...xs.map((x) => [x, hz(x)]), [W + 10, Hv + 20], [-10, Hv + 20]], true), fill: t.lit }, edgeG);
+  el('path', { d: polyD(xs.map((x) => [x, hz(x)])), fill: 'none', stroke: t.line, 'stroke-width': 3.4 }, edgeG);
+  names.add(edgeG, { kind: 'edge', name: NAMES.edge[0], gloss: NAMES.edge[1], fill: tone('cd8').text });
+  // the particles: the deep one is stop 7's; antibodies hold two of its spikes by one arm tip
+  const s = u / 100;   // px per nm
+  const fixed = G.s7.spikes.map((q) => ({ a: q.a, dt: q.dt }));
+  let sub = null;
+  S.virions.forEach((v, i) => {
+    const vg = virion(art, { x: v.x, y: v.y, r: S.r, s, spikes: i === 0 ? spikeSet(5, fixed) : spikeSet(11 + i * 7), emph: v.emph, seed: i + 1 });
+    if (i === 0) sub = vg;
+    names.add(vg.grp, { kind: i === 0 ? 'virion' : 'virion-ctx', name: NAMES.virion[0], gloss: NAMES.virion[1], fill: tone('virus').text });
+  });
+  names.add(sub.env, { kind: 'env', name: NAMES.env[0], gloss: NAMES.env[1], fill: tone('virus').text });
+  const f5 = G.f[5], M = (q) => [f5[0] + q[0] / 10, f5[1] + q[1] / 10];
+  const abG = g(art, { class: 'sc-abs' });
+  V.ab6 = [];
+  for (const ab of V.s7abs) { const at = { hinge: M(ab.hinge), tip1: M(ab.tip1), tip2: M(ab.tip2), fcEnd: M(ab.fcEnd) }; yOneArm(abG, at, Math.max(0.55, AB_K * u / 115.2)); V.ab6.push(at); }
+  names.add(abG, { kind: 'ab', name: NAMES.ab[0], gloss: NAMES.ab[1], fill: ROLE.ab.text, pad: 8 });
+  V.frame = nextBox(art, f5[0], f5[1], u, G.fh, Hv);
+  // words
+  const v0 = S.virions[0], vf = tone('virus').text, cf = tone('cd8').text;
+  const dy = v0.y + S.r + 0.34 * u;
+  dim(labs, [v0.x - S.r, dy], [v0.x + S.r, dy]);
+  const A = V.ab6[0], B = V.ab6[1] || V.ab6[0];
+  const env = polar(v0.x, v0.y, S.r, 168), spk = spikeGeom(v0.x, v0.y, S.r, -120, 10, s).W(-5, -18);
+  const y0 = hz(G.C ? 1 * u : 0.4 * u);
+  if (G.C) {
+    F.label(labs, { x: v0.x + S.r + 8, y: dy + 4, name: 'Virus particle', gloss: '100 nm', fill: vf });
+    F.label(labs, { x: 14, y: v0.y - 2.2 * u, name: 'Antibody', gloss: 'bound by one arm tip', fill: ROLE.ab.text, to: [B.fcEnd[0] - 1, B.fcEnd[1]] });
+    F.caps(labs, 14, y0 + 0.75 * u, 'T cell', { fill: cf });
+    F.text(labs, 14, y0 + 1.25 * u, '7 µm: 70 particles wide', 'fk-gloss', { fill: INK.type2 });
+  } else {
+    F.label(labs, { x: v0.x + S.r + 12, y: dy + 2, name: 'Virus particle', gloss: 'about 100 nm across', fill: vf });
+    F.label(labs, { x: v0.x - 1.55 * u, y: v0.y - 1.05 * u, anchor: 'end', name: 'Antibodies', gloss: 'each bound by one arm tip', fill: ROLE.ab.text, to: [A.fcEnd[0] - 2, A.fcEnd[1]] });
+    F.label(labs, { x: v0.x - S.r - 0.55 * u, y: v0.y + 0.36 * u, anchor: 'end', name: 'Envelope', fill: vf, to: env });
+    F.label(labs, { x: v0.x - S.r - 0.55 * u, y: v0.y - 0.26 * u, anchor: 'end', name: 'Spike', fill: vf, to: spk });
+    const ty0 = y0 + 0.4 * u;
+    const cap = F.caps(labs, 0.35 * u, ty0, 'Edge of a T cell', { fill: cf });
+    let cw = 130;
+    try { cw = cap.getComputedTextLength(); } catch { /* not laid out */ }
+    F.text(labs, 0.35 * u + cw + 12, ty0, G.T ? '7 µm across: 70 particles wide' : 'the whole cell is 7 µm across: 70 particles wide', 'fk-gloss', { fill: INK.type2 });
+  }
+}
+
+function scene7(V, G) {
+  const { art, labs, names } = V, { u, W, Hv } = G, S = G.s7, s = u / 10;   // px per nm
+  const [cx, cy] = S.c, R = S.R;
+  // the inside of the particle: RNA packed with protein, as granules (the same as stop 6's)
+  const vt = tone('virus', 'context');
+  const inside = g(art, { class: 'sc-inside fk-ground' });
+  el('path', { d: circleD(cx, cy, R), fill: mix(vt.wash, INK.plate, 0.3) }, inside);
+  const q = F.rng(3);
+  let gd = '';
+  for (let i = 0; i < 70; i++) { const a = -180 + q() * 180, d = R * (0.3 + 0.62 * Math.sqrt(q())); const [x, y] = polar(cx, cy, d, a); if (y < Hv + 20) gd += circleD(x, y, s * (1.4 + 1.2 * q())); }
+  el('path', { d: gd, fill: mix(vt.lit, INK.plate, 0.35) }, inside);
+  names.add(inside, { kind: 'inside', name: NAMES.inside[0], gloss: NAMES.inside[1], fill: tone('virus').text });
+  const memG = g(art, { class: 'sc-env' });
+  F.arcMembrane(memG, cx, cy, R, -178, -2, 4.6 * s, F.membraneTone('virus', 'context'));
+  names.add(memG, { kind: 'env', name: NAMES.env[0], gloss: NAMES.env[1], fill: tone('virus').text });
+  // the spikes (their stalks cross both leaflets) and the antibodies, each on one arm tip
+  V.s7abs = [];
+  const spG = [];
+  let A = null, bare = null, sub = null;
+  for (const sp of S.spikes) {
+    const geo = spikeGeom(cx, cy, R, sp.a, sp.dt, s);
+    const grp = spike(art, geo, sp, s);
+    spG.push(grp);
+    names.add(grp, { kind: 'spike', name: NAMES.spike[0], gloss: NAMES.spike[1], fill: tone('virus').text });
+    if (sp.ab) {
+      const r = geo.rot;
+      const tl = sp.ab === 'subject' ? G.abTilt : 8;
+      // k 0.85: each branch 8.3 nm from the hinge, arm tips 14 nm apart (an IgG is ~14.5 nm across)
+      const ab = F.igg(art, { tip: geo.seat, s, k: AB_K, fab1: 180 + tl + r, fab2: 64 + tl + r, fc: 302 + tl + r, variant: 'antibody', labels: false, emph: sp.ab });
+      V.s7abs.push(ab.at);
+      names.add(ab.grp, { kind: sp.ab === 'subject' ? 'ab' : 'ab-ctx', name: NAMES.ab[0], gloss: NAMES.ab[1], fill: ROLE.ab.text });
+      if (sp.ab === 'subject') {
+        A = ab.at; sub = geo;
+        const hg = el('circle', { cx: A.hinge[0], cy: A.hinge[1], r: Math.max(6, 1.4 * s), fill: 'transparent' }, art);
+        names.add(hg, { kind: 'hinge', name: NAMES.hinge[0], gloss: NAMES.hinge[1], fill: ROLE.ab.text, pad: 4 });
+      }
+    } else bare = geo;
+  }
+  const [bx, by] = G.f[6];
+  V.frame = nextBox(art, bx, by, u, G.fh, Hv);
+  // words
+  const af = ROLE.ab.text, vf = tone('virus').text;
+  const base = sub.base, seat = sub.seat;
+  const dx = G.C ? 1.45 * u : -1.0 * u;
+  dim(labs, [base[0] + dx, base[1] - 4], [seat[0] + dx - (G.C ? 0 : 0.12 * u), seat[1] + 2]);
+  const midY = (base[1] + seat[1]) / 2;
+  // leaders end on the arm tips: the free one, and the one seated on the spike's head
+  const t2 = [lerp(A.tip2[0], A.hinge[0], 0.12), lerp(A.tip2[1], A.hinge[1], 0.12)];
+  const t1 = [lerp(A.tip1[0], A.hinge[0], 0.14), lerp(A.tip1[1], A.hinge[1], 0.14)];
+  if (G.C) {
+    F.label(labs, { x: seat[0] + dx + 8, y: midY + 0.2 * u, name: 'Spike', gloss: '25 nm', fill: vf });
+    F.label(labs, { x: W - 12, y: 3.4 * u, anchor: 'end', name: 'Antibody', gloss: ['about 15 nm; one of', 'its two arm tips binds'], fill: af, to: [t2, t1] });
+    F.label(labs, { x: 14, y: bare.top[1] - 1.45 * u, name: 'Bare spike', gloss: 'nothing bound', fill: INK.type, to: [bare.top[0] - 0.1 * u, bare.top[1] - 0.12 * u] });
+  } else {
+    F.label(labs, { x: seat[0] + dx - 0.3 * u, y: midY + 0.05 * u, anchor: 'end', name: 'Spike', gloss: '25 nm tall', fill: vf });
+    F.label(labs, { x: A.fcEnd[0] - 0.45 * u, y: A.fcEnd[1] - 0.1 * u, anchor: 'end', name: 'Antibody', gloss: ['about 15 nm across;', 'its stem points away'], fill: af, to: [A.fcEnd[0] - 0.12 * u, A.fcEnd[1] + 0.02 * u] });
+    F.label(labs, { x: G.T ? 6.95 * u : A.tip2[0] + 0.45 * u, y: G.T ? 0.62 * u : A.tip2[1] - 0.45 * u, name: 'Binding sites', gloss: ['one at each arm tip;', 'here one of the two binds'], fill: af, to: [t2, t1] });
+    F.label(labs, { x: 0.85 * u, y: bare.top[1] - 0.85 * u, name: 'Bare spike', gloss: 'nothing bound', fill: INK.type, to: [bare.top[0] - 0.25 * u, bare.top[1] + 0.05 * u] });
+    F.caps(labs, cx, Hv - (G.T ? 0.32 : 0.22) * u, 'Inside the virus', { fill: vf, anchor: 'middle' });
+  }
+  V.s7 = { sub, A };
+}
+
+function scene8(V, G) {
+  const { art, labs, names } = V, { u, W, Hv } = G, S = G.s8, nm = u;
+  const B = beadField(art, { W, Hv, nm, mx: S.mx, my: S.my, tilt: S.tilt });
+  names.add(B.groups[1], { kind: 'armtip', name: NAMES.armtip[0], gloss: NAMES.armtip[1], fill: ROLE.ab.text });
+  names.add(B.groups[2], { kind: 'armtip2', name: NAMES.armtip[0], gloss: NAMES.armtip[1], fill: ROLE.ab.text });
+  names.add(B.groups[3], { kind: 'head', name: NAMES.head[0], gloss: NAMES.head[1], fill: tone('virus').text });
+  names.add(B.deepG, { kind: 'aa', name: NAMES.aa[0], gloss: NAMES.aa[1], fill: INK.type });
+  // words: one bead measured; the patch, counted and sized against the T cell
+  const vf = tone('virus').text, af = ROLE.ab.text, wide = !G.C && !G.T;
+  const free = B.arm.filter((s) => !B.all.includes(s));
+  // the measured bead: on the arm's right edge (desktop) or its left edge, beside the words
+  const oy = pk3(G, 1.55, 2.3, 3.9) * u;
+  const one = free.filter((s) => Math.abs(s.y - oy) < 0.35 * u).sort((a, b) => (wide ? b.x - a.x : a.x - b.x))[0];
+  dim(labs, [one.x - one.r, one.y - one.r - 10], [one.x + one.r, one.y - one.r - 10], { tick: 5 });
+  const oneTo = wide ? [one.x + one.r + 4, one.y - one.r - 10] : [one.x - one.r - 4, one.y - one.r - 10];
+  const rd = B.all.slice().sort((a, b) => (wide ? b.x - a.x : a.x - b.x))[0];
+  const rdTo = wide ? [rd.x + rd.r * 0.72, rd.y - rd.r * 0.72] : [rd.x - rd.r * 0.72, rd.y - rd.r * 0.72];
+  const ay = pk3(G, 1.9, 4.75, 2.6) * u;
+  const armL = free.filter((s) => Math.abs(s.y - ay) < 0.4 * u).sort((a, b) => a.x - b.x)[0];
+  const headL = B.head.filter((s) => s.x > 0.7 * u && s.x < 1.4 * u).sort((a, b) => a.y - b.y)[0];
+  if (G.C) {
+    F.label(labs, { x: 14, y: 3.3 * u, name: 'One amino acid', gloss: 'each bead, 0.6 nm', fill: INK.type, to: oneTo });
+    F.label(labs, { x: 14, y: 4.7 * u, name: 'Contact patch', gloss: ['3 nm: a 2,000th of a', 'T cell; 6 + 6 of the', '15–20 per side'], fill: INK.type, to: rdTo });
+  } else if (G.T) {
+    F.label(labs, { x: 0.3 * u, y: 2.05 * u, name: 'One amino acid', gloss: 'each bead, about 0.6 nm', fill: INK.type, to: oneTo });
+    F.label(labs, { x: 0.3 * u, y: 2.95 * u, name: 'Contact patch', gloss: ['about 3 nm across:', 'a 2,000th of a T cell;', 'this slice shows 6 + 6', 'of the 15–20 per side'], fill: INK.type, to: rdTo });
+    F.label(labs, { x: 0.3 * u, y: 4.75 * u, name: 'Antibody arm tip', fill: af, to: [armL.x - armL.r - 2, armL.y] });
+    F.label(labs, { x: 0.3 * u, y: 5.35 * u, name: 'Spike head', fill: vf, to: [headL.x + headL.r * 0.5, headL.y - headL.r - 2] });
+  } else {
+    const xr = Math.max(...B.arm.filter((s) => s.y < B.surf(s.x) - 0.2 * u).map((s) => s.x + s.r)) + 0.22 * u;
+    F.label(labs, { x: xr, y: 1.3 * u, name: 'One amino acid', gloss: ['each bead,', 'about 0.6 nm'], fill: INK.type, to: oneTo });
+    F.label(labs, { x: xr, y: 2.42 * u, name: 'Contact patch', gloss: ['about 3 nm across:', 'a 2,000th of a T cell;', 'this slice shows 6 + 6', 'of the 15–20 per side'], fill: INK.type, to: rdTo });
+    F.label(labs, { x: 0.35 * u, y: 1.65 * u, name: 'Antibody arm tip', gloss: ['two folded domains,', 'one from each chain'], fill: af, to: [armL.x - armL.r - 2, armL.y] });
+    F.label(labs, { x: 0.35 * u, y: 3.0 * u, name: 'Spike head', fill: vf, to: [headL.x, headL.y - headL.r - 2] });
+  }
+}
+const pk3 = (G, d, t, c) => (G.C ? c : G.T ? t : d);
+
+const SCENES = [scene1, scene2, scene3, scene4, scene5, scene6, scene7, scene8];
+
+// ================================================================== camera helpers
+// crossfade windows for step k → k+1: [in from, in to] for scene k+1, [out from, out to] for scene k
+const XF = (k) => (k === 1 ? [0.5, 0.82, 0.35, 0.7] : [0.64, 0.92, 0.74, 0.985]);
+function opacityOf(j, z) {
+  let o = 1;
+  if (j > 0) { const w = XF(j - 1); o *= sstep(j - 1 + w[0], j - 1 + w[1], z); }
+  if (j < LAST) { const w = XF(j); o *= 1 - sstep(j + w[2], j + w[3], z); }
+  return o;
+}
+const ID_XF = [1, 0, 0];
+const setOp = (s, key, node, v) => { if (!node) return; const o = v > 0.997 ? '1' : v < 0.003 ? '0' : v.toFixed(3); if (s[key] !== o) { node.setAttribute('opacity', o); node.style.visibility = o === '0' ? 'hidden' : ''; s[key] = o; } };
+// a stop's frame shows near the stop and while it grows into the next view
+const frameOp = (k, z) => sstep(k - 0.3, k - 0.04, z) * (1 - sstep(k + 0.55, k + 0.85, z));
+const labelOp = (k, z) => 1 - sstep(0.04, 0.16, Math.abs(z - k));
+
+// ================================================================== CSS (controls and caption)
 const CSS = `
-[data-figure="ch01-scale"] .fig__stage { touch-action: pan-y; cursor: ew-resize; user-select: none; -webkit-user-select: none; }
-[data-figure="ch01-scale"] .fig__stage.is-dragging { cursor: grabbing; }
-[data-figure="ch01-scale"] .s1-readout {
-  position: absolute; z-index: 4; top: 0.7rem; left: 0.85rem; pointer-events: none;
-  font-family: var(--font-ui); line-height: 1.3;
-  padding: 0.2rem 0.5rem 0.25rem; margin: -0.2rem -0.5rem; border-radius: 0.5rem;
-  background: color-mix(in srgb, var(--stage-dark-a) 62%, transparent);
-  text-shadow: 0 0 6px var(--stage-dark-a), 0 0 3px var(--stage-dark-a), 0 0 1px var(--stage-dark-a);
-}
-[data-figure="ch01-scale"] .s1-readout__w { font-size: var(--text-xs); font-weight: 520; color: var(--fg-2); letter-spacing: 0.01em; }
-[data-figure="ch01-scale"] .s1-readout__w b { color: var(--fg); font-weight: 650; font-variant-numeric: tabular-nums; }
-[data-figure="ch01-scale"] .s1-readout__p { font-size: var(--text-2xs); font-weight: 500; color: var(--fg-2); transition: opacity var(--dur-2) var(--ease-out); }
-@container fig (max-width: 599.98px) {
-  [data-figure="ch01-scale"] .s1-readout { top: 0.55rem; left: 0.65rem; }
-}
-[data-figure="ch01-scale"] .s1-ctl { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--s-3) var(--s-4); width: 100%; }
-[data-figure="ch01-scale"] .s1-ctl > .btn--play { margin-top: 0.1rem; }
-[data-figure="ch01-scale"] .s1-zoom { flex: 1 1 26rem; min-width: 0; display: flex; align-items: flex-start; gap: var(--s-2); }
-[data-figure="ch01-scale"] .s1-zoom > .btn { flex: none; margin-top: 0.1rem; }
-[data-figure="ch01-scale"] .s1-track {
+[data-figure="${ID}"] .fig__stage { touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+[data-figure="${ID}"] .fig__stage.is-dragging { cursor: grabbing; }
+[data-figure="${ID}"] .sc-labels { transition: opacity 0.2s ease-out; }
+[data-figure="${ID}"] .sc-labels.is-off { opacity: 0; }
+@media (prefers-reduced-motion: reduce) { [data-figure="${ID}"] .sc-labels { transition: none; } }
+[data-figure="${ID}"] .sc-art :is(path, line, rect, circle, ellipse, polyline, polygon):not(.sc-scale) { vector-effect: non-scaling-stroke; }
+[data-figure="${ID}"] .s1-ctl { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--s-3) var(--s-4); width: 100%; }
+[data-figure="${ID}"] .s1-ctl > .btn--play { margin-top: 0.1rem; }
+[data-figure="${ID}"] .s1-zoom { flex: 1 1 26rem; min-width: 0; display: flex; align-items: flex-start; gap: var(--s-2); }
+[data-figure="${ID}"] .s1-zoom > .btn { flex: none; margin-top: 0.1rem; }
+[data-figure="${ID}"] .s1-track {
   --fill: 0%; --track: var(--rule-strong); --fill-color: var(--accent);
   position: relative; flex: 1 1 auto; min-width: 0; padding-top: calc((var(--btn-h, 2.5rem) - 1.75rem) / 2 + 0.1rem);
 }
-[data-figure="ch01-scale"] .s1-track .slider__input { display: block; }
-[data-figure="ch01-scale"] .s1-ticks { position: relative; height: 1.7rem; margin-top: -0.15rem; }
-[data-figure="ch01-scale"] .s1-tick {
+[data-figure="${ID}"] .s1-track .slider__input { display: block; }
+[data-figure="${ID}"] .s1-ticks { position: relative; height: 1.7rem; margin-top: -0.15rem; }
+[data-figure="${ID}"] .s1-tick {
   position: absolute; top: 0; transform: translateX(-50%);
   display: flex; flex-direction: column; align-items: center; gap: 0.12rem;
   min-width: 2.2rem; padding: 0.15rem 0.2rem 0.25rem; margin: 0;
@@ -606,885 +1016,239 @@ const CSS = `
   color: var(--ink-3); white-space: nowrap; font-variant-numeric: tabular-nums;
   -webkit-tap-highlight-color: transparent;
 }
-[data-figure="ch01-scale"] .s1-tick::before { content: ""; width: 1px; height: 0.3rem; background: var(--rule-strong); }
-[data-figure="ch01-scale"] .s1-tick:hover { color: var(--ink); }
-[data-figure="ch01-scale"] .s1-tick.is-current { color: var(--accent); }
-[data-figure="ch01-scale"] .s1-tick.is-current::before { background: var(--accent); }
-[data-figure="ch01-scale"] .s1-tick:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
-[data-figure="ch01-scale"] .s1-tick[data-minor] { pointer-events: none; }
-[data-figure="ch01-scale"] .s1-tick[data-minor] .s1-tick__t { visibility: hidden; }
+[data-figure="${ID}"] .s1-tick::before { content: ""; width: 1px; height: 0.3rem; background: var(--rule-strong); }
+[data-figure="${ID}"] .s1-tick:hover { color: var(--ink); }
+[data-figure="${ID}"] .s1-tick.is-current { color: var(--accent); }
+[data-figure="${ID}"] .s1-tick.is-current::before { background: var(--accent); }
+[data-figure="${ID}"] .s1-tick:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+[data-figure="${ID}"] .s1-tick[data-minor] { pointer-events: none; }
+[data-figure="${ID}"] .s1-tick[data-minor] .s1-tick__t { visibility: hidden; }
 @container fig (max-width: 599.98px) {
-  [data-figure="ch01-scale"] .s1-zoom { order: -1; flex-basis: 100%; }
-  [data-figure="ch01-scale"] .s1-tick { min-width: 2.75rem; padding-bottom: 0.7rem; }
-  [data-figure="ch01-scale"] .s1-ticks { height: 2.2rem; }
+  [data-figure="${ID}"] .s1-zoom { order: -1; flex-basis: 100%; }
+  [data-figure="${ID}"] .s1-tick { min-width: 2.75rem; padding-bottom: 0.7rem; }
+  [data-figure="${ID}"] .s1-ticks { height: 2.2rem; }
 }
-[data-figure="ch01-scale"] .s1-steps .fig__step-num .t { font-variant-numeric: tabular-nums; }
-[data-figure="ch01-scale"] .s1-tall { margin-top: var(--s-3); font-family: var(--font-ui); font-size: var(--text-xs); color: var(--ink-2); }
-[data-figure="ch01-scale"] .s1-tall > summary {
+[data-figure="${ID}"] .s1-source { margin: var(--s-3) 0 0; max-width: 78ch; font: 400 12px/1.5 var(--font-ui); color: var(--fg-3); text-wrap: pretty; }
+[data-figure="${ID}"] .s1-steps .fig__step-num .t { font-variant-numeric: tabular-nums; }
+[data-figure="${ID}"] .s1-tall { margin-top: var(--s-3); font-family: var(--font-ui); font-size: var(--text-xs); color: var(--ink-2); }
+[data-figure="${ID}"] .s1-tall > summary {
   display: inline-flex; align-items: center; gap: 0.45rem; min-height: 2.2rem; cursor: pointer;
   list-style: none; font-weight: 560; color: var(--accent);
 }
-[data-figure="ch01-scale"] .s1-tall > summary::-webkit-details-marker { display: none; }
-[data-figure="ch01-scale"] .s1-tall > summary::before {
+[data-figure="${ID}"] .s1-tall > summary::-webkit-details-marker { display: none; }
+[data-figure="${ID}"] .s1-tall > summary::before {
   content: ""; width: 0.42rem; height: 0.42rem; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor;
   transform: rotate(-45deg); transition: transform var(--dur-2) var(--ease-out); margin-right: 0.1rem;
 }
-[data-figure="ch01-scale"] .s1-tall[open] > summary::before { transform: rotate(45deg); }
-[data-figure="ch01-scale"] .s1-tall__line { margin: 0.15rem 0 0; font-family: var(--font-body); font-size: var(--text-sm); line-height: 1.5; color: var(--ink); }
-[data-figure="ch01-scale"] .s1-tall__note { margin: 0.3rem 0 0; color: var(--ink-3); font-size: var(--text-2xs); }
-@media (min-width: 48rem) {
-  /* Keep stage + slider inside one screen on short laptop displays. */
-  .fig[data-figure="ch01-scale"] { width: min(100%, max(36rem, calc((100svh - 10.5rem) * 1.5))); justify-self: center; }
-}
-@media (pointer: coarse) {
-  [data-figure="ch01-scale"] .s1-track { --btn-h: 2.75rem; }
-}
+[data-figure="${ID}"] .s1-tall[open] > summary::before { transform: rotate(45deg); }
+[data-figure="${ID}"] .s1-tall__line { margin: 0.15rem 0 0; font-family: var(--font-body); font-size: var(--text-sm); line-height: 1.5; color: var(--ink); }
+[data-figure="${ID}"] .s1-tall__note { margin: 0.3rem 0 0; color: var(--ink-3); font-size: var(--text-2xs); }
+@media (pointer: coarse) { [data-figure="${ID}"] .s1-track { --btn-h: 2.75rem; } }
 `;
+function injectCSS() {
+  if (document.getElementById(`${ID}-css`)) return;
+  const st = document.createElement('style');
+  st.id = `${ID}-css`;
+  st.textContent = CSS;
+  document.head.append(st);
+}
 
-export default function mount(fig, ctx) {
+// ================================================================== mount
+export default async function mount(fig, ctx) {
+  injectCSS();
   const { gsap } = ctx;
-  if (!document.getElementById('s1-style')) document.head.append(ctx.h('style', { id: 's1-style', text: CSS }));
+  const state = { z: 0 };
+  let blend = null;        // reduced motion: { a, b, p }, a crossfade from stop a to stop b
+  let V = null;            // what draw() made for the current layout
+  let anim = null, animTarget = null, touring = false, settleTimer = 0;
+  const rm = () => ctx.reducedMotion;
+  const steps = ctx.steps.length ? ctx.steps : STOPS.map((s) => ({ html: s.w, text: s.w }));
 
-  // ------------------------------------------------------------ layout
-  const LAYOUT = {
-    wide: { VW: 1000, VH: 667 },
-    compact: { VW: 400, VH: 500 },
-  };
-  let lay = ctx.compact ? 'compact' : 'wide';
-  let VW, VH, S, CX, CY, AR;
-  const applyLayout = () => {
-    ({ VW, VH } = LAYOUT[lay]);
-    S = VW / 1000; CX = VW / 2; CY = VH / 2; AR = VW / VH;
-  };
-  applyLayout();
-  ctx.setAspect(3 / 2, 4 / 5);
-  const svg = ctx.createSVG({ viewBox: `0 0 ${VW} ${VH}`, className: 's1-svg' });
-  const E = (tag, attrs, parent) => ctx.svg(tag, attrs, parent);
-  let idn = 0;
-  const uid = (p) => `s1-${p}-${++idn}`;
-  const clipOf = (d) => { const id = uid('clip'); const cp = E('clipPath', { id, clipPathUnits: 'userSpaceOnUse' }, svg.defs); E('path', { d }, cp); return `url(#${id})`; };
-  const NS = { 'vector-effect': 'non-scaling-stroke' };
-
-  const world = E('g', { class: 's1-world' }, svg);
-  const over = E('g', { class: 's1-over' }, svg);
-
-  // ------------------------------------------------------------ geometry
-  const hand = buildHand();
-  const skin = buildSkin();
-  const frames = [];      // frames[k] = centre (scene-k coords) of scene k+1's view
-  const labels = [];      // { scene, at, text, wide: [dx, dy, anchor], compact }
-  const scenes = [];
-
-  // chain transforms between neighbouring scenes: q_{k+1} = (q_k − F_k) × 10
-  const down = (q, F) => [(q[0] - F[0]) * 10, (q[1] - F[1]) * 10];
-
-  // ================================================================ SCENE 0 — hand (u = 0.1 mm)
-  {
-    const g = E('g', { class: 's1-scene' });
-    const U = (p) => [p[0] * 10, p[1] * 10];
-    const outlineD = smoothPath(hand.outline.map(U), { closed: true, smooth: 0.3 });
-    const fill = ctx.linearGradient(svg, [[0, COL.sand, 0.13], [0.6, COL.sand, 0.07], [1, COL.sand, 0.04]], { x1: '0%', y1: '0%', x2: '0%', y2: '100%' });
-    E('path', { d: outlineD, fill: 'none', stroke: COL.sand, strokeOpacity: 0.07, strokeWidth: 9, strokeLinejoin: 'round', ...NS }, g);
-    E('path', { d: outlineD, fill }, g);
-    hand.F.forEach((f, i) => {
-      const tl = tiler(45);
-      for (const c of hand.ridgeChunks[i]) tl.add(U(c.mid), smoothOpen(c.pts.map(U), c.prev && U(c.prev), c.next && U(c.next)));
-      tl.each((d) => E('path', { d, fill: 'none', stroke: COL.sand, strokeOpacity: i === 1 ? 0.34 : 0.26, strokeWidth: 0.6, ...NS }, g));
-    });
-    let dc = '';
-    for (const [a, c, b] of hand.creases) { const [A, Cc, B] = [a, c, b].map(U); dc += `M${nf(A[0])} ${nf(A[1])}Q${nf(Cc[0])} ${nf(Cc[1])} ${nf(B[0])} ${nf(B[1])}`; }
-    for (const line of hand.palm) dc += smoothPath(line.map(U), { closed: false });
-    E('path', { d: dc, fill: 'none', stroke: COL.sand, strokeOpacity: 0.42, strokeWidth: 1, strokeLinecap: 'round', ...NS }, g);
-    E('path', { d: outlineD, fill: 'none', stroke: mix(COL.sand, COL.white, 0.15), strokeOpacity: 0.95, strokeWidth: 1.6, strokeLinejoin: 'round', ...NS }, g);
-    const F0 = U(hand.padCenter);
-    frames[0] = F0;
-    labels.push({ scene: 0, at: F0, text: 'Fingertip', wide: [-150, -58, 'end'], compact: [-62, -92, 'end'] });
-    scenes.push({ g });
-  }
-
-  // ================================================================ SCENE 1 — fingerprint (u = 10 µm)
-  {
-    const g = E('g', { class: 's1-scene' });
-    const F0 = frames[0];
-    const U = (p) => down([p[0] * 10, p[1] * 10], F0);
-    const outlineD = smoothPath(hand.outline.map(U), { closed: true, smooth: 0.3 });
-    E('path', { d: outlineD, fill: COL.sand, fillOpacity: 0.055 }, g);
-    // ridges (tiled so off-screen parts are culled while zooming)
-    const tl = tiler(380);
-    const P1 = [];
-    for (const c of hand.ridgeChunks[1]) {
-      const pts = c.pts.map(U);
-      P1.push(pts);
-      tl.add(U(c.mid), smoothOpen(pts, c.prev && U(c.prev), c.next && U(c.next)));
-    }
-    // opaque strokes inside translucent layers: chunk joints (shared end caps) never double up
-    const ridgeStyles = [
-      [0.2, { stroke: COL.sand, strokeWidth: 25, strokeLinecap: 'round' }],
-      [0.36, { stroke: mix(COL.sand, COL.white, 0.35), strokeWidth: 8, strokeLinecap: 'round' }],
-      [0.32, { stroke: mix(COL.sand, COL.white, 0.6), strokeWidth: 1.1, ...NS }],
-    ];
-    const layers = ridgeStyles.map(([o]) => E('g', { opacity: o }, g));
-    tl.each((d) => ridgeStyles.forEach(([, st], k) => E('path', { d, fill: 'none', ...st }, layers[k])));
-    // sweat pores along the ridges
-    const R = rng(21, 'pores');
-    const tp = tiler(380);
-    for (const pts of P1) {
-      let acc = R.range(0, 40);
-      for (let i = 1; i < pts.length; i++) {
-        const a = pts[i - 1], b = pts[i], L = len(sub(b, a));
-        let t = acc;
-        while (t < L) {
-          const p = add(a, mul(sub(b, a), t / L));
-          if (Math.abs(p[0]) < 1150 && Math.abs(p[1]) < 1400 && R.chance(0.8)) tp.add(p, circ(p[0], p[1], R.range(3.6, 5.2)));
-          t += R.range(38, 62);
-        }
-        acc = t - L;
-      }
-    }
-    tp.each((d) => E('path', { d, fill: COL.bg, fillOpacity: 0.78, stroke: COL.sand, strokeOpacity: 0.3, strokeWidth: 0.8, ...NS }, g));
-    E('path', { d: outlineD, fill: 'none', stroke: mix(COL.sand, COL.white, 0.15), strokeOpacity: 0.9, strokeWidth: 1.6, ...NS }, g);
-    // frame on a ridge near the centre
-    let best = null;
-    for (const pts of P1) for (const p of pts) { const dd = len(sub(p, [30, 25])); if (!best || dd < best.d) best = { d: dd, p }; }
-    frames[1] = best.p;
-    scenes.push({ g });
-  }
-
-  // ================================================================ SCENE 2 — skin slice (u = 1 µm)
-  // The scene-2 coordinate system is set by the slice itself (a new viewpoint): the
-  // ridge crest under the 1 cm frame sits at x = 0.
-  const F2 = [115, -31];                 // the 100 µm view: a dermal papilla beside its capillary loop
-  frames[2] = F2;
-  // the T cell: in the papilla, against the basal cell on its right flank
-  const contact2 = (() => { const x = 140; return nearestEdge(skin.cells, [x, yj(x) + 1]); })();
-  const nd2 = (() => {         // unit normal at the contact, pointing into the dermis
-    const e = unit(sub(contact2.b, contact2.a));
-    let n = [-e[1], e[0]];
-    if (dot(n, sub(contact2.q, contact2.cell.c)) < 0) n = mul(n, -1);
-    return { e, n };
-  })();
-  const TC2 = add(contact2.q, mul(nd2.n, 3.5 + 1.1));       // T cell: 7 µm across, ~1 µm from the body cell
-  const MA2 = [89.5, -6.8];                                   // macrophage: ~18 µm
-  const EC2 = add(TC2, [4.7, 1.8]);                           // E. coli: 2 µm × ~1 µm
-  const T3 = (q) => down(q, F2);                               // scene 2 → 3
-  const TC3 = T3(TC2), MA3 = T3(MA2), EC3 = T3(EC2);
-  const F3 = [TC3[0] + 18.5, TC3[1] - 6];                    // the 10 µm view (T cell sits at (−185, 60) in scene 4)
-  frames[3] = F3;
-  const T4 = (q) => down(T3(q), F3);                           // scene 2 → 4
-  const TC4 = T4(TC2), EC4 = T4(EC2);
-  // scene 4: the virus specks sit on the body-cell membrane; the 1 µm view is centred
-  // 300 nm off that membrane, on the dermis side
-  // walk ~2 µm along the same cell's membrane (away from the T cell, toward the bacterium)
-  const memb = (() => {
-    const sgn = nd2.e[0] >= 0 ? 1 : -1;
-    const tgt = add(contact2.q, mul(nd2.e, 2.0 * sgn));
-    const hit = nearestEdge([contact2.cell], tgt);
-    const e = unit(sub(hit.b, hit.a));
-    let n = [-e[1], e[0]];
-    if (dot(n, sub(hit.q, contact2.cell.c)) < 0) n = mul(n, -1);
-    return { q: hit.q, e: e[0] >= 0 ? e : mul(e, -1), n };
-  })();
-  const e4 = memb.e, n4 = memb.n;                              // directions are the same at every scale
-  const along4 = T4(memb.q);
-  // the T cell at 10 µm (library cell, r = 3.5 µm); its outline is carried into the 1 µm scene
-  const tc4 = lymphocyte(tCell({ variant: 'cd8', r: 350, seed: 9, receptors: false }));
-  tc4.querySelector('[data-part="microvilli"]')?.remove();
-  const tOut4 = cellInfo(tc4).outline.map((p) => add(TC4, p));
-  // T-cell microvilli (≈ 80 nm wide, 150–450 nm long), drawn at both 10 µm and 1 µm
-  const villi4 = (() => {
-    const R = rng(13, 'villi');
-    const out = [];
-    for (const o of smoothSample(tOut4.map((p) => sub(p, TC4)), 0.34, 22)) {
-      if (!R.chance(0.72)) continue;
-      let n = [-o.t[1], o.t[0]];
-      if (dot(n, o.p) < 0) n = mul(n, -1);
-      out.push({ p: add(TC4, o.p), n: rot(n, R.range(-0.3, 0.3)), L: R.range(12, 40), w: R.range(7, 9.5), bend: R.range(-0.35, 0.35) });
-    }
-    return out;
-  })();
-  // the 1 µm view sits in the gap between the body-cell membrane and the T cell
-  const gap4 = (() => { for (let t = 0; t < 400; t += 2) if (insidePoly(tOut4, add(along4, mul(n4, t)))) return t; return 400; })();
-  const F4 = add(along4, mul(n4, clamp(gap4 * 0.3, 18, 24)));
-  frames[4] = F4;
-  const T5 = (q) => down(q, F4);
-  const Tpoly5 = tOut4.map(T5);                                 // T-cell outline in the 1 µm scene
-  const distPoly = (P, q) => { let b = Infinity; for (let i = 0; i < P.length; i++) { const a = P[i], c = P[(i + 1) % P.length]; const ab = sub(c, a), t = clamp(dot(sub(q, a), ab) / dot(ab, ab), 0, 1); b = Math.min(b, len(sub(q, add(a, mul(ab, t))))); } return b; };
-  const clearOfT = (q, r) => !insidePoly(Tpoly5, q) && distPoly(Tpoly5, q) > r + 25 + 45;
-  const M5 = T5(along4);                                       // membrane point nearest the scene-5 centre
-
-  // ---------- particles (scene-5 coords, nm): enveloped virus, ~90–100 nm
-  const R5 = rng(31, 'virions');
-  const spikeSet = (seed, k = 9) => {
-    const R = rng(seed, 'spk');
-    const out = [];
-    let a = R.range(0, TAU);
-    for (let i = 0; i < k; i++) { out.push({ ang: a, tilt: R.range(-18, 18) * DEG, bend: R.range(-0.25, 0.25) }); a += (TAU / k) * R.range(0.72, 1.28); }
-    return out;
-  };
-  const H5 = [-40, 110];               // the hero particle (the 100 nm view sits on its top)
-  const HERO_R = 46;                    // envelope radius, nm (≈ 92 nm across)
-  const heroSpikes = [
-    { ang: -8 * DEG, tilt: 6 * DEG, bend: 0.12 }, { ang: 33 * DEG, tilt: -14 * DEG, bend: -0.1 },
-    { ang: 70 * DEG, tilt: 9 * DEG, bend: 0.08 }, { ang: 104 * DEG, tilt: -7 * DEG, bend: 0 },
-    { ang: 141 * DEG, tilt: 16 * DEG, bend: 0.1 }, { ang: 178 * DEG, tilt: -4 * DEG, bend: -0.12 },
-    { ang: 215 * DEG, tilt: 11 * DEG, bend: 0.05 }, { ang: 252 * DEG, tilt: -15 * DEG, bend: 0.1 },
-    { ang: 290 * DEG, tilt: 5 * DEG, bend: -0.06 }, { ang: 323 * DEG, tilt: -11 * DEG, bend: 0.12 },
-  ];
-  const particles = [{ c: H5, r: HERO_R, spikes: heroSpikes, hero: true, seed: 1 }];
-  // the body-cell membrane in scene-5 coords, sampled every ~8 nm along the drawn curve
-  const T5c = (q) => T5(T4(q));
-  const memCell = contact2.cell;
-  const memPoly5 = memCell.dense.map(T5c);
-  const memC5 = T5c(memCell.c);
-  const memS = smoothSample(memPoly5, 0.3, 8, 3200).map((o) => {
-    let n = [-o.t[1], o.t[0]];
-    if (dot(n, sub(o.p, memC5)) < 0) n = mul(n, -1);
-    return { p: o.p, n };
+  let ctlReady = false;     // the controls exist (the stage draws first)
+  // while a name card is open, the stop's own words step back (their leaders would cross the card)
+  const names = F.namer(ctx, { onChange: (rec) => V?.labsAll?.classList.toggle('is-off', !!rec) });
+  await F.focusStage(ctx, {
+    layouts: LAYOUTS,
+    names,
+    svg: { interactive: true, label: 'Figure 1.1: a zoom in eight steps of ten, from a hand to the amino acids where an antibody meets a virus' },
+    draw(root, L) { draw(root, L); },
+    onLayout() { render(); names.sync(); },
   });
-  const memNearest = (q) => { let b = null; for (const m of memS) { const d = len(sub(m.p, q)); if (!b || d < b.d) b = { ...m, d }; } return b; };
-  const insideCell5 = (q) => insidePoly(memPoly5, q);
-  // two particles touching the membrane (spike tips on it), at ±arc length from the centre
-  {
-    const i0 = memS.reduce((bi, m, i) => (len(m.p) < len(memS[bi].p) ? i : bi), 0);
-    for (const [ds, r] of [[34, 45], [-22, 47.5]]) {      // ×8 nm along the membrane
-      const m = memS[clamp(i0 + ds, 0, memS.length - 1)];
-      if (!clearOfT(add(m.p, mul(m.n, r + 23.5)), r)) continue;
-      particles.push({ c: add(m.p, mul(m.n, r + 23.5)), r, spikes: spikeSet(40 + particles.length, 9), seed: 2 + particles.length });
+
+  // ---------------------------------------------------------------- draw (once per layout)
+  function draw(root, L) {
+    const W = L.w, Hv = L.h - RAIL;
+    const G = geom(L.name, W, Hv);
+    const cid = F.uid(root, 'view');
+    el('rect', { x: 0, y: 0, width: W, height: Hv }, el('clipPath', { id: cid }, root));
+    const world = g(root, { 'clip-path': `url(#${cid})`, class: 'sc-world' });
+    const labsAll = g(root, { class: 'sc-labels', style: 'pointer-events:none' });
+    V = { L, G, W, Hv, scenes: [], labsAll };
+    // each scene may use what another drew (stop 6 shrinks stop 7's antibodies; stop 2 enlarges
+    // stop 1's finger), so they are drawn in this order, then put back in stop order
+    const sc = [], shared = {};
+    // each named part also carries its kind (data-sc), for keyboard and QA selectors
+    const tagged = { add: (node, spec) => { node?.setAttribute?.('data-sc', spec.kind); return names.add(node, spec); } };
+    for (const k of [7, 6, 5, 4, 3, 2, 0, 1]) {
+      const sg = g(world, { class: 'sc-scene', 'data-stop': k + 1 });
+      const art = g(sg, { class: 'sc-art' });
+      const labs = g(labsAll, { class: 'sc-labs' });
+      const VV = { art, labs, names: tagged, ...shared };
+      SCENES[k](VV, G);
+      if (VV.s7abs) shared.s7abs = VV.s7abs;
+      if (VV.index) shared.s1index = VV.index;
+      sc[k] = { g: sg, art, labs, frame: VV.frame || null, travel: VV.travel || [], shown: true, tr: null, op: null, lop: null, fop: null };
     }
-  }
-  // free particles around (kept outside the cell, clear of each other)
-  for (const [x, y, r] of [[-420, -235, 44], [-400, 245, 46], [-260, 520, 47], [230, 540, 44.5], [-330, -520, 46], [-700, 60, 45], [640, 420, 45.5]]) {
-    const q = [x, y];
-    const m = memNearest(q);
-    if (insideCell5(q) || (m && m.d < r + 45) || !clearOfT(q, r)) continue;
-    if (particles.some((o) => len(sub(o.c, q)) < o.r + r + 70)) continue;
-    particles.push({ c: q, r, spikes: spikeSet(40 + particles.length, particles.length % 3 ? 9 : 8), seed: 2 + particles.length });
+    for (let k = 0; k <= LAST; k++) { world.append(sc[k].g); labsAll.append(sc[k].labs); }
+    V.scenes = sc;
+    // names that travel with what a frame holds while the camera moves in on it (both sides drawn;
+    // the side with room shows)
+    const tg = g(root, { class: 'sc-travel', style: 'pointer-events:none' });
+    sc.forEach((scn) => { scn.trav = scn.travel.map((tr) => {
+      const wrap = g(tg, { opacity: 0 });
+      if (tr.caps) { F.caps(wrap, tr.pos[0] * G.u, tr.pos[1] * G.u, tr.caps, { fill: tr.fill }); return { ...tr, wrap, lb: null }; }
+      const lb = F.label(wrap, { x: tr.pos[0] * G.u, y: tr.pos[1] * G.u, anchor: tr.pos[2], name: tr.name, gloss: tr.gloss, fill: tr.fill, to: tr.at });
+      return { ...tr, wrap, lb };
+    }); });
+    V.hud = hud(root, G);
+    render();
   }
 
-  // ---------- the hero particle in scene 6 (u = 0.1 nm) and its antibodies
-  const F5 = [H5[0], H5[1] - 60];
-  frames[5] = F5;
-  const H6 = down(H5, F5);              // (0, 600)
-  const R6 = HERO_R * 10;               // 460
-  const spike6 = (sp) => {
-    const u = [Math.sin(sp.ang), -Math.cos(sp.ang)];
-    const ax = [Math.sin(sp.ang + sp.tilt), -Math.cos(sp.ang + sp.tilt)];
-    const base = add(H6, mul(u, R6 - 8));
-    const stalkTop = add(add(base, mul(ax, 92)), mul([-ax[1], ax[0]], sp.bend * 18));
-    return { u, ax, base, top: stalkTop };
-  };
-  // head outline (head-local: x across, y outward negative), ~13 nm wide × 16 nm tall
-  const HEAD = [
-    [26, 4], [40, -26], [55, -60], [63, -94], [66, -117], [63, -136], [52, -150], [38, -155], [27, -150],
-    [18, -158], [0, -162], [-18, -158], [-27, -150], [-38, -155], [-52, -150], [-63, -136], [-66, -117],
-    [-63, -94], [-55, -60], [-40, -26], [-26, 4], [0, 9],
-  ];
-  const headTf = (sp6) => { const ax = sp6.ax, r = [-ax[1], ax[0]]; return (p) => add(add(sp6.top, mul(r, p[0])), mul(ax, -p[1])); };
-  const AB_SIZE = 144;                  // antibody() size giving a ~14 nm tall Y
-  const tipsLoc = antibodyTips(AB_SIZE);
-  // binding: arm tip on a spike head, Fc pointing away (arm direction = −spike axis, rotated)
-  const abs6 = [
-    { spike: 0, at: [0, -162], turn: 0, press: 4 },
-    { spike: 1, at: [34, -152], turn: -28 * DEG, press: 4 },
-    { spike: 9, at: [-30, -153], turn: 24 * DEG, press: 4 },
-  ].map((b) => {
-    const sp6 = spike6(heroSpikes[b.spike]);
-    const hf = headTf(sp6);
-    const target = hf(b.at);
-    const dir = rot(mul(sp6.ax, -1), b.turn);                 // arm direction (pointing into the head)
-    const rho = Math.atan2(dir[1], dir[0]) + 54 * DEG;         // right arm local direction is −54°
-    const tipW = rot(tipsLoc.right, rho);
-    const pos = sub(add(target, mul(dir, b.press)), tipW);
-    return { ...b, pos, rho, target, dir };
-  });
-  const F6 = add(abs6[0].target, [6, 4]);
-  frames[6] = F6;
-
-  // =========================== draw scene 2
-  {
-    const g = E('g', { class: 's1-scene' });
-    const X = skin.X;
-    const derm = dermisPoly((p) => p, -X - 20, X + 20, 1600, 4);
-    E('path', { d: polyD(derm), fill: COL.sand, fillOpacity: 0.03 }, g);
-    const fg = E('g', { clipPath: clipOf(polyD(derm)) }, g);
-    {
-      const tl = tiler(300);
-      for (const f of skin.fibers) tl.add(f.pts[5], smoothPath(f.pts, { closed: false }), f.w > 2.6 ? 1 : 0);
-      tl.each((d, w) => E('path', { d, fill: 'none', stroke: mix(COL.sand, '#C7B9D9', 0.4), strokeOpacity: w ? 0.09 : 0.14, strokeWidth: w ? 3.6 : 1.6, strokeLinecap: 'round' }, fg));
-    }
-    drawVessels(g, (p) => p, 1);
-    {
-      const R = rng(17, 'fib');
-      for (let i = 0; i < 26; i++) {
-        const x = R.range(-1250, 1250), y = R.range(80, 1250);
-        if (y < yj(x) + 30 || Math.abs(y - 250) < 30 || Math.abs(y - 636) < 45) continue;
-        const f = fibroblast({ r: R.range(20, 30), angle: R.range(-25, 25), seed: 30 + i, detail: 'low' });
-        f.setAttribute('transform', `translate(${nf(x)} ${nf(y)})`);
-        f.setAttribute('opacity', '0.7');
-        g.append(f);
-      }
-    }
-    {
-      const tl = tiler(150);
-      for (const rb of skin.rbcs) tl.add(rb.p, ellD(rb.p[0], rb.p[1], 3.7, rb.view === 'side' ? 1.6 : 2.6, Math.atan2(rb.dir[1], rb.dir[0]) + Math.PI / 2));
-      tl.each((d) => E('path', { d, fill: mix(COL.rbc, COL.white, 0.12), fillOpacity: 0.85 }, g));
-    }
-    drawCells(g, skin.cells, (p) => p, 'mosaic');
-    drawGranular(g, (p) => p, 1);
-    drawCorneum(g, (p) => p, 1);
-    // skin surface and basement membrane
-    const surf = [], junc = [];
-    for (let x = -X - 20; x <= X + 20; x += 4) { surf.push([x, ys(x)]); junc.push([x, yj(x)]); }
-    const ds = polyD(surf, false);
-    E('path', { d: ds, fill: 'none', stroke: COL.sand, strokeOpacity: 0.12, strokeWidth: 7, ...NS }, g);
-    E('path', { d: ds, fill: 'none', stroke: mix(COL.sand, COL.white, 0.25), strokeOpacity: 0.9, strokeWidth: 1.3, ...NS }, g);
-    E('path', { d: polyD(junc, false), fill: 'none', stroke: mix(COL.sand, COL.white, 0.4), strokeOpacity: 0.3, strokeWidth: 0.8, ...NS }, g);
-    // the two immune cells and the bacterium, at true size (7, ~18 and 2 µm)
-    const mac = macrophage({ r: 9, variant: 'm1', seed: 6, detail: 'low', glow: true });
-    mac.setAttribute('transform', `translate(${nf(MA2[0])} ${nf(MA2[1])})`);
-    const tc = tCell({ variant: 'cd8', r: 3.5, seed: 9, detail: 'low', receptors: false });
-    tc.setAttribute('transform', `translate(${nf(TC2[0])} ${nf(TC2[1])})`);
-    g.append(mac, tc);
-    E('path', { d: ellD(EC2[0], EC2[1], 1, 0.45, -25 * DEG), fill: PALETTE.bacteria, fillOpacity: 0.85 }, g);
-    labels.push({ scene: 2, at: [-300, ys(-300) + 50], text: 'Skin, in cross-section', wide: [40, -118, 'start'], compact: [30, -77, 'start'] });
-    scenes.push({ g });
-  }
-
-  // ---------- shared tissue painters (scene-2 data drawn through a transform `tf`, scale `k`)
-  function drawVessels(parent, tf, k) {
-    // one path per vessel (and per ~240 µm of the long plexus vessels), so off-screen ones are culled
-    const g = E('g', null, parent);
-    const wallC = mix(COL.endo, COL.white, 0.1);
-    const lumC = mix(COL.rbc, COL.bg, 0.72);
-    const walls = E('g', null, g), lums = E('g', null, g);
-    for (const v of skin.vessels) {
-      const P = v.pts.map(tf);
-      const runs = [];
-      if (v.plexus) for (let i = 0; i < P.length - 1; i += 30) runs.push(P.slice(i, Math.min(P.length, i + 31)));
-      else runs.push(P);
-      const outer = v.plexus ? v.lumen + 2 * v.wall : v.lumen + 2.4;
-      for (const r of runs) {
-        const d = polyD(r, false);
-        E('path', { d, fill: 'none', stroke: wallC, strokeOpacity: v.plexus ? 0.2 : 0.22, strokeWidth: outer * k, strokeLinejoin: 'round' }, walls);
-        E('path', { d, fill: 'none', stroke: lumC, strokeOpacity: 0.95, strokeWidth: v.lumen * k, strokeLinejoin: 'round' }, lums);
-      }
-    }
-    return g;
-  }
-  function drawCells(parent, cells, tf, mode, { region = null } = {}) {
-    const g = E('g', null, parent);
-    const T = tones(COL.sand, 'dark');
-    if (mode === 'mosaic') {
-      const tl = tiler(120);
-      for (const c of cells) {
-        const cc = tf(c.c);
-        tl.add(cc, roundedPolygonPath(c.poly.map(tf), 0.22), c.depth < 26 ? 1 : 0);
-        tl.add(cc, circ(cc[0], cc[1], c.nr), 2);
-      }
-      const st = [
-        { fill: T.bodyMid, fillOpacity: 0.62, stroke: T.rim, strokeOpacity: 0.5, strokeWidth: 0.7, strokeLinejoin: 'round', ...NS },
-        { fill: mix(T.bodyMid, T.bodyOut, 0.35), fillOpacity: 0.72, stroke: T.rim, strokeOpacity: 0.62, strokeWidth: 0.75, strokeLinejoin: 'round', ...NS },
-        { fill: T.nucOut, fillOpacity: 0.95, stroke: T.nucRim, strokeOpacity: 0.55, strokeWidth: 0.6, ...NS },
-      ];
-      const layers = st.map(() => E('g', null, g));
-      tl.each((d, k) => E('path', { d, ...st[k] }, layers[k]));
-      return g;
-    }
-    // 'detail': library cell paints, one path per cell
-    const body = bodyFill(COL.sand, 'dark');
-    const nfill = nucleusFill(COL.sand, 'dark');
-    let dDet = '', dChrom = '', dNucl = '';
-    const R = rng(77, 'cells-detail');
-    for (const c of cells) {
-      const P = c.dense.map(tf);
-      const cc = tf(c.c);
-      if (region && (Math.abs(cc[0]) > region[0] + 260 || Math.abs(cc[1]) > region[1] + 260)) continue;
-      const d = smoothPath(P, { closed: true, smooth: 0.3 });
-      E('path', { d, fill: body, stroke: T.rim, strokeOpacity: 0.85, strokeWidth: 1.3, strokeLinejoin: 'round', ...NS }, g);
-      const scale = len(sub(tf([1, 0]), tf([0, 0])));
-      const nr = c.nr * scale;
-      E('path', { d: circ(cc[0], cc[1], nr), fill: nfill, stroke: T.nucRim, strokeOpacity: 0.85, strokeWidth: 1, ...NS }, g);
-      for (let i = 0; i < 7; i++) {
-        const a = R.range(0, TAU), rr = Math.sqrt(R()) * nr * 0.8;
-        dChrom += circ(cc[0] + Math.cos(a) * rr, cc[1] + Math.sin(a) * rr, nr * R.range(0.06, 0.12));
-      }
-      dNucl += circ(cc[0] + R.range(-0.2, 0.2) * nr, cc[1] + R.range(-0.2, 0.2) * nr, nr * 0.16);
-      // a few mitochondria in the cytoplasm
-      for (let i = 0; i < 3; i++) {
-        const a = R.range(0, TAU), rr = nr * R.range(1.45, 1.85);
-        const p = add(cc, [Math.cos(a) * rr, Math.sin(a) * rr]);
-        dDet += ellD(p[0], p[1], nr * 0.24, nr * 0.1, a + Math.PI / 2 + R.range(-0.5, 0.5));
-      }
-    }
-    E('path', { d: dDet, fill: T.detail, fillOpacity: 0.12, stroke: T.detail, strokeOpacity: 0.35, strokeWidth: 0.8, ...NS }, g);
-    E('path', { d: dChrom, fill: T.chromatin, fillOpacity: 0.5 }, g);
-    E('path', { d: dNucl, fill: T.nucleolus, fillOpacity: 0.8 }, g);
-    return g;
-  }
-  function drawGranular(parent, tf, k, { region = null } = {}) {
-    const T = tones(COL.sand, 'dark');
-    const tl = tiler(150 * k);
-    for (const c of skin.gran) {
-      const p = tf([c.x, c.y]);
-      if (region && (Math.abs(p[0]) > region[0] + 400 || Math.abs(p[1]) > region[1] + 200)) continue;
-      tl.add(p, ellD(p[0], p[1], c.rx * k, c.ry * k, c.a), 0);
-      if (c.nuc) tl.add(p, ellD(p[0], p[1], 3.4 * k, 1.1 * k, c.a), 1);
-      let dg = '';
-      for (const [u, v] of c.gr) { const q = add(p, rot([u * c.rx * k, v * c.ry * k], c.a)); dg += circ(q[0], q[1], 0.55 * k); }
-      tl.add(p, dg, 2);
-    }
-    const g = E('g', null, parent);
-    const st = [
-      { fill: T.bodyMid, fillOpacity: 0.55, stroke: T.rim, strokeOpacity: 0.45, strokeWidth: 0.7, ...NS },
-      { fill: T.nucOut, fillOpacity: 0.9 },
-      { fill: mix(COL.sand, COL.bg, 0.75), fillOpacity: 0.9 },
-    ];
-    const layers = st.map(() => E('g', null, g));
-    tl.each((d, kk) => E('path', { d, ...st[kk] }, layers[kk]));
-    return g;
-  }
-  function drawCorneum(parent, tf, k, { region = null } = {}) {
-    // flattened, dead keratinocytes (no nuclei): stacked thin lenses, staggered like bricks
-    const tl = tiler(160 * k);
-    for (let ci = 0; ci < skin.corn.length; ci++) {
-      const c = skin.corn[ci];
-      const top = [], bot = [];
-      const steps = 6;
-      for (let i = 0; i <= steps; i++) {
-        const x = lerp(c.x0, c.x1, i / steps);
-        const y = lerp(ys(x) + 3, yGT(x) - 1.5, c.f);
-        const th = 1.15 * Math.sin((Math.PI * i) / steps) + 0.12;
-        top.push(tf([x, y - th])); bot.push(tf([x, y + th]));
-      }
-      if (region && !top.some((p) => Math.abs(p[0]) < region[0] && Math.abs(p[1]) < region[1])) continue;
-      tl.add(top[3], smoothPath([...top, ...bot.reverse()], { closed: true, smooth: 0.25 }), ci % 3);
-    }
-    const g = E('g', null, parent);
-    tl.each((d, i) => E('path', { d, fill: COL.sand, fillOpacity: [0.2, 0.3, 0.42][i], stroke: mix(COL.sand, COL.white, 0.3), strokeOpacity: [0.2, 0.28, 0.36][i], strokeWidth: 0.6, ...NS }, g));
-    void k;
-    return g;
-  }
-
-  /** T-cell microvilli as rounded fingers (scene-4 data drawn through `tf`, scale `k`). */
-  function drawVilli(parent, list, tf, k, region = null) {
-    const Tt = tones(COL.cd8 || PALETTE.cd8, 'dark');
-    let d = '';
-    for (const v of list) {
-      const a = tf(v.p);
-      if (region && (Math.abs(a[0]) > region[0] || Math.abs(a[1]) > region[1])) continue;
-      const tip = add(v.p, mul(v.n, v.L));
-      const mid = add(add(v.p, mul(v.n, v.L * 0.5)), mul([-v.n[1], v.n[0]], v.bend * v.L * 0.4));
-      const b = add(v.p, mul(v.n, -v.w));
-      const [B, M, T] = [b, mid, tip].map(tf);
-      d += `M${nf(B[0])} ${nf(B[1])}Q${nf(M[0])} ${nf(M[1])} ${nf(T[0])} ${nf(T[1])}`;
-    }
-    const w = 7.4 * k;
-    const g = E('g', null, parent);
-    E('path', { d, fill: 'none', stroke: Tt.rim, strokeOpacity: 0.6, strokeWidth: w, strokeLinecap: 'round' }, g);
-    E('path', { d, fill: 'none', stroke: Tt.bodyOut, strokeOpacity: 0.9, strokeWidth: w * 0.7, strokeLinecap: 'round' }, g);
-    return g;
-  }
-
-  /** Resting lymphocyte as the spec asks: the nucleus fills most of the cell (library T cell, nucleus ×1.2, no granules). */
-  function lymphocyte(tc) {
-    const nuc = tc.querySelector('[data-part="nucleus"]');
-    const env = nuc?.querySelector('.sao-nucleus-envelope');
-    if (env) {
-      const v = (env.getAttribute('d').match(/-?\d*\.?\d+/g) || []).map(Number);
-      let sx = 0, sy = 0, k = 0;
-      for (let i = 0; i + 1 < v.length; i += 2) { sx += v[i]; sy += v[i + 1]; k++; }
-      const cx = sx / k, cy = sy / k;
-      nuc.setAttribute('transform', `translate(${nf(cx)} ${nf(cy)}) scale(1.2) translate(${nf(-cx)} ${nf(-cy)})`);
-    }
-    tc.querySelector('[data-part="granules"]')?.remove();
-    return tc;
-  }
-
-  // ================================================================ SCENE 3 — cells (u = 0.1 µm)
-  {
-    const g = E('g', { class: 's1-scene' });
-    const REG = [1250, 1500];
-    const derm = dermisPoly(T3, F2[0] - 130, F2[0] + 130, F2[1] + 160, 1);
-    E('path', { d: polyD(derm), fill: COL.sand, fillOpacity: 0.03 }, g);
-    const fg = E('g', { clipPath: clipOf(polyD(derm)) }, g);
-    let d = '';
-    for (const f of skin.fibers) d += smoothPath(f.pts.map(T3), { closed: false });
-    E('path', { d, fill: 'none', stroke: mix(COL.sand, '#C7B9D9', 0.4), strokeOpacity: 0.05, strokeWidth: 26, strokeLinecap: 'round' }, fg);
-    fg.append(ecmFibers({ width: 2600, height: 3000, x: -1300, y: -1500, count: 46, seed: 3, angle: 14, spread: 50, waviness: 2.2, opacity: 0.9 }));
-    // capillary loop: wall, lumen, endothelial nuclei, red blood cells
-    const vg = E('g', null, g);
-    for (const v of skin.vessels) {
-      const pts = v.pts.map(T3).filter((p) => Math.abs(p[0]) < REG[0] + 300 && Math.abs(p[1]) < REG[1] + 300);
-      if (pts.length < 2) continue;
-      const dd = polyD(pts, false);
-      const lw = v.lumen * 10, ww = v.wall * 10;
-      E('path', { d: dd, fill: 'none', stroke: mix(COL.endo, COL.white, 0.1), strokeOpacity: 0.32, strokeWidth: lw + 2 * ww, strokeLinejoin: 'round' }, vg);
-      E('path', { d: dd, fill: 'none', stroke: mix(COL.rbc, COL.bg, 0.7), strokeOpacity: 1, strokeWidth: lw, strokeLinejoin: 'round' }, vg);
-      E('path', { d: dd, fill: 'none', stroke: mix(COL.rbc, COL.bg, 0.55), strokeOpacity: 0.5, strokeWidth: lw * 0.55, strokeLinejoin: 'round' }, vg);
-      // wall edges (fine lines either side) + elongated endothelial nuclei
-      const edge = (sgn) => pts.map((p, i) => { const a = pts[Math.max(0, i - 1)], b = pts[Math.min(pts.length - 1, i + 1)]; const t = unit(sub(b, a)); return add(p, mul([-t[1], t[0]], sgn * (lw / 2 + ww))); });
-      const de = polyD(edge(1), false) + polyD(edge(-1), false);
-      E('path', { d: de, fill: 'none', stroke: mix(COL.endo, COL.white, 0.35), strokeOpacity: 0.7, strokeWidth: 1.1, strokeLinejoin: 'round', ...NS }, vg);
-      let dnuc = '';
-      for (let i = 6; i < pts.length - 6; i += 11) {
-        const a = pts[i - 1], b = pts[i + 1], t = unit(sub(b, a));
-        const sgn = i % 22 < 11 ? 1 : -1;
-        const p = add(pts[i], mul([-t[1], t[0]], sgn * (lw / 2 + ww * 0.5)));
-        dnuc += ellD(p[0], p[1], 34, 7, Math.atan2(t[1], t[0]));
-      }
-      E('path', { d: dnuc, fill: mix(COL.endo, COL.bg, 0.45), fillOpacity: 0.9, stroke: COL.endo, strokeOpacity: 0.5, strokeWidth: 0.8, ...NS }, vg);
-    }
-    for (const rb of skin.rbcs) {
-      const p = T3(rb.p);
-      if (Math.abs(p[0]) > REG[0] + 100 || Math.abs(p[1]) > REG[1] + 100) continue;
-      const ang = Math.atan2(rb.dir[1], rb.dir[0]) / DEG + 90;
-      const c = redBloodCell({ r: 37.5, view: rb.view, angle: ang, seed: rb.seed, glow: false });
-      c.setAttribute('transform', `translate(${nf(p[0])} ${nf(p[1])})`);
-      vg.append(c);
-    }
-    drawCells(g, skin.cells, T3, 'detail', { region: REG });
-    drawGranular(g, T3, 10, { region: REG });
-    drawCorneum(g, T3, 10, { region: REG });
-    const mac = macrophage({ r: 90, variant: 'm1', seed: 6, receptors: false });
-    mac.setAttribute('transform', `translate(${nf(MA3[0])} ${nf(MA3[1])})`);
-    const tc = lymphocyte(tCell({ variant: 'cd8', r: 35, seed: 9, receptors: false }));
-    tc.setAttribute('transform', `translate(${nf(TC3[0])} ${nf(TC3[1])})`);
-    const ec = bacterium({ shape: 'rod', r: 10, angle: -25, seed: 4, glow: true });
-    ec.setAttribute('transform', `translate(${nf(EC3[0])} ${nf(EC3[1])})`);
-    g.append(mac, tc, ec);
-    // labels
-    const rbcAt = skin.rbcs.map((r) => T3(r.p)).filter((p) => p[1] > 140 && p[1] < 280 && p[0] > 0 && p[0] < 300).sort((a, b) => a[1] - b[1])[0] || [90, 200];
-    const bodyAt = (() => { const c = skin.cells.map((c) => ({ c, p: T3(c.c) })).filter((o) => o.p[1] < -150 && o.p[0] < -150 && o.p[0] > -380).sort((a, b) => a.p[1] - b.p[1]).pop(); return c ? c.p : [-300, -250]; })();
-    labels.push({ scene: 3, at: bodyAt, text: 'body cells', wide: [-70, -40, 'end'], compact: [-40, -52, 'end'] });
-    labels.push({ scene: 3, at: rbcAt, text: 'red blood cells', wide: [95, 60, 'start'], compact: [-100, 122, 'end'] });
-    labels.push({ scene: 3, at: [MA3[0], MA3[1] - 70], text: 'macrophage', wide: [0, -42, 'middle'], compact: [-20, 95, 'middle'] });
-    labels.push({ scene: 3, at: [TC3[0] + 10, TC3[1] + 30], text: 'T cell', wide: [25, 95, 'middle'], compact: [30, 110, 'middle'] });
-    scenes.push({ g });
-  }
-
-  // ================================================================ SCENE 4 — T cell & bacterium (u = 10 nm)
-  {
-    const g = E('g', { class: 's1-scene' });
-    const derm = dermisPoly(T4, F2[0] + F3[0] / 10 - 16, F2[0] + F3[0] / 10 + 16, F2[1] + F3[1] / 10 + 20, 0.05);
-    E('path', { d: polyD(derm), fill: COL.sand, fillOpacity: 0.03 }, g);
-    const fg = E('g', { clipPath: clipOf(polyD(derm)) }, g);
-    fg.append(ecmFibers({ width: 2600, height: 3000, x: -1300, y: -1500, count: 30, seed: 8, angle: -20, spread: 60, waviness: 3, opacity: 0.9 }));
-    const near4 = skin.cells.filter((c) => { const p = T4(c.c); return Math.abs(p[0]) < 3000 && Math.abs(p[1]) < 3200; });
-    drawCells(g, near4, T4, 'detail');
-    // virus specks (each ~100 nm: 1 % of the view)
-    let dv = '';
-    const halo = haloFill(COL.coral, 'dark', { intensity: 1.2 });
-    const hg = E('g', null, g);
-    for (const p of particles) {
-      const q = add(F4, mul(p.c, 0.1));
-      dv += circ(q[0], q[1], p.r / 10);
-      E('circle', { cx: nf(q[0]), cy: nf(q[1]), r: 12, fill: halo }, hg);
-    }
-    E('path', { d: dv, fill: mix(COL.coral, COL.white, 0.15), stroke: mix(COL.coral, COL.white, 0.5), strokeOpacity: 0.8, strokeWidth: 0.7, ...NS }, g);
-    const tc = tc4;
-    drawVilli(g, villi4, (p) => p, 1);
-    tc.setAttribute('transform', `translate(${nf(TC4[0])} ${nf(TC4[1])})`);
-    const ec = bacterium({ shape: 'rod', r: 100, angle: -25, seed: 4 });
-    ec.setAttribute('transform', `translate(${nf(EC4[0])} ${nf(EC4[1])})`);
-    g.append(tc, ec);
-    labels.push({ scene: 4, at: [TC4[0] - 120, TC4[1] + 120], text: 'T cell', wide: [-70, 110, 'end'], compact: [0, 118, 'middle'] });
-    labels.push({ scene: 4, at: [EC4[0] + 40, EC4[1] + 20], text: 'bacterium', wide: [-20, -120, 'middle'], compact: [-20, 80, 'middle'] });
-    labels.push({ scene: 4, at: add(F4, mul(n4, 6)), text: 'virus particles', wide: [70, 48, 'start'], compact: [-26, -62, 'end'] });
-    scenes.push({ g });
-  }
-
-  // ================================================================ SCENE 5 — virus particles (u = 1 nm)
-  {
-    const g = E('g', { class: 's1-scene' });
-    // the body cell whose membrane the particles sit on (and its neighbours)
-    const near5 = skin.cells.filter((c) => { const p = T5c(c.c); return Math.abs(p[0]) < 30000 && Math.abs(p[1]) < 30000; });
-    const Tn = tones(COL.sand, 'dark');
-    for (const c of near5) {
-      const P = c.dense.map(T5c);
-      const d = smoothPath(P, { closed: true, smooth: 0.3 });
-      if (!P.some((p) => Math.abs(p[0]) < 4000 && Math.abs(p[1]) < 4000) && !insidePoly(P, [0, 0])) continue;
-      E('path', { d, fill: Tn.bodyOut, fillOpacity: 0.32 }, g);
-      const cg = E('g', { clipPath: clipOf(d) }, g);
-      E('path', { d, fill: 'none', stroke: COL.sand, strokeOpacity: 0.12, strokeWidth: 140 }, cg);
-      E('path', { d, fill: 'none', stroke: COL.sand, strokeOpacity: 0.16, strokeWidth: 40 }, cg);
-      E('path', { d, fill: 'none', stroke: mix(COL.sand, COL.white, 0.3), strokeOpacity: 0.85, strokeWidth: 6 }, g);
-      E('path', { d, fill: 'none', stroke: Tn.bodyIn, strokeOpacity: 0.9, strokeWidth: 1.8 }, g);
-    }
-    // the T cell's edge (same outline as at 10 µm) with its microvilli
-    {
-      const Tt = tones(COL.cd8, 'dark');
-      drawVilli(g, villi4, T5, 10, [1700, 1800]);
-      const dT = smoothPath(Tpoly5, { closed: true, smooth: 0.34 });
-      E('path', { d: dT, fill: Tt.bodyOut, fillOpacity: 0.5 }, g);
-      const cg = E('g', { clipPath: clipOf(dT) }, g);
-      E('path', { d: dT, fill: 'none', stroke: COL.cd8, strokeOpacity: 0.16, strokeWidth: 160 }, cg);
-      E('path', { d: dT, fill: 'none', stroke: Tt.rim, strokeOpacity: 0.85, strokeWidth: 6 }, g);
-      E('path', { d: dT, fill: 'none', stroke: Tt.bodyIn, strokeOpacity: 0.9, strokeWidth: 1.8 }, g);
-    }
-    // membrane proteins (~5–12 nm) along the visible stretch of membrane, and a few vesicles inside
-    {
-      const R = rng(55, 'memprot');
-      let dp = '', dh = '', dv = '';
-      for (let i = 0; i < memS.length; i += R.int(3, 8)) {
-        const m = memS[i];
-        if (Math.abs(m.p[0]) > 1300 || Math.abs(m.p[1]) > 1500) continue;
-        const h = R.range(5, 12);
-        const dir = rot(m.n, R.range(-0.35, 0.35));
-        const base = add(m.p, mul(m.n, 2.5));
-        const tip = add(base, mul(dir, h));
-        dp += `M${nf(base[0])} ${nf(base[1])}L${nf(tip[0])} ${nf(tip[1])}`;
-        dh += circ(tip[0], tip[1], R.range(2.2, 3.6));
-        if (R.chance(0.05)) { const c = add(m.p, mul(m.n, -R.range(90, 260))); dv += circ(c[0], c[1], R.range(28, 48)); }
-      }
-      E('path', { d: dp, fill: 'none', stroke: mix(COL.sand, COL.white, 0.2), strokeOpacity: 0.55, strokeWidth: 1.6, strokeLinecap: 'round' }, g);
-      E('path', { d: dh, fill: mix(COL.sand, COL.white, 0.15), fillOpacity: 0.6 }, g);
-      E('path', { d: dv, fill: mix(COL.sand, COL.bg, 0.55), fillOpacity: 0.5, stroke: mix(COL.sand, COL.white, 0.2), strokeOpacity: 0.55, strokeWidth: 1, ...NS }, g);
-    }
-    // particles: membrane envelope (fine double line), sparse club-shaped spikes, inner nucleocapsid
-    const halo = haloFill(COL.coral, 'dark', { intensity: 1.1 });
-    const Tv = tones(COL.coral, 'dark');
-    for (const p of particles) {
-      const pg = E('g', null, g);
-      E('circle', { cx: nf(p.c[0]), cy: nf(p.c[1]), r: nf(p.r * 1.75), fill: halo }, pg);
-      let dStalk = '', dHead = '';
-      for (const sp of p.spikes) {
-        const u = [Math.sin(sp.ang), -Math.cos(sp.ang)];
-        const ax = [Math.sin(sp.ang + sp.tilt), -Math.cos(sp.ang + sp.tilt)];
-        const b = add(p.c, mul(u, p.r - 0.8));
-        const top = add(add(b, mul(ax, 9.2)), mul([-ax[1], ax[0]], sp.bend * 1.8));
-        dStalk += `M${nf(b[0])} ${nf(b[1])}L${nf(top[0])} ${nf(top[1])}`;
-        const r = [-ax[1], ax[0]];
-        const hp = HEAD.map((q) => add(add(top, mul(r, q[0] / 10)), mul(ax, -q[1] / 10)));
-        dHead += smoothPath(hp, { closed: true, smooth: 0.3 });
-      }
-      E('path', { d: dStalk, fill: 'none', stroke: mix(COL.coral, COL.white, 0.25), strokeOpacity: 0.85, strokeWidth: 2.2, strokeLinecap: 'round' }, pg);
-      E('path', { d: dHead, fill: mix(COL.coral, COL.bg, 0.25), stroke: mix(COL.coral, COL.white, 0.45), strokeOpacity: 0.9, strokeWidth: 0.9, strokeLinejoin: 'round', ...NS }, pg);
-      E('circle', { cx: nf(p.c[0]), cy: nf(p.c[1]), r: nf(p.r - 2), fill: Tv.bodyIn, fillOpacity: 0.8 }, pg);
-      const R = rng(p.seed, 'rnp');
-      let dr = '';
-      for (let i = 0; i < 26; i++) { const a = R.range(0, TAU), rr = Math.sqrt(R()) * (p.r - 9); dr += circ(p.c[0] + Math.cos(a) * rr, p.c[1] + Math.sin(a) * rr, R.range(2, 3.4)); }
-      E('path', { d: dr, fill: mix(COL.coral, COL.white, 0.1), fillOpacity: 0.42 }, pg);
-      E('circle', { cx: nf(p.c[0]), cy: nf(p.c[1]), r: nf(p.r), fill: 'none', stroke: mix(COL.coral, COL.white, 0.4), strokeOpacity: 0.95, strokeWidth: 1, ...NS }, pg);
-      E('circle', { cx: nf(p.c[0]), cy: nf(p.c[1]), r: nf(p.r - 4), fill: 'none', stroke: mix(COL.coral, COL.white, 0.2), strokeOpacity: 0.75, strokeWidth: 0.8, ...NS }, pg);
-    }
-    // antibodies on the hero particle (natural: gold, no outline) — the same three as in scene 6
-    for (const b of abs6) {
-      const ab = antibody({ size: AB_SIZE / 10, variant: 'generic' });
-      const pos = add(F5, mul(b.pos, 0.1));
-      ab.setAttribute('transform', `translate(${nf(pos[0])} ${nf(pos[1])}) rotate(${nf(b.rho / DEG)})`);
-      g.append(ab);
-    }
-    // a few free antibodies drifting nearby
-    [[-330, -40, 40], [250, 200, -70], [-150, 330, 160], [420, -60, 20], [-420, 520, -120], [120, -560, 80]].forEach(([x, y, a]) => {
-      const ab = antibody({ size: AB_SIZE / 10, variant: 'generic' });
-      ab.setAttribute('transform', `translate(${x} ${y}) rotate(${a})`);
-      ab.setAttribute('opacity', '0.85');
-      g.append(ab);
+  // the readout (top left) and the ruler (the view's foot): built once per layout, set every frame
+  function hud(root, G) {
+    const { W, Hv, read: R } = G;
+    const h = g(root, { class: 'sc-hud', style: 'pointer-events:none' });
+    // a plate behind the readout: invisible on the cream at a stop, it keeps the words clear while
+    // art passes under them in a zoom
+    const plate = el('rect', { x: R.m - 9, y: R.cy - 18, rx: 3, fill: INK.plate, opacity: 0.9, class: 'fk-ground' }, h);
+    const capT = F.caps(h, R.m, R.cy, 'Width of view', { fill: INK.type2 });
+    const val = F.text(h, R.m - 1, R.vy, '', 'fk-read fk-num', { fill: INK.type });
+    const plain = F.text(h, R.m, R.py, '', 'fk-gloss', { fill: INK.type2 });
+    // on its plate the readout stays legible over any art a zoom carries under it (audit: exempt)
+    for (const t of [capT, val, plain]) t.setAttribute('data-fk-ok', '');
+    el('line', { x1: 0, y1: Hv, x2: W, y2: Hv, stroke: INK.type, 'stroke-width': 1.2 }, h);
+    const maj = el('path', { stroke: INK.type, 'stroke-width': 1.2, fill: 'none' }, h);
+    const min = el('path', { stroke: INK.type, 'stroke-width': 1, fill: 'none' }, h);
+    const bars = [0, 1].map(() => {
+      const rect = el('rect', { y: Hv, height: 5, fill: INK.type }, h);
+      const t = el('text', { y: Hv + 26, class: 'fk-gloss', 'text-anchor': 'middle' }, h);
+      const a = el('tspan', { class: 'fk-gloss', style: { fill: INK.type2 } }, t), b = el('tspan', { class: 'fk-name fk-num', style: { fill: INK.type } }, t);
+      return { rect, t, a, b, key: '' };
     });
-    const pl = particles.filter((p) => !p.hero).sort((a, b) => len(sub(a.c, [-400, 245])) - len(sub(b.c, [-400, 245])))[0];
-    const plC = particles.filter((p) => !p.hero).sort((a, b) => len(sub(a.c, [-260, 520])) - len(sub(b.c, [-260, 520])))[0];
-    labels.push({ scene: 5, at: add(pl.c, mul(unit([1, -1]), pl.r * 0.7)), atC: add(plC.c, mul(unit([1, -1]), plC.r * 0.7)), text: 'virus particles (~100 nm)', wide: [70, -62, 'start'], compact: [40, -48, 'start'] });
-    scenes.push({ g });
+    return { val, plain, plate, capT, maj, min, bars, last: {}, R };
   }
 
-  // ================================================================ SCENE 6 — spikes & antibodies (u = 0.1 nm)
-  {
-    const g = E('g', { class: 's1-scene' });
-    const Tv = tones(COL.coral, 'dark');
-    // envelope: lipid bilayer (≈ 4 nm), heads drawn as beads in both leaflets
-    E('circle', { cx: nf(H6[0]), cy: nf(H6[1]), r: nf(R6 * 1.3), fill: haloFill(COL.coral, 'dark') }, g);
-    E('circle', { cx: nf(H6[0]), cy: nf(H6[1]), r: nf(R6 - 40), fill: Tv.bodyIn, fillOpacity: 0.85 }, g);
-    E('circle', { cx: nf(H6[0]), cy: nf(H6[1]), r: nf(R6 - 20), fill: 'none', stroke: mix(COL.coral, COL.bg, 0.45), strokeOpacity: 0.85, strokeWidth: 28 }, g);
-    {
-      let dh = '';
-      for (const rr of [R6 - 4, R6 - 36]) {
-        const step = 9.2 / rr;
-        for (let a = 0; a < TAU; a += step) dh += circ(H6[0] + Math.sin(a) * rr, H6[1] - Math.cos(a) * rr, 3.9);
-      }
-      E('path', { d: dh, fill: mix(COL.coral, COL.white, 0.3), fillOpacity: 0.85 }, g);
-      // tails: fine radial lines between the leaflets
-      let dt = '';
-      for (let a = 0; a < TAU; a += 9.2 / R6) {
-        for (const [r0, r1] of [[R6 - 8, R6 - 19], [R6 - 32, R6 - 21]]) {
-          dt += `M${nf(H6[0] + Math.sin(a) * r0)} ${nf(H6[1] - Math.cos(a) * r0)}L${nf(H6[0] + Math.sin(a + 0.004) * r1)} ${nf(H6[1] - Math.cos(a + 0.004) * r1)}`;
-        }
-      }
-      E('path', { d: dt, fill: 'none', stroke: mix(COL.coral, COL.white, 0.15), strokeOpacity: 0.3, strokeWidth: 1.2 }, g);
-      // nucleocapsid (RNA + N protein) inside
-      const R = rng(61, 'n');
-      let dn = '';
-      for (let i = 0; i < 160; i++) { const a = R.range(0, TAU), rr = Math.sqrt(R()) * (R6 - 70); dn += circ(H6[0] + Math.cos(a) * rr, H6[1] + Math.sin(a) * rr, R.range(14, 24)); }
-      E('path', { d: dn, fill: mix(COL.coral, COL.white, 0.05), fillOpacity: 0.22 }, g);
-      // small membrane proteins between the spikes
-      let dm = '';
-      for (let a = 0; a < TAU; a += R.range(0.1, 0.22)) dm += ellD(H6[0] + Math.sin(a) * (R6 - 20), H6[1] - Math.cos(a) * (R6 - 20), 13, 24, a);
-      E('path', { d: dm, fill: mix(COL.coral, COL.bg, 0.35), fillOpacity: 0.45, stroke: mix(COL.coral, COL.white, 0.2), strokeOpacity: 0.25, strokeWidth: 0.8, ...NS }, g);
-    }
-    // amino-acid stipple (beads 0.5 nm across)
-    const patId = uid('aa');
-    const pat = E('pattern', { id: patId, patternUnits: 'userSpaceOnUse', width: 13, height: 11.2 }, svg.defs);
-    for (const [x, y] of [[0, 0], [13, 0], [0, 11.2], [13, 11.2], [6.5, 5.6]]) E('circle', { cx: x, cy: y, r: 2.6, fill: mix(COL.coral, COL.white, 0.35), fillOpacity: 0.35 }, pat);
-    const headFill = bodyFill(COL.coral, 'dark', { intensity: 1.05 });
-    for (const sp of heroSpikes) {
-      const s6 = spike6(sp);
-      const hf = headTf(s6);
-      const mid = add(add(s6.base, mul(sub(s6.top, s6.base), 0.5)), mul([-s6.ax[1], s6.ax[0]], sp.bend * 10));
-      const ds = `M${nf(s6.base[0])} ${nf(s6.base[1])}Q${nf(mid[0])} ${nf(mid[1])} ${nf(s6.top[0])} ${nf(s6.top[1])}`;
-      E('path', { d: ds, fill: 'none', stroke: mix(COL.coral, COL.bg, 0.25), strokeWidth: 19, strokeLinecap: 'round' }, g);
-      E('path', { d: ds, fill: 'none', stroke: mix(COL.coral, COL.white, 0.35), strokeOpacity: 0.6, strokeWidth: 1, ...NS }, g);
-      const hd = smoothPath(HEAD.map(hf), { closed: true, smooth: 0.3 });
-      E('path', { d: hd, fill: headFill, stroke: mix(COL.coral, COL.white, 0.45), strokeOpacity: 0.95, strokeWidth: 1.2, strokeLinejoin: 'round', ...NS }, g);
-      E('path', { d: hd, fill: `url(#${patId})` }, g);
-      const seam = [[-22, -6], [-24, -80], [-27, -148]].map(hf), seam2 = [[22, -6], [24, -80], [27, -148]].map(hf);
-      E('path', { d: smoothPath(seam, { closed: false }) + smoothPath(seam2, { closed: false }), fill: 'none', stroke: mix(COL.coral, COL.bg, 0.5), strokeOpacity: 0.6, strokeWidth: 1, ...NS }, g);
-    }
-    for (const b of abs6) {
-      const ab = antibody({ size: AB_SIZE, variant: 'generic' });
-      ab.setAttribute('transform', `translate(${nf(b.pos[0])} ${nf(b.pos[1])}) rotate(${nf(b.rho / DEG)})`);
-      g.append(ab);
-    }
-    const a1 = abs6[0];
-    const fcAt = add(a1.pos, rot([0, -0.3 * AB_SIZE], a1.rho));
-    labels.push({ scene: 6, at: fcAt, text: 'antibodies (~10–15 nm)', wide: [-110, -10, 'end'], compact: [60, -55, 'start'] });
-    scenes.push({ g });
+  // ---------------------------------------------------------------- camera
+  function transformsAt(z) {
+    const k0 = Math.min(LAST - 1, Math.floor(z + 1e-9)), t = z - k0, m = Math.pow(10, t);
+    const B = V.G.f[k0], P = [(B[0] * 10) / 9, (B[1] * 10) / 9];
+    const tx = P[0] * (1 - m), ty = P[1] * (1 - m);
+    const xf = {};
+    xf[k0] = [m, tx, ty];
+    xf[k0 + 1] = [m / 10, tx + m * B[0], ty + m * B[1]];
+    return { k0, t, xf };
+  }
+  function setScene(j, xf, op) {
+    const s = V.scenes[j];
+    if (!xf || op < 0.003) { if (s.shown) { s.g.setAttribute('display', 'none'); s.shown = false; } return; }
+    if (!s.shown) { s.g.removeAttribute('display'); s.shown = true; }
+    const tr = `matrix(${xf[0].toPrecision(7)} 0 0 ${xf[0].toPrecision(7)} ${xf[1].toFixed(2)} ${xf[2].toFixed(2)})`;
+    if (s.tr !== tr) { s.g.setAttribute('transform', tr); s.tr = tr; }
+    const o = op > 0.997 ? '1' : op.toFixed(3);
+    if (s.op !== o) { s.g.setAttribute('opacity', o); s.op = o; }
   }
 
-  // ================================================================ SCENE 7 — amino acids at the contact (u = 0.01 nm)
-  {
-    const g = E('g', { class: 's1-scene' });
-    const T7 = (q) => down(q, F6);
-    const A1 = abs6[0];
-    const s6 = spike6(heroSpikes[A1.spike]);
-    const hf = headTf(s6);
-    const headPts = HEAD.map((p) => T7(hf(p)));
-    const contact = T7(A1.target);
-    const BR = 25;                               // bead radius: 0.5 nm across
-    // shaded bead paints
-    const beadPaint = (color, shade, k = 1) => ctx.radialGradient(svg, [
-      [0, mix(color, COL.white, (0.4 - shade * 0.22) * k)], [0.6, mix(color, COL.bg, (0.08 + shade * 0.3) * k)], [1, mix(color, COL.bg, (0.38 + shade * 0.28) * k)],
-    ], { cx: '42%', cy: '38%', r: '62%' });
-    const paints = {
-      coral: [0, 1, 2].map((s) => beadPaint(mix(COL.coral, COL.bg, 0.12), s / 2, 0.7)),
-      gold: [0, 1, 2].map((s) => beadPaint(COL.gold, s / 2)),
-      coralGlow: ctx.radialGradient(svg, [[0, mix(COL.coral, COL.white, 0.78)], [0.5, mix(COL.coral, COL.white, 0.32)], [1, COL.coral]], { cx: '45%', cy: '42%', r: '60%' }),
-      goldGlow: ctx.radialGradient(svg, [[0, mix(COL.gold, COL.white, 0.8)], [0.5, mix(COL.gold, COL.white, 0.3)], [1, COL.gold]], { cx: '45%', cy: '42%', r: '60%' }),
-    };
-    // spike head body under the beads (solid, with the same stipple deeper down)
-    const hdD = smoothPath(headPts, { closed: true, smooth: 0.3 });
-    E('path', { d: hdD, fill: bodyFill(COL.coral, 'dark') }, g);
-    const patId = uid('aa7');
-    const pat = E('pattern', { id: patId, patternUnits: 'userSpaceOnUse', width: 130, height: 112 }, svg.defs);
-    for (const [x, y] of [[0, 0], [130, 0], [0, 112], [130, 112], [65, 56]]) E('circle', { cx: x, cy: y, r: 25, fill: mix(COL.coral, COL.bg, 0.35), fillOpacity: 0.55 }, pat);
-    E('path', { d: hdD, fill: `url(#${patId})` }, g);
-    // head beads near the surface (3-D packing, back to front)
-    const R = rng(71, 'beads');
-    const inHead = (p) => insidePoly(headPts, p);
-    const surfaceDist = (p) => { let best = Infinity; for (let i = 0; i < headPts.length; i++) { const a = headPts[i], b = headPts[(i + 1) % headPts.length]; const ab = sub(b, a), t = clamp(dot(sub(p, a), ab) / dot(ab, ab), 0, 1); best = Math.min(best, len(sub(p, add(a, mul(ab, t))))); } return best; };
-    const head = [];
-    for (let i = 0; i < 9000 && head.length < 520; i++) {
-      const p = [R.range(-1250, 1250), R.range(contact[1] - 200, contact[1] + 900)];
-      if (!inHead(p)) continue;
-      const sd = surfaceDist(p);
-      if (sd > 520) continue;
-      const z = R.range(-1, 1);
-      if (head.some((h) => (h.p[0] - p[0]) ** 2 + (h.p[1] - p[1]) ** 2 < (36 + 14 * Math.abs(z - h.z)) ** 2)) continue;
-      head.push({ p, z, sd });
-    }
-    // antibody arm tip: V domains (VH, VL), and the constant domains above them
-    const ang36 = 36 * DEG, u = AB_SIZE;
-    const armLocal = (t, off) => {
-      const dx = Math.sin(ang36), dy = -Math.cos(ang36), px = Math.cos(ang36), py = Math.sin(ang36);
-      const La = 0.56 * u, ox = 0.035 * u, oy = -0.485 * u;
-      return [ox + dx * La * t + px * off, oy + dy * La * t + py * off];
-    };
-    const toScene7 = (pl) => T7(add(A1.pos, rot(pl, A1.rho)));
-    const armDir = unit(sub(toScene7(armLocal(1, 0)), toScene7(armLocal(0, 0))));
-    const across = [-armDir[1], armDir[0]];
-    const domains = [
-      { c: toScene7(armLocal(0.8, -0.045 * u)), a: 172, b: 118, n: 110, main: true },    // VH
-      { c: toScene7(armLocal(0.8, 0.112 * u)), a: 172, b: 118, n: 110, main: true },     // VL
-      { c: toScene7(armLocal(0.25, -0.045 * u)), a: 172, b: 118, n: 110 },               // CH1
-      { c: toScene7(armLocal(0.3, 0.112 * u)), a: 165, b: 118, n: 110 },                 // CL
-    ];
-    const abBeads = [];
-    domains.forEach((dm, di) => {
-      const RD = rng(90 + di, 'dom');
-      const list = [];
-      for (let i = 0; i < 6000 && list.length < dm.n; i++) {
-        const l = [RD.range(-1, 1), RD.range(-1, 1), RD.range(-1, 1)];
-        if (l[0] ** 2 + l[1] ** 2 + l[2] ** 2 > 1) continue;
-        const pos3 = [l[0] * dm.b, l[1] * dm.a, l[2] * dm.b];
-        if (list.some((q) => (q.l[0] - pos3[0]) ** 2 + (q.l[1] - pos3[1]) ** 2 + (q.l[2] - pos3[2]) ** 2 < 36 * 36)) continue;
-        list.push({ l: pos3 });
-      }
-      for (const q of list) {
-        const p = add(add(dm.c, mul(across, q.l[0])), mul(armDir, q.l[1]));
-        abBeads.push({ p, z: q.l[2] / dm.b, dom: di });
+  function render(fromInput = false) {
+    if (!V) return;
+    if (blend) { renderBlend(); return; }
+    const z = state.z;
+    const { k0, t, xf } = transformsAt(z);
+    V.scenes.forEach((s, j) => {
+      setScene(j, xf[j], xf[j] ? opacityOf(j, z) : 0);
+      setOp(s, 'fop', s.frame, frameOp(j, z));
+      setOp(s, 'lop', s.labs, labelOp(j, z));
+    });
+    placeTravel(z, xf, k0);
+    drawHud(z, xf, k0, t);
+    if (ctlReady) syncControls(z, fromInput);
+  }
+  function placeTravel(z, xf, k0) {
+    V.scenes.forEach((s, k) => {
+      const o = k === k0 && xf ? sstep(k + 0.16, k + 0.28, z) * (1 - sstep(k + 0.66, k + 0.76, z)) : 0;
+      for (const tr of s.trav) {
+        setOp(tr, 'op', tr.wrap, o);
+        if (o < 0.003) continue;
+        const X = xf[k];
+        if (tr.lb) tr.lb.retarget([X[0] * tr.at[0] + X[1], X[0] * tr.at[1] + X[2]]);
       }
     });
-    // the contact patch: beads within reach of the interface
-    const nearContact = (p) => Math.abs(p[0] - contact[0]) < 270 && Math.abs(p[1] - contact[1]) < 70;
-    const glowG = E('g', null, g);
-    const all = [
-      ...head.map((h) => ({ ...h, kind: 'coral' })),
-      ...abBeads.map((b) => ({ ...b, kind: 'gold' })),
-    ].sort((a, b) => a.z - b.z);
-    const bg = E('g', null, g);
-    for (const b of all) {
-      const shade = b.z > 0.33 ? 0 : b.z > -0.33 ? 1 : 2;
-      const glow = nearContact(b.p) && b.z > -0.2;
-      const fill = glow ? (b.kind === 'gold' ? paints.goldGlow : paints.coralGlow) : paints[b.kind][shade];
-      const fade = b.kind === 'coral' ? clamp(1 - (b.sd - 380) / 160, 0, 1) : (b.dom >= 2 ? 0.82 : 1);
-      const r = BR * (0.92 + 0.12 * (b.z + 1) / 2);
-      E('circle', { cx: nf(b.p[0]), cy: nf(b.p[1]), r: nf(r), fill, opacity: fade < 1 ? nf(fade) : null }, bg);
+  }
+  function renderBlend() {
+    const { a, b, p } = blend;
+    V.scenes.forEach((s, j) => {
+      setScene(j, j === a || j === b ? ID_XF : null, j === b ? p : j === a ? 1 - p : 0);
+      setOp(s, 'fop', s.frame, j === b ? sstep(0.4, 1, p) : 0);
+      setOp(s, 'lop', s.labs, j === b ? sstep(0.4, 1, p) : 0);
+    });
+    // scene b on top
+    if (b < a) V.scenes[b].g.parentNode.append(V.scenes[b].g);
+    drawHud(b, { [b]: ID_XF, [b + 1]: null }, b, 0, true);
+    V.scenes.forEach((s) => s.trav.forEach((tr) => setOp(tr, 'op', tr.wrap, 0)));
+    if (ctlReady) syncControls(b, false);
+  }
+  const restoreOrder = () => { if (!V) return; const w = V.scenes[0].g.parentNode; for (const s of V.scenes) w.append(s.g); };
+
+  function drawHud(z, xf, k0, t, still = false) {
+    const H = V.hud, { G } = V, { W, Hv, u } = G;
+    const wt = fmtLen(0.1 * Math.pow(10, -z));
+    if (H.last.w !== wt) { H.val.textContent = wt; H.last.w = wt; }
+    const nearest = clamp(Math.round(z), 0, LAST);
+    if (H.last.p !== nearest) { H.plain.textContent = STOPS[nearest].plain; H.last.p = nearest; }
+    const po = (1 - sstep(0.03, 0.12, Math.abs(z - nearest))).toFixed(2);
+    if (H.last.po !== po) { H.plain.setAttribute('opacity', po); H.last.po = po; }
+    const pk = `${wt}|${nearest}|${po > 0.5}`;
+    if (H.last.pk !== pk) {
+      H.last.pk = pk;
+      let w = 0;
+      try { w = Math.max(H.capT.getComputedTextLength(), H.val.getComputedTextLength() + 2, po > 0.5 ? H.plain.getComputedTextLength() : 0); } catch { w = 180; }
+      H.plate.setAttribute('width', fx(w + 18));
+      H.plate.setAttribute('height', fx((po > 0.5 ? H.R.py + 6 : H.R.vy + 8) - (H.R.cy - 18)));
     }
-    E('ellipse', { cx: nf(contact[0]), cy: nf(contact[1]), rx: 420, ry: 170, fill: haloFill(COL.gold, 'dark', { intensity: 1.5 }) }, glowG);
-    // labels: one bead, and the contact
-    const rightDom = domains[0].c[0] > domains[1].c[0] ? 0 : 1;
-    const solo = abBeads.filter((b) => b.dom === rightDom && b.z > 0.45 && b.p[1] < domains[rightDom].c[1]).sort((a, b) => b.p[0] - a.p[0])[0];
-    labels.push({ scene: 7, at: solo ? solo.p : domains[rightDom].c, text: 'each bead = one amino acid\n(<1 nm)', textC: 'each bead = one\namino acid (<1 nm)', wide: [150, -70, 'start'], compact: [390, 92, 'end', 'abs'] });
-    labels.push({ scene: 7, at: [contact[0] + 210, contact[1] - 20], text: 'the contact:\nwhere recognition happens', textC: 'the contact: where\nrecognition happens', wide: [170, -60, 'start'], compact: [390, 196, 'end', 'abs'] });
-    scenes.push({ g });
+    // majors: this stop's divisions, spreading apart as the camera moves in
+    const X0 = xf[k0];
+    let dM = '';
+    for (let i = 0; i <= 10; i++) { const x = X0[0] * i * u + X0[1]; if (x >= -1 && x <= W + 1) dM += `M${fx(clamp(x, 0.6, W - 0.6))},${Hv}v8`; }
+    // minors: the next stop's divisions, appearing as tenths and growing into the new majors
+    let dm = '';
+    const X1 = xf[k0 + 1];
+    const mo = still || !X1 ? 0 : sstep(0.02, 0.45, t);
+    if (mo > 0.003) {
+      const sp = X1[0] * u, j0 = Math.ceil(-X1[1] / sp), j1 = Math.floor((W - X1[1]) / sp), hh = 3 + 5 * t * t;
+      for (let j = j0; j <= j1; j++) { const x = X1[0] * j * u + X1[1]; if (j % 10 !== 0) dm += `M${fx(clamp(x, 0.6, W - 0.6))},${Hv}v${fx(hh)}`; }
+    }
+    if (H.last.dM !== dM) { H.maj.setAttribute('d', dM); H.last.dM = dM; }
+    if (H.last.dm !== dm) { H.min.setAttribute('d', dm); H.last.dm = dm; }
+    H.min.setAttribute('opacity', mo.toFixed(3));
+    // the bold division (this stop's frame column, carried by the camera) and the next stop's
+    const setBar = (bar, k, X, o) => {
+      if (!X || o < 0.01 || k > LAST) { if (bar.vis !== false) { bar.rect.setAttribute('opacity', 0); bar.t.setAttribute('opacity', 0); bar.vis = false; } return; }
+      bar.vis = true;
+      const [c0, c1] = G.bar[k], x0 = X[0] * c0 + X[1], x1 = X[0] * c1 + X[1];
+      const a = clamp(x0, 0, W), b = clamp(x1, 0, W);
+      bar.rect.setAttribute('x', fx(a)); bar.rect.setAttribute('width', fx(Math.max(0, b - a)));
+      const key = `${k}`;
+      if (bar.key !== key) { bar.a.textContent = k < LAST ? 'Next view: ' : ''; bar.b.textContent = NEXT[k]; bar.key = key; bar.w = null; }
+      if (bar.w == null) { try { bar.w = bar.t.getComputedTextLength(); } catch { bar.w = 90; } }
+      const half = bar.w / 2 + 4, cx = clamp((a + b) / 2, half + 6, W - half - 6);
+      bar.t.setAttribute('x', fx(cx));
+      bar.rect.setAttribute('opacity', o.toFixed(3)); bar.t.setAttribute('opacity', o.toFixed(3));
+    };
+    const oA = still ? 1 : 1 - sstep(0.45, 0.8, t), oB = still ? 0 : sstep(0.8, 0.98, t);
+    setBar(H.bars[0], k0, X0, oA);
+    setBar(H.bars[1], k0 + 1, X1, oB);
   }
 
-
-  for (const s of scenes) { s.g.setAttribute('display', 'none'); world.append(s.g); s.shown = false; }
-
-  // ================================================================ overlay: frame, labels, scale bar
-  const frameEl = E('g', { class: 's1-frame', opacity: 0 }, over);
-  const frameGlow = E('rect', { fill: 'none', stroke: '#0B1024', strokeOpacity: 0.55, strokeWidth: 3.4, rx: 1.5 }, frameEl);
-  const frameRect = E('rect', { fill: 'none', stroke: '#E9ECF6', strokeOpacity: 0.85, strokeWidth: 1.2, strokeDasharray: '5 4', rx: 1.5 }, frameEl);
-  const corners = E('path', { fill: 'none', stroke: '#FFFFFF', strokeOpacity: 0.95, strokeWidth: 1.6, strokeLinecap: 'round' }, frameEl);
-  for (const L of labels) {
-    L.g = E('g', { class: 's1-label', opacity: 0 }, over);
-    L.leader = E('path', { class: 'leader' }, L.g);
-    L.dot = E('circle', { class: 'leader-dot', r: 2.4 }, L.g);
-    L.t = E('text', { class: 't-label t-halo' }, L.g);
-  }
-  const labelText = () => {
-    for (const L of labels) {
-      const txt = (lay === 'compact' && L.textC) || L.text;
-      if (L.cur === txt) continue;
-      L.cur = txt;
-      L.t.replaceChildren();
-      L.lines = txt.split('\n');
-      L.spans = L.lines.map((ln) => E('tspan', { text: ln }, L.t));
-      L.w = {};
-    }
-  };
-  labelText();
-  const bar = E('g', { class: 's1-bar' }, over);
-  const barHalo = E('path', { fill: 'none', stroke: '#0B1024', strokeOpacity: 0.6, strokeWidth: 5, strokeLinecap: 'round' }, bar);
-  const barLine = E('path', { fill: 'none', stroke: '#E9ECF6', strokeWidth: 1.6, strokeLinecap: 'round' }, bar);
-  const barText = E('text', { class: 't-label t-halo t-num', textAnchor: 'middle' }, bar);
-
-  // readout (HTML, top-left of the stage)
-  const rW = ctx.h('b', null, STOPS[0].w);
-  const rP = ctx.h('div', { class: 's1-readout__p' }, STOPS[0].plain);
-  const readout = ctx.h('div', { class: 's1-readout', 'aria-hidden': 'true' }, ctx.h('div', { class: 's1-readout__w' }, 'Width of view: ', rW), rP);
-  ctx.stage.append(readout);
-
-  // ================================================================ controls
+  // ---------------------------------------------------------------- controls
   const ctl = ctx.h('div', { class: 's1-ctl' });
   ctx.controls.append(ctl);
   const tourBtn = ctx.ui.playPause({ labels: { play: 'Play all', pause: 'Pause' }, parent: ctl, onChange: (on) => (on ? startTour() : stopTour(true)) });
@@ -1504,133 +1268,32 @@ export default function mount(fig, ctx) {
     ticksEl.append(b);
     return b;
   });
-  const syncTicks = () => ticks.forEach((b, i) => { if (lay === 'compact' && i % 2) b.dataset.minor = ''; else delete b.dataset.minor; });
+  const syncTicks = () => ticks.forEach((b, i) => { if (ctx.compact && i % 2) b.dataset.minor = ''; else delete b.dataset.minor; });
 
-  // caption: the nearest stop's caption (verbatim) + "What if a T cell were your height?"
-  const steps = ctx.steps.length ? ctx.steps : STOPS.map((s) => ({ html: s.w, text: s.w }));
+  // caption: the nearest stop's step (verbatim) and "What if a T cell were your height?"
   const capWrap = ctx.h('div', { class: 'fig__steps s1-steps' });
   const capEls = steps.map((s, i) => {
-    const el = ctx.h('div', { class: 'fig__step', 'aria-hidden': 'true' },
+    const e = ctx.h('div', { class: 'fig__step', 'aria-hidden': 'true' },
       ctx.h('span', { class: 'fig__step-num', html: `Stop ${i + 1} <span class="of">of ${steps.length}</span> <span class="t">· ${STOPS[i]?.w ?? ''} across</span>` }),
       ctx.h('p', { class: 'fig__step-text', html: s.html }));
-    capWrap.append(el);
-    return el;
+    capWrap.append(e);
+    return e;
   });
   const tallLine = ctx.h('p', { class: 's1-tall__line' }, TALL[0]);
   const tall = ctx.h('details', { class: 's1-tall' },
     ctx.h('summary', null, 'What if a T cell were your height?'),
     tallLine,
     ctx.h('p', { class: 's1-tall__note' }, 'Everything scaled up about 240,000 times (1.7 m ÷ 7 µm).'));
-  ctx.caption.append(capWrap, tall);
+  ctx.caption.append(capWrap, tall, ctx.h('p', { class: 's1-source' }, SOURCE));
 
-  // ================================================================ camera + render
-  const state = { z: 0 };
-  let blend = null;                 // reduced motion: { a, b, p }
-  // crossfade windows per step k → k+1: [fade-in start, end] for scene k+1, [fade-out start, end] for scene k.
-  // Step 1 → 2 (top view → slice) is a change of viewpoint, not a zoom into matching detail: dissolve earlier.
-  const XF = (k) => (k === 1 ? [0.5, 0.82, 0.35, 0.7] : [0.64, 0.9, 0.74, 0.985]);
-  function opacityOf(j, z) {
-    let o = 1;
-    if (j > 0) { const w = XF(j - 1); o *= sstep(j - 1 + w[0], j - 1 + w[1], z); }
-    if (j < LAST) { const w = XF(j); o *= 1 - sstep(j + w[2], j + w[3], z); }
-    return o;
-  }
-  function transformsAt(z) {
-    const k0 = Math.min(LAST - 1, Math.floor(z + 1e-9));
-    const t = z - k0;
-    const m = Math.pow(10, t);
-    const F = frames[k0];
-    const P = [F[0] * 10 / 9, F[1] * 10 / 9];
-    const s0 = S * m;
-    const tx0 = S * P[0] * (1 - m) + CX, ty0 = S * P[1] * (1 - m) + CY;
-    const xf = {};
-    xf[k0] = [s0, tx0, ty0];
-    xf[k0 + 1] = [s0 / 10, tx0 + s0 * F[0], ty0 + s0 * F[1]];
-    return { k0, t, xf };
-  }
-  const stopXf = () => [S, CX, CY];
-
-  let lastCap = -1, lastW = '', lastBar = '', lastPlainOp = -1, lastPlain = '';
-  const setScene = (j, xf, op) => {
-    const s = scenes[j];
-    if (!xf || op < 0.003) {
-      if (s.shown) { s.g.setAttribute('display', 'none'); s.shown = false; }
-      return;
-    }
-    if (!s.shown) { s.g.removeAttribute('display'); s.shown = true; }
-    const tr = `matrix(${xf[0].toPrecision(7)} 0 0 ${xf[0].toPrecision(7)} ${xf[1].toFixed(2)} ${xf[2].toFixed(2)})`;
-    if (s.tr !== tr) { s.g.setAttribute('transform', tr); s.tr = tr; }
-    const o = op > 0.997 ? '1' : op.toFixed(3);
-    if (s.op !== o) { s.g.setAttribute('opacity', o); s.op = o; }
-  };
-  const place = (xf, p) => [xf[0] * p[0] + xf[1], xf[0] * p[1] + xf[2]];
-
-  function drawFrame(j, xf, op) {
-    if (j >= LAST || !xf || op < 0.01) { frameEl.setAttribute('opacity', 0); return; }
-    const c = place(xf, frames[j]);
-    const hw = xf[0] * 50, hh = xf[0] * 50 / AR;
-    const x = c[0] - hw, y = c[1] - hh, w = hw * 2, h = hh * 2;
-    for (const r of [frameGlow, frameRect]) { r.setAttribute('x', x.toFixed(2)); r.setAttribute('y', y.toFixed(2)); r.setAttribute('width', w.toFixed(2)); r.setAttribute('height', h.toFixed(2)); }
-    const k = Math.min(7, w * 0.22);
-    corners.setAttribute('d', `M${nf(x)} ${nf(y + k)}V${nf(y)}H${nf(x + k)}M${nf(x + w - k)} ${nf(y)}H${nf(x + w)}V${nf(y + k)}M${nf(x + w)} ${nf(y + h - k)}V${nf(y + h)}H${nf(x + w - k)}M${nf(x + k)} ${nf(y + h)}H${nf(x)}V${nf(y + h - k)}`);
-    frameEl.setAttribute('opacity', op.toFixed(3));
-  }
-  function drawLabels(opFor) {
-    for (const L of labels) {
-      const { op, xf } = opFor(L.scene);
-      const spec = L[lay];
-      if (!spec || !xf || op < 0.01) { if (L.vis !== false) { L.g.setAttribute('opacity', 0); L.vis = false; } continue; }
-      L.vis = true;
-      const [dx, dy, anchor, mode] = spec;
-      const A = place(xf, (lay === 'compact' && L.atC) || L.at);
-      let tx = mode === 'abs' ? dx : A[0] + dx;
-      const ty = mode === 'abs' ? dy : A[1] + dy;
-      if (!L.w) L.w = {};
-      if (L.w[lay] == null) { try { L.w[lay] = Math.max(...L.spans.map((sp) => sp.getComputedTextLength())); } catch { L.w[lay] = 0; } }
-      const tw = L.w[lay], M = lay === 'compact' ? 10 : 16;
-      const left = anchor === 'start' ? tx : anchor === 'end' ? tx - tw : tx - tw / 2;
-      if (left < M) tx += M - left; else if (left + tw > VW - M) tx -= left + tw - (VW - M);
-      L.dot.setAttribute('cx', A[0].toFixed(1)); L.dot.setAttribute('cy', A[1].toFixed(1));
-      const lh = lay === 'compact' ? 19 : 18, nl = L.lines.length;
-      const y0 = ty + 5 - ((nl - 1) * lh) / 2;
-      L.spans.forEach((sp, i) => { sp.setAttribute('x', tx.toFixed(1)); sp.setAttribute('y', (y0 + i * lh).toFixed(1)); });
-      L.t.setAttribute('text-anchor', anchor);
-      // leader: from the anchor dot to the nearest point of the (padded) text box
-      const bl = (anchor === 'start' ? tx : anchor === 'end' ? tx - tw : tx - tw / 2) - 6, br = bl + tw + 12;
-      const bt = y0 - 14, bb = y0 + (nl - 1) * lh + 6;
-      const ex = clamp(A[0], bl, br), ey = clamp(A[1], bt, bb);
-      const show = A[0] < bl || A[0] > br || A[1] < bt || A[1] > bb;
-      L.leader.setAttribute('d', show ? `M${A[0].toFixed(1)} ${A[1].toFixed(1)}L${ex.toFixed(1)} ${ey.toFixed(1)}` : '');
-      L.g.setAttribute('opacity', op.toFixed(3));
-    }
-  }
-  function drawBarAndReadout(z) {
-    const W = 0.1 * Math.pow(10, -z);               // metres
-    const wTxt = fmtLen(W), bTxt = fmtLen(W / 5);
-    if (wTxt !== lastW) { rW.textContent = wTxt; lastW = wTxt; }
-    const nearest = clamp(Math.round(z), 0, LAST);
-    const pOp = 1 - sstep(0.03, 0.12, Math.abs(z - nearest));
-    const plain = STOPS[nearest].plain;
-    if (plain !== lastPlain) { rP.textContent = plain; lastPlain = plain; }
-    const po = Math.round(pOp * 100) / 100;
-    if (po !== lastPlainOp) { rP.style.opacity = String(po); lastPlainOp = po; }
-    const L = VW / 5;
-    const right = VW - (lay === 'compact' ? 16 : 26), base = VH - (lay === 'compact' ? 16 : 22);
-    const d = `M${nf(right - L)} ${nf(base - 5)}V${nf(base)}H${nf(right)}V${nf(base - 5)}`;
-    if (bTxt + d !== lastBar) {
-      barHalo.setAttribute('d', d); barLine.setAttribute('d', d);
-      barText.setAttribute('x', nf(right - L / 2)); barText.setAttribute('y', nf(base - 10));
-      barText.textContent = bTxt;
-      lastBar = bTxt + d;
-    }
-  }
+  let lastCap = -1;
   function syncControls(z, fromInput) {
     if (!fromInput) input.value = String(z);
     track.style.setProperty('--fill', `${(z / LAST) * 100}%`);
     const nearest = clamp(Math.round(z), 0, LAST);
     input.setAttribute('aria-valuetext', `Width of view ${fmtLen(0.1 * Math.pow(10, -z))}${Math.abs(z - nearest) < 0.02 ? `, ${STOPS[nearest].plain}` : ''}`);
     if (nearest !== lastCap) {
-      capEls.forEach((el, i) => { el.classList.toggle('is-active', i === nearest); el.setAttribute('aria-hidden', String(i !== nearest)); });
+      capEls.forEach((e, i) => { e.classList.toggle('is-active', i === nearest); e.setAttribute('aria-hidden', String(i !== nearest)); });
       ticks.forEach((b, i) => b.classList.toggle('is-current', i === nearest));
       tallLine.textContent = TALL[nearest];
       lastCap = nearest;
@@ -1639,45 +1302,10 @@ export default function mount(fig, ctx) {
     plus.disabled = z >= LAST - 0.001 && !anim;
   }
 
-  function render(fromInput = false) {
-    if (blend) return renderBlend();
-    const z = state.z;
-    const { k0, xf } = transformsAt(z);
-    for (let j = 0; j < scenes.length; j++) setScene(j, xf[j], xf[j] ? opacityOf(j, z) : 0);
-    // the frame of the scene nearest the current zoom
-    const fj = clamp(Math.round(z), 0, LAST);
-    const fop = sstep(fj - 0.55, fj - 0.18, z) * (1 - sstep(fj + 0.2, fj + 0.6, z));
-    drawFrame(fj, xf[fj], fop);
-    drawLabels((j) => ({ xf: xf[j], op: 1 - sstep(0.05, 0.2, Math.abs(z - j)) }));
-    drawBarAndReadout(z);
-    syncControls(z, fromInput);
-    void k0;
-  }
-  function renderBlend() {
-    const { a, b, p } = blend;
-    const X = stopXf();
-    for (let j = 0; j < scenes.length; j++) setScene(j, (j === a || j === b) ? X : null, j === b ? p : j === a ? 1 - p : 0);
-    // scene b on top
-    if (scenes[b].g.nextSibling && b < a) world.append(scenes[b].g);
-    frameEl.setAttribute('opacity', 0);
-    drawFrame(b, X, sstep(0.4, 1, p));
-    drawLabels((j) => ({ xf: X, op: j === b ? sstep(0.4, 1, p) : 0 }));
-    drawBarAndReadout(b);
-    syncControls(b, false);
-  }
-  const restoreOrder = () => { for (const s of scenes) world.append(s.g); };
-
-  // ================================================================ interaction
-  let anim = null;           // current gsap tween/timeline (zoom moves and the tour)
-  let animTarget = null;
-  let touring = false;
-  let settleTimer = 0;
-  const rm = () => ctx.reducedMotion;
-
-  function kill() {
-    if (anim) { anim.kill(); anim = null; }
-    animTarget = null;
-  }
+  // ---------------------------------------------------------------- moves
+  function kill() { if (anim) { anim.kill(); anim = null; } animTarget = null; }
+  // one handle for the figure's lifetime: it pauses, resumes and stops whichever move is current
+  ctx.track({ pause() { anim?.pause(); }, resume() { anim?.resume(); }, stop() { kill(); } });
   function stopTour(user = false) {
     if (!touring) return;
     touring = false;
@@ -1685,69 +1313,69 @@ export default function mount(fig, ctx) {
     tourBtn.set(false);
     if (user) settleTo(Math.round(state.z));
   }
-  function userInput() { if (touring) stopTour(false); }
-  function announceSoon() {
+  function userInput() { if (touring) stopTour(false); names.hide(); }
+  // at rest on a stop: name cards follow, and the stop is announced
+  function landed() {
     clearTimeout(settleTimer);
     settleTimer = setTimeout(() => {
       const i = clamp(Math.round(state.z), 0, LAST);
-      if (Math.abs(state.z - i) < 0.02) ctx.announce(`Width of view ${STOPS[i].spoken}. ${steps[i].text || ''}`);
+      if (Math.abs(state.z - i) < 0.02 && !anim) { names.sync(); ctx.announce(`Width of view ${STOPS[i].spoken}. ${steps[i].text || ''}`); }
     }, 450);
   }
+  const instant = () => !ctx.visible || document.hidden;
+  function jumpTo(target) { kill(); blend = null; state.z = target; restoreOrder(); render(); names.sync(); landed(); }
   function goTo(target, { duration } = {}) {
     target = clamp(target, 0, LAST);
-    if (rm()) return rmJump(Math.round(target));
+    names.hide();
+    if (rm()) { rmJump(Math.round(target)); return; }
+    if (instant()) { jumpTo(target); return; }
     kill();
     const dz = Math.abs(target - state.z);
-    if (dz < 1e-4) { state.z = target; render(); announceSoon(); return; }
+    if (dz < 1e-4) { state.z = target; render(); landed(); return; }
     animTarget = target;
-    anim = gsap.to(state, {
-      z: target, duration: duration ?? Math.min(2.6, 0.7 + 0.55 * dz), ease: 'so.inOut',
-      onUpdate: () => render(),
-      onComplete: () => { anim = null; animTarget = null; render(); announceSoon(); },
-    });
+    anim = gsap.to(state, { z: target, duration: duration ?? Math.min(2.6, 0.7 + 0.55 * dz), ease: 'so.inOut', onUpdate: () => render(), onComplete: () => { anim = null; animTarget = null; render(); landed(); } });
   }
   function settleTo(target) {
     target = clamp(target, 0, LAST);
-    if (rm()) return rmJump(target);
+    if (rm()) { rmJump(target); return; }
+    if (instant()) { jumpTo(target); return; }
     kill();
-    if (Math.abs(target - state.z) < 1e-4) { state.z = target; render(); announceSoon(); return; }
+    if (Math.abs(target - state.z) < 1e-4) { state.z = target; render(); landed(); return; }
     animTarget = target;
-    anim = gsap.to(state, { z: target, duration: 0.35 + 0.5 * Math.abs(target - state.z), ease: 'so.out', onUpdate: () => render(), onComplete: () => { anim = null; animTarget = null; render(); announceSoon(); } });
+    anim = gsap.to(state, { z: target, duration: 0.35 + 0.5 * Math.abs(target - state.z), ease: 'so.out', onUpdate: () => render(), onComplete: () => { anim = null; animTarget = null; render(); landed(); } });
   }
   function step(dir) {
-    const base = animTarget ?? state.z;
-    const next = dir > 0 ? Math.floor(base + 1e-6) + 1 : Math.ceil(base - 1e-6) - 1;
-    goTo(clamp(next, 0, LAST));
+    const base = animTarget ?? (blend ? blend.b : state.z);
+    goTo(clamp(dir > 0 ? Math.floor(base + 1e-6) + 1 : Math.ceil(base - 1e-6) - 1, 0, LAST));
   }
   function rmJump(target) {
     kill();
+    names.hide();
     const from = clamp(Math.round(blend ? blend.b : state.z), 0, LAST);
     target = clamp(Math.round(target), 0, LAST);
     blend = null;
-    if (from === target) { state.z = target; restoreOrder(); render(); announceSoon(); return; }
-    blend = { a: from, b: target, p: 0 };
     state.z = target;
-    anim = gsap.to(blend, {
-      p: 1, duration: 0.32, ease: 'none',
-      onUpdate: () => render(),
-      onComplete: () => { anim = null; blend = null; restoreOrder(); render(); announceSoon(); },
-    });
+    if (from === target || instant()) { restoreOrder(); render(); names.sync(); landed(); return; }
+    blend = { a: from, b: target, p: 0 };
+    anim = gsap.to(blend, { p: 1, duration: 0.32, ease: 'none', onUpdate: () => render(), onComplete: () => { anim = null; blend = null; restoreOrder(); render(); landed(); } });
   }
   function startTour() {
     if (rm()) { tourBtn.set(false); return; }
     kill();
+    names.hide();
     touring = true;
     tourBtn.set(true);
-    const tl = gsap.timeline({ onUpdate: () => render(), onComplete: () => { anim = null; touring = false; tourBtn.set(false); render(); announceSoon(); } });
+    const tl = gsap.timeline({ onUpdate: () => render(), onComplete: () => { anim = null; touring = false; tourBtn.set(false); render(); landed(); } });
     let from = state.z;
     if (from > LAST - 0.02) { tl.to(state, { z: 0, duration: 2.2, ease: 'so.inOut' }).to({}, { duration: 1.0 }); from = 0; }
     let first = true;
     for (let k = Math.floor(from + 0.02) + 1; k <= LAST; k++) {
       if (!first) tl.to({}, { duration: 1.2 });
-      tl.to(state, { z: k, duration: 1.4 * (first ? Math.max(0.4, k - from) : 1), ease: 'so.inOut', onComplete: () => announceSoon() });
+      tl.to(state, { z: k, duration: 1.4 * (first ? Math.max(0.4, k - from) : 1), ease: 'so.inOut' });
       first = false;
     }
     anim = tl;
+    if (instant()) tl.progress(1);
   }
 
   // slider
@@ -1779,8 +1407,8 @@ export default function mount(fig, ctx) {
     goTo(clamp(t, 0, LAST));
   });
 
-  // horizontal drag on the stage (vertical swipes still scroll the page)
-  let drag = null;
+  // a horizontal drag on the stage zooms (vertical swipes still scroll the page); a drag is not a tap
+  let drag = null, dragged = 0;
   ctx.on(ctx.stage, 'pointerdown', (e) => {
     if (e.button !== 0 && e.pointerType === 'mouse') return;
     drag = { id: e.pointerId, x: e.clientX, y: e.clientY, z0: state.z, on: false };
@@ -1809,48 +1437,33 @@ export default function mount(fig, ctx) {
     const was = drag.on;
     drag = null;
     ctx.stage.classList.remove('is-dragging');
-    if (was && !rm()) settleTo(Math.round(state.z));
+    if (was) { dragged = performance.now(); if (!rm()) settleTo(Math.round(state.z)); }
   };
   ctx.on(ctx.stage, 'pointerup', endDrag);
   ctx.on(ctx.stage, 'pointercancel', endDrag);
   ctx.on(ctx.stage, 'lostpointercapture', endDrag);
+  ctx.stage.addEventListener('click', (e) => { if (performance.now() - dragged < 350) { e.stopPropagation(); e.preventDefault(); } }, { capture: true, signal: ctx.signal });
 
-  // reduced motion switched at runtime: stop the tour and land on a stop
+  // reduced motion switched while the page is open: stop the tour and land on a stop
   const syncRM = () => {
     tourBtn.el.hidden = rm();
     input.step = rm() ? '1' : 'any';
-    if (rm()) { if (touring) stopTour(false); kill(); blend = null; state.z = Math.round(state.z); restoreOrder(); render(); }
+    if (rm()) { if (touring) stopTour(false); kill(); blend = null; state.z = Math.round(state.z); restoreOrder(); render(); names.sync(); }
   };
-  const offRM = onReducedMotionChange(() => requestAnimationFrame(syncRM));
+  const mq = window.matchMedia?.('(prefers-reduced-motion: reduce)');
+  mq?.addEventListener?.('change', () => requestAnimationFrame(syncRM), { signal: ctx.signal });
+  ctx.onResize(() => { syncTicks(); });
 
-  // ------------------------------------------------------------ resize
-  ctx.onResize(({ compact }) => {
-    const want = compact ? 'compact' : 'wide';
-    if (want !== lay) {
-      lay = want;
-      applyLayout();
-      svg.setAttribute('viewBox', `0 0 ${VW} ${VH}`);
-      for (const s of scenes) s.tr = null;
-      lastBar = '';
-      for (const L of labels) if (L.w) L.w = {};
-      labelText();
-      ctx.refreshTextScale();
-    }
-    syncTicks();
-    render();
-  });
-
+  ctlReady = true;
   syncTicks();
   syncRM();
   render();
-  document.fonts?.ready.then(() => { for (const L of labels) L.w = {}; render(); });
+  names.sync();
 
-  // QA hook (tools/shot.mjs --eval): fig._s1.jump(3.5)
-  fig._s1 = { jump: (z) => { kill(); blend = null; state.z = clamp(z, 0, LAST); restoreOrder(); render(); }, goTo, get z() { return state.z; } };
+  // QA hook (tools/shot.mjs --eval): fig._s1.jump(3.5) shows any zoom value at once
+  fig._s1 = { jump: (z) => jumpTo(clamp(z, 0, LAST)), goTo, get z() { return state.z; } };
 
   return {
-    pause() { if (anim) anim.pause(); },
-    resume() { if (anim) anim.resume(); },
-    destroy() { kill(); clearTimeout(settleTimer); offRM?.(); delete fig._s1; },
+    destroy() { kill(); clearTimeout(settleTimer); names.hide(); delete fig._s1; },
   };
 }

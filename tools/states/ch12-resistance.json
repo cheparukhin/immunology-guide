@@ -1,0 +1,316 @@
+[
+ {
+  "name": "brake-on",
+  "actions": [],
+  "wait": 1200
+ },
+ {
+  "name": "brake-on-drug",
+  "actions": [
+   {
+    "click": "Add anti-PD-1",
+    "wait": 900
+   }
+  ],
+  "wait": 1200
+ },
+ {
+  "name": "brake-on-drug-off",
+  "actions": [
+   {
+    "click": "Add anti-PD-1",
+    "wait": 900
+   },
+   {
+    "click": "Add anti-PD-1",
+    "wait": 900
+   }
+  ],
+  "wait": 1200
+ },
+ {
+  "name": "nothing-new",
+  "actions": [
+   {
+    "eval": "const s=fig.querySelector('.r12-select'); s.value='nothing-new'; s.dispatchEvent(new Event('change'))",
+    "wait": 700
+   }
+  ],
+  "wait": 1200
+ },
+ {
+  "name": "nothing-new-drug",
+  "actions": [
+   {
+    "eval": "const s=fig.querySelector('.r12-select'); s.value='nothing-new'; s.dispatchEvent(new Event('change'))",
+    "wait": 700
+   },
+   {
+    "click": "Add anti-PD-1",
+    "wait": 900
+   }
+  ],
+  "wait": 1200
+ },
+ {
+  "name": "shop-window",
+  "actions": [
+   {
+    "eval": "const s=fig.querySelector('.r12-select'); s.value='shop-window'; s.dispatchEvent(new Event('change'))",
+    "wait": 700
+   }
+  ],
+  "wait": 1200
+ },
+ {
+  "name": "shop-window-drug",
+  "actions": [
+   {
+    "eval": "const s=fig.querySelector('.r12-select'); s.value='shop-window'; s.dispatchEvent(new Event('change'))",
+    "wait": 700
+   },
+   {
+    "click": "Add anti-PD-1",
+    "wait": 900
+   }
+  ],
+  "wait": 1200
+ },
+ {
+  "name": "deaf",
+  "actions": [
+   {
+    "eval": "const s=fig.querySelector('.r12-select'); s.value='deaf'; s.dispatchEvent(new Event('change'))",
+    "wait": 700
+   }
+  ],
+  "wait": 1200
+ },
+ {
+  "name": "deaf-drug",
+  "actions": [
+   {
+    "eval": "const s=fig.querySelector('.r12-select'); s.value='deaf'; s.dispatchEvent(new Event('change'))",
+    "wait": 700
+   },
+   {
+    "click": "Add anti-PD-1",
+    "wait": 900
+   }
+  ],
+  "wait": 1200
+ },
+ {
+  "name": "excluded",
+  "actions": [
+   {
+    "eval": "const s=fig.querySelector('.r12-select'); s.value='excluded'; s.dispatchEvent(new Event('change'))",
+    "wait": 700
+   }
+  ],
+  "wait": 1200
+ },
+ {
+  "name": "excluded-drug",
+  "actions": [
+   {
+    "eval": "const s=fig.querySelector('.r12-select'); s.value='excluded'; s.dispatchEvent(new Event('change'))",
+    "wait": 700
+   },
+   {
+    "click": "Add anti-PD-1",
+    "wait": 900
+   }
+  ],
+  "wait": 1200
+ },
+ {
+  "name": "no-scouts",
+  "actions": [
+   {
+    "eval": "const s=fig.querySelector('.r12-select'); s.value='no-scouts'; s.dispatchEvent(new Event('change'))",
+    "wait": 700
+   }
+  ],
+  "wait": 1200
+ },
+ {
+  "name": "no-scouts-drug",
+  "actions": [
+   {
+    "eval": "const s=fig.querySelector('.r12-select'); s.value='no-scouts'; s.dispatchEvent(new Event('change'))",
+    "wait": 700
+   },
+   {
+    "click": "Add anti-PD-1",
+    "wait": 900
+   }
+  ],
+  "wait": 1200
+ },
+ {
+  "name": "host",
+  "actions": [
+   {
+    "eval": "const s=fig.querySelector('.r12-select'); s.value='host'; s.dispatchEvent(new Event('change'))",
+    "wait": 700
+   }
+  ],
+  "wait": 1200
+ },
+ {
+  "name": "host-drug",
+  "actions": [
+   {
+    "eval": "const s=fig.querySelector('.r12-select'); s.value='host'; s.dispatchEvent(new Event('change'))",
+    "wait": 700
+   },
+   {
+    "click": "Add anti-PD-1",
+    "wait": 900
+   }
+  ],
+  "wait": 1200
+ },
+ {
+  "name": "shop-window-nk",
+  "actions": [
+   {
+    "eval": "const s=fig.querySelector('.r12-select'); s.value='shop-window'; s.dispatchEvent(new Event('change'))",
+    "wait": 700
+   },
+   {
+    "click": "Who else could detect it?",
+    "wait": 900
+   }
+  ],
+  "wait": 1200
+ },
+ {
+  "name": "shop-window-nk-replay",
+  "actions": [
+   {
+    "eval": "const s=fig.querySelector('.r12-select'); s.value='shop-window'; s.dispatchEvent(new Event('change'))",
+    "wait": 700
+   },
+   {
+    "click": "Who else could detect it?",
+    "wait": 900
+   },
+   {
+    "click": "Replay",
+    "wait": 900
+   }
+  ],
+  "wait": 1200
+ },
+ {
+  "name": "deaf-after-drug-chip-change",
+  "actions": [
+   {
+    "click": "Add anti-PD-1",
+    "wait": 900
+   },
+   {
+    "eval": "const s=fig.querySelector('.r12-select'); s.value='deaf'; s.dispatchEvent(new Event('change'))",
+    "wait": 700
+   }
+  ],
+  "wait": 1200
+ },
+ {
+  "name": "keyboard-arrow-to-nothing-new",
+  "actions": [
+   {
+    "key": "ArrowRight",
+    "focus": ".r12-chips [role=radio][aria-checked=true]",
+    "wait": 800
+   }
+  ],
+  "wait": 1200,
+  "viewports": [
+   "desktop",
+   "tablet"
+  ]
+ },
+ {
+  "name": "tap-pdl1",
+  "actions": [
+   {
+    "eval": "const n=[...fig.querySelectorAll('[data-kind=\"pdl1\"]')].find((e)=>{const b=e.getBoundingClientRect();return b.width>0&&getComputedStyle(e).visibility!=='hidden'&&!e.closest('[style*=\"hidden\"]')}); if(n) n.dispatchEvent(new MouseEvent('click',{bubbles:true}))",
+    "wait": 600
+   }
+  ],
+  "wait": 1000
+ },
+ {
+  "name": "shop-window-tap-stress",
+  "actions": [
+   {
+    "eval": "const s=fig.querySelector('.r12-select'); s.value='shop-window'; s.dispatchEvent(new Event('change'))",
+    "wait": 700
+   },
+   {
+    "eval": "const n=[...fig.querySelectorAll('[data-kind=\"stress\"]')].find((e)=>{const b=e.getBoundingClientRect();return b.width>0&&getComputedStyle(e).visibility!=='hidden'&&!e.closest('[style*=\"hidden\"]')}); if(n) n.dispatchEvent(new MouseEvent('click',{bubbles:true}))",
+    "wait": 600
+   }
+  ],
+  "wait": 1000
+ },
+ {
+  "name": "key-name-tcell",
+  "actions": [
+   {
+    "eval": "const n=fig.querySelector('[data-kind=\"tcell\"][tabindex]'); if (n) { n.focus(); n.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })); }",
+    "wait": 600
+   }
+  ],
+  "wait": 1000
+ },
+ {
+  "name": "nothing-new-replay",
+  "actions": [
+   {
+    "eval": "const s=fig.querySelector('.r12-select'); s.value='nothing-new'; s.dispatchEvent(new Event('change'))",
+    "wait": 700
+   },
+   {
+    "click": "Replay",
+    "wait": 900
+   }
+  ],
+  "wait": 1200
+ },
+ {
+  "name": "deaf-replay",
+  "actions": [
+   {
+    "eval": "const s=fig.querySelector('.r12-select'); s.value='deaf'; s.dispatchEvent(new Event('change'))",
+    "wait": 700
+   },
+   {
+    "click": "Replay",
+    "wait": 900
+   }
+  ],
+  "wait": 1200
+ },
+ {
+  "name": "excluded-drug-off",
+  "actions": [
+   {
+    "eval": "const s=fig.querySelector('.r12-select'); s.value='excluded'; s.dispatchEvent(new Event('change'))",
+    "wait": 700
+   },
+   {
+    "click": "Add anti-PD-1",
+    "wait": 900
+   },
+   {
+    "click": "Add anti-PD-1",
+    "wait": 900
+   }
+  ],
+  "wait": 1200
+ }
+]

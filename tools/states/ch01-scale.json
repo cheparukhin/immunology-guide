@@ -1,0 +1,508 @@
+[
+ {
+  "name": "s1-hand",
+  "actions": [],
+  "wait": 1200
+ },
+ {
+  "name": "s2-fingertip",
+  "actions": [
+   {
+    "click": "Zoom in one step",
+    "wait": 3200
+   }
+  ],
+  "wait": 1200
+ },
+ {
+  "name": "s3-skin-slice",
+  "actions": [
+   {
+    "click": "Zoom in one step",
+    "wait": 300
+   },
+   {
+    "click": "Zoom in one step",
+    "wait": 3200
+   }
+  ],
+  "wait": 1200
+ },
+ {
+  "name": "s4-cells",
+  "actions": [
+   {
+    "click": "Zoom in one step",
+    "wait": 300
+   },
+   {
+    "click": "Zoom in one step",
+    "wait": 300
+   },
+   {
+    "click": "Zoom in one step",
+    "wait": 3200
+   }
+  ],
+  "wait": 1200
+ },
+ {
+  "name": "s5-t-cell-bacterium",
+  "actions": [
+   {
+    "click": "Zoom in one step",
+    "wait": 300
+   },
+   {
+    "click": "Zoom in one step",
+    "wait": 300
+   },
+   {
+    "click": "Zoom in one step",
+    "wait": 300
+   },
+   {
+    "click": "Zoom in one step",
+    "wait": 3200
+   }
+  ],
+  "wait": 1200
+ },
+ {
+  "name": "s6-viruses",
+  "actions": [
+   {
+    "click": "Zoom in one step",
+    "wait": 300
+   },
+   {
+    "click": "Zoom in one step",
+    "wait": 300
+   },
+   {
+    "click": "Zoom in one step",
+    "wait": 300
+   },
+   {
+    "click": "Zoom in one step",
+    "wait": 300
+   },
+   {
+    "click": "Zoom in one step",
+    "wait": 3200
+   }
+  ],
+  "wait": 1200
+ },
+ {
+  "name": "s7-spikes-antibodies",
+  "actions": [
+   {
+    "click": "Zoom in one step",
+    "wait": 300
+   },
+   {
+    "click": "Zoom in one step",
+    "wait": 300
+   },
+   {
+    "click": "Zoom in one step",
+    "wait": 300
+   },
+   {
+    "click": "Zoom in one step",
+    "wait": 300
+   },
+   {
+    "click": "Zoom in one step",
+    "wait": 300
+   },
+   {
+    "click": "Zoom in one step",
+    "wait": 3200
+   }
+  ],
+  "wait": 1200
+ },
+ {
+  "name": "s8-contact",
+  "actions": [
+   {
+    "click": "Zoom in one step",
+    "wait": 300
+   },
+   {
+    "click": "Zoom in one step",
+    "wait": 300
+   },
+   {
+    "click": "Zoom in one step",
+    "wait": 300
+   },
+   {
+    "click": "Zoom in one step",
+    "wait": 300
+   },
+   {
+    "click": "Zoom in one step",
+    "wait": 300
+   },
+   {
+    "click": "Zoom in one step",
+    "wait": 300
+   },
+   {
+    "click": "Zoom in one step",
+    "wait": 3200
+   }
+  ],
+  "wait": 1200
+ },
+ {
+  "name": "zoom-s3-to-s4",
+  "actions": [
+   {
+    "eval": "if (fig._s1) fig._s1.jump(2.5); else { const r = fig.querySelector('input[type=range]'); r.value = '2.5'; r.dispatchEvent(new Event('input', { bubbles: true })); }",
+    "wait": 800
+   }
+  ],
+  "wait": 1000
+ },
+ {
+  "name": "zoom-s5-to-s6",
+  "actions": [
+   {
+    "eval": "if (fig._s1) fig._s1.jump(4.55); else { const r = fig.querySelector('input[type=range]'); r.value = '4.55'; r.dispatchEvent(new Event('input', { bubbles: true })); }",
+    "wait": 800
+   }
+  ],
+  "wait": 1000
+ },
+ {
+  "name": "zoom-s6-to-s7",
+  "actions": [
+   {
+    "eval": "if (fig._s1) fig._s1.jump(5.6); else { const r = fig.querySelector('input[type=range]'); r.value = '5.6'; r.dispatchEvent(new Event('input', { bubbles: true })); }",
+    "wait": 800
+   }
+  ],
+  "wait": 1000
+ },
+ {
+  "name": "zoom-s7-to-s8",
+  "actions": [
+   {
+    "eval": "if (fig._s1) fig._s1.jump(6.7); else { const r = fig.querySelector('input[type=range]'); r.value = '6.7'; r.dispatchEvent(new Event('input', { bubbles: true })); }",
+    "wait": 800
+   }
+  ],
+  "wait": 1000
+ },
+ {
+  "name": "back-s4-to-s3",
+  "actions": [
+   {
+    "click": "Zoom in one step",
+    "wait": 300
+   },
+   {
+    "click": "Zoom in one step",
+    "wait": 300
+   },
+   {
+    "click": "Zoom in one step",
+    "wait": 3200
+   },
+   {
+    "click": "Zoom out one step",
+    "wait": 3000
+   }
+  ],
+  "wait": 1200
+ },
+ {
+  "name": "back-s8-to-s7",
+  "actions": [
+   {
+    "click": "Zoom in one step",
+    "wait": 300
+   },
+   {
+    "click": "Zoom in one step",
+    "wait": 300
+   },
+   {
+    "click": "Zoom in one step",
+    "wait": 300
+   },
+   {
+    "click": "Zoom in one step",
+    "wait": 300
+   },
+   {
+    "click": "Zoom in one step",
+    "wait": 300
+   },
+   {
+    "click": "Zoom in one step",
+    "wait": 300
+   },
+   {
+    "click": "Zoom in one step",
+    "wait": 3200
+   },
+   {
+    "click": "Zoom out one step",
+    "wait": 3000
+   }
+  ],
+  "wait": 1200
+ },
+ {
+  "name": "tick-jump-s1-to-s5",
+  "actions": [
+   {
+    "click": "Zoom to 10 micrometers across",
+    "wait": 3500
+   }
+  ],
+  "wait": 1200
+ },
+ {
+  "name": "tick-jump-s7-to-s3",
+  "actions": [
+   {
+    "click": "Zoom to 100 nanometers across",
+    "wait": 3500
+   },
+   {
+    "click": "Zoom to 1 millimeter across",
+    "wait": 3500
+   }
+  ],
+  "wait": 1200
+ },
+ {
+  "name": "key-end-s8",
+  "actions": [
+   {
+    "key": "End",
+    "focus": "input[type=range]",
+    "wait": 3500
+   }
+  ],
+  "wait": 1200
+ },
+ {
+  "name": "key-home-from-s6",
+  "actions": [
+   {
+    "click": "Zoom in one step",
+    "wait": 300
+   },
+   {
+    "click": "Zoom in one step",
+    "wait": 300
+   },
+   {
+    "click": "Zoom in one step",
+    "wait": 300
+   },
+   {
+    "click": "Zoom in one step",
+    "wait": 300
+   },
+   {
+    "click": "Zoom in one step",
+    "wait": 3200
+   },
+   {
+    "key": "Home",
+    "focus": "input[type=range]",
+    "wait": 3500
+   }
+  ],
+  "wait": 1200
+ },
+ {
+  "name": "tall-s1",
+  "actions": [
+   {
+    "click": "What if a T cell were your height?",
+    "wait": 800
+   }
+  ],
+  "wait": 1000
+ },
+ {
+  "name": "tall-s4",
+  "actions": [
+   {
+    "click": "Zoom in one step",
+    "wait": 300
+   },
+   {
+    "click": "Zoom in one step",
+    "wait": 300
+   },
+   {
+    "click": "Zoom in one step",
+    "wait": 3200
+   },
+   {
+    "click": "What if a T cell were your height?",
+    "wait": 800
+   }
+  ],
+  "wait": 1000
+ },
+ {
+  "name": "tall-s7",
+  "actions": [
+   {
+    "click": "Zoom in one step",
+    "wait": 300
+   },
+   {
+    "click": "Zoom in one step",
+    "wait": 300
+   },
+   {
+    "click": "Zoom in one step",
+    "wait": 300
+   },
+   {
+    "click": "Zoom in one step",
+    "wait": 300
+   },
+   {
+    "click": "Zoom in one step",
+    "wait": 300
+   },
+   {
+    "click": "Zoom in one step",
+    "wait": 3200
+   },
+   {
+    "click": "What if a T cell were your height?",
+    "wait": 800
+   }
+  ],
+  "wait": 1000
+ },
+ {
+  "name": "name-bm-s4",
+  "actions": [
+   {
+    "eval": "fig._s1.jump(3)",
+    "wait": 900
+   },
+   {
+    "key": "Enter",
+    "focus": "[data-sc=\"bm\"][tabindex=\"0\"]",
+    "wait": 1200
+   }
+  ],
+  "wait": 1000
+ },
+ {
+  "name": "name-nucleus-s5",
+  "actions": [
+   {
+    "eval": "fig._s1.jump(4)",
+    "wait": 900
+   },
+   {
+    "key": "Enter",
+    "focus": "[data-sc=\"nucleus\"][tabindex=\"0\"]",
+    "wait": 1200
+   }
+  ],
+  "wait": 1000
+ },
+ {
+  "name": "name-villi-s5",
+  "actions": [
+   {
+    "eval": "fig._s1.jump(4)",
+    "wait": 900
+   },
+   {
+    "key": "Enter",
+    "focus": "[data-sc=\"villi\"][tabindex=\"0\"]",
+    "wait": 1200
+   }
+  ],
+  "wait": 1000
+ },
+ {
+  "name": "name-hinge-s7",
+  "actions": [
+   {
+    "eval": "fig._s1.jump(6)",
+    "wait": 900
+   },
+   {
+    "key": "Enter",
+    "focus": "[data-sc=\"hinge\"][tabindex=\"0\"]",
+    "wait": 1200
+   }
+  ],
+  "wait": 1000
+ },
+ {
+  "name": "name-aa-s8",
+  "actions": [
+   {
+    "eval": "fig._s1.jump(7)",
+    "wait": 900
+   },
+   {
+    "key": "Enter",
+    "focus": "[data-sc=\"aa\"][tabindex=\"0\"]",
+    "wait": 1200
+   }
+  ],
+  "wait": 1000
+ },
+ {
+  "name": "zoom-s1-to-s2",
+  "actions": [
+   {
+    "eval": "if (fig._s1) fig._s1.jump(0.8); else { const r = fig.querySelector('input[type=range]'); r.value = '0.8'; r.dispatchEvent(new Event('input', { bubbles: true })); }",
+    "wait": 800
+   }
+  ],
+  "wait": 1000
+ },
+ {
+  "name": "zoom-s2-to-s3",
+  "actions": [
+   {
+    "eval": "if (fig._s1) fig._s1.jump(1.6); else { const r = fig.querySelector('input[type=range]'); r.value = '1.6'; r.dispatchEvent(new Event('input', { bubbles: true })); }",
+    "wait": 800
+   }
+  ],
+  "wait": 1000
+ },
+ {
+  "name": "zoom-s4-to-s5",
+  "actions": [
+   {
+    "eval": "if (fig._s1) fig._s1.jump(3.6); else { const r = fig.querySelector('input[type=range]'); r.value = '3.6'; r.dispatchEvent(new Event('input', { bubbles: true })); }",
+    "wait": 800
+   }
+  ],
+  "wait": 1000
+ },
+ {
+  "name": "drag-stage",
+  "actions": [
+   {
+    "eval": "(() => { const st = fig.querySelector('.fig__stage'); const r = st.getBoundingClientRect(); const y = r.top + r.height * 0.5; const ev = (t, x) => st.dispatchEvent(new PointerEvent(t, { bubbles: true, pointerId: 7, pointerType: 'mouse', button: 0, clientX: x, clientY: y })); ev('pointerdown', r.left + 40); ev('pointermove', r.left + 60); ev('pointermove', r.left + 40 + r.width * 0.42); ev('pointerup', r.left + 40 + r.width * 0.42); })()",
+    "wait": 2600
+   }
+  ],
+  "wait": 1200
+ }
+]

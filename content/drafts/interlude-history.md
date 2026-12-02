@@ -5,6 +5,7 @@ subtitle: A century of inconsistent results, from Coley's bacterial toxins onwar
 part: Interlude
 reading_time: 13
 hero: int-hero
+hero_stage: focus
 ---
 
 In 1890 William Coley, a 28-year-old surgeon in New York, treated 17-year-old Bessie Dashiell for a painful swelling in her hand that turned out to be bone cancer. He amputated her forearm, but the cancer had already spread, and she died within ten weeks.[^1]

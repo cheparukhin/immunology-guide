@@ -5,6 +5,7 @@ subtitle: An antibody can only bind. Medicine has turned that one property into 
 part: III
 reading_time: 24
 hero: ch09-hero
+hero_stage: focus
 ---
 
 Many of the drugs on a modern cancer ward share an ending: trastuzumab, rituximab, pembrolizumab, tarlatamab. The suffix *-mab* stands for **m**onoclonal **a**nti**b**ody. In 2025 alone, 19 new antibody drugs, for cancer and many other diseases, won their first approval somewhere in the world.[^1]
@@ -39,74 +40,27 @@ Humanization lowers the risk of an immune reaction without removing it: even a f
 title: From mouse to human, one part at a time
 goal: After using this, the reader understands that an antibody's grip lives in six small loops at each arm tip, so engineers could replace the rest with human parts without losing the target, and that the drug's name records how much was replaced.
 kind: explorer
-stage: dark
+stage: focus
 spec: |
-  ONE IDEA: the grip lives in six tiny loops; everything else is a swappable frame. Keep the screen calm:
-  one antibody, one magnifier, one slider, a name chip and two meters. No extra modes.
-  SHARED ART: built in the same task as ch03-antibody (FIGURE-AUDIT §2.I). The antibody is the library
-  antibody() at high detail (12 domains), variant 'therapeutic' (gold, white outline). Mouse-derived parts
-  use the library's origin:'mouse' rendering (slate plus hatch). Stage tags (top right, t-caps):
-  "Illustrative" (the meters are a teaching model, not measurements) and "Not to scale".
+  Drawn in Focus on the kit (FIGURE-AUDIT §2.I with ch03-antibody, which owns what the Fc recruits; §4 rules 4, 9, 10, 17, 19, 22). Stage tags "Illustrative" and "Not to scale". One idea: the binding site is six short loops at each arm's end, so everything else is a frame that engineers could swap for human parts without losing the target; fewer mouse parts leave fewer surfaces for the patient's antibodies, never none; the name records the stage.
 
-  LAYOUT (desktop, landscape viewBox ~960x540):
-  - Center-left: the antibody upright as a Y (arms ~60° apart, stem down). At upper right, a strip of
-    cancer-cell membrane (library cancer-cell edge) runs diagonally, carrying one target: library antigen()
-    on a stalk, generic circle head. The tip of the antibody's right arm caps the target head at all times;
-    the stem points away. Only two text labels on the antibody: "tip" and "stem".
-  - Right of the antibody, just below the target: a permanent circular MAGNIFIER inset (~180 px) joined
-    to the right arm tip by two thin lines that do not cross the antibody. Inside it: that tip enlarged,
-    with six small finger-like loops (three on the heavy chain, three on the light chain) closing around
-    the target head. Caption under the inset: "six loops do the gripping".
-  - Beside the stage (HTML panel, right on desktop): the name chip, then two meters.
-  - Bottom: a 4-stop slider, also usable as 4 buttons: "Mouse · Chimeric · Humanized · Fully human".
-    Tiny year under each stop: 1986 · 1994 · 1997 · 2002, with a footnote: "Year of the first US approval
-    of this kind of antibody, for any disease."
+  THE DRUG: one drug IgG at full domain size (12 domains: VH and CH1 beside VL and CL on each arm, CH2 and CH3 pairs in the Fc; each heavy chain's own hinge strand, joined by disulfide bonds), ink outline and the kit's drug sign, a dark hinge (rule 9), upright as a Y. The end of its right arm sits on the target, a circle-headed protein on a stalk from the cancer cell's membrane above; it never moves. Mouse parts take the mouse tone plus a hatch, human parts the antibody's sand. Six short loops (three per chain) on each arm's end form the binding site; on the bound end four lie under the target's head and two beside it.
 
-  THE ANTIBODY (library art already draws this; the builder must not simplify it): two heavy and two
-  light chains; each arm = 4 domains (two variable domains at the tip, two constant below), stem = 4
-  constant domains; 12 in total. The six loops sit at the very outer end of each arm (both arms have
-  them; only the right arm touches the target). Never draw binding anywhere else.
+  THE PATIENT'S ANTIBODIES: natural antibodies (umber outline, no knot), the same molecule at the same scale, pale, each binding a mouse part with the loops of one arm: five at mouse (both arms, the hinge region, the stem), two at chimeric (the variable regions), one at humanized (the free arm's mouse loops), one paler at fully human (its loops are a shape new to the body). Never on the bound arm's end (an antibody there would block binding). An antibody whose footing turns human backs out along its arm.
 
-  STATES (slider). Morph by sweeping gold upward from the stem to the tips over ~0.8 s. The gripping tip
-  never moves or loosens, and the magnifier keeps showing the same grip.
-  1. Mouse: all 12 domains and all loops mouse-rendered.
-  2. Chimeric: the 4 variable domains (2 per arm, at the tips) mouse-rendered; the 8 constant domains gold.
-  3. Humanized: all domains gold; only the 6 loops per arm mouse-rendered, plus 2–3 tiny mouse specks in
-     the frame right next to the loops (the "supporting mouse building blocks"); the magnifier shows these.
-  4. Fully human: everything gold.
+  LOUPE: on the bound end, the six loops round the target's head, the same in the first three stops; at fully human a new antibody's own loops, a different set, in the antibody's ochre.
 
-  NAME CHIP (large; the source letters bold AND underlined, never color only):
-  1. "ibritum·**o**·mab" (ibritumomab) 2. "ritu·**xi**·mab" (rituximab) 3. "trastu·**zu**·mab" (trastuzumab)
-  4. "daratum·**u**·mab" (daratumumab). Under it, one line: "-o- mouse · -xi- chimeric · -zu- humanized ·
-  -u- human". Footnote: "Names chosen since 2017 drop these letters. See 'Go deeper'."
+  ON THE STAGE: what is still mouse (over the cleft) and what is human (beside the stem); "Anti-drug antibodies, the patient's own: they bind mouse protein and clear the drug"; in the loupe "Six mouse loops form the binding site", "Target" and, at humanized, "A few mouse amino acids hold the loops in shape"; from the first change, "Example of this kind" over the drug's name (ibritum·o·mab, ritu·xi·mab, trastu·zu·mab, daratum·u·mab; the source letters heavy and underlined) and two word meters: "Binding to the target" Strong at every stop, "Typical immune reaction to this kind" High · Medium · Low · Low; "Illustrative, not measured".
 
-  METERS (HTML, horizontal bars with word values, no numbers):
-  - "Grip on the target": FULL at every stop, the same bar. This constancy is the point.
-  - "Patient's immune reaction against the drug": High · Lower · Low · Low (never zero).
-
-  THE ONE ANIMATION (makes meter 2 visible): small anti-drug antibodies (natural antibodies: library
-  antibody(), gold with NO outline, about 1/5 the drug's size; the first carries a tiny label "anti-drug
-  antibody") drift in from the left and stick mainly to mouse-rendered parts. Mouse: ~10 stick all over
-  within 3 s. Chimeric: ~4, on the arm tips. Humanized: 1–2, at the loops. Fully human: now and then a
-  single one sticks at a (gold) loop, to show that even a fully human antibody's unique tips can be
-  recognized.
-
-  PROGRESSIVE DISCLOSURE: on load, show the Mouse state, the antibody, the magnifier and caption 1. The
-  name chip and meters fade in the first time the reader moves the slider.
-
-  MOBILE (≤ 480 px): portrait viewBox (~360x560). Antibody upper center with the target at its upper
-  right, magnifier as a smaller circle at its lower right, name chip below, slider (4 tap targets ≥ 44 px),
-  then the two meters.
-  REDUCED MOTION: jump between states; show anti-drug antibodies already stuck in place.
-  DO NOT: simplify the antibody below 12 domains; put binding at the stem; show any immune-cell
-  recruitment (this figure is only about the grip and the immune reaction); show "zero" reaction for
-  fully human; faces or eyes.
+  CONTROLS: a four-stop slider, also four buttons: Mouse 1986 · Chimeric 1994 (a fragment) · Humanized 1997 · Fully human 2002. Notes: "Year of the first US approval of this kind of antibody, for any disease. The example drugs bind different targets; the reaction is typical of the kind." and the source letters (-o- mouse, -xi- chimeric, -zu- humanized, -u- human), with "Names chosen since 2017 drop these letters". A change recolours the domains in place, stem first, arm ends last (about 0.8 s). Hover, tap or keyboard names each part.
+  LAYOUTS: desktop, the drug left of centre and the loupe right; tablet and phone, the loupe beside the stem, the name and meters below.
+  REDUCED MOTION: each stop lands at once.
 steps:
-  1. Mouse (-o-, as in ibritumomab): every part is mouse protein. The tip binds the target well, but anti-drug antibodies bind all over the molecule.
+  1. Mouse (-o-, as in ibritumomab): every part is mouse protein. The tip binds the target well, but within weeks anti-drug antibodies bind all over the molecule.
   2. Chimeric (-xi-, as in rituximab): human constant regions replace the mouse's, leaving mouse protein only in the variable regions at the arm tips. Binding to the target is unchanged, and fewer anti-drug antibodies attach.
-  3. Humanized (-zu-, as in trastuzumab): only the six loops in the magnifier, plus a few supporting amino acids beside them, are still mouse. Binding is still unchanged.
-  4. Fully human (-u-, as in daratumumab): no mouse parts remain. Now and then an anti-drug antibody still attaches at the tips, whose shape is new to the body.
-alt: A Y-shaped antibody binds a target on a cancer cell with the end of one arm; a magnifier shows the six small loops (CDRs) that contact the target. A slider replaces mouse-derived parts (slate, hatched) with human parts (gold) in four stages: mouse, chimeric, humanized and fully human. Binding never changes, fewer anti-drug antibodies attach at each stage, and the example drug name changes from ibritumomab to rituximab, trastuzumab and daratumumab.
+  3. Humanized (-zu-, as in trastuzumab): only the six loops at each arm's end (one set is magnified), plus a few supporting amino acids beside them, are still mouse. The supports keep the loops in shape, so binding holds.
+  4. Fully human (-u-, as in daratumumab): a new antibody picked from human antibody genes, so it contains no mouse protein. Now and then an anti-drug antibody still attaches at the tips, whose shape is new to the body.
+alt: A Y-shaped drug antibody binds a target on a cancer cell with the end of one arm; a magnifier shows the six short loops (CDRs) there that form the binding site. A slider replaces mouse-derived parts (slate, hatched) with human parts (sand) in four stages: mouse, chimeric, humanized and fully human. Binding stays strong, the patient's own antibodies, which bind only mouse parts, fall from five to one, and the example drug's name changes from ibritumomab to rituximab, trastuzumab and daratumumab.
 :::
 
 :::deep-dive Reading a -mab's name, and why new antibodies no longer end in -mab
@@ -142,52 +96,20 @@ In a 2008 analysis of a cetuximab trial, patients whose tumors had normal KRAS l
 title: When blocking the receptor stops working
 goal: After using this, the reader understands that an antibody blocking a growth receptor silences the "divide" signal only if nothing further down the chain is stuck on, which is why cetuximab fails in tumors with mutant KRAS.
 kind: explorer
-stage: dark
+stage: focus
 spec: |
-  ONE IDEA, FOUR STATES (2 × 2): drug off/on × KRAS normal/mutant. No counters, no extra labels.
-  Stage tags: "Illustrative" and "Not to scale".
-
-  SCENE (landscape viewBox ~900x500; portrait on mobile):
-  - A stretch of cancer-cell membrane runs horizontally across the upper third (cancer-cell violet).
-    Outside = above, inside = below.
-  - Three EGFR receptors span the membrane. EGFR is the one bespoke receptor in the book (FIGURE-AUDIT
-    §4.4): a two-lobed antenna above, a thin line through the membrane, a small box below. Label one
-    "EGFR (receptor)". HER2 is NOT used here (it has no signal molecule to block).
-  - Growth-factor molecules (small sand-colored dots; label one "growth factor") drift down and dock on
-    the antennas.
-  - Below the membrane, a "wire": a vertical chain of three beads. Only the first bead, sitting right
-    against the inner face of the membrane, is labeled "KRAS"; the other two are unlabeled ("relay
-    proteins" on hover). The chain ends at a nucleus outline near the bottom, which holds a round lamp
-    labeled "DIVIDE": the library activating signalIcon (green-cyan "+" disc) when lit; gray outline when
-    off.
-  - When a receptor is triggered, a soft pulse runs down the chain and the lamp turns on (a gentle fade,
-    nothing flashes).
-
-  CONTROLS (HTML): toggle "Add cetuximab"; segmented "Tumor's KRAS: Normal | Mutant".
-  PROGRESSIVE DISCLOSURE: on load only "Add cetuximab" is shown (KRAS = Normal). After the reader has
-  switched cetuximab on once, the KRAS control fades in with a one-line prompt: "Now try a tumor whose
-  KRAS is mutated."
-
-  STATES AND VERBATIM CAPTIONS (aria-live):
-  a) Normal, no drug: growth factor docks, pulses run, lamp lights with each docking.
-     "A growth factor docks on EGFR, and a pulse runs down the chain inside the cell. The cell gets the message to divide."
-  b) Normal + cetuximab: drug antibodies (library antibody, variant 'therapeutic') cap the outer lobe of
-     each antenna with one arm tip, stems pointing away; growth-factor dots bounce off; no pulses; lamp dark.
-     "Cetuximab sits where the growth factor would land. No docking, no pulse, no message to divide."
-  c) Mutant, no drug: the KRAS bead glows steadily and shows a small toggle-switch glyph jammed in the ON
-     position with the label "stuck on" (never a padlock, which reads as "off"); pulses run from KRAS
-     downward nonstop; lamp lit continuously.
-     "This tumor's KRAS is mutated and stuck on. It sends the divide signal nonstop, whatever happens at the receptor."
-  d) Mutant + cetuximab: receptors capped, growth factor bouncing off, BUT KRAS still glowing and the lamp
-     still lit; a recognition-style ring (not a flash) pulses once around the KRAS bead.
-     "Cetuximab still blocks the receptor, but it no longer matters: the signal starts below the blockade. That is why colorectal tumors are tested for RAS mutations before this drug is used."
-
-  FOOTNOTE (small, always visible): "Simplified: real cells split this signal into several wires."
-  MOBILE: portrait viewBox (~360x520); membrane near the top, wire vertical below; controls stacked under
-  the stage as large toggles.
-  REDUCED MOTION: no drifting or pulses; show each state as a still with arrows (pulse path drawn as a
-  solid arrow when active) and the lamp on or off.
-alt: A cancer-cell membrane with EGFR receptors and, inside, a chain of relay proteins starting with KRAS that leads to a "divide" lamp in the nucleus. A growth factor binds and the lamp lights. Adding cetuximab binds and blocks the receptors, and the lamp goes dark. In a tumor with mutant KRAS, KRAS is locked in its active state and the lamp stays lit whether or not cetuximab blocks the receptors.
+  One route, from the cell surface to the nucleus, in four states (2 × 2): cetuximab off/on × KRAS normal/mutant. Molecular scale, tagged "Illustrative" and "Not to scale"; the note "Simplified: real cells have several parallel chains" stays on the stage in every state.
+  SCENE. A cancer cell's membrane across the stage, outside above. Two EGFR receptors (FIGURE-AUDIT §4 rule 4: the guide's only bespoke receptor), each an outer part with a cup for the growth factor (between domains I and III), one helix through the membrane and a kinase inside. With a growth factor (a small protein such as EGF or TGF-α, often made by the tumor; its own token, not a cytokine dot) in each cup, the two receptors pair and their kinases switch each other on. KRAS hangs from the membrane's inner face by its lipid anchor (the adaptors between it and the receptor are not drawn), no larger than one kinase lobe: a body and a lever, folded against the body when off, swung out when on. The lever stands for KRAS's switch regions. Two relay proteins (in reality RAF, MEK and ERK; named "further links in the chain", never "two") carry the signal through a nuclear pore to a gene. Each link of the route is a viridian arrow when the signal passes and a hairline when it does not; the "+" chips at the kinases and at the gene are filled (on) or dashed rings (off).
+  CONTROLS. Toggle "Add cetuximab" (off at load). Segmented "Tumor's KRAS: Normal | Mutant" appears once the drug has been switched on, with the prompt "Now try a tumor whose KRAS is mutated." (gone after KRAS is changed). The caption follows the state.
+  STATES. a) Normal, no drug: growth factors bound, receptors paired, every link lit: "Signal to divide". b) Normal + cetuximab: cetuximab, a chimeric IgG1 (mouse variable domains hatched, the drug knot on its hinge, its ordinary Fc pointing away and unlabelled), covers each cup; the growth factors wait outside behind a carmine ⊣ ("Blocked"), the receptors stand apart, KRAS's lever folds and every link is a hairline: "No signal to divide". c) Mutant, no drug: as a, the receptor end at full strength (it still signals; the mutation makes it redundant, not absent), but a segment of KRAS's own hinge is vermilion: the mutation, one changed amino acid (most often at codon 12 or 13), which props the lever out: "stuck on". d) Mutant + cetuximab: the receptors are blocked and silent, yet the signal starts at KRAS and reaches the gene.
+  This figure shows blocking only. Flagging belongs to ch03-antibody; cetuximab's Fc is ordinary and may also recruit NK cells. No numbers on the stage (the 40% and 9.5 vs 4.8 months stay in the text). No HER2.
+  Hover, tap or keyboard names each part: growth factor, EGFR, its kinases, KRAS and its mutation, relay proteins, the gene, cetuximab and its mouse-derived tips. Captions are the steps below, one per state: a, b, c, d.
+steps:
+  1. A growth factor binds EGFR, and a signal runs down the chain of relay proteins inside the cell. The cell gets the signal to divide.
+  2. Cetuximab covers the site where the growth factor would bind. The growth factor cannot bind, so the receptors stay silent: no signal to divide.
+  3. This tumor’s KRAS is mutated and stuck on. It sends the divide signal nonstop, whatever happens at the receptor.
+  4. Cetuximab still blocks the receptor, but it no longer matters: the signal starts below the blockade. That is why colorectal tumors are tested for RAS mutations before this drug is used.
+alt: A cancer cell's membrane with two EGFR receptors, and inside the cell a chain that runs from KRAS, anchored to the membrane, through a chain of relay proteins to a gene in the nucleus. With a growth factor bound to each receptor, the receptors pair and the signal runs down the chain to the gene: signal to divide. Cetuximab covers the site where the growth factor binds, the receptors stay apart and the whole chain falls silent. In a tumor with mutant KRAS, KRAS is stuck on: the signal starts at KRAS and reaches the gene whether or not cetuximab blocks the receptors.
 :::
 
 ### Mark: coating a cell for attack
@@ -240,62 +162,61 @@ A blocking antibody works only if its target *matters* to the cancer. An antibod
 
 :::figure ch09-adc
 title: Anatomy of an antibody–drug conjugate
-goal: After using this, the reader understands how an antibody–drug conjugate delivers its payload inside a cancer cell, and how a payload that can cross membranes also kills touching neighbors with little or no target, while cells out of reach survive.
+goal: After using this, the reader understands how an antibody–drug conjugate delivers its payload inside a cancer cell, and how a payload that can cross membranes also kills nearby cells with little or no target, while cells out of reach survive.
 kind: stepper
-stage: dark
+stage: focus
 spec: |
-  A 5-STEP STEPPER (ctx.ui.stepper, guided then free). Steps 1–4 run with T-DXd only and zoom in on one
-  cell. Step 5 zooms out to a small patch of cells and only then reveals one extra control (a T-DXd /
-  T-DM1 switch). No tallies or counts anywhere. Stage tags: "Not to scale" and "Illustrative".
+  A 5-STEP STEPPER (ctx.ui.stepper, guided then free), on the Focus plate. Steps 1–4 run with T-DXd only,
+  in one fixed cut-away of one HER2-rich cancer cell: its membrane a dome across the stage, its inside
+  pale, its nucleus to the right; a small whole cell top left is the same cell from outside, and it is
+  the one that dies. Step 5 is a patch of seven cells and only then reveals one extra control (a
+  T-DXd / T-DM1 switch, with Play). Stage tags: "Not to scale" and "Illustrative".
 
-  THE ADC ICON: a drug antibody (library antibody, variant 'therapeutic': gold, white outline) carrying
-  payloads drawn as the library `adc` hexagons (#E6F7FF). Never stars (stars mean danger signals) and no
-  radiation symbols. Each hexagon hangs on a short thin tether = the linker: drawn with a small notch if
-  cleavable (T-DXd), as a solid line if not (T-DM1). T-DXd carries 8 hexagons; T-DM1 3–4 (label "≈3.5 on
-  average"). Hexagons attach along the lower arms and the stem (the antibody's constant parts), NEVER at
-  the gripping tips. Footnote: "A payload molecule is a few hundred times lighter than the antibody."
+  THE ADC: the kit's drug IgG (sand, ink outline, the ink knot on its hinge) carrying payloads drawn as
+  the kit's warhead hexagons on short grey linkers. Never stars and no radiation symbols. T-DXd: 8
+  hexagons in a collar round the hinge (the interchain cysteines), on short linkers with a small
+  cleavable joint; key "≈8". T-DM1: 4 hexagons scattered over the constant domains on plain linkers
+  (key "≈3.5 payloads on average"). Never at the binding tips. Note under the caption: "A payload
+  molecule is a few hundred times lighter than the antibody."
 
-  TARGET: HER2 is the library antigen() on a stalk with a DIAMOND head (FIGURE-AUDIT §4.4). The antibody
-  caps a diamond head with one arm tip, stem pointing away.
+  TARGET: HER2 is the kit's antigen() on a stalk with a DIAMOND head (FIGURE-AUDIT §4.4). One arm tip
+  caps a diamond head, Fc pointing away.
 
-  STEPS 1–4 (one HER2-rich cancer cell; cancer-cell membrane across the lower half of the stage, cell
-  interior and nucleus below):
-  1 "Bind": several ADCs drift across the top from left to right; most pass by. One ADC's arm tip caps a
-    HER2 diamond; another binds nearby.
-  2 "Swallow": the membrane under the bound ADC dimples inward and pinches off; ADC + HER2 are now inside
-    a small bubble drifting into the cell.
-  3 "Release": the bubble fuses with a larger round sac (the lysosome; slightly acidic tint, small enzyme
-    glyphs). The linker notches snap and the hexagons float free.
-  4 "Kill": free hexagons move to the nucleus; a DNA strand there shows a break; the cell dies by the
-    shared kill grammar's dying sequence (shrink, blebs, fragments). Nothing explodes or flashes.
+  1 "Bind": the ADC arrives and caps one HER2 head; its payload is still tied on.
+  2 "Swallow": HER2 and the ADC, as one group, sit in an endosome, a closed ring of the cell's own
+    membrane; on wide stages a second pair sits in an open pocket (the membrane folding in); a lysosome
+    waits.
+  3 "Release": the lysosome merges in; proteases cut the linkers; the antibody pales; eight hexagons lie
+    loose, two already in the cytoplasm.
+  4 "Kill": the hexagons reach the nucleus; the DNA is broken at three gaps, a hexagon wedged in a
+    topoisomerase I clamp at each (the payload jams the enzyme; it is never drawn as a cutter); the
+    small cell turns apoptotic (shrink, blebs, condensed nucleus). Nothing explodes or flashes.
 
-  STEP 5 "Neighbors" (zoom out): a patch of 7 cancer cells. 3 HER2-rich (many diamonds), 2 HER2-poor (2–3
-  diamonds), 2 with no HER2 (no diamonds; small "0" badge). Arrangement matters: ONE "0" cell touches a
-  HER2-rich cell; the OTHER "0" cell sits at the edge, touching only the other "0" cell, so no dying cell
-  touches it. A segmented switch appears: "T-DXd | T-DM1" (default T-DXd). "Play" runs the scene:
-  - T-DXd: ADCs bind and enter the rich and poor cells; free hexagons pass straight through the membranes
-    of dying cells into their touching neighbors. The rich and poor cells die, and so does the "0" cell
-    that touches a dying cell. The edge "0" cell, touching no dying cell, SURVIVES. Hexagons reach only
-    touching neighbors, never distant cells.
-  - T-DM1: ADCs bind and enter mainly the rich cells; a small inset replays step 3 for T-DM1, showing the
-    antibody itself being digested and the hexagons coming free still attached to a short charged stub
-    (tiny "+" tag). In the patch, freed hexagons bump against the inside of the membrane and stay; the
-    HER2-rich cells die, the HER2-poor cells mostly survive, and both "0" cells survive.
-  Permanent small note under step 5: "Not shown: payload that leaks into the blood or is taken up by
+  STEP 5 "Neighbors": 7 cancer cells. 3 HER2-rich (nine diamonds), 2 HER2-low (two), one with no HER2
+  among the rich cells, and one with no HER2 two cell-widths from any loaded cell. Living cells are
+  deep, dead ones pale and shrunken, their HER2 kept. A loupe at the membrane between a HER2-rich cell
+  and its no-HER2 neighbor shows what the freed payload does there.
+  - T-DXd: bare hexagons in every cell of the cluster (four or five per rich cell, more than T-DM1
+    leaves there; fewer in the low ones; two in the no-HER2 neighbor), crossing membranes between them
+    and thinning out short of the far cell. The rich and low cells die, and so does the no-HER2
+    neighbor; the far cell survives.
+  - T-DM1: each hexagon keeps a stub of linker and the antibody's lysine (an ochre bead, the charge),
+    scattered through the cytoplasm of the cell that took it in, never touching a membrane: two or three
+    per rich cell, one per low cell, none outside. Only the rich cells die; the low cells survive (too
+    little drug gets in), and both no-HER2 cells survive.
+  Note under the caption at step 5: "Not shown: payload that leaks into the blood or is taken up by
   healthy organs, the main source of side effects such as lung inflammation."
 
-  MOBILE: portrait viewBox; Back / Next buttons and step dots in a bar under the stage; the T-DXd / T-DM1
-  switch appears under the stage at step 5 as two large buttons.
-  REDUCED MOTION: each step shows its end state as a still with arrows.
+  REDUCED MOTION: each step lands on its end state.
   DO NOT: put payloads on the arm tips; show the ADC killing distant cells; let every cell die; imply
   radioactivity; show any numbers of cells killed.
 steps:
-  1. An antibody–drug conjugate circulates in the blood until one of its arms binds HER2 on a cancer cell. The small hexagons attached to it by linkers are the payload, still joined to the antibody and harmless for now. Most of the dose never reaches the tumor at all.
-  2. The cell constantly takes parts of its own surface membrane inside. Here it internalizes HER2 with the drug still bound, enclosed in an endosome.
+  1. An antibody–drug conjugate circulates in the blood, seeps into the tumor and binds HER2 on a cancer cell with one of its arms. The small hexagons attached to it by linkers are the payload, still joined to the antibody and harmless for now. Most of the dose never reaches the tumor at all.
+  2. The cell keeps drawing patches of its surface membrane inside. HER2 goes in only slowly, but some is taken in with the drug still bound, enclosed in an endosome.
   3. The endosome fuses with a lysosome. Proteases there cleave the linker and release the payload.
-  4. The released payload reaches the nucleus and breaks the cell's DNA. The cell dies.
-  5. T-DXd's payload crosses membranes, so some escapes into touching neighbors and kills them too, even cancer cells with no HER2; a cell out of reach survives. This is the bystander effect. Switch to T-DM1: its linker is non-cleavable, so proteases digest the antibody instead, and the released payload keeps a charged fragment of linker that traps it inside the first cell.
-alt: A step-by-step animation of an antibody–drug conjugate. A gold antibody carrying small payload hexagons binds HER2 on a cancer cell, is internalized in an endosome, and is degraded in a lysosome; the payload is released and breaks the cell's DNA. In a patch of cells with high, low and no HER2, trastuzumab deruxtecan's payload spreads into touching neighbors and kills a HER2-negative cell next to a dying one, while a HER2-negative cell out of reach survives; with trastuzumab emtansine the payload stays trapped and only HER2-rich cells die.
+  4. The released payload reaches the nucleus and jams an enzyme that cuts and reseals DNA, so breaks build up. The cell dies.
+  5. T-DXd's payload crosses membranes, so some escapes into nearby cells and kills them too, even cancer cells with no HER2; a cell out of reach survives. This is the bystander effect. Switch to T-DM1: its linker cannot be cut, so the payload comes free only when proteases digest the antibody, and it keeps its linker and one amino acid, which is charged and traps it inside the first cell.
+alt: A step-by-step figure of an antibody–drug conjugate. An antibody carrying eight small payload hexagons on linkers binds HER2 on a cancer cell, is taken inside in an endosome, and reaches a lysosome, where proteases cut the linkers; the freed payload reaches the nucleus and jams an enzyme that cuts and reseals DNA, so breaks build up and the cell dies. In a patch of cells with much, little and no HER2, trastuzumab deruxtecan's payload crosses membranes into nearby cells and kills a cell with no HER2 beside HER2-rich ones, while a cell with no HER2 two cell-widths away survives; with trastuzumab emtansine the payload stays in the cell that took it in, and only the HER2-rich cells die.
 :::
 
 :::deep-dive ADC design: linkers, payload counts and the bystander trade-off

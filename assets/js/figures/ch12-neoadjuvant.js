@@ -1,736 +1,901 @@
-// ch12-neoadjuvant — "Before or after surgery?" (Chapter 12, Treat first, operate later).
+// ch12-neoadjuvant · Before or after surgery? (Chapter 12, "Treat first, operate later")
 //
-// Two synchronized lanes (two patients, the same drug, only the order differs), six steps:
-//   1 both lanes identical: a primary tumor whose cells display three neoantigens (hot-pink
-//     triangle / star / diamond glyphs), a lymph node with naive T cells of matching clones,
-//     the bloodstream, and three hidden micrometastases (A ▲, B ★, C ◆) "too small for scans";
-//   2 adjuvant: the scalpel removes the tumor first; only a trickle of ▲ from A reaches the node;
-//   3 neoadjuvant: the drug arrives with the tumor in place; dendritic cells carry all three
-//     shapes along the lymph route to the node;
-//   4 priming: three clones photocopy (cell-actions divide) vs one; clone counters 3 vs 1;
-//   5 patrol through the blood: the broader army finds A, B and C (shared kill grammar);
-//     the triangle army finds only A and passes B by (✕ no match);
-//   6 outcome: surgery + pathology card vs a relapse from B and C, tagged "one possible course".
+// Two patients, one lane each, with the same columns: the visible tumor, a lymph node, the blood and
+// three micrometastases (deposits A, B, C). In a lane each T-cell clone is one straight chain (a row
+// on wide stages, a column on phones): the dendritic cell that presents its antigen, the clone's
+// cells, the deposit carrying the same antigen. The lanes differ only where the antigen supply does.
+//   1 both patients: dendritic cells already carry antigen from each tumor (a dying cell, danger signals)
+//   2 after surgery: the tumor and its lymph vessel are cut out; one dendritic cell brings A's antigen
+//     and seats it in one clone's receptor; two clones face nothing
+//   3 before surgery: the tumor in place keeps sending all three antigens; each seats in its clone
+//   4 the clones whose antigen is seated divide: one row of four against three; the drug sits on PD-1
+//   5 copies ride the blood; a receptor fits only its own deposit (A cleared, B passed by) against all
+//     three cleared, and copies attack the tumor in place
+//   6 outcome: B and C grow back (one possible course) against a slide of dead remains; after the last
+//     step, "No surgery" swaps in the no-surgery course of a different cancer
 //
-// Vocabulary (FIGURE-AUDIT §4): clone identity = named tcrKey notches with hot-pink epitopeKey
-// glyphs (rule 13); lymphNodeField interiors labeled LYMPH NODE (rule 14); recognition rings +
-// green "+" (rule 5); kills by T cells only, never by the drug (rules 6, 9); mature vs immature
-// dendritic cells (rule 11); phase HUD + grouped step dots (rule 16); two stage tags (rule 17).
-// Path and lane grammar shared with ch11-oncolytic: dotted pale-blue lymph routes with chevrons,
-// soft rose blood ribbons with drifting streaks, t-caps route names.
-import {
-  tCell, cancerCell, healthyCell, dendriticCell, lymphNodeField, tissueField, tcrKey, epitopeKey, keyChip,
-  antibody, PALETTE, mix,
-} from '../art/index.js';
-import * as CA from './shared/cell-actions.js';
+// Grammar: an antigen is a hot key on an MHC stalk (pepKeyPin); a receptor is a gold lock whose paper
+// recess the key seats in; a misfit stops short, its recess empty. The one dashed outline means cut out.
+// Local parts in the kit's grammar (kit requests): keyLock, tcrLock, drugOnPd1, removedSite, cutVessel,
+// scalpel, timeStrip, lockChips, slide. keyMark and pepKeyPin are copied unchanged from ch08-two-brakes.
+import * as F from '../focus/index.js';
 
+const { g, el, fx, polar, INK, ROLE } = F;
 const ID = 'ch12-neoadjuvant';
+const LAYOUTS = { desktop: { w: 1152, h: 744 }, tablet: { w: 600, h: 470 }, compact: { w: 328, h: 886 } };
 const KEYS = ['triangle', 'star', 'diamond'];
-const TAU = Math.PI * 2;
-const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
-const lerp = (a, b, t) => a + (b - a) * t;
-const f2 = (v) => String(Math.round(v * 100) / 100);
-const C = {
-  lymph: PALETTE.lymph || '#9FC3D9', blood: mix(PALETTE.rbc || '#C4505A', '#FFFFFF', 0.22),
-  pink: PALETTE.neoPeptide, cancer: PALETTE.cancer, healthy: PALETTE.healthy, cd8: PALETTE.cd8, drug: PALETTE.drug || '#F2B33D',
-};
+const LETTERS = ['A', 'B', 'C'];
 const CLOCK = ['Diagnosis', 'Weeks 0–3', 'Weeks 0–6', 'Weeks 3–8', 'Weeks 6–9', 'Up to month 24'];
 const NOTE = 'Illustrative: real tumors prime many more clones.';
-// no-surgery variant: replaces step 6's surgery caption. Sentences are the chapter's own (12-frontier:
-// the dostarlimab opening and "Sometimes there is no surgery at all…"); no new claims.
-const NO_SURGERY = 'Sometimes there is no surgery at all. Twelve people with a rare type of rectal cancer \u2014 mismatch-repair deficient (MSI-high) \u2014 received six months of dostarlimab, an antibody that blocks the PD-1 brake. In all twelve who had completed treatment, the tumor vanished from scans, endoscopy and biopsies. None had needed the radiation, chemotherapy and surgery that normally follow. Such tumors are a small minority of rectal cancers; most rectal tumors do not respond to PD-1 blockade alone.';
+const REC = { triangle: 0.6, star: 0.58, diamond: 0.6 };      // a lock's recess, as a fraction of the lock
+const akr = (G, shape) => G.KR * REC[shape] * 0.95;           // the antigen key that seats in it
 
-// ------------------------------------------------------------------ geometry (lane-local units)
-const GEOM = {
-  wide: {
-    W: 960, H: 626, laneY: [50, 346], laneH: 276,
-    title: (lane) => (lane === 'adj' ? 'After surgery (adjuvant)' : 'Before surgery (neoadjuvant)'),
-    chips: { x: 940, y: 12, size: 17, gap: 24, label: 'T-cell clones expanded' },
-    tumor: { cx: 124, cy: 116, n: 22, r: 12.5, gap: 1.05, nh: 10, rh: 13, ring: 76 },
-    ln: { x: 290, y: 32, w: 262, h: 160 },
-    lymph: [[198, 116], [232, 92], [268, 96], [300, 108]],
-    trickle: [[606, 112], [580, 90], [556, 92], [532, 104]],
-    band: { y: 226, x0: 18, x1: 942, w: 15 },
-    connector: [[476, 182], [482, 204], [492, 226]],
-    mets: [{ x: 640, y: 132 }, { x: 750, y: 132 }, { x: 860, y: 132 }], metR: 30, mr: 9.5,
-    scans: { x: 750, y: 70 },
-    dcStart: [[214, 58], [222, 176], [150, 34]], dcSpots: [[340, 84], [352, 142], [386, 110]], rdc: 21,
-    resDC: [404, 128],
-    naive: { triangle: [474, 70], star: [474, 112], diamond: [474, 154] },
-    rt: 9.5, badge: 17, glyph: 19, spread: 12,
-    removed: { x: 124, y: 116, rx: 92, ry: 74 },
-    blood: { x: 940, y: 214, anchor: 'end', text: 'Bloodstream' },
-    course: { x: 944, y: 44, anchor: 'end' },
-    time: { y: 258, x0: 70, wk: 50, brk: 690, m24: 876 },
-    note: { x: 422, y: 210, anchor: 'middle' },
-    card: { x: 26, y: 70, w: 196, h: 96 },
-    texts: { tumor: [124, 213], node: [306, 52], dcs: [258, 190], scans: 'too small for scans' },
-    sc: 1,
+const CSS = `
+[data-figure="${ID}"] .fig__controls .na-locked { display: none; }
+[data-figure="${ID}"] .fig__step-text[hidden] { display: none; }
+@container fig (max-width: 599.98px) {
+  [data-figure="${ID}"] .fig__controls .btn { min-height: 44px; }
+  [data-figure="${ID}"] .fig__controls .segmented__opt { min-height: 44px; }
+}
+`;
+
+// ================================================================== local parts (kit requests)
+// from ch08-two-brakes, unchanged (kit request: one shared key-on-MHC pin)
+/** a clone key: an ochre shape (the receptor's) or a peptide's, in role (the kit's shapeD()) */
+function keyMark(p, x, y, shape, r, a = -90, role = 'gold') {
+  return F.solid(p, F.shapeD(shape, x, y, r, a), role, { size: 2 * r, e: Math.max(0.8, r * 0.22), line: true, lw: 0.9 });
+}
+/** MHC I at cell scale whose peptide is a key (role 'hot': a tumour peptide; 'pep': a self peptide) */
+function pepKeyPin(p, { x, y, a, len, kr, shape, role }) {
+  const grp = g(p);
+  const [hx, hy] = polar(x, y, len, a);
+  el('line', { x1: x, y1: y, x2: hx, y2: hy, stroke: ROLE.self.line, 'stroke-width': Math.max(1.2, kr * 0.38) }, grp);
+  const [kx, ky] = polar(x, y, len + kr * 0.9, a);
+  keyMark(grp, kx, ky, shape, kr, a + 180, role);
+  return { grp, tip: polar(x, y, len + 2 * kr, a) };
+}
+/** an antigen on a cell: pepKeyPin from the cell's edge at angle a → { grp, key } (key: the key's centre) */
+function antigenOn(p, cell, { a, len, kr, shape }) {
+  const [ex, ey] = cell.edge(a, 0);
+  const pin = pepKeyPin(p, { x: ex, y: ey, a, len, kr, shape, role: 'hot' });
+  return { grp: pin.grp, key: polar(ex, ey, len + kr * 0.9, a) };
+}
+
+/** a clone's receptor tip as a lock: a gold key shape with a paper recess of the same shape, its point
+ *  toward ang. A key seated in it is the antigen's own key, drawn by its pin on top. */
+function keyLock(p, { x, y, r, shape, ang = -90, opacity = 1 }) {
+  const grp = g(p, { class: 'na-lock', opacity: opacity < 1 ? opacity : null });
+  F.cloneKey(grp, { x, y, r, shape, role: 'gold', ang });
+  el('path', { d: F.shapeD(shape, x, y, r * REC[shape], ang), fill: INK.paper, stroke: ROLE.gold.line, 'stroke-width': 0.8, 'stroke-linejoin': 'round' }, grp);
+  return grp;
+}
+/** a T-cell receptor at cell scale whose tip is its clone's lock, pointing along ang → the lock's centre */
+function tcrLock(p, cell, { ang, shape, kr, stalk = 4, opacity = 1 }) {
+  const [ex, ey] = cell.edge(ang, 0);
+  const c = polar(ex, ey, stalk + kr * 1.05, ang);
+  el('line', { x1: fx(ex), y1: fx(ey), x2: fx(c[0]), y2: fx(c[1]), stroke: ROLE.ink.lit, 'stroke-width': 1.8, opacity: opacity < 1 ? opacity : null }, p);
+  keyLock(p, { x: c[0], y: c[1], r: kr, shape, ang, opacity });
+  return c;
+}
+/** PD-1 with the drug on it, at cell scale: the kit's pd1Pin capped by the drug yPin (rule 9) */
+function drugOnPd1(p, cell, { ang, size = 8, opacity = 1 }) {
+  const grp = g(p, { class: 'na-drug', opacity: opacity < 1 ? opacity : null });
+  const [ex, ey] = cell.edge(ang, 0);
+  F.pd1Pin(grp, { x: ex, y: ey, ang, len: 4, r: 2.4 });
+  const [hx, hy] = polar(ex, ey, 4 + size * 0.95, ang);
+  F.yPin(grp, { x: hx, y: hy, ang, size });
+  return grp;
+}
+/** the site a tumour was cut from: an empty outline (dashed: the figure's one sign for "cut out") */
+function removedSite(p, { x, y, r }) {
+  return el('circle', { cx: fx(x), cy: fx(y), r: fx(r), fill: 'none', stroke: INK.type3, 'stroke-width': 1.5, 'stroke-dasharray': '2 7', 'stroke-linecap': 'round' }, p);
+}
+/** a lymph vessel cut out with the tumour: its outline, dashed, stopping short of both ends */
+function cutVessel(p, vc, w) {
+  const L = [], R = [];
+  for (let i = 0; i <= 16; i++) {
+    const [x, y, deg] = vc.at(0.1 + (0.8 * i) / 16);
+    L.push(polar(x, y, w / 2, deg - 90)); R.push(polar(x, y, w / 2, deg + 90));
+  }
+  const d = F.polyD([...L, ...R.reverse()], true);
+  return el('path', { d, fill: 'none', stroke: INK.type3, 'stroke-width': 1.5, 'stroke-dasharray': '2 7', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, p);
+}
+/** surgery: a scalpel, blade down to the left, (x, y) its centre */
+function scalpel(p, { x, y, s = 1, color = INK.type }) {
+  const grp = g(p, { class: 'na-scalpel', transform: `translate(${fx(x)},${fx(y)}) rotate(-38) scale(${s})` });
+  el('path', { d: 'M-12,0.5C-8,-3.6 -3,-4.2 0,-2.6V2.6Z', fill: INK.paper, stroke: color, 'stroke-width': 1.3, 'stroke-linejoin': 'round' }, grp);
+  el('path', { d: 'M0,-2.2H11.5Q13.5,-2.2 13.5,0Q13.5,2.2 11.5,2.2H0Z', fill: color, stroke: color, 'stroke-width': 1.3, 'stroke-linejoin': 'round' }, grp);
+  return grp;
+}
+/** a lane's time strip: week 0 to week 12, a break, month 24. events: [{ id, kind: 'dose' | 'cut', w }
+ *  or { id, tail: 0..1 } for a dose past the break] → { grp, marks: { id: { grp, x } }, ph, X, xm } */
+function timeStrip(p, { x, y, u, brk, tail, size, cutS, events, labels, labY, tf = null }) {
+  const grp = g(p, { class: 'na-time' });
+  const x12 = x + 12 * u, xb = x12 + brk / 2, xt = x12 + brk, xm = xt + tail;
+  const line = (a, b) => el('line', { x1: fx(a), y1: y, x2: fx(b), y2: y, stroke: INK.type3, 'stroke-width': 1.2 }, grp);
+  line(x - 6, xb - 5); line(xb + 5, xm + 6);
+  for (const dx of [-3, 3]) el('line', { x1: fx(xb + dx - 2), y1: y + 5, x2: fx(xb + dx + 2), y2: y - 5, stroke: INK.type3, 'stroke-width': 1.2 }, grp);
+  const X = (e) => (e.tail != null ? xt + (tf?.[e.id] ?? e.tail) * tail : x + e.w * u);
+  const marks = {};
+  for (const e of events) {
+    const ex = X(e), m = g(grp);
+    if (e.kind === 'cut') scalpel(m, { x: ex, y: y - 12 * cutS, s: cutS });
+    else F.yPin(m, { x: ex, y: y - size * 1.25, ang: 90, size });
+    el('line', { x1: fx(ex), y1: y - 2.5, x2: fx(ex), y2: y + 2.5, stroke: INK.type3, 'stroke-width': 1.2 }, m);
+    marks[e.id] = { grp: m, x: ex };
+  }
+  const ph = g(grp, { class: 'na-now' });
+  el('path', { d: `M0,${y + 2.5}l4.6,7.5h-9.2Z`, fill: INK.type }, ph);
+  if (labels) {
+    F.text(grp, x, labY, 'Week 0', 'fk-gloss', { anchor: 'middle', fill: INK.type2 });
+    F.text(grp, x12, labY, 'Week 12', 'fk-gloss', { anchor: 'middle', fill: INK.type2 });
+    F.text(grp, xm, labY, 'Month 24', 'fk-gloss', { anchor: 'middle', fill: INK.type2 });
+  }
+  return { grp, marks, ph, X, xm };
+}
+/** the count of clones: one lock per clone, full when the clone expanded, pale when it did not */
+function lockChips(p, { x, y, r, gap }) {
+  const grp = g(p, { class: 'na-chips' });
+  return { grp, chips: KEYS.map((shape, i) => keyLock(grp, { x: x + i * gap, y: y + (shape === 'triangle' ? r * 0.15 : 0), r, shape })) };
+}
+/** a pathologist's slide: a paper slip holding what was cut out */
+function slide(p, { x, y, w, h }) {
+  const grp = g(p, { class: 'na-slide' });
+  el('rect', { x: fx(x - w / 2), y: fx(y - h / 2), width: fx(w), height: fx(h), rx: 5, fill: INK.paper, stroke: INK.lead, 'stroke-width': 1.2, class: 'fk-ground' }, grp);
+  return grp;
+}
+
+// ================================================================== geometry
+// Wide stages: chains are rows, read left to right. Phones and tablets: chains are columns, read down.
+const WIDE_STRIP = { x: 736, u: 17, brk: 28, tail: 132, size: 8.5, cutS: 1, tf: { t1: 0.1, t2: 0.28, t3: 0.46, v1: 0.1, v2: 0.26 } };
+function geoWide(id, y0) {
+  const yc = y0 + 172, row = (k) => yc + (k - 1) * 64, fx0 = 444;
+  const dep = (k) => [840, row(k)];
+  return {
+    C: false, id, y0, yc, row,
+    T: 15, KR: 9.5, DCR: 15, CR: 30, DR: 12.5, DS: 8.5, TDC: 13, stalk: 4, pin: 4,
+    title: [40, y0 + 24], title2: [40, y0 + 44],
+    strip: { ...WIDE_STRIP, y: y0 + 30, labY: y0 + 54, labels: id === 'adj' },
+    tum: [168, yc], ring: [0, 60, 120, 180, 240, 300], shapes: ['star', 'triangle', 'diamond', 'star', 'diamond', 'triangle'],
+    dock: { triangle: 5, star: 3, diamond: 2 }, dockPin: null, dead5: [2, 3, 4, 5],
+    cut: 64,
+    vessel: [[258, yc + 2], [282, yc - 8], [306, yc + 5], [332, yc]], vw: 24, valves: [0.55],
+    node: { cx: 466, cy: yc, rx: 142, ry: 120 }, nodeCap: [466, y0 + 44, 'middle'],
+    slot: (k, i) => [fx0 + 38 * i, row(k)], dcPinAng: 0,
+    fAng: 180, freeAng: -90, dockAng: 0, drugAng: 50, drugNaive: true,
+    blood: { pts: [[676, yc - 92], [676, yc + 96]], w: 34, rbc: [0.1, 0.36, 0.62, 0.9] },
+    bloodCap: [676, yc + 122, 'middle'], bloodCopy: (k) => [676, row(k)],
+    dep, depCells: [[-13, 0, 180], [9, -11.5, -28], [9, 11.5, 28]],
+    letter: (k) => [888, row(k) + 5],
+    grown: [
+      [[-13, 0, 12.5], [9, -11.5, 12.5], [9, 11.5, 12.5], [31, -3, 12], [49, -14, 11], [53, 9, 12.5], [72, -4, 11.5], [91, 9, 10.5], [93, -14, 10], [111, -3, 9.5]],
+      [[-13, 0, 12.5], [9, -11.5, 12.5], [9, 11.5, 12.5], [31, 1, 12.5], [29, 25, 11.5], [51, -10, 12], [53, 14, 12.5], [74, 1, 11.5], [50, 37, 10.5], [73, 26, 11], [95, 12, 11]],
+    ],
+    grownKeys: [[[0, 180], [4, -90], [7, 70]], [[0, 180], [8, 90], [10, 0]]],
+    letterGrown: (k) => [k === 1 ? 986 : 966, row(k) + 5],
+    scans: [840, yc + 122, 'middle'],
+    counts: { chips: [384, y0 + 308], r: 8.5, gap: 26, text: [456, y0 + 314], dep: [784, y0 + 314] },
+    tumLab: (which) => (which === 'shrinking' ? [190, yc + 124, 'middle'] : [168, yc + 124, 'middle']),
+    note: [40, y0 + 314],
+    route: id === 'adj' ? { from: [dep(0)[0] - 36, row(0) - 24], ctrl: [680, yc - 130], to: [588, yc - 64] } : null,
+    dying: [168 + 30 * 3.05, yc + 2], danger: [[168 + 30 * 3.35, yc - 20, 6, 0], [168 + 30 * 3.55, yc + 22, 5, 20]],
+    slideBox: { x: 168, y: yc + 6, w: 112, h: 52, rr: 6, live: 5 },
+    labels: {
+      one: { x: 40, y: y0 + 64 }, nothing: { x: 470, y: yc + 30 }, nofit: { x: 910, y: row(1) - 4 },
+      relapse: { x: 1010, y: yc + 30 }, stream: { x: 214, y: y0 + 64 },
+      path: { x: 168, y: yc + 88, anchor: 'middle' }, cr: { x: 168, y: yc + 88, anchor: 'middle' },
+      removed: [168, yc - 30],
+    },
+  };
+}
+// columns (phones, tablets): one lane in a frame 296 wide at (ox, oy); `dates` puts the strip's dates in.
+// The deposits sit DROP below the blood, so a copy that does not fit stops short of its key while still
+// in the blood; the band starts right of the counts, so A's dendritic cell goes round it, not along it.
+const TALL_TOP = 4, TALL_DROP = 20;
+function geoTall(id, ox, oy, dates) {
+  const X = (x) => ox + x, d = dates ? 0 : -10, Y = (y) => oy + y + d + TALL_TOP, YT = (y) => oy + y;
+  const col = (k) => X(168 + 46 * k);
+  const dep = (k) => [col(k), Y(334 + TALL_DROP)];
+  return {
+    C: true, id, y0: oy, yc: Y(178), row: () => Y(178), col,
+    T: 11, KR: 7.6, DCR: 11.5, CR: 12.5, DR: 9.5, DS: 0, TDC: 0, stalk: 3, pin: 3,
+    title: [X(6), YT(16)], title2: null,
+    strip: { x: X(24), y: YT(44), u: 12, brk: 20, tail: 80, size: 6.3, cutS: 0.78, labY: YT(68), labels: dates,
+      tf: { t1: 0.12, t2: 0.36, t3: 0.6, v1: 0.1, v2: 0.26 } },
+    tum: [X(50), Y(112)], ring: [30, 90, 150, 210, 270, 330], shapes: ['diamond', 'star', 'triangle', 'star', 'diamond', 'triangle'],
+    dock: { diamond: 0, star: 1, triangle: 2 }, dockPin: 90, dead5: [0, 1, 2, 4],
+    cut: 34,
+    vessel: [[X(90), Y(114)], [X(104), Y(119)], [X(116), Y(130)], [X(127), Y(138)]], vw: 12, valves: [],
+    node: { cx: X(204), cy: Y(176), rx: 92, ry: 90 }, nodeCap: [X(292), Y(78), 'end'],
+    slot: (k, i) => [col(k), Y(170 + 22 * i)], dcPinAng: 90,
+    fAng: -90, freeAng: 180, dockAng: 90, drugAng: 0, drugNaive: false,
+    blood: { pts: [[X(122), Y(284)], [X(296), Y(284)]], w: 14, rbc: [0.5, 0.75, 0.95] },
+    bloodCap: [X(292), Y(274), 'end'], bloodCopy: null,
+    dep, depCells: [[0, -9, -90], [-10, 8, 112], [10, 8, 68]],
+    letter: (k) => [col(k), Y(380 + TALL_DROP)],
+    grown: [
+      [[0, -9, 9.5], [-10, 8, 9.5], [10, 8, 9.5], [-10, -25, 9], [10, -26, 9.5], [1, 23, 8.5]],
+      [[0, -9, 9.5], [-10, 8, 9.5], [10, 8, 9.5], [-9, -26, 9.5], [11, -24, 8.5], [-2, 23, 8.5], [16, 21, 7]],
+    ],
+    grownKeys: [[[3, 215]], [[4, -35]]],
+    letterGrown: (k) => [col(k), Y(380 + TALL_DROP)],
+    scans: null,
+    counts: { chips: [X(14), Y(236)], r: 6.8, gap: 21, lines: [X(6), Y(260)], dep: [X(6), Y(332)] },
+    tumLab: (which) => (which === 'plain' ? [X(50), Y(174), 'middle'] : which === 'shrinking' ? [X(6), Y(204), 'start'] : [X(6), Y(174), 'start']),
+    note: null,
+    // from deposit A, under the blood, round its left end, into the node's lower-left rim (toDeg)
+    route: id === 'adj' ? { from: [col(0) - 17, Y(338)], via: [[X(118), Y(316)], [X(108), Y(286)], [X(114), Y(266)]], toDeg: 140 } : null,
+    dying: null, danger: [],
+    slideBox: { x: X(50), y: Y(112), w: 92, h: 42, rr: 4.4, live: 4 },
+    labels: {
+      one: { x: X(6), y: Y(176) }, nothing: { x: X(188), y: Y(204) }, nofit: { x: X(236), y: Y(309) },
+      relapse: { x: X(6), y: Y(374) }, stream: null,
+      path: { x: X(6), y: Y(170), anchor: 'start' }, cr: { x: X(6), y: Y(166), anchor: 'start' },
+      removed: [X(50), Y(117)],
+    },
+  };
+}
+
+// ================================================================== states
+// Every value is a function of the step (−1: before step 1, then 0..5) and the variant of step 6
+// ('surgery' | 'none'). A step tweens whatever differs from the step before it.
+const at7 = (arr) => (i) => arr[i + 1];
+const LAST = 5;
+const REMAINS = [1, 3, 5];   // the tumor cells (0: the centre) left as faint remains without surgery
+// the drug-only patient has a different cancer, with no distant deposits drawn
+const noDeposits = (id, i, V) => id === 'neo' && i === LAST && V === 'none';
+
+// the time strips: events and where "now" stands (weeks, a tail event id, or 'end')
+const STRIP = {
+  adj: {
+    events: [{ id: 'cut', kind: 'cut', w: 0 }, { id: 'd3', w: 3 }, { id: 'd6', w: 6 }, { id: 'd9', w: 9 }, { id: 'd12', w: 12 },
+      { id: 't1', tail: 0.12 }, { id: 't2', tail: 0.27 }, { id: 't3', tail: 0.42 }],
+    now: (i) => [-0.4, -0.4, 3, 3, 6, 9, 'end'][i + 1],
+    shown: () => true,
   },
-  compact: {
-    W: 400, H: 666, laneY: [78, 372], laneH: 290,
-    title: (lane) => (lane === 'adj' ? 'After surgery' : 'Before surgery'),
-    sub: (lane) => (lane === 'adj' ? 'adjuvant' : 'neoadjuvant'),
-    chips: { x: 392, y: 12, size: 15, gap: 19, label: 'Clones' },
-    tumor: { cx: 66, cy: 110, n: 16, r: 8.6, gap: 1.06, nh: 7, rh: 9, ring: 50 },
-    ln: { x: 148, y: 48, w: 246, h: 122 },
-    lymph: [[114, 106], [132, 94], [152, 100], [168, 108]],
-    trickle: [[132, 192], [154, 176], [172, 162], [190, 150]],
-    band: { y: 250, x0: 8, x1: 392, w: 12 },
-    connector: [[296, 166], [300, 208], [304, 250]],
-    mets: [{ x: 120, y: 212 }, { x: 222, y: 212 }, { x: 352, y: 212 }], metR: 22, mr: 7,
-    scans: { x: 222, y: 182 },
-    dcStart: [[126, 58], [134, 162], [140, 120]], dcSpots: [[192, 90], [200, 134], [230, 112]], rdc: 15,
-    resDC: [238, 130],
-    naive: { triangle: [318, 80], star: [318, 110], diamond: [318, 140] },
-    rt: 7.2, badge: 12, glyph: 15, spread: 10,
-    removed: { x: 66, y: 110, rx: 60, ry: 52 },
-    blood: { x: 8, y: 241, anchor: 'start', text: 'Blood' },
-    time: { y: 274, x0: 30, wk: 21, brk: 294, m24: 364 },
-    note: { x: 8, y: 34, anchor: 'start' },
-    course: { x: 12, y: 31, anchor: 'start' },
-    card: { x: 6, y: 60, w: 170, h: 86 },
-    texts: { tumor: [66, 180], node: [160, 64], dcs: null, scans: 'too small for scans' },
-    sc: 0.75,
+  neo: {
+    events: [{ id: 'd0', w: 0 }, { id: 'd3', w: 3 }, { id: 'd6', w: 6 }, { id: 'cut', kind: 'cut', w: 9 }, { id: 'v9', w: 9 }, { id: 'd12', w: 12 },
+      { id: 't1', tail: 0.12 }, { id: 't2', tail: 0.27 }, { id: 't3', tail: 0.42 }, { id: 'v1', tail: 0.1 }, { id: 'v2', tail: 0.2 }],
+    now: (i, V) => (i === LAST && V === 'none' ? 'v2' : [-0.4, -0.4, -0.4, 6, 7, 8, 9][i + 1]),
+    // the no-surgery course: no scalpel, doses every three weeks to month 6
+    shown: (id, i, V) => {
+      const none = i === LAST && V === 'none';
+      if (id === 'cut' || id === 't1' || id === 't2' || id === 't3') return !none;
+      if (id === 'v9' || id === 'v1' || id === 'v2') return none;
+      return true;
+    },
   },
 };
 
-const STYLE = `
-[data-figure="${ID}"] .nadj-tag rect { fill: rgba(11,16,36,0.78); stroke: var(--fg-3); stroke-width: 1; }
-[data-figure="${ID}"] .nadj-tag text { fill: var(--fg-2); }
-[data-figure="${ID}"] .nadj-card rect.card { fill: #0E1530; stroke: rgba(175,192,255,0.45); stroke-width: 1.2; }
-[data-figure="${ID}"] .nadj-dim { fill: var(--fg-3); }
-[data-figure="${ID}"] .fig__controls .nadj-locked { display: none; }
-[data-figure="${ID}"] .fig__step-text[hidden] { display: none; }
-`;
+// ================================================================== the figure
+export default async function mount(fig, ctx) {
+  if (!document.getElementById(`${ID}-css`)) document.head.append(ctx.h('style', { id: `${ID}-css`, text: CSS }));
+  const gsap = ctx.gsap;
+  ctx.tag('Illustrative');
+  ctx.tag('Time compressed');
 
-// ------------------------------------------------------------------ small geometry helpers
-function bez(s, t) {
-  const u = 1 - t;
-  return {
-    x: u * u * u * s[0].x + 3 * u * u * t * s[1].x + 3 * u * t * t * s[2].x + t * t * t * s[3].x,
-    y: u * u * u * s[0].y + 3 * u * u * t * s[1].y + 3 * u * t * t * s[2].y + t * t * t * s[3].y,
-  };
-}
-/** Smooth path through points (Catmull-Rom → Béziers) with arc-length sampling (same as ch11). */
-function curve(points, samples = 16) {
-  const P = points.map((p) => ({ x: p[0], y: p[1] }));
-  const segs = [];
-  for (let i = 0; i < P.length - 1; i++) {
-    const p0 = P[Math.max(0, i - 1)], p1 = P[i], p2 = P[i + 1], p3 = P[Math.min(P.length - 1, i + 2)];
-    segs.push([p1, { x: p1.x + (p2.x - p0.x) / 6, y: p1.y + (p2.y - p0.y) / 6 }, { x: p2.x - (p3.x - p1.x) / 6, y: p2.y - (p3.y - p1.y) / 6 }, p2]);
-  }
-  const xs = [], ys = [], ls = [];
-  let L = 0;
-  segs.forEach((s, si) => {
-    for (let k = si ? 1 : 0; k <= samples; k++) {
-      const p = bez(s, k / samples);
-      if (xs.length) L += Math.hypot(p.x - xs[xs.length - 1], p.y - ys[ys.length - 1]);
-      xs.push(p.x); ys.push(p.y); ls.push(L);
-    }
-  });
-  const at = (u) => {
-    const d = clamp(u, 0, 1) * L;
-    let lo = 0, hi = ls.length - 1;
-    while (hi - lo > 1) { const m = (lo + hi) >> 1; if (ls[m] < d) lo = m; else hi = m; }
-    const k = ls[hi] - ls[lo] > 1e-9 ? (d - ls[lo]) / (ls[hi] - ls[lo]) : 0;
-    return { x: lerp(xs[lo], xs[hi], k), y: lerp(ys[lo], ys[hi], k), a: Math.atan2(ys[hi] - ys[lo], xs[hi] - xs[lo]) };
-  };
-  const d = `M${f2(segs[0][0].x)} ${f2(segs[0][0].y)}` + segs.map((s) => `C${f2(s[1].x)} ${f2(s[1].y)} ${f2(s[2].x)} ${f2(s[2].y)} ${f2(s[3].x)} ${f2(s[3].y)}`).join('');
-  return { at, d, length: L, pts: points };
-}
-function rngOf(seed) {
-  let s = seed >>> 0;
-  const r = () => { s = (s + 0x6D2B79F5) >>> 0; let t = s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
-  r.range = (a, b) => a + (b - a) * r();
-  return r;
-}
-function packHex(n, r, gap, seed) {
-  const R = rngOf(seed);
-  const d = 2 * r * gap;
-  const pts = [];
-  for (let j = -7; j <= 7; j++) for (let i = -7; i <= 7; i++) {
-    const x = (i + (j & 1 ? 0.5 : 0)) * d, y = j * d * 0.866;
-    const a = Math.atan2(y, x);
-    pts.push({ x, y, k: Math.hypot(x, y) / (1 + 0.1 * Math.sin(3 * a + seed) + 0.05 * Math.sin(5 * a + 2 * seed)) });
-  }
-  pts.sort((a, b) => a.k - b.k);
-  return pts.slice(0, n).map((p) => ({ x: p.x + R.range(-0.18, 0.18) * r, y: p.y + R.range(-0.18, 0.18) * r }));
-}
+  let variant = 'surgery';
+  let OPS = [], MOVES = [], CUSTOM = [];
+  let stepper = null;
+  const stepNow = () => (stepper ? stepper.index : -1);
+  const names = F.namer(ctx, { order: ['tumor', 'antigen', 'danger', 'vessel', 'dc', 'node', 'naive', 'clone', 'drug', 'blood', 'deposit', 'subclone', 'probe', 'relapse', 'removed', 'slide', 'count', 'time', 'clockHud'] });
 
-export default function mount(fig, ctx) {
-  if (!document.getElementById(`${ID}-style`)) document.head.append(ctx.h('style', { id: `${ID}-style`, html: STYLE }));
-  ctx.setAspect(960 / 626, 400 / 666);
-  const svg = ctx.createSVG({ viewBox: '0 0 960 626' });
-  const S = (tag, attrs, parent) => ctx.svg(tag, attrs, parent);
-  const RM = ctx.reducedMotion;
-  const { gsap } = ctx;
-
-  ctx.tag('Illustrative', 'top-right');
-  ctx.tag('Time compressed', 'top-right');
-  const clock = ctx.ui.clock({ value: CLOCK[0], corner: 'top-left' });
-
-  let layout = ctx.compact ? 'compact' : 'wide';
-  let G = GEOM[layout];
-  let lanes = {};
-  const ambients = [];
-
-  // ---------------------------------------------------------------- shared route grammar (as ch11-oncolytic)
-  function drawLymph(parent, J, { faint = false } = {}) {
-    const g = S('g', { class: 'route route--lymph', opacity: faint ? 0.75 : 1 }, parent);
-    S('path', { d: J.d, fill: 'none', stroke: C.lymph, 'stroke-opacity': 0.07, 'stroke-width': 9, 'stroke-linecap': 'round' }, g);
-    const dots = S('path', { d: J.d, fill: 'none', stroke: C.lymph, 'stroke-opacity': faint ? 0.5 : 0.75, 'stroke-width': 2.2, 'stroke-linecap': 'round', 'stroke-dasharray': '0.1 7' }, g);
-    const step = layout === 'compact' ? 40 : 56;
-    for (let s = step * 0.55; s < J.length - 8; s += step) {
-      const p = J.at(s / J.length);
-      S('path', { d: 'M-3.2 -3.6L1.4 0L-3.2 3.6', transform: `translate(${f2(p.x)} ${f2(p.y)}) rotate(${f2((p.a * 180) / Math.PI)})`, fill: 'none', stroke: C.lymph, 'stroke-opacity': faint ? 0.45 : 0.7, 'stroke-width': 1.4, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, g);
-    }
-    if (!RM) ambients.push(ctx.ambient(gsap.fromTo(dots, { strokeDashoffset: 0 }, { strokeDashoffset: -14.2, duration: 1.6, ease: 'none', repeat: -1 })));
-    return g;
-  }
-  function drawBlood(parent, J, w) {
-    const g = S('g', { class: 'route route--blood' }, parent);
-    S('path', { d: J.d, fill: 'none', stroke: C.blood, 'stroke-opacity': 0.08, 'stroke-width': w + 10, 'stroke-linecap': 'round' }, g);
-    S('path', { d: J.d, fill: 'none', stroke: C.blood, 'stroke-opacity': 0.16, 'stroke-width': w, 'stroke-linecap': 'round' }, g);
-    S('path', { d: J.d, fill: 'none', stroke: C.blood, 'stroke-opacity': 0.3, 'stroke-width': 1, 'stroke-linecap': 'round' }, g);
-    const flow = S('path', { d: J.d, fill: 'none', stroke: mix(C.blood, '#FFFFFF', 0.25), 'stroke-opacity': 0.5, 'stroke-width': Math.max(2, w * 0.2), 'stroke-linecap': 'round', 'stroke-dasharray': '2 16' }, g);
-    if (!RM) ambients.push(ctx.ambient(gsap.fromTo(flow, { strokeDashoffset: 0 }, { strokeDashoffset: -36, duration: 2.4, ease: 'none', repeat: -1 })));
-    return g;
-  }
-
-  // ---------------------------------------------------------------- art helpers
-  /** A T cell wearing its clone key: TCR notches on the cell + an enlarged notched tip badge (rule 13). */
-  function tArt(key, state, seed) {
-    const art = tCell({ variant: 'cd8', r: G.rt, state, seed, tcrKey: key, polarity: -90, stage: 'dark' });
-    const b = tcrKey({ key, form: 'tip', size: G.badge, color: 'cd8', stage: 'dark' });
-    const lift = G.rt * (state === 'activated' ? 1.42 : 1.22) + G.badge * 0.18;
-    const holder = S('g', { transform: `translate(0 ${f2(-lift)})` });
-    holder.append(b);
-    // the shape this clone recognizes, seated in its notch (hot-pink outline: "looks for ▲")
-    if (typeof key === 'string') {
-      const ep = epitopeKey({ key, size: G.badge * 1.75, facing: 'down', stage: 'dark', glow: false });
-      const plug = ep.querySelector('[data-part="plug"]');
-      if (plug) { plug.setAttribute('fill', C.pink); plug.setAttribute('fill-opacity', '0.28'); plug.setAttribute('stroke', mix(C.pink, '#FFFFFF', 0.35)); plug.setAttribute('stroke-width', '1.1'); }
-      ep.setAttribute('transform', `translate(0 ${f2(Number(b.getAttribute('data-dock-y')) - 0.6)})`);
-      holder.append(ep);
-    }
-    art.append(holder);
-    if (state === 'resting') art.setAttribute('opacity', '0.82');
-    return art;
-  }
-  function glyph(key, size, parent, x, y, { glow = true } = {}) {
-    const g = S('g', { transform: `translate(${f2(x)} ${f2(y)})` }, parent);
-    const e = epitopeKey({ key, size, facing: 'up', stage: 'dark', glow });
-    e.setAttribute('transform', `translate(0 ${f2(size * 0.08)})`);
-    g.append(e);
-    return g;
-  }
-  function textEl(parent, x, y, text, cls = 't-small', anchor = 'start', extra = {}) {
-    return S('text', { class: `${cls} t-halo`, x: f2(x), y: f2(y), 'text-anchor': anchor, text, ...extra }, parent);
-  }
-  function tagPill(parent, x, y, text, anchor = 'start') {
-    const g = S('g', { class: 'nadj-tag', opacity: 0, transform: `translate(${f2(x)} ${f2(y)})` }, parent);
-    const rect = S('rect', { y: -11, height: 20, rx: 10 }, g);
-    const t = S('text', { class: 't-caps', x: 0, y: 4, 'text-anchor': 'middle', text }, g);
-    // size the pill to the rendered text (t-caps grows on small stages)
-    let tw = text.length * 7.4;
-    try { const b = t.getBBox(); if (b.width) tw = b.width; } catch (e) { /* not rendered */ }
-    const w = tw + 18, h = Math.max(20, tw / text.length * 1.9);
-    const x0 = anchor === 'end' ? -w : anchor === 'middle' ? -w / 2 : 0;
-    rect.setAttribute('x', f2(x0)); rect.setAttribute('width', f2(w));
-    rect.setAttribute('y', f2(-h / 2 - 1)); rect.setAttribute('height', f2(h)); rect.setAttribute('rx', f2(h / 2));
-    t.setAttribute('x', f2(x0 + w / 2));
-    return g;
-  }
+  // registry: what draw() made, as functions of the step
+  const op = (node, f, cue = 'show') => { if (node) OPS.push({ node, f, cue }); return node; };
+  const mv = (node, pos, cue = 'move', via = null) => { if (node) MOVES.push({ node, pos, cue, via }); return node; };
 
   // ---------------------------------------------------------------- one lane
-  function drawLane(id, index) {
-    const ly = G.laneY[index];
-    const root = S('g', { class: `lane lane--${id}`, transform: `translate(0 ${ly})`, opacity: 1 }, svg);
-    const L = { id, root, cells: [], tumor: [], mets: [[], [], []], dcs: [], naive: {}, fx: null };
-    const bg = S('g', null, root);
-    const T = G.tumor;
+  function drawLane(root, G, id) {
+    const neo = id === 'neo', adj = !neo;
+    const laneG = g(root, { class: `na-lane na-${id}` });
+    op(laneG, at7(adj ? [1, 1, 1, 0.55, 1, 1, 1] : [1, 1, 0.4, 1, 1, 1, 1]), 'lane');
+    const ground = g(laneG), cells = g(laneG), tcells = g(laneG), dcs = g(laneG), keysL = g(laneG), labs = g(laneG);
+    const ink2 = INK.type2;
+    const expanded = (k) => neo || k === 0;
 
-    // lane frame: a hairline and the title
-    if (index === 1) S('line', { x1: 14, x2: G.W - 14, y1: -14, y2: -14, style: 'stroke: var(--line); stroke-width: 1; stroke-dasharray: 2 5', opacity: 0.8 }, root);
-    const noSurg = id === 'neo' && variant === 'none';
-    const title = noSurg ? (G.sub ? 'Drug only' : 'Drug only (no surgery)') : G.title(id);
-    const titleEl = textEl(root, 16, 14, title, 't-label');
-    if (G.sub) {
-      let tw = title.length * 8.1;
-      try { tw = titleEl.getBBox().width || tw; } catch (e) { /* not rendered */ }
-      textEl(root, 16 + tw + 8, 14, `(${noSurg ? 'no surgery' : G.sub(id)})`, 't-small');
-    }
-
-    // backdrop: tissue + tumor bed, node, routes
-    bg.append(tissueField({ width: G.W, height: G.laneH - 34, y: 22, seed: 7 + index, stage: 'dark', density: 0.45, ghosts: false }));
-    const bed = ctx.radialGradient(svg, [[0, C.healthy, 0.13], [0.7, C.healthy, 0.06], [1, C.healthy, 0]]);
-    S('ellipse', { cx: T.cx, cy: T.cy, rx: f2(T.ring + 30), ry: f2((T.ring + 30) * 0.92), fill: bed }, bg);
-    const lnf = lymphNodeField({ x: G.ln.x, y: G.ln.y, width: G.ln.w, height: G.ln.h, seed: 4 + index, stage: 'dark', follicles: 3, density: layout === 'compact' ? 0.6 : 0.75 });
-    bg.append(lnf);
-    L.lymph = curve(G.lymph);
-    L.band = curve([[G.band.x0, G.band.y], [G.band.x1, G.band.y]]);
-    L.conn = curve(G.connector);
-    drawBlood(bg, L.band, G.band.w);
-    drawBlood(bg, L.conn, G.band.w * 0.8);
-    drawLymph(bg, L.lymph);
-    if (id === 'adj') { L.trickle = curve(G.trickle); drawLymph(bg, L.trickle, { faint: true }); }
-
-    // labels that never move
-    const lab = S('g', { class: 'lane-labels' }, root);
-    textEl(lab, G.texts.node[0], G.texts.node[1], 'Lymph node', 't-caps');
-    textEl(lab, G.blood.x, G.blood.y, G.blood.text, 't-caps', G.blood.anchor, { style: 'fill: var(--fg-3)' });
-    L.tumorLabel = textEl(lab, G.texts.tumor[0], G.texts.tumor[1], 'Primary tumor', 't-small', 'middle');
-    ['A', 'B', 'C'].forEach((k, i) => textEl(lab, G.mets[i].x + G.metR * 0.9, G.mets[i].y + G.metR + 4, k, 't-caps', 'start'));
-
-    // cells layer + effects
-    const cellsG = S('g', { class: 'lane-cells' }, root);
-    const glyphG = S('g', { class: 'lane-glyphs' }, root);
-    const moverG = S('g', { class: 'lane-movers' }, root);
-    L.cellsG = cellsG; L.glyphG = glyphG; L.moverG = moverG;
-
-    // primary tumor in sand tissue
-    const tumorG = S('g', { class: 'tumor' }, cellsG);
-    L.tumorG = tumorG;
-    const R = rngOf(31 + index);
-    for (let k = 0; k < T.nh; k++) {
-      const a = (k / T.nh) * TAU + R.range(-0.18, 0.18);
-      const rr = T.ring + R.range(-4, 8);
-      const h = healthyCell({ r: T.rh, seed: 40 + k, stage: 'dark', receptors: false });
-      h.setAttribute('transform', `translate(${f2(T.cx + Math.cos(a) * rr)} ${f2(T.cy + Math.sin(a) * rr * 0.9)})`);
-      h.setAttribute('opacity', '0.6');
-      tumorG.append(h);
-    }
-    const pts = packHex(T.n, T.r, T.gap, 3 + index * 0);
-    pts.sort((a, b) => a.y - b.y);
-    pts.forEach((p, i) => {
-      const key = KEYS[(i * 7 + 1) % 3];
-      const art = cancerCell({ r: T.r, seed: 10 + i, stage: 'dark', receptors: false });
-      const rg = CA.rig(art, { x: T.cx + p.x, y: T.cy + p.y, parent: tumorG, seed: 10 + i });
-      const gl = glyph(key, G.glyph, glyphG, T.cx + p.x + T.r * 0.12, T.cy + p.y - T.r * 0.38);
-      L.tumor.push({ rig: rg, key, glyph: gl, x: T.cx + p.x, y: T.cy + p.y });
-    });
-    // removed outline (shown after surgery)
-    L.removed = S('g', { opacity: 0 }, lab);
-    S('ellipse', { cx: G.removed.x, cy: G.removed.y, rx: G.removed.rx, ry: G.removed.ry, style: 'fill: none; stroke: var(--fg-3); stroke-width: 1.4; stroke-dasharray: 4 5' }, L.removed);
-    textEl(L.removed, G.removed.x, G.removed.y + 4, 'Removed', 't-caps', 'middle');
-
-    // micrometastases: 3 faint cells each, one shape per site, dotted outline
-    L.metG = [];
-    G.mets.forEach((m, i) => {
-      const g = S('g', { class: 'met' }, cellsG);
-      const outline = S('circle', { cx: m.x, cy: m.y, r: G.metR, 'stroke-dasharray': '2.5 4', style: 'fill: none; stroke: #C9A6E6; stroke-width: 1.3', opacity: 0.7 }, g);
-      const pulse = S('circle', { cx: m.x, cy: m.y, r: G.metR, fill: '#B65FD8', opacity: 0 }, g);   // ambient pulse rides CSS opacity
-      if (!RM) ambients.push(ctx.ambient(gsap.fromTo(pulse, { opacity: 0 }, { opacity: 0.09, duration: 2.2 + i * 0.3, ease: 'sine.inOut', yoyo: true, repeat: -1 })));
-      const offs = [[-0.42, 0.28], [0.42, 0.24], [0.02, -0.36]];
-      const grown = [[-0.9, -0.2], [0.88, -0.32], [-0.36, 0.82], [0.46, 0.84], [0.0, 0.2]];
-      const key = KEYS[i];
-      const list = offs.map(([u, v], k) => {
-        const art = cancerCell({ r: G.mr, seed: 70 + i * 5 + k, stage: 'dark', receptors: false });
-        const rg = CA.rig(art, { x: m.x + u * G.metR, y: m.y + v * G.metR, parent: g, seed: 70 + i * 5 + k, opacity: 0.42 });
-        const gl = glyph(key, G.glyph * 0.85, glyphG, m.x + u * G.metR + G.mr * 0.1, m.y + v * G.metR - G.mr * 0.36);
-        gl.setAttribute('opacity', '0.55');
-        return { rig: rg, key, glyph: gl, x: m.x + u * G.metR, y: m.y + v * G.metR };
-      });
-      // relapse growth (adjuvant, step 6): extra cells, hidden until then
-      const extra = id === 'adj' && i > 0 ? grown.map(([u, v], k) => {
-        const art = cancerCell({ r: G.mr * 1.05, seed: 90 + i * 7 + k, stage: 'dark', receptors: false });
-        const rg = CA.rig(art, { x: m.x + u * G.metR * 1.05, y: m.y + v * G.metR * 0.95, parent: g, seed: 90 + i * 7 + k, opacity: 0 });
-        const gl = glyph(key, G.glyph * 0.85, glyphG, m.x + u * G.metR * 1.05, m.y + v * G.metR * 0.95 - G.mr * 0.38);
-        gl.setAttribute('opacity', '0');
-        return { rig: rg, glyph: gl };
-      }) : [];
-      L.mets[i] = list;
-      L.metG.push({ g, outline, extra, m, key });
-    });
-    // "too small for scans" bracket over the three sites
-    const sc = S('g', { opacity: 0.85 }, lab);
-    const x0 = G.mets[0].x - G.metR, x1 = G.mets[2].x + G.metR;
-    const by = G.scans.y + 6;
-    S('path', { d: `M${x0} ${by + 6}V${by}H${x1}V${by + 6}`, style: 'fill: none; stroke: var(--fg-3); stroke-width: 1; stroke-dasharray: 2 3' }, sc);
-    L.scansText = textEl(sc, G.scans.x, G.scans.y, G.texts.scans, 't-small', 'middle', { opacity: 0.55, style: 'fill: var(--fg)' });
-    L.scans = sc;
-
-    // dendritic cells: neo lane: three immature DCs at the tumor edge; adj lane: one resident DC in the node
-    const dcPos = id === 'neo' ? G.dcStart : [G.resDC];
-    dcPos.forEach((p, i) => {
-      const imm = dendriticCell({ r: G.rdc, state: 'immature', seed: 3 + i, stage: 'dark' });
-      const rg = CA.rig(imm, { x: p[0], y: p[1], parent: moverG, seed: 3 + i });
-      const mat = dendriticCell({ r: G.rdc, state: 'mature', seed: 3 + i, stage: 'dark' });
-      const carried = S('g', { opacity: 0 }, rg.layers.over);
-      const keys = id === 'neo' ? [KEYS[i]] : ['triangle'];
-      keys.forEach((k) => glyph(k, G.glyph * 0.8, carried, G.rdc * 0.15, -G.rdc * 0.18));
-      L.dcs.push({ rig: rg, mature: mat, carried, key: keys[0] });
-    });
-
-    // naive T cells (one per clone, plus two unrelated clones)
-    let s = 0;
-    for (const key of KEYS) {
-      const p = G.naive[key];
-      const rg = CA.rig(tArt(key, 'resting', 50 + s), { x: p[0], y: p[1], parent: moverG, seed: 50 + s, tcrKey: key });
-      L.naive[key] = rg;
-      s++;
-    }
-
-    // drug antibodies (gold Y + white outline, rule 9): drift into the bloodstream, never bind tumor cells
-    L.drugs = [0.22, 0.5, 0.78].map((u, i) => {
-      const ab = antibody({ variant: 'therapeutic', anchor: 'center', size: layout === 'compact' ? 11 : 14, stage: 'dark' });
-      const g = S('g', { opacity: 0, transform: `translate(${f2(G.band.x0)} ${G.band.y}) rotate(${-20 + i * 25})` }, moverG);
-      g.append(ab);
-      return { g, x: lerp(G.band.x0 + 60, G.band.x1 - 40, u), rot: -20 + i * 25 };
-    });
-
-    // timeline under the lane
-    L.time = drawTimeline(root, id);
-
-    // clone counter (header right): three chips + a count
-    const ch = G.chips;
-    const chipsG = S('g', { class: 'chips' }, root);
-    L.count = textEl(chipsG, ch.x, ch.y + 2, curIndex >= 3 ? (id === 'adj' ? '1' : '3') : '0', 't-label', 'end', { style: 'font-variant-numeric: tabular-nums' });
-    L.chips = KEYS.map((k, i) => {
-      const cx = ch.x - 26 - (2 - i) * ch.gap;
-      const g = S('g', { transform: `translate(${f2(cx)} ${f2(ch.y - 3)})`, opacity: 0.28 }, chipsG);
-      const c = keyChip({ key: k, size: ch.size * 1.6, stage: 'dark' });
-      g.append(c);
-      return g;
-    });
-    textEl(chipsG, ch.x - 26 - 2 * ch.gap - ch.size * 0.8, ch.y + 2, ch.label, 't-caps', 'end', { style: 'fill: var(--fg-3)' });
-
-    L.fx = CA.fxLayer(root);
-    return L;
-  }
-
-  function drawTimeline(root, id) {
-    const t = G.time;
-    const g = S('g', { class: 'timeline' }, root);
-    const xw = (w) => (w > 12 ? t.m24 : t.x0 + w * t.wk);
-    const y = t.y;
-    S('line', { x1: t.x0, x2: t.brk, y1: y, y2: y, style: 'stroke: var(--fg-3); stroke-width: 1.2' }, g);
-    S('line', { x1: t.brk + 14, x2: t.m24 + 14, y1: y, y2: y, style: 'stroke: var(--fg-3); stroke-width: 1.2' }, g);
-    S('path', { d: `M${t.brk + 2} ${y + 5}l4 -10M${t.brk + 9} ${y + 5}l4 -10`, style: 'stroke: var(--fg-3); stroke-width: 1.2; fill: none' }, g);
-    for (let w = 0; w <= 12; w += 3) S('line', { x1: xw(w), x2: xw(w), y1: y - 3, y2: y + 3, style: 'stroke: var(--fg-3); stroke-width: 1' }, g);
-    const lab = (x, txt, anchor) => textEl(g, x, y + 16, txt, 't-small', anchor, { style: 'fill: var(--fg-3)' });
-    lab(t.x0, 'Week 0', 'middle');
-    lab(xw(12), 'Week 12', 'middle');
-    lab(t.m24, 'Month 24', 'middle');
-    // the plan: doses (gold Y) and surgery (scalpel)
-    const doses = id === 'adj' ? [3, 6, 9, 12] : [0, 3, 6, 11];
-    const surgery = id === 'adj' ? 0 : 9;
-    const marks = [];
-    const ds = layout === 'compact' ? 9 : 12;
-    doses.forEach((w) => {
-      const m = S('g', { transform: `translate(${f2(xw(w))} ${f2(y - ds * 0.95)})`, opacity: 0.35 }, g);
-      m.append(antibody({ variant: 'therapeutic', anchor: 'center', size: ds, stage: 'dark' }));
-      marks.push({ w, el: m });
-    });
-    if (!(id === 'neo' && variant === 'none')) {
-      const sg = S('g', { transform: `translate(${f2(xw(surgery))} ${f2(y - 12)})`, opacity: 0.35 }, g);
-      ctx.iconSVG('scalpel', { x: 0, y: 0, size: layout === 'compact' ? 15 : 18, color: '#D9DEEA', strokeWidth: 1.8 }, sg);
-      marks.push({ w: surgery, el: sg, surgery: true });
-    }
-    const ph = S('g', { transform: `translate(${f2(t.x0)} 0)` }, g);
-    S('line', { x1: 0, x2: 0, y1: y - 22, y2: y + 5, style: 'stroke: #EEF2FF; stroke-width: 1.6' }, ph);
-    S('path', { d: `M-5 ${y - 26}h10l-5 6z`, style: 'fill: #EEF2FF' }, ph);
-    return { g, ph, marks, xw, at: 0 };
-  }
-
-  // ---------------------------------------------------------------- whole scene (reset)
-  let note, card, course, relapseTag, scalpels = {};
-  let curIndex = -1;
-  let variant = 'surgery';           // free exploration after the last step: 'surgery' | 'none'
-  function draw() {
-    ambients.splice(0).forEach((a) => a.kill());
-    for (const n of [...svg.children]) if (n !== svg.defs) n.remove();
-    G = GEOM[layout];
-    svg.setAttribute('viewBox', `0 0 ${G.W} ${G.H}`);
-    ctx.refreshTextScale();
-    lanes = { adj: drawLane('adj', 0), neo: drawLane('neo', 1) };
-    // step-4 note, step-6 pathology card, "one possible course" + "relapse" tags
-    const neo = lanes.neo, adj = lanes.adj;
-    note = S('g', { opacity: 0 }, neo.root);
-    textEl(note, G.note.x, G.note.y, NOTE, 't-small', G.note.anchor, { style: 'fill: var(--fg-2)' });
-    card = S('g', { class: 'nadj-card', opacity: 0, transform: `translate(${G.card.x} ${G.card.y})` }, neo.root);
-    const none = variant === 'none';
-    const lines = none
-      ? ['Clinical complete response:', 'no sign of cancer on exams,', 'scans or biopsies.']
-      : ['Viable cancer left:', 'almost none \u2014 major', 'pathologic response.'];
-    S('rect', { class: 'card', x: 0, y: 0, width: G.card.w + (none ? 16 : 0), height: G.card.h, rx: 8 }, card);
-    ctx.badgeSVG('yes', { x: 19, y: 18, r: 8 }, card);
-    textEl(card, 33, 22, none ? 'No surgery' : 'Pathology report', 't-caps');
-    lines.forEach((l, i) => textEl(card, 12, 44 + i * 17, l, 't-small', 'start', { style: 'fill: var(--fg)' }));
-    course = tagPill(adj.root, G.course.x, G.course.y, 'One possible course', G.course.anchor);
-    relapseTag = tagPill(adj.root, (G.mets[1].x + G.mets[2].x) / 2, G.scans.y - 2, 'Relapse', 'middle');
-    // scalpels that sweep across each primary tumor
-    for (const id of ['adj', 'neo']) {
-      const g = S('g', { opacity: 0 }, lanes[id].root);
-      ctx.iconSVG('scalpel', { x: 0, y: 0, size: layout === 'compact' ? 30 : 40, color: '#E6EBF5', strokeWidth: 1.6 }, g);
-      scalpels[id] = g;
-    }
-  }
-
-  // ---------------------------------------------------------------- timeline helpers
-  const show = (tl, n, pos, d = 0.5, to = 1) => n && tl.fromTo(n, { attr: { opacity: 0 } }, { attr: { opacity: to }, duration: d, ease: 'power1.out' }, pos);
-  const hide = (tl, n, pos, d = 0.4, from = 1) => n && tl.fromTo(n, { attr: { opacity: from } }, { attr: { opacity: 0 }, duration: d, ease: 'power1.in' }, pos);
-  const fade = (tl, n, a, b, pos, d = 0.5) => n && tl.fromTo(n, { attr: { opacity: a } }, { attr: { opacity: b }, duration: d, ease: 'sine.inOut' }, pos);
-  /** Playhead from week a to week b (or month 24 when b > 12). Marks it passes brighten. */
-  function play(tl, L, a, b, pos, d = 1.6) {
-    const T = L.time;
-    const xa = T.xw(a), xb = T.xw(b);
-    CA.drive(tl, (p) => {
-      const q = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
-      T.ph.setAttribute('transform', `translate(${f2(lerp(xa, xb, q))} 0)`);
-    }, { duration: d, pos });
-    for (const m of T.marks) {
-      if (m.w > a && m.w <= b || (a === 0 && m.w === 0 && b > 0)) {
-        const k = b > 12 ? Math.min(1, m.w / 12) : (m.w - a) / Math.max(0.001, b - a);
-        fade(tl, m.el, 0.35, 1, `${pos}+=${f2(clamp(k, 0, 1) * d)}`, 0.35);
+    // ---- title
+    const t1 = F.text(labs, G.title[0], G.title[1], [[neo ? 'Before surgery' : 'After surgery', 'fk-head'], [neo ? '  neoadjuvant' : '  adjuvant', 'fk-gloss', ink2]], 'fk-head', { fill: INK.type });
+    if (neo) {
+      op(t1, (i, V) => (i === LAST && V === 'none' ? 0 : 1), 'title');
+      const tv = g(labs);
+      if (G.C) F.text(tv, G.title[0], G.title[1], [['Drug only', 'fk-head'], ['  a different cancer', 'fk-gloss', ink2]], 'fk-head', { fill: INK.type });
+      else {
+        F.text(tv, G.title[0], G.title[1], 'Drug only', 'fk-head', { fill: INK.type });
+        F.text(tv, G.title2[0], G.title2[1], 'a different cancer: rectal, mismatch-repair deficient', 'fk-gloss', { fill: ink2 });
       }
+      op(tv, (i, V) => (i === LAST && V === 'none' ? 1 : 0), 'title');
     }
-  }
-  function dim(tl, L, a, b, pos) { fade(tl, L.root, a, b, pos, 0.6); }
-  /** Glide a free node (e.g. a fragment glyph) between points. */
-  function glide(tl, node, from, to, pos, d = 1.2, { o0 = 1, o1 = 1, arc = 0 } = {}) {
-    CA.drive(tl, (p) => {
-      const q = p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
-      const x = lerp(from[0], to[0], q), y = lerp(from[1], to[1], q) - Math.sin(Math.PI * q) * arc;
-      node.setAttribute('transform', `translate(${f2(x)} ${f2(y)})`);
-      node.setAttribute('opacity', f2(lerp(o0, o1, Math.min(1, p * 1.4))));
-    }, { duration: d, pos });
-  }
-  function drugsIn(tl, L, pos) {
-    L.drugs.forEach((d, i) => {
-      CA.drive(tl, (p) => {
-        const q = 1 - Math.pow(1 - p, 3);
-        d.g.setAttribute('transform', `translate(${f2(lerp(G.band.x0 - 10, d.x, q))} ${f2(G.band.y + Math.sin(p * 6 + i) * 2)}) rotate(${f2(d.rot + 30 * (1 - q))})`);
-        d.g.setAttribute('opacity', f2(Math.min(1, p * 3)));
-      }, { duration: 2.2 + i * 0.25, pos: `${pos}+=${i * 0.3}` });
+
+    // ---- the time strip
+    const SD = STRIP[id];
+    const ts = timeStrip(labs, { ...G.strip, events: SD.events });
+    const phX = (i, V) => { const n = SD.now(i, V); return n === 'end' ? ts.xm : typeof n === 'string' ? ts.marks[n].x : G.strip.x + n * G.strip.u; };
+    mv(ts.ph, (i, V) => [phX(i, V), 0], 'ph');
+    for (const e of SD.events) {
+      const m = ts.marks[e.id];
+      op(m.grp, (i, V) => (!SD.shown(e.id, i, V) ? 0 : m.x <= phX(i, V) + 0.5 ? 1 : 0.32), 'ph');
+    }
+    names.add(ts.grp, { kind: 'time', name: neo ? 'Before surgery: the schedule' : 'After surgery: the schedule',
+      gloss: () => (neo && stepNow() === LAST && variant === 'none'
+        ? ['Drug every three weeks for six months, no surgery.', 'The triangle marks the time shown.']
+        : neo ? ['Three doses, then surgery, then more doses:', 'the same total as after surgery.', 'The triangle marks the time shown.']
+          : ['Surgery first, then the drug every three weeks', 'for about a year. The triangle marks the time shown.']) });
+
+    // ---- grounds: the lymph vessel, the node, the blood
+    const vc = F.spline(G.vessel);
+    const vIn = g(ground);
+    F.vesselAlong(vIn, { c: vc, w: G.vw, kind: 'lymph', emph: 'context', valves: G.valves, blind: true });
+    op(vIn, adj ? at7([1, 1, 0, 0, 0, 0, 0]) : (i, V) => (i === LAST && V === 'surgery' ? 0 : 1), 'cut');
+    names.add(vIn, { kind: 'vessel', name: 'Lymph vessel', gloss: ['Dendritic cells travel in lymph', 'from the tumor to the lymph node.'], fill: F.tone('lymph').text });
+    const vCut = g(ground);
+    cutVessel(vCut, vc, G.vw);
+    op(vCut, adj ? at7([0, 0, 1, 1, 1, 1, 1]) : (i, V) => (i === LAST && V === 'surgery' ? 1 : 0), 'cut');
+    names.add(vCut, { kind: 'vessel', name: 'Removed with the tumor', gloss: ['Surgery often takes the nearest lymph', 'nodes and vessels too: the node drawn', 'stands for another one.'], pad: 6 });
+    const nodeG = g(ground);
+    const N = F.lymphNode(nodeG, { ...G.node, emph: 'context', core: [0.84, 0.82] });
+    if (G.route?.toDeg != null) {
+      // the route ends just outside the node's rim
+      const [x, y] = N.rim(G.route.toDeg), dx = x - G.node.cx, dy = y - G.node.cy, l = Math.hypot(dx, dy);
+      G.route.to = [x + (dx / l) * 3, y + (dy / l) * 3];
+    }
+    names.add(nodeG, { kind: 'node', name: 'Lymph node', fill: F.tone('lymph').text,
+      gloss: () => (adj && stepNow() >= 1 ? ['Stands for any node that receives antigen.', 'Dendritic cells show antigen to T cells;', 'a clone whose receptor fits divides.']
+        : ['Dendritic cells show antigen to T cells;', 'a clone whose receptor fits divides.']) });
+    const bloodG = g(ground);
+    F.vesselAlong(bloodG, { c: F.spline(G.blood.pts), w: G.blood.w, kind: 'blood', emph: 'context', rbc: G.blood.rbc, seed: neo ? 7 : 5 });
+    names.add(bloodG, { kind: 'blood', name: 'Blood', fill: F.tone('rbc').text, gloss: ['Expanded T cells leave the node', 'and circulate through every tissue.'] });
+
+    // ---- the tumour: subject, context and dead looks per cell; its antigens
+    const [tx0, ty0] = G.tum;
+    const tumG = g(cells), tumKeysG = g(keysL);
+    const ringXY = G.ring.map((a) => polar(tx0, ty0, G.CR * 1.86, a));
+    const all = [[tx0, ty0, null], ...ringXY.map((q, j) => [q[0], q[1], j])];
+    const tumKey = {};   // shape -> { key, a } on the docking cell
+    // a named group that vanishes is faded as a whole, its parts kept as they were, so that its hit
+    // pad fits the same shape whichever way the reader reached the step
+    const tumAlive = (j, i, V) => {
+      if (adj) return true;
+      if (i === LAST && V === 'surgery') i = 4;          // cut out: faded as a whole (below)
+      if (i <= 3) return true;
+      if (i === 4) return j == null || !G.dead5.includes(j);
+      return false;
+    };
+    op(tumG, adj ? (i) => (i <= 0 ? 1 : 0) : (i, V) => (i === LAST && V === 'surgery' ? 0 : 1), adj ? 'tumOut' : 'tum');
+    op(tumKeysG, adj ? (i) => (i <= 0 ? 1 : 0) : (i) => (i === LAST ? 0 : 1), adj ? 'tumOut' : 'tum');
+    all.forEach(([x, y, j], n) => {
+      const sub = g(tumG), ctxL = g(tumG), dead = g(tumG);
+      const seed = 4 + n * 7;
+      const cS = F.cancerCell(sub, { x, y, r: G.CR, seed, emph: 'subject' });
+      if (neo) {
+        F.cancerCell(ctxL, { x, y, r: G.CR, seed, emph: 'context' }); F.cancerCell(dead, { x, y, r: G.CR, seed, emph: 'context', state: 'apoptotic' });
+        const s4 = (i, V) => (i === LAST && V === 'surgery' ? 4 : i);
+        op(sub, (i) => (i <= 2 ? 1 : 0), 'tum');
+        op(ctxL, (i, V) => { const t = s4(i, V); return (t === 3 || t === 4) && tumAlive(j, t) ? 1 : 0; }, 'tum');
+        // no surgery (a clinical complete response): three faint, scattered remains, not a mass
+        op(dead, (i, V) => { const t = s4(i, V); return t === 4 && !tumAlive(j, t) ? 1 : t === LAST ? (REMAINS.includes(n) ? 0.25 : 0) : 0; }, 'kill');
+      }
+      if (j == null) return;
+      const shape = G.shapes[j], docking = G.dock[shape] === j;
+      const a = docking && G.dockPin != null ? G.dockPin : G.ring[j];
+      const kg = g(tumKeysG);
+      const ag = antigenOn(kg, cS, { a, len: G.pin, kr: akr(G, shape), shape });
+      if (docking) tumKey[shape] = { key: ag.key, a };
+      if (neo) op(kg, (i) => { const t = Math.min(i, 4); return tumAlive(j, t) || (t === 4 && docking) ? 1 : 0; }, 'kill');
     });
+    names.add(tumG, { kind: 'tumor', name: 'Tumor', fill: F.tone('cancer').text,
+      gloss: ['The visible tumor (in stage III melanoma,', 'often in a lymph node). Between them,', 'its cells show all three antigens.'] });
+    names.add(tumKeysG, { kind: 'antigen', name: 'Neoantigens on MHC', fill: ROLE.hot.text, gloss: ['Mutant peptides held by MHC.', 'Each shape stands for one neoantigen.'], pad: 4 });
+    // a dying cell at the vessel's mouth and its danger signals: what matures the dendritic cells
+    if (G.dying) {
+      const dyG = g(cells);
+      F.apoptoticBody(dyG, { x: G.dying[0], y: G.dying[1], r: 6.5, entity: 'cancer', emph: 'context', seed: 4 });
+      for (const [x, y, r, rot] of G.danger) F.danger(dyG, { x, y, r, rot });
+      op(dyG, adj ? at7([0, 1, 0, 0, 0, 0, 0]) : at7([0, 1, 1, 1, 1, 0, 0]), (i) => (i === 1 ? 'tumOut' : 'show'));
+      names.add(dyG, { kind: 'danger', name: 'Danger signals', fill: F.tone('mast').text,
+        gloss: ['Released by dying tumor cells; they', 'make dendritic cells mature, so they', 'can prime T cells.'] });
+    }
+
+    // ---- the cut-out site, and what the pathologist sees
+    const cutG = g(ground);
+    removedSite(cutG, { x: tx0, y: ty0, r: G.cut });
+    op(cutG, adj ? at7([0, 0, 1, 1, 1, 1, 1]) : (i, V) => (i === LAST && V === 'surgery' ? 1 : 0), 'cut');
+    names.add(cutG, { kind: 'removed', name: 'Removed tumor', gloss: neo ? ['Cut out after three doses.'] : ['Cut out first: it no longer', 'supplies antigen.'], pad: 4 });
+    if (adj || !G.C) {
+      const remWord = F.text(labs, G.labels.removed[0], neo ? G.slideBox.y - G.slideBox.h / 2 - 12 : G.labels.removed[1], 'Removed', G.C ? 'fk-gloss' : 'fk-name', { anchor: 'middle', fill: ink2 });
+      op(remWord, adj ? at7([0, 0, 1, 1, 1, 1, 1]) : (i, V) => (i === LAST && V === 'surgery' ? 1 : 0), 'cut');
+    }
+    if (neo) {
+      const sG = g(cells), B = G.slideBox;
+      slide(sG, B);
+      // at least ten dead remains for one small living cell: a major pathologic response
+      const cols = 6, rows = 2, dx = (B.w - 16) / cols, dy = (B.h - 12) / rows;
+      let n = 0;
+      for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+        if (r === 1 && c === 3) continue;
+        const x = B.x - B.w / 2 + 8 + dx * (c + 0.5) + (r ? dx * 0.22 : -dx * 0.1), y = B.y - B.h / 2 + 6 + dy * (r + 0.5) + ((c % 2) ? 1.5 : -1.5);
+        F.apoptoticBody(sG, { x, y, r: B.rr, entity: 'cancer', emph: 'context', seed: 40 + n++, chromatin: 1, lw: 1.2 });
+      }
+      F.cancerCell(sG, { x: B.x - B.w / 2 + 8 + dx * 3.72, y: B.y - B.h / 2 + 6 + dy * 1.5, r: B.live, seed: 61, emph: 'subject' });
+      op(sG, (i, V) => (i === LAST && V === 'surgery' ? 1 : 0), 'slide');
+      sG.setAttribute('data-na', 'slide');
+      names.add(sG, { kind: 'slide', name: 'Pathology slide', fill: F.tone('cancer').text,
+        gloss: ['Dead tumor cells and one living one:', '10% or less still viable is a major', 'pathologic response.'] });
+    }
+
+    // ---- dendritic cells: in the node, presenting a key to the clone's founder; in transit in the vessel
+    // founder looks first: the DC's key must land in the founder's lock
+    const founderLock = [];
+    const T = [];   // per row: { f, c1, c2, c3, tc }
+    // a T cell's look: the cell and its receptor (named as the cell) and, beside them, the drug on its
+    // PD-1 (named on its own, so its hit target is not under the cell's)
+    const tLook = (p, { shape, state, lockAng, drug, emph = 'subject', polarity = -30 }) => {
+      const grp = g(p), body = g(grp);
+      const c = F.tCell(body, { x: 0, y: 0, r: G.T, kind: 'cd8', state, emph, granules: false, pd1: 0, polarity });
+      const o = emph === 'subject' ? 1 : 0.55;
+      const lock = tcrLock(body, c, { ang: lockAng, shape, kr: G.KR, stalk: G.stalk, opacity: o });
+      let dg = null;
+      if (drug && G.DS) {
+        dg = drugOnPd1(grp, c, { ang: drug, size: G.DS, opacity: o });
+        names.add(dg, { kind: 'drug', name: 'Anti-PD-1 drug on PD-1', fill: ROLE.knot.text || INK.type, pad: 6,
+          gloss: ['It blocks PD-1, the brake the tumor', 'uses to switch activated T cells off.', 'It kills nothing itself.'] });
+      }
+      return { grp, body, lock, c, dg };
+    };
+    const tName = (k, kind) => ({
+      naive: { kind: 'naive', name: `T cell, ${KEYS[k]} clone`, fill: F.tone('cd8').text, gloss: () => (expanded(k) && stepNow() >= 1 && (adj || stepNow() >= 2)
+        ? ['Its receptor fits the antigen', 'the dendritic cell shows.'] : ['Unexpanded: no antigen of its', 'shape has reached the node.']) },
+      clone: { kind: 'clone', name: `Copies of the ${KEYS[k]} clone`, fill: F.tone('cd8').text, gloss: ['Identical T cells, one receptor:', 'the drug sits on each one’s PD-1.'] },
+    }[kind]);
+
+    KEYS.forEach((shape, k) => {
+      const s0 = G.slot(k, 0);
+      // the founder (naive until its antigen arrives)
+      const fW = g(tcells, { class: 'na-t' });
+      const fNs = tLook(fW, { shape, state: 'naive', lockAng: G.fAng });
+      const fNc = tLook(fW, { shape, state: 'naive', lockAng: G.fAng, emph: 'context' });
+      founderLock[k] = [s0[0] + fNs.lock[0], s0[1] + fNs.lock[1]];
+      const row = { f: fW };
+      if (expanded(k)) {
+        const fR = tLook(fW, { shape, state: 'resting', lockAng: G.fAng, drug: G.drugAng });
+        op(fNc.grp, at7([1, 1, 0, 0, 0, 0, 0]), 'look');
+        op(fNs.grp, at7([0, 0, 1, 1, 0, 0, 0]), 'look');
+        op(fR.grp, at7([0, 0, 0, 0, 1, 0, 0]), (i) => (i === 4 ? (neo ? 'leave' : 'look') : 'look'));
+        names.add(fNs.body, tName(k, 'naive')); names.add(fNc.body, tName(k, 'naive'));
+        names.add(fR.body, tName(k, 'clone'));
+        // after surgery the founder probes deposit B, finds no fit and moves on
+        if (adj) {
+          const pr = tLook(fW, { shape, state: 'activated', lockAng: G.dockAng, drug: G.dockAng + 180, polarity: G.dockAng });
+          op(pr.grp, at7([0, 0, 0, 0, 0, 1, 0]), (i) => (i === 4 ? 'look' : 'out'));
+          names.add(pr.body, { kind: 'probe', name: `${KEYS[0][0].toUpperCase() + KEYS[0].slice(1)} clone at deposit B`, fill: F.tone('cd8').text, gloss: ['Its receptor does not fit B’s antigen:', 'it passes by and keeps patrolling.'] });
+          row.probeLook = pr;
+        }
+      } else {
+        op(fNc.grp, at7([1, 1, 0, 0, 0, 0, 1]), 'look');
+        op(fNs.grp, at7([0, 0, 1, 1, 1, 1, 0]), 'look');
+        names.add(fNs.body, tName(k, 'naive')); names.add(fNc.body, tName(k, 'naive'));
+      }
+      gsap.set(fW, { x: s0[0], y: s0[1] });
+      row.fLooks = { fNs, fNc };
+      T[k] = row;
+    });
+
+    const dcPos = [];
+    const dcNodeLook = (p, shape, k, emph) => {
+      const grp = g(p);
+      const c = F.dendritic(grp, { x: 0, y: 0, r: G.DCR, arms: 6, seed: 3 + k, emph });
+      const a = G.dcPinAng, kr = akr(G, shape);
+      const [ex, ey] = c.edge(a, 0);
+      const len = G.C ? 3.5 : 5;
+      pepKeyPin(grp, { x: ex, y: ey, a, len, kr, shape, role: 'hot' });
+      return { grp, key: polar(ex, ey, len + kr * 0.9, a) };
+    };
+    const dcTransitLook = (p, shape, k, emph = 'context') => {
+      const grp = g(p);
+      const c = F.dendritic(grp, { x: 0, y: 0, r: G.TDC || G.DCR, arms: 5, seed: 9 + k, emph });
+      const [ex, ey] = c.edge(-90, 0);
+      pepKeyPin(grp, { x: ex, y: ey, a: -90, len: 4, kr: akr(G, shape), shape, role: 'hot' });
+      return { grp };
+    };
+    const vAt = (t) => { const q = vc.at(t); return [q[0], q[1] + 2]; };
+    const vPath = (t0, t1, n = 4) => Array.from({ length: n }, (_, m) => vAt(t0 + ((t1 - t0) * (m + 1)) / n));
+
+    KEYS.forEach((shape, k) => {
+      if (adj && k > 0) return;
+      const W = g(dcs, { class: 'na-dc' });
+      const S = dcNodeLook(W, shape, k, 'subject'), Cx = dcNodeLook(W, shape, k, 'context');
+      const P = [founderLock[k][0] - S.key[0], founderLock[k][1] - S.key[1]];
+      dcPos[k] = P;
+      const dcName = { kind: 'dc', name: 'Dendritic cell', fill: F.tone('dc').text,
+        gloss: adj ? ['It carries antigen from deposit A', 'and shows it on MHC to T cells.'] : ['It took up antigen from dying tumor cells', 'and shows it on MHC to T cells.'] };
+      names.add(S.grp, dcName); names.add(Cx.grp, dcName);
+      if (adj && k === 0) {
+        // after surgery: the one dendritic cell, from deposit A along its route
+        const r = G.route, start = r.from;
+        op(S.grp, at7([0, 0, 1, 0, 0, 0, 0]), (i) => (i === 1 ? 'dcShow' : 'show'));
+        op(Cx.grp, at7([0, 0, 0, 1, 1, 1, 1]), 'show');
+        mv(W, at7([start, start, P, P, P, P, P]), 'dcIn', (i) => (i === 1 ? routePts(r, 8).slice(2, -1).map((q) => [q[0], q[1] - 4]) : null));
+        gsap.set(W, { x: start[0], y: start[1] });
+        return;
+      }
+      // before surgery: the triangle and diamond cells are already in the vessel; the star follows at step 3
+      const tT = k === 0 ? 0.72 : k === 2 ? 0.3 : null;
+      const tr = dcTransitLook(W, shape, k);
+      if (G.C) {
+        // phones: no cells in the vessel; they enter the node at step 3
+        op(tr.grp, () => 0);
+        op(S.grp, at7([0, 0, 0, 1, 0, 0, 0]), (i) => (i === 2 ? 'dcIn' : 'show'));
+        op(Cx.grp, at7([0, 0, 0, 0, 1, 1, 1]), 'show');
+        const from = [N.rim ? N.rim(180)[0] + 6 : P[0] - 30, P[1]];
+        mv(W, at7([from, from, from, P, P, P, P]), 'dcIn');
+        gsap.set(W, { x: from[0], y: from[1] });
+        return;
+      }
+      const v0 = vAt(0), vt = tT != null ? vAt(tT) : v0;
+      op(tr.grp, at7(tT != null ? [0, 1, 1, 0, 0, 0, 0] : [0, 0, 0, 0, 0, 0, 0]), (i) => (i === 2 ? 'dcLook' : 'dcMove'));
+      op(S.grp, at7([0, 0, 0, 1, 0, 0, 0]), (i) => (i === 2 ? 'dcLook' : 'show'));
+      op(Cx.grp, at7([0, 0, 0, 0, 1, 1, 1]), 'show');
+      mv(W, at7([v0, vt, vt, P, P, P, P]), (i) => (i === 0 ? 'dcMove' : 'dcIn'), (i) => {
+        if (i === 0 && tT != null) return vPath(0, tT, 3).slice(0, -1);
+        if (i === 2) return [...vPath(tT ?? 0, 1, 2), [P[0] - 18, P[1] + (k - 1) * 12]];
+        return null;
+      });
+      gsap.set(W, { x: v0[0], y: v0[1] });
+      // the star cell enters at step 3: show its transit look while it travels
+      if (tT == null) CUSTOM.push((tl, i) => { if (i === 2) { F.fade(tl, tr.grp, 1, 0.35, 0.3); F.fade(tl, tr.grp, 0, cue(2, 'dcLook')[0], 0.4); } });
+    });
+    // more dendritic cells behind them (before surgery), and the two in the vessel at diagnosis (after)
+    if (!G.C) {
+      const behind = neo ? [['star', 0.3, 1], ['triangle', 0.72, 0]] : [['triangle', 0.72, 0], ['diamond', 0.3, 2]];
+      behind.forEach(([shape, t, k]) => {
+        const W = g(dcs, { class: 'na-dc' });
+        const tr = dcTransitLook(W, shape, k + 3);
+        names.add(tr.grp, { kind: 'dc', name: 'Dendritic cell, in the lymph', fill: F.tone('dc').text, gloss: ['It carries a tumor antigen', 'to the lymph node.'] });
+        const v0 = vAt(0), vt = vAt(t);
+        if (neo) {
+          op(tr.grp, (i, V) => (i >= 2 && i <= 4 ? 1 : 0), (i) => (i === 2 ? 'tdIn' : 'out'));
+          mv(W, at7([v0, v0, v0, vt, vt, vt, vt]), 'tdIn', (i) => (i === 2 ? vPath(0, t, 3).slice(0, -1) : null));
+        } else {
+          op(tr.grp, at7([0, 1, 0, 0, 0, 0, 0]), (i) => (i === 0 ? 'dcMove' : 'tumOut'));
+          mv(W, at7([v0, vt, vt, vt, vt, vt, vt]), 'dcMove', (i) => (i === 0 ? vPath(0, t, 3).slice(0, -1) : null));
+        }
+        gsap.set(W, { x: v0[0], y: v0[1] });
+      });
+    }
+
+    // ---- the clones' copies: they divide in place, then ride their row
+    KEYS.forEach((shape, k) => {
+      if (!expanded(k)) return;
+      const R = T[k], s = (i) => G.slot(k, i);
+      // the deposit's docking key, for the copy that kills there
+      const dcell = G.depCells[0], dp = G.dep(k);
+      const dKr = akr(G, shape);
+      const dockKey = (kk, gap = 0) => {
+        const [px, py] = G.dep(kk), [ox, oy, a] = G.depCells[0];
+        const c = { edge: (deg) => polar(px + ox, py + oy, G.DR, deg) };
+        const [ex, ey] = c.edge(a);
+        return polar(ex, ey, G.pin + akr(G, KEYS[kk]) * 0.9 + gap, a);
+      };
+      void dcell; void dp; void dKr;
+      const copy = (stays) => {
+        const W = g(tcells, { class: 'na-t' });
+        const rS = tLook(W, { shape, state: 'resting', lockAng: G.freeAng, drug: G.drugAng });
+        const rC = stays ? tLook(W, { shape, state: 'resting', lockAng: G.freeAng, drug: G.drugAng, emph: 'context' }) : null;
+        names.add(rS.body, tName(k, 'clone')); if (rC) names.add(rC.body, tName(k, 'clone'));
+        gsap.set(W, { x: s(0)[0], y: s(0)[1] });
+        return { W, rS, rC };
+      };
+      const c1 = copy(true), c2 = copy(!G.bloodCopy), c3 = copy(false);
+      if (neo && k === 2 && c3.rS.dg) c3.rS.dg.setAttribute('data-na', 'drug');
+      // c1 stays in the node, sliding to the row's end
+      op(c1.rS.grp, at7([0, 0, 0, 0, 1, 1, 0]), (i) => (i === 3 ? 'divide' : 'ctx'));
+      op(c1.rC.grp, at7([0, 0, 0, 0, 0, 0, 1]), 'ctx');
+      mv(c1.W, at7([s(0), s(0), s(0), s(0), s(1), s(3), s(3)]), (i) => (i === 3 ? 'divide' : 'move'));
+      // c2 rides the blood (wide stages); on phones it stays in the node
+      if (G.bloodCopy) {
+        const bS = tLook(c2.W, { shape, state: 'activated', lockAng: G.dockAng, drug: G.dockAng + 180, polarity: G.dockAng });
+        const bC = tLook(c2.W, { shape, state: 'activated', lockAng: G.dockAng, drug: G.dockAng + 180, polarity: G.dockAng, emph: 'context' });
+        names.add(bS.body, { kind: 'clone', name: `${shape[0].toUpperCase() + shape.slice(1)} clone, in the blood`, fill: F.tone('cd8').text, gloss: ['Activated copies circulate,', 'checking every tissue they reach.'] });
+        names.add(bC.body, { kind: 'clone', name: `${shape[0].toUpperCase() + shape.slice(1)} clone, in the blood`, fill: F.tone('cd8').text, gloss: ['Activated copies circulate,', 'checking every tissue they reach.'] });
+        op(c2.rS.grp, at7([0, 0, 0, 0, 1, 0, 0]), (i) => (i === 3 ? 'divide' : 'look'));
+        op(bS.grp, at7([0, 0, 0, 0, 0, 1, 0]), (i) => (i === 4 ? 'look' : 'ctx'));
+        op(bC.grp, at7([0, 0, 0, 0, 0, 0, 1]), 'ctx');
+        const B = G.bloodCopy(k);
+        mv(c2.W, at7([s(0), s(0), s(0), s(0), s(2), B, B]), (i) => (i === 3 ? 'divide' : 'move'));
+      } else {
+        op(c2.rS.grp, at7([0, 0, 0, 0, 1, 1, 0]), (i) => (i === 3 ? 'divide' : 'ctx'));
+        op(c2.rC.grp, at7([0, 0, 0, 0, 0, 0, 1]), 'ctx');
+        mv(c2.W, at7([s(0), s(0), s(0), s(0), s(2), s(2), s(2)]), 'divide');
+      }
+      // c3 docks on its own deposit
+      const dS = tLook(c3.W, { shape, state: 'activated', lockAng: G.dockAng, drug: G.dockAng + 180, polarity: G.dockAng });
+      const dC = tLook(c3.W, { shape, state: 'activated', lockAng: G.dockAng, drug: G.dockAng + 180, polarity: G.dockAng, emph: 'context' });
+      const dn = { kind: 'clone', name: `${shape[0].toUpperCase() + shape.slice(1)} clone at deposit ${LETTERS[k]}`, fill: F.tone('cd8').text, gloss: ['Its receptor fits the antigen there:', 'it kills those cells.'] };
+      names.add(dS.body, dn); names.add(dC.body, dn);
+      const K = dockKey(k), D = [K[0] - dS.lock[0], K[1] - dS.lock[1]];
+      op(c3.rS.grp, at7([0, 0, 0, 0, 1, 0, 0]), (i) => (i === 3 ? 'divide' : 'look'));
+      op(dS.grp, at7([0, 0, 0, 0, 0, 1, 0]), (i) => (i === 4 ? 'look' : 'ctx'));
+      op(dC.grp, at7([0, 0, 0, 0, 0, 0, 1]), 'ctx');
+      if (neo) op(c3.W, (i, V) => (noDeposits(id, i, V) ? 0 : 1), 'tum');
+      mv(c3.W, at7([s(0), s(0), s(0), s(0), s(3), D, D]), (i) => (i === 3 ? 'divide' : 'move'),
+        G.C ? (i) => (i === 4 ? [[s(3)[0], G.blood.pts[0][1]]] : null) : null);
+      // the founder: after surgery it probes B; before surgery it leaves for the tumour. It stops a key's
+      // width or more short of B's star, its lock's recess empty
+      if (adj) {
+        const KB = dockKey(1, G.C ? 17 : 22), lk = R.probeLook.lock, PB = [KB[0] - lk[0], KB[1] - lk[1]];
+        const bx = G.C ? null : G.bloodCopy(0)[0];
+        mv(R.f, at7([s(0), s(0), s(0), s(0), s(0), PB, PB]), 'move', (i) => (i === 4
+          ? (G.C ? [[s(0)[0] - 30, s(0)[1]], [s(0)[0] - 30, G.blood.pts[0][1]], [PB[0], G.blood.pts[0][1]]] : [[s(0)[0], s(0)[1] - 30], [bx, G.row(0) - 30], [bx, G.row(1) - 22]])
+          : null));
+      } else {
+        const W = g(tcells, { class: 'na-t' });
+        const tk = tumKey[shape];
+        const tc = tLook(W, { shape, state: 'activated', lockAng: tk.a + 180, drug: tk.a, polarity: tk.a + 180 });
+        names.add(tc.body, { kind: 'clone', name: `${shape[0].toUpperCase() + shape.slice(1)} clone in the tumor`, fill: F.tone('cd8').text, gloss: ['Copies also reach the tumor itself', 'and kill the cells that fit.'] });
+        const Pt = [tk.key[0] - tc.lock[0], tk.key[1] - tc.lock[1]];
+        const from = polar(Pt[0], Pt[1], 26, tk.a);
+        op(tc.grp, at7([0, 0, 0, 0, 0, 1, 0]), (i) => (i === 4 ? 'arrive' : 'out'));
+        mv(W, at7([from, from, from, from, from, Pt, Pt]), 'arrive');
+        gsap.set(W, { x: from[0], y: from[1] });
+        mv(R.f, at7([s(0), s(0), s(0), s(0), s(0), [s(0)[0] - 20, s(0)[1]], [s(0)[0] - 20, s(0)[1]]]), 'leave');
+      }
+    });
+
+    // ---- the deposits (micrometastases): three cells each, the same key; dead remains; regrowth
+    const depG = g(cells), depKeysG = g(keysL);
+    if (neo) op(depKeysG, (i, V) => (noDeposits(id, i, V) ? 0 : 1), 'tum');
+    KEYS.forEach((shape, k) => {
+      const [px, py] = G.dep(k), kr = akr(G, shape);
+      const grows = adj && k > 0;
+      const alive = (i) => (neo ? i <= 3 : k === 0 ? i <= 3 : true);
+      const one = g(depG);
+      if (grows) op(one, at7([1, 1, 1, 1, 1, 1, 0]), 'grow');
+      else if (neo) op(one, (i, V) => (noDeposits(id, i, V) ? 0 : 1), 'tum');
+      G.depCells.forEach(([ox, oy, a], n) => {
+        const A = g(one), D = g(one), seed = 20 + n + k * 5;
+        const cA = F.cancerCell(A, { x: px + ox, y: py + oy, r: G.DR, seed, emph: 'context' });
+        const cD = F.cancerCell(D, { x: px + ox, y: py + oy, r: G.DR, seed, emph: 'context', state: 'apoptotic' });
+        op(A, (i) => (alive(i) ? 1 : 0), grows ? 'grow' : 'kill');
+        op(D, (i) => (!alive(i) && !grows ? 1 : 0), 'kill');
+        const kA = g(depKeysG);
+        antigenOn(kA, cA, { a, len: G.pin, kr, shape });
+        if (n === 0) {
+          // the docking key stays, seated, on the dying cell
+          const kD = g(depKeysG);
+          const eA = cA.edge(a, 0), eD = cD.edge(a, 0);
+          antigenOn(kD, cD, { a, len: G.pin + Math.hypot(eA[0] - eD[0], eA[1] - eD[1]), kr, shape });
+          op(kA, (i) => (alive(i) && !(grows && i === LAST) ? 1 : 0), grows ? 'grow' : 'kill');
+          op(kD, (i) => (!alive(i) && !grows ? 1 : 0), 'kill');
+        } else op(kA, (i) => (alive(i) && !(grows && i === LAST) ? 1 : 0), grows ? 'grow' : 'kill');
+      });
+      one.setAttribute('data-na', `dep-${id}-${LETTERS[k]}`);
+      names.add(one, k === 0
+        ? { kind: 'deposit', name: 'Micrometastasis A', fill: F.tone('cancer').text, gloss: ['A few cancer cells that spread', 'before surgery: too few for any scan.'] }
+        : { kind: 'subclone', name: `Micrometastasis ${LETTERS[k]}`, fill: F.tone('cancer').text, gloss: ['A subclone: it carries antigens deposit A', 'lacks. A broader set of clones is more', 'likely to cover each deposit.'] });
+      // B and C grow back after surgery first: irregular masses of living cells (subject)
+      if (grows) {
+        const gr = g(cells), gk = g(keysL);
+        const keyed = new Map(G.grownKeys[k - 1]);   // the outer cells that show the antigen, and which way
+        G.grown[k - 1].forEach(([ox, oy, r], n) => {
+          const c = F.cancerCell(gr, { x: px + ox, y: py + oy, r, seed: 30 + n + k * 11, emph: 'subject' });
+          if (keyed.has(n)) antigenOn(gk, c, { a: keyed.get(n), len: G.pin, kr, shape });
+        });
+        op(gr, at7([0, 0, 0, 0, 0, 0, 1]), 'grow');
+        op(gk, at7([0, 0, 0, 0, 0, 0, 1]), 'grow');
+        names.add(gr, { kind: 'relapse', name: `Deposit ${LETTERS[k]}, grown back`, fill: F.tone('cancer').text, gloss: ['No clone that fits its antigen', 'was primed: it grows into a', 'relapse that scans can see.'] });
+      }
+      // its letter
+      const lp = G.letter(k), lg = grows ? G.letterGrown(k) : lp;
+      const L = g(labs);
+      F.text(L, 0, 0, LETTERS[k], 'fk-name', { anchor: 'middle', fill: F.tone('cancer').text });
+      mv(L, at7([lp, lp, lp, lp, lp, lp, lg]), 'grow');
+      if (neo) op(L, (i, V) => (noDeposits(id, i, V) ? 0 : 1), 'tum');
+      gsap.set(L, { x: lp[0], y: lp[1] });
+    });
+
+    // ---- words where the eye is
+    const tumWord = (str, which, f) => {
+      const [x, y, anchor] = G.tumLab(which);
+      const t = G.C && which !== 'plain'
+        ? F.label(labs, { x, y, name: 'Tumor', gloss: [str.replace('Tumor, ', '')], anchor, fill: F.tone('cancer').text }).grp
+        : F.text(labs, x, y, str, 'fk-name', { anchor, fill: F.tone('cancer').text });
+      op(t, f, 'lab');
+      return t;
+    };
+    if (adj) tumWord('Tumor', 'plain', at7([1, 1, 0, 0, 0, 0, 0]));
+    else {
+      tumWord('Tumor', 'plain', at7([1, 1, 1, 0, 1, 0, 0]));
+      tumWord('Tumor, still in place', 'still', at7([0, 0, 0, 1, 0, 0, 0]));
+      tumWord('Tumor, shrinking', 'shrinking', at7([0, 0, 0, 0, 0, 1, 0]));
+    }
+    const LB = G.labels;
+    if (adj) {
+      // the route of the one antigen that still arrives
+      const rG = g(labs);
+      F.arrow(rG, routePts(G.route, G.route.via ? 40 : 14), { color: F.tone('dc', 'context').line, w: 1.4, head: 6 });
+      op(rG, at7([0, 0, 1, 1, 0, 0, 0]), (i) => (i === 1 ? 'route' : 'show'));
+      const one = G.C
+        ? F.label(labs, { x: LB.one.x, y: LB.one.y, gloss: ['One dendritic', 'cell brings', 'A’s antigen'], fill: F.tone('dc').text, to: [[dcPos[0][0] - 16, dcPos[0][1] + 6]] })
+        : F.label(labs, { x: LB.one.x, y: LB.one.y, name: 'One dendritic cell', gloss: ['with antigen from deposit A'], fill: F.tone('dc').text, to: [[dcPos[0][0] - 12, dcPos[0][1] - 12]] });
+      op(one.grp, at7([0, 0, 1, 0, 0, 0, 0]), 'lab');
+      // on phones and tablets the lines are short, clear of the node's rim
+      const no = F.label(labs, { x: LB.nothing.x, y: LB.nothing.y, name: 'Nothing to fit', gloss: G.C ? ['these two', 'clones stay', 'single'] : ['these two clones', 'stay single'], fill: F.tone('cd8').text });
+      op(no.grp, at7([0, 0, 1, 1, 1, G.C ? 0 : 1, 0]), 'lab');
+      const nf = F.label(labs, { x: LB.nofit.x, y: LB.nofit.y, name: 'No fit', gloss: G.C ? [] : ['passed by'], fill: F.tone('cd8').text });
+      op(nf.grp, at7([0, 0, 0, 0, 0, 1, 0]), 'lab');
+      const rl = F.label(labs, { x: LB.relapse.x, y: LB.relapse.y, name: 'Relapse', gloss: ['one possible course'], fill: F.tone('cancer').text });
+      op(rl.grp, at7([0, 0, 0, 0, 0, 0, 1]), 'lab');
+      if (G.scans) {
+        const sc = F.text(labs, G.scans[0], G.scans[1], 'too small for scans', 'fk-gloss', { anchor: G.scans[2], fill: ink2 });
+        op(sc, at7([1, 1, 1, 1, 1, 1, 0]), 'lab');
+      }
+    } else {
+      if (LB.stream) {
+        const sv = vAt(0.3);
+        const s = F.label(labs, { x: LB.stream.x, y: LB.stream.y, name: 'Dendritic cells', gloss: ['keep bringing all three'], fill: F.tone('dc').text, to: [[sv[0], sv[1] - 30]] });
+        op(s.grp, at7([0, 0, 0, 1, 0, 0, 0]), 'lab');
+      }
+      if (G.note) {
+        const nt = F.note(labs, G.note[0], G.note[1], NOTE);
+        op(nt, at7([0, 0, 0, 0, 1, 0, 0]), 'lab');
+      } else {
+        // phones: the note sits where the deposit count will stand
+        const nt = F.lines(labs, G.counts.dep[0], G.counts.dep[1] - 4, ['Illustrative: real', 'tumors prime many', 'more clones.'], 'fk-note', { fill: INK.type3, lh: 15 });
+        op(nt, at7([0, 0, 0, 0, 1, 0, 0]), 'lab');
+      }
+      const pth = G.C
+        ? F.label(labs, { x: LB.path.x, y: LB.path.y, name: 'Pathology', gloss: ['almost no viable', 'cancer left'], anchor: LB.path.anchor, fill: INK.type })
+        : F.label(labs, { x: LB.path.x, y: LB.path.y, name: 'Pathology report', gloss: ['viable cancer left: almost none', '(a major pathologic response)'], anchor: LB.path.anchor, fill: INK.type });
+      op(pth.grp, (i, V) => (i === LAST && V === 'surgery' ? 1 : 0), 'lab');
+      const cr = G.C
+        ? F.label(labs, { x: LB.cr.x, y: LB.cr.y, gloss: ['Rectal cancer,', 'mismatch-repair', 'deficient:', 'no sign of cancer'], anchor: LB.cr.anchor, fill: INK.type })
+        : F.label(labs, { x: LB.cr.x, y: LB.cr.y, name: 'Clinical complete response', gloss: ['no sign of cancer on any exam'], anchor: LB.cr.anchor, fill: INK.type });
+      op(cr.grp, (i, V) => (i === LAST && V === 'none' ? 1 : 0), 'lab');
+    }
+    // the names that stay
+    F.caps(labs, G.nodeCap[0], G.nodeCap[1], 'Lymph node', { fill: F.tone('lymph').text, anchor: G.nodeCap[2] });
+    F.caps(labs, G.bloodCap[0], G.bloodCap[1], 'Blood', { fill: F.tone('rbc').text, anchor: G.bloodCap[2] });
+
+    // ---- the counts
+    const CC = G.counts;
+    const chips = lockChips(labs, { x: CC.chips[0], y: CC.chips[1], r: CC.r, gap: CC.gap });
+    chips.chips.forEach((c, k) => op(c, (i) => (i >= 3 && expanded(k) ? 1 : 0.3), 'count'));
+    names.add(chips.grp, { kind: 'count', name: 'Clones expanded', gloss: ['One receptor per clone: full when', 'that clone divided on treatment.'] });
+    const nExp = neo ? 3 : 1;
+    const depShown = (i, V) => (i >= 4 && !noDeposits(id, i, V) ? 1 : 0);
+    const cnt = (n, f, x, y, rest) => {
+      const t = G.C
+        ? F.lines(labs, x, y, [[[`${n} of 3`, 'fk-head fk-num', INK.type]], ...rest], 'fk-gloss', { fill: ink2, lh: 16 })
+        : F.text(labs, x, y, [[`${n} of 3`, 'fk-head fk-num', INK.type], [` ${rest.join(' ')}`, 'fk-gloss', ink2]], 'fk-gloss', { fill: ink2 });
+      op(t, f, 'count');
+      return t;
+    };
+    if (G.C) {
+      const [x, y] = CC.lines;
+      cnt(0, at7([1, 1, 1, 1, 0, 0, 0]), x, y, ['clones expanded', 'on treatment']);
+      cnt(nExp, at7([0, 0, 0, 0, 1, 1, 1]), x, y, ['clones expanded', 'on treatment']);
+      cnt(nExp, depShown, CC.dep[0], CC.dep[1], ['deposits cleared']);
+    } else {
+      const [x, y] = CC.text;
+      cnt(0, at7([1, 1, 1, 1, 0, 0, 0]), x, y, ['clones expanded on treatment']);
+      cnt(nExp, at7([0, 0, 0, 0, 1, 1, 1]), x, y, ['clones expanded on treatment']);
+      cnt(nExp, depShown, CC.dep[0], CC.dep[1], ['deposits cleared']);
+    }
+    return { laneG, N };
   }
-  function sweepScalpel(tl, id, pos) {
-    const g = scalpels[id];
-    const r = G.removed;
-    CA.drive(tl, (p) => {
-      const q = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
-      const x = lerp(r.x - r.rx * 0.9, r.x + r.rx * 0.9, q), y = lerp(r.y + r.ry * 0.9, r.y - r.ry * 0.7, q);
-      g.setAttribute('transform', `translate(${f2(x)} ${f2(y)})`);
-      g.setAttribute('opacity', f2(Math.sin(Math.PI * p)));
-    }, { duration: 1.5, pos });
+
+  function routePts(r, n) {
+    if (r.via) { const s = F.spline([r.from, ...r.via, r.to]); return Array.from({ length: n + 1 }, (_, m) => s.at(m / n).slice(0, 2)); }
+    const out = [];
+    for (let m = 0; m <= n; m++) {
+      const t = m / n, u = 1 - t;
+      out.push([u * u * r.from[0] + 2 * u * t * r.ctrl[0] + t * t * r.to[0], u * u * r.from[1] + 2 * u * t * r.ctrl[1] + t * t * r.to[1]]);
+    }
+    return out;
   }
-  function removeTumor(tl, L, pos) {
-    sweepScalpel(tl, L.id, pos);
-    fade(tl, L.tumorG, 1, 0, `${pos}+=0.9`, 0.9);
-    L.tumor.forEach((c) => fade(tl, c.glyph, 1, 0, `${pos}+=0.9`, 0.7));
-    fade(tl, L.tumorLabel, 1, 0, `${pos}+=0.9`, 0.5);
-    show(tl, L.removed, `${pos}+=1.5`, 0.6);
-  }
-  /** Crowd kill of a primary-tumor cell by a nearby T cell (ring + shrink, rule 6). */
-  function crowdKill(tl, killer, c, pos) {
-    CA.recognize(tl, killer, c.rig, { badge: false, duration: 0.9, radius: G.rt * 1.2, pos });
-    CA.die(tl, c.rig, { duration: 1.1, remnants: false, pos: `${pos}+=0.35` });
-    fade(tl, c.glyph, 1, 0, `${pos}+=0.35`, 0.6);
+
+  // ---------------------------------------------------------------- the stage
+  function draw(root, L) {
+    OPS = []; MOVES = []; CUSTOM = [];
+    const hud = g(root, { class: 'na-hud' });
+    const wide = L.name === 'desktop', tab = L.name === 'tablet';
+    const clockG = g(hud);
+    F.clock(clockG, { x: wide ? 24 : 8, y: wide ? 34 : 22, value: '' });
+    CLOCK.forEach((v, k) => {
+      const t = F.text(clockG, (wide ? 24 : 8) + 22, wide ? 34 : 22, v, 'fk-name fk-num', { fill: INK.type });
+      op(t, (i) => (Math.max(0, i) === k ? 1 : 0), 'clock');
+    });
+    names.add(clockG, { kind: 'clockHud', name: 'Time', gloss: ['From diagnosis to two years on;', 'time is compressed.'] });
+    // what the strip's marks mean
+    const legend = (x, y) => {
+      const lg = g(hud);
+      scalpel(lg, { x: x + 6, y: y - 5, s: wide ? 0.95 : 0.8 });
+      F.text(lg, x + 20, y, 'surgery', 'fk-gloss', { fill: INK.type2 });
+      F.yPin(lg, { x: x + 92, y: y - 9, ang: 90, size: wide ? 8.5 : 6.5 });
+      F.text(lg, x + 104, y, 'drug dose', 'fk-gloss', { fill: INK.type2 });
+      return lg;
+    };
+    if (wide) {
+      legend(770, 34);
+      el('line', { x1: 40, y1: 384, x2: 1112, y2: 384, stroke: INK.frame, 'stroke-width': 1 }, root);
+      drawLane(root, geoWide('adj', 58), 'adj');
+      drawLane(root, geoWide('neo', 394), 'neo');
+    } else if (tab) {
+      legend(196, 22);
+      el('line', { x1: 298, y1: 62, x2: 298, y2: 456, stroke: INK.frame, 'stroke-width': 1 }, root);
+      drawLane(root, geoTall('adj', 0, 56, true), 'adj');
+      drawLane(root, geoTall('neo', 300, 56, true), 'neo');
+    } else {
+      legend(16, 878);
+      el('line', { x1: 16, y1: 456, x2: 312, y2: 456, stroke: INK.frame, 'stroke-width': 1 }, root);
+      drawLane(root, geoTall('adj', 16, 44, true), 'adj');
+      drawLane(root, geoTall('neo', 16, 464, false), 'neo');
+    }
+    reset();
   }
 
   // ---------------------------------------------------------------- steps
-  const steps = [
-    { // 1 · two identical patients; micrometastases "too small for scans"
-      enter(tl) {
-        for (const id of ['adj', 'neo']) {
-          const L = lanes[id];
-          fade(tl, L.scans, 0.85, 1, 0.2, 0.6);
-          L.metG.forEach((m, i) => fade(tl, m.outline, 0.7, 1, 0.3 + i * 0.15, 0.5));
-          fade(tl, L.scansText, 0.55, 1, 0.4, 0.6);
-        }
-      },
-    },
-    { // 2 · adjuvant: surgery first; drug arrives; only a trickle of ▲ from A
-      enter(tl) {
-        const L = lanes.adj;
-        dim(tl, lanes.neo, 1, 0.4, 0);
-        removeTumor(tl, L, 0.3);
-        play(tl, L, 0, 3, 1.6, 1.8);
-        drugsIn(tl, L, 2.4);
-        // the trickle: two ▲ fragments from A ride A's lymph route to the resident DC
-        const J = L.trickle;
-        const dc = L.dcs[0];
-        [0, 1].forEach((k) => {
-          const fr = glyph('triangle', G.glyph * 0.7, L.moverG, J.pts[0][0], J.pts[0][1]);
-          fr.setAttribute('opacity', '0');
-          CA.drive(tl, (p) => {
-            const q = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
-            const pt = J.at(q);
-            const end = dc.rig.plan;
-            const x = q > 0.9 ? lerp(pt.x, end.x + G.rdc * 0.15, (q - 0.9) * 10) : pt.x;
-            const y = q > 0.9 ? lerp(pt.y, end.y - G.rdc * 0.18, (q - 0.9) * 10) : pt.y;
-            fr.setAttribute('transform', `translate(${f2(x)} ${f2(y)})`);
-            fr.setAttribute('opacity', f2(Math.min(Math.min(1, p * 5), 1 - Math.max(0, (p - 0.92) / 0.08))));
-          }, { duration: 2.6, pos: 2.2 + k * 0.9 });
-        });
-        show(tl, dc.carried, 5.4, 0.4);
-        CA.swap(tl, dc.rig, dc.mature, { duration: 1.0, pos: 5.3 });
-      },
-    },
-    { // 3 · neoadjuvant: drug arrives with the tumor in place; DCs carry all three shapes to the node
-      enter(tl) {
-        const L = lanes.neo;
-        dim(tl, lanes.neo, 0.4, 1, 0);
-        dim(tl, lanes.adj, 1, 0.4, 0);
-        play(tl, L, 0, 6, 0.4, 2.4);
-        drugsIn(tl, L, 0.6);
-        // shed fragments: one of each shape per DC, from cells near that DC
-        L.dcs.forEach((dc, i) => {
-          const key = KEYS[i];
-          const near = L.tumor.filter((c) => c.key === key).sort((a, b) => Math.hypot(a.x - dc.rig.plan.x, a.y - dc.rig.plan.y) - Math.hypot(b.x - dc.rig.plan.x, b.y - dc.rig.plan.y))[0];
-          const fr = glyph(key, G.glyph * 0.75, L.moverG, near.x, near.y);
-          fr.setAttribute('opacity', '0');
-          glide(tl, fr, [near.x, near.y - G.tumor.r * 0.3], [dc.rig.plan.x + G.rdc * 0.15, dc.rig.plan.y - G.rdc * 0.18], 1.2 + i * 0.35, 1.6, { o0: 0, o1: 1, arc: 10 });
-          hide(tl, fr, 2.85 + i * 0.35, 0.2);
-          show(tl, dc.carried, 2.8 + i * 0.35, 0.3);
-          CA.swap(tl, dc.rig, dc.mature, { duration: 0.9, pos: 3.0 + i * 0.35 });
-          // walk: to the lymph route, along it, into the node
-          const J = L.lymph;
-          const via = [[J.pts[0][0], J.pts[0][1]], ...J.pts.slice(1, -1), [J.pts[J.pts.length - 1][0], J.pts[J.pts.length - 1][1]]];
-          const spot = G.dcSpots[i];
-          CA.move(tl, dc.rig, { x: spot[0], y: spot[1], via, duration: 3.4, stretch: 0.02, pos: 4.0 + i * 0.45 });
-        });
-        if (G.texts.dcs) {
-          const lbl = textEl(L.root, G.texts.dcs[0], G.texts.dcs[1], 'Dendritic cells', 't-small', 'middle');
-          lbl.setAttribute('opacity', 0);
-          show(tl, lbl, 1.0, 0.5);
-          hide(tl, lbl, 4.6, 0.5);
-        }
-      },
-    },
-    { // 4 · priming: three clones expand (neo) vs one (adj)
-      enter(tl) {
-        dim(tl, lanes.adj, 0.4, 1, 0);
-        const prime = (L, dc, key, pos, chipIndex) => {
-          const t = L.naive[key];
-          CA.approach(tl, t, dc.rig, { gap: 1, duration: 1.1, pos });
-          CA.recognize(tl, t, dc.rig, { duration: 1.4, hold: false, pos: pos + 1.1 });
-          const next = tArt(key, 'activated', t.seed);
-          CA.swap(tl, t, next, { duration: 0.8, pos: pos + 1.6 });
-          // back home, then two rounds of photocopying: a row of four identical cells
-          const K = G.naive[key];
-          CA.move(tl, t, { x: K[0], y: K[1], duration: 0.9, stretch: 0.02, pos: pos + 2.3 });
-          const d1 = CA.divide(tl, t, 2, { angle: 0, spread: G.spread * 2, duration: 1.2, scale: 1, pos: pos + 3.25 });
-          const army = [];
-          d1.forEach((d, k) => army.push(...CA.divide(tl, d, 2, { angle: 0, spread: G.spread, duration: 1.1, scale: 1, pos: pos + 4.5 + k * 0.1 })));
-          army.sort((a, b) => a.plan.x - b.plan.x);
-          L.army = L.army || {};
-          L.army[key] = army;
-          fade(tl, L.chips[chipIndex], 0.28, 1, pos + 4.2, 0.5);
-        };
-        const N = lanes.neo, A = lanes.adj;
-        KEYS.forEach((k, i) => prime(N, N.dcs[i], k, 0.3 + i * 0.5, i));
-        prime(A, A.dcs[0], 'triangle', 0.3, 0);
-        show(tl, note, 2.0, 0.6);
-        play(tl, A, 3, 6, 0.3, 2);
-        play(tl, N, 6, 7, 0.3, 1.2);
-      },
-    },
-    { // 5 · patrol through the blood: the broad army finds A, B, C; the triangle army only A
-      enter(tl) {
-        const N = lanes.neo, A = lanes.adj;
-        const conn = G.connector;
-        const band = G.band.y;
-        const down = [[conn[0][0], conn[0][1]], [conn[1][0], conn[1][1]]];
-        /** Ride the blood to a site and settle just outside one of its cells (outward side). */
-        const toCell = (t, siteIndex, c, pos) => {
-          const m = G.mets[siteIndex];
-          const a = Math.atan2(c.y - m.y, c.x - m.x);
-          const d = G.mr + G.rt * 1.25 + 3;
-          const P = [c.x + Math.cos(a) * d, c.y + Math.sin(a) * d];
-          const side = Math.cos(a) >= 0 ? 1 : -1;
-          const via = [...down, [conn[2][0] + 10, band], [m.x + side * (G.metR + G.rt * 1.6), band - G.rt * 0.5]];
-          if (P[1] < m.y) via.push([m.x + side * (G.metR + G.rt * 1.6), m.y]);
-          const dur = 2.1 + Math.abs(m.x - conn[2][0]) / 300;
-          CA.move(tl, t, { x: P[0], y: P[1], via, duration: dur, stretch: 0.03, pos });
-          return pos + dur;
-        };
-        const site = (L, army, siteIndex, pos0) => {
-          army.forEach((t, k) => {
-            const c = L.mets[siteIndex][k];
-            const end = toCell(t, siteIndex, c, pos0 + k * 0.3);
-            CA.kill(tl, t, c.rig, { duration: 1.4, pos: end + 0.1 });
-            fade(tl, c.glyph, 0.55, 0, end + 1.6, 0.5);
-          });
-          fade(tl, L.metG[siteIndex].outline, 1, 0, pos0 + 5.6, 0.8);
-        };
-        // neoadjuvant: three copies per clone to its site, the fourth back into the primary tumor
-        KEYS.forEach((key, i) => {
-          const army = N.army[key];
-          site(N, army.slice(1, 4), i, 0.2 + i * 0.35);
-          const t = army[0];
-          const targets = N.tumor.filter((c) => c.key === key).sort((a, b) => b.y - a.y);
-          const first = targets[0];
-          CA.move(tl, t, { x: first.x + G.rt * 1.4, y: first.y + G.tumor.r + G.rt, via: [...down, [conn[2][0] - 10, band], [first.x + 30, band]], duration: 2.6, stretch: 0.03, pos: 0.3 + i * 0.3 });
-          let at = 3.0 + i * 0.3;
-          targets.slice(0, key === 'star' ? 6 : 7).forEach((c, k) => {
-            if (k > 0) CA.approach(tl, t, c.rig, { gap: 1, duration: 0.45, pos: at - 0.45 });
-            crowdKill(tl, t, c, at);
-            at += 0.6;
-          });
-          N.inTumor = (N.inTumor || []).concat(t);
-        });
-        // adjuvant: three triangle copies clear A; the fourth meets B (no match) and moves on
-        const army = A.army.triangle;
-        site(A, army.slice(1, 4), 0, 0.2);
-        const t4 = army[0];
-        const b0 = A.mets[1][0];
-        const reach = toCell(t4, 1, b0, 0.9);
-        CA.probe(tl, t4, b0.rig, { match: false, hold: 0.8, pos: reach + 0.1 });
-        const m1 = G.mets[1];
-        CA.move(tl, t4, { x: m1.x - G.metR * 1.9, y: G.band.y - G.rt * 0.3, duration: 1.6, stretch: 0.03, pos: reach + 2.2 });
-        fade(tl, N.scans, 1, 0, 6.6, 0.6);
-        play(tl, A, 6, 9, 0.2, 2.4);
-        play(tl, N, 7, 8, 0.2, 1.2);
-      },
-    },
-    { // 6 · outcome: surgery + pathology vs one possible relapse
-      enter(tl) {
-        const N = lanes.neo, A = lanes.adj;
-        if (variant === 'none') {
-          // variant: no surgery — the T cells clear the last cells; the drug continues; follow-up
-          const left = N.tumor.filter((c) => c.rig.plan.dying < 1);
-          left.forEach((c, k) => {
-            const t = N.inTumor[KEYS.indexOf(c.key)] || N.inTumor[0];
-            CA.approach(tl, t, c.rig, { gap: 1, duration: 0.6, pos: 0.2 + k * 0.9 });
-            crowdKill(tl, t, c, 0.8 + k * 0.9);
-          });
-          play(tl, N, 8, 12, 0.2, 1.8);
-        } else {
-          removeTumor(tl, N, 0.2);
-          (N.inTumor || []).forEach((t) => CA.move(tl, t, { opacity: 0, duration: 0.8, pos: 1.1 }));
-          play(tl, N, 8, 9, 0.2, 1.2);
-        }
-        show(tl, card, 2.0, 0.6);
-        tl.fromTo(card, { attr: { transform: `translate(${G.card.x} ${G.card.y + 8})` } }, { attr: { transform: `translate(${G.card.x} ${G.card.y})` }, duration: 0.6, ease: 'so.out' }, 2.0);
-        // adjuvant: two years on, B and C have grown into a visible relapse
-        play(tl, A, 9, 24, 0.6, 1.4);
-        fade(tl, A.scans, 1, 0, 1.6, 0.5);
-        [1, 2].forEach((i) => {
-          const st = A.metG[i];
-          A.mets[i].forEach((c, k) => {
-            CA.move(tl, c.rig, { opacity: 1, duration: 1.0, pos: 2.0 + k * 0.1 });
-            fade(tl, c.glyph, 0.55, 1, 2.0 + k * 0.1, 0.8);
-          });
-          st.extra.forEach((c, k) => {
-            CA.move(tl, c.rig, { opacity: 1, duration: 1.0, pos: 2.3 + k * 0.18 });
-            fade(tl, c.glyph, 0, 1, 2.4 + k * 0.18, 0.7);
-          });
-          tl.fromTo(st.outline, { attr: { r: G.metR, 'stroke-dasharray': '2.5 4', opacity: 1 } }, { attr: { r: G.metR * 1.45, 'stroke-dasharray': '1000 0', opacity: 1 }, duration: 1.2 }, 2.2);
-        });
-        show(tl, relapseTag, 3.4, 0.5);
-        show(tl, course, 3.8, 0.5);
-      },
-    },
+  // cues: [at, duration] per step
+  const CUES = [
+    { dcMove: [0.3, 2.0], show: [0.6, 0.5], lab: [1.0, 0.5], ph: [0.2, 0.6], clock: [0, 0.3] },
+    { lane: [0, 0.6], tumOut: [0.3, 0.7], cut: [1.0, 0.6], ph: [0.4, 1.4], route: [1.5, 0.5], dcIn: [1.7, 2.0], dcShow: [1.7, 0.4], dcLook: [3.6, 0.4], lab: [3.4, 0.5], show: [3.6, 0.4], clock: [0, 0.3] },
+    { lane: [0, 0.6], ph: [0.3, 1.8], dcMove: [0.4, 2.2], dcIn: [0.4, 2.4], dcLook: [2.6, 0.4], tdIn: [1.4, 1.6], show: [2.6, 0.5], lab: [2.6, 0.5], title: [0, 0.3], clock: [0, 0.3] },
+    { lane: [0, 0.6], look: [0.4, 0.4], divide: [0.6, 1.1], count: [1.8, 0.5], ph: [0.3, 1.4], lab: [2.0, 0.5], show: [0.4, 0.5], clock: [0, 0.3] },
+    { look: [0.5, 0.45], move: [0.3, 1.8], leave: [0.3, 0.6], arrive: [0.7, 1.0], kill: [2.0, 0.7], count: [2.4, 0.5], ph: [0.3, 1.6], lab: [2.5, 0.5], ctx: [0.5, 0.5], out: [0.3, 0.5], show: [0.4, 0.5], tum: [2.0, 0.7], clock: [0, 0.3] },
+    { out: [0.2, 0.6], tum: [0.2, 0.8], kill: [0.4, 1.0], cut: [0.9, 0.6], slide: [1.3, 0.6], grow: [0.6, 1.6], ctx: [0.3, 0.6], look: [0.3, 0.6], ph: [0.3, 1.4], lab: [2.2, 0.5], title: [0.3, 0.5], count: [0.3, 0.4], show: [0.3, 0.6], clock: [0, 0.3] },
   ];
+  const cue = (i, name) => CUES[i]?.[name] || [0.2, 0.5];
+  const hideCue = { lab: [0, 0.35], title: [0, 0.3], clock: [0, 0.3] };
 
-  let variantCtl = null;
-  let paintCaption = () => {};
-  const stepper = ctx.ui.stepper({
-    steps,
-    reset: draw,
+  function stateAt(i) {
+    const V = variant;
+    for (const o of OPS) gsap.set(o.node, { autoAlpha: o.f(i, V) });
+    for (const m of MOVES) { const [x, y] = m.pos(i, V); gsap.set(m.node, { x, y }); }
+  }
+  function reset() { stateAt(-1); }
+
+  function enter(tl, i) {
+    const V = variant;
+    for (const o of OPS) {
+      const a = o.f(i - 1, V), b = o.f(i, V);
+      if (a === b) continue;
+      const name = typeof o.cue === 'function' ? o.cue(i) : o.cue;
+      const [at, dur] = b < a && hideCue[name] ? hideCue[name] : cue(i, name);
+      F.fade(tl, o.node, b, at, dur);
+    }
+    for (const m of MOVES) {
+      const a = m.pos(i - 1, V), b = m.pos(i, V);
+      if (a[0] === b[0] && a[1] === b[1]) continue;
+      const name = typeof m.cue === 'function' ? m.cue(i) : m.cue;
+      const [at, dur] = cue(i, name);
+      const via = m.via ? m.via(i, V) : null;
+      if (!via || !via.length) { tl.to(m.node, { x: b[0], y: b[1], duration: dur, ease: F.EASE.move }, at); continue; }
+      const pts = [a, ...via, b], lens = pts.slice(1).map((q, n) => Math.hypot(q[0] - pts[n][0], q[1] - pts[n][1]));
+      const tot = lens.reduce((s, v) => s + v, 0) || 1;
+      tl.to(m.node, { keyframes: pts.slice(1).map((q, n) => ({ x: q[0], y: q[1], duration: (dur * lens[n]) / tot, ease: n === pts.length - 2 ? 'power2.out' : n === 0 ? 'power1.in' : 'none' })) }, at);
+    }
+    for (const c of CUSTOM) c(tl, i, V);
+  }
+
+  // ---------------------------------------------------------------- stage, stepper, controls
+  const st = await F.focusStage(ctx, {
+    layouts: LAYOUTS,
+    names,
+    svg: { interactive: true, label: 'Two patients, the same drug: before or after surgery' },
+    draw: (root, L) => draw(root, L),
+    onLayout: () => { names.hide(); stepper?.rebuild(); names.sync(); },
+  });
+  void st;
+
+  // the no-surgery course's caption is the draft's static caption: it moves into step 6
+  const capP = ctx.caption.querySelector(':scope > p');
+  const noSurgeryHtml = capP ? capP.innerHTML : '';
+  const noSurgeryText = capP ? capP.textContent.trim() : '';
+  if (capP) capP.remove();
+
+  stepper = ctx.ui.stepper({
+    steps: Array.from({ length: 6 }, (_, i) => ({ enter: (tl) => enter(tl, i) })),
+    reset,
+    defaults: { duration: 0.9, ease: F.EASE.move },
     phases: [
       { label: 'Two patients', steps: [0] },
       { label: 'Antigen supply', steps: [1, 2] },
@@ -738,46 +903,38 @@ export default function mount(fig, ctx) {
       { label: 'Outcome', steps: [5] },
     ],
     onChange(i, info) {
-      curIndex = i;
-      clock.set(CLOCK[Math.max(0, i)]);
-      lanes.adj.count.textContent = i >= 3 ? '1' : '0';
-      lanes.neo.count.textContent = i >= 3 ? '3' : '0';
-      // the stepper announced the writer's (surgery) caption; the no-surgery course has its own
-      if (variant === 'none' && i === 5 && !info?.initial) ctx.announce(`Step 6 of 6, Outcome. ${NO_SURGERY}`);
+      names.hide();
+      names.syncAfter(stepper);
+      if (variant === 'none' && i === LAST && !info?.initial && noSurgeryText) ctx.announce(`Step 6 of 6, Outcome. ${noSurgeryText}`);
     },
-    onComplete() { if (variantCtl) variantCtl.el.classList.remove('nadj-locked'); },
+    onComplete() { variantCtl?.el.classList.remove('na-locked'); },
   });
 
-  // guided-then-free (rule 21): once the reader reaches the end, the before-surgery patient's last
-  // step can be swapped for the no-surgery course the chapter describes (dMMR rectal cancer).
-  // That course gets its own step-6 caption, swapped in place of the surgery caption.
+  let paintCaption = () => {};
   const step6 = ctx.caption.querySelectorAll('.fig__steps > .fig__step')[5];
-  const surgeryText = step6?.querySelector('.fig__step-text');
-  if (step6 && surgeryText) {
-    const noSurgeryText = ctx.h('p', { class: 'fig__step-text nadj-nosurgery', hidden: true, html: NO_SURGERY });
-    step6.append(noSurgeryText);
-    paintCaption = () => { surgeryText.hidden = variant === 'none'; noSurgeryText.hidden = variant !== 'none'; };
+  const surgeryP = step6?.querySelector('.fig__step-text');
+  if (step6 && surgeryP && noSurgeryHtml) {
+    const alt = ctx.h('p', { class: 'fig__step-text na-nosurgery', hidden: true, html: noSurgeryHtml });
+    step6.append(alt);
+    paintCaption = () => { surgeryP.hidden = variant === 'none'; alt.hidden = variant !== 'none'; };
   }
-  variantCtl = ctx.ui.segmented({
+  // guided, then free (rule 21): after the last step, the before-surgery patient's last step can be
+  // swapped for the no-surgery course of a different cancer
+  const variantCtl = ctx.ui.segmented({
     label: 'Before-surgery patient, last step',
     options: [{ value: 'surgery', label: 'Surgery' }, { value: 'none', label: 'No surgery' }],
     value: variant,
     onChange: (v) => {
       variant = v;
       paintCaption();
+      names.hide();
       stepper.rebuild();
-      if (stepper.index !== 5) stepper.go(5);
-      ctx.announce(v === 'none' ? `Showing the no-surgery course. ${NO_SURGERY}` : `Showing surgery after the drug. ${ctx.steps?.[5]?.text || ''}`.trim());
+      if (stepper.index !== LAST) stepper.go(LAST);
+      names.syncAfter(stepper);
+      ctx.announce(v === 'none' ? `Showing the no-surgery course. ${noSurgeryText}` : `Showing surgery after the drug. ${ctx.steps?.[LAST]?.text || ''}`.trim());
     },
   });
-  variantCtl.el.classList.add('nadj-locked');
+  variantCtl.el.classList.add('na-locked');
 
-  ctx.onResize(({ compact }) => {
-    const next = compact ? 'compact' : 'wide';
-    if (next === layout) return;
-    layout = next;
-    stepper.rebuild();
-  });
-
-  return { destroy() { ambients.forEach((a) => a.kill()); } };
+  return { destroy() { names.hide(); } };
 }

@@ -5,6 +5,7 @@ subtitle: Why immunotherapy cures some people and does nothing for others, and w
 part: III
 reading_time: 27
 hero: ch12-hero
+hero_stage: focus
 coda: The guide began with molecules that recognize each other by contact and ends with medicines that release the immune system's brakes, redirect it, rebuild its cells and give it new targets. All of them depend on that same act of recognition, and each falls short where a cancer looks too much like self. Today about one in five people with advanced cancer responds to checkpoint drugs, and most attempts to raise that share are still in clinical trials.
 ---
 
@@ -38,93 +39,48 @@ Resistance takes two forms. In {{primary-resistance|primary resistance}} the tum
 title: Where the cycle breaks
 goal: After using this, the reader understands that "resistance" is a family of distinct failures, each breaking a specific step of the cancer-immunity cycle, and that releasing the PD-1 brake mainly repairs one of them.
 kind: explorer
-stage: dark
+stage: focus
 spec: |
-  ROLE (FIGURE-AUDIT §2B). This figure DIAGNOSES; it never prescribes (ch12-combinations is the book's only
-  prescribing figure). It is led by its vignette; the wheel is a compact locator. The reader picks one of SEVEN
-  resistance mechanisms (matching the main text and Chapter 7's escape routes); the locator wheel shows which step(s)
-  it breaks, the vignette shows what happens at cell level, and one "Add anti-PD-1" switch shows whether releasing the
-  brake helps.
-
-  SHARED MODULES. Wheel = shared/cycle-wheel.js, density 'locator' (no tour, no bands text, flow on). Chip titles,
-  subtitles, step states and badge strings come from shared/cycle-data.js MECHANISMS — the single source; this spec's
-  strings below are the ones that module must hold. The T-cell activity meter (vignette 6) is shared/activity-meter.js
-  with the "Illustrative" tag. Cells, PD-1/PD-L1, interferon and kill animations follow FIGURE-AUDIT §4 exactly.
-
-  LAYOUT — DESKTOP (stage max-width ~960px, aspect ~16:10):
-  - Left ~40%: the locator wheel (step numbers + one-word labels: 1 Release, 2 Presentation, 3 Priming,
-    4 Trafficking, 5 Infiltration, 6 Recognition, 7 Killing).
-  - Right ~60%: THE VIGNETTE (4:3 dark panel). Directly under it: the switch "Add anti-PD-1" and the OUTCOME BADGE.
-  - Under both: CAPTION area (aria-live="polite") with the verbatim caption for the selected chip (see steps).
-  - Bottom: SEVEN CHIPS as a radiogroup (4 + 3 grid), each with title, subtitle and its mechanism icon.
-
-  CHIPS (title — subtitle — wheel states):
-  1. Brake on — "PD-L1 switches T cells off" — step 7 broken. Selected on load.
-  2. Nothing new to see — "Few neoantigens, or lost ones" — steps 1 and 6 broken.
-  3. Shop window shut — "B2M loss: no MHC class I" — step 6 broken.
-  4. Deaf to the alarm — "JAK1/2 loss: interferon-gamma ignored" — steps 6 and 7 broken.
-  5. Excluded — "Stroma keeps T cells at the edge" — step 5 broken, step 4 weak.
-  6. No scouts, corrupt guards — "Too little priming; suppressive cells" — steps 2 and 3 broken, step 7 weak.
-  7. Host factors — "HLA genes, gut microbes, medicines" — no single node breaks; wheel halo({ dense:[2,3],
-     faint:[6] }).
-
-  WHEEL: broken = crimson ⊣ and outline; weak = dashed crimson outline + the word "weak"; flow dots stop before the
-  first broken step; center text "Stalled at step N: <name>".
-  ANTI-PD-1 SWITCH: resets to OFF on every chip change. When ON: gold therapeutic antibodies (white outline) cap PD-1
-  on T cells only; on the wheel, a full gold ring marks step 7 and a thin ring marks step 3 ("also acts here"),
-  as in cycle-data THERAPIES. OUTCOME BADGE (foundation badge vocabulary ✓ ≈ ✕ ~; icon + words, never color alone):
-  1 "✓ Fixed — the T cell kills" (step 7 un-breaks; flow resumes)
-  2 "✕ Not fixed — little to recognize"
-  3 "✕ Usually not fixed — killer T cells can't see the cell (other immune cells sometimes can)"
-  4 "✕ Usually not fixed — the tumor ignores the alarm"
-  5 "✕ Not fixed — T cells still can't get in"
-  6 "≈ A little help at most — too few T cells primed, and other suppressors remain" (dashed step-7 ring brightens
-    a little; meter rises to about half)
-  7 "~ Varies from person to person"
-
-  VIGNETTES (reduced motion = final frame):
-  1 Brake on (6–8 s loop): a blue killer T cell docks on a violet cancer cell whose MHC class I cups hold glowing pink
-    neo-peptides. TCR meets MHC head to head → recognition ring + green-cyan "+" disc. PD-1 (crimson stalk, socket
-    head, on the T cell) locks with PD-L1 (light crimson plug, on the cancer cell) → one crimson "−" disc on the T-cell
-    side; granules stay dim; the T cell lets go. With anti-PD-1: gold antibodies cap PD-1; granules slide to the
-    contact; the cancer cell dies by the shared kill grammar (shrink, blebs, fragments); the T cell detaches intact.
-  2 Nothing new to see (a short NON-LOOPING sequence, ~6 s, with a Replay button): 8 cancer cells, 5 with pink
-    neo-peptides and 3 with sand self-peptides only (those 3 also carry a hatch, so the difference is not color-only).
-    T cells kill the 5; the 3 survivors divide and refill the cluster. Counter: "cells showing a typo: 5 → 0".
-  3 Shop window shut: a cancer cell's MHC cups sink away until NONE remain on the surface (use the book's shared
-    "empty window" rendering: absent cups, never empty cups). Label: "no B2M → no MHC class I on the surface". A blue
-    killer T cell scans, finds nothing, drifts off. Secondary button "Who else could see it?": an orange NK cell
-    arrives, a missing-self ✓ check appears (Chapter 2), and it kills by the same kill grammar in orange. Line under
-    the button (verbatim): "NK cells and some unconventional T cells can attack cells that lack MHC class I."
-  4 Deaf to the alarm: two halves. "Before": the T cell releases interferon-gamma as small HOLLOW BLUE RINGS (§4 rule
-    12) that bind a forked receptor; two beads under the membrane (JAK1, JAK2) light up; a signal arrow reaches the
-    nucleus; more MHC cups and PD-L1 plugs appear. "After relapse": JAK beads grey, crossed by ⊣; rings bind but
-    nothing lights and no new cups appear.
-  5 Excluded: must look like ch07-tme "Excluded" — the same fibroblast ring and collagen lines around a violet nest,
-    a faint haze labelled "TGF-β". Blue T cells exit a vessel and wander inside the ring, never entering the nest.
-    With anti-PD-1: antibodies cap PD-1; T cells stay in the ring.
-  6 No scouts, corrupt guards: split panel. Left half must look like ch07-tme "Desert" (empty field; one immature,
-    rounded green dendritic cell far from a few dying cancer cells; inset lymph-node icon "few tumor-specific T
-    cells"). Right half: a T cell docked on a cancer cell amid olive MDSCs, tumor-associated macrophages
-    (macrophage variant 'tam') and a Treg, with a soft grey-violet haze ("suppressive signals"); activity meter low
-    (Illustrative). With anti-PD-1: left unchanged; meter rises to about half and holds.
-  7 Host factors: a STATIC icon trio with one-line labels — "HLA genes" (two pairs of cups: one varied, one
-    identical), "Gut microbes" (chartreuse rods), "Medicines" (capsule) — each with an arrow to a lymph-node icon.
-
-  SCIENCE GUARDRAILS: the antibody never kills; in B2M loss, MHC class I is ABSENT from the surface; killer (CD8) T
-  cells cannot recognize cells lacking MHC class I, while NK cells (and γδ T cells) can; interferon-gamma comes from the T
-  cell; vignette 5 (excluded: T cells present but stuck) must look different from vignette 6 left (desert: few
-  tumor-specific T cells at all); nothing flashes; no faces or eyes on cells.
-  MOBILE (<640px): locator wheel (~min(60vw, 240px)) beside the switch + badge; vignette full width (4:3) below;
-  caption; chips as a 2-column grid (Host factors full width).
-  ACCESSIBILITY: chips = role="radiogroup"; switch = role="switch"; badge text is announced after each change.
+  ROLE (FIGURE-AUDIT §2B). This figure diagnoses; ch12-combinations prescribes. One large scene shows one break; a
+  small wheel beside it (the cancer-immunity cycle, shared/cycle-data.js) says where on the cycle it sits. The reader
+  picks one of seven mechanisms (chips; a select on phones) and can add anti-PD-1 (a switch, off on every chip change).
+  Chip titles, subtitles and icons come from cycle-data MECHANISMS.
+  WHEEL. Seven numbered, named steps on a road coloured by place (tumor, lymph node, blood). A marked step is a
+  medallion with ch07-cycle's emblem and its state: broken (a ⊣ after it), weak, repaired or varies. Under it (beside
+  it on narrow stages): "Stalled at step N", "Weak at steps 6 and 7", "Cycle running" or "No single broken step".
+  With anti-PD-1: the verdict (✓ ≈ ✕ ~) and a Y where the drug acts (mainly step 7, a smaller one at step 3).
+  MARKS. 1 Brake on: 7 broken, repaired with the drug. 2 Nothing new: 6 broken, 1 weak (few mutations). 3 Shop window:
+  6. 4 Ignores interferon: 6 and 7 weak (baseline MHC class I and killing survive JAK loss; induced MHC class I, PD-L1
+  and growth arrest do not). 5 Excluded: 5, and 4 weak. 6 Idle dendritic cells: 2 and 3, and 7 weak. 7 Host: 2, 3 and
+  6 vary.
+  VERDICTS. 1 ✓ Fixed: the T cell kills. 2 ✕ Not fixed: little to recognize. 3 ✕ Often not fixed: killer T cells
+  can't detect the cell (other immune cells sometimes can). 4 ✕ Usually not fixed: the tumor raises neither MHC class
+  I nor PD-L1, so there is little for the drug to release. 5 ✕ Not fixed: T cells still can't get in. 6 ≈ A little
+  help at most: too few T cells primed, and other suppressors remain. 7 ~ Varies from person to person.
+  SCENES. 1 and 3 are the same killer T cell on the same cancer cell. 1: the T-cell receptor meets a neoantigen on MHC
+  class I (recognition ring, "+"); PD-1 meets PD-L1 ("−", the brake damps the "+"); granules held back. With the drug:
+  a Y on every PD-1, the "−" goes out, granules dock at the contact and the cell dies by apoptosis. 3: no MHC class I
+  on the surface (it sinks into a sac inside, where it is broken down); PD-L1 and stress ligands stay; the receptors
+  reach into an empty gap ("+" dashed). "Who else could detect it?": an NK cell docks, its activating receptor on a
+  stress ligand ("+"), its inhibitory receptor on bare membrane (no brake), and the cell dies. 2, a short non-looping
+  sequence with Replay: five cells that showed a neoantigen die in turn ("Cells showing a typo", 5 → 0) and keep their
+  beads; three hatched cells with self peptides only divide; a T cell finds only self peptides. 4: IFN-γ from a T cell
+  binds both cells; with JAK1 and JAK2, STAT1 enters the nucleus and MHC class I and PD-L1 rise; with one JAK seat
+  empty nothing is passed on and the cell keeps dividing. 5: ch07-tme's excluded nest, seven T cells held in the
+  collagen wall (capped by the drug, unmoved): "0 of 7". 6: an idle dendritic cell (not alerted: little B7) still
+  travels to a lymph node (an arrow), where a ⊣ meets its one naive T cell: few T cells are primed; one T cell ringed
+  by a regulatory T cell, an MDSC and a macrophage whose signals reach it; T-cell activity at
+  about 1/6, 1/2 with the drug (Illustrative). 7: a static trio (HLA alleles, gut bacteria, medicines) with hairlines
+  to the lymph node, and from HLA to a cancer cell (what it can present).
+  SCIENCE GUARDRAILS: the antibody never kills; without B2M, MHC class I is absent from the surface; NK cells need an
+  activating ligand as well as missing MHC class I; IFN-γ comes from the T cell; nothing moves on its own.
 steps:
   1. The T cell has found its target, but PD-L1 on the cancer cell binds PD-1, which inhibits the T cell. PD-1 blockers were designed for this problem; try adding anti-PD-1.
   2. Some tumors have few mutations and so few neoantigens to present; others lose the neoantigens T cells were attacking, and the cells without them regrow the tumor. Releasing the brake cannot help T cells that have nothing to recognize.
   3. Without B2M, MHC class I never reaches the surface, so killer T cells cannot recognize the cell at all. NK cells, which attack cells lacking MHC class I, and γδ T cells sometimes still can.
   4. T cells secrete interferon-gamma (IFN-γ), which signals the cancer cell to express more MHC and stop dividing. Without JAK1 or JAK2, IFN-γ still binds its receptor, but the signal is not relayed into the cell.
   5. In an excluded tumor, T cells arrive but stay in the stroma, a ring of fibroblasts and collagen around the cancer cells, held there partly by TGF-β. Releasing the brake does not get them through.
-  6. Without activated dendritic cells, too few T cells are primed in the first place, and where suppressor cells crowd the tumor, they inhibit T cells by mechanisms unrelated to PD-1. Releasing one brake helps a little at most.
+  6. Without activated dendritic cells, too few T cells are primed in the first place, and where suppressor cells crowd the tumor, they inhibit T cells mostly by mechanisms PD-1 blockade does not touch. Releasing one brake helps a little at most.
   7. Some resistance lies with the person rather than the tumor: the HLA alleles they inherited, their gut bacteria and the medicines they take. These affect how well T cells are primed and what the tumor can present.
 alt: A small wheel shows the seven steps of the cancer-immunity cycle beside a close-up scene. Choosing a resistance mechanism — such as loss of MHC class I, loss of interferon signaling, T cells excluded by stroma, or too little priming — marks the step it breaks and shows it at cell level. Adding an anti-PD-1 antibody fixes the case where the PD-L1 brake is the main problem, but helps little or not at all in the others.
 :::
@@ -174,17 +130,18 @@ Several things make combinations hard:
 title: Fix the cycle
 goal: After playing, the reader understands that the right combination depends on which step of the cycle is broken, that drugs aimed at unbroken steps add side effects without benefit, and that some tumors (here, excluded ones) resist every option on the tray.
 kind: simulation
-stage: dark
+stage: focus
 spec: |
   ROLE (FIGURE-AUDIT §2B). The ONLY figure in the book where the reader prescribes (ch07-cycle teaches the steps;
   ch12-resistance diagnoses). Wheel-led. The reader picks a tumor profile — each has one or more weak steps — then adds
   up to THREE treatments from a tray of seven. Each treatment strengthens, skips or replaces specific steps and adds
   side-effect points. Two meters show the result; a card shows what real trials of the chosen pairing found.
 
-  SHARED MODULES. Wheel = shared/cycle-wheel.js (density 'full'); PROFILES, tray tiles, step mappings, STATUS strings
-  and evaluateCombination() all come from shared/cycle-data.js, so Chapters 7 and 12 never disagree. Meters =
-  shared/activity-meter.js. Each profile shows the matching ch12-resistance chip icon (A ↔ Brake on, B ↔ Excluded,
-  C ↔ No scouts, D ↔ Shop window shut), so the reader sees one story told three ways.
+  SHARED MODULES. TRAY, step mappings, STATUS strings and evaluateCombination() come from shared/cycle-data.js, so
+  Chapters 7 and 12 never disagree; the ring has ch07-cycle's step order and places. Each profile shows the matching
+  ch12-resistance chip icon and title (A ↔ Brake on, B ↔ Excluded, C ↔ Idle dendritic cells, D ↔ Shop window shut).
+  The profile labels and descriptions below, the outcome messages and the cards are held in the module until
+  cycle-data.js takes them.
 
   ON-SCREEN TEXT (verbatim):
   - Prompt above the tray: "Pick a tumor and add up to three treatments. Which breaks can you repair, and what does
@@ -193,11 +150,31 @@ spec: |
     the pace. Real tumors are messier: steps are rarely all-or-nothing, a strong step can partly make up for a weak
     one, and different parts of one tumor can fail differently. Not a prediction for any patient."
 
-  LAYOUT — DESKTOP: top = PROFILE segmented control (4 options) with the profile's one-line description beneath.
-  Center-left = WHEEL (~420px). Show a small vertical strength bar only beside the profile's weak steps (not all
-  seven). Center-right = two METERS ("Tumor control (model)" and "Side effects", both tagged "Illustrative, not measured"; outcome icons ✕ ≈ ✓), the OUTCOME MESSAGE, then the
-  REAL-WORLD CARD area. Bottom = THERAPY TRAY: 7 tiles (4 + 3 grid); selected tiles get a gold outline and a check;
-  counter "2 of 3 chosen"; "Reset" button.
+  STAGE (Focus). The ring: seven numbered badges on a road coloured by place (tumor, lymph node, blood); the stretch
+  from badge k to badge k+1 is step k: whole (working), a thin neck (weak) or missing with a carmine ⊣ (broken). Each
+  step's name sits outside its stretch, its state under it ("broken", "weak"). A treatment is an ochre piece cased in
+  ink on the step it acts on: a bridge ("repairs it"), a narrow bridge ("part-way"), or a hollow frame ("nothing to
+  repair" on a working step; "does not close it" / "adds nothing" for the IDO inhibitor); its name and result sit under
+  the step's name. Engineered killers fade steps 1–3, join at badge 4 by an ochre spur ("join here: steps 1–3 not
+  needed"), and their piece on step 6 is "Engineered receptor · no MHC needed". Anti-PD-1's lesser site is a thin
+  ochre ring round badge 3 ("anti-PD-1 helps a little"). Place names outside the road by their badges. Tap a badge:
+  the step's state.
+  The hub is the tumor: three cancer cells, and what the model's steps leave at them. Supply (steps 1–5) sets how many
+  T cells reach them (none, a few, all); recognition (6) whether they read anything; killing (7) whether the PD-1
+  brake holds. None, one or all three cancer cells die for ✕ ≈ ✓ (never stated as a proportion). B's T cells are held
+  in the stroma (fibroblasts and collagen) round the nest; gate openers open it in one place. C has few T cells and a
+  dendritic cell that shows its alert as B7: idle (none), weakly alerted (a little) or alerted, by what step 2 gets
+  (engineered killers make step 2 unnecessary but alert nothing). D's cancer cells carry no MHC class I. Every live
+  cancer cell carries PD-L1 (in the contact where a T cell reads it, free otherwise) and the surface protein CAR T
+  cells bind (faint until engineered killers are given). Anti-PD-1 caps PD-1 on every T cell with a drug Y. One label
+  over the hub, a second by a bystander (the dendritic cell, a blind killer T cell, spare CAR T cells: "nothing left
+  to add").
+  Readouts: the status line ("Cycle running", "Slowed at step k: [name]", "Stalled at step k: [name]", with ✓ ≈ ✕), a
+  three-zone "Tumor control · model" bar (keeps growing / partial control / strong response) and "Side effects": one
+  row of tiles per treatment, end to end over manageable / substantial / too much. "Illustrative, not measured".
+  Under the stage (HTML): the profile chips (a select on phones) and the profile's description; the prompt; the tray
+  (7 tiles; at most three, a fourth refused) with "N of 3 chosen" and Reset; on phones a result strip above the
+  tray; the outcome message, the footnote (always shown) and the cards.
 
   MODEL (implement exactly; numbers are arbitrary teaching values; round to 2 decimals before comparing):
   Steps s1..s7 = strength 0–1, capped at 1.0. "Skip" = step treated as 1.0 and drawn dimmed with a "not needed" tag
@@ -205,11 +182,12 @@ spec: |
   Profiles [s1..s7] — description (verbatim):
    A "Inflamed but braked" [0.8,0.8,0.8,0.8,0.8,0.8,0.2] — "T cells are inside and recognize the tumor, but PD-L1
      brakes them."
-   B "Excluded" [0.7,0.7,0.7,0.6,0.2,0.8,0.3] — "T cells are primed and arrive, but stroma keeps them at the edge."
-   C "Desert (cold)" [0.2,0.2,0.2,0.8,0.7,0.8,0.5] — "Little antigen is released, dendritic cells stay idle, and few
-     T cells are primed."
+   B "Excluded" [0.7,0.7,0.7,0.6,0.2,0.8,0.3] — "T cells are primed and reach the edge, but stroma keeps them there,
+     and those that get in are braked."
+   C "Desert" [0.2,0.2,0.2,0.8,0.7,0.8,0.5] — "Little antigen is released, dendritic cells stay idle, few T cells are
+     primed, and PD-L1 brakes those that arrive."
    D "Inflamed but hidden (MHC loss)" [0.8,0.8,0.8,0.8,0.8,0.05,0.6] — "T cells arrive, but the cancer cells have
-     lost MHC class I."
+     lost MHC class I, and PD-L1 partly brakes the T cells that reach them."
   Tiles — subtitle — effect — side-effect points (ch07 THERAPIES ids in brackets):
    1 Anti-PD-1 — "Releases the PD-1 brake" — s7 +0.5 — 1 [anti-pd1]. Rings follow cycle-data: full gold ring at
      step 7, thin "also acts here" ring at step 3 (PD-1 blockade also frees some T cells being primed — too little
@@ -233,9 +211,9 @@ spec: |
   anti-PD-1 → strong (0.70). D + anything without engineered killers → growing. D + engineered killers → partial
   (0.60). D + engineered killers + anti-PD-1 → strong (0.80). Any + IDO inhibitor → no change in control.
 
-  OUTCOME MESSAGES (verbatim; under the meters):
+  OUTCOME MESSAGES (verbatim; under the stage):
    growing: "The cycle still stalls at step k: [name]. Nothing chosen repairs it or makes it unnecessary."
-   partial: "Better — but step k is only partly repaired."
+   partial: "Better, but step k is still weak."
    partial on profile B (Excluded) with gate openers selected: "No treatment on this tray fully opens the wall
      around an excluded tumor. That is where much of the real research is."
    strong: "Every step works well enough in this model."
@@ -243,31 +221,33 @@ spec: |
 
   REAL-WORLD CARDS (verbatim; show when the condition is met; stack, most recent first):
    Anti-PD-1 + Anti-CTLA-4: "Approved together for several cancers, including melanoma and kidney cancer. More
-     effective in some settings — with markedly more side effects (Chapter 8)."
+     effective in some settings — with markedly more side effects (Chapter 8). In this model it helps only where
+     priming is also weak."
    Anti-PD-1 + Kill and alert: "Chemotherapy plus a PD-1 or PD-L1 blocker is a standard first treatment for many lung
      cancers, and a PD-L1 blocker after chemoradiation is standard for some stage III lung cancers. But adding an
      oncolytic virus to pembrolizumab did not extend survival in a large melanoma trial (Chapter 11)."
    Anti-PD-1 + Gate openers: "PD-1/PD-L1 blockers combined with VEGF-blocking drugs are approved for some kidney,
      liver and endometrial cancers. Drugs that block TGF-β have not yet succeeded in patients."
    Anti-PD-1 + Cancer vaccine: use the cycle-data STATUS string for the vaccine verbatim (it must say "company-
-     reported" and "not yet approved"), followed by "(Chapter 11)."
-   Engineered killers (with anything): "They need a surface target that the cancer cells carry and healthy cells
-     largely lack. Several are approved for blood cancers, and a T-cell engager for small-cell lung cancer, a 'cold'
-     tumor (Chapters 9 and 10). Getting them into other solid tumors is the hard part."
+     reported" and "not yet approved"), then ". The trial treated patients whose melanoma had been removed by surgery
+     (Chapter 11)."
+   Engineered killers + Anti-PD-1: "No CAR-T cell or T-cell engager is approved together with a PD-1 blocker. In
+     September 2026 the maker of tarlatamab, an engager, announced that adding it to checkpoint-inhibitor maintenance
+     lengthened survival in small-cell lung cancer (company-reported, not yet published; Chapter 9)."
+   Engineered killers (with anything): "They need a surface target that the cancer cells carry and vital healthy
+     tissues lack. Several are approved for blood cancers, and a T-cell engager for small-cell lung cancer, a 'cold'
+     tumor (Chapters 9 and 10). Getting them into other solid tumors is the hard part. One CAR-T, satri-cel, was
+     [STATUS 'satri-cel' text, verbatim]. CAR-T cells and most engagers need no MHC; tebentafusp, an engager for
+     uveal melanoma, does (Chapter 9)."
    IDO inhibitor (with anything): "It aimed at step 7 and looked impressive in an early trial without a comparison
      group. In a large randomized trial it added nothing (Chapter 8). A sensible mechanism is not proof."
 
-  ANIMATION: flowing dots move clockwise at a speed proportional to tumor control; at any step < 0.40 they stall and
-  pile up (crimson ⊣, as in ch12-resistance). On "strong", each completed lap emits a soft pulse at node 7 and a small
-  violet cancer-cell icon in the wheel center shrinks a little (min 20% size); on "growing" it slowly enlarges.
-  Selecting a tile makes affected bars rise with a 400 ms ease. Reduced motion: no dots; bars and meters jump.
-  SCIENCE GUARDRAILS: keep the footnote visible; no percentages or survival numbers inside the model; icons follow the
-  palette (antibodies = gold Ys with white outline; radiation = a thin beam; chemotherapy = a droplet; virus =
-  red-coral icosahedron #FF4D5E; vaccine = small mRNA strand; engineered killers = blue T cell with a synthetic
-  receptor glyph).
-  MOBILE (<640px): profile control becomes a select menu; wheel ~min(92vw, 340px); meters as two horizontal bars;
-  outcome message and real-world card below; tray as a 2-column grid of compact tiles (subtitle on tap).
-alt: An interactive teaching model of the seven-step cancer-immunity cycle. The reader chooses a tumor type — inflamed but braked, excluded, desert (cold), or inflamed but hidden by MHC loss — and adds up to three treatments. Each treatment strengthens, skips or replaces particular steps and adds side effects; three of the four types can reach a strong response with the right pairing, while the excluded tumor never fully does, and cards summarize what real trials found.
+  MOTION (FIGURE-AUDIT §4 F: no flowing dots, lap pulses or drifting tumor size; the outcome is shown by state). A
+  tile added grows its piece along its step from the badge; then the hub answers in place (Ys land, cells die) and
+  the bars spring. A tile removed shrinks its piece. A profile switch cross-fades; the pieces stay. Reduced motion
+  lands on the end state.
+  SCIENCE GUARDRAILS: keep the footnote visible; no percentages or survival numbers inside the model.
+alt: An interactive teaching model of the seven-step cancer-immunity cycle. The reader chooses a tumor type — inflamed but braked, excluded, desert, or inflamed but hidden by MHC loss — and adds up to three treatments. Each treatment strengthens, skips or replaces particular steps and adds side effects; three of the four types can reach a strong response with the right pairing, while the excluded tumor never fully does, and cards summarize what real trials found.
 :::
 
 :::deep-dive Why good ideas fail in the clinic
@@ -322,71 +302,64 @@ In lung cancer, the CheckMate 816 trial found that adding nivolumab to chemother
 title: Before or after surgery?
 goal: After stepping through, the reader understands the leading explanation for why giving immunotherapy while the tumor is still in place can work better — the tumor keeps supplying antigens, so more T-cell clones are primed to find hidden micrometastases — and that the same drug can work better simply because of timing.
 kind: stepper
-stage: dark
+stage: focus
 spec: |
-  OVERVIEW. Two synchronized "patients" (lanes) receive the same drug; only the order of drug and surgery differs.
-  Six steps walk through what happens to antigen, dendritic cells, T-cell clones and hidden micrometastases. No trial
-  numbers appear inside the figure (they are in the text). Stage tags (top right, t-caps): "Illustrative",
-  "Time compressed".
+  Drawn in Focus on the kit. Two patients with the same melanoma and the same drug; only the order of drug and surgery
+  differs. No trial numbers on the stage (they are in the text). Stage tags: "Illustrative", "Time compressed".
 
-  SHARED ART (FIGURE-AUDIT §2D, §4): lymphNodeField for the node interior (label "LYMPH NODE"); cell-actions.divide()
-  for clonal "photocopying"; clone identity = tcrKey notch on each TCR tip matching an epitopeKey on the antigen,
-  using the named triangle / star / diamond keys in hot pink; kills use the shared kill grammar. Same path and lane
-  grammar as ch11-oncolytic (one agent builds both).
+  LANES. One lane per patient, with the same columns: the visible tumor (in operable stage III melanoma often itself a
+  lymph-node metastasis), a lymph node, the blood, and three micrometastases A, B, C, "too small for scans". In a lane
+  each T-cell clone is one straight chain (a row on wide stages, a column on phones and tablets): the dendritic cell
+  that presents its antigen, the clone's cells, the deposit carrying the same antigen. The lanes differ only where the
+  antigen supply differs. Each lane has a time strip (week 0 → 12, a break, month 24) with drug doses (the drug Y) and
+  surgery (a scalpel) and a "now" marker; dosing continues past the break in both lanes (S1801: the same 18 doses).
 
-  LAYOUT — DESKTOP: two horizontal lanes stacked, each ~900×260, labelled at left: top "After surgery (adjuvant)",
-  bottom "Before surgery (neoadjuvant)". Each lane, left→right:
-   (a) PRIMARY TUMOR: a cluster of ~25 violet cancer cells (#B65FD8) in sand-colored tissue (#E9C9A1). Its cells
-       display three neoantigen GLYPHS in hot pink (#FF3D7F): triangle, star and diamond, mixed across cells.
-   (b) LYMPH NODE: a bean outline (the "briefing room", Chapter 4) where dendritic cells (green #4FD18B, star-shaped)
-       meet T cells.
-   (c) BLOODSTREAM: a horizontal band with gentle flow; T cells travel along it.
-   (d) THREE HIDDEN MICROMETASTASES at the far right: tiny clusters of 3–4 violet cells at 40% opacity with a dotted
-       outline and a label "too small for scans". Micrometastasis A shows triangles only; B shows stars; C shows
-       diamonds. (The SHAPE carries the meaning, never color alone.)
-  Under each lane: a TIMELINE bar (Week 0 → Week 12 → Month 24) with gold antibody "Y" marks for doses and a scalpel
-  icon for surgery. Adjuvant lane: scalpel at week 0, doses after. Neoadjuvant lane: doses at weeks 0, 3, 6, scalpel at
-  week ~8, more doses after. A playhead moves along both timelines in sync with the steps.
-  Right edge of each lane: a "T-cell clones expanded" counter: up to three glyph chips (triangle, star, diamond).
+  GRAMMAR (FIGURE-AUDIT §4 rule 13). An antigen is a vermilion key on an MHC stalk (triangle, star, diamond); a T-cell
+  receptor is a gold lock with a paper recess of the same shape. A fit seats the key in the recess; a misfit stops
+  short, recess empty. The drug Y sits on PD-1 of every expanded or activated T cell (rule 9), never on the unexpanded
+  ones (naive cells carry little PD-1); it kills nothing. A dying cell and danger signals at the lymph vessel's mouth
+  mature the dendritic cells. The one dashed outline means cut out. Deposits B and C are subclones (their name cards).
 
-  T-CELL CLONES: blue T cells (#4C8DFF) whose TCR tip shows the glyph they recognize. Expansion = one cell duplicating
-  into 4–8 identical copies ("photocopying", Chapter 3) with a soft pop.
+  STEPS.
+  1. Diagnosis: both lanes identical; dendritic cells already carry antigen from each tumor along its lymph vessel;
+     every clone is single (unexpanded, not absent).
+  2. After surgery: the tumor and its lymph vessel are cut out (dashed); the node drawn stands for another node. One
+     dendritic cell brings A's antigen along a route from deposit A (round the blood vessel, never across it: it
+     travels in lymph) and seats it in one clone's receptor; "Nothing to fit: these two clones stay single". The
+     other lane is faint.
+  3. Before surgery: the tumor stays; dendritic cells carry all three antigens down the vessel, one to each clone, and
+     more follow ("keep bringing all three").
+  4. The clones whose antigen is seated divide into four identical copies, the drug on each: one row against three.
+     Counts "n of 3 clones expanded on treatment" with one lock chip per clone. Note: "Illustrative: real tumors prime
+     many more clones."
+  5. Copies leave along their chain: one stays in the node, one rides the blood, one docks on its own deposit and
+     kills it. After surgery the fourth copy reaches B, its receptor does not fit ("No fit, passed by"), and B and C
+     survive; before surgery the fourth copies attack the tumor itself ("Tumor, shrinking"). "n of 3 deposits cleared".
+  6. After surgery, B and C grow into a relapse ("Relapse, one possible course", FIGURE-AUDIT §7.7); the clock reads
+     "Up to month 24". Before surgery, the tumor is cut out after three doses: a pathology slide of dead remains with
+     one small living cell ("viable cancer left: almost none (a major pathologic response)", 10% or less viable).
+  After the last step a control swaps the before-surgery patient's last step for "No surgery": the lane becomes "Drug
+  only", a different cancer (rectal, mismatch-repair deficient): doses every three weeks to month 6, no scalpel, the
+  site left with three faint remains, "Clinical complete response: no sign of cancer on any exam". Its deposits,
+  their letters and count are not drawn (those trials enrolled tumors without distant spread); the node and the
+  clones stay as context. Its caption is the block's `caption:` field, which the module moves into step 6.
 
-  STEP STATES (match the verbatim captions in `steps`):
-   1 Setup: both lanes identical; micrometastases pulse faintly; playheads at week 0; highlight the "too small for
-     scans" labels.
-   2 Adjuvant lane animates (neoadjuvant lane dims to 40%): the scalpel removes the primary tumor (cluster fades, small
-     "removed" tag). Only a trickle of triangle fragments from micrometastasis A reaches the lymph node.
-   3 Neoadjuvant lane animates (adjuvant dims): gold Ys arrive; the primary tumor sheds fragments of all three shapes;
-     3–4 dendritic cells pick them up and travel to the lymph node.
-   4 Both lanes: in the neoadjuvant lane, three clones (triangle, star, diamond) expand; in the adjuvant lane, one
-     clone (triangle) expands. Counters show 3 vs 1. Small note on the stage (verbatim): "Illustrative: real tumors
-     prime many more clones."
-   5 Both: T cells flow right through the bloodstream. Neoadjuvant lane: triangle, star and diamond T cells find and
-     kill micrometastases A, B and C (each cluster blebs and disappears). Adjuvant lane: triangle T cells kill A; B and
-     C remain.
-   6 Neoadjuvant lane: the scalpel removes the now-shrunken primary; a "pathology report" card pops up: "Live cancer
-     remaining: almost none — major pathologic response." Adjuvant lane: playhead jumps to Month 24 and B and C have
-     grown into a visible relapse (solid, full opacity, "relapse" tag), with an on-stage tag beside the lane
-     (verbatim): "one possible course".
+  LAYOUTS. Desktop 1152 × 744: lanes stacked, chains as rows. Tablet 600 wide: the two phone lanes side by side.
+  Phone 328 wide: lanes stacked, chains as columns read downward, counts in the left column; the drug on cells and the
+  dendritic cells in the vessel are left out (the strip still shows every dose).
 
-  CONTROLS: Prev / Next, step dots (1–6), and "Play" (auto-advance ~6 s per step). Keyboard: left/right arrows.
-  Reduced motion: each step renders its end state with no movement.
-  SCIENCE GUARDRAILS: the antibody never kills cancer cells itself — killing is always by T cells; micrometastases
-  share antigens with the primary tumor, which is why clones primed by the primary can find them; keep the
-  "illustrative" note visible in step 4; do not add labels implying every adjuvant patient relapses or every
-  neoadjuvant patient is cured (the step-6 caption handles this).
-  MOBILE (<640px): one lane at a time with a two-option toggle above the stage ("After surgery" / "Before surgery");
-  in steps 4–6 the toggle auto-switches between lanes with a 1.5 s cross-fade, and both clone counters stay visible as
-  a compact row above the stage.
+  SCIENCE GUARDRAILS: the antibody never kills cancer cells itself; killing is always by T cells; a T cell kills only
+  where its key fits; do not imply that every adjuvant patient relapses or every neoadjuvant patient is cured (the
+  step-6 caption and "one possible course" handle this).
 steps:
   1. Two patients have the same melanoma: a visible tumor, and micrometastases, a few cancer cells that have already spread elsewhere but are too few for any scan to detect. Both will receive the same drug; only the order of drug and surgery differs.
-  2. After surgery (adjuvant): surgeons remove the tumor first, and with it the main source of tumor antigens. When the drug arrives, there is much less antigen left to prime T cells.
+  2. After surgery (adjuvant): surgeons remove the tumor first, and with it the main source of tumor antigens. Surgery often takes the nearest lymph nodes too. When the drug arrives, there is much less antigen left to prime T cells.
   3. Before surgery (neoadjuvant): the drug arrives while the tumor is still in place. Dendritic cells keep carrying its antigens to the lymph node, so the tumor acts as a vaccine; this is the leading explanation for why timing matters.
   4. While antigen keeps arriving, more kinds of T-cell clone are primed and expand. In a pilot trial, giving the drugs before rather than after surgery expanded more of the tumor's T-cell clones.
   5. T cells circulate in the blood. A broader set of clones is more likely to find the hidden micrometastases, including ones that present different neoantigens.
   6. The neoadjuvant patient now has surgery, and a pathologist measures how much viable cancer is left: here, almost none. Not every adjuvant patient relapses, and not every neoadjuvant patient is cured, but in trials, treatment before surgery has improved the odds.
-alt: Two side-by-side scenarios show the same immunotherapy given after or before surgery. When the tumor is still in place, it supplies antigens that prime more kinds of T-cell clone, which then find and destroy hidden micrometastases; when surgery comes first, fewer clones are primed and some micrometastases survive to cause a relapse.
+caption: Sometimes there is no surgery at all. Twelve people with a rare type of rectal cancer — mismatch-repair deficient (MSI-high) — received six months of dostarlimab, an antibody that blocks the PD-1 brake. In all twelve who had completed treatment, the tumor vanished from scans, endoscopy and biopsies. None had needed the radiation, chemotherapy and surgery that normally follow. Such tumors are a small minority of rectal cancers; most rectal tumors do not respond to PD-1 blockade alone.
+alt: Two patients receive the same immunotherapy, one after surgery and one before it. When the tumor is still in place, it keeps supplying antigens that prime more kinds of T-cell clone, which find and destroy hidden micrometastases. When surgery comes first, fewer clones are primed and the micrometastases they cannot recognize may grow back. A last option shows a different cancer treated with the drug alone.
 :::
 
 :::deep-dive Reading the pathology report, and the side effects
