@@ -2,7 +2,7 @@
 
 This plan redraws every figure stage in the Focus language (Polychromie palette, Jost type, flat shapes on a cream plate). Each figure keeps its steps, captions, facts and controls.
 
-**The bar:** in blind judging, each figure is clearly more legible than the one it replaces.
+**The bar:** in blind judging, each figure is clearly more legible than the one it replaces, and is ranked ahead of it on looks as a picture on its own.
 
 The work is on the `focus-redraw` branch, merged once every figure passes. The kit is `assets/js/focus/` (API in its `README.md`; dev pages `_focus-kit.html`, `_focus-roster.html`, `_focus-sprites.html`). The builder brief is `docs/BUILD.md`. Working files are under `explorations/redraw/`, which is untracked.
 
@@ -11,8 +11,8 @@ This is a working plan: it says what is built, what is next and how a batch runs
 ## Decisions
 
 1. **Dark theme.** The cream plate looks the same in both themes.
-2. **Models.** Fable does what the whole set depends on: the kit and its colour tokens, kit curation, each figure's direction and prototype, every judgement and every review of a change to a built figure. Opus builds and fixes figures: xhigh for illustrated figures and heroes, high for charts and the small home figures. Content packets and accuracy reviews are Opus's.
-3. **Judging.** One independent Fable judge per figure compares it with the live one, A and B in random order, on three rankings: legibility, looks on its own, and fit in a guide of about 50 figures. A change to a built figure is judged against the built figure (Changes to built figures).
+2. **Models.** Fable, at xhigh, does what the whole set depends on: the kit and its colour tokens, kit curation, each figure's direction and prototype, every judgement and every review of a change to a built figure. Opus builds and fixes figures: xhigh for illustrated figures and heroes, high for charts and the small home figures. Content packets and accuracy reviews are Opus's, at high.
+3. **Judging.** One independent Fable judge per figure compares it with the live one, A and B in random order, on three rankings: legibility, looks on its own, and fit in a guide of about 50 figures. A figure passes when it is first on legibility, clearly, and first on looks on its own; fitting the guide better does not make up for losing as a picture. A change to a built figure is judged against the built figure (Changes to built figures).
 4. **Pacing.** No batch starts while the account's weekly usage is above 80%.
 5. **Supervision.** One supervisor session per batch, started from this file. It manages and verifies; agents build.
 6. **Hands-on figures.** Where a figure's idea is a fit or a force a reader can feel, the reader moves the part directly, with tap and keyboard equivalents (`BUILD.md`, Hands-on figures). `ch01-binding` is built this way; `ch09-bridge` and `ch10-build-a-car` are next. Stills cannot judge handling, so a hands-on figure also gets a Fable review by use (mouse, touch, tap and keyboard).
@@ -33,7 +33,7 @@ Two kinds of figure cost about half again as much to build:
 
 ## Batches
 
-Three figures per batch, built in parallel.
+Three figures per batch, built in parallel; two batches may run side by side. Content packets and live shots exist for every figure of batches 8–13 outside Chapter 10 (`explorations/redraw/<id>/`).
 
 | Batch | Figures | |
 |---|---|---|
@@ -57,7 +57,7 @@ Three figures per batch, built in parallel.
 **Running a batch** (the supervisor):
 1. Check usage (decision 4).
 2. Merge `main` into the branch. Where `main` changed a figure that is already redrawn, keep the Focus module and carry the fact or caption change into its draft block.
-3. Curate the kit for this batch: the backlog items its figures want. Fable does it, as a change to built figures (below): baseline shots and set sheet first, a review, then a reshoot of every figure that uses a moved part.
+3. Curate the kit for this batch: the parts its directions name. Fable does it. A part is copied into the kit as its figure draws it; the figure is switched to the kit's part only if every one of its shots stays byte-identical (`cmp`; shots do not vary between runs), and otherwise keeps its own copy. A part whose look changes is a change to built figures (below).
 4. Run the per-figure pipeline for the three figures.
 5. For each figure: `tools/measure-figures.mjs` and a page rebuild, an entry in `tools/states/_sheet.json`, the "Done for a figure" checks, and the set sheet (`node tools/set-sheet.mjs`, colour and greyscale) compared with the last one.
 6. Commit, one commit per logical change, staging only the batch's own files. Never commit `explorations/` or `docs/aggregate/book-compare/`. Nothing is pushed unless the user asks.
@@ -85,15 +85,15 @@ Three figures per batch, built in parallel.
 | Step | Who | Output |
 |---|---|---|
 | 1. Content packet | Opus, medium | `CONTENT.md`: steps, verbatim captions, facts, controls and states, from the draft's `:::figure` block, the prose around it and the live module. Design-neutral. Also the states file `tools/states/<id>.json` |
-| 2. Direction and prototype | Fable, one agent | `DIRECTION.md`: the subject of each state, what the picture must show for the state's outcome, what stays on the stage (`BUILD.md`, Words on the stage) and the layout per width. The prototype draws every key state to it as static pictures, at desktop and phone width; a new interaction is sketched working |
+| 2. Direction and prototype | Fable, xhigh, one agent | `DIRECTION.md`: the subject of each state, what the picture must show for the state's outcome, what stays on the stage (`BUILD.md`, Words on the stage) and the layout per width. The prototype draws every key state to it as static pictures, at desktop and phone width; a new interaction is sketched working |
 | 3. Early accuracy read | Opus, as an immunologist | the packet's facts and the direction and prototype checked against the chapter, before any code. The supervisor rules on each item at the end of `DIRECTION.md`; the builder follows the rulings |
-| 4. Check | supervisor | state by state against the live shots, phone as closely as desktop: wherever the live figure makes a mechanism physical (a part that visibly fits or fails), the prototype shows it at least as directly, as a shape and not a label. One redo if the staging is weak |
+| 4. Check | supervisor, and a blind Fable judge of the prototype's stills against the live shots | state by state, phone as closely as desktop: wherever the live figure makes a mechanism physical (a part that visibly fits or fails), the prototype shows it at least as directly, as a shape and not a label; and the prototype is the better-looking picture, with room round its subject. The judge's flaws go to the builder. One redo if the staging is weak or the looks are behind |
 | 5. Build | Opus, xhigh | `assets/js/figures/<id>.js` on the kit, per `BUILD.md` and the direction; shots, compare shots against `main`, audit |
 | 6. Accuracy review | Opus, as an immunologist | `ACCURACY.md`: numbered MUST-FIX and SHOULD-FIX items |
 | 7. Fix | Opus, xhigh | the review's items applied in the module; caption changes in the draft; only the states a fix touches are reshot |
 | 8. Verify | supervisor | "Done for a figure", below |
-| 9. Judge | Fable, high | decision 3, after step 8. Each version's shots go with its own captions (the live one's from `main`'s draft, or from its module where the draft has none). A hands-on figure also gets its review by use (decision 6) |
-| 10. Polish | Opus, xhigh | if legibility is short of "clearly": one pass on the judge's points, step 8 again, then a fresh judge. After a clear verdict, a pass on the judge's concrete flaws is optional and takes five points at most; a longer list or a recomposed layout costs as much as a build |
+| 9. Judge | Fable, xhigh | decision 3, after step 8. Each version's shots go with its own captions (the live one's from `main`'s draft, or from its module where the draft has none). A hands-on figure also gets its review by use (decision 6) |
+| 10. Polish | Opus, xhigh | if legibility is short of "clearly" or looks is not first: one pass on the judge's points, step 8 again, then a fresh judge. After a clear verdict, a pass on the judge's concrete flaws is optional and takes five points at most; a longer list or a recomposed layout costs as much as a build |
 
 **Done for a figure:**
 - the audit passes at 360, 390, 768 and 1440 px on every state in the light theme, and on three states in the dark theme (the plate is the same in both);
@@ -145,7 +145,7 @@ A built figure changes in two ways: a kit-wide change (colour tokens, a shared p
 
 ## Stop rules
 
-- **A judged figure is not clearly more legible than the live one:** it gets step 10. If the fresh judge still isn't clear, the pass stops for the user, and the cause is fixed in the process before the next batch.
+- **A judged figure misses the bar** (not clearly more legible than the live one, or behind it on looks): it gets step 10. If the fresh judge still puts it short, Fable writes a new direction for the states that lost and the figure is rebuilt once; if that fails too, the figure is set aside for the user and the cause is fixed in the process before the next batch.
 - **Weekly usage is above 80%:** no new batch starts. A batch cut off by the limit resumes from the workflow cache.
 
 ## Budget
