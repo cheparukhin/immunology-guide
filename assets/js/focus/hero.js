@@ -1,5 +1,7 @@
-// Focus kit · chapter heroes. A hero is one still picture of the chapter's idea on the cream plate: one
-// subject, deep and saturated, and a little pale context. The page's CSS decides its shape, in three
+// Focus kit · chapter heroes. A hero is one still picture of the chapter's idea, composed as a poster:
+// a flat ground that is a colour (HERO.ground), a far plane of two or three context cells printed in
+// the ground's own colour (h.far), the subject in full colour on top, and two or three saturated
+// accents (the rules: docs/aggregate/FIGURE-AUDIT.md §6). The page's CSS decides its shape, in three
 // placements, and the same module draws all three:
 //   lens   the disc beside the chapter title on wide pages (≥ 75rem)
 //   band   the 2:1 strip under the title on narrower pages
@@ -8,20 +10,41 @@
 // hovering or focusing the Next card that holds it, drives springs; leaving returns to the key
 // picture. Reduced motion jumps to each end state. No text, no controls (the stage is aria-hidden);
 // the subtitle beside it says what it shows. API: README.md ("Heroes").
-import { resetIds, rng } from './svg.js';
+import { resetIds, rng, el, fx, D2R } from './svg.js';
 import { settle } from './motion.js';
+import { INK, PALETTE, oklab, fromOklab } from './tokens.js';
+
+/** a colour's hue at OKLab lightness L and chroma C */
+function hueAt(hex, L, C) {
+  const [, a, b] = oklab(hex), h = Math.atan2(b, a);
+  return fromOklab([L, C * Math.cos(h), C * Math.sin(h)]);
+}
 
 /**
- * Hero scale, so every chapter's hero is drawn at the same scale (all in units of the frame's subject
+ * Hero scale and stock, so every chapter's hero is one set (lengths in units of the frame's subject
  * scale su: the lens radius in the lens, 0.72 × the height in the band, 1.35 × the radius in a thumb).
- *   thumb  discs smaller than this many px across are thumbnails (the Next card's 88–124 px)
- *   R      cell radii: a lymphocyte is 0.16 su, a body cell 0.38 su, a cancer cell 0.4 su ...
+ *   thumb   discs smaller than this many px across are thumbnails (the Next card's 88–124 px)
+ *   R       cell radii: a lymphocyte is 0.16 su, a body cell 0.38 su, a cancer cell 0.4 su ...
+ *   ground  the plate's flat colour: `warm` (sand: the plate's own hue, deeper) under a subject whose
+ *           largest shape is cool (blue, green, violet or plum), `cool` (the lymph's blue) under one
+ *           whose largest shape is warm or pale (a sand body cell, an ochre B cell, a coral macrophage).
+ *           Each is a clear step deeper than the cream plate and paler than any deep cell, so a pale
+ *           cell reads on it as a light shape by its fill and a deep one as a dark shape. Neither is
+ *           the colour of the page round the picture, and no large shape on it should be either.
+ *   far     the far plane's tones, as steps of OKLab lightness below the ground: a context cell's
+ *           lightest fill is printed far[0] deeper than the ground, its darkest far[1] deeper
+ *   lift    how much lighter (OKLab L) a platform cell is drawn than its subject tone (lift())
+ *   line(r) a cell's contour in a hero, px, for a cell of radius r px: one fine line, never cased
  */
 export const HERO = Object.freeze({
   thumb: 200,
   band: 1.3,
   su: { lens: 1, band: 0.72, thumb: 1.35 },
   R: Object.freeze({ lymphocyte: 0.16, nk: 0.18, neutrophil: 0.19, plasma: 0.21, body: 0.38, cancer: 0.4, dc: 0.46, macrophage: 0.46, fibroblast: 0.55 }),
+  ground: Object.freeze({ warm: hueAt(INK.plate, 0.89, 0.048), cool: hueAt(PALETTE.lymph, 0.845, 0.034) }),
+  far: Object.freeze([0.045, 0.15]),
+  lift: 0.06,
+  line: (r) => Math.max(1, Math.min(1.4, r * 0.03)),
 });
 
 /**
@@ -34,6 +57,9 @@ export const HERO = Object.freeze({
  *          per tier, { lens, band, thumb }. Default [0, 0]: the origin is the centre.
  *   inside whether (x, y) is at least m px inside the visible frame (the disc, or the band's box)
  *   dist   how far (x, y) is inside the frame edge (negative outside)
+ *   rim    rim(deg, k = 1): the point k of the way from the frame's centre to its edge along screen
+ *          angle deg (0 east, 90 south), whatever the scene's focus. A context cell centred on
+ *          rim(deg) is cut in half by the edge.
  */
 export function heroFrame(width, height, { focus = [0, 0] } = {}) {
   const W = Math.max(1, width), H = Math.max(1, height), cx = W / 2, cy = H / 2;
@@ -47,30 +73,38 @@ export function heroFrame(width, height, { focus = [0, 0] } = {}) {
   const dist = band
     ? (x, y) => Math.min(x, W - x, y, H - y)
     : (x, y) => R - Math.hypot(x - cx, y - cy);
+  const rim = (deg, k = 1) => {
+    const c = Math.cos(deg * D2R), s = Math.sin(deg * D2R);
+    const t = band ? Math.min(cx / Math.max(1e-9, Math.abs(c)), cy / Math.max(1e-9, Math.abs(s))) : R;
+    return [cx + c * t * k, cy + s * t * k];
+  };
   return {
     tier, W, H, cx, cy, R, su, ox, oy, band, thumb: tier === 'thumb',
     P: (u, v) => [ox + u * su, oy + v * su],
     S: (u) => u * su,
-    dist,
+    dist, rim,
     inside: (x, y, m = 0) => dist(x, y) >= m,
   };
 }
 
 /**
- * scatter(h, { n, r: [min, max], keepOut, gap, seed, cut, rim }) → [{ x, y, r }] in px
- * Context cells for a hero's edges: up to n discs, radii r (su units), at least gap (su) apart, none
- * within keepOut ([[u, v, r], ...] in su units: the subject and the room its gesture needs). cut
- * (default 0.55) lets a disc run off the frame by that share of its radius, so the context reads as
- * tissue that continues past the plate. rim (su, from the scene origin): place nothing nearer.
+ * scatter(h, { n, r: [min, max], keepOut, gap, seed, crop, cut, rim }) → [{ x, y, r }] in px
+ * Discs for a crowd that is itself the ground of a hero (a packed zone): up to n, radii r (su units),
+ * at least gap (su) apart, none within keepOut ([[u, v, r], ...] in su units: the subject and the room
+ * its gesture needs). crop: true keeps only discs that are whole, with air between them and the edge,
+ * or cut decisively (cropped()); never a sliver and never a disc the edge only nicks. Without crop,
+ * cut (default 0.55) lets a disc run off the frame by that share of its radius. rim (su, from the
+ * scene origin): place nothing nearer. A hero's two or three far-plane cells are placed by hand
+ * (h.rim), not scattered.
  */
-export function scatter(h, { n = 6, r = [0.24, 0.3], keepOut = [], gap = 0.05, seed = 1, cut = 0.55, rim = 0, tries = 400 } = {}) {
+export function scatter(h, { n = 6, r = [0.24, 0.3], keepOut = [], gap = 0.05, seed = 1, crop = false, cut = 0.55, rim = 0, tries = 400 } = {}) {
   const R = rng(seed * 7919 + 17), out = [];
   const ko = keepOut.map(([u, v, kr]) => { const [x, y] = h.P(u, v); return [x, y, h.S(kr)]; });
   const [r0, r1] = r.map(h.S), g = h.S(gap), rimPx = h.S(rim);
   for (let t = 0; t < tries && out.length < n; t++) {
     const rr = r0 + (r1 - r0) * R();
     const x = -rr + R() * (h.W + 2 * rr), y = -rr + R() * (h.H + 2 * rr);
-    if (h.dist(x, y) < -rr * cut) continue;                       // off the plate
+    if (crop ? !cropped(h, x, y, rr) : h.dist(x, y) < -rr * cut) continue;   // a sliver, a nick, or off the plate
     if (h.dist(x, y) > rr * 0.2 && rimPx && Math.hypot(x - h.ox, y - h.oy) < rimPx) continue;
     if (ko.some(([kx, ky, kr]) => Math.hypot(x - kx, y - ky) < kr + rr)) continue;
     if (out.some((c) => Math.hypot(x - c.x, y - c.y) < c.r + rr + g)) continue;
@@ -79,14 +113,107 @@ export function scatter(h, { n = 6, r = [0.24, 0.3], keepOut = [], gap = 0.05, s
   return out;
 }
 
+/**
+ * The deliberate crop. A far-plane disc of radius r whose centre is d inside the frame edge is well
+ * placed when it is whole with air round it (d ≥ CROP.whole × r) or cut decisively (CROP.cut[0] × r ≤
+ * d ≤ CROP.cut[1] × r: about a third to three quarters of it shows). cropped(h, x, y, r) tests it.
+ */
+export const CROP = Object.freeze({ whole: 1.15, cut: Object.freeze([-0.3, 0.45]) });
+export function cropped(h, x, y, r) {
+  const d = h.dist(x, y) / r;
+  return d >= CROP.whole || (d >= CROP.cut[0] && d <= CROP.cut[1]);
+}
+
+/**
+ * refine(cell, { lw, nucleus }) → cell
+ * A kit cell dressed for a hero, where the cell factories' own contour and nucleus are too heavy:
+ *   lw       its contour as one line of this width (HERO.line(r)); a cased double line loses its casing
+ *   nucleus  { at: [du, dv], k = 1, tone }: the nucleus moved by (du, dv) × the cell's r and scaled by
+ *            k, a nucleolus dot at its centre dropped (a disc with a dot in the middle of a cell reads
+ *            as an eye), and with tone = { lit, sh }, refilled (the entity's own hue, deeper or fuller)
+ * It rewrites what the factory drew (the body is the cell group's first child, its nucleus the
+ * next), so it serves the kit's one-body cells: tCell (not dividing), bCell, healthyCell, cancerCell,
+ * dendritic, macrophage, nkCell. cell.at.nucleus follows the move.
+ */
+export function refine(cell, { lw = null, nucleus = null } = {}) {
+  const body = cell?.grp?.firstElementChild;
+  if (!body) return cell;
+  if (lw != null) {
+    const lines = [...body.children].filter((n) => n.tagName === 'path' && n.getAttribute('fill') === 'none');
+    lines[0]?.setAttribute('stroke-width', String(fx(lw)));
+    for (const n of lines.slice(1)) n.remove();
+  }
+  const nuc = body.nextElementSibling;
+  if (nucleus && nuc?.tagName === 'g' && cell.at?.nucleus) {
+    const [nx, ny] = cell.at.nucleus, { at: [du, dv] = [0, 0], k = 1, tone = null } = nucleus;
+    const dot = nuc.nextElementSibling;
+    if (dot?.tagName === 'circle') dot.remove();
+    if (tone) {
+      // glyphs.solid: the shade body, then the lit face in its clipped wrapper
+      nuc.querySelector(':scope > path')?.setAttribute('fill', tone.sh);
+      nuc.querySelector(':scope > g > path')?.setAttribute('fill', tone.lit);
+    }
+    nuc.setAttribute('transform', `translate(${fx(nx + du * cell.r)} ${fx(ny + dv * cell.r)}) scale(${fx(k)}) translate(${fx(-nx)} ${fx(-ny)})`);
+    cell.at.nucleus = [nx + du * cell.r, ny + dv * cell.r];
+  }
+  return cell;
+}
+
+/** every flat colour drawn inside node: [element, 'fill' | 'stroke', hex] (clip paths left out) */
+function inks(node) {
+  const hex = /^#[0-9a-f]{6}$/i, out = [];
+  for (const n of node.querySelectorAll('[fill], [stroke]')) {
+    if (n.closest('clipPath')) continue;
+    for (const k of ['fill', 'stroke']) { const v = n.getAttribute(k); if (v && hex.test(v)) out.push([n, k, v]); }
+  }
+  return out;
+}
+
+/**
+ * recede(node, ground) → node
+ * Prints what was drawn in node in the ground's own colour, a few steps deeper: every fill and stroke
+ * keeps its place in the drawing's order of lightness, between HERO.far[0] and HERO.far[1] below the
+ * ground, and takes the ground's hue. The far plane of a hero: scenery that reads as depth and never
+ * competes with the subject. focusHero applies it to h.far after compose.
+ */
+export function recede(node, ground = INK.plate) {
+  const [Lg, ga, gb] = oklab(ground), items = inks(node).map(([n, k, v]) => [n, k, oklab(v)[0]]);
+  if (!items.length) return node;
+  const hi = Math.max(...items.map((i) => i[2])), lo = Math.min(...items.map((i) => i[2])), span = hi - lo || 1;
+  for (const [n, k, L] of items) {
+    const d = HERO.far[0] + (HERO.far[1] - HERO.far[0]) * ((hi - L) / span), c = 1 + d * 2.2;   // a deeper tone carries a little more colour
+    n.setAttribute(k, fromOklab([Lg - d, ga * c, gb * c]));
+  }
+  return node;
+}
+
+/**
+ * lift(cell, dL = HERO.lift, c = 1) → cell
+ * A kit cell retoned in its own hue: every fill and stroke dL lighter (OKLab L) and with c × its
+ * chroma. Two uses in a hero. The platform cell, the large cell the subject sits on, is drawn a step
+ * lighter (the default), so that it carries the picture's colour while the cells on it stay the
+ * picture's darks. A pale cell is given more colour (dL about −0.015, c about 1.8), so that it is not
+ * the colour of the page round the picture and does not read as a hole in the ground. Call it before
+ * refine()'s nucleus tone and before drawing pins or marks into the cell's group: they keep their own
+ * colours.
+ */
+export function lift(cell, dL = HERO.lift, c = 1) {
+  for (const [n, k, v] of inks(cell.grp)) { const [L, a, b] = oklab(v); n.setAttribute(k, fromOklab([Math.min(0.97, L + dL), a * c, b * c])); }
+  return cell;
+}
+
 /** the angle (rad) nearest `from` that is equal to `to` modulo 2π, so an angle spring takes the short way */
 export const unwrap = (from, to) => to + Math.round((from - to) / (2 * Math.PI)) * 2 * Math.PI;
 
 /**
- * await focusHero(ctx, { compose, act, focus }) → { root, frame, redraw(), engage(p), rest() }
- *   compose(h)  draws the key picture into h.root (layers h.back, h.main, h.front) for frame h
- *               (heroFrame plus root, layers, rng(seed)); called on every size change, and its
- *               return value is passed to act.render
+ * await focusHero(ctx, { compose, act, focus, ground }) → { root, frame, redraw(), engage(p), rest() }
+ *   compose(h)  draws the key picture into h.root for frame h (heroFrame plus root, the layers,
+ *               ground, rng(seed)); called on every size change, and its return value is passed to
+ *               act.render. Layers, back to front: h.far (the far plane: context cells, which
+ *               focusHero prints in the ground's colour: recede), h.back, h.main (the subject),
+ *               h.front (signs)
+ *   ground      a HERO.ground key ('tissue' | 'lymph') or a colour: the plate's flat ground, drawn
+ *               under everything (h.ground is its colour). Without it the plate stays cream.
  *   act         optional, the reader's one gesture:
  *     springs   { name: Spring }: created once, kept across redraws
  *     rest(h)   → { name: value }: the key picture (also what reduced motion and leaving return to)
@@ -102,13 +229,14 @@ export const unwrap = (from, to) => to + Math.round((from - to) / (2 * Math.PI))
  * null; a touch tap on the plate engages there and a tap elsewhere rests; leaving rests. The springs
  * run on ctx.loop (paused off-screen) and snap under reduced motion.
  */
-export async function focusHero(ctx, { compose, act = null, focus = [0, 0], seed = 1 } = {}) {
+export async function focusHero(ctx, { compose, act = null, focus = [0, 0], seed = 1, ground = null } = {}) {
+  const fill = ground ? HERO.ground[ground] || ground : null;
   const root = ctx.createSVG({ viewBox: '0 0 100 100', className: 'fk-svg fk-hero' });
   root.dataset.fkIds = ctx.uid('fk');
   root.setAttribute('preserveAspectRatio', 'xMidYMid slice');
   let h = null, drawn = null, lastKey = '';
   const S = act ? settle(ctx, act.springs, (v) => { if (h && drawn !== null) act.render(v, h, drawn); }) : null;
-  const layer = (name) => { const g = document.createElementNS('http://www.w3.org/2000/svg', 'g'); g.setAttribute('data-layer', name); root.appendChild(g); return g; };
+  const layer = (name, attrs = {}) => el('g', { 'data-layer': name, ...attrs }, root);
 
   function build(width, height, force = false) {
     const W = Math.round(width), H = Math.round(height);
@@ -120,8 +248,10 @@ export async function focusHero(ctx, { compose, act = null, focus = [0, 0], seed
     resetIds(root);
     root.setAttribute('viewBox', `0 0 ${W} ${H}`);
     const f = heroFrame(W, H, { focus });
-    h = { ...f, root, back: layer('back'), main: layer('main'), front: layer('front'), rng: rng(seed), reduced: !!ctx.reducedMotion };
+    if (fill) el('rect', { x: 0, y: 0, width: W, height: H, fill, 'data-layer': 'ground', 'data-fk-ground': '' }, root);
+    h = { ...f, root, ground: fill, far: layer('far'), back: layer('back'), main: layer('main'), front: layer('front'), rng: rng(seed), reduced: !!ctx.reducedMotion };
     drawn = compose(h) ?? {};
+    recede(h.far, fill || INK.plate);
     if (S) act.render(Object.fromEntries(Object.entries(act.springs).map(([k, s]) => [k, s.x])), h, drawn);
   }
   ctx.onResize(({ width, height }) => build(width, height));
