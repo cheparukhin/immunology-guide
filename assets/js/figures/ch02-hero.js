@@ -1,13 +1,14 @@
 // ch02-hero (Focus): the first response, in one picture. A macrophage, one strong form in deep coral
-// on the cool ground it complements, has met a bacterium (a fresh yellow green, the accent) in the
+// on the cool ground it complements, has met a bacterium (a quiet olive green, the accent) in the
 // tissue and is swallowing it: a lamellipodium of the cell reaches out, and two arms of its membrane
 // wrap round the rod from either side, closing over the shoulder of its far end, out of which its
 // flagellum trails. The cup is the event, drawn large near the middle of the plate. It takes the
-// bacterium without knowing which one it is. One it took earlier lies inside, shut in a pocket of the tissue's
-// fluid (a phagosome) with lysosomes gathered at it; more bacteria are loose in the tissue, and a
-// neutrophil (rose, a nucleus of lobes joined by strands, its granules left out) crawls past, its
-// ruffled front leading toward one of them. Two body cells of the tissue stand behind, side by side
-// on the far plane. The still is the
+// bacterium without knowing which one it is. One it took earlier lies inside, shut in a pocket of
+// membrane (a phagosome: a pale ring a little larger than the rod, in the cell's own lighter tone, with
+// a fine rim) with lysosomes gathered at it; more bacteria are loose in the tissue, and a neutrophil
+// (rose, round, its nucleus three joined lobes at its rear) crawls past, its ruffled front leading
+// toward the nearer of them. Two body cells of the tissue stand behind, apart, on the far plane, tone
+// on tone in the ground's colour. The still is the
 // whole picture; nothing moves on its own. Few shapes, with clear ground round each: the macrophage
 // leads, and every other shape overlaps it decisively or stands clear of it and of the edge.
 //
@@ -24,15 +25,22 @@
 // solid(): an outline with lobes placed per tier and fine ruffles at their fronts, dented where the
 // bacterium lies and joined by two arms that follow the rod's outline at a hair's gap (one solid
 // whose subpaths fill as one shape, its contour drawn under the fill so that only the union's
-// outline shows), in one flat coral; a kidney-shaped nucleus off-centre, away from the cup. The kit's bacterium has a cased
-// wall, drawn here as one line (thinWall), since refine() does not take it.
+// outline shows), in one flat coral; a kidney-shaped nucleus off-centre, away from the cup. The kit's
+// bacterium has a cased wall, drawn here as one line (thinWall), since refine() does not take it, and
+// is retoned to the picture's olive (germ). The kit's crawling neutrophil is drawn out to a long sole
+// with a heel, which at a hero's size reads as a sock, so the neutrophil is drawn here (neutrophilAt):
+// a round body with a broad ruffled front, a small tail and its nucleus three overlapping lobes. The
+// far plane's body cells are drawn here too (tissueCell), in tones set from the ground, on h.back
+// under the subject: recede() would print their darkest part, the nucleus, a full HERO.far[1] deeper
+// than the ground, which at a body cell's size reads as a dark target.
 import * as F from '../focus/index.js';
-import { focusHero, refine, lift, HERO } from '../focus/hero.js';
+import { focusHero, HERO } from '../focus/hero.js';
 
 const D2R = Math.PI / 180;
 const BAC = { len: 0.25, w: 0.095 };  // su: a bacterium (drawn about three times its real size beside a macrophage: the cup round it is the event, and must read at once)
 const NEUT = 0.84;                     // the neutrophil a size down from HERO.R's: a passer-by, so that the macrophage leads
 const GAP = 0.012;                     // su: the hair of fluid between the cup's wall and the bacterium
+const POCKET = 0.026;                  // su: the phagosome's pale ring round the bacterium taken earlier
 const PEX = 2.6;                       // the cup wall's superellipse exponent: hugs a rod's rounded ends
 const ARM = { t0: 0.15, t1: 0.062, thumb: 0.09 };    // su: an arm's thickness at its root, and from a third of the way out (thicker in a thumb, so that it holds)
 // how deep the bacterium sits into the cell's outline, as a share of its depth along the way in, at
@@ -46,21 +54,30 @@ const SHOULDER = 50, FLAG = 72;        // deg round the rod's far end from its t
 function hueTone(hex, L, C, dh = 0) { const [, a, b] = F.oklab(hex), h = Math.atan2(b, a) + dh * D2R; return F.fromOklab([L, C * Math.cos(h), C * Math.sin(h)]); }
 // the macrophage in a hero: one strong form in a deep coral, its own hue at full colour, the picture's
 // one large mass on the cool ground it complements. The values are three clear steps, so that the
-// picture holds in greyscale: the ground the lightest, the bacteria (the kit's fresh yellow green, the
-// complementary accent) a step deeper, the macrophage a step deeper again, so that a bacterium reads
-// as a light rod inside the cell and as a darker one out in the tissue; the nucleus the deepest.
+// picture holds in greyscale: the ground the lightest, the bacteria (a quiet olive, the complementary
+// accent) a step deeper, the macrophage a step deeper again, so that a bacterium reads as a light rod
+// inside the cell and as a darker one out in the tissue; the nucleus the deepest. The phagosome's ring
+// is the cell's own tone made pale, lighter than the bacterium it holds, its rim a fine deeper line.
 const MAC = (() => {
   const at = (L, C) => hueTone(F.PALETTE.m1, L, C, -13);
   return {
     lit: at(0.67, 0.145), sh: at(0.62, 0.145), line: at(0.37, 0.11),
     nuc: { lit: at(0.5, 0.13), sh: at(0.455, 0.125) },
     lyso: { lit: at(0.57, 0.14), sh: at(0.53, 0.135) },
+    pocket: at(0.85, 0.05), rim: at(0.5, 0.12),
   };
 })();
-// the bacteria at the kit's own lightness with a little more colour (every bacterium the same, the eaten
-// ones too); the neutrophil a step deeper than the kit's pale rose, so that it stands off the ground by its fill
-const DEEP = { bac: [0, 1.12], neut: [-0.06, 1.35] };
+/** a colour at OKLab lightness L and chroma C, of hue h (deg) */
+const ok = (L, C, h) => F.fromOklab([L, C * Math.cos(h * D2R), C * Math.sin(h * D2R)]);
+// the bacteria at the kit's own lightness, a little yellower and with less colour than its fresh green
+// (every bacterium the same, the eaten ones too)
+const GERM = { lit: ok(0.775, 0.1, 117), sh: ok(0.685, 0.098, 117), line: ok(0.43, 0.07, 118), nuc: ok(0.58, 0.08, 117) };
+// the neutrophil a step deeper than the kit's pale rose, so that it stands off the ground by its fill
 const shift = (hex, [dL, c]) => { const [L, a, b] = F.oklab(hex); return F.fromOklab([Math.min(0.97, L + dL), a * c, b * c]); };
+const NEU = (() => {
+  const t = F.tone('neutrophil', 'subject'), s = (k) => shift(t[k], [-0.06, 1.35]);
+  return { lit: s('lit'), sh: s('sh'), line: s('line'), nuc: { lit: s('nuc'), sh: s('nucSh') } };
+})();
 
 // Per tier, su from the macrophage's centre (angles in deg, screen: 0 east, 90 south):
 //   axis   the way from the macrophage's centre to the bacterium it is eating
@@ -84,7 +101,7 @@ const TIERS = {
     lyso: [[-20, 0.06, 0], [160, 0.05, 0], [70, 0.04, 0.1], [-60, 0.035, 0.14]],
     neut: { at: [0.62, 0.46], to: 1 },
     free: [{ at: [0.4, -0.66], ang: 122 }, { at: [0.8, -0.2], ang: 174 }],
-    far: [[152, 1.0], [106, 1.04]],
+    far: [[-132, 1.0], [112, 1.0]],
     focus: [0.1, -0.02],
   },
   band: {
@@ -94,7 +111,7 @@ const TIERS = {
     lyso: [[-20, 0.06, 0], [160, 0.05, 0], [70, 0.04, 0.1], [-60, 0.035, 0.14]],
     neut: { at: [1.2, 0.28], to: 1 },
     free: [{ at: [0.96, -0.42], ang: 158 }, { at: [1.32, -0.26], ang: 188 }],
-    far: [[163, 1.0], [198, 1.0]],
+    far: [[200, 1.0], [64, 1.0]],
     focus: [0.27, 0],
   },
   thumb: {
@@ -151,6 +168,67 @@ function thinWall(cell, lw) {
   lines[0]?.setAttribute('stroke-width', String(fx(lw)));
   for (const n of lines.slice(1)) n.remove();
   return cell;
+}
+
+const KIT_GERM = F.tone('bacteria', 'subject');
+/** a kit bacterium, its wall one fine line, retoned to the picture's olive (GERM) */
+function germ(parent, opts, lw) {
+  const cell = thinWall(F.bacterium(parent, { ...opts, emph: 'subject' }), lw);
+  const map = new Map([[KIT_GERM.lit, GERM.lit], [KIT_GERM.sh, GERM.sh], [KIT_GERM.line, GERM.line], [KIT_GERM.nuc, GERM.nuc], [KIT_GERM.nucSh, GERM.nuc]].map(([k, v]) => [k.toLowerCase(), v]));
+  for (const n of cell.grp.querySelectorAll('[fill], [stroke]')) {
+    for (const k of ['fill', 'stroke']) { const v = n.getAttribute(k); if (v && map.has(v.toLowerCase())) n.setAttribute(k, map.get(v.toLowerCase())); }
+  }
+  return cell;
+}
+
+/**
+ * A body cell of the tissue on the far plane, tone on tone in the ground's colour (ground: hex): a
+ * rounded polygon a step deeper than the ground, its edge a soft step deeper again, and a small
+ * nucleus off-centre toward the frame's inside (inward, deg; a disc centred in a disc reads as an
+ * eye), the deepest of the three.
+ */
+function tissueCell(parent, ground, x, y, r, seed, inward) {
+  const [Lg, ga, gb] = F.oklab(ground), at = (d) => F.fromOklab([Lg - d, ga * (1 + d * 3), gb * (1 + d * 3)]);
+  const q = F.rng(seed * 113 + 5), rot = q() * 2 * Math.PI, n = 6;
+  const poly = (t) => { const s = ((((t - rot) % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI)) % ((2 * Math.PI) / n) - Math.PI / n; return Math.cos(Math.PI / n) / Math.cos(s); };
+  const R = (t) => r * (0.45 * poly(t) + 0.55 + 0.03 * Math.sin(2 * t + rot));
+  const grp = F.g(parent, { class: 'ch2h-tissue' });
+  F.el('path', { d: F.blobD(x, y, R, { n: 96 }), fill: at(0.032), stroke: at(0.062), 'stroke-width': 1, 'stroke-linejoin': 'round' }, grp);
+  const nd = (inward + 24) * D2R, [nx, ny] = [x + r * 0.32 * Math.cos(nd), y + r * 0.32 * Math.sin(nd)];
+  F.el('path', { d: F.blobD(nx, ny, (t) => r * 0.25 * (1 + 0.06 * Math.sin(2 * t + rot) + 0.03 * Math.sin(3 * t)), { n: 48 }), fill: at(0.068) }, grp);
+  return grp;
+}
+
+/**
+ * The neutrophil crawling (r px, its front toward pol deg): a round body, broader at its front, where
+ * a frill of fine ruffles spreads, and a small tail behind; its nucleus three lobes behind its middle,
+ * in a deeper tone of its own hue. No granules: at this size they are spots on a fruit, and the lobed
+ * nucleus is the sign.
+ */
+function neutrophilAt(parent, x, y, r, pol, lw) {
+  const p = pol * D2R;
+  const R = (t) => {
+    const c = Math.cos(t - p), f = Math.max(0, c), bk = Math.max(0, -c);
+    const tail = Math.exp(-Math.pow(angDiff(t / D2R, pol + 180) / 15, 2));
+    // a frill of ruffles along the front half, where it spreads
+    const frill = Math.pow(Math.abs(Math.sin(5.5 * (t - p) + 0.3)), 0.7) * Math.pow(f, 1.5);
+    return r * (0.94 + 0.2 * Math.pow(f, 0.8) - 0.12 * bk * bk + 0.06 * frill + 0.12 * tail);
+  };
+  const grp = F.g(parent, { class: 'ch2h-neutrophil' });
+  const d = F.blobD(x, y, R, { n: 200 });
+  F.el('path', { d, fill: 'none', stroke: NEU.line, 'stroke-width': fx(2 * lw), 'stroke-linejoin': 'round' }, grp);
+  F.solid(grp, d, NEU, { size: 2 * r });
+  // the nucleus: three lobes in a bent chain behind the cell's middle, each overlapping the next so
+  // that they join at narrow waists (one shape, its lobes plain): an arc of separate lobes reads as a
+  // mouth at this size
+  const fwd = [Math.cos(p), Math.sin(p)], lat = [-fwd[1], fwd[0]];
+  const P = ([u, v]) => [x + fwd[0] * u * r + lat[0] * v * r, y + fwd[1] * u * r + lat[1] * v * r];
+  const lobe = ([u, v], rx, ry, tilt) => {
+    const [cx, cy] = P([u, v]), ta = p + tilt * D2R;
+    return F.blobD(cx, cy, (t) => 1 / Math.sqrt(Math.pow(Math.cos(t - ta) / rx, 2) + Math.pow(Math.sin(t - ta) / ry, 2)), { n: 48 });
+  };
+  F.solid(grp, [lobe([-0.3, -0.34], r * 0.24, r * 0.19, 50), lobe([-0.06, -0.04], r * 0.25, r * 0.2, 95), lobe([-0.32, 0.3], r * 0.23, r * 0.18, -45)].join(''), NEU.nuc, { size: r * 0.4 });
+  return grp;
 }
 
 /**
@@ -238,28 +316,26 @@ function compose(h) {
   const L = h.S(BAC.len * (h.thumb ? 1.25 : 1)) / 2, W = h.S(BAC.w * (h.thumb ? 1.25 : 1)) / 2, g = Math.max(1.2, h.S(GAP));
   const bacLw = Math.max(1, Math.min(1.2, W * 0.14));
 
-  // the far plane: body cells of the tissue round the wound (focusHero prints them in the ground's
-  // colour), each nucleus small and off-centre: a disc centred in a disc reads as an eye
+  // the far plane: body cells of the tissue round the wound, apart, tone on tone in the ground's
+  // colour (tissueCell), on h.back under everything of the subject's
   T.far.forEach(([deg, k], i) => {
     const [x, y] = h.rim(deg, k);
-    const rb = h.S(HERO.R.body);
-    refine(F.healthyCell(h.far, { x, y, r: rb, sides: 9, seed: 21 + i }), { lw: HERO.line(rb), nucleus: { at: [0.16, -0.12], k: 0.7 } });
+    // inward: square to the nearest edge of a band, toward the middle of a disc
+    const inward = h.band ? (Math.min(y, h.H - y) < Math.min(x, h.W - x) ? (y < h.cy ? 90 : -90) : (x < h.cx ? 0 : 180)) : Math.atan2(h.cy - y, h.cx - x) / D2R;
+    tissueCell(h.back, h.ground, x, y, h.S(HERO.R.body), 21 + i, inward);
   });
 
   // loose bacteria, each with its whip-like flagellum trailing behind it
   const free = T.free.map(({ at, ang }, i) => {
     const [x, y] = h.P(...at);
-    lift(thinWall(F.bacterium(h.main, { x, y, len: 2 * L, w: 2 * W, ang, flagella: 1, seed: 5 + i, emph: 'subject' }), bacLw), ...DEEP.bac);
+    germ(h.main, { x, y, len: 2 * L, w: 2 * W, ang, flagella: 1, seed: 5 + i }, bacLw);
     return [x, y];
   });
 
-  // the neutrophil crawling past, its ruffled front leading toward a loose bacterium
+  // the neutrophil crawling past, its ruffled front leading toward the nearer loose bacterium
   if (T.neut) {
     const [x, y] = h.P(...T.neut.at), [tx, ty] = free[T.neut.to];
-    const pol = Math.atan2(ty - y, tx - x) / D2R;
-    const neut = refine(lift(F.neutrophil(h.main, { x, y, r: rn, lobes: 3, state: 'crawling', polarity: pol, seed: 6, emph: 'subject' }), ...DEEP.neut), { lw: HERO.line(rn) });
-    // without its granules: at this size they are spots on a fruit, and the lobed nucleus is the sign
-    for (const c of neut.grp.querySelectorAll(':scope > circle')) c.remove();
+    neutrophilAt(h.main, x, y, rn, Math.atan2(ty - y, tx - x) / D2R, HERO.line(rn));
   }
 
   // the macrophage, the subject
@@ -319,13 +395,13 @@ function compose(h) {
   // the bacterium being eaten, behind the macrophage: the cup is a hole in its shape, so the rod shows
   // through it whole, and its flagellum passes under the arm it trails past
   const bacG = F.g(h.back);
-  lift(thinWall(F.bacterium(bacG, { x: 0, y: 0, len: 2 * L, w: 2 * W, ang: axis + T.tilt, flagella: 0, seed: 3, emph: 'subject' }), bacLw), ...DEEP.bac);
+  germ(bacG, { x: 0, y: 0, len: 2 * L, w: 2 * W, ang: axis + T.tilt, flagella: 0, seed: 3 }, bacLw);
   // its flagellum, as the kit draws one, from the shoulder of its far end out through the gap; drawn
   // in with it as the cup seals (a share k of its length left out)
   const ca = Math.cos(rodA), sa = Math.sin(rodA), rot = ([x, y]) => [x * ca - y * sa, x * sa + y * ca];
   const c0 = Math.PI - side * SHOULDER * D2R, start = [-(L - W) + W * Math.cos(c0), W * Math.sin(c0)];
   const go = Math.PI - side * FLAG * D2R, dir = [Math.cos(go), Math.sin(go)], nrm = [-dir[1], dir[0]];
-  const flag = F.el('path', { fill: 'none', stroke: shift(F.tone('bacteria').line, DEEP.bac), 'stroke-width': fx(Math.max(1, 2 * W * 0.07)), 'stroke-linecap': 'round' }, bacG);
+  const flag = F.el('path', { fill: 'none', stroke: GERM.line,'stroke-width': fx(Math.max(1, 2 * W * 0.07)), 'stroke-linecap': 'round' }, bacG);
   const flagTo = (k) => {
     const pts = [], len = 2 * L * 0.6 * k;
     for (let s = 0; s <= len + 0.01; s += Math.min(2, Math.max(0.5, len))) {
@@ -350,14 +426,15 @@ function compose(h) {
   const nucG = F.g(macG);
   F.solid(nucG, F.blobD(NC[0], NC[1], nR, { n: 72 }), MAC.nuc, { size: rm * 0.48 });
 
-  // the bacterium taken earlier, shut in its pocket of the tissue's fluid, lysosomes gathered at it
+  // the bacterium taken earlier, shut in its pocket of membrane (a phagosome: a pale ring a little
+  // larger than the rod, in the cell's own lighter tone, with a fine rim), lysosomes gathered at it
   let pocket = null;
   if (T.pha) {
-    const [[pd, pk], pang] = T.pha, PC = F.polar(M[0], M[1], rm * pk, axis + pd);
-    const pw = rodWall(PC, axis + pang, a, b);
+    const [[pd, pk], pang] = T.pha, PC = F.polar(M[0], M[1], rm * pk, axis + pd), pg = h.S(POCKET);
+    const pw = rodWall(PC, axis + pang, L + pg, W + pg);
     const pts = Array.from({ length: 64 }, (_, i) => pw.at((i / 64) * 2 * Math.PI));
-    F.el('path', { d: smoothD(pts), fill: h.ground, stroke: MAC.line, 'stroke-width': fx(lw) }, macG);
-    lift(thinWall(F.bacterium(macG, { x: PC[0], y: PC[1], len: 2 * L, w: 2 * W, ang: axis + pang, flagella: 0, seed: 4, emph: 'subject' }), bacLw), ...DEEP.bac);
+    F.el('path', { d: smoothD(pts), fill: MAC.pocket, stroke: MAC.rim, 'stroke-width': fx(Math.max(1, lw * 0.6)) }, macG);
+    germ(macG, { x: PC[0], y: PC[1], len: 2 * L, w: 2 * W, ang: axis + pang, flagella: 0, seed: 4 }, bacLw);
     // how far the pocket's wall is from its centre along a screen angle
     pocket = (deg) => { let d = 0; while (d < 4 * a && pw.inside(F.polar(PC[0], PC[1], d, deg))) d += 0.5; return [PC, d]; };
   }
