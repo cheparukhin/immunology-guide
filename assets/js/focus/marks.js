@@ -73,7 +73,8 @@ export function bcrPin(p, { x, y, ang, size = 6 }) {
   return { grp, tip: polar(x, y, size * 1.2, ang) };
 }
 
-/** CAR pin: a grey hinge topped by an scFv (the antibody's two variable domains side by side: sand, ink outline) */
+/** CAR pin: a grey hinge topped by an scFv (the antibody's two variable domains side by side: sand, ink outline).
+ *  A CAR is a receptor, not a drug antibody, so it carries no knot */
 export function carPin(p, { x, y, ang, size = 7 }) {
   const grp = g(p);
   const st = size * 0.55, h = size * 0.5, w = size * 0.34;
@@ -125,25 +126,50 @@ export function pd1Pin(p, { x, y, ang, len = 6, r = 2.6 }) {
 }
 
 /**
+ * The drug sign (docs/aggregate/FIGURE-AUDIT.md §4 rule 9): an ink knot, a flat disc in the type ink, on
+ * the hinge of a drug antibody, or on the linker of a format with no hinge (a T-cell engager). The
+ * antibody keeps its ochre body, so the body's tones stay free for what a figure shows there (mouse-
+ * derived parts, the two arms of a bispecific). igg, adc and engager (molecules.js), yPin and
+ * engagerBridge draw it; call it for a drug antibody drawn any other way. → the circle (class fk-knot)
+ */
+export function drugKnot(p, { x, y, r }) {
+  return el('circle', { cx: x, cy: y, r, fill: ROLE.knot.lit, class: 'fk-knot' }, p);
+}
+/**
+ * The knot's radius in px. It is a sign, not anatomy, so it does not follow the molecule's scale all
+ * the way: it is floored where the molecule is small, so a Y 10 px tall still carries a 6 px knot, and
+ * capped where it is large.
+ *   mol(s)     at molecular scale, s px per nm: 0.93 nm, which fills the hinge up to the domains' corners
+ *   pin(size)  on a yPin of that size: 0.55 of it (0.75 on a Y of size 4 or less, debris in a phagosome)
+ *   bridge(h)  on an engagerBridge whose blocks are h thick
+ */
+export const KNOT = Object.freeze({
+  mol: (s) => Math.min(11, Math.max(3, 0.93 * s)),
+  pin: (size) => Math.min(0.75 * size, Math.max(3.1, 0.55 * size), 5.6),
+  bridge: (h) => Math.max(3.1, 0.55 * h),
+});
+
+/**
  * Y: an antibody at cell scale. (x, y) is its hinge: the two arms (what binds) reach back toward the
  * cell by 6/7 of size, the stem (Fc) points out along ang. Place the hinge at edge(deg, len + size).
- * variant 'drug' (sand cased in ink, the medicine) | 'antibody' (cased in umber).
+ * variant 'drug' (sand cased in ink, with the ink knot on its hinge: the medicine) | 'antibody' (cased
+ * in umber, no knot). → { grp, knot } (knot: the drug sign's circle, null on a natural antibody)
  */
 export function yPin(p, { x, y, ang, size = 7, variant = 'drug' }) {
-  const R = roleOf(variant === 'drug' ? 'drug' : 'ab');
+  const drug = variant === 'drug', R = roleOf(drug ? 'drug' : 'ab');
   const grp = g(p, { transform: `translate(${fx(x)},${fx(y)}) rotate(${fx(ang + 90)})` });
   const s = size / 7;
   const d = `M0,${fx(-7 * s)}V0M0,0L${fx(-5.5 * s)},${fx(6 * s)}M0,0L${fx(5.5 * s)},${fx(6 * s)}`;
   el('path', { d, fill: 'none', stroke: R.line, 'stroke-width': 4.6 * s, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, grp);
   el('path', { d, fill: 'none', stroke: R.lit, 'stroke-width': 2.4 * s, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, grp);
-  return { grp };
+  return { grp, knot: drug ? drugKnot(grp, { x: 0, y: 0, r: KNOT.pin(size) }) : null };
 }
 
 /**
  * T-cell engager at cell scale (the bispecific antibody that bridges a T cell to a target's surface
  * protein): two scFv blocks (drug sand, ink outline) on a short grey linker, from (x1, y1) on the
- * T cell's membrane to (x2, y2) on the target's. h: the blocks' thickness. molecules.js engager() is the
- * same molecule at molecular scale.
+ * T cell's membrane to (x2, y2) on the target's, with the drug sign, the ink knot, on the linker between
+ * them. h: the blocks' thickness. molecules.js engager() is the same molecule at molecular scale.
  */
 export function engagerBridge(p, { x1, y1, x2, y2, h = 7 }) {
   const grp = g(p, { class: 'fk-engager' });
@@ -154,6 +180,7 @@ export function engagerBridge(p, { x1, y1, x2, y2, h = 7 }) {
     const cx = x1 + (x2 - x1) * t, cy = y1 + (y2 - y1) * t;
     el('path', { d: rrect(cx, cy, bw, h, h * 0.42), fill: ROLE[role].lit, stroke: INK.type, 'stroke-width': 1.1, transform: `rotate(${fx(ang)} ${fx(cx)} ${fx(cy)})` }, grp);
   }
+  drugKnot(grp, { x: (x1 + x2) / 2, y: (y1 + y2) / 2, r: KNOT.bridge(h) });
   return grp;
 }
 

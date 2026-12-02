@@ -214,7 +214,7 @@ export async function drawSheet(into) {
     F.pdl1Pin(svg, { x: 860, y: row3, ang: -90 }); F.pd1Pin(svg, { x: 890, y: row3, ang: -90 });
     F.yPin(svg, { x: 930, y: row3 - 18, ang: -90, size: 9 }); F.yPin(svg, { x: 965, y: row3 - 18, ang: -90, size: 9, variant: 'antibody' });
     el('line', { x1: 740, y1: row3, x2: 990, y2: row3, stroke: INK.lead }, svg);
-    cap(svg, 865, row3 + 40, 'tcrPin · mhcPin · pdl1Pin · pd1Pin · yPin drug, antibody');
+    cap(svg, 865, row3 + 40, 'tcrPin · mhcPin · pdl1Pin · pd1Pin · yPin drug (ink knot), antibody');
     void tc;
   }
 
@@ -234,6 +234,38 @@ export async function drawSheet(into) {
     cap(svg, 570, 110, 'ifng() · tgfb()');
     F.label(svg, { x: 680, y: 60, name: 'Perforin', gloss: 'perforin(): rods line a pore', fill: ROLE.pay.text });
     F.perforin(svg, { x: 920, y: 64, ang: 30 }); F.granzyme(svg, { x: 950, y: 64 });
+  }
+
+  // ================================================================== the drug sign
+  {
+    const svg = panel('The drug sign', 'drugKnot · KNOT: an ink knot on the hinge of igg, adc and yPin, and on the linker of engager and engagerBridge; a natural antibody has none', 1152, 250);
+    const yh = 86, s = 7, px = (f, vs) => `${vs.map((v) => f(v).toFixed(1)).join(' · ')} px`;
+    F.igg(svg, { at: [60, yh], s, fab1: -36, fab2: 36, fc: 180, variant: 'antibody', labels: false });
+    F.igg(svg, { at: [170, yh], s, fab1: -36, fab2: 36, fc: 180, labels: false });
+    cap(svg, 60, 196, 'natural igg'); cap(svg, 170, 196, 'drug igg');
+    F.adc(svg, { at: [290, yh], s, fab1: -36, fab2: 36, fc: 180, labels: false });
+    cap(svg, 290, 196, 'adc()');
+    F.engager(svg, { top: [410, 36], bot: [410, 166], s: 6.4 });
+    cap(svg, 410, 196, 'engager()');
+    cap(svg, 24, 226, `KNOT.mol at s 4, 7, 11, 16: ${px(F.KNOT.mol, [4, 7, 11, 16])}`, 'start');
+    el('line', { x1: 490, y1: 24, x2: 490, y2: 232, stroke: INK.frame }, svg);
+    let x = 524;
+    for (const z of [5.2, 7, 9, 12]) {
+      F.yPin(svg, { x, y: 84, ang: 90, size: z, variant: 'antibody' }); F.yPin(svg, { x: x + 10 + z * 2.2, y: 84, ang: 90, size: z });
+      cap(svg, x + 5 + z * 1.1, 124, String(z));
+      x += 40 + z * 4;
+    }
+    cap(svg, 648, 148, 'yPin: natural, drug, by size');
+    cap(svg, 648, 226, `KNOT.pin: ${px(F.KNOT.pin, [5.2, 7, 9, 12])}`);
+    el('line', { x1: 810, y1: 24, x2: 810, y2: 232, stroke: INK.frame }, svg);
+    const t = F.killerT(svg, { x: 884, y: 84, r: 16 });
+    for (const a of [-140, -60, 30, 130]) { const [ex, ey, nrm] = t.edge(a); const pin = F.pd1Pin(svg, { x: ex, y: ey, ang: nrm }); const [hx, hy] = F.polar(...pin.tip, 8 * 0.95, nrm); F.yPin(svg, { x: hx, y: hy, ang: nrm, size: 8 }); }
+    cap(svg, 884, 148, 'Ys capping PD-1');
+    const t2 = F.tCell(svg, { x: 1000, y: 84, r: 16, state: 'resting', granules: false });
+    const cc = F.cancerCell(svg, { x: 1094, y: 86, r: 30, seed: 4 });
+    F.engagerBridge(svg, { x1: t2.edge(0)[0] + 1, y1: 84, x2: cc.edge(180)[0] - 1, y2: 84, h: 7 });
+    cap(svg, 1040, 148, 'engagerBridge()');
+    cap(svg, 980, 226, `KNOT.bridge at h 6, 8: ${px(F.KNOT.bridge, [6, 8])}`);
   }
 
   // ================================================================== chapter 5's signs, a clock, vessels along their length

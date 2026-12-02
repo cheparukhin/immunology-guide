@@ -16,7 +16,10 @@ This is a working plan: it says what is built, what is next and how a batch runs
 4. **Pacing.** No batch starts while the account's weekly usage is above 80%.
 5. **Supervision.** One supervisor session per batch, started from this file. It manages and verifies; agents build.
 6. **Hands-on figures.** Where a figure's idea is a fit or a force a reader can feel, the reader moves the part directly, with tap and keyboard equivalents (`BUILD.md`, Hands-on figures). `ch01-binding` is built this way; `ch09-bridge` and `ch10-build-a-car` are next. Stills cannot judge handling, so a hands-on figure also gets a Fable review by use (mouse, touch, tap and keyboard).
-7. **Open: drug sign, dark-theme plate, page accent and control type.** The options are mocked in `explorations/redraw/_mocks/`. Until the user chooses, the current rules stand (`FIGURE-AUDIT.md` §4 rule 9, decision 1 above, `PLAN.md` §4). The drug sign must be chosen before batch 8, the first with a drug figure.
+7. **Drug sign, dark-theme plate, page accent and control type.**
+   - **Drug sign.** A drug antibody is the antibody's ochre with an ink outline and an ink knot on its hinge. The knot marks every drug format; on one with no hinge it sits on the linker (`FIGURE-AUDIT.md` §4 rule 9).
+   - **Dark-theme plate.** On the dark page the plate stays cream at full strength. It is never dimmed.
+   - **Accent and control type.** The page accent is Prussian (`#13497E`; `#86AEDC` on the dark theme). A figure's label and controls are set in Jost, the kit's type, so a figure and its controls read as one object (`PLAN.md` §4, `DESIGN.md` §2).
 
 ## Scope
 
@@ -75,7 +78,7 @@ Three figures per batch, built in parallel; two batches may run side by side. Co
 **Prose colour pass:** once a chapter's figures are built, one agent updates the colour names in that chapter's draft to the new palette.
 
 **Before the merge:**
-- move the Focus palette from `.fig[data-stage="focus"]` to `:root` in `tokens.css` (its comment says how);
+- move the Focus palette from `.fig[data-stage="focus"]` to `:root` in `tokens.css` (its comment says how), and the control type from `.fig[data-stage="focus"]` to `.fig` in `figures.css`;
 - full-site QA with `tools/check.mjs` and shots of every page in both themes;
 - one blind judge pair on a sample of figures across the chapters;
 - the documents checked against what was built.
@@ -124,6 +127,7 @@ Faults to fix in the kit or the built figures:
 - **Lymph node:** `lymphNode`'s inside test should follow the bean outline, not an ellipse, and follicles bulge past the capsule when `fr` is above about 0.2.
 - **Namer:** a hit pad is its entity's bounding box, so a long diagonal shape or a wrapper round spread pins takes taps meant for its neighbours (`ch02-macrophage-spectrum`); a name card's hit pad over a seated peptide blocks the pockets under it, and the browser's focus outline on an SVG group includes its hidden children (`ch04-peptide-plus-groove`); a card picks its spot before it is pulled inside the stage, so it can land on the stage tags (`ch04-cross-presentation`, `ch04-lymph-node-search`); `namer()` needs an option to keep a card clear of given boxes (`ch05-exhaustion` moves its mark names out of a card's way locally).
 - **Emphasis:** `chip()` has no emphasis option; `vessel()` draws its red cells at subject inside a context vessel; the dashed "off" ring and a dying cell are too weak to show an absence; `marks.js` keeps the old healthy-cell line colour; `ch07-tme` and `ch05-thymus` hard-code colours that should follow the tokens.
+- **`ch03-antibody`:** its note under the controls and its name card describe a drug antibody as sand with an ink outline; both should name the knot.
 - **`ch02-macrophage-spectrum` on phones:** the "Helper T cell" label under its cell reads as a row heading, and the tumour signals sit far from the cancer cell.
 
 ## Changes to built figures
@@ -141,7 +145,7 @@ A built figure changes in two ways: a kit-wide change (colour tokens, a shared p
 
 **Pass rule:** a change is merged only if, after the polish, no judge ranks the built figure ahead on legibility. If the second judge still does, the change is dropped or goes to the user.
 
-**Retrofit candidates** (figures that draw nearly everything at subject, or whose context outweighs their subject): `ch03-antibody` (after decision 7, since the antibody's own tone is part of it), `ch04-three-signals`, `ch05-thymus`, `ch07-cycle` (its overview).
+**Retrofit candidates** (figures that draw nearly everything at subject, or whose context outweighs their subject): `ch03-antibody`, `ch04-three-signals`, `ch05-thymus`, `ch07-cycle` (its overview).
 
 ## Stop rules
 

@@ -58,11 +58,11 @@ const SCENES = {
 };
 // molecular roles by the scenes they share; only pairs with a role the roster added are checked
 const ROLE_SCENES = {
-  synapse: ['ink', 'tint', 'rcpt', 'corec', 'self', 'pep', 'hot', 'gold', 'pay', 'pdl1', 'brake', 'go', 'plum', 'drug', 'drugL', 'cd28', 'b7', 'antigen', 'linker', 'warhead'],
+  synapse: ['ink', 'tint', 'rcpt', 'corec', 'self', 'pep', 'hot', 'gold', 'pay', 'pdl1', 'brake', 'go', 'plum', 'drug', 'drugL', 'knot', 'cd28', 'b7', 'antigen', 'linker', 'warhead'],
   'B cell': ['ab', 'abL', 'cd79', 'hot', 'self', 'pep', 'gold', 'virus'],
   'danger and stress': ['alarm', 'self', 'pep', 'hot', 'virus', 'pay', 'go', 'brake', 'granM', 'ab', 'abL', 'rcpt'],
 };
-const NEW_ROLES = new Set(['cd28', 'b7', 'antigen', 'alarm', 'warhead', 'linker', 'cd79', 'virus', 'granM']);
+const NEW_ROLES = new Set(['cd28', 'b7', 'antigen', 'alarm', 'warhead', 'linker', 'cd79', 'virus', 'granM', 'knot']);
 // pairs drawn alike on purpose, told apart by something other than colour (listed, not failed)
 const SAME_BY_DESIGN = {
   'go|cd28': 'CD28 is the go co-receptor; its chip carries the sign',

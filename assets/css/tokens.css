@@ -20,11 +20,11 @@
   --rule: #E6E0D6;           /* hairlines */
   --rule-strong: #D3CBBE;    /* control borders */
 
-  --accent: #3348E0;         /* links, UI, focus         6.3:1 on paper */
-  --accent-strong: #2638C4;  /* hover/pressed */
-  --accent-ink: #FFFFFF;     /* text on accent fill */
-  --accent-soft: rgb(51 72 224 / 0.09);
-  --accent-line: rgb(51 72 224 / 0.32);
+  --accent: #13497E;         /* links, UI, focus: Prussian, the Focus kit's ink   8.6:1 on paper */
+  --accent-strong: #003167;  /* hover/pressed */
+  --accent-ink: #FFFFFF;     /* text on accent fill      9.2:1 */
+  --accent-soft: rgb(19 73 126 / 0.09);
+  --accent-line: rgb(19 73 126 / 0.32);
 
   --focus-ring: 0 0 0 2px var(--paper), 0 0 0 4px var(--accent);
 
@@ -45,7 +45,7 @@
   --lens-shadow: 0 34px 70px -34px rgb(11 16 36 / 0.55), 0 0 0 1px rgb(11 16 36 / 0.06);
 
   /* Callout identities (tints are backgrounds, *-ink for labels/rules) */
-  --key: #3348E0;   --key-ink: #2638C4;   --key-tint: rgb(51 72 224 / 0.06);
+  --key: #13497E;   --key-ink: #003167;   --key-tint: rgb(19 73 126 / 0.06);
   --clinic: #18807A; --clinic-ink: #0F6A65; --clinic-tint: rgb(24 128 122 / 0.07);
   --note: #9A7B4F;  --note-ink: #7A5F38;  --note-tint: rgb(154 123 79 / 0.08);
 
@@ -244,11 +244,11 @@
     --ink-3: #9097A9;
     --rule: #242B3A;
     --rule-strong: #343C4F;
-    --accent: #8EA2FF;
-    --accent-strong: #AAB9FF;
+    --accent: #86AEDC;         /* Prussian's lighter partner   8.1:1 on the dark paper */
+    --accent-strong: #A9C6E8;
     --accent-ink: #0E121B;
-    --accent-soft: rgb(142 162 255 / 0.12);
-    --accent-line: rgb(142 162 255 / 0.38);
+    --accent-soft: rgb(134 174 220 / 0.12);
+    --accent-line: rgb(134 174 220 / 0.38);
     --focus-ring: 0 0 0 2px var(--paper), 0 0 0 4px var(--accent);
     --success: #4FCF95;
     --success-soft: rgb(79 207 149 / 0.12);
@@ -264,7 +264,7 @@
     --hero-glow-3: rgb(46 196 201 / 0.04);
     --lens-feather: 66%;
     --lens-shadow: none;
-    --key: #8EA2FF;   --key-ink: #AAB9FF;   --key-tint: rgb(142 162 255 / 0.07);
+    --key: #86AEDC;   --key-ink: #A9C6E8;   --key-tint: rgb(134 174 220 / 0.07);
     --clinic: #4CC9C0; --clinic-ink: #7AD9D2; --clinic-tint: rgb(76 201 192 / 0.07);
     --note: #CDAE7E;  --note-ink: #DDC296;  --note-tint: rgb(205 174 126 / 0.07);
     --shadow-1: 0 1px 2px rgb(0 0 0 / 0.3);
@@ -293,11 +293,11 @@
   --ink-3: #9097A9;
   --rule: #242B3A;
   --rule-strong: #343C4F;
-  --accent: #8EA2FF;
-  --accent-strong: #AAB9FF;
+  --accent: #86AEDC;
+  --accent-strong: #A9C6E8;
   --accent-ink: #0E121B;
-  --accent-soft: rgb(142 162 255 / 0.12);
-  --accent-line: rgb(142 162 255 / 0.38);
+  --accent-soft: rgb(134 174 220 / 0.12);
+  --accent-line: rgb(134 174 220 / 0.38);
   --focus-ring: 0 0 0 2px var(--paper), 0 0 0 4px var(--accent);
   --success: #4FCF95;
   --success-soft: rgb(79 207 149 / 0.12);
@@ -313,7 +313,7 @@
   --hero-glow-3: rgb(46 196 201 / 0.04);
   --lens-feather: 66%;
   --lens-shadow: none;
-  --key: #8EA2FF;   --key-ink: #AAB9FF;   --key-tint: rgb(142 162 255 / 0.07);
+  --key: #86AEDC;   --key-ink: #A9C6E8;   --key-tint: rgb(134 174 220 / 0.07);
   --clinic: #4CC9C0; --clinic-ink: #7AD9D2; --clinic-tint: rgb(76 201 192 / 0.07);
   --note: #CDAE7E;  --note-ink: #DDC296;  --note-tint: rgb(205 174 126 / 0.07);
   --shadow-1: 0 1px 2px rgb(0 0 0 / 0.3);

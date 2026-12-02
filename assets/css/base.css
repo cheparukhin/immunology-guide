@@ -214,7 +214,8 @@ a { color: var(--accent); }
   color: var(--accent);
   text-decoration-line: underline;
   text-decoration-thickness: 1px;
-  text-decoration-color: var(--accent-line);
+  /* Prussian sits close to the ink, so the underline carries the link: firmer than --accent-line */
+  text-decoration-color: color-mix(in srgb, var(--accent) 55%, transparent);
   text-underline-offset: 0.2em;
   transition: text-decoration-color var(--dur-1) var(--ease-out), color var(--dur-1);
 }
@@ -390,8 +391,8 @@ a { color: var(--accent); }
     --paper: #fff; --paper-2: #F6F3EE; --paper-3: #EFEAE2; --surface: #fff;
     --ink: #111; --ink-2: #333; --ink-3: #555;
     --rule: #DDD6CB; --rule-strong: #C9C0B2;
-    --accent: #2638C4; --accent-soft: rgb(38 56 196 / 0.06); --accent-line: rgb(38 56 196 / 0.3);
-    --key: #2638C4; --key-ink: #2638C4; --key-tint: transparent;
+    --accent: #003167; --accent-soft: rgb(0 49 103 / 0.06); --accent-line: rgb(0 49 103 / 0.3);
+    --key: #003167; --key-ink: #003167; --key-tint: transparent;
     --clinic: #0F6A65; --clinic-ink: #0F6A65; --clinic-tint: transparent;
     --note: #7A5F38; --note-ink: #7A5F38; --note-tint: transparent;
     --success: #1D7A52; --danger: #C2373D; --mark: #FBE7A1;

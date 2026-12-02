@@ -102,11 +102,11 @@ Each chapter may assume everything in earlier chapters. A brief recap with a lin
 
 ### Page palette (light theme)
 - Paper `#FAF7F2`, surface `#FFFFFF`, ink `#1B1F2A`, ink-2 (secondary text) `#4A5163`, ink-3 (muted) `#666C80`, rule `#E6E0D6`.
-- Accent (links/UI) indigo `#3348E0`. The values live in `tokens.css` (`DESIGN.md` §2).
+- Accent (links, UI) Prussian `#13497E`, the ink of the figures' immune chains; on the dark theme its lighter partner `#86AEDC`. The values live in `tokens.css` (`DESIGN.md` §2).
 - Dark theme: deep ink background (`#0E121B`), light text; the page must look equally good in both.
 
 ### Figure stages
-- **One stage: the Focus plate.** Cream `#F4EDE2` with square corners and a 1 px hairline frame (`#D5CCC1`), type in near-black `#1D1C1A`. Every figure, chart and hero sits on it, and it looks the same in both page themes.
+- **One stage: the Focus plate.** Cream `#F4EDE2` with square corners and a 1 px hairline frame (`#D5CCC1`), type in near-black `#1D1C1A`. Every figure, chart and hero sits on it, and it looks the same in both page themes: on the dark page it stays cream at full strength, never dimmed.
 - Flat fills with one step of form shading, lit from the upper left. No glow, blur, gradients, noise or fog.
 - Labels: Jost, horizontal, at least 12 px rendered at every width, with thin leaders. Keep in-stage text short; long explanations go in the HTML caption below the stage.
 
@@ -135,7 +135,7 @@ Each chapter may assume everything in earlier chapters. A brief recap with a lin
 | Cytokines / signals | the sending cell's tone | small dots |
 | Inhibitory signal (brakes) | carmine `#971140` + a "−" chip | PD-L1 in light carmine |
 | Activating signal | viridian `#49988B` + a "+" chip | CD28 in viridian |
-| Drugs (antibody-based) | the antibody's ochre with an ink outline | |
+| Drugs (antibody-based) | the antibody's ochre with an ink outline | an ink knot on the hinge, the drug sign (on the linker of a format with no hinge) |
 
 Colorblind safety: every distinction carried by color must also be carried by shape, sign, label or position. A new tone passes the kit's palette check before it is used.
 
@@ -147,8 +147,8 @@ Colorblind safety: every distinction carried by color must also be carried by sh
 ### Typography
 - Display: **Fraunces** (soft optical serif) for titles.
 - Body: **Source Serif 4** at 18–20 px, line-height 1.65, measure about 68ch.
-- UI and controls: **Inter**.
-- Inside figure stages: **Jost**, with **Didact Gothic** for Greek letters.
+- Page UI: **Inter**.
+- Figures, inside the stage and in their labels and controls: **Jost**, with **Didact Gothic** for Greek letters. A figure and its controls read as one object.
 - Self-host fonts (woff2) under `assets/fonts/` so the site works offline.
 
 ---

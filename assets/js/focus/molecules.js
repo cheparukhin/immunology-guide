@@ -9,7 +9,7 @@
 import { el, g, fx, rrect, circleD, polyD, polar, D2R } from './svg.js';
 import { ROLE, INK, roleOf, mix, ramp, emphOpacity } from './tokens.js';
 import { IG, solid, igDomain, loopPath, loopHead, loop, helix, chain, contact } from './glyphs.js';
-import { shapeD } from './marks.js';
+import { shapeD, drugKnot, KNOT } from './marks.js';
 
 /** synapse geometry (nm): the gap between the two membranes' outer faces, membrane thickness */
 export const SYN = Object.freeze({ gap: 18, th: 2.2, tcrTip: 10.25, mhcTop: 7.8, pdl1Top: 9.0, a3Mid: 2.55 });
@@ -263,10 +263,11 @@ export function cd4(parent, { beside = null, to = null, role = 'corec', labels =
  * IgG: two Fab arms (heavy VH-CH1 beside light VL-CL) and the Fc (CH2-CH3 of both heavy chains),
  * joined at the hinge. Angles are compass degrees on the page (0 up, 90 right). Place it by its
  * hinge (at: [x, y]) or by the far end of Fab 1 (tip: [x, y]), e.g. on the face of PD-1.
- * variant 'drug' (sand with an ink outline: a medicine) | 'antibody' (umber outline). k scales the
- * domains: 1 is the same Ig domain as every other molecule, and then an IgG (about 15 nm across)
- * fills an 18-nm cleft; the default 0.6 fits it beside its target, a scale break the figure's
- * "Not to scale" covers.
+ * variant 'drug' (sand with an ink outline and the drug sign, an ink knot on the hinge: a medicine) |
+ * 'antibody' (umber outline, no knot). k scales the domains: 1 is the same Ig domain as every other
+ * molecule, and then an IgG (about 15 nm across) fills an 18-nm cleft; the default 0.6 fits it beside
+ * its target, a scale break the figure's "Not to scale" covers.
+ * → { grp, at, knot } (knot: the drug sign's circle, drawn last, over the hinge; null on a natural antibody)
  */
 export function igg(parent, { at = null, tip = null, s = 10, k = 0.6, fab1 = -58, fab2 = 58, fc = 180, variant = 'drug', labels = 'auto', opacity, emph } = {}) {
   const grp = wrap(parent, opacity, emph);
@@ -305,7 +306,8 @@ export function igg(parent, { at = null, tip = null, s = 10, k = 0.6, fab1 = -58
     outAt[name] = [H[0] + v[0] * L, H[1] + v[1] * L];
     outAt[kind === 'fc' ? 'fc' : a === fab1 ? 'fab1' : 'fab2'] = [H[0] + v[0] * (off + h), H[1] + v[1] * (off + h)];
   }
-  return { grp, at: outAt };
+  const knot = variant === 'drug' ? drugKnot(grp, { x: H[0], y: H[1], r: KNOT.mol(s) }) : null;
+  return { grp, at: outAt, knot };
 }
 
 /**
@@ -320,8 +322,9 @@ export function iggMirror({ fab1 = -58, fab2 = 58, fc = 180 } = {}, axis = 'gap'
 }
 
 /**
- * antibody-drug conjugate: a drug IgG (as igg) carrying `dar` warheads (the drug-to-antibody ratio;
- * dark umber hexagons) on short grey linkers. Same options as igg. → { grp, at: { ...igg, payloads } }
+ * antibody-drug conjugate: a drug IgG (as igg, with its knot on the hinge) carrying `dar` warheads (the
+ * drug-to-antibody ratio; dark umber hexagons) on short grey linkers. Same options as igg.
+ * → { grp, at: { ...igg, payloads }, knot }
  */
 export function adc(parent, { dar = 4, ...o } = {}) {
   const grp = wrap(parent, o.opacity, o.emph);
@@ -341,7 +344,7 @@ export function adc(parent, { dar = 4, ...o } = {}) {
     solid(grp, polyD(Array.from({ length: 6 }, (_, i) => polar(C[0], C[1], hr, i * 60)), true), 'warhead', { size: 2 * hr, e: Math.max(0.8, hr * 0.22) });
     payloads.push(C);
   }
-  return { grp, at: { ...ab.at, payloads } };
+  return { grp, at: { ...ab.at, payloads }, knot: ab.knot };
 }
 
 /**
@@ -369,7 +372,8 @@ export function bcr(parent, { k = 0.8, arms = 34, labels = 'auto', tm = true, op
  * CAR (chimeric antigen receptor): an scFv (an antibody's two variable domains joined by a linker;
  * sand, ink outline) on a grey hinge, through the membrane, then inside the cell a co-stimulatory
  * domain (costim 'cd28' a rounded block | '41bb' a hexagon, viridian) and CD3ζ with its three ITAMs
- * (Prussian rod with ochre ticks). costim: null for a first-generation CAR.
+ * (Prussian rod with ochre ticks). costim: null for a first-generation CAR. A receptor, not a drug
+ * antibody: no knot.
  */
 export function car(parent, { costim = '41bb', labels = 'auto', tm = true, opacity, emph, ...o } = {}) {
   const F = frame(o), grp = wrap(parent, opacity, emph);
@@ -402,10 +406,11 @@ export function car(parent, { costim = '41bb', labels = 'auto', tm = true, opaci
 
 /**
  * T-cell engager (a bispecific antibody: CD3 on any T cell, a surface protein on the target), drawn as two
- * scFvs in tandem (each VH beside VL, drug sand, ink outline) on a short grey linker. It floats in the
- * cleft: the upper scFv's face meets CD3ε at `top` (e.g. a tcr()'s at.cd3R, nudged onto the domain), the
- * lower one's meets the target at `bot` (an antigen()'s at.face). s px per nm.
- * → { grp, at: { upper, lower, mid } } (the two scFvs' centres and the linker's middle)
+ * scFvs in tandem (each VH beside VL, drug sand, ink outline) on a short grey linker. It has no hinge,
+ * so the drug sign, the ink knot, sits on the linker's middle. It floats in the cleft: the upper scFv's
+ * face meets CD3ε at `top` (e.g. a tcr()'s at.cd3R, nudged onto the domain), the lower one's meets the
+ * target at `bot` (an antigen()'s at.face). s px per nm.
+ * → { grp, at: { upper, lower, mid }, knot } (the two scFvs' centres and the linker's middle; the knot's circle)
  */
 export function engager(parent, { top, bot, s = 10, opacity, emph } = {}) {
   const grp = wrap(parent, opacity, emph);
@@ -417,7 +422,8 @@ export function engager(parent, { top, bot, s = 10, opacity, emph } = {}) {
     igDomain(grp, { cx: c[0] - w / 2 - 0.05 * s, cy: c[1], w, h, role: roles[0], line: true, lw });
     igDomain(grp, { cx: c[0] + w / 2 + 0.05 * s, cy: c[1], w, h, role: roles[1], line: true, lw });
   }
-  return { grp, at: { upper, lower, mid: [(upper[0] + lower[0]) / 2, (upper[1] + lower[1]) / 2] } };
+  const mid = [(upper[0] + lower[0]) / 2, (upper[1] + lower[1]) / 2];
+  return { grp, at: { upper, lower, mid }, knot: drugKnot(grp, { x: mid[0], y: mid[1], r: KNOT.mol(s) }) };
 }
 
 /**

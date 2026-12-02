@@ -4,7 +4,7 @@ The site is a calm, editorial reading experience: warm paper, impeccable long-fo
 
 | File | Contents |
 |---|---|
-| `fonts.css` | `@font-face` for Fraunces, Source Serif 4, Inter (self-hosted variable woff2, latin + latin-ext), and Jost with Didact Gothic (Greek only) for Focus stages |
+| `fonts.css` | `@font-face` for Fraunces, Source Serif 4, Inter (self-hosted variable woff2, latin + latin-ext), and Jost with Didact Gothic (Greek only) for Focus figures |
 | `tokens.css` | every color, size, duration; dark theme; the Focus plate and palette |
 | `base.css` | reset, body, long-form typography (`.prose`) |
 | `layout.css` | header, progress bar, chapter menu, hero, content grid, TOC, sources, pager, footer |
@@ -20,7 +20,7 @@ Rule of thumb: **use tokens, never raw values.** If you need a value that doesn'
 
 1. **Reading first.** The text column is sacred: about 68 characters per line, 18–20px serif, nothing animated next to it.
 2. **Figures are plates.** Every figure, chart and hero is drawn in Focus on a cream plate with a hairline frame: flat shapes with one step of form shading, the Polychromie palette, Jost type. In each state the subject is deep and saturated and the context pale.
-3. **Quiet chrome.** UI is Inter, small, gray, and gets out of the way. Accent indigo marks only links, labels and the current state.
+3. **Quiet chrome.** Page UI is Inter, small, gray, and gets out of the way. A figure's label and controls are Jost, the type of its stage, so the figure and its controls read as one object. The accent, Prussian, marks only links, labels and the current state.
 4. **Calm motion.** Figures move only when the reader acts, on springs; nothing flashes; everything respects reduced motion and does no work off-screen.
 5. **Two themes, equal care.** Every component is designed for both. The Focus plate is identical in both themes.
 
@@ -38,16 +38,17 @@ Rule of thumb: **use tokens, never raw values.** If you need a value that doesn'
 | `--ink-2` | `#4A5163` | `#B4B8C5` | secondary text (7:1) |
 | `--ink-3` | `#666C80` | `#9097A9` | meta, captions labels (≥ 4.8:1) |
 | `--rule` / `--rule-strong` | `#E6E0D6` / `#D3CBBE` | `#242B3A` / `#343C4F` | hairlines / control borders |
-| `--accent` | `#3348E0` | `#8EA2FF` | links, labels, focus, current state (6.3:1 / 7.8:1) |
+| `--accent` | `#13497E` | `#86AEDC` | links, labels, focus, current state: Prussian, the Focus kit's ink, and its lighter partner (8.6:1 / 8.1:1 on the paper; `--accent-ink` on an accent fill 9.2:1 / 8.1:1) |
+| `--accent-strong` | `#003167` | `#A9C6E8` | hover, pressed |
 | `--accent-soft`, `--accent-line` | translucent accent | | hover fills, underlines |
 | `--success`, `--danger` (+ `-soft`) | | | quiz feedback only |
-| `--key`, `--clinic`, `--note` (+ `-ink`, `-tint`) | indigo, teal, bronze | | callout identities |
+| `--key`, `--clinic`, `--note` (+ `-ink`, `-tint`) | Prussian (the accent), teal, bronze | | callout identities |
 | `--chart-1…5`, `--chart-muted`, `--chart-grid`, `--chart-axis` | | | data series (print inks on a Focus plate) |
 
 ### Cell & molecule palette (both themes, PLAN §4)
 The Polychromie entity palette. `tokens.css` defines it on `.fig[data-stage="focus"]`, so a Focus figure and its HTML chrome (legend swatches, chips, info cards, badges) read it in both themes; `:root` holds the palette of the dark and light stages. Figures draw with the kit's `PALETTE`, `ROLE` and `tone()` (`assets/js/focus/tokens.js`), which hold the same anchors; keep the two in sync.
 
-`--c-healthy #D0C2AF` · `--c-cancer #74417C` · `--c-cd8 #366C97` · `--c-cd4 #74A8B8` · `--c-treg #7D839D` · `--c-bcell #EDB87A` · `--c-antibody #EDB87A` · `--c-nk #B6744C` · `--c-macrophage #E58B55` · `--c-m2 #C0869C` · `--c-dc #3E6F54` · `--c-neutrophil #E6C8CE` · `--c-mast #B5A7B9` (granules `--c-mast-granule #454482`) · `--c-mdsc #7C813E` · `--c-fibroblast #BFB6AE` · `--c-bacteria #A6C15E` · `--c-virus #DA553A` · `--c-mhc #E7E4DD` · `--c-self-peptide #A79A91` · `--c-neo-peptide #DA553A` · `--c-inhibit #971140` · `--c-activate #49988B` · `--c-drug #EDB87A` (+ `--c-drug-outline #1D1C1A`: the drug's outline is ink).
+`--c-healthy #D0C2AF` · `--c-cancer #74417C` · `--c-cd8 #366C97` · `--c-cd4 #74A8B8` · `--c-treg #7D839D` · `--c-bcell #EDB87A` · `--c-antibody #EDB87A` · `--c-nk #B6744C` · `--c-macrophage #E58B55` · `--c-m2 #C0869C` · `--c-dc #3E6F54` · `--c-neutrophil #E6C8CE` · `--c-mast #B5A7B9` (granules `--c-mast-granule #454482`) · `--c-mdsc #7C813E` · `--c-fibroblast #BFB6AE` · `--c-bacteria #A6C15E` · `--c-virus #DA553A` · `--c-mhc #E7E4DD` · `--c-self-peptide #A79A91` · `--c-neo-peptide #DA553A` · `--c-inhibit #971140` · `--c-activate #49988B` · `--c-drug #EDB87A` (+ `--c-drug-outline #1D1C1A`: the drug's outline is ink, and so is its sign, the knot on its hinge).
 
 Each has a `-deep` twin (e.g. `--c-cd4-deep #3D7281`): the identity tone darkened to at least 4.6:1 on the plate, for lines and text in that colour. Use the base colour for fills. In JS, `ctx.colors.stroke.<name>` gives the `-deep` value on a Focus stage (`ctx.colors.<name>` and `ctx.colors.deep.<name>` are the raw values), and so does the chart kit's `C.stroke(name)` on a Focus plate, in both page themes.
 
@@ -61,8 +62,8 @@ The dark stage's tokens (`--stage-dark-a`, `-b`, `-ink`, `-ink-2`, `-ink-3`, `-l
 |---|---|---|
 | `--font-display` | Fraunces | titles, headings, key ideas, pull quotes |
 | `--font-body` | Source Serif 4 | reading text, captions |
-| `--font-ui` | Inter | UI, labels, controls |
-| `--font-focus` | Jost, with Didact Gothic for Greek | all type inside a Focus stage |
+| `--font-ui` | Inter | page UI, labels, controls. Inside a Focus figure it is set to `--font-focus` |
+| `--font-focus` | Jost, with Didact Gothic for Greek | all type inside a Focus stage, and a Focus figure's label, step counter, controls and info card |
 | `--text-body` | 18 → 20px | body |
 | `--text-lead` | 20 → 24px | first paragraph |
 | `--text-sm` | 16–17px | captions, notes, sources |
@@ -92,7 +93,7 @@ Light tokens live on `:root`. Dark tokens are redefined under `@media (prefers-c
 * **h2**: Fraunces 460, preceded by a short accent rule. **h3**: Fraunces 560. **h4**: Inter uppercase micro label.
 * **Body**: oldstyle proportional numerals; headings and UI use lining numerals; tables and stats use tabular figures.
 * **Small caps** for acronyms in running text if desired: `<span class="sc">DNA</span>`. **UI caps**: `.caps` / `.label-caps`.
-* Links: accent with a soft underline that strengthens on hover; external links get a small ↗.
+* Links: accent with an underline at 55% of the accent, full strength on hover. Prussian sits close to the ink, so the underline does most of the work of marking a link. External links get a small ↗.
 * Quotes: the build converts straight quotes to curly ones, `'` to ’, and `...` to …. Write plain ASCII in drafts.
 
 ---
@@ -234,6 +235,8 @@ Hovering or focusing a citation previews the source. Clicking jumps to it, highl
 
 ### Figure frame
 See `docs/FIGURES.md` §2 for the full markup. Classes: `.fig` (`--wide`, `--full`, `--hero`), `.fig__head`, `.fig__label`, `.fig__title`, `.fig__stage[data-stage="focus|dark|light"]`, `.fig__fallback`, `.fig__controls`, `.fig__caption`, `.fig__steps > .fig__step(.is-active)`. States: `.is-loading`, `.is-mounted`, `.is-failed`, `.is-compact`, `.is-offscreen`.
+
+Type: on a Focus figure, `figures.css` points `--font-ui` at `--font-focus`, so the label, the step counter, every control and the info card are Jost, like the stage. The title stays Fraunces and the captions Source Serif 4. CSS written for a figure's own controls asks for `var(--font-ui)`.
 
 ### Controls
 Built by `ctx.ui.*` (see FIGURES.md §6). The markup is also usable on hand-written pages:

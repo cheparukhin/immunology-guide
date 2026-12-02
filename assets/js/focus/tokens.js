@@ -3,7 +3,7 @@
 //   PALETTE  the whole-guide entity anchors (round6/palette-test/tools/palette.json), one per
 //            cell type or molecule family, with ramp() deriving wash / body / mid / rim from each
 //   ROLE     the Focus molecular roles (Prussian-blue immune chains, ochre loops, vermilion for what
-//            is recognized, umber self, green payload, carmine brakes, sand drug)
+//            is recognized, umber self, green payload, carmine brakes, sand drug with its ink knot)
 // tone(entity, emph) turns an entity into the fills a cell glyph needs, at the strength of the
 // value rule: 'subject' deep and saturated, 'context' pale, 'faint' receded.
 
@@ -121,6 +121,7 @@ export const ROLE = Object.freeze({
   plum:  { lit: '#74417c', sh: '#5d2f66', line: '#3f1146', text: '#74417c' },   // cancer-cell molecules other than PD-L1
   drug:  { lit: '#edb87a', sh: '#d99c5a', line: INK.type, text: '#6d4200' },    // drug IgG heavy chain: sand, ink outline
   drugL: { lit: '#f6d3a6', sh: '#e9bd86', line: INK.type, text: '#6d4200' },    // drug IgG light chain
+  knot:  { lit: INK.type, sh: INK.type, line: INK.type, text: '#6d4200' },      // the drug sign: a flat ink knot on a drug antibody's hinge (marks.js drugKnot)
   ab:    { lit: '#edb87a', sh: '#d99c5a', line: '#6d4200', text: '#6d4200' },   // a natural antibody: umber outline
   abL:   { lit: '#f6d3a6', sh: '#e9bd86', line: '#6d4200', text: '#6d4200' },
   cond:  { lit: INK.cond, sh: INK.condSh, line: INK.condSh, text: INK.cond },
