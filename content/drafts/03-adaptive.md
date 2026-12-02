@@ -303,12 +303,12 @@ spec: |
 
   RECRUIT NK CELLS: the kill grammar of ch05-kill in the NK cell's tone. An infected body cell (virions inside, viral proteins and MHC class I on its surface) with the NK cell docked and flattened on it. Window: the NK cell above, viral proteins (the block mode's spike) on the target below, antibodies tip-down on them, the NK cell's Fc receptors gripping each Fc at CH2 ("3 Fc regions gripped"), granules docked on its membrane only between the grips, perforin and granzymes crossing the cleft, perforin in the target's membrane; then the target dies by apoptosis and the NK cell leaves intact, drawn at a readable size. No recognition ring or "+" on the Fc receptor–Fc contact (rule 5). Without antibodies the Fc receptors have nothing to grip, the target still shows its MHC class I, and the NK cell moves on.
 
-  TARGET: CANCER CELL (engulfment, complement, NK): the same mechanics on a cancer cell carrying a circle surface antigen, with drug antibodies (sand with an ink outline, rule 9); the macrophage engulfs the cell or nibbles pieces from it. The info card notes the drug antibody's look and Chapter 9.
+  TARGET: CANCER CELL (engulfment, complement, NK): the same mechanics on a cancer cell carrying a circle surface antigen, with drug antibodies (their hinge drawn dark, rule 9); the macrophage engulfs the cell or nibbles pieces from it. The info card notes the drug antibody's look and Chapter 9.
 
   CONTROLS: mode chips above the stage: "Anatomy" | "Block" | "Mark for engulfment" | "Complement" | "Recruit NK cells" (scrollable on phones). In each job mode: the scene starts in the "Without antibodies" state and plays once; a prominent "Add antibodies" button replays it with antibodies, then a "Without / With antibodies" switch and a Replay button let the reader compare. A card per state under the stage says why the target escapes or falls.
 
   VISUAL RULES:
-  - Every antibody is the kit's `igg` (rule 9): natural antibodies with an umber outline, drug antibodies sand with an ink outline; `yPin` at cell scale. Fc receptors and C1q both bind the Fc at CH2, next to the hinge.
+  - Every antibody is the kit's `igg` (rule 9): natural antibodies with an umber outline and a pale hinge, drug antibodies with an ink outline and a dark hinge; `yPin` at cell scale, its stem dark on a drug. Fc receptors and C1q both bind the Fc at CH2, next to the hinge.
   - Surface targets are the kit's `antigen()` on a stalk (generic target = circle). Fc receptors, complement proteins and the pore are local props in the kit's grammar.
   - Relative sizes (not to scale, but keep the ORDER): antibody (≈10 nm) < virus (≈100 nm) < bacterium (≈1–2 µm) < human cells (≈10–20 µm). Antibodies small relative to cells.
   - Antibody tips always bind the target; the stem always points away from the target, toward the recruited cell or protein.

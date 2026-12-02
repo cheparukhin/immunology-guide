@@ -61,8 +61,8 @@ const CH2 = '<a href="02-innate.html#complement-a-cascade-in-the-blood">Chapter 
 const CH2NK = '<a href="02-innate.html#natural-killers-and-the-missing-self">Chapter 2</a>';
 const CH2EAT = '<a href="02-innate.html#phagocytosis">Chapter 2</a>';
 const CH9 = '<a href="09-antibodies.html#three-jobs-for-a-naked-antibody">Chapter 9</a>';
-// FIGURE-AUDIT §4 rule 9: a drug antibody is sand with an ink outline, a natural one has an umber outline
-const DRUG_NOTE = `<p class="abx-note">Sand with an ink outline marks a drug antibody. Several antibody drugs against cancer rely partly on this route (${CH9}).</p>`;
+// FIGURE-AUDIT §4 rule 9: a drug antibody's hinge is drawn dark (ink outline); a natural one's is pale (umber outline)
+const DRUG_NOTE = `<p class="abx-note">A dark hinge marks a drug antibody; a natural antibody’s hinge is pale. Several antibody drugs against cancer rely partly on this route (${CH9}).</p>`;
 const term = (id, text) => `<a class="term" data-term="${id}" href="glossary.html#${id}">${text}</a>`;
 
 // the four named parts of the anatomy (the live figure's hotspots), with their info-card text
@@ -130,7 +130,7 @@ const NAMES = {
   fab: ['Fab arm', 'VH and CH1 of a heavy chain beside VL and CL of a light chain.'],
   sizes: ['Real sizes', 'Antibody about 10 nm across; virus about 100 nm; bacterium 1–2 µm; body cell 10–20 µm.'],
   abNat: ['Antibody', 'Tips on the target, Fc region facing out.'],
-  abDrug: ['Drug antibody', 'Made to bind a protein on the cancer cell; sand with an ink outline.'],
+  abDrug: ['Drug antibody', 'Made to bind a protein on the cancer cell; its dark hinge marks it as a drug.'],
   virusFree: ['Virus', 'Its spike proteins are keys that fit the cell’s entry receptors.'],
   virusCoat: ['Coated virus', 'Antibodies cover its spikes, so no spike reaches a receptor.'],
   virusIn: ['Virus, inside', 'It got in: now it can be copied.'],

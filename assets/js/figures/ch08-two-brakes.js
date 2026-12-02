@@ -586,7 +586,7 @@ function nodeLoupe(root, { cx, cy, r, from, layout, its, names, small = false })
   const ab = F.igg(drugG, { tip: cb.at.face, s, k: 0.6, fab1: YANG, fab2: -YANG, fc: 180, variant: 'drug', labels: false });
   names.add(drugG, { kind: 'drugC', name: NAMES.drugC[0], gloss: NAMES.drugC[1], fill: ROLE.drug.text });
   its.add(drugG, { a: (st) => one(st, ['n2']), xy: (st) => (st === 'n2' ? [0, 0] : [-30 * u, 40 * u]), t: () => 0.1, d: 0.5, dm: 0.9 });
-  pt.ctla4 = ca.at.igv; pt.drug = ab.at.fc; pt.hinge = ab.at.hinge;
+  pt.ctla4 = ca.at.igv; pt.drug = ab.at.hinge;
   // B7: a under CTLA-4 a, then free in the middle; b under CTLA-4 b, then at CD28
   const xt = 62 * u, xc = 150 * u;
   const b7a = g(mol, { 'data-hit': 'b7' }), b7b = g(mol, { 'data-hit': 'b7' });
@@ -677,7 +677,7 @@ function tumourLoupe(root, { cx, cy, r, from, layout, kind, its, names, chipsOn 
     const ab = F.igg(drugG, { tip: p1.at.face, s, k: 0.6, fab1: YANG, fab2: -YANG, fc: 180, variant: 'drug', labels: false });
     names.add(drugG, { kind: 'drugP', name: NAMES.drugP[0], gloss: NAMES.drugP[1], fill: ROLE.drug.text });
     xp.forEach((x) => F.chip(sig, { x, y: B.yChip, r: chipR(s), sign: -1, state: 'off' }));
-    pt.pd1 = [xp[0] - 1.25 * s, p0.at.igv[1]]; pt.drug = ab.at.fc; pt.hinge = ab.at.hinge; pt.chip = [xp[1], B.yChip];
+    pt.pd1 = [xp[0] - 1.25 * s, p0.at.igv[1]]; pt.drug = ab.at.hinge; pt.chip = [xp[1], B.yChip];
   }
   lp.pt = pt; lp.B = B; lp.u = u; lp.s = s;
   return lp;
@@ -1099,6 +1099,8 @@ function tumourLabelsFull(labs, { P, out, its }) {
 // ---------------------------------------------------------------- loupe labels
 // Desktop loupe labels sit above, right of and below the loupe, never on the cone's side: a leader
 // enters the window right of the tangent points, so it crosses no cone line.
+// A drug label's leader ends on the drug's dark hinge (the drug sign), coming in beside the Fc,
+// between it and an arm, so it crosses no domain.
 function nodeLoupeLabelsDesk(lp, its) {
   const P = lp.pt, la = lp.labels, u = lp.u, s = lp.s;
   const m = (q) => lp.map(q[0], q[1]);
@@ -1109,7 +1111,7 @@ function nodeLoupeLabelsDesk(lp, its) {
   const add = (states, o, t = 0.6) => { const lb = F.label(la, o); its.add(lb.grp, { a: (st) => one(st, states), t: () => t, d: 0.4 }); };
   const below = cy + r + 26, right = cx + r + 10;
   add(['n0', 'n1'], { x: cx + 6, y: below, name: 'CTLA-4', gloss: ['holds both B7, more tightly', 'than CD28 would'], fill: T('cd8'), to: m(P.ctla4) }, 0.1);
-  add(['n2'], { x: cx + 6, y: below, name: 'anti-CTLA-4', gloss: ['the drug covers CTLA-4:', 'the Treg lets go of B7'], fill: ROLE.drug.text, to: m([P.drug[0], P.drug[1] - LIFT * s]) }, 0.6);
+  add(['n2'], { x: cx + 6, y: below, name: 'anti-CTLA-4', gloss: ['the drug covers CTLA-4:', 'the Treg lets go of B7'], fill: ROLE.drug.text, to: m([P.drug[0], P.drug[1] - LIFT * s]), via: [m([P.drug[0] + 3.2 * s, P.drug[1] - LIFT * s + 0.5 * s])] }, 0.6);
   add(['n0', 'n1'], { x: cx - 20, y: cy - r - 30, name: 'B7 stripped off', gloss: ['taken into the Treg'], fill: T('treg'), to: m(P.vesicle) }, 0.1);
   add(['n0', 'n1'], { x: right, y: cy - 22, name: 'CD28', gloss: ['no B7 for it:', 'no +'], fill: F.textOn(ROLE.cd28.line), to: m([P.cd28[0] + 1.2 * s, P.cd28[1]]) }, 0.1);
   add(['n2'], { x: right, y: cy - 22, name: 'CD28', gloss: ['meets the', 'freed B7: +'], fill: F.textOn(ROLE.cd28.line), to: m([P.cd28[0] + 1.2 * s, P.cd28[1]]) }, 2.4);
@@ -1129,7 +1131,7 @@ function tumourLoupeLabelsDesk(lpB, lpF, its) {
     } else {
       F.label(la, { x: cx - 26, y: cy - r - 30, name: 'T-cell receptor', gloss: ['its + gets through'], fill: T('cd8'), to: tcrAt, from: [cx - 4, cy - r - 4] });
       F.label(la, { x: cx + 6, y: below, name: 'PD-L1', gloss: ['nothing to bind'], fill: ROLE.pdl1.text, to: m(P.pdl1) });
-      F.label(la, { x: right, y: cy + 40, name: 'anti-PD-1', gloss: ['covers PD-1,', 'outside the', 'contact'], fill: ROLE.drug.text, to: m([P.drug[0] + 1.4 * s, P.drug[1]]) });
+      F.label(la, { x: right, y: cy + 40, name: 'anti-PD-1', gloss: ['covers PD-1,', 'outside the', 'contact'], fill: ROLE.drug.text, to: m(P.drug) });
     }
   }
 }
@@ -1150,7 +1152,7 @@ function nodeLoupeLabelsBelow(lp, its) {
   const add = (states, o, t = 0.6) => { const lb = F.label(la, o); its.add(lb.grp, { a: (st) => one(st, states), t: () => t, d: 0.4 }); };
   const below = cy + r + 26, via = [[cx + 0.08 * r, cy + 0.86 * r]];
   add(['n0', 'n1'], { x: cx - 94, y: below, name: 'CTLA-4', gloss: ['holds B7'], fill: T('cd8'), to: m(P.ctla4), via }, 0.1);
-  add(['n2'], { x: cx - 94, y: below, name: 'anti-CTLA-4', gloss: ['covers CTLA-4'], fill: ROLE.drug.text, to: m([P.drug[0], P.drug[1] - LIFT * s]), via }, 0.6);
+  add(['n2'], { x: cx - 94, y: below, name: 'anti-CTLA-4', gloss: ['covers CTLA-4'], fill: ROLE.drug.text, to: m([P.drug[0], P.drug[1] - LIFT * s]), via: [...via, m([P.drug[0] + 3.2 * s, P.drug[1] - LIFT * s + 0.5 * s])] }, 0.6);
   add(['n0', 'n1'], { x: cx + 14, y: below, name: 'CD28', gloss: ['no B7: no +'], fill: F.textOn(ROLE.cd28.line), to: m(P.cd28) }, 0.1);
   add(['n2'], { x: cx + 14, y: below, name: 'CD28', gloss: ['B7 freed: +'], fill: F.textOn(ROLE.cd28.line), to: m(P.cd28) }, 2.4);
 }
@@ -1164,7 +1166,7 @@ function tumourLoupeLabelsBelow(lpB, lpF, its) {
     if (kind === 'brake') F.label(la, { x: cx - 30, y: below, name: 'PD-1 on PD-L1', gloss: ['a brake: −'], fill: T('cd8'), to: m(P.pd1) });
     else {
       F.label(la, { x: cx - 94, y: below, name: 'PD-L1', gloss: ['nothing to bind'], fill: ROLE.pdl1.text, to: m(P.pdl1), via: [[cx - 0.06 * r, cy + 0.84 * r]] });
-      F.label(la, { x: cx + 22, y: below, name: 'anti-PD-1', gloss: ['covers PD-1'], fill: ROLE.drug.text, to: m([P.drug[0], P.drug[1] + 2 * s]) });
+      F.label(la, { x: cx + 22, y: below, name: 'anti-PD-1', gloss: ['covers PD-1'], fill: ROLE.drug.text, to: m(P.drug), via: [m([P.drug[0] + 3.2 * s, P.drug[1] + 0.5 * s])] });
     }
   }
 }
@@ -1178,7 +1180,7 @@ function nodeLoupeLabelsInside(lp, its) {
   const add = (states, o, t = 0.6) => { const lb = F.label(la, o); its.add(lb.grp, { a: (st) => one(st, states), t: () => t, d: 0.4 }); };
   const [lx, ly] = m([-0.66 * r, 0.6 * r]), [rx] = m([0.1 * r, 0]);
   add(['n0', 'n1'], { x: lx, y: ly, name: 'CTLA-4', gloss: ['holds B7'], fill: T('cd8'), to: m([P.ctla4[0], P.ctla4[1] + 2 * s]) }, 0.1);
-  add(['n2'], { x: lx, y: ly, name: 'anti-CTLA-4', gloss: ['covers it'], fill: ROLE.drug.text, to: m([P.drug[0], P.drug[1] - LIFT * s + 2 * s]) }, 0.6);
+  add(['n2'], { x: lx, y: ly, name: 'anti-CTLA-4', gloss: ['covers it'], fill: ROLE.drug.text, to: m([P.drug[0], P.drug[1] - LIFT * s]), via: [m([P.drug[0] - 3.2 * s, P.drug[1] - LIFT * s + 0.5 * s])] }, 0.6);
   add(['n0', 'n1'], { x: rx, y: ly, name: 'CD28', gloss: ['no B7: no +'], fill: F.textOn(ROLE.cd28.line), to: m([P.cd28[0], P.cd28[1] + 3 * s]) }, 0.1);
   add(['n2'], { x: rx, y: ly, name: 'CD28', gloss: ['B7 freed: +'], fill: F.textOn(ROLE.cd28.line), to: m([P.cd28[0], P.cd28[1] + 3 * s]) }, 2.4);
 }
@@ -1193,7 +1195,7 @@ function tumourLoupeLabelsInside(lpB, lpF, its) {
     else {
       const y1 = lp.B.yB + lp.B.th / 2 + 14;
       F.label(la, { x: m([-0.62 * r, 0])[0], y: m([0, y1])[1], name: 'PD-L1', gloss: ['nothing to bind'], fill: ROLE.pdl1.text, to: m(P.pdl1) });
-      F.label(la, { x: m([-0.42 * r, 0])[0], y: m([0, y1 + 38])[1], name: 'anti-PD-1', gloss: ['covers PD-1'], fill: ROLE.drug.text, to: m([P.drug[0] - 1.2 * s, P.drug[1] + 2 * s]) });
+      F.label(la, { x: m([-0.42 * r, 0])[0], y: m([0, y1 + 38])[1], name: 'anti-PD-1', gloss: ['covers PD-1'], fill: ROLE.drug.text, to: m(P.drug), via: [m([P.drug[0] - 3.2 * s, P.drug[1] + 0.5 * s])] });
     }
   }
 }

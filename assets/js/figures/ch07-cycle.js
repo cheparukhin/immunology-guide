@@ -387,7 +387,7 @@ const PANELS = {
   // ---- treatments on their targets (molecular loupes)
   pd1: { head: 'Anti-PD-1 / PD-L1 · step 7', scene: (p, T, nm, L) => loupePd1(p, T, nm, L),
     labels: [
-      { to: 'drug', name: 'Anti-PD-1', gloss: ['covers PD-1,', 'the brake'], fill: ROLE.drug.text, at: [0, 334], b: [16, 0] },
+      { to: 'drug', name: 'Anti-PD-1', gloss: ['covers PD-1,', 'the brake'], fill: ROLE.drug.text, at: [0, 334], b: [22, 9] },
       { to: 'pdl1', name: 'PD-L1', gloss: ['nothing to bind:', 'no brake signal'], fill: ROLE.pdl1.text, at: [150, 334], b: [-14, 14] },
       { to: 'tcr', name: 'Recognition', gloss: ['its + gets through:', 'the kill goes on'], fill: tx('cd8'), at: [290, 334], b: [-16, -10] },
       // the chip names both drugs: a foot note under the row (side mode); in a key it joins item `fold`'s
@@ -396,7 +396,7 @@ const PANELS = {
     ] },
   ctla4: { head: 'Anti-CTLA-4 · step 3', scene: (p, T, nm, L) => loupeCtla4(p, T, nm, L),
     labels: [
-      { to: 'drug', name: 'Anti-CTLA-4 drug', gloss: ['covers CTLA-4,', 'the brake'], fill: ROLE.drug.text, at: [0, 334], b: [-16, 8] },
+      { to: 'drug', name: 'Anti-CTLA-4 drug', gloss: ['covers CTLA-4,', 'the brake'], fill: ROLE.drug.text, at: [0, 334], b: [-22, 9] },
       { to: 'cd28', name: 'CD28 on B7', gloss: ['the second signal', 'gets through: +'], fill: ROLE.cd28.text, at: [150, 334], b: [16, 6] },
       { note: true, name: 'Mainly in lymph nodes', gloss: ['in mice it also clears', 'regulatory T cells', 'from tumors'], fill: tx('lymph'), at: [-10, 334] },
     ] },
@@ -408,7 +408,7 @@ const PANELS = {
     ] },
   eng: { head: 'T-cell engagers · join at step 4', scene: (p, T, nm, L) => loupeEngager(p, T, nm, L),
     labels: [
-      { to: 'engager', name: 'T-cell engager', gloss: ['grips CD3 and', 'a tumor protein'], fill: ROLE.drug.text, at: [0, 334], b: [16, -6] },
+      { to: 'engager', name: 'T-cell engager', gloss: ['grips CD3 and', 'a tumor protein'], fill: ROLE.drug.text, at: [0, 334], b: [24, -12] },
       { to: 'antigen', name: 'Surface protein', gloss: ['bound directly: no MHC', 'needed (most engagers)'], fill: ROLE.antigen.text, at: [150, 334], b: [16, 8] },
       { note: true, name: 'Still to do', gloss: ['travel, get in', 'and kill'], fill: tx('cd8'), at: [-10, 334] },
     ] },
@@ -589,8 +589,10 @@ function infiltration(p, T, nm, v, car) {
     spots.forEach(([x, y]) => F.tgfb(gw, { x: X(x), y: Y(y), a: S(4) }));
     pts.tgfb = [X(40), Y(140)];
     const yw = wrapG(p, nm, 'tgfbDrug', { fill: ROLE.drug.text, pad: 6 });
-    for (const [x, y] of [spots[1], spots[2]]) F.yPin(yw, { x: X(x), y: Y(y - 5), ang: -90, size: S(10) });
-    pts.drug = [X(326), Y(144 - 18)];
+    const ys = [spots[1], spots[2]].map(([x, y]) => F.yPin(yw, { x: X(x), y: Y(y - 5), ang: -90, size: S(10) }));
+    // a drug label's leader ends on the dark stem, the drug sign, coming in from the side (pts.<to>Via:
+    // the point a side-mode leader passes on its way, clear of the molecule)
+    pts.drug = ys[1].at.stem; pts.drugVia = [ys[1].at.stem[0] + S(12), ys[1].at.stem[1]];
   } else {
     blockMark(p, { x: X(200), y: Y(214), dir: 90, len: S(24), stem: S(14) });
   }
@@ -764,7 +766,7 @@ function loupePd1(p, T, nm, L) {
   const p1 = F.pd1(pdG, { x: xp[1], y: B.yTf, s, dir: 1, labels: false });
   const drugG = wrapG(mol, nm, 'drugPd1', { fill: ROLE.drug.text, pad: 4 });
   const ab = F.igg(drugG, { tip: p1.at.face, s, k: 0.6, fab1: YANG, fab2: -YANG, fc: 180, variant: 'drug', labels: false });
-  pts.drug = m([ab.at.fc[0] + 1.2 * s, ab.at.fcEnd[1]]);
+  pts.drug = m(ab.at.hinge); pts.drugVia = m([ab.at.hinge[0] + 3.2 * s, ab.at.hinge[1] + 0.5 * s]);
   pts.pdl1 = m([xs[1] + 1.25 * s, B.yBf - 4 * s]);
   pts.tcr = m([tc.at.beta[0] + 0.8 * s, B.yBf - 2 * s]);
   return { pts, caps: [[pair.top, 'Killer T cell', tx('cd8')], [pair.bottomCaps, 'Cancer cell', tx('cancer')]] };
@@ -802,7 +804,7 @@ function loupeCtla4(p, T, nm, L) {
   const cb = F.ctla4(ctG, { x: xb, y: B.yTf, s, dir: 1, labels: false });
   const drugG = wrapG(mol, nm, 'drugCtla4', { fill: ROLE.drug.text, pad: 4 });
   const ab = F.igg(drugG, { tip: cb.at.face, s, k: 0.6, fab1: YANG, fab2: -YANG, fc: 180, variant: 'drug', labels: false });
-  pts.drug = m([ab.at.fc[0] + 1.2 * s, ab.at.fcEnd[1]]);
+  pts.drug = m(ab.at.hinge); pts.drugVia = m([ab.at.hinge[0] + 3.2 * s, ab.at.hinge[1] + 0.5 * s]);
   pts.cd28 = m([c28.at.igv2[0] + 1.4 * s, B.yBf - 3 * s]);
   void tc;
   return { pts, caps: [[pair.top, 'Killer T cell', tx('cd8')], [[pair.bottomCaps[0], pair.bottomCaps[1] + T.S(16)], 'Dendritic cell', tx('dc')]] };
@@ -859,7 +861,7 @@ function loupeEngager(p, T, nm, L) {
   const top = [tc.at.cd3R[0] + 0.7 * s, tc.at.cd3R[1] + 1.0 * s];
   const en2 = F.engager(engG, { top, bot: ag.at.face, s });
   F.chip(sig, { x: xt, y: B.yChip, r: chipR(s), sign: 1, state: 'on' });
-  pts.engager = m([en2.at.lower[0] + 2.2 * s, en2.at.lower[1]]);
+  pts.engager = m(en2.at.mid); pts.engagerVia = m([en2.at.mid[0] - 2 * s, en2.at.mid[1]]);
   pts.antigen = m([122 * u + 1.9 * s, B.yBf - 5.9 * s]);
   return { pts, caps: [[pair.top, 'T cell', tx('cd8')], [pair.bottomCaps, 'Cancer cell', tx('cancer')]] };
 }
@@ -869,6 +871,8 @@ const CSS = `
 [data-figure="${ID}"] .cw-node { cursor: pointer; outline: none; }
 [data-figure="${ID}"] .c7-labels { transition: opacity 0.2s ease-out; }
 [data-figure="${ID}"] .c7-labels.is-off { opacity: 0; }
+/* a drug label's leader ends on the molecule's hinge, its middle: let a tap there reach the molecule */
+[data-figure="${ID}"] .c7-labels .fk-label { pointer-events: none; }
 @media (prefers-reduced-motion: reduce) { [data-figure="${ID}"] .c7-labels { transition: none; } }
 [data-figure="${ID}"] .cw-node:focus-visible .c7-focus { opacity: 1; }
 [data-figure="${ID}"] .c7-focus { opacity: 0; }
@@ -1194,13 +1198,13 @@ export default async function mount(fig, ctx) {
         const row = spec.labels.filter((lb) => !lb.foot).map((lb) => {
           const to = lb.note ? null : res.pts[lb.to];
           const box = F.measureLabel(labG, { x: 0, y, name: lb.name, gloss: lb.gloss });
-          return { lb, to, w: box.x1 - box.x0, cx: to ? to[0] : T.X(lb.at[0]) };
+          return { lb, to, via: lb.note ? null : res.pts[`${lb.to}Via`], w: box.x1 - box.x0, cx: to ? to[0] : T.X(lb.at[0]) };
         }).sort((a, b) => a.cx - b.cx);
         const lo = Pn.x0, hi = Pn.x1, gap = 18;
         let x = lo;
         for (const r of row) { r.x = Math.max(x, Math.min(r.cx - r.w / 2, hi - r.w)); x = r.x + r.w + gap; }
         for (let i = row.length - 1, lim = hi; i >= 0; i--) { const r = row[i]; r.x = Math.min(r.x, lim - r.w); lim = r.x - gap; }
-        for (const r of row) F.label(labG, { x: r.x, y, name: r.lb.name, gloss: r.lb.gloss, fill: r.lb.fill, to: r.to ? [r.to[0], r.to[1]] : null });
+        for (const r of row) F.label(labG, { x: r.x, y, name: r.lb.name, gloss: r.lb.gloss, fill: r.lb.fill, to: r.to ? [r.to[0], r.to[1]] : null, via: r.via ? [r.via] : null });
         // a foot note under the row, from its left edge
         const fy = Math.max(...row.map((r) => F.measureLabel(labG, { x: 0, y, name: r.lb.name, gloss: r.lb.gloss }).y1)) + 34;
         for (const lb of spec.labels.filter((l) => l.foot)) F.label(labG, { x: lo, y: fy, name: lb.name, gloss: [lb.gloss.join(' ')], fill: lb.fill });

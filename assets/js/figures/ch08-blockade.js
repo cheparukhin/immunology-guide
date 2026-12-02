@@ -271,8 +271,8 @@ export default async function mount(fig, ctx) {
       for (const [gl, f] of [['PD-1’s partner', none], ['nothing to bind', a], ['covered by the drug', b]]) {
         addLabel(labs, { x: lx + 7, y: cy, anchor: 'end', name: 'PD-L1', gloss: gl, fill: ROLE.pdl1.text, at: inner(right, right.pdl1.at.igc[1]), from: [lx, cy - 18], op: f, move: slideA(right) });
       }
-      addLabel(labs, { x: 1128, y: cy, anchor: 'end', name: 'Anti-PD-1 drug', gloss: 'an antibody that covers PD-1', fill: ROLE.drug.text, at: right.abA.at.fc, op: a });
-      addLabel(labs, { x: 1128, y: cy, anchor: 'end', name: 'Anti-PD-L1 drug', gloss: 'an antibody that covers PD-L1', fill: ROLE.drug.text, at: right.abB.at.fc, op: b });
+      addLabel(labs, { x: 1128, y: cy, anchor: 'end', name: 'Anti-PD-1 drug', gloss: 'an antibody that covers PD-1', fill: ROLE.drug.text, at: right.abA.at.hinge, op: a });
+      addLabel(labs, { x: 1128, y: cy, anchor: 'end', name: 'Anti-PD-L1 drug', gloss: 'an antibody that covers PD-L1', fill: ROLE.drug.text, at: right.abB.at.hinge, op: b });
       addLabel(labs, { x: xT + 46, y: yT - th / 2 - 100, name: 'T-cell receptor', gloss: 'recognizes the neoantigen', fill: ROLE.ink.text, at: betaAt, op: n, move: tcrMove });
       addLabel(labs, { x: xT + 46, y: yT - th / 2 - 100, name: 'T-cell receptor', gloss: 'finds nothing to recognize', fill: ROLE.ink.text, at: betaAt, op: (v) => 1 - n(v), move: tcrMove });
       const nx = xT - 52, ny = yC + 34;   // the leader rises between the payload and MHC
@@ -297,8 +297,8 @@ export default async function mount(fig, ctx) {
       for (const [gl, f] of [['PD-1’s partner', none], ['nothing to bind', a], ['covered by the drug', b]]) {
         addLabel(labs, { x: P, y: cy, name: 'PD-L1', gloss: gl, fill: ROLE.pdl1.text, at: [s0.x - 1.25 * s, s0.pdl1.at.igc[1] + 0.6 * s], from: [P + 40, cy - 18], op: f, move: slideA(s0) });
       }
-      addLabel(labs, { x: W - P, y: cy, anchor: 'end', name: 'Anti-PD-1 drug', gloss: 'covers PD-1', fill: ROLE.drug.text, at: s1.abA.at.fc, op: a });
-      addLabel(labs, { x: W - P, y: cy, anchor: 'end', name: 'Anti-PD-L1 drug', gloss: 'covers PD-L1', fill: ROLE.drug.text, at: s1.abB.at.fc, op: b });
+      addLabel(labs, { x: W - P, y: cy, anchor: 'end', name: 'Anti-PD-1 drug', gloss: 'covers PD-1', fill: ROLE.drug.text, at: s1.abA.at.hinge, op: a });
+      addLabel(labs, { x: W - P, y: cy, anchor: 'end', name: 'Anti-PD-L1 drug', gloss: 'covers PD-L1', fill: ROLE.drug.text, at: s1.abB.at.hinge, op: b });
       const ny = yC + G.ny, vx = xT - 4.5 * s;   // the leader rises between the payload and MHC
       addLabel(labs, { x: xT, y: ny, anchor: 'middle', name: 'Neoantigen', gloss: 'a mutated peptide on MHC', fill: ROLE.hot.text, at: pepAt, via: [[vx, pepAt[1]]], op: n, from: [vx, ny - 18] });
       addLabel(labs, { x: xT, y: ny, anchor: 'middle', name: 'Self peptides only', gloss: 'no neoantigen on display', fill: ROLE.pep.text, at: pepAt, via: [[vx, pepAt[1]]], op: (v) => 1 - n(v), from: [vx, ny - 18] });

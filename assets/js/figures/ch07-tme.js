@@ -447,11 +447,18 @@ export default async function mount(fig, ctx) {
       }
       D.core = core;
     }
-    // killer T cells: one group per actor, drawn at (0, 0) and moved by transform; drug caps inside
+    // killer T cells: one group per actor, drawn at (0, 0) and moved by transform; drug caps inside,
+    // each on a halo in the stroma's tone, so its dark stem stands clear of the collagen behind it
+    const capHalo = F.mix(ecm.wash, F.INK.paper, 0.25), ys = G.yS / 7, haloW = 4.6 * ys + (G.small ? 2.4 : 4);
     for (const A of MODEL.actors) {
       const grp = F.g(Ly.tcell, { 'data-kind': 'tcell', 'data-ref': `t${A.i}` });
       const cell = F.killerT(grp, { x: 0, y: 0, r: G.tR });
-      const caps = [0, 1].map(() => { const c = F.g(grp); F.yPin(c, { x: 0, y: 0, ang: 0, size: G.yS }); return { grp: c, q: { x: 0, y: 0, a: 0 } }; });
+      const caps = [0, 1].map(() => {
+        const c = F.g(grp);
+        F.el('path', { d: `M0,0H${F.fx(7 * ys)}M0,0L${F.fx(-6 * ys)},${F.fx(-5.5 * ys)}M0,0L${F.fx(-6 * ys)},${F.fx(5.5 * ys)}`, fill: 'none', stroke: capHalo, 'stroke-width': F.fx(haloW), 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, c);
+        F.yPin(c, { x: 0, y: 0, ang: 0, size: G.yS });
+        return { grp: c, q: { x: 0, y: 0, a: 0 } };
+      });
       const E = { A, grp, cell, caps, q: { x: 0, y: 0, o: 0 } };
       D.actors[A.i] = E;
       names.add(grp, { kind: 'tcell', name: () => whoOf('tcell', A).name, gloss: () => whoOf('tcell', A).role, at: () => [G.cx + E.q.x * G.k, G.cy + E.q.y * G.k, G.tR] });
@@ -499,9 +506,9 @@ export default async function mount(fig, ctx) {
     const pinTips = [...MODEL.pinsOn.inflamed].flatMap((i) => D.pinTips[i]).map(([x, y]) => [x, y, G.pin.r + 1]);
     const dead = (mode) => [...MODEL.kills[mode]].map((i) => [D.cancer[i].x, D.cancer[i].y, D.cancer[i].r * 0.55]);
     const alive = MODEL.cancers.map((c) => [D.cancer[c.i].x, D.cancer[c.i].y, D.cancer[c.i].r * 0.7]);
-    const caps = MODEL.actors.slice(0, 10).map((A) => { const [hx, hy, a] = capPose(A, 'inflamed', 0); const [x, y] = P(A.poses.inflamed.x, A.poses.inflamed.y); return [...F.polar(x + hx, y + hy, G.yS * 0.3, a), 2]; });
+    const caps = MODEL.actors.slice(0, 10).map((A) => { const [hx, hy, a] = capPose(A, 'inflamed', 0); const [x, y] = P(A.poses.inflamed.x, A.poses.inflamed.y); return [...F.polar(x + hx, y + hy, G.yS * 0.5, a), 2]; });
     const ring = Array.from({ length: 36 }, (_, i) => { const a = (i / 36) * Math.PI * 2, r0 = nestR(a) + (outR(a) - nestR(a)) * 0.55; return [...P(r0 * Math.cos(a), r0 * Math.sin(a)), 0]; });
-    const loose = MODEL.loose.map((l) => [...P(l.x, l.y), G.yS * 0.6]);
+    const loose = MODEL.loose.map((l) => [...F.polar(...P(l.x, l.y), G.yS * 0.5, l.rot), 2]);
     // a leader should not run across another cell it does not name: skip targets whose straight
     // leader passes over a context cell, the vessel or another T cell
     const blockers = [...MODEL.ctxCells.map((c) => [...P(c.x, c.y), c.r * G.k + 3]), [...P(MODEL.dc.x, MODEL.dc.y), MODEL.dc.r * G.k * 1.6], [...P(VES.x, VES.y), VES.rx * G.k]];
@@ -540,7 +547,10 @@ export default async function mount(fig, ctx) {
     let face;
     if (A.tgt != null && (mode === 'inflamed' || A === MODEL.inside)) { const c = MODEL.cancers[A.tgt]; face = Math.atan2(c.y - p.y, c.x - p.x) / F.D2R; }
     else face = Math.atan2(-p.y, -p.x) / F.D2R;
-    const a = face + (j ? -112 : 112);
+    // at the barrier the cells sit in a chain along the fibres: one cap faces the tumor and one the
+    // stroma, across the fibres, so no stem lies along a fibre or meets a neighbour's
+    const held = mode === 'excluded' && A !== MODEL.inside;
+    const a = held ? face + (j ? 180 : 0) : face + (j ? -112 : 112);
     const [x, y] = F.polar(0, 0, G.tR + G.yS * 0.9, a);
     return [x, y, a];
   }
@@ -661,12 +671,14 @@ export default async function mount(fig, ctx) {
     // PD-L1 left unbound; PD-1 capped by the drug antibody
     F.pdl1(inner, { x: 2, y: FACE, s: LS, dir: -1, labels: false });
     const pd = F.pd1(inner, { x: 56, y: -FACE, s: LS, dir: 1, labels: false });
-    F.igg(inner, { tip: pd.at.face, s: LS, k: 0.6, fab1: -58, fab2: 34, fc: 128, variant: 'drug', labels: false });
+    const ab = F.igg(inner, { tip: pd.at.face, s: LS, k: 0.6, fab1: -58, fab2: 34, fc: 128, variant: 'drug', labels: false });
     pcaps(labs, G, T_CAPS, 'Killer T cell', F.tone('cd8').text, 'start');
     pcaps(labs, G, [[136, 128], null], 'Cancer cell', F.tone('cancer').text, 'end');
     pl(labs, G, [[-28, -114], null], { gloss: ['granule', 'empties'], glossFill: F.ROLE.pay.text });
     pl(labs, G, [[61, -117], [42, -86]], { name: 'PD-1', gloss: 'capped', anchor: 'middle', fill: F.ROLE.ink.text });
-    pl(labs, G, [[150, -117], [94, 79]], { name: 'Drug', gloss: 'anti-PD-1', anchor: 'end', fill: F.ROLE.drug.text });
+    // the leader ends on the dark hinge, the drug sign; on desktop it comes in from the right, between
+    // the arm and the Fc, so it crosses no domain
+    pl(labs, G, [[150, -117], [94, 79]], { name: 'Drug', gloss: 'anti-PD-1', anchor: 'end', fill: F.ROLE.drug.text, to: map(...ab.at.hinge), via: G.small ? undefined : [map(ab.at.hinge[0] + 44, ab.at.hinge[1] - 4)] });
     pl(labs, G, [[3, 109], null], { name: 'PD-L1', gloss: 'unbound', anchor: 'middle', fill: F.ROLE.brake.text });
     pl(labs, G, [[-34, 109], [-26, 79]], { gloss: ['perforin,', 'granzymes'], anchor: 'end', glossFill: F.ROLE.pay.text });
   }
@@ -681,10 +693,11 @@ export default async function mount(fig, ctx) {
     F.fibroblast(inner, { x: 84, y: 10, len: 104, w: 22, ang: -3, emph: 'subject' });
     for (const [x, y] of [[-140, -12], [10, 24], [148, -8], [-10, -16]]) F.tgfb(inner, { x, y, a: 3.4 });
     // killer T cells piled against the outer face
-    const tc = [[-132, -62], [-78, -60], [-24, -61], [30, -60], [84, -62], [138, -63], [-106, -110], [112, -108]];
-    for (const [x, y] of tc) {
+    // with the drug, one cap per cell, each aimed into free space: no two stems meet, none leaves the rim
+    const tc = [[-132, -62, -100], [-78, -60, -70], [-24, -61, -90], [30, -60, -90], [84, -62, -112], [138, -63, -84], [-106, -110, -55], [106, -111, -125]];
+    for (const [x, y, a] of tc) {
       const t = F.killerT(inner, { x, y, r: 25 });
-      if (drug) for (const a of [-50, -130]) { const [px, py] = t.edge(a, 0); const [hx, hy] = F.polar(px, py, 8, a); F.yPin(inner, { x: hx, y: hy, ang: a, size: 9.5 }); }
+      if (drug) { const [px, py] = t.edge(a, 0); const [hx, hy] = F.polar(px, py, 8, a); F.yPin(inner, { x: hx, y: hy, ang: a, size: 9.5 }); }
     }
     // cancer cells inside, untouched
     for (const [x, y, s] of [[-104, 98, 11], [0, 104, 12], [104, 96, 13]]) F.cancerCell(inner, { x, y, r: 46, seed: s, emph: 'context' });
@@ -705,11 +718,12 @@ export default async function mount(fig, ctx) {
     for (const x of [-70, G.small ? 12 : 40]) F.mhc1(inner, { x, y: FACE, s: LS, dir: -1, peptide: 'neo', labels: false });
     // where a killer T cell would be: an empty outline
     F.el('circle', { cx: -10, cy: -96, r: 78, fill: 'none', stroke: F.INK.lead, 'stroke-width': 1.4, 'stroke-dasharray': '5 4' }, inner);
-    if (drug) F.igg(inner, { at: [112, -76], s: LS, k: 0.6, fab1: -40, fab2: 44, fc: 176, variant: 'drug', labels: false });
+    const ab = drug ? F.igg(inner, { at: [112, -76], s: LS, k: 0.6, fab1: -40, fab2: 44, fc: 176, variant: 'drug', labels: false }) : null;
     pcaps(labs, G, C_CAPS, 'Cancer cell', F.tone('cancer').text, 'end');
     pl(labs, G, [[-11, -111], [-8, -80]], { name: 'No killer T cell', gloss: ['nothing reads', 'the peptides'], anchor: 'middle', fill: F.tone('cd8').text });
     pl(labs, G, [[-76, 109], [-92, 79]], { gloss: ['mutated peptide', 'on MHC class I'], anchor: G.small ? 'start' : 'middle', glossFill: F.ROLE.hot.text });
-    if (drug) pl(labs, G, [[170, 8], [122, 4]], { name: 'Drug', gloss: G.small ? ['no T cell', 'here to bind'] : ['no T cell here', 'to bind'], anchor: 'end', fill: F.ROLE.drug.text });
+    // the leader ends on the dark hinge, coming in from the right, between the arm and the Fc
+    if (drug) pl(labs, G, [[170, 8], [122, 4]], { name: 'Drug', gloss: G.small ? ['no T cell', 'here to bind'] : ['no T cell here', 'to bind'], anchor: 'end', fill: F.ROLE.drug.text, to: map(...ab.at.hinge), via: [map(ab.at.hinge[0] + 28, ab.at.hinge[1] + 10)] });
   }
 
   // ---- an escape route: its card and a key of what it lights in the section, drawn at a scale
