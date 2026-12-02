@@ -20,7 +20,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { chromium } from 'playwright';
+import { launchChromium } from './lib/browser.mjs';
 import { startServer, parseViewport, collectDiagnostics, overflowProbe, figureProbe } from './lib/server.mjs';
 import { REPORTS, writeReport, printSummary, shown, firstLine } from './lib/report.mjs';
 
@@ -257,7 +257,7 @@ if (opt.compare) {
   targets.push({ tag: opt.compare === 'main' ? 'main' : opt.compare.replace(/[^\w.-]+/g, '_'), root: dir, ref: opt.compare, sha });
 }
 for (const t of targets) t.server = await startServer(t.root);
-const browser = await chromium.launch();
+const browser = await launchChromium();
 const results = [];
 let skipped = 0;   // states not shot at a viewport their "viewports" leave out
 // a run's result → its problems that are setup failures (the state's figure missing, failed or timed

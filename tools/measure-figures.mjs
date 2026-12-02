@@ -20,7 +20,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { chromium } from 'playwright';
+import { launchChromium } from './lib/browser.mjs';
 import { startServer } from './lib/server.mjs';
 import { REPORTS, reportLog, printSummary, shown, firstLine } from './lib/report.mjs';
 
@@ -45,7 +45,7 @@ const probe = () => [...document.querySelectorAll('figure.fig[data-figure]:not(.
 });
 
 const server = await startServer(ROOT);
-const browser = await chromium.launch();
+const browser = await launchChromium();
 const results = {};
 let done = 0;
 try {

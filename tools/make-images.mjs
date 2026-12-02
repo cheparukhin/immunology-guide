@@ -10,7 +10,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { chromium } from 'playwright';
+import { launchChromium } from './lib/browser.mjs';
 import { startServer } from './lib/server.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -20,7 +20,7 @@ const wait = Number(argv[argv.indexOf('--wait') + 1]) || 1500;
 fs.mkdirSync(OUT, { recursive: true });
 
 const server = await startServer(ROOT);
-const browser = await chromium.launch();
+const browser = await launchChromium();
 try {
   // ---- Share card: the home hero, full bleed, title + tagline, no chrome.
   const ctx = await browser.newContext({ viewport: { width: 1200, height: 630 }, deviceScaleFactor: 1, colorScheme: 'dark', reducedMotion: argv.includes('--motion') ? 'no-preference' : 'reduce' });

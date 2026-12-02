@@ -3,6 +3,7 @@
 Nothing here ships with the site. The site itself has no build step: plain HTML, CSS and ES modules. These tools generate chapter pages from drafts and check the result. Every tool starts its **own** static server on a free port, so any number of agents can run them at the same time.
 
 Setup (once): `cd tools && npm install && npx playwright install chromium`.
+If Playwright's Chromium is missing (its cache under `~/Library/Caches/ms-playwright` was cleared), the tools fall back to the system's Google Chrome and say so on stderr (`lib/browser.mjs`); `SO_BROWSER_CHANNEL=chrome` picks it outright. Shots from the two browsers differ by a few antialiased pixels, so both sides of a byte-for-byte comparison must come from the same one.
 Run everything **from the repo root**.
 
 **Reports.** `shot.mjs`, `check.mjs`, `stepper-check.mjs` and `measure-figures.mjs` write their full report to a file and print a short summary: one line with ok or NOT OK, the counts that matter for the tool and the report's path, then, only when something failed, a line per failure (at most 20, then "and N more"). The failure lines name what to look up in the report. Reports go to `tools/out/reports/` (`shot.mjs` with `--out <dir>`: that directory, beside its shots). Each is named after its tool (and figure) and ends in `-<YYYYMMDD-HHMMSS>-<pid>`, the time the file was created and the process id; it is created exclusively, so concurrent runs never overwrite one another. `shot.mjs` and `check.mjs` write theirs when the run ends; `stepper-check.mjs` and `measure-figures.mjs` create theirs when the run starts and add each line as they go, so a run stopped part-way leaves the lines up to that point, without the closing line a finished run writes. `--json` prints the full report on stdout instead and writes no file: JSON from `shot.mjs` and `check.mjs`, plain text from `stepper-check.mjs` and `measure-figures.mjs`. Exit codes are the same either way.
@@ -201,6 +202,7 @@ tools/
   amass.sh            Amass REST helper for fact checks (PLAN §2)
   stage-artifact.sh   packages the site as a Claude Artifact
   lib/template.mjs    page shell (header, footer, <head>); shared by the build
+  lib/browser.mjs     the tools' browser: Playwright's Chromium, else the system Chrome
   lib/server.mjs      ephemeral static server, viewports, probes
   lib/site-pages.mjs  the list of site pages, shared by the tools
   lib/report.mjs      report files and summaries of shot, check, stepper-check and measure-figures

@@ -15,7 +15,7 @@
 // Exit code 1 if any path disagrees with the step-by-step reference.
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { chromium } from 'playwright';
+import { launchChromium } from './lib/browser.mjs';
 import { startServer, parseViewport } from './lib/server.mjs';
 import { REPORTS, reportLog, printSummary, shown, firstLine } from './lib/report.mjs';
 
@@ -76,7 +76,7 @@ function diff(a, b, ignore) {
 }
 
 const server = await startServer(ROOT);
-const browser = await chromium.launch();
+const browser = await launchChromium();
 let failures = 0;
 
 async function open(reducedMotion) {

@@ -21,7 +21,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { chromium } from 'playwright';
+import { launchChromium } from './lib/browser.mjs';
 import { startServer, collectDiagnostics, overflowProbe } from './lib/server.mjs';
 import { REPORTS, writeReport, printSummary, shown } from './lib/report.mjs';
 
@@ -70,7 +70,7 @@ const domProbe = () => {
 };
 
 const server = await startServer(ROOT);
-const browser = await chromium.launch();
+const browser = await launchChromium();
 const results = [];
 
 async function checkPage(file) {

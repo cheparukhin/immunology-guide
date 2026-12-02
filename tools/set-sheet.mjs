@@ -12,7 +12,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { execFile } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { chromium } from 'playwright';
+import { launchChromium } from './lib/browser.mjs';
 
 const TOOLS = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(TOOLS, '..');
@@ -153,7 +153,7 @@ ${cells.map((c, i) => `<figure>${c.missing ? '<div class="empty"></div>' : `<img
 </div></body></html>`;
 
 fs.mkdirSync(opt.out, { recursive: true });
-const browser = await chromium.launch();
+const browser = await launchChromium();
 const files = [];
 try {
   const width = PAD * 2 + opt.cols * CELL + (opt.cols - 1) * GAP;

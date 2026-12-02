@@ -22,6 +22,7 @@ import path from 'node:path';
 import zlib from 'node:zlib';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { chromium, webkit, firefox } from 'playwright';
+import { launchChromium } from './lib/browser.mjs';
 import { startServer, collectDiagnostics, overflowProbe } from './lib/server.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -83,7 +84,7 @@ const figureOf = (sel) => {
 async function runAxe() {
   const { default: AxeBuilder } = await import('@axe-core/playwright');
   const server = await startServer(ROOT);
-  const browser = await chromium.launch();
+  const browser = await launchChromium();
   const combos = [];
   for (const file of PAGES) for (const vp of viewports) for (const theme of themes) combos.push({ file, vp, theme });
   const byRule = new Map();   // rule → { impact, help, nodes: Map(key → {pages:Set, target, figure, html, summary}) }
@@ -193,7 +194,7 @@ async function runBrowsers() {
 // ------------------------------------------------------------------ perf
 async function runPerf() {
   const server = await startServer(ROOT);
-  const browser = await chromium.launch();
+  const browser = await launchChromium();
   const rows = [];
   for (const file of PAGES) {
     for (const vpName of ['mobile', 'desktop']) {
@@ -262,7 +263,7 @@ async function runPerf() {
 // ------------------------------------------------------------------ lazy loading & off-screen pausing
 async function runLazy() {
   const server = await startServer(ROOT);
-  const browser = await chromium.launch();
+  const browser = await launchChromium();
   const rows = [];
   await pool(PAGES, 3, async (file) => {
     for (const vpName of ['desktop', 'mobile']) {
@@ -337,7 +338,7 @@ async function runSubpath() {
   copySite(path.join(site, 'sub', 'dir'));
   const server = await startServer(site);
   const base = server.url + 'sub/dir/';
-  const browser = await chromium.launch();
+  const browser = await launchChromium();
   const rows = [];
   await pool([...PAGES, ''], 3, async (file) => {
     const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
@@ -485,7 +486,7 @@ function runMeta() {
 // ------------------------------------------------------------------ keyboard
 async function runKeyboard() {
   const server = await startServer(ROOT);
-  const browser = await chromium.launch();
+  const browser = await launchChromium();
   const rows = [];
   for (const file of PAGES) {
     const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
@@ -626,7 +627,7 @@ async function runKeyboard() {
 // CSS animation. Counts rAF callbacks/s and running CSS animations per visible figure.
 async function runMotion() {
   const server = await startServer(ROOT);
-  const browser = await chromium.launch();
+  const browser = await launchChromium();
   const rows = [];
   await pool(PAGES, 3, async (file) => {
     const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 }, reducedMotion: 'reduce' });
