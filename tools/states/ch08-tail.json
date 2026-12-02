@@ -1,0 +1,20 @@
+[
+  {"name": "s1-chemo", "actions": [{"step": 1}], "wait": 2200},
+  {"name": "s2-ipilimumab", "actions": [{"step": 2}], "wait": 2400},
+  {"name": "s3-nivolumab-combo", "actions": [{"step": 3}], "wait": 2400},
+  {"name": "s4-long-tail", "actions": [{"step": 4}], "wait": 1800},
+  {"name": "s5-free", "actions": [{"step": 5}], "wait": 1500},
+  {"name": "s5-year10", "actions": [{"step": 5}, {"key": "End", "focus": "input[type=range]"}], "wait": 900},
+  {"name": "s5-year1", "actions": [{"step": 5}, {"key": "Home", "focus": "input[type=range]"}, {"key": "ArrowRight", "focus": "input[type=range]", "times": 2}], "wait": 900},
+  {"name": "s5-year7-half", "actions": [{"step": 5}, {"key": "ArrowRight", "focus": "input[type=range]", "times": 5}], "wait": 900},
+  {"name": "s5-select-ipi", "actions": [{"step": 5}, {"eval": "fig.querySelectorAll('.tl-row')[2].dispatchEvent(new MouseEvent('click', { bubbles: true }))"}], "wait": 900},
+  {"name": "s5-select-chemo-no-data", "actions": [{"step": 5}, {"eval": "fig.querySelectorAll('.tl-row')[3].dispatchEvent(new MouseEvent('click', { bubbles: true }))"}], "wait": 900},
+  {"name": "s5-select-nivo-year10", "actions": [{"step": 5}, {"eval": "fig.querySelectorAll('.tl-row')[1].dispatchEvent(new MouseEvent('click', { bubbles: true }))"}, {"key": "End", "focus": "input[type=range]"}], "wait": 900},
+  {"name": "s5-tail-off", "actions": [{"step": 5}, {"click": "Hide the long tail"}], "wait": 900},
+  {"name": "s5-tail-off-on", "actions": [{"step": 5}, {"click": "Hide the long tail"}, {"click": "Show the long tail"}], "wait": 900},
+  {"name": "s3-select-nivo", "actions": [{"step": 3}, {"pause": 1800}, {"eval": "fig.querySelectorAll('.tl-row')[1].dispatchEvent(new MouseEvent('click', { bubbles: true }))"}], "wait": 900},
+  {"name": "back-s4-to-s3", "actions": [{"step": 4}, {"step": 3}], "wait": 2000},
+  {"name": "back-s2-to-s1", "actions": [{"step": 2}, {"step": 1}], "wait": 2000},
+  {"name": "s5-name-point", "actions": [{"step": 5}, {"eval": "fig.querySelectorAll('.tl-combo .tl-dots .fk-hit, .tl-combo .tl-dot-hit')[2].dispatchEvent(new MouseEvent('click', { bubbles: true }))"}], "wait": 900},
+  {"name": "s5-row-keys", "actions": [{"step": 5}, {"key": "Enter", "focus": ".tl-row:nth-of-type(2), li:nth-of-type(2) .tl-row"}], "wait": 900}
+]

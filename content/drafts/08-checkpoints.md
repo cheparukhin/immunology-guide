@@ -198,11 +198,14 @@ Other cancers have tails too, usually lower. In a lung cancer trial of 305 patie
 title: The tail of the curve
 goal: After using this, the reader understands that checkpoint inhibitors changed advanced melanoma less by shifting the median than by creating a long, gently sloping "tail" of patients alive many years later — and can read how many people out of 100 were alive at any time on each treatment.
 kind: chart
-stage: light
+stage: focus
 spec: |
-  BUILD. Shared `chart.js` (theme 'light'), shared `unit-grid.js` for the 100-people panel, `ctx.ui.stepper` for the
-  guided tour (guided, then free). Follow FIGURE-AUDIT §4 rules 19–21: real data on a light stage, a visible source
-  line, per-mark source tooltips, chart color tokens plus line styles.
+  BUILD. Shared `chart.js` in the Focus chart style (FIGURE-AUDIT §4, Charts) on the cream plate, shared
+  `unit-grid.js` for the 100-people panel, `ctx.ui.stepper` for the guided tour (guided, then free). Follow
+  FIGURE-AUDIT §4 rules 19–21: real data, a visible source line, per-mark sources (each published dot is named with
+  its value and source on hover, tap or keyboard), the series inks in order plus line styles. Where the notes below
+  differ, the style rules win: the finding stands top left, the time marker reads each curve where it crosses it, the
+  readout and the 100-people grid sit in the plate, and the time slider and the long-tail button sit under the stage.
 
   WHAT IT SHOWS. Simplified overall-survival curves for advanced melanoma from CheckMate 067 (ipilimumab, nivolumab,
   nivolumab + ipilimumab), plus a faded chemotherapy curve from an earlier trial.

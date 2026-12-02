@@ -150,13 +150,16 @@
   --partial: #A35F12;
   --no: #C2373D;
   --varies: #666C80;
-  /* charts on cream: print inks (round 6 pilot) */
-  --chart-1: #13497E;
-  --chart-2: #257A6E;
-  --chart-3: #B8862F;
-  --chart-4: #74417C;
-  --chart-5: #B83A22;
-  --chart-muted: #A99C91;
+  /* Charts on cream: five print inks in series order (FIGURE-AUDIT §4 rule 20), each at least
+     3:1 on the plate. Series 1 is the subject. Plum is left out: it is the cancer entity's. */
+  --chart-1: #13497E;        /* Prussian: the subject            7.9:1 */
+  --chart-2: #257A6E;        /* green                            4.4:1 */
+  --chart-3: #AD7A1E;        /* ochre                            3.2:1 */
+  --chart-4: #B83A22;        /* vermilion                        4.9:1 */
+  --chart-5: #5A4E44;        /* deep umber                       6.9:1 */
+  --chart-context: #8C8075;  /* context marks that carry data    3.3:1 */
+  --chart-muted: #A99C91;    /* furniture only (ghosts, stems of context marks): 2.3:1, never data by itself */
+  --chart-band: #EDE5D8;     /* a flat band: a phase, a highlighted region */
   --chart-grid: rgb(29 28 26 / 0.10);
   --chart-axis: rgb(29 28 26 / 0.55);
   color-scheme: light;

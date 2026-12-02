@@ -12,6 +12,9 @@
 //   • Anything that moves takes { tl, at, duration, ease, delay }: with a GSAP
 //     timeline the tween is appended (stepper-safe), otherwise it runs
 //     standalone (a set under reduced motion).
+//   • chartRoot(parent, { plate: true }) draws in the Focus chart style: Jost in the
+//     kit's fk-* classes, square bars and bands, the series order SERIES and the
+//     measures MARK (FIGURE-AUDIT §4, Charts).
 import { svg as S, h, prefersReducedMotion, icon } from '../../ui/dom.js';
 import { gsap } from '../../../vendor/gsap/index.js';
 
@@ -30,11 +33,35 @@ export const C = Object.freeze({
   },
   ink: 'var(--ck-ink)', ink2: 'var(--ck-ink-2)', ink3: 'var(--ck-ink-3)',
   grid: 'var(--ck-grid)', axis: 'var(--ck-axis)', muted: 'var(--ck-muted)',
+  /** Context marks that carry data (at least 3:1 on the plate); C.muted is for furniture only. */
+  context: 'var(--ck-context)',
+  /** A flat band: a phase or a highlighted region behind the marks. */
+  band: 'var(--ck-band)',
   surface: 'var(--ck-surface)', accent: 'var(--ck-accent)', hover: 'var(--ck-hover)',
   /** Entity color for lines and text (deep variant on a light stage in the light theme). */
   stroke: (name) => `var(--ck-stroke-${name})`,
   /** Entity fill color. */
   fill: (name) => `var(--c-${name})`,
+});
+
+/**
+ * The series order (FIGURE-AUDIT §4 rule 20): series i takes SERIES[i]'s ink, line style and mark
+ * shape together, so two series never differ by hue alone. Series 0 is the subject. A sixth series
+ * is folded into the context ink.
+ */
+export const SERIES = Object.freeze([
+  Object.freeze({ color: C.s1, dash: null, shape: 'circle', fill: true }),       // Prussian, solid, heavy
+  Object.freeze({ color: C.s2, dash: null, shape: 'square', fill: true }),       // green, solid
+  Object.freeze({ color: C.s3, dash: '9 5', shape: 'triangle', fill: true }),    // ochre, long dash
+  Object.freeze({ color: C.s4, dash: '3 4', shape: 'diamond', fill: true }),     // vermilion, short dash
+  Object.freeze({ color: C.s5, dash: '0.5 5.5', shape: 'ring', fill: false }),   // deep umber, dotted
+]);
+/** Mark measures on the plate, in user units (1 unit = 1 CSS px). */
+export const MARK = Object.freeze({
+  line: Object.freeze({ subject: 3.4, series: 2.2, context: 1.6 }),
+  point: Object.freeze({ subject: 5.5, series: 4.5, published: 3.4 }),
+  stem: Object.freeze({ subject: 2.2, context: 1.4 }),
+  bar: Object.freeze({ thick: 16, gap: 10 }),
 });
 
 // ------------------------------------------------------------------ styles (injected once)
@@ -48,6 +75,8 @@ const CSS = `
   --ck-surface: var(--halo); --ck-accent: var(--accent);
   --ck-hover: color-mix(in srgb, var(--fg) 5%, transparent);
   --ck-select: color-mix(in srgb, var(--fg) 7%, transparent);
+  --ck-context: var(--chart-context, var(--chart-muted));
+  --ck-band: var(--chart-band, color-mix(in srgb, var(--fg) 6%, transparent));
   ${strokeVars(true)}
 }
 :root[data-theme="dark"] .ck--light { ${strokeVars(false)} }
@@ -58,8 +87,25 @@ const CSS = `
   --ck-1: #8EA2FF; --ck-2: #4CC9C0; --ck-3: #E8A65A; --ck-4: #C78BE6; --ck-5: #FF7C80; --ck-muted: #6C7385;
   --ck-axis: rgb(233 236 246 / 0.42); --ck-accent: #A3B2FF;
   --ck-hover: rgb(233 236 246 / 0.06); --ck-select: rgb(233 236 246 / 0.09);
+  --ck-context: #8B93A8; --ck-band: rgb(233 236 246 / 0.07);
   ${strokeVars(false)}
 }
+/* The Focus chart style (chartRoot { plate: true }): kit type sizes, inks set here because the plate's
+   own "svg text" rule would otherwise win over the kit's one-class rules. */
+.ck.ck--plate { --ck-hover: color-mix(in srgb, var(--fg) 4%, transparent); --ck-select: var(--ck-band); }
+.fig svg .ck--plate .ck-tick-label { fill: var(--ck-ink-2); }
+.fig svg .ck--plate .ck-axis-title { fill: var(--ck-ink-2); }
+.fig svg .ck--plate .ck-axis-note { fill: var(--ck-ink-3); }
+.fig svg .ck--plate .ck-row__band { rx: 0; }
+.fig svg .ck--plate .ck-row__label { font-size: var(--ck-row-fs, 15px); font-weight: 500; fill: var(--ck-ink); }
+.fig svg .ck--plate .ck-row__label.is-strong { font-weight: 650; }
+.fig svg .ck--plate .ck-row__label.is-muted { fill: var(--ck-ink-2); }
+.fig svg .ck--plate .ck-finding { font-size: 17px; font-weight: 600; letter-spacing: -0.005em; fill: var(--ck-ink); }
+.fig svg .ck--plate .ck-unit { font-size: 13px; font-weight: 450; fill: var(--ck-ink-2); }
+.fig svg .ck--plate .ck-src { font-size: 12px; font-weight: 450; fill: var(--ck-ink-3); }
+.fig svg .ck--plate .ck-src a, .fig svg .ck--plate .ck-link { fill: inherit; text-decoration: underline; cursor: pointer; }
+.fig svg .ck--plate .ck-val { font-size: 13px; font-weight: 500; font-variant-numeric: tabular-nums; font-feature-settings: 'tnum'; fill: var(--ck-ink); }
+.fig svg .ck--plate .ck-val.is-strong { font-weight: 650; }
 .fig svg .ck-grid { stroke: var(--ck-grid); stroke-width: 1; vector-effect: non-scaling-stroke; fill: none; }
 .fig svg .ck-grid.is-strong { stroke: var(--ck-axis); }
 .fig svg .ck-axis { stroke: var(--ck-axis); stroke-width: 1; vector-effect: non-scaling-stroke; fill: none; }
@@ -222,23 +268,29 @@ export function scale({ type = 'linear', domain = [0, 1], range = [0, 1], clamp 
 
 // ------------------------------------------------------------------ root
 /** <g class="ck ck--light|ck--dark">: every chart lives in one. theme: 'auto' | 'light' | 'stage-dark' */
-export function chartRoot(parent, { theme = 'auto', className = '' } = {}) {
+export function chartRoot(parent, { theme = 'auto', plate = false, className = '' } = {}) {
   ensureStyles();
   let t = theme;
   if (t === 'auto') {
     const stage = parent.closest?.('[data-stage]');
     t = stage?.dataset.stage === 'dark' ? 'stage-dark' : 'light';
   }
-  return S('g', { class: `ck ${t === 'stage-dark' ? 'ck--dark' : 'ck--light'} ${className}`.trim() }, parent);
+  return S('g', { class: `ck ${t === 'stage-dark' ? 'ck--dark' : 'ck--light'}${plate ? ' ck--plate' : ''} ${className}`.trim() }, parent);
 }
+/** True when `node` is drawn in the Focus chart style (inside a chartRoot with plate: true). */
+const onPlate = (node) => !!node?.closest?.('.ck--plate');
 
 // ------------------------------------------------------------------ axis
 export function axis(g, {
   scale: sc, orient = 'bottom', at = 0, ticks, format = String, labels = true, grid = null, emphasize = [],
-  line: showLine = true, tickSize = 5, title, note, titleAlign = 'middle', labelClass = 't-small t-num',
-  labelOffset, className = '',
+  line: showLine = true, tickSize = 5, title, note, titleAlign = 'middle', labelClass,
+  titleClass, noteClass, labelOffset, className = '',
 } = {}) {
   ensureStyles();
+  const plate = onPlate(g);
+  labelClass ??= plate ? 'fk-gloss fk-num' : 't-small t-num';
+  titleClass ??= plate ? 'fk-caps ck-axis-title' : 't-caps';
+  noteClass ??= plate ? 'fk-note ck-axis-note' : 't-small t-muted';
   const horiz = orient === 'bottom' || orient === 'top';
   const sign = orient === 'bottom' || orient === 'right' ? 1 : -1;
   const el = S('g', { class: `ck-axis-group ck-axis--${orient} ${className}`.trim() }, g);
@@ -280,17 +332,17 @@ export function axis(g, {
       const anchor = titleAlign === 'start' ? '' : titleAlign === 'end' ? 't-end' : 't-mid';
       const lines = [].concat(title);
       const ty = sign > 0 ? at + off + 24 : at - off - 20 - (lines.length - 1) * 16;
-      titleEl = S('text', { class: `t-caps ${anchor}`, x: tx, y: ty }, el);
+      titleEl = S('text', { class: `${titleClass} ${anchor}`, x: tx, y: ty }, el);
       lines.forEach((ln, k) => S('tspan', { x: tx, dy: k ? '1.35em' : 0, text: ln }, titleEl));
       const ny = ty + (lines.length - 1) * 16;
       if (note) {
-        noteEl = S('text', { class: `t-small t-muted ${anchor}`, x: tx, y: ny + (sign > 0 ? 19 : -17) }, el);
+        noteEl = S('text', { class: `${noteClass} ${anchor}`, x: tx, y: ny + (sign > 0 ? 19 : -17) }, el);
         [].concat(note).forEach((ln, k) => S('tspan', { x: tx, dy: k ? '1.3em' : 0, text: ln }, noteEl));
       }
     } else {
       // Never rotate: the title sits above the axis, horizontally.
-      titleEl = S('text', { class: `t-caps ${sign < 0 ? '' : 't-end'}`, x: sign < 0 ? at - off : at + off, y: lo - 16, text: title }, el);
-      if (note) noteEl = S('text', { class: `t-small t-muted ${sign < 0 ? '' : 't-end'}`, x: sign < 0 ? at - off : at + off, y: lo - 34, text: note }, el);
+      titleEl = S('text', { class: `${titleClass} ${sign < 0 ? '' : 't-end'}`, x: sign < 0 ? at - off : at + off, y: lo - 16, text: title }, el);
+      if (note) noteEl = S('text', { class: `${noteClass} ${sign < 0 ? '' : 't-end'}`, x: sign < 0 ? at - off : at + off, y: lo - 34, text: note }, el);
     }
   }
   return { el, ticks: out, title: titleEl, note: noteEl };
@@ -405,8 +457,9 @@ function barPath(orient, at, from, to, thick, radius) {
   const u = to <= from ? -1 : 1;
   return `M${n1(x0)},${n1(from)}V${n1(e - u * r)}A${n1(r)},${n1(r)} 0 0 ${u < 0 ? 1 : 0} ${n1(x0 + r)},${n1(e)}H${n1(x1 - r)}A${n1(r)},${n1(r)} 0 0 ${u < 0 ? 1 : 0} ${n1(x1)},${n1(e - u * r)}V${n1(from)}Z`;
 }
-export function bars(g, items, { orient = 'h', thickness = 16, radius = 4, base = 0, color = C.s1, whiskers = false, className = '' } = {}) {
+export function bars(g, items, { orient = 'h', thickness = 16, radius, base = 0, color = C.s1, whiskers = false, className = '' } = {}) {
   ensureStyles();
+  radius ??= onPlate(g) ? 0 : 4;          // flat on the plate: square ends
   const thick = Math.min(24, thickness);
   const el = S('g', { class: `ck-bars ${className}`.trim() }, g);
   const recs = items.map((it) => {
@@ -536,24 +589,29 @@ export function hatchFill(node, color = C.ink2, { spacing = 4, width = 1.2 } = {
 }
 
 // ------------------------------------------------------------------ band, threshold, break
-export function band(g, { x0, x1, y0, y1, label, hatch = false, color = C.ink, opacity = 0.05, labelPos = 'top-start', className = '' } = {}) {
+export function band(g, { x0, x1, y0, y1, label, hatch = false, color, opacity, labelPos = 'top-start', labelClass, className = '' } = {}) {
   ensureStyles();
+  const plate = onPlate(g);
+  color ??= plate ? C.band : C.ink;       // on the plate a band is one flat tone, not a wash of ink
+  opacity ??= plate ? 1 : 0.05;
+  labelClass ??= plate ? 'fk-caps ck-axis-title' : 't-caps';
   const el = S('g', { class: `ck-band ${className}`.trim() }, g);
   const x = Math.min(x0, x1); const y = Math.min(y0, y1);
   const w = Math.abs(x1 - x0); const hgt = Math.abs(y1 - y0);
-  const rect = S('rect', { x, y, width: w, height: hgt, style: `fill:${color};fill-opacity:${opacity}` }, el);
+  const rect = S('rect', { x, y, width: w, height: hgt, 'data-fk-ground': plate ? '' : null, style: `fill:${color};fill-opacity:${opacity}` }, el);
   if (hatch) S('rect', { x, y, width: w, height: hgt, style: `fill:${hatchFill(g, color)};opacity:0.35` }, el);
   let lab = null;
   if (label) {
     const [v, hz] = labelPos.split('-');
     const tx = hz === 'end' ? x + w - 8 : hz === 'middle' ? x + w / 2 : x + 8;
-    lab = S('text', { class: `t-caps ${hz === 'end' ? 't-end' : hz === 'middle' ? 't-mid' : ''}`, x: tx, y: v === 'bottom' ? y + hgt - 8 : y + 18, text: label }, el);
+    lab = S('text', { class: `${labelClass} ${hz === 'end' ? 't-end' : hz === 'middle' ? 't-mid' : ''}`, x: tx, y: v === 'bottom' ? y + hgt - 8 : y + 18, text: label }, el);
   }
   return { el, rect, label: lab };
 }
 
-export function threshold(g, { x, y, x0, x1, y0, y1, label, labelPos, dash = true, strong = false, color = C.ink2, className = '' } = {}) {
+export function threshold(g, { x, y, x0, x1, y0, y1, label, labelPos, dash = true, strong = false, color = C.ink2, labelClass, className = '' } = {}) {
   ensureStyles();
+  labelClass ??= onPlate(g) ? 'fk-gloss ck-axis-title' : 't-small';
   const el = S('g', { class: `ck-threshold ${className}`.trim() }, g);
   const vertical = x != null && y == null;
   const ln = S('line', vertical ? { x1: x, x2: x, y1: y0, y2: y1 } : { x1: x0, x2: x1, y1: y, y2: y }, el);
@@ -564,10 +622,10 @@ export function threshold(g, { x, y, x0, x1, y0, y1, label, labelPos, dash = tru
   if (label) {
     if (vertical) {
       const pos = labelPos || 'top';
-      lab = S('text', { class: 't-small t-mid', x, y: pos === 'bottom' ? Math.max(y0, y1) + 16 : Math.min(y0, y1) - 8, text: label }, el);
+      lab = S('text', { class: `${labelClass} t-mid`, x, y: pos === 'bottom' ? Math.max(y0, y1) + 16 : Math.min(y0, y1) - 8, text: label }, el);
     } else {
       const pos = labelPos || 'end';
-      lab = S('text', { class: `t-small ${pos === 'end' ? 't-end' : ''}`, x: pos === 'end' ? Math.max(x0, x1) : Math.min(x0, x1), y: y - 7, text: label }, el);
+      lab = S('text', { class: `${labelClass} ${pos === 'end' ? 't-end' : ''}`, x: pos === 'end' ? Math.max(x0, x1) : Math.min(x0, x1), y: y - 7, text: label }, el);
     }
   }
   return { el, line: ln, label: lab };
@@ -583,8 +641,12 @@ export function axisBreak(g, { x = 0, y = 0, orient = 'h', size = 8 } = {}) {
 }
 
 // ------------------------------------------------------------------ labels
-export function directLabel(g, { x, y, text, sub, anchor = 'start', dx, dy = 0, key = null, color = C.ink2, leader = null, className = 't-label', halo = true } = {}) {
+export function directLabel(g, { x, y, text, sub, anchor = 'start', dx, dy = 0, key = null, color = C.ink2, leader = null, className, subClass, halo = true } = {}) {
   ensureStyles();
+  const plate = onPlate(g);
+  className ??= plate ? 'fk-name' : 't-label';
+  subClass ??= plate ? 'fk-gloss ck-axis-title' : 't-small';
+  const haloCls = plate ? ' fk-halo' : ' t-halo';
   const el = S('g', { class: 'ck-label' }, g);
   const off = dx ?? (anchor === 'middle' ? 0 : 8) * (anchor === 'end' ? -1 : 1);
   let tx = x + off;
@@ -599,9 +661,9 @@ export function directLabel(g, { x, y, text, sub, anchor = 'start', dx, dy = 0, 
     else S('line', { x1: kx, x2: kx + 14, y1: y + dy - 4.5, y2: y + dy - 4.5, strokeWidth: 2.5, strokeLinecap: 'round', style: `stroke:${color}` }, el);
     if (anchor !== 'end') tx += key === 'dot' ? 14 : 20;
   }
-  const cls = `${className}${halo ? ' t-halo' : ''}${anchor === 'end' ? ' t-end' : anchor === 'middle' ? ' t-mid' : ''}`;
+  const cls = `${className}${halo ? haloCls : ''}${anchor === 'end' ? ' t-end' : anchor === 'middle' ? ' t-mid' : ''}`;
   el.text = S('text', { class: cls, x: tx, y: y + dy, text }, el);
-  if (sub) el.sub = S('text', { class: `t-small${halo ? ' t-halo' : ''}${anchor === 'end' ? ' t-end' : anchor === 'middle' ? ' t-mid' : ''}`, x: tx, y: y + dy + 18, text: sub }, el);
+  if (sub) el.sub = S('text', { class: `${subClass}${halo ? haloCls : ''}${anchor === 'end' ? ' t-end' : anchor === 'middle' ? ' t-mid' : ''}`, x: tx, y: y + dy + 18, text: sub }, el);
   return el;
 }
 
@@ -618,6 +680,90 @@ export function placeLabels(list, { minGap = 18, min = -Infinity, max = Infinity
   }
   for (const r of items) r.it.y = r.y;
   return list;
+}
+
+// ------------------------------------------------------------------ text on the plate
+// Wrapped text measured in the page: the svg must be attached and its font loaded (focusStage waits
+// for Jost). A part is a string, or { text, href, label } for a link (a source number); a link never
+// breaks across lines.
+function fitLines(probe, parts, w) {
+  const tokens = [];
+  for (const p of [].concat(parts)) {
+    if (p == null || p === '') continue;
+    if (typeof p === 'string') { for (const word of p.split(/(\s+)/)) if (word) tokens.push({ text: word, space: /^\s+$/.test(word) }); }
+    else tokens.push({ ...p, text: String(p.text), space: false });
+  }
+  const width = (str) => {
+    probe.textContent = str;
+    let v = 0;
+    try { v = probe.getComputedTextLength(); } catch { /* not rendered */ }
+    return v || str.length * 6.6;
+  };
+  const out = [[]];
+  let cur = '';
+  for (const t of tokens) {
+    const line = out[out.length - 1];
+    if (t.space) { if (line.length) { line.push(t); cur += ' '; } continue; }
+    if (line.length && width(cur + t.text) > w) {
+      while (line.length && line[line.length - 1].space) line.pop();
+      out.push([t]); cur = t.text;
+    } else { line.push(t); cur += t.text; }
+  }
+  probe.textContent = '';
+  return out.filter((l) => l.length);
+}
+/**
+ * A wrapped block of text from (x, y) (first baseline), at most `w` wide. → { el, lines, height, bottom, set(parts) }.
+ * `max` keeps the first `max` lines (design the text to fit: nothing is truncated silently, a warning is logged).
+ */
+export function textBlock(g, { x = 0, y = 0, w = 300, text = '', className = 'fk-gloss', fill = null, lh = 17, anchor = 'start', max = Infinity } = {}) {
+  ensureStyles();
+  const el = S('text', { class: `${className}${anchor === 'end' ? ' t-end' : anchor === 'middle' ? ' t-mid' : ''}`, style: fill ? `fill:${fill}` : null }, g);
+  const api = {
+    el, lines: 0, height: 0, bottom: y,
+    set(parts) {
+      el.replaceChildren();
+      const probe = S('tspan', { x, y }, el);
+      let ls = fitLines(probe, parts, w);
+      probe.remove();
+      if (ls.length > max) { console.warn(`[chart] textBlock: ${ls.length} lines, room for ${max}`); ls = ls.slice(0, max); }
+      ls.forEach((line, i) => {
+        const row = S('tspan', { x, y: y + i * lh }, el);
+        let run = '';
+        const flush = () => { if (run) { S('tspan', { text: run }, row); run = ''; } };
+        for (const t of line) {
+          if (!t.href) { run += t.space ? ' ' : t.text; continue; }
+          flush();
+          const a = S('a', { href: t.href, class: 'ck-link', 'aria-label': t.label || null }, row);
+          S('tspan', { text: t.text }, a);
+        }
+        flush();
+      });
+      api.lines = ls.length;
+      api.height = ls.length * lh;
+      api.bottom = y + Math.max(0, ls.length - 1) * lh;
+      return api;
+    },
+  };
+  return api.set(text);
+}
+/**
+ * The finding: one line that states what the chart shows, with the unit under it (what is measured,
+ * in what). Top left of the plate. → { el, finding, unit, bottom, set(text) }; set() swaps the finding
+ * (per step, from onChange). `lines` reserves that many lines for the finding, so the unit and the
+ * plot never move.
+ */
+export function headline(g, { x = 0, y = 0, w = 600, text = '', unit = '', lines: reserve = 1, lh = 21 } = {}) {
+  ensureStyles();
+  const el = S('g', { class: 'ck-headline' }, g);
+  const finding = textBlock(el, { x, y, w, text, className: 'ck-finding', lh, max: reserve });
+  const uy = y + (reserve - 1) * lh + 21;
+  const unitB = unit ? textBlock(el, { x, y: uy, w, text: unit, className: 'ck-unit', lh: 16 }) : null;
+  return { el, finding, unit: unitB, bottom: unitB ? unitB.bottom : y + (reserve - 1) * lh, set: (t) => finding.set(t) };
+}
+/** The source line (FIGURE-AUDIT §4 rule 19): 12 px, type-3, wrapped; parts may hold links. → textBlock's handle */
+export function sourceLine(g, { x = 0, y = 0, w = 600, text = '', lh = 16 } = {}) {
+  return textBlock(g, { x, y, w, text, className: 'ck-src', lh });
 }
 
 // ------------------------------------------------------------------ rows
@@ -641,6 +787,7 @@ export function rows(g, {
   ensureStyles();
   const el = S('g', { class: 'ck-rows', role: 'group', 'aria-label': name }, g);
   let selected = null;
+  let pinned = null;       // the row chosen by a click, a tap, a key or the caller (hoverSelects: 'preview' returns to it)
   let focusId = null;
   const targetY = new Map();
   const labelX = x0 + labelW - labelPad;
@@ -649,7 +796,7 @@ export function rows(g, {
     const lines = Array.isArray(raw) ? raw.slice(0, 2) : wrapLines(String(raw), wrap);
     const text = lines.join(' ');
     const rg = S('g', { class: 'ck-row', role: 'button', tabindex: -1, 'aria-pressed': 'false', 'aria-label': ariaLabel ? ariaLabel(item) : text, 'data-id': item.id }, el);
-    const bandEl = S('rect', { class: 'ck-row__band', x: x0, y: 0, width: x1 - x0, height: rowH, rx: 4 }, rg);
+    const bandEl = S('rect', { class: 'ck-row__band', x: x0, y: 0, width: x1 - x0, height: rowH, rx: 4, 'data-fk-ground': onPlate(g) ? '' : null }, rg);
     const lab = S('text', { class: `ck-row__label t-end ${labelClass(item) || ''}`.trim(), x: labelX, y: rowH / 2 }, rg);
     if (lines.length === 1) { lab.setAttribute('dy', '0.35em'); lab.textContent = lines[0]; }
     else lines.forEach((ln, k) => S('tspan', { x: labelX, dy: k === 0 ? '-0.25em' : '1.15em', text: ln }, lab));
@@ -700,9 +847,10 @@ export function rows(g, {
     for (const r of recs) r.g.setAttribute('tabindex', r === cur ? 0 : -1);
   };
   const visual = () => [...recs].sort((a, b) => targetY.get(a.id) - targetY.get(b.id));
-  const select = (id, { silent = false } = {}) => {
+  const select = (id, { silent = false, hover = false } = {}) => {
     const r = id == null ? null : byId(id);
     const next = r && isSel(r) ? r.id : null;
+    if (!hover) pinned = next;
     if (next === selected) return;
     selected = next;
     paint();
@@ -718,10 +866,12 @@ export function rows(g, {
   };
 
   for (const r of recs) {
-    r.g.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse' && hoverSelects && isSel(r)) select(r.id); });
+    r.g.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse' && hoverSelects && isSel(r)) select(r.id, { hover: hoverSelects === 'preview' }); });
     r.g.addEventListener('click', () => { if (!isSel(r)) return; focusId = r.id; select(r.id); paint(); });
     r.g.addEventListener('focus', () => { focusId = r.id; });
   }
+  // 'preview': a hover shows a row only while the mouse is on the rows, then the pinned row (or none) returns
+  if (hoverSelects === 'preview') el.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse' && selected !== pinned) select(pinned, { hover: true }); });
   el.addEventListener('keydown', (e) => {
     const list = visual().filter(isSel);
     if (!list.length) return;

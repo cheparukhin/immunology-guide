@@ -56,6 +56,14 @@ Scratch files go under `tools/out/`, which is git-ignored.
 
 **Work cheaply.** `shot.mjs`, `check.mjs`, `stepper-check.mjs` and `measure-figures.mjs` write their full report to a file and print a short summary with its path; when something fails, read only the fields you need from that report, never all of it, and leave `--json` (the report on stdout) to scripts. Never block for more than about four minutes on one command (an agent's context is re-read in full after five idle minutes): run anything longer than a minute in the background and keep working, or wait in steps of four minutes at most with a progress check between them. `shot.mjs` shoots states in parallel, so run one `shot.mjs` at a time. After a fix, reshoot the states the fix touched (`--state a,b`); shoot the whole set once, at the end.
 
+## Charts
+A chart figure follows everything above, with these differences:
+- It is drawn with `shared/chart.js` in its plate style, `chartRoot(root, { plate: true })`, inside `focusStage` (`docs/shared/chart.md` §0a). Read `FIGURE-AUDIT.md` §4, rule 20 and "Charts", and the two reference modules: `ch07-evidence.js` (rows) and `ch08-tail.js` (lines over time).
+- Colour comes from `SERIES` and the `C` tokens, sizes from `MARK`: no ink or measure of your own. The subject takes series 1; the rest is `C.context` unless it is a second subject.
+- The stage states the finding (`headline()`), names its marks and their values, and ends in the footnotes and the source line (`sourceLine()`). No legend box, no `chartFrame`, no HTML inside the stage.
+- The data block is copied from the draft. Check every plotted value against it; a restyle moves none.
+- The states file covers each step, each control setting, a selected row or series, a named point and the moves back. Use selectors that exist on `main` too, so that `--compare main` shoots the same states.
+
 ## Fixing an accuracy review
 Apply every MUST-FIX and SHOULD-FIX item, picture and labels alike; caption changes go into the draft. If you think an item is wrong, say why instead of applying it. Then repeat the verify loop on the changed states.
 

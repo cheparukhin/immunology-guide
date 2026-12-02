@@ -58,8 +58,14 @@ Cancers that arise from mutated self proteins are harder for T cells to detect, 
 title: Which cancers rise when immunity falls
 goal: After using this, the reader understands that suppressing the immune system raises the risk of infection-driven cancers dramatically while most common cancers barely change — evidence that immunosurveillance is real, and clearest for cells that display truly foreign peptides.
 kind: chart
-stage: light
+stage: focus
+caption: Selected cancers: 32 types were significantly raised, including some with no known infectious cause (for example salivary-gland and bile-duct cancers, and some leukemias). Common skin squamous-cell carcinomas are not recorded by US cancer registries; other studies find them tens of times more common in transplant recipients.
 spec: |
+  FOCUS CHART STYLE (FIGURE-AUDIT §4, Charts): drawn on the cream plate. Where the layout notes below differ, the
+  style rules win: the finding and the unit stand top left in place of an axis title, each mark has a stem from the
+  1× line and its value beside it at every width, the key sits in the plate, and the details of a row appear in the
+  plate's right column on wide stages and in the info card under the stage on narrow ones.
+
   ROUND 2 CHANGES (for the builder already working from the round-1 spec): (a) marker colors follow FIGURE-AUDIT §4.20
   — the infection group and the artifact row use the chart token --chart-1 instead of the virus entity color (shapes
   unchanged: filled circle; dashed hollow circle); (b) the row card is ctx.ui.infoCard (beside the stage on desktop,
@@ -83,11 +89,9 @@ spec: |
     ("2.1×", "0.9×"), whole numbers at 10 and above ("61×").
   - The uncertainty range (95% confidence interval) is NOT drawn by default. When a row is selected, draw it as a
     thin horizontal whisker with end caps, and show it in the card as "likely range a–b×".
-  - Source line under the chart (ink-3, 12 px), verbatim: "Data: Engels et al., JAMA 2011 — 175,732 US organ
-    transplants, 1987–2008. Selected cancers: 32 types were significantly raised, including some with no known
-    infectious cause (for example salivary-gland and bile-duct cancers, and some leukemias). Common skin squamous-cell
-    carcinomas are not recorded by US cancer registries; other studies find them tens of times more common in
-    transplant recipients."
+  - Source line at the foot of the plate (type-3, 12 px), verbatim: "Data: Engels et al., JAMA 2011 — 175,732 US organ
+    transplants, 1987–2008." The note on which cancers were selected is the figure's caption (the `caption:` above),
+    shown under the figure at every width.
 
   ENCODING BY CAUSE (step 3 onward; never color alone):
   - "Linked to a known infection": filled circle in chart token --chart-1 (≥3:1 contrast on the light stage).

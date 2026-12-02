@@ -365,17 +365,16 @@
   },
   "ch07-evidence": {
     "desktop": {
-      "aspect": 1.0528,
-      "extra": 12,
-      "side": 304
+      "aspect": 1.6941,
+      "extra": 60
     },
     "mobile": {
-      "aspect": 0.4959,
-      "extra": 225
+      "aspect": 0.3628,
+      "extra": 67
     },
     "tablet": {
-      "aspect": 1.0259,
-      "extra": 49
+      "aspect": 0.7853,
+      "extra": 66
     }
   },
   "ch07-immunoediting": {
@@ -437,16 +436,16 @@
   },
   "ch08-tail": {
     "desktop": {
-      "aspect": 1.693,
-      "extra": 12
+      "aspect": 1.8344,
+      "extra": 81
     },
     "mobile": {
-      "aspect": 0.8041,
-      "extra": 550
+      "aspect": 0.341,
+      "extra": 133
     },
     "tablet": {
-      "aspect": 0.7291,
-      "extra": 12
+      "aspect": 0.6148,
+      "extra": 80
     }
   },
   "ch08-two-brakes": {

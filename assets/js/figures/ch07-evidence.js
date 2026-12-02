@@ -1,11 +1,18 @@
-// ch07-evidence — "Which cancers rise when immunity falls"
-// Real data (Engels et al., JAMA 2011, Table 2): standardized incidence ratios
-// of selected cancers in ~176,000 US organ-transplant recipients, on a log
-// scale. A three-step reveal (overall → uneven spread → grouped by cause),
-// then free exploration: tap/hover/keyboard rows for a detail card with the
-// 95% range, the cause and notes. Built on shared/chart.js.
-import { C, fmt, scale, chartRoot, axis, threshold, marker, markerPath, whisker, rows, chartFrame, legendHTML, tweenTo } from './shared/chart.js';
+// ch07-evidence — "Which cancers rise when immunity falls" (Figure 7.1)
+//
+// Real data (Engels et al., JAMA 2011, Table 2): standardized incidence ratios of selected cancers in
+// about 176,000 US organ-transplant recipients, on a log scale. A three-step reveal (overall → uneven
+// spread → grouped by cause), then free exploration: hover, tap or use the keyboard on a row for its
+// 95% range, cause and notes.
+//
+// A reference chart of the Focus chart style (FIGURE-AUDIT §4, Charts; docs/shared/chart.md): the
+// finding and the unit top left, a stem from "no change" to each mark so a rise is a length, values
+// on the marks, the subject group in the first series ink and the rest in umber, the source line at
+// the foot of the plate. Captions are the draft's steps (ctx.steps).
+import * as F from '../focus/index.js';
+import { C, MARK, fmt, scale, chartRoot, axis, threshold, marker, markerPath, whisker, rows, headline, sourceLine, textBlock, tweenTo } from './shared/chart.js';
 
+const ID = 'ch07-evidence';
 const SRC_ENGELS = 'Engels 2011 (<em>JAMA</em>), Table 2';
 const SRC_JIN = 'Jin 2024 (<em>Lancet Oncol</em>)';
 
@@ -38,9 +45,19 @@ const DATA = [
   { id: 'breast', label: 'Breast', v: 0.85, lo: 0.77, hi: 0.93, group: 'none', cause: 'No established infectious cause',
     note: 'Slightly below 1×, partly because people are screened for cancer before a transplant. Not raised in people living with HIV either (Jin 2024).' },
 ];
-const SOURCE = 'Data: Engels et al., JAMA 2011 — 175,732 US organ transplants, 1987–2008. Selected cancers: 32 types were significantly raised, including some with no known infectious cause (for example salivary-gland and bile-duct cancers, and some leukemias). Common skin squamous-cell carcinomas are not recorded by US cancer registries; other studies find them tens of times more common in transplant recipients.';
+// The source line on the plate. The note on which cancers were selected is the figure's caption (draft).
+const SOURCE = 'Data: Engels et al., JAMA 2011 — 175,732 US organ transplants, 1987–2008.';
+const UNIT = 'Cancers in organ-transplant recipients: times as common as in the general population';
+const SCALE_NOTE = 'Each gridline to the right is a bigger multiple.';
 const HEADERS = { infection: 'Linked to a known infection', none: 'No established infectious cause' };
 const LEGEND_DAGGER = '† mostly cancers found in the removed liver — tap for details';
+const HINT = 'Hover over or tap any row to see its likely range, its cause and notes.';
+// The one line each step's picture states (the captions carry the story).
+const FINDINGS = [
+  'Cancer overall: about twice as common',
+  'The rise is uneven: from none to about 60 times',
+  'The biggest rises are mostly in cancers linked to infections',
+];
 
 const byValue = (a, b) => b.v - a.v;
 const OTHERS = DATA.filter((d) => d.id !== 'all');
@@ -48,329 +65,390 @@ const ORDER_VALUE = ['all', ...[...OTHERS].sort(byValue).map((d) => d.id)];
 const INFECTION = [...OTHERS.filter((d) => d.group === 'infection').sort(byValue), DATA.find((d) => d.id === 'liver')].map((d) => d.id);
 const NONE = OTHERS.filter((d) => d.group === 'none').sort(byValue).map((d) => d.id);
 const SPOT = ['breast', 'prostate'];
-const PULSE = [1, 2, 5, 10];
+const TEACH = [2, 5, 10, 20, 50, 100];       // the scale's multiples, shown one after another in step 1
 
 const LAYOUTS = {
-  wide: { w: 760, labelW: 190, px0: 206, px1: 712, top: 50, rowH: 30, headerH: 30, ruleGap: 10, groupGap: 8, wrap: 0,
-    tickLabels: null, values: true },
-  compact: { w: 360, labelW: 106, px0: 116, px1: 344, top: 50, rowH: 36, headerH: 28, ruleGap: 10, groupGap: 8, wrap: 12,
-    tickLabels: [0.5, 1, 10, 100], values: false },
+  desktop: { w: 1152, h: 680 },
+  tablet: { w: 600, h: 764 },
+  compact: { w: 328, h: 904 },
 };
+// m: margin. nameX: right edge of the row names. px0–px1: the plot. panel: the details column.
+const GEO = {
+  desktop: { m: 36, headY: 50, headW: 720, headLines: 1, nameX: 250, px0: 270, px1: 748, top: 140, rowH: 28, headerH: 28, wrap: 0,
+    ticks: null, values: 46, panel: { x: 812, w: 304 } },
+  tablet: { m: 20, headY: 40, headW: 560, headLines: 1, nameX: 176, px0: 192, px1: 548, top: 124, rowH: 30, headerH: 28, wrap: 0,
+    ticks: null, values: 34, panel: null },
+  compact: { m: 14, headY: 32, headW: 300, headLines: 2, nameX: 108, px0: 120, px1: 290, top: 148, rowH: 36, headerH: 28, wrap: 12,
+    ticks: [0.5, 1, 10, 100], values: 26, panel: null },
+};
+const RULE_GAP = 10; const GROUP_GAP = 8;
 
 const CSS = `
-[data-figure="ch07-evidence"] .ev-key { display: grid; grid-template-rows: 1fr; }
-[data-figure="ch07-evidence"] .ev-phone { flex: 1 1 100%; display: flex; flex-direction: column; gap: 14px; min-width: 0;
-  --fg: var(--ink); --fg-2: var(--ink-2); --fg-3: var(--ink-3); --line: var(--rule-strong); --grid: var(--chart-grid); --halo: var(--surface); --stage-focus: var(--accent); }
-[data-figure="ch07-evidence"] .ev-key__in { min-height: 0; overflow: hidden; display: flex; flex-direction: column; gap: 14px; }
-[data-figure="ch07-evidence"] .ev-sort.is-off { visibility: hidden; }
-[data-figure="ch07-evidence"] svg .ev-val { font-variant-numeric: tabular-nums; }
-[data-figure="ch07-evidence"] svg .ev-val.is-dagger { font-style: italic; }
-[data-figure="ch07-evidence"] svg .ev-q { font-weight: 600; fill: var(--fg-3); }
-[data-figure="ch07-evidence"] svg .ev-head { font-weight: 650; }
+[data-figure="${ID}"] .ev-sort.is-off { visibility: hidden; }
+[data-figure="${ID}"] svg .ev-val.is-dagger { font-style: italic; }
+[data-figure="${ID}"] svg .ev-q { font-weight: 600; }
 `;
 function injectCSS() {
-  if (document.getElementById('ch07-evidence-css')) return;
+  if (document.getElementById(`${ID}-css`)) return;
   const s = document.createElement('style');
-  s.id = 'ch07-evidence-css';
+  s.id = `${ID}-css`;
   s.textContent = CSS;
   document.head.append(s);
 }
 
-const causeMarker = (d) => {
-  if (d.group === 'all') return { shape: 'square', color: C.ink, fill: true };
-  if (d.group === 'infection') return { shape: 'circle', color: C.s1, fill: true };
-  if (d.group === 'artifact') return { shape: 'circle', color: C.s1, fill: false, dash: '2.4 1.9', width: 1.6 };
-  return { shape: 'diamond', color: C.ink2, fill: false, width: 1.5 };
+// The cause encoding (shape and ink together, never ink alone). The infection group is the subject.
+const causeMark = (d) => {
+  if (d.group === 'all') return { shape: 'square', color: C.ink, fill: true, r: 5.5, stem: C.ink, sw: MARK.stem.subject };
+  if (d.group === 'infection') return { shape: 'circle', color: C.s1, fill: true, r: MARK.point.subject, stem: C.s1, sw: MARK.stem.subject };
+  if (d.group === 'artifact') return { shape: 'circle', color: C.s1, fill: false, dash: '2.4 1.9', width: 1.8, r: MARK.point.subject, stem: C.s1, sw: MARK.stem.context, sdash: '2.4 2.4' };
+  return { shape: 'diamond', color: C.s5, fill: false, width: 1.6, r: MARK.point.series, stem: C.context, sw: MARK.stem.context };
 };
 
-export default function mount(fig, ctx) {
+export default async function mount(fig, ctx) {
   injectCSS();
   const { gsap } = ctx;
-  const F = chartFrame(ctx, {
-    source: SOURCE,
-    cardHint: 'Hover over or tap any row to see its likely range, its cause and notes.',
-  });
-
-  let L = LAYOUTS.wide;
+  let G = GEO.desktop;
   let sortMode = 'cause';
-  let svg = null;
-  let el = {};          // everything the steps animate (rebuilt on re-layout)
+  let el = {};          // everything the steps animate (refilled by draw)
   let stepper = null;
   let step = -1;
+  let selected = null;
+
+  // The details: in the plate's right column on the desktop layout, the foundation's card under the
+  // stage on narrower ones.
+  const card = ctx.ui.infoCard({ placement: 'below', empty: null, closable: true });
+  card.el.classList.add('ck-info');
+  card.el.querySelector('.info-card__close')?.addEventListener('click', () => select(null), { signal: ctx.signal });
 
   // ---------------------------------------------------------------- layout maths
   function causeLayout() {
-    const pos = { all: L.top };
-    let y = L.top + L.rowH + L.ruleGap;
+    const pos = { all: G.top };
+    let y = G.top + G.rowH + RULE_GAP;
     const heads = {};
-    heads.infection = y; y += L.headerH;
-    for (const id of INFECTION) { pos[id] = y; y += L.rowH; }
-    y += L.groupGap;
-    heads.none = y; y += L.headerH;
-    for (const id of NONE) { pos[id] = y; y += L.rowH; }
+    heads.infection = y; y += G.headerH;
+    for (const id of INFECTION) { pos[id] = y; y += G.rowH; }
+    y += GROUP_GAP;
+    heads.none = y; y += G.headerH;
+    for (const id of NONE) { pos[id] = y; y += G.rowH; }
     return { pos, heads, bottom: y };
   }
   function valueLayout() {
     const { bottom } = causeLayout();
-    const start = L.top + L.rowH + L.ruleGap;
+    const start = G.top + G.rowH + RULE_GAP;
     const sp = (bottom - start) / OTHERS.length;
-    const pos = { all: L.top };
-    ORDER_VALUE.slice(1).forEach((id, k) => { pos[id] = start + k * sp + (sp - L.rowH) / 2; });
+    const pos = { all: G.top };
+    ORDER_VALUE.slice(1).forEach((id, k) => { pos[id] = start + k * sp + (sp - G.rowH) / 2; });
     return { pos, bottom };
   }
 
   // ---------------------------------------------------------------- draw
-  function draw() {
-    const prevSel = el.R?.selected ?? null;
-    F.main.replaceChildren();
-    const { bottom } = causeLayout();
-    const axisY = bottom + 8;
-    const H = axisY + (L.values ? 78 : 112);
-    svg = ctx.createSVG({
-      viewBox: `0 0 ${L.w} ${H}`, parent: F.main, interactive: true,
-      label: 'Dot chart: how many times more common each cancer was in transplant recipients than in the general population. Tab to the rows, use the arrow keys to move and Enter for details.',
-    });
-    const g = chartRoot(svg);
-    const x = scale({ type: 'log', domain: [0.5, 100], range: [L.px0, L.px1] });
-    const ticks = x.ticks([1, 2, 5]);
-    const label = (v) => (v === 0.5 ? '½×' : `${v}×`);
-    const gridTop = L.top - 6;
+  function keyRows(parent, x, y, w) {
+    const g = F.g(parent, { class: 'ev-key' });
+    const items = [
+      { mk: causeMark({ group: 'infection' }), text: HEADERS.infection },
+      { mk: causeMark({ group: 'none' }), text: HEADERS.none },
+      { mk: causeMark({ group: 'artifact' }), text: LEGEND_DAGGER },
+    ];
+    let ky = y;
+    for (const it of items) {
+      const { mk } = it;
+      F.el('path', { d: markerPath(mk.shape, 4.6), transform: `translate(${x + 6} ${ky - 4.5})`,
+        style: mk.fill ? `fill:${mk.color}` : `fill:none;stroke:${mk.color};stroke-width:1.6`, 'stroke-dasharray': mk.dash || null }, g);
+      const b = textBlock(g, { x: x + 20, y: ky, w: w - 20, text: it.text, className: 'ck-unit', lh: 16 });
+      ky = b.bottom + 20;
+    }
+    return { g, bottom: ky - 20 };
+  }
 
-    // Axes: tick labels on top (near the first rows) and at the bottom with title and note.
-    const ax = axis(g, { scale: x, orient: 'bottom', at: axisY, ticks, format: label, labels: L.tickLabels || true, grid: [gridTop, axisY], tickSize: 4,
-      title: L.values ? 'Times as common as in the general population' : ['Times as common as in', 'the general population'],
-      note: L.values ? 'Each gridline to the right is a bigger multiple.' : ['Each gridline to the right', 'is a bigger multiple.'] });
-    const axTop = axis(g, { scale: x, orient: 'top', at: gridTop, ticks, format: label, labels: L.tickLabels || true, line: false, tickSize: 0, labelOffset: 8 });
-    const ref = threshold(g, { x: x(1), y0: gridTop, y1: axisY, strong: true, color: C.axis });
-    // "no change" sits just above the top "1×" label.
-    const noChange = ctx.svg('text', { class: 't-small t-mid t-muted', x: x(1), y: gridTop - 26, text: 'no change' }, g);
+  function draw(root, L) {
+    G = GEO[L.name];
+    const wide = !!G.panel;
+    card.el.style.display = wide ? 'none' : '';
+    const ck = chartRoot(root, { plate: true });
+    const cl = causeLayout();
+    const axisY = cl.bottom + 8;
+    const gridTop = G.top - 6;
+    const x = scale({ type: 'log', domain: [0.5, 100], range: [G.px0, G.px1] });
+    const tickText = (v) => (v === 0.5 ? '½×' : `${v}×`);
 
-    // Pulse overlays for step 1 (1× → 2× → 5× → 10×).
-    const pulseG = ctx.svg('g', { class: 'ev-pulse', 'aria-hidden': 'true' }, g);
-    const pulses = PULSE.map((v) => ctx.svg('line', { x1: x(v), x2: x(v), y1: gridTop, y2: axisY, style: `stroke:${C.accent};stroke-width:2;opacity:0`, 'stroke-linecap': 'round' }, pulseG));
-    const pulseLabels = PULSE.map((v) => axTop.ticks.find((t) => t.value === v)?.label).filter(Boolean);
+    const head = headline(ck, { x: G.m, y: G.headY, w: G.headW, text: FINDINGS[Math.max(0, step)], unit: UNIT, lines: G.headLines });
+
+    // The scale: gridlines with their multiples on top, a heavier rule at "no change".
+    const ax = axis(ck, { scale: x, orient: 'top', at: gridTop, ticks: x.ticks([1, 2, 5]), format: tickText, labels: G.ticks || true,
+      grid: [gridTop, axisY], line: false, tickSize: 0, labelOffset: 8 });
+    F.el('line', { class: 'ck-axis', x1: G.px0, x2: G.px1, y1: axisY, y2: axisY }, ck);
+    threshold(ck, { x: x(1), y0: gridTop, y1: axisY, strong: true, color: C.axis });
+    F.text(ck, x(1), gridTop - 26, 'no change', 'fk-gloss', { anchor: 'middle', fill: F.INK.type2 });
+    F.text(ck, G.px1, axisY + 20, SCALE_NOTE, 'fk-note', { anchor: 'end', fill: F.INK.type3 });
+    const teach = TEACH.map((v) => ax.ticks.find((t) => t.value === v)).flatMap((t) => [t.grid, t.label].filter(Boolean));
 
     // Rule under "All cancers".
-    const ruleY = L.top + L.rowH + L.ruleGap / 2;
-    ctx.svg('line', { class: 'ck-axis', x1: 0, x2: L.px1, y1: ruleY, y2: ruleY, style: 'opacity:0.5' }, g);
+    const ruleY = G.top + G.rowH + RULE_GAP / 2;
+    F.el('line', { x1: G.m, x2: G.px1, y1: ruleY, y2: ruleY, stroke: F.INK.frame, 'stroke-width': 1 }, ck);
 
-    // Group headers (step 3), each with its legend key.
-    const cl = causeLayout();
-    const headG = ctx.svg('g', { class: 'ev-heads' }, g);
+    // Group headers (step 3), each with its mark.
+    const headG = F.g(ck, { class: 'ev-heads' });
     const heads = Object.entries(HEADERS).map(([key, text]) => {
-      const hg = ctx.svg('g', { transform: `translate(0 ${cl.heads[key] + L.headerH / 2 + 2})` }, headG);
-      const mk = causeMarker({ group: key });
-      ctx.svg('path', { d: markerPath(mk.shape, 4.5), transform: 'translate(6 -4)', style: mk.fill ? `fill:${mk.color}` : `fill:none;stroke:${mk.color};stroke-width:1.5` }, hg);
-      ctx.svg('text', { class: 't-caps t-halo ev-head', x: 18, y: 0, text }, hg);
+      const hg = F.g(headG, { transform: `translate(0 ${cl.heads[key] + G.headerH / 2 + 5})` });
+      const mk = causeMark({ group: key });
+      F.el('path', { d: markerPath(mk.shape, 4.6), transform: `translate(${G.m + 6} -4.5)`,
+        style: mk.fill ? `fill:${mk.color}` : `fill:none;stroke:${mk.color};stroke-width:1.6` }, hg);
+      F.text(hg, G.m + 20, 0, text, 'fk-caps fk-halo', { fill: key === 'infection' ? C.s1 : F.INK.type2 });
       return hg;
     });
 
     // Rows.
-    const R = rows(g, {
+    const bandX0 = G.m - 8;
+    const R = rows(ck, {
       items: ORDER_VALUE.map((id) => DATA.find((d) => d.id === id)),
-      x0: 0, x1: L.w, top: L.top, rowH: L.rowH, labelW: L.labelW, wrap: L.wrap,
-      label: (d) => (d.id === 'liver' && !L.values ? 'Liver †' : d.label),
+      x0: bandX0, x1: G.px1 + G.values, top: G.top, rowH: G.rowH, labelW: G.nameX - bandX0 + 12, wrap: G.wrap,
+      label: (d) => d.label,
       labelClass: (d) => (d.id === 'all' ? 'is-strong' : ''),
       ariaLabel: (d) => `${d.label}: about ${fmt.times(d.v).replace('×', ' times')} as common`,
       name: 'Cancers',
       selectable: (d) => step >= 1 || d.id === 'all',
-      onSelect: (d) => showDetails(d),
+      hoverSelects: 'preview',
+      onSelect: (d) => select(d?.id ?? null, { fromRows: true }),
     });
+    if (G.wrap) root.style.setProperty('--ck-row-fs', '14px'); else root.style.removeProperty('--ck-row-fs');
 
     const recs = {};
     for (const r of R.rows) {
       const d = r.item;
       const rec = { d, row: r };
       const c = r.content;
-      rec.spot = SPOT.includes(d.id)
-        ? ctx.svg('rect', { x: 0, y: -L.rowH / 2 + 2, width: L.px1 + (L.values ? 34 : 8), height: L.rowH - 4, rx: 4, style: `fill:${C.accent};fill-opacity:0.08;opacity:0` }, c)
-        : null;
-      rec.whisker = ctx.svg('g', { class: 'ev-whisker' }, c);
+      const x1 = x(1); const xv = x(d.v);
+      if (SPOT.includes(d.id)) {
+        // a flat band behind the whole row (under its name), and the words that say what it marks
+        const bandEl = F.el('rect', { x: bandX0, y: 0, width: G.px1 + G.values - bandX0, height: G.rowH, 'data-fk-ground': '', style: `fill:${C.band}` });
+        r.g.insertBefore(bandEl, r.label);
+        const words = F.text(c, xv + 50, 4.5, 'did not rise', 'ck-val is-strong fk-halo');
+        words.style.stroke = C.band;        // the halo takes the band's tone, so the gridlines stop short of the words
+        rec.spot = [bandEl, words];
+      }
+      rec.whisker = F.g(c, { class: 'ev-whisker' });
       if (d.id !== 'all') {
-        rec.q = ctx.svg('text', { class: 't-small t-mid t-halo ev-q', x: x(1), y: 0, dy: '0.35em', text: '?' }, c);
-        rec.neutral = marker(c, { x: x(1), r: 5, color: C.ink2 });
+        rec.q = F.text(c, x1 + 9, 4.5, '?', 'fk-gloss ev-q', { fill: F.INK.type3 });
+        // the neutral mark of step 2: a stem that grows from "no change" and a dot on its end
+        rec.neutral = F.g(c);
+        rec.nStem = F.el('line', { x1, x2: x1, y1: 0, y2: 0, 'stroke-linecap': 'butt', style: `stroke:${C.context};stroke-width:${MARK.stem.context}` }, rec.neutral);
+        rec.nDot = marker(rec.neutral, { x: x1, r: MARK.point.series, color: C.ink2 });
       }
-      const mk = causeMarker(d);
-      rec.cause = marker(c, { ...mk, x: x(d.v), r: d.group === 'all' ? 5.5 : 5 });
-      if (L.values) {
-        const vx = x(d.v) + 10;
-        rec.vx = vx;
-        rec.val = ctx.svg('text', { class: 't-small t-halo ev-val', x: vx, y: 0, dy: '0.35em', text: fmt.times(d.v) }, c);
-        if (d.id === 'liver') rec.val2 = ctx.svg('text', { class: 't-small t-halo ev-val is-dagger', x: vx, y: 0, dy: '0.35em', text: `${fmt.times(d.v)}†` }, c);
-      }
+      const mk = causeMark(d);
+      rec.cause = F.g(c);
+      F.el('line', { x1, x2: xv, y1: 0, y2: 0, 'stroke-dasharray': mk.sdash || null, style: `stroke:${mk.stem};stroke-width:${mk.sw}` }, rec.cause);
+      marker(rec.cause, { shape: mk.shape, color: mk.color, fill: mk.fill, dash: mk.dash, width: mk.width, x: xv, r: mk.r });
+      rec.vx = xv + 11;
+      rec.val = F.text(c, rec.vx, 4.5, fmt.times(d.v), `ck-val ev-val fk-halo${d.id === 'all' ? ' is-strong' : ''}`);
+      if (d.id === 'liver') rec.val2 = F.text(c, rec.vx, 4.5, `${fmt.times(d.v)}†`, 'ck-val ev-val is-dagger fk-halo');
       recs[d.id] = rec;
     }
-    el = { svg, g, x, R, recs, heads, pulses, pulseLabels, ax, axTop, ref, noChange };
-    if (prevSel) R.select(prevSel, { silent: true });
-    if (prevSel) drawWhisker(prevSel);
+
+    // Key and details: the right column on the desktop layout; the key under the chart otherwise.
+    let key; let panel = null; let hint = null; let slotHint = null; let srcY;
+    if (wide) {
+      const px = G.panel.x;
+      F.el('line', { x1: px - 30, x2: px - 30, y1: gridTop, y2: axisY, stroke: F.INK.frame, 'stroke-width': 1 }, ck);
+      key = keyRows(ck, px, axisY - 78, G.panel.w);
+      panel = F.g(ck, { class: 'ev-panel' });
+      hint = textBlock(ck, { x: px, y: G.top + 14, w: G.panel.w, text: HINT, className: 'ck-unit', lh: 17 });
+      srcY = axisY + 44;
+    } else {
+      // One slot under the plot: the hint while the marks are still alike, the key once they take their cause.
+      slotHint = textBlock(ck, { x: G.m, y: axisY + 48, w: L.w - 2 * G.m, text: HINT, className: 'ck-unit', lh: 17 }).el;
+      key = keyRows(ck, G.m, axisY + 48, L.w - 2 * G.m);
+      srcY = key.bottom + 28;
+    }
+    sourceLine(ck, { x: G.m, y: srcY, w: (wide ? G.px1 : L.w - G.m) - G.m, text: SOURCE });
+
+    el = { root, ck, x, R, recs, heads, teach, head, key: key.g, panel, hint: hint?.el || null, slotHint, axisY };
+    if (selected) R.select(selected, { silent: true });
+    showDetails(selected);
   }
 
   // ---------------------------------------------------------------- selection
   function drawWhisker(id) {
     for (const rec of Object.values(el.recs)) {
       rec.whisker.replaceChildren();
-      if (rec.val) rec.val.setAttribute('x', rec.vx);
+      rec.val.setAttribute('x', rec.vx);
       if (rec.val2) rec.val2.setAttribute('x', rec.vx);
     }
     if (!id) return;
     const rec = el.recs[id];
     const { d } = rec;
-    whisker(rec.whisker, { x0: el.x(d.lo), x1: el.x(d.hi), y: 0, cap: 9, color: C.ink2, width: 1.5 });
+    whisker(rec.whisker, { x0: el.x(d.lo), x1: el.x(d.hi), y: 0, cap: 11, color: C.ink, width: 1.6 });
     const vx = Math.max(rec.vx, el.x(d.hi) + 9);
-    if (rec.val) rec.val.setAttribute('x', vx);
+    rec.val.setAttribute('x', vx);
     if (rec.val2) rec.val2.setAttribute('x', vx);
   }
-  function showDetails(d) {
-    drawWhisker(d?.id || null);
-    if (!d) { F.card.hide({ silent: true }); return; }
+  function drawPanel(d) {
+    const { panel } = el;
+    panel.replaceChildren();
+    F.setAlpha(el.hint, d ? 0 : 1);
+    if (!d) return;
+    const { x, w } = G.panel;
+    let y = G.top + 14;
+    F.text(panel, x, y, d.label, 'fk-head');
+    y += 26;
+    F.text(panel, x, y, 'About', 'fk-caps', { fill: F.INK.type2 });
+    y += 42;
+    const big = F.text(panel, x, y, fmt.times(d.v), 'fk-read');
+    let bw = 0;
+    try { bw = big.getComputedTextLength(); } catch { /* not rendered */ }
+    bw = bw || fmt.times(d.v).length * 22;
+    F.text(panel, x + bw + 12, y - 18, 'as common', 'fk-name');
+    F.text(panel, x + bw + 12, y, `likely range ${fmt.range(d.lo, d.hi)}`, 'fk-gloss fk-num', { fill: F.INK.type2 });
+    y += 32;
+    if (d.cause) {
+      F.text(panel, x, y, 'Cause', 'fk-caps', { fill: F.INK.type2 });
+      y = textBlock(panel, { x, y: y + 19, w, text: d.cause, className: 'fk-gloss', lh: 17 }).bottom + 28;
+    }
+    if (d.note) {
+      F.text(panel, x, y, 'Note', 'fk-caps', { fill: F.INK.type2 });
+      y = textBlock(panel, { x, y: y + 19, w, text: d.note, className: 'fk-gloss', lh: 17 }).bottom + 26;
+    }
     const jin = /Jin 2024/.test(d.note || '');
-    F.card.show({
+    sourceLine(panel, { x, y, w, text: `Source: Engels 2011 (JAMA), Table 2${jin ? '; Jin 2024 (Lancet Oncol)' : ''}. Likely range: the 95% confidence interval.` });
+  }
+  function showDetails(id) {
+    const d = id ? DATA.find((q) => q.id === id) : null;
+    drawWhisker(id);
+    // With nothing selected, the first step's panel reads out the one row it shows.
+    if (G.panel) { drawPanel(d || (step <= 0 ? DATA[0] : null)); return; }
+    if (!d) { card.hide(); return; }
+    const jin = /Jin 2024/.test(d.note || '');
+    card.show({
       title: d.label,
-      lines: [
-        `About ${fmt.times(d.v)} as common <span class="k">(likely range ${fmt.range(d.lo, d.hi)})</span>`,
-        ...(d.cause ? [`<span class="k">Cause:</span> ${d.cause}`] : []),
-      ],
-      note: d.note ? `<span class="k">Note:</span> ${d.note}` : null,
-      source: `Source: ${SRC_ENGELS}${jin ? `; ${SRC_JIN}` : ''}. Likely range: the 95% confidence interval.`,
-    }, { onClose: () => { el.R.select(null, { silent: true }); drawWhisker(null); } });
+      body: [
+        `<p class="ck-info__line">About ${fmt.times(d.v)} as common <span class="k">(likely range ${fmt.range(d.lo, d.hi)})</span></p>`,
+        d.cause ? `<p class="ck-info__line"><span class="k">Cause:</span> ${d.cause}</p>` : '',
+        d.note ? `<p class="ck-info__note"><span class="k">Note:</span> ${d.note}</p>` : '',
+        `<p class="ck-info__src">Source: ${SRC_ENGELS}${jin ? `; ${SRC_JIN}` : ''}. Likely range: the 95% confidence interval.</p>`,
+      ].join(''),
+    });
+  }
+  function select(id, { fromRows = false } = {}) {
+    if (id === selected && fromRows) return;
+    selected = id;
+    if (!fromRows) el.R.select(id, { silent: true });
+    showDetails(id);
+    if (id && G.panel) {
+      const d = DATA.find((q) => q.id === id);
+      ctx.announce(`${d.label}: about ${fmt.times(d.v)} as common, likely range ${fmt.range(d.lo, d.hi)}.${d.cause ? ` Cause: ${d.cause}.` : ''}${d.note ? ` ${d.note}` : ''}`);
+    }
   }
 
-  // ---------------------------------------------------------------- legend + sort (appear at step 3)
-  // One block under the chart that unfolds at step 3 (so nothing above the chart
-  // ever moves, and steps 1–2 carry no empty reserved space).
-  const keyIn = ctx.h('div', { class: 'ev-key__in' });
-  const key = ctx.h('div', { class: 'ev-key' }, keyIn);
-  keyIn.append(legendHTML([
-    { shape: 'circle', color: C.s1, label: HEADERS.infection },
-    { shape: 'diamond', fill: false, color: C.ink2, label: HEADERS.none },
-    { shape: 'circle', fill: false, dash: '2.4 1.9', color: C.s1, label: LEGEND_DAGGER },
-  ]));
+  // ---------------------------------------------------------------- sort (unlocked at step 3)
   const sortWrap = ctx.h('div', { class: 'ev-sort is-off' });
-  keyIn.append(sortWrap);
-  F.main.after(key);
-  // Phones (POLISH, foundation S2): the long source paragraph and the step-3 legend/sort block move
-  // after the caption, so the stepper sits right under the chart. Both stay visible (rule 19).
-  const sourceEl = ctx.stage.querySelector('.ck-source');
-  const phoneBox = ctx.h('div', { class: 'ev-phone ck ck--light' });
-  function placeParts(c) {
-    if (c) { phoneBox.append(key, sourceEl); if (!phoneBox.isConnected) ctx.controls.append(phoneBox); }
-    else { F.main.after(key); key.after(sourceEl); phoneBox.remove(); }
-  }
+  ctx.controls.append(sortWrap);
   const sortCtl = ctx.ui.segmented({
     label: 'Sort', parent: sortWrap, value: 'cause',
     options: [{ value: 'size', label: 'By size' }, { value: 'cause', label: 'By cause' }],
     onChange: (v) => {
       sortMode = v;
-      applyStep3({ duration: 0.7 });
-      gsap.delayedCall(ctx.reducedMotion ? 0 : 0.75, () => stepper.rebuild());
+      applyStep3({ duration: ctx.visible ? F.DUR.move : 0, ease: F.EASE.move });
+      gsap.delayedCall(ctx.reducedMotion || !ctx.visible ? 0 : F.DUR.move + 0.05, () => stepper.rebuild());
     },
   });
   // Stable ids (ctx.ui ids come from a page-wide counter that depends on load order).
-  { const lab = sortCtl.el.querySelector('.segmented__label'); lab.id = 'ch07-evidence-sort-label'; sortCtl.el.querySelector('[role="radiogroup"]').setAttribute('aria-labelledby', lab.id); }
+  { const lab = sortCtl.el.querySelector('.segmented__label'); lab.id = `${ID}-sort-label`; sortCtl.el.querySelector('[role="radiogroup"]').setAttribute('aria-labelledby', lab.id); }
 
   // ---------------------------------------------------------------- step states
   function reset() {
-    const { recs, heads, pulses } = el;
+    const { recs, heads, teach, x } = el;
     const vp = valueLayout().pos;
     el.R.place((r) => vp[r.id]);
-    gsap.set(heads, { opacity: 0 });
-    gsap.set(pulses, { opacity: 0 });
+    F.setAlpha(heads, 0);
+    F.setAlpha(teach, 0);
+    F.setAlpha(el.key, 0);
+    if (el.slotHint) F.setAlpha(el.slotHint, 1);
     for (const rec of Object.values(recs)) {
       const all = rec.d.id === 'all';
-      gsap.set(rec.row.label, { opacity: all ? 1 : 0.3 });
-      if (rec.q) gsap.set(rec.q, { opacity: 1 });
-      if (rec.neutral) gsap.set(rec.neutral, { x: el.x(1), opacity: 0, scale: 1, transformOrigin: '50% 50%' });
-      gsap.set(rec.cause, { opacity: 0, scale: all ? 0.4 : 0.6, transformOrigin: '50% 50%' });
-      if (rec.val) gsap.set(rec.val, { opacity: 0 });
-      if (rec.val2) gsap.set(rec.val2, { opacity: 0 });
-      if (rec.spot) gsap.set(rec.spot, { opacity: 0 });
+      gsap.set(rec.row.label, { opacity: all ? 1 : 0.42 });
+      if (rec.q) F.setAlpha(rec.q, 1);
+      if (rec.neutral) {
+        F.setAlpha(rec.neutral, 0);
+        gsap.set(rec.nDot, { x: x(1) });
+        gsap.set(rec.nStem, { attr: { x2: x(1) } });
+      }
+      F.setAlpha(rec.cause, 0);
+      F.setAlpha(rec.val, 0);
+      if (rec.val2) F.setAlpha(rec.val2, 0);
+      if (rec.spot) F.setAlpha(rec.spot, 0);
     }
-    gsap.set(key, { opacity: 0, gridTemplateRows: '0fr' });
   }
 
   function applyStep3(anim) {
-    const { recs, heads } = el;
     const byCause = sortMode === 'cause';
     const target = byCause ? causeLayout().pos : valueLayout().pos;
-    el.R.place((r) => target[r.id], { ...anim, ease: 'so.inOut' });
-    tweenTo(heads, { opacity: byCause ? 1 : 0 }, { ...anim, duration: anim.tl ? 0.5 : anim.duration, at: (anim.at || 0) + (byCause ? 0.35 : 0) });
-    return recs;
+    el.R.place((r) => target[r.id], { ease: F.EASE.move, ...anim });
+    tweenTo(el.heads, { autoAlpha: byCause ? 1 : 0 }, { ease: F.EASE.fade, ...anim, duration: anim.tl ? F.DUR.fade : Math.min(anim.duration, F.DUR.fade), at: (anim.at || 0) + (byCause && anim.tl ? 0.35 : 0) });
   }
 
   const STEPS = [
-    { // 1 — the overall number; teach the multiplying scale
+    { // 1 — the overall number; the multiples of the scale come in one after another, left to right
       enter(tl) {
-        const { recs, pulses, pulseLabels } = el;
-        const all = recs.all;
-        tl.fromTo(all.cause, { opacity: 0, scale: 0.4 }, { opacity: 1, scale: 1, duration: 0.6, ease: 'so.out' }, 0);
-        if (all.val) tl.fromTo(all.val, { opacity: 0 }, { opacity: 1, duration: 0.4 }, 0.35);
-        pulses.forEach((p, k) => {
-          tl.fromTo(p, { opacity: 0 }, { opacity: 0.85, duration: 0.28, ease: 'so.out' }, 0.9 + k * 0.42);
-          tl.to(p, { opacity: 0, duration: 0.55, ease: 'so.in' }, 0.9 + k * 0.42 + 0.3);
-        });
-        pulseLabels.forEach((lab, k) => {
-          tl.fromTo(lab, { opacity: 1 }, { opacity: 0.35, duration: 0.2 }, 0.9 + k * 0.42);
-          tl.to(lab, { opacity: 1, duration: 0.4 }, 0.9 + k * 0.42 + 0.3);
-        });
+        const { recs, teach } = el;
+        F.fade(tl, recs.all.cause, 1, 0);
+        F.fade(tl, recs.all.val, 1, 0.3);
+        teach.forEach((node, k) => F.fade(tl, node, 1, 0.7 + Math.floor(k / 2) * 0.22, F.DUR.quick));
       },
     },
-    { // 2 — all dots slide out from 1×; breast and prostate stay put
+    { // 2 — every mark slides out from "no change"; breast and prostate stay put
       enter(tl) {
         const { recs, x } = el;
         ORDER_VALUE.slice(1).forEach((id, k) => {
           const rec = recs[id];
-          tl.to(rec.row.label, { opacity: 1, duration: 0.4 }, 0);
-          tl.to(rec.q, { opacity: 0, duration: 0.2 }, 0.05 + k * 0.03);
-          tl.fromTo(rec.neutral, { opacity: 0, x: x(1) }, { opacity: 1, x: x(rec.d.v), duration: 0.6, ease: 'so.out' }, 0.1 + k * 0.03);
-          if (rec.val) tl.fromTo(rec.val, { opacity: 0 }, { opacity: 1, duration: 0.35 }, 0.62 + k * 0.03);
+          const at = 0.1 + k * 0.03;
+          tl.to(rec.row.label, { opacity: 1, duration: F.DUR.fade, ease: F.EASE.fade }, 0);
+          F.fade(tl, rec.q, 0, 0.05 + k * 0.03, F.DUR.quick);
+          F.fade(tl, rec.neutral, 1, at, F.DUR.quick);
+          tl.fromTo(rec.nDot, { x: x(1) }, { x: x(rec.d.v), duration: 0.7, ease: F.EASE.move }, at);
+          tl.fromTo(rec.nStem, { attr: { x2: x(1) } }, { attr: { x2: x(rec.d.v) }, duration: 0.7, ease: F.EASE.move }, at);
+          F.fade(tl, rec.val, 1, at + 0.5, F.DUR.quick);
         });
-        for (const id of SPOT) tl.fromTo(recs[id].spot, { opacity: 0 }, { opacity: 1, duration: 0.5 }, 1.0);
+        for (const id of SPOT) F.fade(tl, recs[id].spot, 1, 1.0);
       },
     },
-    { // 3 — encode by cause, then regroup
+    { // 3 — the marks take their cause encoding, then the rows regroup
       enter(tl) {
         const { recs } = el;
         for (const id of ORDER_VALUE.slice(1)) {
           const rec = recs[id];
-          tl.to(rec.neutral, { opacity: 0, scale: 0.6, duration: 0.35 }, 0);
-          tl.fromTo(rec.cause, { opacity: 0, scale: 0.6 }, { opacity: 1, scale: 1, duration: 0.45, ease: 'so.out' }, 0.15);
-          if (rec.spot) tl.to(rec.spot, { opacity: 0, duration: 0.3 }, 0);
+          F.fade(tl, rec.neutral, 0, 0.1);
+          F.fade(tl, rec.cause, 1, 0.1);
+          if (rec.spot) F.fade(tl, rec.spot, 0, 0);
         }
-        if (recs.liver.val2) {
-          tl.to(recs.liver.val, { opacity: 0, duration: 0.3 }, 0.2);
-          tl.fromTo(recs.liver.val2, { opacity: 0 }, { opacity: 1, duration: 0.3 }, 0.3);
-        }
-        // The legend and sort control unfold under the chart.
-        tl.fromTo(key, { gridTemplateRows: '0fr', opacity: 0 }, { gridTemplateRows: '1fr', opacity: 1, duration: 0.6 }, 0.1);
-        applyStep3({ tl, at: 0.65, duration: 0.7 });
+        F.fade(tl, recs.liver.val, 0, 0.2, F.DUR.quick);
+        F.fade(tl, recs.liver.val2, 1, 0.3, F.DUR.quick);
+        F.fade(tl, el.slotHint, 0, 0.1, F.DUR.quick);
+        F.fade(tl, el.key, 1, 0.3);
+        applyStep3({ tl, at: 0.65, duration: F.DUR.move });
       },
     },
   ];
 
   // ---------------------------------------------------------------- lifecycle
-  let placed = null;
-  ctx.onResize(({ compact }) => {
-    if (placed !== compact) { placed = compact; placeParts(compact); }
-    const next = compact ? LAYOUTS.compact : LAYOUTS.wide;
-    if (next === L && svg) return;
-    L = next;
-    draw();
-    if (stepper) stepper.rebuild();
+  await F.focusStage(ctx, {
+    layouts: LAYOUTS,
+    draw,
+    onLayout: () => stepper?.rebuild(),
+    svg: { interactive: true, label: 'Dot chart: how many times more common each cancer was in transplant recipients than in the general population. Tab to the rows, use the arrow keys to move and Enter for details.' },
   });
-  if (!svg) draw();
 
   stepper = ctx.ui.stepper({
     steps: STEPS,
     reset,
-    scene: F.main,
     onChange(i) {
       step = i;
+      el.head.set(FINDINGS[i]);
       sortWrap.classList.toggle('is-off', i < 2);
       if (i < 2 && sortMode !== 'cause') { sortMode = 'cause'; sortCtl.set('cause'); stepper.rebuild(); }
       el.R.setInteractive((d) => i >= 1 || d.id === 'all');
-      if (el.R.selected == null) { drawWhisker(null); if (F.card.open) F.card.hide({ silent: true }); }
+      if (selected && el.R.selected == null) select(null);
+      else showDetails(selected);
     },
   });
 
-  return { destroy() { F.card.hide({ silent: true }); } };
+  return { destroy() { card.hide(); } };
 }
