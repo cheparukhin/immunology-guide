@@ -17,7 +17,7 @@ This is a working plan: it says what is built, what is next and how a batch runs
 5. **Supervision.** One supervisor session per batch, started from this file. It manages and verifies; agents build.
 6. **Hands-on figures.** Where a figure's idea is a fit or a force a reader can feel, the reader moves the part directly, with tap and keyboard equivalents (`BUILD.md`, Hands-on figures). `ch01-binding` is built this way; `ch09-bridge` and `ch10-build-a-car` are next. Stills cannot judge handling, so a hands-on figure also gets a Fable review by use (mouse, touch, tap and keyboard).
 7. **Drug sign, dark-theme plate, page accent and control type.**
-   - **Drug sign.** A drug antibody is the antibody's ochre with an ink outline and an ink knot on its hinge. The knot marks every drug format; on one with no hinge it sits on the linker (`FIGURE-AUDIT.md` §4 rule 9).
+   - **Drug sign.** A drug antibody is the antibody's ochre with an ink outline and a dark hinge, in the deep umber of its label: the hinge strands at molecular scale, the stem of a Y at cell scale, the linker of a format with no hinge (`FIGURE-AUDIT.md` §4 rule 9).
    - **Dark-theme plate.** On the dark page the plate stays cream at full strength. It is never dimmed.
    - **Accent and control type.** The page accent is Prussian (`#13497E`; `#86AEDC` on the dark theme). A figure's label and controls are set in Jost, the kit's type, so a figure and its controls read as one object (`PLAN.md` §4, `DESIGN.md` §2).
 
@@ -127,7 +127,7 @@ Faults to fix in the kit or the built figures:
 - **Lymph node:** `lymphNode`'s inside test should follow the bean outline, not an ellipse, and follicles bulge past the capsule when `fr` is above about 0.2.
 - **Namer:** a hit pad is its entity's bounding box, so a long diagonal shape or a wrapper round spread pins takes taps meant for its neighbours (`ch02-macrophage-spectrum`); a name card's hit pad over a seated peptide blocks the pockets under it, and the browser's focus outline on an SVG group includes its hidden children (`ch04-peptide-plus-groove`); a card picks its spot before it is pulled inside the stage, so it can land on the stage tags (`ch04-cross-presentation`, `ch04-lymph-node-search`); `namer()` needs an option to keep a card clear of given boxes (`ch05-exhaustion` moves its mark names out of a card's way locally).
 - **Emphasis:** `chip()` has no emphasis option; `vessel()` draws its red cells at subject inside a context vessel; the dashed "off" ring and a dying cell are too weak to show an absence; `marks.js` keeps the old healthy-cell line colour; `ch07-tme` and `ch05-thymus` hard-code colours that should follow the tokens.
-- **`ch03-antibody`:** its note under the controls and its name card describe a drug antibody as sand with an ink outline; both should name the knot.
+- **Drug labels:** a drug label's leader should end on the drug sign (rule 9): in `ch08-blockade`, `ch08-two-brakes`, `ch07-cycle` and `ch07-tme` it ends on the Fc or beside the molecule. `ch03-antibody`'s note under the controls and its name card describe a drug antibody as sand with an ink outline; both should name the dark hinge.
 - **`ch02-macrophage-spectrum` on phones:** the "Helper T cell" label under its cell reads as a row heading, and the tumour signals sit far from the cancer cell.
 
 ## Changes to built figures

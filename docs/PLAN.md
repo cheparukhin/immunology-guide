@@ -135,7 +135,7 @@ Each chapter may assume everything in earlier chapters. A brief recap with a lin
 | Cytokines / signals | the sending cell's tone | small dots |
 | Inhibitory signal (brakes) | carmine `#971140` + a "−" chip | PD-L1 in light carmine |
 | Activating signal | viridian `#49988B` + a "+" chip | CD28 in viridian |
-| Drugs (antibody-based) | the antibody's ochre with an ink outline | an ink knot on the hinge, the drug sign (on the linker of a format with no hinge) |
+| Drugs (antibody-based) | the antibody's ochre with an ink outline | a dark hinge, the drug sign, in deep umber: the hinge strands, the stem of a small Y, the linker of a format with no hinge |
 
 Colorblind safety: every distinction carried by color must also be carried by shape, sign, label or position. A new tone passes the kit's palette check before it is used.
 

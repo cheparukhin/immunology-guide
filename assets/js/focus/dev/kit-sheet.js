@@ -214,7 +214,7 @@ export async function drawSheet(into) {
     F.pdl1Pin(svg, { x: 860, y: row3, ang: -90 }); F.pd1Pin(svg, { x: 890, y: row3, ang: -90 });
     F.yPin(svg, { x: 930, y: row3 - 18, ang: -90, size: 9 }); F.yPin(svg, { x: 965, y: row3 - 18, ang: -90, size: 9, variant: 'antibody' });
     el('line', { x1: 740, y1: row3, x2: 990, y2: row3, stroke: INK.lead }, svg);
-    cap(svg, 865, row3 + 40, 'tcrPin · mhcPin · pdl1Pin · pd1Pin · yPin drug (ink knot), antibody');
+    cap(svg, 865, row3 + 40, 'tcrPin · mhcPin · pdl1Pin · pd1Pin · yPin drug (dark stem), antibody');
     void tc;
   }
 
@@ -238,7 +238,7 @@ export async function drawSheet(into) {
 
   // ================================================================== the drug sign
   {
-    const svg = panel('The drug sign', 'drugKnot · KNOT: an ink knot on the hinge of igg, adc and yPin, and on the linker of engager and engagerBridge; a natural antibody has none', 1152, 250);
+    const svg = panel('The drug sign', 'ROLE.knot · KNOT · drugHinge: a drug antibody’s hinge drawn dark: the hinge strands of igg and adc, the linker of engager and engagerBridge, the stem of a yPin; a natural antibody’s is pale', 1152, 250);
     const yh = 86, s = 7, px = (f, vs) => `${vs.map((v) => f(v).toFixed(1)).join(' · ')} px`;
     F.igg(svg, { at: [60, yh], s, fab1: -36, fab2: 36, fc: 180, variant: 'antibody', labels: false });
     F.igg(svg, { at: [170, yh], s, fab1: -36, fab2: 36, fc: 180, labels: false });
@@ -247,7 +247,7 @@ export async function drawSheet(into) {
     cap(svg, 290, 196, 'adc()');
     F.engager(svg, { top: [410, 36], bot: [410, 166], s: 6.4 });
     cap(svg, 410, 196, 'engager()');
-    cap(svg, 24, 226, `KNOT.mol at s 4, 7, 11, 16: ${px(F.KNOT.mol, [4, 7, 11, 16])}`, 'start');
+    cap(svg, 24, 226, `hinge strands, KNOT.strand at s 4, 7, 11, 16: ${px(F.KNOT.strand, [4, 7, 11, 16])}`, 'start');
     el('line', { x1: 490, y1: 24, x2: 490, y2: 232, stroke: INK.frame }, svg);
     let x = 524;
     for (const z of [5.2, 7, 9, 12]) {
@@ -256,7 +256,7 @@ export async function drawSheet(into) {
       x += 40 + z * 4;
     }
     cap(svg, 648, 148, 'yPin: natural, drug, by size');
-    cap(svg, 648, 226, `KNOT.pin: ${px(F.KNOT.pin, [5.2, 7, 9, 12])}`);
+    cap(svg, 648, 226, 'a drug Y: the whole stem dark');
     el('line', { x1: 810, y1: 24, x2: 810, y2: 232, stroke: INK.frame }, svg);
     const t = F.killerT(svg, { x: 884, y: 84, r: 16 });
     for (const a of [-140, -60, 30, 130]) { const [ex, ey, nrm] = t.edge(a); const pin = F.pd1Pin(svg, { x: ex, y: ey, ang: nrm }); const [hx, hy] = F.polar(...pin.tip, 8 * 0.95, nrm); F.yPin(svg, { x: hx, y: hy, ang: nrm, size: 8 }); }
@@ -265,7 +265,7 @@ export async function drawSheet(into) {
     const cc = F.cancerCell(svg, { x: 1094, y: 86, r: 30, seed: 4 });
     F.engagerBridge(svg, { x1: t2.edge(0)[0] + 1, y1: 84, x2: cc.edge(180)[0] - 1, y2: 84, h: 7 });
     cap(svg, 1040, 148, 'engagerBridge()');
-    cap(svg, 980, 226, `KNOT.bridge at h 6, 8: ${px(F.KNOT.bridge, [6, 8])}`);
+    cap(svg, 980, 226, `linker, KNOT.link at h 6, 8: ${px(F.KNOT.link, [6, 8])}`);
   }
 
   // ================================================================== chapter 5's signs, a clock, vessels along their length
