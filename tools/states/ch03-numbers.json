@@ -1,0 +1,17 @@
+[
+  {"name": "s1-segments", "actions": [{"step": 1}], "wait": 2400},
+  {"name": "s2-genes", "actions": [{"step": 2}], "wait": 1600},
+  {"name": "s3-combos", "actions": [{"step": 3}], "wait": 1600},
+  {"name": "s4-possible", "actions": [{"step": 4}], "wait": 1800},
+  {"name": "s5-cells", "actions": [{"step": 5}], "wait": 1600},
+  {"name": "s6-gap", "actions": [{"step": 6}], "wait": 1800},
+  {"name": "s3-row-genes", "actions": [{"step": 3}, {"selector": ".ck-row[data-id=\"genes\"]"}], "wait": 900},
+  {"name": "s6-row-present", "actions": [{"step": 6}, {"selector": ".ck-row[data-id=\"present\"]"}], "wait": 900},
+  {"name": "s6-row-cells", "actions": [{"step": 6}, {"selector": ".ck-row[data-id=\"cells\"]"}], "wait": 900},
+  {"name": "s6-row-combos", "actions": [{"step": 6}, {"selector": ".ck-row[data-id=\"combos\"]"}], "wait": 900},
+  {"name": "s6-row-segments", "actions": [{"step": 6}, {"selector": ".ck-row[data-id=\"segments\"]"}], "wait": 900},
+  {"name": "back-s6-to-s5", "actions": [{"step": 6}, {"step": 5}], "wait": 1600},
+  {"name": "back-s4-to-s3", "actions": [{"step": 4}, {"step": 3}], "wait": 1600},
+  {"name": "s6-tap-combos", "viewports": ["mobile", "small"], "actions": [{"step": 6}, {"tap": "about 1.8 million: heavy × light chain combinations from segment choice alone (calculated)"}], "wait": 900},
+  {"name": "s6-keys-rows", "actions": [{"step": 6}, {"key": "ArrowUp", "focus": ".ck-row[tabindex=\"0\"]", "times": 2}, {"key": "Enter"}], "wait": 900}
+]

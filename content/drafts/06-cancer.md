@@ -520,8 +520,22 @@ Across 27 cancer types, a cancer's typical mutation count explained roughly half
 title: How many mutations?
 goal: After using this, the reader understands that the number of mutations varies more than a thousandfold between and within cancer types; that sunlight and tobacco drive the highest counts while childhood cancers have the lowest; and that broken mismatch repair multiplies the count roughly tenfold — while knowing these are counts of mutations, not of visible neoantigens.
 kind: chart
-stage: light
+stage: focus
+caption: Adult cancers: 32 of the 33 studies in The Cancer Genome Atlas PanCancer Atlas (about 10,000 tumors, whole-exome sequencing), via cBioPortal; its skin-melanoma samples are mostly metastases, which carry more mutations than primary tumors. Cancers of children and young adults: Gröbner et al., Nature 2018 (961 tumors of 24 types; the 795 primary tumors with mutation calls in cBioPortal). Counts depend on method: the published median for this younger cohort is 0.13 mutations per megabase against 1.8 for TCGA adults, and clinical tests report different absolute numbers again.
 spec: |
+  FOCUS CHART STYLE (FIGURE-AUDIT §4, Charts): drawn on the cream plate with `chart.js` in its plate style. Where
+  the notes below differ, the style rules win: the finding stands top left and changes with each state, with the
+  unit and a short key of mark shapes under it; the rows each step is about take the first series ink and the rest
+  the context ink; every row carries its name and its median value at every width; each comparison (about
+  150-fold, about 37-fold, about 11-fold) is a bracket between two medians, so a ratio is a length on the log axis;
+  one row is always read out in the plate (the step's own row until the reader hovers over, taps or keys to
+  another), in the right column beside its row on wide stages and under the plot on narrow ones, with its middle
+  half and 80% range drawn under its strip; after step 3 the sort and the MSI-high toggle change the finding and
+  its subject rows (the children's rows, or the leading rows without MSI-high); the source line closes the plate,
+  and the notes on how the data were chosen and counted are the figure's caption. Phones show the twelve rows first,
+  names above their strips so the strips take the full width; "Show all 29" lengthens the plate. The step 2 tags
+  read "sunlight" and "tobacco smoke".
+
   SHARED PLATFORM (figure audit §2, §4). Built on `shared/chart.js` (log scale, axis, grid) with
   `ctx.ui.stepper` for the three guided captions and the foundation `infoCard` for the per-row card on every
   breakpoint (no bottom sheet). Real data on a light stage with a visible source line and per-row source tooltips
@@ -643,7 +657,7 @@ data: |
   adult | Melanoma (skin) | 440 | 2.52 | 7.04 | 14.88 | 31.39 | 54.30 | 0.77 2.00 3.49 5.00 6.31 7.65 9.26 10.7 12.3 13.7 15.7 18.2 20.8 23.3 28.2 32.7 40.8 50.3 63.6 103.1 | Sunlight's signature dominates; the highest single tumor in these data lies above 1,000 per megabase, beyond the axis.
   Summary rows (optional, for a footnote): all 32 TCGA cancer types together (n = 10,105 after excluding zeros) median 2.0; all tumors of children and young adults in the study (n = 771) median 0.23 by this method, against the 0.13 per megabase published by Gröbner et al. for the same cohort.
   Method references for the builder: MSI calls use the MANTIS average-distance threshold of 0.4 from Bonneville R, et al. Landscape of microsatellite instability across 39 cancer types. *JCO Precis Oncol* 2017. doi:10.1200/PO.17.00073. Adult mutation calls come from Hoadley KA, et al. *Cell* 2018;173:291–304 and the MC3 project, Ellrott K, et al. *Cell Syst* 2018;6:271–281. The kidney row's note follows Turajlic S, et al. *Lancet Oncol* 2017;18:1009–1021, in which renal cell carcinoma had the highest share of insertion/deletion mutations and indel-derived neoantigens were nine times more enriched for mutant-specific HLA binding than those from single-letter swaps.
-alt: A chart of how many protein-changing mutations tumors carry, per million DNA bases, on a logarithmic scale, for 27 kinds of cancer (colorectal and endometrial cancers are each split by mismatch-repair status), with each dot representing 5% of tumors of that kind. Childhood cancers such as leukemia and retinoblastoma have the fewest, with medians around 0.1; skin melanoma and smoking-related lung cancers have the most, with medians around 7 to 15 and some tumors above 100. Melanoma of the eye carries about forty times fewer mutations than melanoma of the skin, and colorectal and endometrial tumors with broken mismatch repair carry about eleven times more than those whose repair is intact.
+alt: A chart of how many protein-changing mutations tumors carry, per million DNA bases, on a logarithmic scale, for 27 kinds of cancer (colorectal and endometrial cancers are each split by mismatch-repair status), with each dot representing 5% of tumors of that kind. Childhood cancers such as leukemia and retinoblastoma have the fewest, with medians around 0.1; among tumors with working mismatch repair, skin melanoma and smoking-related lung cancers have the most, with medians around 7 to 15 and some tumors above 100. Melanoma of the eye carries about 37 times fewer mutations than melanoma of the skin, and colorectal and endometrial tumors with broken mismatch repair carry about eleven times more than those whose repair is intact.
 :::
 
 :::clinic

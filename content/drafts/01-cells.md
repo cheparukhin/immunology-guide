@@ -465,12 +465,13 @@ Most immune cells live outside the blood:[^1]
 title: Where your immune cells live
 goal: After using this, the reader knows that the immune system is about 1.8 trillion cells and that most live in the bone marrow and lymphoid organs, with only ~2% in the blood. They also learn that neutrophils and T cells are the most numerous, while large macrophages dominate by weight.
 kind: chart
-stage: light
+stage: focus
 spec: |
-  FORM. A unit (waffle) chart built with shared/unit-grid.js. In COUNT modes, there are 184 small squares, each = 10 billion
-  (10^10) immune cells. In WEIGHT mode, there are 122 squares, each = 10 grams of cells. Squares are
-  ~14 px on desktop and ~11 px on phones, with 2 px gaps and 2 px corner radius. Each square is
-  colored by cell group (palette below). There are 9 groups: 8 named types plus "Other"
+  FORM. A unit chart in the Focus chart style (FIGURE-AUDIT §4, Charts). In COUNT modes, there are 184 small squares, each = 10 billion
+  (10^10) immune cells. In WEIGHT mode, there are 122 squares, each = 10 grams of cells. The squares
+  are set as bars that grow from one reference line, one bar per place or per cell group, filled
+  column by column (2 squares across on desktop, 3 on tablets, 4 on phones), so a count is a length.
+  Each square is colored by cell group (palette below). There are 9 groups: 8 named types plus "Other cells"
   (eosinophils, monocytes and basophils, which the text does not introduce).
 
   VIEWS (segmented control "By place | By type | By weight"; default "By place"). Squares ANIMATE
@@ -478,57 +479,57 @@ spec: |
   object moving, so the reader sees regrouping.
   1. By place (default): 10 location clusters, colored by cell group so composition is visible.
      Order: Bone marrow, Lymph nodes, Spleen, Thymus, Skin, Lungs, Gut, Liver, Elsewhere, Blood.
-     Blood goes last and is visually set apart with a thin outline and the label "Blood: only ~2%".
-     Add a small bracket spanning Lymph nodes + Spleen + Thymus labeled "lymphoid organs, 39%".
-     Each cluster is a block of squares 10 wide, labeled above with name + share ("Bone marrow,
-     40%").
-  2. By type: the same 184 squares regroup into 9 clusters, one per group, in descending order.
-     Each is labeled above with name + count to two significant figures ("Neutrophils, ≈ 660
-     billion"); the exact value appears in the tooltip.
+     Blood goes last and is set apart on a flat band, its value "only ~2%".
+     Group heads "Lymphoid organs · 39%" (Lymph nodes + Spleen + Thymus) and "Tissues · 19%".
+     Each place is named left of its bar, its share at the bar's end ("Bone marrow … 40%").
+  2. By type: the same 184 squares regroup into 9 bars, one per group, in descending order.
+     Each is named left of its bar, with its count to two significant figures at its end ("≈ 660
+     billion"); the exact values appear in the details.
   3. By weight: the squares re-flow into 122 weight squares, clustered by group as in view 2. Create
      or remove squares with a fade; it's fine if objects don't map 1:1 here. Macrophages (60
      squares) should visibly dominate.
 
-  INTERACTION. Hover/tap a square for a tooltip: "T cells in lymph nodes: ~220 billion (Sender et
-  al. 2023)" (count views) or "Macrophages: ~600 g (Sender et al. 2023)" (weight view). The legend lists the 9 groups with a one-line
-  description each (text below). Hover/tap a legend item to HIGHLIGHT that group: its squares stay
-  full opacity, and the others dim to 20%. This carries the information for colorblind readers. Use
-  keyboard focus with Enter for the same effect. A "Show numbers" disclosure reveals an accessible
+  INTERACTION. Hover/tap a square for its details: "T cells in lymph nodes: ~220 billion (Sender et
+  al. 2023)" (count views) or "Macrophages: ~600 g (Sender et al. 2023)" (weight view). A cell type's
+  name (the key of cell types in the place view, the row names in the others) or any of its squares
+  HIGHLIGHTS that group: its squares turn deep, the rest pale, and its details (a one-line
+  description, below, its count and weight, where it lives) are set in the plate's right column on
+  desktop, under the plot on narrower stages (the place view's in the card under the stage). This
+  carries the information for colorblind readers. Use keyboard focus (arrow keys) with Enter for the
+  same effect. A "Show numbers" disclosure reveals an accessible
   HTML table of the full 11-type × 10-place data below (eosinophils, monocytes and basophils listed
   separately there).
 
-  LEGEND DESCRIPTIONS (verbatim):
-    Neutrophils — fast first responders that swallow bacteria
-    T cells — specific hunters and coordinators (all kinds combined)
+  DESCRIPTIONS (verbatim):
+    Neutrophils — short-lived, fast cells that engulf bacteria
+    T cells — specific killers and coordinators (all kinds combined)
     B cells — antibody makers
-    Macrophages — large, tissue-resident eaters and alarm-raisers
+    Macrophages — large, tissue-resident cells that clear debris and microbes and raise the alarm
     Mast cells — sentinels in skin, airways and gut; behind many allergy symptoms
-    Dendritic cells — scouts that carry samples to lymph nodes
-    Plasma cells — antibody factories, most of them in the gut wall
+    Dendritic cells — cells that sample tissue and carry what they collect to lymph nodes
+    Plasma cells — cells that secrete antibodies in bulk, most of them in the gut wall
     NK cells — natural killers of stressed or infected cells
-    Other — eosinophils, monocytes and basophils
+    Other cells — eosinophils, monocytes and basophils
 
-  COLORS. Use the PLAN §4 palette where defined: Neutrophils #F4A6C8, T cells #4C8DFF, B cells
-  #F2B33D, Plasma cells B-gold with a diagonal hatch, Macrophages #FF7A6B, Dendritic cells #4FD18B,
-  NK cells #FF8A3D. Mast cells: the art library's palette key `mast`. Other: a neutral warm gray
-  with a darker stroke. On the light stage, give pale fills a darker 1 px
-  stroke, so every square has ≥3:1 contrast against the background.
+  COLORS. Each group takes its entity's own tones from the Focus kit (`tone()`, FIGURE-AUDIT §4
+  rule 20): the state's subject deep (the cell's nucleus tone, outlined in its membrane line), the
+  rest pale. Plasma cells: the B-cell tone with a diagonal hatch. Mast cells: their tone with indigo
+  granules. Other cells: a neutral warm gray. The subject of each view, with nothing selected: the
+  bone marrow and lymphoid organs (place), neutrophils and T cells (type), macrophages (weight).
 
-  CAPTION under the chart: the caption for the active view (steps 1–3), in an aria-live region.
-  Source line, always visible on the stage (ink-3, 12 px), including on phones: "Estimates for a
+  Each view states its finding top left. CAPTION under the chart: the caption for the active view (steps 1–3).
+  Source line, always visible at the foot of the plate (12 px), including on phones: "Estimates for a
   reference 73-kg adult man (Sender et al., 2023). Each number has wide error bars. Blank
   combinations mean 'not estimated', not 'absent'. For example, dendritic cells also live in the
   gut and lungs."
 
-  MOBILE. Clusters are 8 squares wide and stack vertically in a single column, with labels above
-  each cluster. The segmented control is full width. Tooltips become an inline infoCard
-  (ctx.ui.infoCard) under the chart.
+  MOBILE. The bars are 4 squares across, the names and values left of them; the key of cell types
+  and the details sit under the plot. The segmented control is full width.
 
-  REDUCED MOTION. Views switch with an instant re-layout or a 150 ms crossfade, with no flying
-  squares.
+  REDUCED MOTION. Views switch with an instant re-layout, with no flying squares.
 steps:
   1. Each square is 10 billion immune cells, about 1.8 trillion in all, sorted by where they live. Four in five are in the bone marrow and the other lymphoid organs: lymph nodes, spleen and thymus. Only about 2% are in the blood at any moment.
-  2. The same squares, sorted by cell type. Neutrophils and T cells are the most numerous. Tap a cell type in the legend to highlight it.
+  2. The same squares, sorted by cell type. Neutrophils and T cells are the most numerous. Tap a cell type's name or one of its squares to highlight it.
   3. Now each square is 10 grams of cells, about 1.2 kilograms in all. Macrophages are only a tenth of immune cells by number, but they are so large that they make up nearly half the weight.
 data: |
   Source: Sender R, et al. PNAS 2023 [1]; type-by-location values from the authors' public dataset (gitlab.com/milo-lab-public/distribution-of-immune-cells, Data/Interim results/summary_immune_cells.csv and Data/Final results/total_w_unc.xlsx, sheet cell_type_densities, column tot_man). Reference 73-kg man. "Lymph nodes" here = lymph nodes + tonsils + lymph vessels; "Elsewhere" = muscle, brain, fat, kidneys, connective tissue and other organs.
@@ -548,17 +549,17 @@ data: |
   TOTAL           736.2 | 411.8 | 273.8 | 31.3 | 81.0 | 70.9 | 52.9 | 51.2 | 91.8 | 37.1 | 1838.0
   Shares of total: bone marrow 40%, lymph nodes 22%, spleen 15%, thymus 2%, skin 4%, lungs 4%, gut 3%, liver 3%, elsewhere 5%, blood 2%.
 
-  SQUARES FOR COUNT VIEWS (each = 10 billion; 9 groups, "Other" = eosinophils + monocytes + basophils = 69.0 billion; group totals by largest-remainder rounding to 184, then split across places by largest remainder; same column order):
-  Neutrophils      59 |  0 |  5 | 0 | 0 | 0 | 0 | 0 | 0 | 2 | 66
-  T cells           2 | 22 | 11 | 3 | 3 | 1 | 2 | 1 | 1 | 1 | 47
-  B cells           1 | 17 |  7 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 26
+  SQUARES FOR COUNT VIEWS (each = 10 billion; 9 groups, "Other" = eosinophils + monocytes + basophils = 69.1 billion; the group totals and the place totals are each the largest-remainder rounding of their values to 184, and every cell is its value rounded down or up, so a bar's length matches its label; same column order):
+  Neutrophils      59 |  0 |  4 | 0 | 0 | 0 | 0 | 0 | 0 | 3 | 66
+  T cells           2 | 22 | 12 | 3 | 3 | 1 | 1 | 1 | 1 | 1 | 47
+  B cells           1 | 16 |  7 | 0 | 0 | 1 | 1 | 0 | 0 | 0 | 26
   Macrophages       5 |  1 |  2 | 0 | 1 | 3 | 0 | 3 | 5 | 0 | 20
   Mast cells        0 |  0 |  0 | 0 | 3 | 2 | 1 | 0 | 3 | 0 |  9
   Other             6 |  0 |  1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |  7
   Dendritic cells   0 |  2 |  2 | 0 | 1 | 0 | 0 | 0 | 0 | 0 |  5
   Plasma cells      0 |  0 |  0 | 0 | 0 | 0 | 2 | 0 | 0 | 0 |  2
   NK cells          1 |  0 |  0 | 0 | 0 | 0 | 0 | 1 | 0 | 0 |  2
-  TOTAL            74 | 42 | 28 | 3 | 8 | 6 | 6 | 5 | 9 | 3 | 184
+  TOTAL            74 | 41 | 28 | 3 | 8 | 7 | 5 | 5 | 9 | 4 | 184
 
   WEIGHT BY GROUP, grams (authors' dataset, total_w_unc.xlsx, sheet mass_by_cell_type; Table 1 of [1] gives these rounded to one significant figure; total ≈ 1,224 g) → squares of 10 g (largest remainder, total 122):
   Macrophages 601 → 60 · Neutrophils 210 → 21 · Dendritic cells 106 → 11 · T cells 100 → 10 · Mast cells 96 → 10 · B cells 56 → 5 · Plasma cells 27 → 3 · Other 25 (eosinophils 11, monocytes 13, basophils 0.7) → 2 · NK cells 3.8 → 0 (show as a partial square, "~4 g").

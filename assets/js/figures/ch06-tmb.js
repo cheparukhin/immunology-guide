@@ -1,11 +1,23 @@
 // ch06-tmb — "How many mutations?"
-// Quantile dot strips of tumor mutational burden (protein-changing mutations per
-// megabase; TCGA PanCancer Atlas + Gröbner et al. 2018 via cBioPortal): one row
-// per cancer type, 20 dots per row at the 2.5th…97.5th percentiles (each dot =
-// 5% of tumors), median tick, log axis. Three guided steps (spread, causes,
-// mismatch repair), then free exploration: show all 29 rows, sort, hide MSI-high rows,
-// tap/hover/keyboard rows for a detail card. Built on shared/chart.js.
-import { C, fmt, scale, chartRoot, axis, rows, chartFrame, legendHTML, tweenTo } from './shared/chart.js';
+//
+// Real data: tumor mutational burden (protein-changing mutations per megabase; TCGA PanCancer Atlas and
+// Gröbner et al. 2018, via cBioPortal) as quantile dot strips: one row per kind of cancer, 20 dots per
+// row at the 2.5th … 97.5th percentiles (each dot = 5% of its tumors), the median as a bar with its value
+// at the row's end, on a log axis. Three guided steps (the spread, the causes, broken mismatch repair),
+// then free exploration: show all 29 rows, sort by median or by age group, hide the MSI-high rows, and
+// hover, tap or use the keys on a row to read it out in the plate.
+//
+// The Focus chart style (FIGURE-AUDIT §4, Charts; docs/shared/chart.md; references ch07-evidence and
+// ch08-tail): the finding top left, swapped per state; the step's rows in the first series ink, the rest
+// in the context ink; names and median values on the rows at every width; each comparison a bracket
+// between two medians, so a ratio is a length on the log axis; the readout of one row always filled
+// (the step's own row until the reader picks one): the right column on the desktop, under the plot on
+// narrower layouts; the source line at the foot. "Show all 29" swaps to a taller layout of the same width.
+// Captions are the draft's steps (ctx.steps).
+import * as F from '../focus/index.js';
+import { C, fmt, scale, chartRoot, axis, rows, headline, textBlock, sourceLine } from './shared/chart.js';
+
+const ID = 'ch06-tmb';
 
 // group: child | adult | msi. Verbatim from the draft's data block.
 const RAW = `
@@ -48,90 +60,109 @@ const BY = Object.fromEntries(DATA.map((d) => [d.id, d]));
 const DEFAULT_IDS = new Set(['ball', 'medullo', 'thyroid', 'uveal', 'pancreas', 'breast', 'crc', 'crcmsi', 'bladder', 'luad', 'lusc', 'skcm']);
 const SORTED = [...DATA].sort((a, b) => b.median - a.median || a.order - b.order).map((d) => d.id);
 const FLOOR = 0.03;
-// Phone labels: two short lines (the C tag and the legend already say "children").
-const SHORT = {
-  ball: ['B-cell leukemia', '(B-ALL)'], retino: ['Retinoblastoma', '(eye)'], wilms: ['Wilms tumor', '(kidney)'],
-  neuro: ['Neuroblastoma'], medullo: ['Medulloblastoma', '(brain)'], osteo: ['Osteosarcoma', '(bone)'], testis: ['Testicular', 'germ-cell'],
-  uveal: ['Uveal melanoma', '(eye)'], aml: ['Acute myeloid', 'leukemia (adult)'], kidney: ['Kidney', '(clear cell)'],
-  gbm: ['Glioblastoma', '(brain)'], ovary: ['Ovary, high-', 'grade serous'], hnsc: ['Head and neck', '(squamous)'],
-  esoph: ['Esophageal', 'adenocarcinoma'], crc: ['Colorectal,', 'MSS'], crcmsi: ['Colorectal,', 'MSI-high'],
-  endo: ['Endometrium,', 'MSS'], endomsi: ['Endometrium,', 'MSI-high'], luad: ['Lung', 'adenocarcinoma'],
-  lusc: ['Lung', 'squamous-cell'], skcm: ['Melanoma', '(skin)'],
-};
+// Dot strength: the subject rows' dots solid, the context rows' a little open, so that where they pile up they darken.
+const OP = { subj: 0.95, ctx: 0.75 };
 
-const SOURCE = 'Adult cancers: 32 of the 33 studies in The Cancer Genome Atlas PanCancer Atlas (about 10,000 tumors, whole-exome sequencing), via cBioPortal; its skin-melanoma samples are mostly metastases, which carry more mutations than primary tumors. Cancers of children and young adults: Gröbner et al., Nature 2018 (961 tumors of 24 types; the 795 primary tumors with mutation calls in cBioPortal). Each dot = 5% of tumors of that type. Counts depend on method: the published median for this younger cohort is 0.13 mutations per megabase against 1.8 for TCGA adults, and clinical tests report different absolute numbers again.';
-const SRC_ADULT = 'TCGA PanCancer Atlas (Hoadley et al., <em>Cell</em> 2018; MC3 mutation calls) via cBioPortal';
-const SRC_CHILD = 'Gröbner et al., <em>Nature</em> 2018 (primary tumors) via cBioPortal';
+// ------------------------------------------------------------------ words
+// The source line on the plate; how the data were chosen and counted is the figure's caption (draft).
+const SOURCE = 'Data: TCGA PanCancer Atlas (adults) and Gröbner et al., Nature 2018 (children and young adults), via cBioPortal.';
+const SRC_ADULT = 'TCGA PanCancer Atlas (Hoadley et al., Cell 2018; MC3 mutation calls) via cBioPortal';
+const SRC_CHILD = 'Gröbner et al., Nature 2018 (primary tumors) via cBioPortal';
 const SRC_MSI = 'TCGA PanCancer Atlas via cBioPortal; MSI-high = MANTIS score above 0.4 (Bonneville et al. 2017)';
-
-const LAYOUTS = {
-  wide: { w: 760, labelW: 246, labelPad: 26, px0: 258, px1: 694, medX: 756, top: 72, rowH: 26, values: true, wrap: 0,
-    tickLabels: (v) => v === FLOOR || [0.1, 1, 10, 100, 1000].includes(v), tagText: true },
-  compact: { w: 360, labelW: 140, labelPad: 24, px0: 150, px1: 346, medX: null, top: 76, rowH: 34, values: false, wrap: 0,
-    tickLabels: (v) => [0.1, 1, 10, 100, 1000].includes(v), tagText: false },
-};
-const STEP_ROWS = [
-  ['skcm', 'lusc', 'ball', 'medullo'],
-  ['skcm', 'uveal', 'luad', 'lusc'],
+const UNIT = 'Protein-changing mutations per million DNA bases (a megabase). Each dot = 5% of a row’s tumors.';
+const SCALE_NOTE = 'Log scale: each labeled gridline is 10 times the last.';
+const HINT = 'Hover over or tap any row to see its numbers.';
+const KEY = [
+  { shape: 'filled', text: 'adult cancer' },
+  { shape: 'hollow', text: 'cancer of children or young adults' },
+  { shape: 'diamond', text: 'mismatch-repair deficient (MSI-high)' },
+  { shape: 'median', text: 'median' },
 ];
+// The one line each state's picture states (the captions carry the story).
+const FINDINGS = [
+  'Mutation counts differ more than 1,000-fold between tumors',
+  'Where repair works, sunlight and tobacco smoke drive the highest counts',
+  'Broken mismatch repair multiplies the count about tenfold',
+];
+const FINDING_GROUP = 'Childhood cancers carry the fewest mutations of all';
+const FINDING_NO_MSI = 'Without the MSI-high rows, melanoma and lung cancers lead';
+
+// The rows each step is about (subject: first series ink), and the row its readout shows by default.
+const STEP_SUBJ = [['skcm', 'lusc', 'ball', 'medullo'], ['skcm', 'uveal', 'luad', 'lusc']];
+const FEATURE = ['ball', 'uveal', 'crcmsi'];
+const TAGS = { skcm: { kind: 'sun', text: 'sunlight' }, luad: { kind: 'smoke', text: 'tobacco smoke', short: 'tobacco' }, lusc: { kind: 'smoke', text: 'tobacco smoke', short: 'tobacco' } };
+
+// ------------------------------------------------------------------ layouts
+// "…All" are the same widths with all 29 rows; pick() chooses them while "Show all 29" is on.
+const LAYOUTS = {
+  desktop: { w: 1152, h: 750 },
+  tablet: { w: 600, h: 952 },
+  compact: { w: 328, h: 1048 },
+  desktopAll: { w: 1152, h: 1200 },
+  tabletAll: { w: 600, h: 1482 },
+  compactAll: { w: 328, h: 1514 },
+};
+const BASE = { desktop: LAYOUTS.desktop, tablet: LAYOUTS.tablet, compact: LAYOUTS.compact };
+// m: margin. above: names on a line above their strip (else right-aligned left of it). px0–px1: the plot.
+// valX: right edge of the median values. rowH/allH: a row's height (12 rows / all 29). stripY: the strip's
+// centre in its row; nameY: the name's baseline (names above). panel: the readout column (desktop);
+// read: the readout under the plot (cols: two columns).
+const GEO = {
+  desktop: { m: 36, above: false, headY: 50, headW: 740, headLines: 1, nameX: 286, px0: 304, px1: 704, valX: 758,
+    rowH: 32, allH: 28, headerH: 30, r: 3.5, dodge: 3.2, tickH: 9, panel: { x: 812, w: 304 } },
+  tablet: { m: 20, above: true, headY: 40, headW: 560, headLines: 1, px0: 32, px1: 514, valX: 580,
+    rowH: 35, allH: 32, headerH: 26, nameY: 14, stripY: 24, r: 3.3, dodge: 2.8, tickH: 8, read: { cols: true } },
+  compact: { m: 14, above: true, headY: 32, headW: 300, headLines: 2, px0: 18, px1: 268, valX: 314,
+    rowH: 32, allH: 28, headerH: 24, nameY: 13, stripY: 23, r: 2.9, dodge: 2.2, tickH: 7.5, read: { cols: false } },
+};
 
 const CSS = `
-[data-figure="ch06-tmb"] svg { --ck-row-fs: 13px; }
-[data-figure="ch06-tmb"] .tmb-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; }
-[data-figure="ch06-tmb"] .tmb-more { display: grid; grid-template-rows: 1fr; }
-[data-figure="ch06-tmb"] .tmb-more__in { min-height: 0; overflow: hidden; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; }
-[data-figure="ch06-tmb"] .tmb-tools.is-compact .tmb-more { flex-basis: 100%; }
-[data-figure="ch06-tmb"] .fig__controls > .tmb-aux { flex: 1 1 100%; margin: 0; }
-[data-figure="ch06-tmb"] .tmb-more.is-off { visibility: hidden; }
-[data-figure="ch06-tmb"] .tmb-c { display: inline-grid; place-items: center; flex: none; width: 15px; height: 15px; margin-right: 6px; border-radius: 50%;
-  background: var(--fg-2); color: var(--halo); font: 700 9.5px/1 var(--font-ui); vertical-align: -2px; }
-[data-figure="ch06-tmb"] svg .tmb-c-text { font: 700 9.5px/1 var(--font-ui); fill: var(--halo); }
-[data-figure="ch06-tmb"] svg .tmb-med { font-variant-numeric: tabular-nums; }
-[data-figure="ch06-tmb"] svg .tmb-ann { font-weight: 600; }
+[data-figure="${ID}"] .tmb-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; }
+[data-figure="${ID}"] .tmb-more { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; }
+[data-figure="${ID}"] .tmb-more.is-off { visibility: hidden; }
+[data-figure="${ID}"] svg .tmb-tick { font-size: 14px; }
+[data-figure="${ID}"] svg .ck-row.is-selected .ck-row__label.fk-halo { stroke: var(--ck-band); }
+[data-figure="${ID}"] svg .ck-row.is-selected .ck-row__label, [data-figure="${ID}"] svg .ck-row.is-selected .tmb-val { fill: var(--ck-ink) !important; font-weight: 650; }
+[data-figure="${ID}"] svg .tmb-val { font-size: 14px; }
+[data-figure="${ID}"] .tmb-hint { flex: 1 1 100%; margin: 0; font: 450 13px/1.4 var(--font-ui); color: var(--ink-3); }
 `;
 function injectCSS() {
-  if (document.getElementById('ch06-tmb-css')) return;
+  if (document.getElementById(`${ID}-css`)) return;
   const s = document.createElement('style');
-  s.id = 'ch06-tmb-css';
+  s.id = `${ID}-css`;
   s.textContent = CSS;
   document.head.append(s);
 }
 
-export default function mount(fig, ctx) {
+const s3 = (v) => fmt.sig(v);
+const srcFor = (d) => (d.group === 'child' ? SRC_CHILD : d.group === 'msi' || d.id === 'crc' || d.id === 'endo' ? SRC_MSI : SRC_ADULT);
+
+export default async function mount(fig, ctx) {
   injectCSS();
   const { gsap } = ctx;
-  const F = chartFrame(ctx, {
-    source: SOURCE,
-    cardHint: 'Hover over or tap a row to see how many tumors were analyzed, the median, and how widely they spread.',
-  });
-
-  // Phones (final polish): the long source note and the row-card hint sat between the chart and the
-  // stepper, pushing the stepper and caption a screen down. There they move after the caption (into
-  // the controls row, source last, still visible); on wide figures they return to their places.
-  const auxHome = { card: F.card.el.parentElement, cardNext: F.card.el.nextSibling, source: F.sourceEl.parentElement };
-  F.card.el.classList.add('tmb-aux');
-  F.sourceEl.classList.add('tmb-aux');
-  function placeAux(compact) {
-    if (compact) {
-      if (F.card.el.parentElement !== ctx.controls) ctx.controls.append(F.card.el);
-      if (F.sourceEl.parentElement !== ctx.controls) ctx.controls.append(F.sourceEl);
-    } else {
-      if (F.card.el.parentElement !== auxHome.card) auxHome.card.append(F.card.el);
-      if (F.sourceEl.parentElement !== auxHome.source) auxHome.source.append(F.sourceEl);
-    }
-  }
-
-  let L = LAYOUTS.wide;
   const view = { all: false, sort: 'median', msi: true };
-  let svg = null;
-  let el = {};
+  let G = GEO.desktop;
+  let rowH = G.rowH;
+  let el = {};            // everything the steps animate (refilled by draw)
   let stepper = null;
+  let st = null;
   let step = -1;
+  let selected = null;    // the row the reader picked (pinned or previewed)
+  let pending = null;     // the stepper rebuild that follows a sort or filter move
+  let moving = [];        // that move's tweens
+  function settleMove() {
+    if (!pending) return;
+    pending.kill(); pending = null;
+    for (const t of moving) t.kill();
+    moving = [];
+    F.setAlpha([el.ann, el.dropsG, el.headG], 1);
+  }
+  const hint = ctx.h('p', { class: 'tmb-hint', text: HINT });   // narrow layouts: under the stage (desktop: in the plate)
 
   // ---------------------------------------------------------------- layout maths
-  const slotsFor = (all) => (all ? DATA.length : DEFAULT_IDS.size) + 2;   // +2: room for the two group headers
-  const inView = (id, v) => (v.all || DEFAULT_IDS.has(id)) && (v.msi || BY[id].group !== 'msi');
-  /** Row positions for a view. Hidden rows collapse onto a visible neighbour (so they can fade in among them). */
+  const inView = (id, v = view) => (v.all || DEFAULT_IDS.has(id)) && (v.msi || BY[id].group !== 'msi');
+  const shown = () => SORTED.filter((id) => view.all || DEFAULT_IDS.has(id));
+  /** Row tops for a view. Hidden rows collapse onto a visible neighbour (so they can fade in among them). */
   function layout(v) {
     const order = v.sort === 'group'
       ? [...SORTED.filter((id) => BY[id].group !== 'child'), ...SORTED.filter((id) => BY[id].group === 'child')]
@@ -139,374 +170,520 @@ export default function mount(fig, ctx) {
     const vis = order.filter((id) => inView(id, v));
     const pos = {};
     const heads = {};
-    const total = slotsFor(v.all) * L.rowH;
+    const total = shown().length * rowH + 2 * G.headerH;
     if (v.sort === 'group') {
-      let y = L.top;
-      const adults = vis.filter((id) => BY[id].group !== 'child');
-      const kids = vis.filter((id) => BY[id].group === 'child');
-      heads.adult = y; y += L.rowH;
-      for (const id of adults) { pos[id] = y; y += L.rowH; }
-      heads.child = y; y += L.rowH;
-      for (const id of kids) { pos[id] = y; y += L.rowH; }
+      let y = el.top;
+      heads.adult = y; y += G.headerH;
+      for (const id of vis.filter((q) => BY[q].group !== 'child')) { pos[id] = y; y += rowH; }
+      heads.child = y; y += G.headerH;
+      for (const id of vis.filter((q) => BY[q].group === 'child')) { pos[id] = y; y += rowH; }
     } else {
       const sp = total / Math.max(1, vis.length);
-      vis.forEach((id, k) => { pos[id] = L.top + k * sp + (sp - L.rowH) / 2; });
+      vis.forEach((id, k) => { pos[id] = el.top + k * sp + (sp - rowH) / 2; });
     }
-    // Hidden rows: on the nearest visible row below them in the order (else above).
     order.forEach((id, k) => {
       if (pos[id] != null) return;
       const below = order.slice(k + 1).find((o) => pos[o] != null && inView(o, v));
       const above = [...order.slice(0, k)].reverse().find((o) => pos[o] != null && inView(o, v));
-      pos[id] = pos[below ?? above] ?? L.top;
+      pos[id] = pos[below ?? above] ?? el.top;
     });
-    return { pos, vis: new Set(vis), heads, bottom: L.top + total };
+    return { pos, vis: new Set(vis), heads, bottom: el.top + total };
+  }
+  const stripAt = (pos, id) => pos[id] + (G.above ? G.stripY : rowH / 2);
+  const pairs = (v = view) => (v.msi ? (v.all ? [['crc', 'crcmsi'], ['endo', 'endomsi']] : [['crc', 'crcmsi']]) : []);
+  // After step 3 the reader's sort and filter change what the state is about, and so its subject.
+  const CHILD = SORTED.filter((id) => BY[id].group === 'child');
+  const LEAD = ['skcm', 'lusc', 'luad'];
+  const brackets3 = (v = view) => v.msi && v.sort !== 'group';
+  function subjectsFor(i, v = view) {
+    if (i < 2) return STEP_SUBJ[i];
+    if (v.sort === 'group') return CHILD;
+    return v.msi ? pairs(v).flat() : LEAD;
+  }
+  function featureFor(i) {
+    if (i < 2) return FEATURE[Math.max(0, i)];
+    if (view.sort === 'group') return 'ball';
+    return view.msi ? 'crcmsi' : 'skcm';
+  }
+  function findingFor(i) {
+    if (i < 2) return FINDINGS[Math.max(0, i)];
+    if (view.sort === 'group') return FINDING_GROUP;
+    return view.msi ? FINDINGS[2] : FINDING_NO_MSI;
   }
 
+  // ---------------------------------------------------------------- small glyphs
+  function keyGlyph(p, shape, x, y) {
+    const k = F.g(p, { transform: `translate(${F.fx(x)} ${F.fx(y)})` });
+    if (shape === 'filled') F.el('circle', { r: 4, style: `fill:${C.ink2}` }, k);
+    else if (shape === 'hollow') F.el('circle', { r: 3.6, style: `fill:none;stroke:${C.ink2};stroke-width:1.4` }, k);
+    else if (shape === 'diamond') F.el('path', { d: 'M0,-5L5,0L0,5L-5,0Z', style: `fill:${C.ink2}` }, k);
+    else F.el('line', { x1: 0, x2: 0, y1: -7, y2: 7, style: `stroke:${C.ink};stroke-width:2.4` }, k);
+    return k;
+  }
+  function rangeGlyph(p, kind, x, y, w = 22) {
+    const k = F.g(p);
+    if (kind === 'half') F.el('line', { x1: x, x2: x + w, y1: y, y2: y, style: `stroke:${C.ink2};stroke-width:4` }, k);
+    else {
+      F.el('line', { x1: x, x2: x + w, y1: y, y2: y, style: `stroke:${C.ink2};stroke-width:1.4` }, k);
+      F.el('path', { d: `M${x},${y - 3.5}V${y + 3.5}M${x + w},${y - 3.5}V${y + 3.5}`, style: `stroke:${C.ink2};stroke-width:1.4;fill:none` }, k);
+    }
+    return k;
+  }
+  function tagGlyph(p, kind, x, y) {
+    const s = F.g(p, { transform: `translate(${F.fx(x)} ${F.fx(y)})`, style: `stroke:${C.ink2};fill:none;stroke-width:1.3;stroke-linecap:round;stroke-linejoin:round` });
+    if (kind === 'sun') {
+      F.el('circle', { r: 3.2 }, s);
+      for (let k = 0; k < 8; k++) {
+        const a = (k * Math.PI) / 4;
+        F.el('line', { x1: Math.cos(a) * 5.4, y1: Math.sin(a) * 5.4, x2: Math.cos(a) * 7.4, y2: Math.sin(a) * 7.4 }, s);
+      }
+    } else {
+      F.el('rect', { x: -8, y: 0.5, width: 13, height: 4, rx: 1 }, s);
+      F.el('rect', { x: -8, y: 0.5, width: 4, height: 4, rx: 1, style: `fill:${C.ink2}` }, s);
+      F.el('path', { d: 'M4,-1.5c2,-1.6 -1.2,-2.8 0.6,-4.6c1.2,-1.2 0.4,-2.2 -0.4,-3' }, s);
+    }
+    return s;
+  }
+  const textW = (t, fallback = 7) => { let w = 0; try { w = t.getComputedTextLength(); } catch { /* not rendered */ } return w || t.textContent.length * fallback; };
+
   // ---------------------------------------------------------------- draw
-  function draw() {
-    const prevSel = el.R?.selected ?? null;
-    F.main.replaceChildren();
-    const base = layout({ ...view, sort: 'median', msi: true });
-    const axisY = base.bottom + 6;
-    const H = axisY + (L.values ? 80 : 112);
-    svg = ctx.createSVG({
-      viewBox: `0 0 ${L.w} ${H}`, parent: F.main, interactive: true,
-      label: 'Quantile dot strips: protein-changing mutations per megabase for each kind of cancer, on a log scale. Tab to the rows, use the arrow keys to move and Enter for details.',
-    });
-    const g = chartRoot(svg);
-    const x = scale({ type: 'log', domain: [FLOOR, 1000], range: [L.px0, L.px1] });
+  function draw(root, L) {
+    const base = L.name.replace('All', '');
+    G = GEO[base];
+    rowH = view.all ? G.allH : G.rowH;
+    const wide = !!G.panel;
+    hint.style.display = wide ? 'none' : '';
+    const W = L.w;
+    const ck = chartRoot(root, { plate: true });
+    const cs = getComputedStyle(ck);
+    const ink = (name, fb) => cs.getPropertyValue(name).trim() || fb;
+    const INKS = { subj: ink('--ck-1', ink('--chart-1', '')), ctx: ink('--ck-context', ink('--chart-context', '')), name: F.INK.type, name2: F.INK.type2 };
+    if (G.above) root.style.setProperty('--ck-row-fs', base === 'compact' ? '14px' : '15px'); else root.style.removeProperty('--ck-row-fs');
+
+    // The finding, the unit, the key of mark shapes.
+    const head = headline(ck, { x: G.m, y: G.headY, w: G.headW, text: findingFor(step), unit: UNIT, lines: G.headLines });
+    const keyW = (wide ? G.valX : W - G.m) - G.m;
+    let kx = G.m; let ky = head.bottom + 27;
+    const keyG = F.g(ck, { class: 'tmb-key' });
+    for (const it of KEY) {
+      const t = F.text(keyG, 0, ky, it.text, 'fk-gloss', { fill: F.INK.type2 });
+      const w = 18 + textW(t, 6.4);
+      if (kx > G.m && kx + w > G.m + keyW) { kx = G.m; ky += 20; }
+      keyGlyph(keyG, it.shape, kx + 5, ky - 4.5);
+      t.setAttribute('x', F.fx(kx + 16));
+      t.setAttribute('y', F.fx(ky));
+      kx += w + 20;
+    }
+
+    // The scale: tick labels on top, gridlines down the plot.
+    const tickY = ky + (G.above ? 32 : 36);
+    const gridTop = tickY + 9;
+    const band1 = gridTop + 20;            // the comparison band: two lines of a label over its bracket
+    const band2 = band1 + 30;
+    el.top = band2 + 22;
+    const lay = layout({ ...view, sort: 'median', msi: true });
+    const axisY = lay.bottom + 6;
+    const x = scale({ type: 'log', domain: [FLOOR, 1000], range: [G.px0, G.px1] });
     const X = (v) => x(Math.max(FLOOR, v));
     const ticks = x.ticks([1, 3]);
-    axis(g, {
-      scale: x, orient: 'bottom', at: axisY, ticks, labels: L.tickLabels, grid: [L.top - 4, axisY], tickSize: 4,
-      format: (v) => (v === FLOOR ? '≤0.03' : fmt.num(v, { digits: v < 1 ? 1 : 0 })),
-      title: L.values ? 'Protein-changing mutations per million DNA bases' : ['Protein-changing mutations', 'per million DNA bases'],
-      note: L.values ? 'Log scale: each labeled step (0.1, 1, 10 …) is ten times the one before' : ['Log scale: each labeled step', 'is ten times the one before'],
-    });
-    if (L.medX) ctx.svg('text', { class: 't-caps t-end', x: L.medX, y: L.top - 10, text: 'Median' }, g);
+    const pow10 = [0.1, 1, 10, 100, 1000];
+    const labelled = (v) => pow10.some((p) => Math.abs(p - v) < 1e-9) || (v === FLOOR && !G.above) || (v === FLOOR && base === 'tablet');
+    const tickFmt = (v) => (v === FLOOR ? '≤0.03' : fmt.num(v, { digits: v < 1 ? 1 : 0 }));
+    axis(ck, { scale: x, orient: 'top', at: gridTop, ticks, labels: labelled, format: tickFmt, grid: [gridTop, axisY], line: false, tickSize: 0,
+      labelOffset: 9, labelClass: 'fk-gloss fk-num tmb-tick' });
+    F.el('line', { class: 'ck-axis', x1: G.px0, x2: G.px1, y1: axisY, y2: axisY }, ck);
+    let noteY = axisY + 22;
+    if (view.all) {
+      axis(ck, { scale: x, orient: 'bottom', at: axisY, ticks, labels: labelled, format: tickFmt, line: false, tickSize: 0, labelOffset: 20, labelClass: 'fk-gloss fk-num tmb-tick' });
+      noteY = axisY + 44;
+    }
+    const scaleNote = textBlock(ck, { x: G.above ? G.m : G.px1, y: noteY, w: G.above ? W - 2 * G.m : 460, text: SCALE_NOTE, className: 'fk-note', fill: F.INK.type3, anchor: G.above ? 'start' : 'end', lh: 16 });
+    // the values' column head; on the phone it sits level with the brackets, clear of their labels' line
+    F.text(ck, G.valX, band2 + (base === 'compact' ? 16 : 0), 'Median', 'fk-caps', { anchor: 'end', fill: F.INK.type2 });
 
+    // Drops from the brackets to their medians: under the rows, so the marks stay on top.
+    const dropsG = F.g(ck, { class: 'tmb-drops' });
     // Group headers ("Children / adults" sort).
-    const headG = ctx.svg('g', { class: 'tmb-heads' }, g);
+    const headG = F.g(ck, { class: 'tmb-heads' });
     const heads = {
-      adult: ctx.svg('text', { class: 't-caps t-halo', x: 4, y: 0, text: 'Adults' }, headG),
-      child: ctx.svg('text', { class: 't-caps t-halo', x: 4, y: 0, text: 'Children and young adults' }, headG),
+      adult: F.text(headG, G.m, 0, 'Adults', 'fk-caps fk-halo', { fill: F.INK.type2 }),
+      child: F.text(headG, G.m, 0, 'Children and young adults', 'fk-caps fk-halo', { fill: F.INK.type2 }),
     };
 
-    // Annotation layer (step 1 brackets, step 2 connector + tags, step 3 arrows).
-    const annBack = ctx.svg('g', { class: 'tmb-ann-back' }, g);
-
-    const R = rows(g, {
-      items: SORTED.map((id) => BY[id]),
-      x0: 0, x1: L.w, top: L.top, rowH: L.rowH, labelW: L.labelW, labelPad: L.labelPad, wrap: L.wrap,
-      label: (d) => (L.values ? d.label : SHORT[d.id] || d.label),
-      labelClass: (d) => (d.group === 'child' ? 'is-muted' : ''),
-      ariaLabel: (d) => `${d.label}: median ${fmt.sig(d.median)} mutations per megabase, ${d.n} tumors`,
+    // Rows.
+    const bandX0 = G.m - 8;
+    const bandX1 = (wide ? G.valX : W - G.m) + 8;
+    const ids = shown();
+    const R = rows(ck, {
+      items: ids.map((id) => BY[id]),
+      x0: bandX0, x1: bandX1, top: el.top, rowH, labelW: G.above ? 40 : G.nameX - bandX0 + 12,
+      label: (d) => d.label,
+      labelClass: () => 'fk-halo',
+      ariaLabel: (d) => `${d.label}: median ${s3(d.median)} mutations per megabase, ${fmt.num(d.n)} tumors`,
       name: 'Cancer types',
-      selectable: (d) => inView(d.id, view),
-      onSelect: (d) => showDetails(d),
+      selectable: (d) => inView(d.id),
+      hoverSelects: 'preview',
+      onSelect: (d) => select(d?.id ?? null, { fromRows: true }),
     });
 
     const recs = {};
     for (const r of R.rows) {
       const d = r.item;
-      const c = r.content;
       const rec = { d, row: r };
-      rec.band = ctx.svg('rect', { x: 0, y: -L.rowH / 2 + 1, width: L.w, height: L.rowH - 2, rx: 4, style: `fill:${C.s1};fill-opacity:0.08;opacity:0` }, c);
-      if (d.group === 'child') {
-        const cg = ctx.svg('g', { transform: `translate(${L.labelW - 13} ${L.rowH / 2 + (r.lines.length > 1 ? -7.5 : 0)})`, 'aria-hidden': 'true' }, r.g);
-        ctx.svg('circle', { r: 7, style: `fill:${C.ink2}` }, cg);
-        ctx.svg('text', { class: 'tmb-c-text t-mid', y: 0, dy: '0.36em', text: 'C' }, cg);
+      if (G.above) {
+        r.label.classList.remove('t-end');
+        r.label.setAttribute('x', G.m);
+        r.label.setAttribute('y', G.nameY);
+        r.label.removeAttribute('dy');
       }
+      const sy = G.above ? G.stripY - rowH / 2 : 0;
+      const host = F.g(r.content, { transform: `translate(0 ${sy})` });
+      rec.host = host;
+      rec.range = F.g(host, { class: 'tmb-range' });
+      rec.marks = F.g(host, { class: 'tmb-marks', style: `color:${INKS.ctx};--tmb-op:${OP.ctx}` });
       // 20 quantile dots; exact duplicates are dodged vertically so every 5% stays visible.
-      const dots = ctx.svg('g', { class: 'tmb-dots' }, c);
       const seen = new Map();
+      const rr = G.r;
+      let low = 0;
       for (const v of d.dots) {
         const k = Math.max(FLOOR, v).toFixed(3);
         const n = seen.get(k) || 0;
         seen.set(k, n + 1);
-        const dy = n === 0 ? 0 : (n % 2 ? -1 : 1) * Math.ceil(n / 2) * 3.2;
+        const dy = n === 0 ? 0 : (n % 2 ? -1 : 1) * Math.ceil(n / 2) * G.dodge;
+        low = Math.max(low, dy);
         const cx = X(v);
-        if (d.group === 'msi') ctx.svg('path', { d: `M${cx},${dy - 4.6}L${cx + 4.6},${dy}L${cx},${dy + 4.6}L${cx - 4.6},${dy}Z`, style: `fill:${C.s1};fill-opacity:0.72` }, dots);
-        else if (d.group === 'child') ctx.svg('circle', { cx, cy: dy, r: 3.3, style: `fill:none;stroke:${C.ink2};stroke-width:1.2;stroke-opacity:0.85` }, dots);
-        else ctx.svg('circle', { cx, cy: dy, r: 3.5, style: `fill:${C.ink2};fill-opacity:0.7` }, dots);
+        if (d.group === 'msi') F.el('path', { d: `M${F.fx(cx)},${F.fx(dy - rr * 1.3)}L${F.fx(cx + rr * 1.3)},${F.fx(dy)}L${F.fx(cx)},${F.fx(dy + rr * 1.3)}L${F.fx(cx - rr * 1.3)},${F.fx(dy)}Z`, style: 'fill:currentColor;fill-opacity:var(--tmb-op)' }, rec.marks);
+        else if (d.group === 'child') F.el('circle', { cx, cy: dy, r: rr - 0.3, style: 'fill:none;stroke:currentColor;stroke-width:1.3' }, rec.marks);
+        else F.el('circle', { cx, cy: dy, r: rr, style: 'fill:currentColor;fill-opacity:var(--tmb-op)' }, rec.marks);
       }
-      const half = Math.min(11, L.rowH * 0.4);
-      ctx.svg('line', { x1: X(d.median), x2: X(d.median), y1: -half, y2: half, strokeWidth: 2, strokeLinecap: 'round', style: `stroke:${C.ink}` }, c);
-      if (L.medX) ctx.svg('text', { class: 't-small t-end tmb-med', x: L.medX, y: 0, dy: '0.35em', text: fmt.sig(d.median) }, c);
+      // the readout's range line runs under the strip, clear of the lowest dodged dot; where the next row's
+      // name leaves no room for it there (names above their strips), it runs behind the dots
+      const below = Math.max(low + rr + 4.5, G.r * (d.group === 'msi' ? 1.3 : 1) + 5.5);
+      const room = G.above ? rowH - G.stripY + G.nameY - 13 : rowH - rr - G.dodge * 2 - 4;
+      rec.rangeY = below <= room ? below : 0;
+      const mx = X(d.median);
+      F.el('line', { x1: mx, x2: mx, y1: -G.tickH, y2: G.tickH, style: `stroke:${F.INK.plate};stroke-width:5;stroke-linecap:butt` }, rec.marks);
+      F.el('line', { x1: mx, x2: mx, y1: -G.tickH, y2: G.tickH, style: 'stroke:currentColor;stroke-width:2.6;stroke-linecap:butt' }, rec.marks);
+      rec.val = F.text(host, G.valX, 5, s3(d.median), 'ck-val tmb-val', { anchor: 'end', fill: INKS.name2 });
+      // the step-2 tags: right of the strip where the plot has room, else at the end of the name line above it
+      const tg = TAGS[d.id];
+      if (tg) {
+        rec.tag = F.g(host, { class: 'tmb-tag' });
+        const tx = X(d.dots[19]) + 22;
+        const t = F.text(rec.tag, tx + 12, 4.5, tg.text, 'fk-gloss fk-halo', { fill: F.INK.type2 });
+        if (tx + 12 + textW(t) <= G.px1 + 6) tagGlyph(rec.tag, tg.kind, tx, -0.5);
+        else {
+          const ty = G.nameY - G.stripY;
+          t.setAttribute('x', F.fx(G.valX)); t.setAttribute('y', F.fx(ty)); t.setAttribute('text-anchor', 'end');
+          tagGlyph(rec.tag, tg.kind, G.valX - textW(t) - 12, ty - 4.5);
+        }
+      }
       recs[d.id] = rec;
     }
 
-    // Step annotations (geometry is set in layoutAnnotations, which runs on every rebuild).
-    const ann = ctx.svg('g', { class: 'tmb-ann' }, g);
-    const mk = (tag, attrs) => ctx.svg(tag, attrs, ann);
+    // The comparison band: brackets between medians, labels over them, drops to the rows.
+    const ann = F.g(ck, { class: 'tmb-ann' });
+    const lo = Math.min(...ids.map((id) => BY[id].dots[0]));
+    const hi = Math.max(...ids.map((id) => BY[id].dots[19]));
+    const bracket = (xa, xb, yL, text, { cls = 'ck-val is-strong', weight = 1.6 } = {}) => {
+      const grp = F.g(ann);
+      const yB = yL + 8;
+      const path = F.el('path', { d: `M${F.fx(xa)},${F.fx(yB + 6)}V${F.fx(yB)}H${F.fx(xb)}V${F.fx(yB + 6)}`, style: `fill:none;stroke:${C.ink};stroke-width:${weight};stroke-linejoin:round` }, grp);
+      const t = F.text(grp, 0, yL, text, `${cls} fk-halo`, { anchor: 'middle' });
+      const tw = textW(t);
+      const minX = G.px0 + tw / 2 - (G.above ? G.px0 - G.m : 0);
+      const maxX = G.px1 - tw / 2;
+      t.setAttribute('x', F.fx(Math.max(minX, Math.min(maxX, (xa + xb) / 2))));
+      return { grp, path, text: t, xa, xb, yB };
+    };
     const A = {
-      b1: mk('path', { fill: 'none', strokeWidth: 1.6, strokeLinecap: 'round', strokeLinejoin: 'round', style: `stroke:${C.ink}` }),
-      b1t: mk('text', { class: 't-small t-mid t-halo tmb-ann', text: 'about 150-fold between typical tumors' }),
-      b2: mk('path', { fill: 'none', strokeWidth: 1, strokeLinecap: 'round', strokeLinejoin: 'round', style: `stroke:${C.ink2}` }),
-      b2t: mk('text', { class: 't-small t-mid t-halo', text: 'more than 1,000-fold between individual tumors' }),
-      drops: mk('path', { fill: 'none', class: 'leader', 'stroke-dasharray': '2 3' }),
-      conn: mk('path', { fill: 'none', strokeWidth: 1.4, strokeLinecap: 'round', strokeLinejoin: 'round', style: `stroke:${C.ink2}` }),
-      connHead: mk('path', { style: `fill:${C.ink2}` }),
-      connT: mk('text', { class: 't-small t-halo tmb-ann' }),
-      sun: mk('g', {}),
-      smoke1: mk('g', {}),
-      smoke2: mk('g', {}),
-      arrow: mk('path', { fill: 'none', strokeWidth: 1.8, strokeLinecap: 'round', strokeLinejoin: 'round', style: `stroke:${C.s1}` }),
-      head: mk('path', { style: `fill:${C.s1}` }),
-      arrowT: mk('text', { class: 't-label t-halo tmb-ann', text: '≈ 11×' }),
-      arrow2: mk('path', { fill: 'none', strokeWidth: 1.3, strokeLinecap: 'round', strokeLinejoin: 'round', style: `stroke:${C.s1};stroke-opacity:0.6` }),
-      head2: mk('path', { style: `fill:${C.s1};fill-opacity:0.6` }),
+      wide: bracket(X(lo), X(hi), band1, 'more than 1,000-fold between individual tumors', { cls: 'fk-gloss', weight: 1.1 }),
+      typ: bracket(X(BY.ball.median), X(BY.skcm.median), band2, base === 'compact' ? 'about 150-fold, B-ALL to skin melanoma' : 'about 150-fold, childhood leukemia to skin melanoma'),
+      sun: bracket(X(BY.uveal.median), X(BY.skcm.median), band2, 'about 37-fold'),
+      crc: bracket(X(BY.crc.median), X(BY.crcmsi.median), band2, view.all ? 'colorectal: about 11-fold' : 'about 11-fold'),
+      endo: view.all ? bracket(X(BY.endo.median), X(BY.endomsi.median), band1, 'endometrium: about 11-fold') : null,
     };
-    // connector label: two lines
-    const connLines = L.values ? ['same cell type —', 'sunlight makes the difference'] : ['same cell type —', 'sunlight makes', 'the difference'];
-    connLines.forEach((t, k) => ctx.svg('tspan', { dy: k ? '1.25em' : 0, text: t }, A.connT));
-    drawTag(A.sun, 'sun', L.tagText ? 'sunlight' : null);
-    drawTag(A.smoke1, 'smoke', L.tagText ? 'tobacco smoke' : null);
-    drawTag(A.smoke2, 'smoke', L.tagText ? 'tobacco smoke' : null);
-
-    el = { svg, g, x, X, R, recs, heads, A, annBack, axisY };
-    if (prevSel && inView(prevSel, view)) R.select(prevSel, { silent: true });
-  }
-
-  function drawTag(gEl, kind, text) {
-    const s = ctx.svg('g', { style: `stroke:${C.ink2};fill:none`, strokeWidth: 1.3, strokeLinecap: 'round', strokeLinejoin: 'round' }, gEl);
-    if (kind === 'sun') {
-      ctx.svg('circle', { r: 3.4 }, s);
-      for (let k = 0; k < 8; k++) {
-        const a = (k * Math.PI) / 4;
-        ctx.svg('line', { x1: Math.cos(a) * 5.6, y1: Math.sin(a) * 5.6, x2: Math.cos(a) * 7.6, y2: Math.sin(a) * 7.6 }, s);
-      }
-    } else {
-      ctx.svg('rect', { x: -8, y: 0.5, width: 13, height: 4, rx: 1 }, s);
-      ctx.svg('rect', { x: -8, y: 0.5, width: 4, height: 4, rx: 1, style: `fill:${C.ink2}` }, s);
-      ctx.svg('path', { d: 'M4,-1.5c2,-1.6 -1.2,-2.8 0.6,-4.6c1.2,-1.2 0.4,-2.2 -0.4,-3' }, s);
+    // what a bracket compares, on the line above it
+    const bandNote = (text, b) => {
+      const t = F.text(ann, 0, band1, text, 'fk-gloss fk-halo', { anchor: 'middle', fill: F.INK.type2 });
+      const tw = textW(t);
+      t.setAttribute('x', F.fx(Math.max(G.m + tw / 2, Math.min(G.px1 - tw / 2, (b.xa + b.xb) / 2))));
+      return t;
+    };
+    A.sunNote = bandNote('same cell type — sunlight makes the difference', A.sun);
+    A.crcNote = view.all ? null : bandNote('colorectal tumors: repair broken against intact', A.crc);
+    for (const k of ['typ', 'sun', 'crc', 'endo']) {
+      if (!A[k]) continue;
+      A[k].drops = F.el('path', { fill: 'none', style: `stroke:${C.ink2};stroke-width:1;stroke-dasharray:1.5 3` }, dropsG);
     }
-    if (text) ctx.svg('text', { class: 't-small t-end t-halo', x: -12, y: 0, dy: '0.35em', text, style: 'stroke-width:4px' }, gEl);
+
+    // The readout: the right column on the desktop, under the plot on narrower layouts.
+    let readBox; let srcY;
+    if (wide) {
+      const px = G.panel.x;
+      F.el('line', { x1: px - 26, x2: px - 26, y1: gridTop, y2: axisY, stroke: F.INK.frame, 'stroke-width': 1 }, ck);
+      readBox = { x: px, y: 0, w: G.panel.w, cols: false, top: tickY + 40, bottom: axisY };
+      F.text(ck, px, tickY, HINT, 'fk-note', { fill: F.INK.type3 });
+      srcY = scaleNote.bottom + 34;
+    } else {
+      readBox = { x: G.m, y: scaleNote.bottom + 36, w: W - 2 * G.m, cols: G.read.cols };
+    }
+    const read = F.g(ck, { class: 'tmb-read' });
+    el = { ...el, read, readBox };
+    if (!wide) {
+      // reserve the tallest readout of the rows shown, so the foot never moves when another row is read out
+      let low = readBox.y;
+      for (const id of ids) low = Math.max(low, drawReadout(BY[id]));
+      read.replaceChildren();
+      srcY = low + 32;
+    }
+    sourceLine(ck, { x: G.m, y: srcY, w: (wide ? G.valX : W - G.m) - G.m, text: SOURCE });   // the layouts' h end ~26 below it
+
+    el = { ...el, root, ck, x, X, R, recs, A, heads, head, read, readBox, INKS, ann, dropsG, headG, axisY };
+    if (selected && inView(selected)) R.select(selected, { silent: true });
+    else selected = null;
+    showReadout();
   }
 
-  // Annotation geometry for the current view (runs before every timeline build).
-  function layoutAnnotations() {
-    const { A, X } = el;
-    const p1 = layout({ ...view, sort: 'median', msi: true }).pos;          // steps 1–2 positions
-    const p3 = layout(view).pos;                                              // step 3 positions
-    const rowMid = (pos, id) => pos[id] + L.rowH / 2;
-    // Step 1: brackets above the plot.
-    const vis = DATA.filter((d) => inView(d.id, { ...view, msi: true }));
-    const lo = Math.min(...vis.map((d) => Math.max(FLOOR, d.dots[0])));
-    const hi = Math.max(...vis.map((d) => d.dots[19]));
-    const yb2 = L.top - (L.values ? 40 : 46); const yb1 = L.top - (L.values ? 14 : 16);
-    const br = (xa, xb, y) => `M${xa},${y + 5}V${y}H${xb}V${y + 5}`;
-    A.b2.setAttribute('d', br(X(lo), X(hi), yb2));
-    A.b1.setAttribute('d', br(X(BY.ball.median), X(BY.skcm.median), yb1));
-    const clampX = (cx, w) => Math.max(w / 2 + 2, Math.min(L.w - w / 2 - 2, cx));
-    const wTxt = (t) => t.textContent.length * (L.values ? 6.4 : 6.9);
-    A.b2t.setAttribute('x', clampX((X(lo) + X(hi)) / 2, wTxt(A.b2t))); A.b2t.setAttribute('y', yb2 - 6);
-    A.b1t.setAttribute('x', clampX((X(BY.ball.median) + X(BY.skcm.median)) / 2, wTxt(A.b1t))); A.b1t.setAttribute('y', yb1 - 6);
-    A.drops.setAttribute('d', `M${X(BY.ball.median)},${yb1 + 5}V${rowMid(p1, 'ball') - 9}M${X(BY.skcm.median)},${yb1 + 5}V${rowMid(p1, 'skcm') - 9}`);
-    // Step 2: connector from the end of the uveal strip, along its (empty) row, up a clear column
-    // (right of every strip in between) to the skin-melanoma row.
-    const rr = 8;
-    const between = SORTED.slice(SORTED.indexOf('skcm') + 1, SORTED.indexOf('uveal')).filter((id) => inView(id, { ...view, msi: true }));
-    const clear = Math.max(...between.map((id) => BY[id].dots[19]), 30) * 1.7;
-    const xu = X(BY.uveal.dots[19]) + 8; const xc = X(clear);
-    const yu = rowMid(p1, 'uveal'); const ym = rowMid(p1, 'skcm') + 9;
-    A.conn.setAttribute('d', `M${xu},${yu}H${xc - rr}Q${xc},${yu} ${xc},${yu - rr}V${ym + 7}`);
-    A.connHead.setAttribute('d', `M${xc},${ym}L${xc + 4},${ym + 7.5}L${xc - 4},${ym + 7.5}Z`);
-    const ct = A.connT;
-    const cy = (yu + ym) / 2;
-    const nLines = ct.children.length;
-    ct.setAttribute('x', xc - 10); ct.setAttribute('y', cy - 6 - (nLines - 2) * 8); [...ct.children].forEach((t) => t.setAttribute('x', xc - 10));
-    ct.setAttribute('text-anchor', 'end');
-    const tagAt = (gEl, id) => gEl.setAttribute('transform', `translate(${X(BY[id].dots[0]) - 12} ${rowMid(p1, id)})`);
-    tagAt(A.sun, 'skcm'); tagAt(A.smoke1, 'luad'); tagAt(A.smoke2, 'lusc');
-    // Step 3: arrow from the MSS median along its row, then up to the MSI-high median (×11 is a length on this axis).
-    const arrowPath = (from, to) => {
-      const xa = X(BY[from].median); const xb = X(BY[to].median);
-      const ya = rowMid(p3, from) - (L.rowH * 0.5 - 3); const yb = rowMid(p3, to) + 12;
-      return { d: `M${xa},${ya}H${xb - rr}Q${xb},${ya} ${xb},${ya - rr}V${yb + 7}`, head: `M${xb},${yb}L${xb + 4.5},${yb + 8}L${xb - 4.5},${yb + 8}Z`, xa, xb, ya };
-    };
-    const a1 = arrowPath('crc', 'crcmsi');
-    A.arrow.setAttribute('d', a1.d); A.head.setAttribute('d', a1.head);
-    A.arrowT.setAttribute('x', a1.xb + 9); A.arrowT.setAttribute('y', a1.ya + 5);
-    const a2 = arrowPath('endo', 'endomsi');
-    A.arrow2.setAttribute('d', a2.d); A.head2.setAttribute('d', a2.head);
-    // Group headers for the step-3 layout.
-    const l3 = layout(view);
-    for (const k of ['adult', 'child']) el.heads[k].setAttribute('y', (l3.heads[k] ?? L.top) + L.rowH / 2 + 4);
+  // ---------------------------------------------------------------- the readout of one row
+  function drawRange(id) {
+    for (const rec of Object.values(el.recs)) rec.range.replaceChildren();
+    if (!id || !el.recs[id]) return;
+    const { d, range, rangeY: y } = el.recs[id];
+    F.el('line', { x1: el.X(d.p10), x2: el.X(d.p90), y1: y, y2: y, style: `stroke:${C.ink2};stroke-width:1.4` }, range);
+    F.el('path', { d: `M${F.fx(el.X(d.p10))},${y - 3.5}V${y + 3.5}M${F.fx(el.X(d.p90))},${y - 3.5}V${y + 3.5}`, style: `stroke:${C.ink2};stroke-width:1.4;fill:none` }, range);
+    F.el('line', { x1: el.X(d.p25), x2: el.X(d.p75), y1: y, y2: y, style: `stroke:${C.ink2};stroke-width:4` }, range);
+  }
+  function drawReadout(d) {
+    const p = el.read;
+    p.replaceChildren();
+    const { x, y, w, cols } = el.readBox;
+    const colW = cols ? (w - 24) / 2 : w;
+    const tight = !G.panel;
+    let yy = y;
+    yy = textBlock(p, { x, y: yy, w: colW, text: d.label, className: 'fk-head', lh: 21 }).bottom + (tight ? 42 : 46);
+    const big = F.text(p, x, yy, s3(d.median), 'fk-read');
+    const bw = textW(big, 22);
+    F.text(p, x + bw + 12, yy - 17, 'median, per megabase', 'fk-name');
+    F.text(p, x + bw + 12, yy, `${fmt.num(d.n)} tumors analyzed`, 'fk-gloss', { fill: F.INK.type2 });
+    yy += tight ? 28 : 32;
+    rangeGlyph(p, 'half', x, yy - 4.5);
+    F.text(p, x + 32, yy, [['Middle half of tumors: ', null, F.INK.type2], [`${s3(d.p25)}–${s3(d.p75)}`, 'fk-num']], 'fk-gloss');
+    yy += 21;
+    rangeGlyph(p, 'p80', x, yy - 4.5);
+    F.text(p, x + 32, yy, [['80% of tumors between ', null, F.INK.type2], [`${s3(d.p10)} and ${s3(d.p90)}`, 'fk-num']], 'fk-gloss');
+    let x2 = x; let y2 = yy + (tight ? 28 : 32);
+    if (cols) { x2 = x + colW + 24; y2 = y; }
+    if (d.note) y2 = textBlock(p, { x: x2, y: y2, w: colW, text: d.note, className: 'fk-gloss', lh: 17 }).bottom + (tight ? 24 : 28);
+    const srcB = sourceLine(p, { x: x2, y: y2, w: colW, text: `Source: ${srcFor(d)}. Counts of protein-changing mutations, not neoantigens.` });
+    return Math.max(yy, srcB.bottom);
+  }
+  function showReadout() {
+    const id = selected && inView(selected) ? selected : featureFor(step);
+    const low = drawReadout(BY[id]);
+    drawRange(id);
+    // On the desktop the readout stands beside its row: its name level with the row's, inside the column.
+    const b = el.readBox;
+    if (b.top != null) {
+      const base = el.R.yOf(id) + rowH / 2 + 5;
+      const lowest = b.bottom - (low - b.y);
+      el.read.setAttribute('transform', `translate(0 ${F.fx(Math.max(b.top, Math.min(lowest, base)))})`);
+    }
+  }
+  function select(id, { fromRows = false } = {}) {
+    if (id === selected && fromRows) return;
+    selected = id;
+    if (!fromRows) el.R.select(id, { silent: true });
+    showReadout();
+    if (id && el.R.selected === id) {
+      const d = BY[id];
+      ctx.announce(`${d.label}: median ${s3(d.median)} per megabase; middle half of tumors ${s3(d.p25)} to ${s3(d.p75)}; ${fmt.num(d.n)} tumors.${d.note ? ` ${d.note}` : ''}`);
+    }
   }
 
-  // ---------------------------------------------------------------- details card
-  function showDetails(d) {
-    if (!d) { F.card.hide({ silent: true }); return; }
-    const s = (v) => fmt.sig(v);
-    const src = d.group === 'child' ? SRC_CHILD : d.group === 'msi' || d.id === 'crc' || d.id === 'endo' ? SRC_MSI : SRC_ADULT;
-    F.card.show({
-      title: d.label,
-      lines: [
-        `<span class="k">Tumors analyzed:</span> ${fmt.num(d.n)}`,
-        `<span class="k">Median:</span> ${s(d.median)} per megabase`,
-        `<span class="k">Middle half of tumors:</span> ${s(d.p25)}–${s(d.p75)}`,
-        `<span class="k">80% of tumors between</span> ${s(d.p10)} and ${s(d.p90)}`,
-      ],
-      note: d.note,
-      source: `Source: ${src}. Counts of protein-changing mutations, not neoantigens.`,
-    }, { onClose: () => el.R.select(null, { silent: true }) });
-  }
-
-  // ---------------------------------------------------------------- legend
-  const legend = legendHTML([
-    { shape: 'circle', fill: false, color: C.ink2, label: 'cancer of children or young adults' },
-    { shape: 'circle', color: C.ink2, label: 'adult cancer' },
-    { shape: 'diamond', color: C.s1, label: 'mismatch-repair deficient (MSI-high)' },
-    { shape: 'tick', color: C.ink, label: 'median' },
-  ]);
-  const childLabel = legend.querySelector('li span');
-  childLabel.prepend(ctx.h('span', { class: 'tmb-c', 'aria-hidden': 'true', text: 'C' }));
-  F.top.append(legend);
-
-  // ---------------------------------------------------------------- tools under the chart
+  // ---------------------------------------------------------------- controls (under the stage)
   const tools = ctx.h('div', { class: 'tmb-tools' });
-  const moreIn = ctx.h('div', { class: 'tmb-more__in' });
-  const more = ctx.h('div', { class: 'tmb-more is-off' }, moreIn);
-  F.below.prepend(tools);
-  const allBtn = ctx.ui.button({
-    label: 'Show all 29', icon: 'chevronDown', small: true, parent: tools,
-    onClick: () => setView({ all: !view.all }),
-  });
+  const more = ctx.h('div', { class: 'tmb-more is-off' });
+  ctx.controls.append(tools);
+  const allBtn = ctx.ui.button({ label: 'Show all 29', icon: 'chevronDown', small: true, parent: tools, onClick: () => setView({ all: !view.all }) });
   allBtn.el.setAttribute('aria-pressed', 'false');
   tools.append(more);
   const sortCtl = ctx.ui.segmented({
-    label: 'Sort', parent: moreIn, value: 'median',
+    label: 'Sort', parent: more, value: 'median',
     options: [{ value: 'median', label: 'By median' }, { value: 'group', label: 'Children / adults' }],
     onChange: (v) => setView({ sort: v }),
   });
   // Stable ids (ctx.ui ids come from a page-wide counter that depends on load order).
-  { const lab = sortCtl.el.querySelector('.segmented__label'); lab.id = 'ch06-tmb-sort-label'; sortCtl.el.querySelector('[role="radiogroup"]').setAttribute('aria-labelledby', lab.id); }
-  const msiCtl = ctx.ui.toggle({ label: 'Show MSI-high rows', checked: true, parent: moreIn, onChange: (on) => setView({ msi: on }) });
+  { const lab = sortCtl.el.querySelector('.segmented__label'); lab.id = `${ID}-sort-label`; sortCtl.el.querySelector('[role="radiogroup"]').setAttribute('aria-labelledby', lab.id); }
+  const msiCtl = ctx.ui.toggle({ label: 'Show MSI-high rows', checked: true, parent: more, onChange: (on) => setView({ msi: on }) });
+  tools.append(hint);
 
   // ---------------------------------------------------------------- view changes (outside the stepper)
-  function setView(patch, { animate = true } = {}) {
-    const before = { ...view };
-    const oldY = Object.fromEntries(SORTED.map((id) => [id, el.R.yOf(id)]));
-    const oldVis = new Set(SORTED.filter((id) => inView(id, before)));
-    Object.assign(view, patch);
+  function setView(patch) {
+    settleMove();
     if ('all' in patch) {
+      Object.assign(view, patch);
       allBtn.label = view.all ? 'Show fewer' : 'Show all 29';
       allBtn.el.setAttribute('aria-pressed', String(view.all));
       allBtn.el.querySelector('svg')?.style.setProperty('transform', view.all ? 'rotate(180deg)' : '');
+      const before = new Set(Object.keys(el.recs));
+      st.redraw();                                  // the taller (or shorter) layout; onLayout rebuilds the stepper
       ctx.announce(view.all ? 'Showing all 29 kinds of cancer' : 'Showing 12 kinds of cancer');
+      if (ctx.reducedMotion || !ctx.visible) return;
+      const fresh = Object.values(el.recs).filter((rec) => !before.has(rec.d.id) && inView(rec.d.id)).flatMap((rec) => [rec.row.content, rec.row.label]);
+      if (fresh.length) gsap.fromTo(fresh, { opacity: 0 }, { opacity: 1, duration: F.DUR.move, ease: F.EASE.fade, stagger: 0.02, clearProps: 'opacity' });
+      return;
     }
-    const redraw = before.all !== view.all;
-    if (redraw) draw();
-    stepper.rebuild();
-    if (el.R.selected && !inView(el.R.selected, view)) { el.R.select(null, { silent: true }); F.card.hide({ silent: true }); }
-    if (!animate || ctx.reducedMotion) return;
-    // Animate from the old arrangement to the new one (the rebuilt timeline already holds the end state).
-    const shrinking = redraw && !view.all;
-    for (const r of el.R.rows) {
-      const id = r.id;
-      const wasVis = oldVis.has(id);
-      const isVis = inView(id, view);
-      if (shrinking) { if (isVis) gsap.fromTo(r.g, { opacity: 0.4 }, { opacity: 1, duration: 0.35 }); continue; }
-      const toY = el.R.yOf(id);
-      const fromY = wasVis ? oldY[id] : (oldY[id] ?? toY);
-      gsap.fromTo(r.g, { y: fromY, opacity: wasVis ? 1 : 0 }, { y: toY, opacity: isVis ? 1 : 0, duration: 0.7, ease: 'so.inOut', overwrite: 'auto' });
+    Object.assign(view, patch);
+    if (selected && !inView(selected)) { selected = null; el.R.select(null, { silent: true }); }
+    el.head.set(findingFor(step));
+    if (ctx.reducedMotion || !ctx.visible) { stepper.rebuild(); showReadout(); return; }
+    // Move to the new arrangement by hand, then rebuild the stepper on it once the move ends (its end state is
+    // the same). The comparison band, its drops and the group headers fade out and back as whole groups, which
+    // the stepper never animates.
+    const groups = [el.ann, el.dropsG, el.headG];
+    moving = [gsap.to(groups, { opacity: 0, duration: F.DUR.quick, ease: F.EASE.fade, overwrite: 'auto' })];
+    const l3 = layout(view);
+    const subj = subjectsFor(2);
+    for (const rec of Object.values(el.recs)) {
+      const id = rec.d.id;
+      moving.push(
+        gsap.to(rec.row.g, { y: l3.pos[id], opacity: l3.vis.has(id) ? 1 : 0, duration: F.DUR.move, ease: F.EASE.move, overwrite: 'auto' }),
+        gsap.to(rec.marks, { color: subj.includes(id) ? el.INKS.subj : el.INKS.ctx, '--tmb-op': subj.includes(id) ? OP.subj : OP.ctx, duration: F.DUR.fade, ease: F.EASE.fade, overwrite: 'auto' }),
+        gsap.to([rec.row.label, rec.val], { fill: subj.includes(id) ? el.INKS.name : el.INKS.name2, duration: F.DUR.fade, ease: F.EASE.fade, overwrite: 'auto' }));
     }
-    const annEls = Object.values(el.A).concat(Object.values(el.heads));
-    const targets = annEls.filter((n) => Number(gsap.getProperty(n, 'opacity')) > 0.01);
-    const ops = targets.map((n) => Number(gsap.getProperty(n, 'opacity')));
-    if (targets.length) gsap.fromTo(targets, { opacity: 0 }, { opacity: (i) => ops[i], duration: 0.4, delay: 0.55 });
+    pending = gsap.delayedCall(F.DUR.move + 0.05, () => {
+      pending = null; moving = [];
+      stepper.rebuild();
+      showReadout();
+      gsap.to(groups, { opacity: 1, duration: F.DUR.fade, ease: F.EASE.fade, overwrite: 'auto' });
+    });
   }
 
   // ---------------------------------------------------------------- step states
-  const ROWPARTS = (rec) => [rec.row.label, rec.row.content];
+  function layoutDrops() {
+    const p1 = layout({ ...view, sort: 'median', msi: true });
+    const p3 = layout(view);
+    // A drop passes behind the label and the bracket of a lower bracket shown with it: it stops short of them.
+    const boxesOf = (b) => {
+      if (!b) return [];
+      let t = null;
+      try { t = b.text.getBBox(); } catch { /* not rendered */ }
+      const out = [[b.xa - 3, b.xb + 3, b.yB - 4, b.yB + 4]];
+      if (t) out.push([t.x - 4, t.x + t.width + 4, t.y - 3, t.y + t.height + 2]);
+      return out;
+    };
+    const run = (x, y0, y1, boxes) => {
+      let d = ''; let y = y0;
+      for (const [bx0, bx1, by0, by1] of boxes.filter((q) => x > q[0] && x < q[1] && q[3] > y0 && q[2] < y1).sort((a, b) => a[2] - b[2])) {
+        if (by0 > y) d += `M${F.fx(x)},${F.fx(y)}V${F.fx(by0)}`;
+        y = Math.max(y, by1);
+      }
+      if (y1 > y) d += `M${F.fx(x)},${F.fx(y)}V${F.fx(y1)}`;
+      return d;
+    };
+    // names above their strips (narrow layouts): a drop breaks round each name it would cross
+    const nameBoxes = (pos, vis) => (G.above ? el.R.rows.filter((r) => vis.has(r.item.id))
+      .map((r) => [G.m - 3, G.m + textW(r.label) + 4, pos[r.item.id] + G.nameY - 15, pos[r.item.id] + G.nameY + 5]) : []);
+    const drop = (a, lay, ids, under = null) => {
+      if (!a) return;
+      const { pos } = lay;
+      const top = a.yB + 6;
+      const boxes = [...boxesOf(under), ...nameBoxes(pos, lay.vis)];
+      const [ia, ib] = ids;
+      a.drops.setAttribute('d', run(a.xa, top, stripAt(pos, ia) - G.tickH - 2, boxes) + run(a.xb, top, stripAt(pos, ib) - G.tickH - 2, boxes));
+    };
+    drop(el.A.typ, p1, ['ball', 'skcm']);
+    drop(el.A.sun, p1, ['uveal', 'skcm']);
+    drop(el.A.crc, p3, ['crc', 'crcmsi']);
+    drop(el.A.endo, p3, ['endo', 'endomsi'], el.A.crc);
+    const l3 = layout(view);
+    for (const k of ['adult', 'child']) el.heads[k].setAttribute('y', F.fx((l3.heads[k] ?? el.top) + G.headerH / 2 + 5));
+  }
+  const annOf = (k) => (el.A[k] ? [el.A[k].grp, el.A[k].drops] : []);
   function reset() {
-    const { recs, A, heads } = el;
-    layoutAnnotations();
+    const { recs, A, heads, INKS } = el;
+    layoutDrops();
     const l1 = layout({ ...view, sort: 'median', msi: true });
     el.R.place((r) => l1.pos[r.id]);
     for (const rec of Object.values(recs)) {
       gsap.set(rec.row.g, { opacity: l1.vis.has(rec.d.id) ? 1 : 0 });
-      gsap.set(ROWPARTS(rec), { opacity: 1 });
-      gsap.set(rec.band, { opacity: 0 });
+      gsap.set(rec.marks, { color: INKS.ctx, '--tmb-op': OP.ctx });
+      gsap.set([rec.row.label, rec.val], { fill: INKS.name2 });
+      if (rec.tag) F.setAlpha(rec.tag, 0);
     }
-    gsap.set(Object.values(A), { opacity: 0 });
-    gsap.set([A.b1, A.b2, A.drops, A.conn, A.arrow, A.arrow2], { drawSVG: '100%' });
-    gsap.set(Object.values(heads), { opacity: 0 });
-    gsap.set(more, { gridTemplateRows: ctx.compact ? '0fr' : '1fr', opacity: 0 });
+    for (const k of ['wide', 'typ', 'sun', 'crc', 'endo']) if (A[k]) { F.setAlpha(annOf(k), 0); gsap.set(A[k].path, { drawSVG: '100%' }); }
+    F.setAlpha([A.sunNote, A.crcNote], 0);
+    F.setAlpha([heads.adult, heads.child], 0);
   }
-  const dimTo = (tl, keep, at, dim = 0.2) => {
-    for (const rec of Object.values(el.recs)) tl.to(ROWPARTS(rec), { opacity: keep.includes(rec.d.id) ? 1 : dim, duration: 0.6 }, at);
+  function paint(tl, ids, at) {
+    const { recs, INKS } = el;
+    for (const rec of Object.values(recs)) {
+      const on = ids.includes(rec.d.id);
+      tl.to(rec.marks, { color: on ? INKS.subj : INKS.ctx, '--tmb-op': on ? OP.subj : OP.ctx, duration: F.DUR.fade, ease: F.EASE.fade }, at);
+      tl.to([rec.row.label, rec.val], { fill: on ? INKS.name : INKS.name2, duration: F.DUR.fade, ease: F.EASE.fade }, at);
+    }
+  }
+  const drawBracket = (tl, a, at) => {
+    if (!a) return;
+    F.fade(tl, [a.grp, a.drops], 1, at, F.DUR.quick);
+    tl.fromTo(a.path, { drawSVG: '50% 50%' }, { drawSVG: '0% 100%', duration: 0.7, ease: F.EASE.move }, at);
   };
 
   const STEPS = [
-    { // 1 — the spread: ~150× between typical tumors, >1,000× between individual tumors
+    { // 1 — the spread: about 150-fold between typical tumors (B-ALL to skin melanoma), more than 1,000-fold between individual ones
       enter(tl) {
-        const { A } = el;
-        dimTo(tl, STEP_ROWS[0], 0);
-        tl.fromTo(A.b1, { opacity: 1, drawSVG: '50% 50%' }, { drawSVG: '0% 100%', duration: 0.8, ease: 'so.out' }, 0.45);
-        tl.fromTo(A.drops, { opacity: 0 }, { opacity: 1, duration: 0.5 }, 0.9);
-        tl.fromTo(A.b1t, { opacity: 0 }, { opacity: 1, duration: 0.5 }, 0.9);
-        tl.fromTo(A.b2, { opacity: 1, drawSVG: '50% 50%' }, { drawSVG: '0% 100%', duration: 0.9, ease: 'so.out' }, 1.5);
-        tl.fromTo(A.b2t, { opacity: 0 }, { opacity: 1, duration: 0.5 }, 2.0);
+        paint(tl, STEP_SUBJ[0], 0);
+        drawBracket(tl, el.A.wide, 0.35);
+        drawBracket(tl, el.A.typ, 0.75);
       },
     },
-    { // 2 — causes: sunlight (skin vs eye melanoma) and tobacco
+    { // 2 — the causes: sunlight (skin against eye melanoma) and tobacco smoke
       enter(tl) {
-        const { A } = el;
-        tl.to([A.b1, A.b1t, A.b2, A.b2t, A.drops], { opacity: 0, duration: 0.4 }, 0);
-        dimTo(tl, STEP_ROWS[1], 0.1);
-        tl.fromTo(A.conn, { opacity: 1, drawSVG: '0%' }, { drawSVG: '100%', duration: 1.1, ease: 'so.inOut' }, 0.6);
-        tl.fromTo(A.connHead, { opacity: 0 }, { opacity: 1, duration: 0.25 }, 1.6);
-        tl.fromTo(A.connT, { opacity: 0 }, { opacity: 1, duration: 0.5 }, 1.4);
-        tl.fromTo([A.sun, A.smoke1, A.smoke2], { opacity: 0 }, { opacity: 1, duration: 0.5, stagger: 0.15 }, 1.0);
+        F.fade(tl, [...annOf('wide'), ...annOf('typ')], 0, 0, F.DUR.quick);
+        paint(tl, STEP_SUBJ[1], 0.1);
+        drawBracket(tl, el.A.sun, 0.5);
+        F.fade(tl, el.A.sunNote, 1, 0.8);
+        ['skcm', 'luad', 'lusc'].forEach((id, k) => { if (el.recs[id]?.tag) F.fade(tl, el.recs[id].tag, 1, 0.6 + k * 0.12); });
       },
     },
-    { // 3 — mismatch repair: ≈ 11× on the colorectal pair (and the endometrial pair in the full view)
+    { // 3 — broken mismatch repair: about 11-fold on the colorectal pair (and the endometrial pair in the full view)
       enter(tl) {
-        const { A, recs, heads } = el;
-        tl.to([A.conn, A.connHead, A.connT, A.sun, A.smoke1, A.smoke2], { opacity: 0, duration: 0.4 }, 0);
-        dimTo(tl, SORTED, 0.1);
-        const l3 = layout(view);
+        const { recs, heads } = el;
+        F.fade(tl, [...annOf('sun'), el.A.sunNote, ...['skcm', 'luad', 'lusc'].map((id) => recs[id]?.tag)], 0, 0, F.DUR.quick);
+        paint(tl, subjectsFor(2), 0.1);
         const l1 = layout({ ...view, sort: 'median', msi: true });
-        el.R.place((r) => l3.pos[r.id], { tl, at: 0.2, duration: 0.7, ease: 'so.inOut' });
+        const l3 = layout(view);
+        el.R.place((r) => l3.pos[r.id], { tl, at: 0.2, duration: F.DUR.move, ease: F.EASE.move });
         for (const rec of Object.values(recs)) {
           const was = l1.vis.has(rec.d.id);
           const now = l3.vis.has(rec.d.id);
-          if (was !== now) tl.to(rec.row.g, { opacity: now ? 1 : 0, duration: 0.5 }, 0.2);
+          if (was !== now) tl.to(rec.row.g, { opacity: now ? 1 : 0, duration: F.DUR.fade, ease: F.EASE.fade }, 0.2);
         }
-        if (view.sort === 'group') tl.to(Object.values(heads), { opacity: 1, duration: 0.5 }, 0.7);
-        const pairs = view.msi ? [['crc', 'crcmsi', A.arrow, A.head, A.arrowT]] : [];
-        if (view.msi && view.all) pairs.push(['endo', 'endomsi', A.arrow2, A.head2, null]);
-        pairs.forEach(([a, b, path, head, txt], k) => {
-          const at = 0.9 + k * 0.5;
-          tl.to([recs[a].band, recs[b].band], { opacity: 1, duration: 0.5 }, at);
-          tl.fromTo(path, { opacity: 1, drawSVG: '0%' }, { drawSVG: '100%', duration: 1.0, ease: 'so.inOut' }, at + 0.2);
-          tl.fromTo(head, { opacity: 0 }, { opacity: 1, duration: 0.25 }, at + 1.1);
-          if (txt) tl.fromTo(txt, { opacity: 0 }, { opacity: 1, duration: 0.4 }, at + 0.7);
-        });
-        tl.fromTo(more, { opacity: 0, gridTemplateRows: ctx.compact ? '0fr' : '1fr' }, { opacity: 1, gridTemplateRows: '1fr', duration: 0.6 }, 0.4);
+        if (view.sort === 'group') F.fade(tl, [heads.adult, heads.child], 1, 0.7);
+        if (brackets3()) {
+          drawBracket(tl, el.A.crc, 0.8);
+          F.fade(tl, el.A.crcNote, 1, 1.0);
+          if (view.all) drawBracket(tl, el.A.endo, 1.1);
+        }
       },
     },
   ];
 
   // ---------------------------------------------------------------- lifecycle
-  ctx.onResize(({ compact }) => {
-    tools.classList.toggle('is-compact', compact);
-    placeAux(compact);
-    const next = compact ? LAYOUTS.compact : LAYOUTS.wide;
-    if (next === L && svg) return;
-    L = next;
-    draw();
-    if (stepper) stepper.rebuild();
+  st = await F.focusStage(ctx, {
+    layouts: LAYOUTS,
+    pick: (o) => { const b = F.pickLayout(BASE, o); return view.all ? `${b}All` : b; },
+    draw,
+    onLayout: () => stepper?.rebuild(),
+    svg: { interactive: true, label: 'Quantile dot strips: protein-changing mutations per megabase for each kind of cancer, on a log scale. Tab to the rows, use the arrow keys to move and Enter to read a row out.' },
   });
-  if (!svg) draw();
 
   stepper = ctx.ui.stepper({
     steps: STEPS,
     reset,
-    scene: F.main,
     onChange(i) {
+      settleMove();
       step = i;
       more.classList.toggle('is-off', i < 2);
       if (i < 2 && (view.sort !== 'median' || !view.msi)) {
@@ -514,8 +691,11 @@ export default function mount(fig, ctx) {
         view.sort = 'median'; view.msi = true;
         stepper.rebuild();
       }
+      el.head.set(findingFor(i));
+      if (selected && el.R.selected == null) selected = null;
+      showReadout();
     },
   });
 
-  return { destroy() { F.card.hide({ silent: true }); } };
+  return { destroy() {} };
 }

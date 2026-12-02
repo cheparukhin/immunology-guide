@@ -1,0 +1,23 @@
+[
+  {"name": "pd1", "actions": [], "wait": 1400},
+  {"name": "ctla4", "actions": [{"click": "CTLA-4 blocker alone"}], "wait": 1400},
+  {"name": "both", "actions": [{"click": "Both together"}], "wait": 1400},
+  {"name": "both-back-to-pd1", "actions": [{"click": "Both together", "wait": 900}, {"click": "PD-1 or PD-L1 blocker alone"}], "wait": 1400},
+  {"name": "pd1-skin", "actions": [{"eval": "fig.querySelector('.se-hot[data-id=skin]').dispatchEvent(new MouseEvent('click', { bubbles: true }))"}], "wait": 1000},
+  {"name": "pd1-thyroid", "actions": [{"eval": "(fig.querySelector('.se-hot[data-id=thyroid]') || fig.querySelector('.se-hot[data-id=headneck]')).dispatchEvent(new MouseEvent('click', { bubbles: true }))"}], "wait": 1000},
+  {"name": "ctla4-gut", "actions": [{"click": "CTLA-4 blocker alone", "wait": 900}, {"eval": "fig.querySelector('.se-hot[data-id=gut]').dispatchEvent(new MouseEvent('click', { bubbles: true }))"}], "wait": 1000},
+  {"name": "ctla4-liver", "actions": [{"click": "CTLA-4 blocker alone", "wait": 900}, {"eval": "fig.querySelector('.se-hot[data-id=liver]').dispatchEvent(new MouseEvent('click', { bubbles: true }))"}], "wait": 1000},
+  {"name": "ctla4-pituitary", "actions": [{"click": "CTLA-4 blocker alone", "wait": 900}, {"eval": "(fig.querySelector('.se-hot[data-id=pituitary]') || fig.querySelector('.se-hot[data-id=headneck]')).dispatchEvent(new MouseEvent('click', { bubbles: true }))"}], "wait": 1000},
+  {"name": "both-heart", "actions": [{"click": "Both together", "wait": 900}, {"eval": "fig.querySelector('.se-hot[data-id=heart]').dispatchEvent(new MouseEvent('click', { bubbles: true }))"}], "wait": 1000},
+  {"name": "both-lungs", "actions": [{"click": "Both together", "wait": 900}, {"eval": "fig.querySelector('.se-hot[data-id=lungs]').dispatchEvent(new MouseEvent('click', { bubbles: true }))"}], "wait": 1000},
+  {"name": "both-adrenals", "actions": [{"click": "Both together", "wait": 900}, {"eval": "fig.querySelector('.se-hot[data-id=adrenals]').dispatchEvent(new MouseEvent('click', { bubbles: true }))"}], "wait": 1000},
+  {"name": "pd1-muscle", "actions": [{"eval": "fig.querySelector('.se-hot[data-id=muscle]').dispatchEvent(new MouseEvent('click', { bubbles: true }))"}], "wait": 1000},
+  {"name": "gut-then-both", "actions": [{"eval": "fig.querySelector('.se-hot[data-id=gut]').dispatchEvent(new MouseEvent('click', { bubbles: true }))", "wait": 700}, {"click": "Both together"}], "wait": 1400},
+  {"name": "why", "actions": [{"click": "Show the brakes in healthy tissue"}], "wait": 1200},
+  {"name": "why-both", "actions": [{"click": "Both together", "wait": 900}, {"click": "Show the brakes in healthy tissue"}], "wait": 1200},
+  {"name": "why-off-again", "actions": [{"click": "Show the brakes in healthy tissue", "wait": 900}, {"click": "Show the brakes in healthy tissue"}], "wait": 1200},
+  {"name": "list", "actions": [{"click": "List view"}], "wait": 1200},
+  {"name": "list-kidneys", "actions": [{"click": "List view", "wait": 700}, {"eval": "fig.querySelectorAll('.se-li')[9].dispatchEvent(new MouseEvent('click', { bubbles: true }))"}], "wait": 1000},
+  {"name": "list-back-to-map", "actions": [{"click": "List view", "wait": 700}, {"click": "List view"}], "wait": 1200},
+  {"name": "key-focus-first", "actions": [{"key": "Enter", "focus": ".se-hot"}], "wait": 1000}
+]

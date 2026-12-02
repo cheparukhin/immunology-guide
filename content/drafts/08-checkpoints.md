@@ -229,14 +229,17 @@ spec: |
 
   INTERACTIONS (keep to these):
   1. A vertical time cursor (`cursor`; drag on the chart, or the slider under it; arrow keys step 6 months). A readout
-     lists each curve's value at the cursor, rounded to whole percent; values at published points are marked
-     "published", values between points "approximate"; past a curve's last point, "no data". Between 0 and 24 months
-     no CheckMate 067 points exist, so readouts there are always "approximate".
+     lists each curve's value at the cursor, rounded to whole percent, one line per curve; values at published points
+     carry their source number, values between points are marked "≈"; past a curve's last point, "no data". Between 0
+     and 24 months no CheckMate 067 points exist, so readouts there are always approximate. Each value on the chart
+     takes the nearest free place by its crossing, clear of the curves, the other values and the curve names.
   2. "100 people" panel (`unitGrid`, 10×10, shape 'person') to the right of the chart, below it on phones: filled =
      alive at the cursor time, outline = died, for the selected curve (tap a curve or its label; default:
      Nivolumab + ipilimumab). Text: "At [t] years: about [n] of 100 alive."
   3. Button "Show the long tail": `band` shading years 3–10 and a light brace beside the two nivolumab-containing curves,
      labeled "the long tail", with this caption (verbatim): "After year 3 the curves keep sloping down, but gently. Counting only deaths from melanoma, the ten-year figures are higher: 52%, 44% and 23%."
+     On the desktop the caption stands in the band, on the side the time marker is not; on the tablet it stands under
+     the readout, on the phone first in the foot, under the heading "The long tail".
 
   STEP STATES:
   1. Only chemotherapy visible (full opacity in this step); cursor at 3 years.
@@ -344,27 +347,40 @@ All of this is far milder than the disease of Chapter 5's mice lacking CTLA-4, b
 title: Side effects by organ
 goal: After using this, the reader understands that checkpoint side effects are immune attacks on healthy tissue (autoimmunity, or something very like it) that can hit almost any organ, that most are uncommon with a single PD-1 blocker while their frequency rises with anti-CTLA-4 and especially the combination, and that hormone-gland damage is often permanent.
 kind: explorer
-stage: light
+stage: focus
 spec: |
-  BUILD. Shared art `bodyMap({ organs })` (front-facing, gender-neutral, no face), foundation `ctx.ui.infoCard()` for
-  organ details (beside the stage on desktop, an inline panel under the stage on phones — no bottom sheets),
-  `ctx.ui.badge` and the foundation pill icon. Real numbers: light stage, visible source line (FIGURE-AUDIT §4 rule 19).
+  BUILD. Shared `chart.js` in the Focus chart style (FIGURE-AUDIT §4, Charts) on the cream plate; ch08-tail, on the
+  same page, is its sibling. A body map drawn in the module in the kit's grammar (front-facing, gender-neutral, no
+  face; flat, one contour, organs as simple named shapes). Organ details in the plate's right column on the desktop
+  layout, in `ctx.ui.infoCard()` under the stage on narrower ones (no bottom sheets). Real numbers, visible source
+  line (FIGURE-AUDIT §4 rule 19). Where the notes below differ, the style rules win: the finding stands top left,
+  each band is drawn on its organ and on its label, the header's rates are a small bar table in the plate, and the
+  band definitions are the key under the finding.
 
   CONTROL. Segmented control "Drug": PD-1 or PD-L1 blocker alone · CTLA-4 blocker alone · Both together
   (default: PD-1 or PD-L1 blocker alone, the most common treatment).
 
-  HEADER (verbatim, in this order, always visible):
-  - "Any treatment-related side effect in one melanoma trial (CheckMate 067): nivolumab 86% · ipilimumab 86% · both 96%. Severe (grade 3–4): 21% · 28% · 59% [15]"
-  - "Deaths from side effects, pooled across trials: about 1 in 270 patients on a PD-1 or PD-L1 blocker · 1 in 90 on a CTLA-4 blocker · 1 in 80 on both [32]"
+  TRIAL-WIDE RATES (always visible, in the plate: the right column on the desktop, under the map otherwise). A bar
+  table "Treatment-related side effects · One melanoma trial, CheckMate 067 [15]": rows Nivolumab · Ipilimumab ·
+  Both, columns Any (86% · 86% · 96%) and Severe (grade 3–4) (21% · 28% · 59%), bars from 0%. Then "Deaths from
+  side effects · Pooled across trials [32]": PD-1 or PD-L1 blocker about 1 in 270 · CTLA-4 blocker 1 in 90 · Both
+  1 in 80. The chosen drug's rows are the subject (series 1 ink, bold); the others context.
 
-  HOTSPOTS. 13 organ glyphs on the body map, each in a soft circle with a short text label and leader line: eyes,
+  FINDING (top left, per drug): "PD-1 or PD-L1 blocker alone: only skin and thyroid commonly inflamed" · "CTLA-4
+  blocker alone: the gut joins the skin as a common target" · "Both together: six of the 13 organs commonly
+  inflamed". Unit: "Share of patients affected, any severity". Under it the band key: rare under 1% · uncommon
+  1–5% · common 5–20% · very common over 20%.
+
+  HOTSPOTS. 13 organs drawn as simple named shapes on the body map, each with a label and leader line: eyes,
   pituitary (inside the head), thyroid (neck), lungs, heart, liver, adrenal glands, pancreas, gut (colon), kidneys,
-  joints (knee), nerves & muscles (upper arm), skin (a patch on the forearm). Each shows a frequency band for the
-  selected drug, by BOTH ring thickness and a text tag: "rare" (thin ring), "uncommon" (medium), "common" (thick),
-  "very common" (thick + filled tint). Rings use crimson tints. Switching drugs animates rings (0.4 s). The four hormone
-  glands (pituitary, thyroid, adrenals, pancreas) carry a small badge: the pill icon with the words "often permanent".
+  joints (knees), nerves & muscles (a thigh), skin (a patch on the forearm). Each shows a frequency band for the
+  selected drug three ways: the organ's tint (series 1 ink, deeper for more common), a four-step meter on its
+  label (one to four cells; "uncommon–common" fills two and hatches the third) and the band's name. Switching drugs
+  retints the organs (0.45 s). The four hormone glands (pituitary, thyroid, adrenals, pancreas) carry the pill sign
+  with the words "often permanent" (on phones the sign alone, keyed under the band key). The selected organ is
+  ringed in ink and its label stands on a band.
 
-  BAND FOOTNOTE (verbatim, always visible): "Bands count patients diagnosed with inflammation of that organ, of any severity — not symptoms such as tiredness or diarrhea alone. Skin figures come from one melanoma trial; most others are pooled across trials and cancer types, and real rates vary with dose and cancer. Rare: under 1% of patients. Uncommon: 1–5%. Common: 5–20%. Very common: over 20%."
+  BAND FOOTNOTE (verbatim, always visible): "Bands count patients diagnosed with inflammation of that organ, of any severity — not symptoms such as tiredness or diarrhea alone. Skin figures come from one melanoma trial; most others are pooled across trials and cancer types, and real rates vary with dose and cancer."
 
   BANDS (PD-1/PD-L1 alone · CTLA-4 alone · both) with their basis:
     skin                very common · very common · very common   any-grade skin events 46% · 56% · 62% (CheckMate 067) [15]
@@ -380,12 +396,14 @@ spec: |
     joints (arthritis)  uncommon · uncommon · uncommon            joint aches ~8%, arthritis ~1% [32]
     kidneys (nephritis) uncommon · uncommon · uncommon            kidney injury ~2% overall [32]
     eyes (uveitis)      rare · rare · rare                        under 1% [32]
-  For a range tag such as "uncommon–common", show that text and the thicker ring.
+  For a range tag such as "uncommon–common", show that text.
 
-  CARDS (`infoCard`; open on hover on desktop and on tap everywhere). Card text is reader-facing — use verbatim; bracketed
-  numbers are source links:
+  DETAILS (the plate's right column on the desktop, which explains the organ the drug's finding turns on until the
+  reader picks one: thyroid, gut, liver; `infoCard` under the stage on narrower layouts). A mouse hover previews, a
+  click, tap or Enter pins. Each shows the band for each drug, "Often permanent" for the glands, and the card text,
+  verbatim; bracketed numbers are sources (links in the info card):
   - Skin: "The most common target. Rash and itching are frequent, and in melanoma, patches of skin can lose their color as T cells attack pigment cells, healthy and cancerous alike. Usually mild. In CheckMate 067, skin side effects of any severity affected 46% of patients on nivolumab, 56% on ipilimumab and 62% on both [15]."
-  - Gut: "Diarrhea is common (any severity: about 20% of patients on a PD-1 blocker, 35% on ipilimumab, over 40% on both), but diagnosed inflammation of the colon (colitis) affects about 1%, 12% and 14% [32]. Colitis is the hallmark of ipilimumab and caused about 70% of reported deaths linked to CTLA-4 blockers [32]. Treated with steroids and, if needed, other immune-suppressing drugs."
+  - Gut: "Diarrhea is common (any severity: about 20% of patients on a PD-1 blocker, 35% on ipilimumab, over 40% on both), but diagnosed inflammation of the colon (colitis) affects about 1%, 12% and 14% [32]. Colitis is the hallmark of ipilimumab and caused about 70% of reported deaths linked to CTLA-4 blockers [32]. Treated with corticosteroids and, if needed, other immunosuppressive drugs."
   - Liver: "Hepatitis (any severity) usually shows up on routine blood tests before it causes symptoms. It affects about 1–6% of patients on PD-1 or PD-L1 blockers and 17–22% on the combination [32]."
   - Lungs: "Pneumonitis, inflammation of the lungs, causes cough and breathlessness. It affects about 1–3% of patients on a PD-1 or PD-L1 blocker, more in lung cancer [32], and 6.6% of melanoma patients on the combination [36]. It was the leading cause of reported deaths linked to PD-1 or PD-L1 blockers, at 35% [32]."
   - Thyroid: "The most common hormone problem. The thyroid may first become overactive for a few weeks, then underactive, often for good. An underactive thyroid affected about 4% of patients on ipilimumab, 7% on PD-1 blockers and 13% on both [33]. Treated with a daily thyroid-hormone pill, usually for life."
@@ -398,16 +416,16 @@ spec: |
   - Kidneys: "Kidney inflammation is uncommon (kidney injury in about 2% of patients overall) and is usually found on blood tests [32]."
   - Eyes: "Inflammation inside the eye (uveitis) is rare, under 1% of patients [32]."
 
-  "WHY?" TOGGLE. A switch "Show the brakes in healthy tissue": overlays a small crimson "−" bar disc (the brake signal
-  icon) on every hotspot and shows this caption (verbatim): "Healthy tissues use the same brakes. Many display PD-L1, especially when inflamed — in two patients who died of heart inflammation, the injured heart muscle displayed it [35] — and CTLA-4 keeps T cells that could attack them from switching on. A checkpoint inhibitor releases these brakes everywhere it reaches."
+  "WHY?" TOGGLE. A switch "Show the brakes in healthy tissue": overlays the brake chip (a carmine "−" disc) on every
+  organ, keyed "A brake that holds back T cells in this tissue", and shows this caption (verbatim): "Healthy tissues use the same brakes. Many express PD-L1, especially when inflamed — in two patients who died of heart inflammation, the injured heart muscle expressed it [35] — and CTLA-4 keeps T cells that could attack them from being activated. A checkpoint inhibitor releases these brakes everywhere it reaches."
 
-  ACCESSIBILITY. An equivalent "List view" of organ buttons opens the same cards. Hotspots are keyboard-focusable in
-  head-to-toe order.
+  ACCESSIBILITY. An equivalent "List view" swaps the body for the same organs as rows (name, band, gland sign), which
+  open the same details. Organs are one keyboard stop, in head-to-toe order (arrow keys move, Enter pins, Escape
+  clears).
 
-  MOBILE (<600 px). Segmented control full width at top; the two header lines stay visible (smaller type). The body map
-  fills the width. Eyes, pituitary and thyroid crowd the head and neck, so on phones they merge into one "Head & neck"
-  hotspot that opens a three-button chooser in the info card; all other hotspots are ≥ 44 px touch targets with short
-  labels. The band footnote stays visible under the map; cards open inline under the stage.
+  MOBILE (<600 px). Every organ keeps its own label (name over band, short names); where the torso is too narrow,
+  the liver's label stands on the right and the kidneys' and joints' on the left. The trial-wide rates and the band
+  footnote stay visible under the map; details open inline under the stage.
 
   REDUCED MOTION. No ring animation; switch instantly.
 alt: A human silhouette with markers on the organs that checkpoint inhibitors can inflame: skin, gut, liver, lungs, thyroid, pituitary, adrenal glands, pancreas, heart, nerves and muscles, joints, kidneys and eyes. With a PD-1 or PD-L1 blocker alone, skin problems are very common and thyroid problems common, while most other organs are affected uncommonly or rarely; with a CTLA-4 blocker, gut and pituitary inflammation become more frequent; the combination raises most rates. Hormone-gland damage is often permanent, and inflammation of the heart is rare but the most often fatal.

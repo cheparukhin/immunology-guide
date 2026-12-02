@@ -66,11 +66,13 @@ const INFECTION = [...OTHERS.filter((d) => d.group === 'infection').sort(byValue
 const NONE = OTHERS.filter((d) => d.group === 'none').sort(byValue).map((d) => d.id);
 const SPOT = ['breast', 'prostate'];
 const TEACH = [2, 5, 10, 20, 50, 100];       // the scale's multiples, shown one after another in step 1
+// The row the desktop details column reads out at each step while none is chosen.
+const DEFAULT_ROW = ['all', 'kaposi', 'liver'];
 
 const LAYOUTS = {
   desktop: { w: 1152, h: 680 },
   tablet: { w: 600, h: 764 },
-  compact: { w: 328, h: 904 },
+  compact: { w: 328, h: 812 },
 };
 // m: margin. nameX: right edge of the row names. px0–px1: the plot. panel: the details column.
 const GEO = {
@@ -78,9 +80,11 @@ const GEO = {
     ticks: null, values: 46, panel: { x: 812, w: 304 } },
   tablet: { m: 20, headY: 40, headW: 560, headLines: 1, nameX: 176, px0: 192, px1: 548, top: 124, rowH: 30, headerH: 28, wrap: 0,
     ticks: null, values: 34, panel: null },
-  compact: { m: 14, headY: 32, headW: 300, headLines: 2, nameX: 108, px0: 120, px1: 290, top: 148, rowH: 36, headerH: 28, wrap: 12,
+  compact: { m: 14, headY: 32, headW: 300, headLines: 2, nameX: 108, px0: 120, px1: 290, top: 148, rowH: 30, headerH: 26, wrap: 12,
     ticks: [0.5, 1, 10, 100], values: 26, panel: null },
 };
+// The smallest gap between the 1× line and a value label (marks just under 1× would put theirs on the line).
+const VAL_CLEAR = 9;
 const RULE_GAP = 10; const GROUP_GAP = 8;
 
 const CSS = `
@@ -142,7 +146,7 @@ export default async function mount(fig, ctx) {
   }
 
   // ---------------------------------------------------------------- draw
-  function keyRows(parent, x, y, w) {
+  function keyRows(parent, x, y, w, gap = 20) {
     const g = F.g(parent, { class: 'ev-key' });
     const items = [
       { mk: causeMark({ group: 'infection' }), text: HEADERS.infection },
@@ -155,9 +159,9 @@ export default async function mount(fig, ctx) {
       F.el('path', { d: markerPath(mk.shape, 4.6), transform: `translate(${x + 6} ${ky - 4.5})`,
         style: mk.fill ? `fill:${mk.color}` : `fill:none;stroke:${mk.color};stroke-width:1.6`, 'stroke-dasharray': mk.dash || null }, g);
       const b = textBlock(g, { x: x + 20, y: ky, w: w - 20, text: it.text, className: 'ck-unit', lh: 16 });
-      ky = b.bottom + 20;
+      ky = b.bottom + gap;
     }
-    return { g, bottom: ky - 20 };
+    return { g, bottom: ky - gap };
   }
 
   function draw(root, L) {
@@ -178,8 +182,14 @@ export default async function mount(fig, ctx) {
       grid: [gridTop, axisY], line: false, tickSize: 0, labelOffset: 8 });
     F.el('line', { class: 'ck-axis', x1: G.px0, x2: G.px1, y1: axisY, y2: axisY }, ck);
     threshold(ck, { x: x(1), y0: gridTop, y1: axisY, strong: true, color: C.axis });
-    F.text(ck, x(1), gridTop - 26, 'no change', 'fk-gloss', { anchor: 'middle', fill: F.INK.type2 });
-    F.text(ck, G.px1, axisY + 20, SCALE_NOTE, 'fk-note', { anchor: 'end', fill: F.INK.type3 });
+    const noChange = F.text(ck, x(1), gridTop - (wide ? 28 : 26), 'no change', 'fk-gloss', { anchor: 'middle', fill: F.INK.type2 });
+    const scaleNote = F.text(ck, G.px1, axisY + (wide ? 22 : 20), SCALE_NOTE, 'fk-note', { anchor: 'end', fill: F.INK.type3 });
+    if (wide) {
+      // the wide plate is read from further back: the scale's words a size up
+      for (const t of ax.ticks) if (t.label) t.label.style.fontSize = '15px';
+      noChange.style.fontSize = '14px';
+      scaleNote.style.fontSize = '14px';
+    }
     const teach = TEACH.map((v) => ax.ticks.find((t) => t.value === v)).flatMap((t) => [t.grid, t.label].filter(Boolean));
 
     // Rule under "All cancers".
@@ -222,7 +232,7 @@ export default async function mount(fig, ctx) {
         // a flat band behind the whole row (under its name), and the words that say what it marks
         const bandEl = F.el('rect', { x: bandX0, y: 0, width: G.px1 + G.values - bandX0, height: G.rowH, 'data-fk-ground': '', style: `fill:${C.band}` });
         r.g.insertBefore(bandEl, r.label);
-        const words = F.text(c, xv + 50, 4.5, 'did not rise', 'ck-val is-strong fk-halo');
+        const words = F.text(c, Math.max(xv + 11, x1 + VAL_CLEAR) + 39, 4.5, 'did not rise', 'ck-val is-strong fk-halo');
         words.style.stroke = C.band;        // the halo takes the band's tone, so the gridlines stop short of the words
         rec.spot = [bandEl, words];
       }
@@ -238,30 +248,34 @@ export default async function mount(fig, ctx) {
       rec.cause = F.g(c);
       F.el('line', { x1, x2: xv, y1: 0, y2: 0, 'stroke-dasharray': mk.sdash || null, style: `stroke:${mk.stem};stroke-width:${mk.sw}` }, rec.cause);
       marker(rec.cause, { shape: mk.shape, color: mk.color, fill: mk.fill, dash: mk.dash, width: mk.width, x: xv, r: mk.r });
-      rec.vx = xv + 11;
+      rec.vx = Math.max(xv + 11, x1 + VAL_CLEAR);
       rec.val = F.text(c, rec.vx, 4.5, fmt.times(d.v), `ck-val ev-val fk-halo${d.id === 'all' ? ' is-strong' : ''}`);
       if (d.id === 'liver') rec.val2 = F.text(c, rec.vx, 4.5, `${fmt.times(d.v)}†`, 'ck-val ev-val is-dagger fk-halo');
       recs[d.id] = rec;
     }
 
     // Key and details: the right column on the desktop layout; the key under the chart otherwise.
-    let key; let panel = null; let hint = null; let slotHint = null; let srcY;
+    // One slot holds the hint while the marks are still alike and the key once they take their cause: at
+    // the head of the right column on the desktop layout, beside the rows; under the plot otherwise.
+    let key; let panel = null; let panelY = 0; let slotHint; let srcY;
     if (wide) {
       const px = G.panel.x;
       F.el('line', { x1: px - 30, x2: px - 30, y1: gridTop, y2: axisY, stroke: F.INK.frame, 'stroke-width': 1 }, ck);
-      key = keyRows(ck, px, axisY - 78, G.panel.w);
+      slotHint = textBlock(ck, { x: px, y: G.top + 4, w: G.panel.w, text: HINT, className: 'ck-unit', lh: 17 }).el;
+      key = keyRows(ck, px, G.top + 4, G.panel.w, 22);
+      const ruleY = key.bottom + 24;
+      F.el('line', { x1: px, x2: px + G.panel.w, y1: ruleY, y2: ruleY, stroke: F.INK.frame, 'stroke-width': 1 }, ck);
       panel = F.g(ck, { class: 'ev-panel' });
-      hint = textBlock(ck, { x: px, y: G.top + 14, w: G.panel.w, text: HINT, className: 'ck-unit', lh: 17 });
+      panelY = ruleY + 34;
       srcY = axisY + 44;
     } else {
-      // One slot under the plot: the hint while the marks are still alike, the key once they take their cause.
-      slotHint = textBlock(ck, { x: G.m, y: axisY + 48, w: L.w - 2 * G.m, text: HINT, className: 'ck-unit', lh: 17 }).el;
-      key = keyRows(ck, G.m, axisY + 48, L.w - 2 * G.m);
-      srcY = key.bottom + 28;
+      slotHint = textBlock(ck, { x: G.m, y: axisY + 46, w: L.w - 2 * G.m, text: HINT, className: 'ck-unit', lh: 17 }).el;
+      key = keyRows(ck, G.m, axisY + 46, L.w - 2 * G.m, 20);
+      srcY = key.bottom + 26;
     }
     sourceLine(ck, { x: G.m, y: srcY, w: (wide ? G.px1 : L.w - G.m) - G.m, text: SOURCE });
 
-    el = { root, ck, x, R, recs, heads, teach, head, key: key.g, panel, hint: hint?.el || null, slotHint, axisY };
+    el = { root, ck, x, R, recs, heads, teach, head, key: key.g, panel, panelY, slotHint, axisY };
     if (selected) R.select(selected, { silent: true });
     showDetails(selected);
   }
@@ -284,10 +298,9 @@ export default async function mount(fig, ctx) {
   function drawPanel(d) {
     const { panel } = el;
     panel.replaceChildren();
-    F.setAlpha(el.hint, d ? 0 : 1);
     if (!d) return;
     const { x, w } = G.panel;
-    let y = G.top + 14;
+    let y = el.panelY;
     F.text(panel, x, y, d.label, 'fk-head');
     y += 26;
     F.text(panel, x, y, 'About', 'fk-caps', { fill: F.INK.type2 });
@@ -310,11 +323,15 @@ export default async function mount(fig, ctx) {
     const jin = /Jin 2024/.test(d.note || '');
     sourceLine(panel, { x, y, w, text: `Source: Engels 2011 (JAMA), Table 2${jin ? '; Jin 2024 (Lancet Oncol)' : ''}. Likely range: the 95% confidence interval.` });
   }
-  function showDetails(id) {
-    const d = id ? DATA.find((q) => q.id === id) : null;
-    drawWhisker(id);
-    // With nothing selected, the first step's panel reads out the one row it shows.
-    if (G.panel) { drawPanel(d || (step <= 0 ? DATA[0] : null)); return; }
+  function showDetails(id, { settle = 0 } = {}) {
+    // With nothing chosen, the desktop column reads out the step's own row, its range drawn on the chart.
+    const shown = id || (G.panel ? DEFAULT_ROW[Math.max(0, step)] : null);
+    const d = shown ? DATA.find((q) => q.id === shown) : null;
+    drawWhisker(shown);
+    if (shown && !id && settle && ctx.visible && !ctx.reducedMotion) {
+      gsap.fromTo(el.recs[shown].whisker, { opacity: 0 }, { opacity: 1, duration: F.DUR.fade, delay: settle, ease: F.EASE.fade });
+    }
+    if (G.panel) { drawPanel(d); return; }
     if (!d) { card.hide(); return; }
     const jin = /Jin 2024/.test(d.note || '');
     card.show({
@@ -446,7 +463,7 @@ export default async function mount(fig, ctx) {
       if (i < 2 && sortMode !== 'cause') { sortMode = 'cause'; sortCtl.set('cause'); stepper.rebuild(); }
       el.R.setInteractive((d) => i >= 1 || d.id === 'all');
       if (selected && el.R.selected == null) select(null);
-      else showDetails(selected);
+      else showDetails(selected, { settle: i === 1 ? 1.0 : 0.9 });
     },
   });
 

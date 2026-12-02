@@ -131,26 +131,27 @@ The receptor that recognized more than a million fragments, studied by Wooldridg
 title: How big is the library?
 goal: After using this, the reader grasps the orders of magnitude involved: a few dozen gene segments, about 2 million segment combinations, around 10¹⁵ possible receptors, far more than the body has cells, so each person carries a random sample of at least 10⁸ receptors.
 kind: chart
-stage: light
+stage: focus
 spec: |
+  Drawn in Focus as a chart on the plate (FIGURE-AUDIT §4 rules 1, 19, 20 and Charts; §7.9). It owns the orders of magnitude (§2 H).
   PURPOSE: make huge numbers intuitive with a single vertical logarithmic "ladder" revealed step by step.
 
-  LAYOUT: a tall vertical axis on the left third of the stage, labeled with powers of ten from 10⁰ at the bottom to 10¹⁶ at the top (tick every power; also label 10³, 10⁶, 10⁹, 10¹², 10¹⁵ in words: "thousand", "million", "billion", "trillion", "quadrillion"). A one-time note beside the axis: "Each tick is 10 times the one below." Each data point is a "rung": a short horizontal bar crossing the axis at its value, with a small icon and a one-line label to the right. Unrevealed rungs are invisible; revealed rungs stay visible but dim when not current. The current rung is highlighted (bolder, accent outline). On desktop the whole axis fits; on phones the stage scrolls gently so the current rung sits mid-stage.
-  Two rung colors, with matching icons, so the switch from antibody numbers to T-cell numbers is visible: gold rungs with a small Y icon for antibody numbers; blue rungs with a small T-cell icon for T-cell numbers; neutral ink for the genome rung. A tiny legend sits at the top: "gold = antibodies · blue = T cells".
+  LAYOUT: a tall vertical axis on the left, labeled with powers of ten from 10⁰ at the bottom to 10¹⁶ at the top (a hairline at every power; 10³, 10⁶, 10⁹, 10¹², 10¹⁵ also in words: "thousand", "million", "billion", "trillion", "quadrillion"). The finding of each step stands top left, with the unit note under it: "Each tick is 10 times the one below." Each data point is a "rung": a short bar crossing the axis at its value, a small kit glyph naming its kind, its value and its label to the right. Unrevealed rungs are invisible. The current rung is the subject (the first series ink, heaviest); earlier rungs recede to context. The whole ladder fits at every width, phone included.
+  The glyphs carry the switch from antibody numbers to T-cell numbers, with no legend: V, D and J tiles in ch03-vdj's tones; genes on a stretch of DNA; an antibody; receptor keys of many shapes; T cells.
 
-  RUNGS (value · label · icon · source tag shown as a tiny superscript link to the chapter's source list):
-  1. ~70 · "V, D and J segments for an antibody heavy chain (≈40 + 23 + 6)" · three small tiles · gold · [IMGT]
-  2. <20,000 (drawn at 2 × 10⁴ with a "<" mark) · "protein-coding genes in your whole genome" · DNA helix · neutral · [Amaral 2023]
-  3. ~1.8 × 10⁶ · "heavy × light chain combinations from segment choice alone (calculated)" · two tiles joined · gold · [IMGT, calculation]
-  4. ~10¹⁵ · "possible T-cell receptors (classic estimate)" · glowing key glyph · blue · [Lythe 2016]
-  5. ~4 × 10¹¹ · "T cells in an adult body" · cluster of T-cell glyphs · blue · [Lythe 2016]; callout bubble: "One T cell for each possible receptor would weigh ≈500 kg."
-  6. ≥10⁸ · "different T-cell receptor chains in a young adult (sequencing-based estimate; a minimum)" · single T-cell glyph · blue · [Qi 2014]. From this rung draw a dashed vertical extension up to 10¹⁰ labeled "one model's estimate" · [Lythe 2016].
-  A soft hatched band between rung 6 (10⁸) and rung 4 (10¹⁵) appears at step 6, labeled "the gap: possible vs. present".
+  RUNGS (value · label · glyph · source):
+  1. ~70 · "V, D and J segments for an antibody heavy chain (≈40 + 23 + 6)" · V, D and J tiles · [IMGT]
+  2. <20,000 (drawn at 2 × 10⁴ with a "<" mark) · "protein-coding genes in your whole genome" · genes on DNA · [Amaral 2023]
+  3. ~1.8 × 10⁶ · "heavy × light chain combinations from segment choice alone (calculated)" · an antibody · [IMGT, calculation]
+  4. ~10¹⁵ · "possible T-cell receptors (classic estimate)" · receptor keys · [Lythe 2016]. At step 4 an arrow climbs from rung 3 and stops short of rung 4: "random junctions multiply segment choice many times over" (it does not present 10¹⁵ as a product of rung 3).
+  5. ~4 × 10¹¹ · "T cells in an adult body" · three T cells · [Lythe 2016]; at step 5 a span from this rung to rung 4: "over 2,000 times more" and "One T cell for each possible receptor would weigh ≈500 kg."
+  6. ≥10⁸ · "different T-cell receptor chains in a young adult (sequencing-based estimate; a minimum)" · one T cell · [Qi 2014]. From this rung a dashed extension up to a dashed rung at 10¹⁰: "distinct receptors: one model's estimate" · [Lythe 2016].
+  A flat band between rung 6 (10⁸) and rung 4 (10¹⁵) appears at step 6, named "the gap: possible vs. present".
 
-  CONTROLS: "Next" / "Back" buttons and a step-dot indicator (6 steps). Keyboard arrows also advance. Tapping any revealed rung shows its full source citation in an infoCard (ctx.ui.infoCard). A visible source line (ink-3, 12 px) sits under the ladder: "Sources: IMGT; Amaral 2023; Qi 2014; Lythe 2016."
+  CONTROLS: "Next" / "Back" buttons and a step-dot indicator (6 steps). Keyboard arrows also advance. Every revealed rung is a row: a hover previews it, a tap, click or Enter pins it. Its details and full source citation stand in the plate's right column on desktop (the current step's rung until one is chosen) and in an info card (ctx.ui.infoCard) under the stage on narrower layouts. The source line (12 px) at the foot links each source: "Sources: IMGT; Amaral 2023; Qi 2014; Lythe 2016."
 
-  MOBILE: the ladder fits portrait; axis on the left at ~25% width, labels wrap to two lines; the infoCard appears as an inline panel under the stage.
-  REDUCED MOTION: no scrolling animation; rungs simply appear.
+  MOBILE: the whole ladder in portrait; labels follow their values and wrap; the info card appears under the stage.
+  REDUCED MOTION: rungs simply appear.
 steps:
   1. For an antibody's heavy chain, your genome holds about 40 V, 23 D and 6 J segments: around 70 pieces. On this scale, each step up is ten times the one below.
   2. Your whole genome has fewer than 20,000 protein-coding genes. Giving every possible receptor its own gene was never an option.

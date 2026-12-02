@@ -51,15 +51,23 @@ This is why WHO advises vaccinating girls aged 9 to 14, before they become sexua
 title: Cervical cancer prevented, by age at vaccination
 goal: After using this, the reader understands that HPV vaccination has sharply reduced cervical cancer in real populations, and that the benefit is greatest when the vaccine is given before any exposure to the virus (age 12–13), because it prevents infection rather than curing it.
 kind: chart
-stage: light
+stage: focus
 spec: |
+  FOCUS CHART STYLE (FIGURE-AUDIT §4, Charts): drawn on the cream plate. Where the layout notes below differ, the
+  style rules win: each country's finding and unit stand top left, the bars are square and start at zero, the row
+  being read is the subject (series ink) and the rest context, every value sits on its mark at every width, the
+  selected row's readout (with the England grid and the Scotland zero) is set in the plate (the right column on wide
+  stages, under the plot on narrow ones), and the dataset note, the footnote and the source line end the plate. The
+  segmented control sits under the stage. Each country states its own unit where its marks are; the three never
+  share an axis.
+
   PURPOSE. Real population data, made tangible. Three datasets, one per country; the reader switches between them and sees how much cervical cancer was prevented at each vaccination age. Keep it to one idea: earlier is better.
 
   LAYOUT (desktop, ≥ 760px). Top row: a segmented control with three options, "England" (default), "Sweden", "Scotland". Below it, the chart panel. In the England view only, a second panel sits to the right of the chart (~40% width): a 10 × 10 grid of 100 small circles titled "Out of every 100 cervical cancers expected without vaccination…". Below everything: a one-line dataset note (small, ink-2), a whisker legend, and a persistent "why age matters" footnote.
 
   WHISKER LEGEND (verbatim, small, next to a sample whisker glyph): "Thin line = range of plausible values (95% confidence interval)."
 
-  ENGLAND VIEW (default). Three horizontal bars, one per age at which the vaccine was offered, labeled "Offered at 12–13", "Offered at 14–16", "Offered at 16–18" (top to bottom). Bar length = percent reduction in cervical-cancer rate versus earlier, unvaccinated cohorts: 87, 62, 34. Draw each 95% confidence interval as a thin whisker (ink-2) over the bar end: 72–94, 52–71, 25–41. X-axis 0–100%, labeled "Fewer cervical cancers". Print the value at the bar end ("87%").
+  ENGLAND VIEW (default). Three horizontal bars, one per age at which the vaccine was offered, labeled "Offered at 12–13", "Offered at 14–16", "Offered at 16–18" (top to bottom). Bar length = percent reduction in cervical-cancer rate versus earlier, unvaccinated cohorts: 87, 62, 34. Draw each 95% confidence interval as a thin whisker (ink-2) over the bar end: 72–94, 52–71, 25–41. X-axis 0–100%, with the unit "% lower cervical-cancer rate than in earlier, unvaccinated cohorts of women in their twenties". Print the value at the bar end ("87%").
   Precancer data appear only in each bar's tooltip, as a second line: "Precancer (CIN3): 97% fewer (96–98)" / "75% fewer (72–77)" / "39% fewer (36–41)". No toggle.
   Dataset note: "Bivalent vaccine, introduced in 2008. Women aged 20–29, data to mid-2019. Source: Falcaro et al., Lancet 2021."
 

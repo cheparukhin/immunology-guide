@@ -12,7 +12,7 @@
 // line ends, values on the marks, the smoothing footnote and the source line at the foot of the
 // plate (§7.10). Captions are the draft's steps (ctx.steps).
 import * as F from '../focus/index.js';
-import { C, SERIES as INKS, MARK, scale, chartRoot, axis, line, marker, threshold, band, cursor, placeLabels, headline, textBlock, sourceLine } from './shared/chart.js';
+import { C, SERIES as INKS, MARK, scale, chartRoot, axis, line, marker, threshold, band, cursor, headline, textBlock, sourceLine } from './shared/chart.js';
 import { unitGrid } from './shared/unit-grid.js';
 
 const ID = 'ch08-tail';
@@ -108,21 +108,25 @@ const monthsText = (mo) => `${String(Math.round(mo * 10) / 10)} months`;
 // ------------------------------------------------------------------ layouts
 const LAYOUTS = {
   desktop: { w: 1152, h: 628 },
-  tablet: { w: 600, h: 976 },
-  compact: { w: 328, h: 962 },
+  tablet: { w: 600, h: 914 },
+  compact: { w: 328, h: 954 },
 };
 // m: margin. X0–X1, Y0–Y1: the plot. panel: the 100-people readout. list: the per-curve readout. notes: the foot.
+// tailNote: where the long-tail note stands: 'band' (in the band, beside the marker), a column box, or 'foot' (first
+// in the foot; the footnote rises into its place while it is hidden). noteHome: the band side its name starts on.
 const GEO = {
   desktop: { m: 36, headY: 50, headW: 760, headLines: 1, X0: 88, X1: 640, Y0: 124, Y1: 464, xLabels: true, wrapName: false,
-    panel: { x: 860, y: 96, w: 256, size: 18, gap: 5 }, list: { x: 860, y: 458, w: 256, rowH: 36 },
-    notes: { x: 36, y: 548, w: 740 }, tailNote: 'band' },
+    panel: { x: 860, y: 96, w: 256, size: 18, gap: 5 }, list: { x: 860, y: 462, w: 256, rowH: 30 },
+    notes: { x: 36, y: 548, w: 740 }, tailNote: 'band', noteHome: 'right' },
   tablet: { m: 20, headY: 40, headW: 560, headLines: 1, X0: 64, X1: 430, Y0: 104, Y1: 404, xLabels: true, wrapName: true,
-    panel: { x: 20, y: 492, w: 236, size: 17, gap: 5 }, list: { x: 284, y: 584, w: 296, rowH: 42 },
-    notes: { x: 20, y: 852, w: 560 }, tailNote: 'notes' },
+    panel: { x: 20, y: 492, w: 236, size: 17, gap: 5 }, list: { x: 284, y: 584, w: 296, rowH: 32 },
+    notes: { x: 20, y: 852, w: 560 }, tailNote: { x: 284, y: 742, w: 296 }, noteHome: 'left' },
   compact: { m: 14, headY: 32, headW: 300, headLines: 2, X0: 44, X1: 228, Y0: 102, Y1: 342, xLabels: [0, 2, 4, 6, 8, 10], wrapName: true,
-    panel: { x: 14, y: 560, w: 300, size: 13, gap: 2, cols: 20 }, list: { x: 14, y: 404, w: 300, rowH: 31 },
-    notes: { x: 14, y: 780, w: 300 }, tailNote: 'notes', flip: false },
+    panel: { x: 14, y: 548, w: 300, size: 13, gap: 2, cols: 20 }, list: { x: 14, y: 404, w: 300, rowH: 30 },
+    notes: { x: 14, y: 772, w: 300 }, tailNote: 'foot', noteHome: 'left' },
 };
+// value-label slots round a marker crossing: [baseline offset from the dot, cost]; above first, then below
+const VAL_SLOTS = [[-8, 0], [-11, 1], [-14, 2], [-17, 3], [-20, 4], [-23, 5], [-26, 6], [15, 2], [18, 3], [21, 4], [24, 5], [27, 6], [30, 7], [4, 6]];
 
 const CSS = `
 [data-figure="${ID}"] .tl-tailbtn[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--ink); }
@@ -209,8 +213,18 @@ export default async function mount(fig, ctx) {
     F.el('path', { d: 'M-6,-11H6V-5L0,1L-6,-5Z', fill: F.INK.type }, E.grip);
     E.when = F.text(ck, 0, G.Y0 - 17, '', 'ck-val is-strong fk-halo', { anchor: 'middle', attrs: { 'pointer-events': 'none' } });
 
-    // the long tail's name and note sit in the band, above the curves
-    E.tailName = F.text(E.tailInner, x(3) + 12, G.Y0 + 22, 'The long tail', 'fk-caps fk-halo', { fill: F.INK.type });
+    // the long tail's name (and, on the desktop, its note) sits in the band above the curves, on whichever side of
+    // the band the time marker is not
+    E.noteG = F.g(E.tailInner, { class: 'tl-note' });
+    F.text(E.noteG, 0, G.Y0 + 22, 'The long tail', 'fk-caps fk-halo', { fill: F.INK.type });
+    {
+      const bx0 = x(3) + 12, bx1 = x(10) - 12;
+      if (G.tailNote === 'band') textBlock(E.noteG, { x: 0, y: G.Y0 + 42, w: Math.floor((bx1 - bx0 - 12) / 2), text: TAIL_NOTE, className: 'fk-gloss fk-halo', lh: 17 });
+      let bb = null;
+      try { bb = E.noteG.getBBox(); } catch { /* not rendered */ }
+      const nw = bb && bb.width ? bb.width : 100;
+      E.note = { left: bx0, right: bx1 - nw, w: nw, y0: bb ? bb.y : G.Y0 + 10, y1: bb ? bb.y + bb.height : G.Y0 + 26, side: null };
+    }
 
     // series
     for (const s of SERIES) {
@@ -296,31 +310,40 @@ export default async function mount(fig, ctx) {
       const s = BY[id];
       const rg = F.g(E.listG, { class: 'tl-row', role: 'button', tabindex: 0, 'aria-pressed': 'false', 'data-id': id });
       F.el('rect', { class: 'tl-row__band', x: Ls.x - 8, y: 0, width: Ls.w + 16, height: Ls.rowH, 'data-fk-ground': '' }, rg);
-      keyLine(rg, s, Ls.x, Ls.rowH / 2 - 6);
-      F.text(rg, Ls.x + 32, Ls.rowH / 2 - 1.5, s.label, 'fk-gloss', { fill: F.INK.type });
-      const val = F.text(rg, Ls.x + Ls.w, Ls.rowH / 2 - 1.5, '', 'ck-val is-strong', { anchor: 'end' });
-      const status = F.el('text', { class: 'tl-status', x: Ls.x + Ls.w, y: Ls.rowH / 2 + 12.5, 'text-anchor': 'end' }, rg);
+      // one line per curve: key, name, then the value and its source (or "no data") at the right
+      const by = Ls.rowH / 2 + 4.5;
+      keyLine(rg, s, Ls.x, Ls.rowH / 2);
+      const nm = F.text(rg, Ls.x + 32, by, s.label, 'fk-gloss', { fill: F.INK.type });
+      try { if (nm.getComputedTextLength() > Ls.w - 32 - 72) nm.textContent = s.short; } catch { /* not rendered */ }
+      const val = F.text(rg, Ls.x + Ls.w, by, '', 'ck-val is-strong', { anchor: 'end' });
+      const status = F.el('text', { class: 'tl-status', x: Ls.x + Ls.w, y: by, 'text-anchor': 'end' }, rg);
       ctx.on(rg, 'click', () => select(id));
       ctx.on(rg, 'keydown', (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); select(id); } });
       E.rows[id] = { g: rg, val, status, k };
     });
 
-    // ---- the foot of the plate: the long-tail note (narrow layouts), the smoothing footnote, the sources
-    // The note is set in the band where the plot is wide enough, and last in the foot where it is not, so
-    // that the steps without it leave no gap between the readouts and the footnote.
+    // ---- the long-tail note where the band has no room for it, then the smoothing footnote and the sources
+    // On the tablet the note stands in the right column under the readout; on the phone it leads the foot, and the
+    // footnote and sources rise into its place while it is hidden (outer group = stepper, inner = reader toggle).
     const N = G.notes;
-    const foot = textBlock(ck, { x: N.x, y: N.y, w: N.w, text: FOOTNOTE, className: 'ck-src', fill: F.INK.type2, lh: 16 });
-    const src = sourceLine(ck, { x: N.x, y: foot.bottom + 22, w: N.w, text: SOURCE });
-    if (G.tailNote === 'band') {
-      textBlock(E.tailInner, { x: x(3) + 12, y: G.Y0 + 42, w: G.X1 - x(3) - 24, text: TAIL_NOTE, className: 'fk-gloss fk-halo', lh: 17 });
-      E.tailFoot = null; E.tailFootOuter = null;
-    } else {
-      const ty = src.bottom + 28;
-      E.tailFootOuter = F.g(ck);            // outer group = stepper, inner group = reader toggle
+    E.tailFoot = null; E.tailFootOuter = null; E.footOuter = null; E.footInner = null; E.footShift = 0;
+    let footG = ck, fy = N.y;
+    if (G.tailNote !== 'band') {
+      const T = G.tailNote === 'foot' ? N : G.tailNote;
+      E.tailFootOuter = F.g(ck);
       E.tailFoot = F.g(E.tailFootOuter);
-      F.el('rect', { x: N.x, y: ty - 11, width: 11, height: 11, style: `fill:${C.band};stroke:${C.muted};stroke-width:1` }, E.tailFoot);
-      textBlock(E.tailFoot, { x: N.x + 20, y: ty, w: N.w - 20, text: TAIL_NOTE, className: 'fk-gloss', lh: 17 });
+      F.caps(E.tailFoot, T.x, T.y, 'The long tail', { fill: F.INK.type });
+      const tb = textBlock(E.tailFoot, { x: T.x, y: T.y + 21, w: T.w, text: TAIL_NOTE, className: 'fk-gloss', lh: 17 });
+      if (G.tailNote === 'foot') {
+        fy = tb.bottom + 34;
+        E.footShift = fy - N.y;
+        E.footOuter = F.g(ck);
+        E.footInner = F.g(E.footOuter);
+        footG = E.footInner;
+      }
     }
+    const foot = textBlock(footG, { x: N.x, y: fy, w: N.w, text: FOOTNOTE, className: 'ck-src', fill: F.INK.type2, lh: 16 });
+    sourceLine(footG, { x: N.x, y: foot.bottom + 22, w: N.w, text: SOURCE });
 
     paintTail();
     setTime(curT, 'draw');
@@ -339,9 +362,9 @@ export default async function mount(fig, ctx) {
     E.when.setAttribute('x', F.fx(Math.max(G.X0 + 22, Math.min(G.X1 - 6, cx))));
     E.when.textContent = snapped === 0 ? 'start' : yearsText(snapped);
 
-    // crossings: a dot on each shown curve, its value beside it, nudged apart
-    const left = cx > G.X1 - 46;
-    const hideVals = left && G.flip === false;       // no room on either side of the marker: the readout under the chart has the values
+    placeNote(cx, source);
+
+    // crossings: a dot on each shown curve, its value beside it where no curve, label or note is in the way
     const labs = [];
     for (const q of SERIES) {
       const m = E.marks[q.id];
@@ -359,19 +382,9 @@ export default async function mount(fig, ctx) {
       m.dot.setAttribute('cx', F.fx(cx)); m.dot.setAttribute('cy', F.fx(py));
       const rv = valueAt(q, snapped);
       m.val.textContent = `${Math.round(rv.v ?? rq.v)}%`;
-      labs.push({ m, y: py - 8, v: Math.round(rv.v ?? rq.v) });
+      labs.push({ id: q.id, m, py, v: Math.round(rv.v ?? rq.v) });
     }
-    placeLabels(labs, { minGap: 15, min: G.Y0 + 6, max: G.Y1 - 4 });
-    let prev = null;
-    for (const l of labs.sort((a, b) => a.y - b.y)) {
-      // curves that read the same value at the marker share one label (all 100% at the start)
-      const dup = prev && prev.v === l.v && Math.abs(prev.m.dot.getAttribute('cy') - l.m.dot.getAttribute('cy')) < 3;
-      l.m.val.setAttribute('display', dup || hideVals ? 'none' : 'inline');
-      l.m.val.setAttribute('x', F.fx(left ? cx - 10 : cx + 10));
-      l.m.val.setAttribute('y', F.fx(l.y));
-      l.m.val.setAttribute('text-anchor', left ? 'end' : 'start');
-      prev = l;
-    }
+    placeValues(labs, cx);
 
     // the 100 people of the selected curve
     const s = BY[selected];
@@ -388,14 +401,17 @@ export default async function mount(fig, ctx) {
     const when = snapped === 0 ? 'At the start' : `At ${yearsText(snapped)}`;
     const P = G.panel;
     E.whenCaps.textContent = n == null ? when : snapped === 0 ? `${when}, all` : `${when}, about`;
-    E.big.textContent = n == null ? '—' : String(n);
+    // no data: the two lines of words alone, no big number
+    E.big.textContent = n == null ? '' : String(n);
     let bw = 0;
-    try { bw = E.big.getComputedTextLength(); } catch { /* not rendered */ }
-    bw = bw || E.big.textContent.length * 22;
-    E.bigTail.setAttribute('x', F.fx(P.x + bw + 10));
+    if (n != null) {
+      try { bw = E.big.getComputedTextLength(); } catch { /* not rendered */ }
+      bw = (bw || E.big.textContent.length * 22) + 10;
+    }
+    E.bigTail.setAttribute('x', F.fx(P.x + bw));
     E.bigTail.setAttribute('y', n == null ? P.y + 44 - 17 : P.y + 44);
-    E.bigTail.textContent = n == null ? `no data for ${s.short.toLowerCase()}` : 'of 100 alive';
-    E.bigNote.setAttribute('x', F.fx(P.x + bw + 10));
+    E.bigTail.textContent = n == null ? `No data for ${s.short.toLowerCase()}` : 'of 100 alive';
+    E.bigNote.setAttribute('x', F.fx(P.x + bw));
     E.bigNote.textContent = n == null ? 'its trial reported up to year 3' : '';
     if (E.whoFor !== s.id) {
       E.whoFor = s.id;
@@ -414,14 +430,95 @@ export default async function mount(fig, ctx) {
       row.g.setAttribute('transform', `translate(0 ${G.list.y + (on ? k++ : 0) * G.list.rowH})`);
       row.g.setAttribute('aria-pressed', String(on && id === selected));
       const rv = valueAt(q, snapped);
-      row.val.textContent = rv.v == null ? '—' : `${Math.round(rv.v)}%`;
+      // published: the value and its source; approximate: "≈" before the value; past the curve's end: "no data"
+      row.val.textContent = rv.v == null ? '' : `${rv.status === 'approximate' ? '≈' : ''}${Math.round(rv.v)}%`;
       row.status.replaceChildren();
       if (rv.status === 'published') {
-        F.el('tspan', { text: 'published ' }, row.status);
         const a = F.el('a', { href: `#src-${rv.src}`, class: 'ck-link', 'aria-label': `Source ${rv.src}` }, row.status);
         F.el('tspan', { text: `[${rv.src}]` }, a);
-      } else row.status.textContent = rv.status === 'approximate' ? 'approximate' : rv.status === 'start' ? 'start of trial' : 'no data';
+      } else if (rv.status === 'none') row.status.textContent = 'no data';
+      let sw = 0;
+      try { sw = row.status.textContent ? row.status.getComputedTextLength() : 0; } catch { /* not rendered */ }
+      row.val.setAttribute('x', F.fx(G.list.x + G.list.w - (sw ? sw + 5 : 0)));
       row.g.setAttribute('aria-label', `${q.label}: ${rv.v == null ? 'no data' : `${Math.round(rv.v)}% alive, ${rv.status === 'published' ? 'published value' : rv.status}`}. Show in the 100-people grid.`);
+    }
+  }
+
+  // The band's name (and the desktop note) keeps off the time marker. A guided step puts it by where its marker
+  // comes to rest; a reader's drag moves it to the other side only when the marker reaches it.
+  function placeNote(cx, source) {
+    const N = E.note;
+    const at = (side) => (side === 'left' ? N.left : N.right);
+    const inside = (side, px) => px >= at(side) - 10 && px <= at(side) + N.w + 10;
+    const other = (side) => (side === 'left' ? 'right' : 'left');
+    let side = N.side;
+    if (source === 'step' || !side) {
+      const px = step >= 0 && source === 'step' ? E.x(STEPS[step].t) : cx;
+      side = inside(G.noteHome, px) ? other(G.noteHome) : G.noteHome;
+    } else if (inside(side, cx) && !inside(other(side), cx)) side = other(side);
+    if (side !== N.side) { N.side = side; E.noteG.setAttribute('transform', `translate(${F.fx(at(side))} 0)`); }
+  }
+  const noteOn = () => step >= 0 && STEPS[step].tail && tailUser;
+
+  // Each value label takes the free slot nearest its dot: above it, then below, on the marker's open side, then the
+  // other; a slot is free when no curve, other value, curve name or band note crosses it. The subject goes first.
+  function placeValues(labs, cx) {
+    const { y } = E;
+    const prefLeft = cx > G.X1 - 46;
+    const curves = SERIES.filter((q) => shown.has(q.id));
+    const toT = (px) => ((px - G.X0) / (G.X1 - G.X0)) * 10;
+    const box = (el) => { try { const b = el.getBBox(); return b.width ? { x0: b.x, x1: b.x + b.width, y0: b.y, y1: b.y + b.height } : null; } catch { return null; } };
+    const blocks = [];
+    if (shown.has('chemo')) { E.chemoBox ??= box(E.labels.chemo); if (E.chemoBox) blocks.push(E.chemoBox); }
+    if (noteOn() && E.note.side) { const nx = E.note[E.note.side]; blocks.push({ x0: nx, x1: nx + E.note.w, y0: E.note.y0, y1: E.note.y1 }); }
+    // 30 for each curve that comes within its stroke and halo of the box, plus 8 for each step it runs through the
+    // figures themselves: a curve grazing a value's edge costs little, one through its digits a lot
+    const crosses = (b) => {
+      let c = 0;
+      for (const q of curves) {
+        let hit = 0;
+        for (let px = b.x0; px <= b.x1 + 0.1; px += 3) {
+          const t = toT(px);
+          const v = t < 0 ? null : q.f(t);
+          if (v == null) continue;
+          const py = y(v);
+          if (py >= b.y0 + 1 && py <= b.y1 - 1) hit += 8;
+          else if (py >= b.y0 - 4.5 && py <= b.y1 + 4.5) hit += 1;
+        }
+        if (hit) c += 30 + hit;
+      }
+      return c;
+    };
+    const meets = (a, b, pad) => a.x0 < b.x1 + pad && b.x0 < a.x1 + pad && a.y0 < b.y1 + pad && b.y0 < a.y1 + pad;
+    const placed = [];
+    labs.sort((a, b) => LIST.indexOf(a.id) - LIST.indexOf(b.id));
+    for (const l of labs) {
+      // curves that read the same value at the same point share one label (all 100% at the start)
+      const dup = labs.some((o) => o !== l && LIST.indexOf(o.id) < LIST.indexOf(l.id) && o.v === l.v && Math.abs(o.py - l.py) < 3);
+      l.m.val.setAttribute('display', dup ? 'none' : 'inline');
+      if (dup) continue;
+      let w = 0;
+      try { w = l.m.val.getComputedTextLength(); } catch { /* not rendered */ }
+      w = w || l.m.val.textContent.length * 8;
+      let best = null;
+      for (const left of [prefLeft, !prefLeft]) {
+        for (const [dy, cost0] of VAL_SLOTS) {
+          const by = l.py + dy;
+          const x0 = left ? cx - 10 - w : cx + 10;
+          const b = { x0, x1: x0 + w, y0: by - 10, y1: by + 1 };
+          let cost = cost0 + (left === prefLeft ? 0 : 4) + crosses(b);
+          if (b.x0 < G.X0 + 4 || b.x1 > G.X1 + 2 || b.y0 < G.Y0 - 6 || b.y1 > G.Y1 - 2) cost += 1000;
+          for (const p of placed) if (meets(b, p, 3)) cost += 400;   // values never overlap; a curve may pass under a halo
+          for (const o of blocks) if (meets(b, o, 4)) cost += 200;
+          // a value level with another curve's crossing would read as that curve's
+          for (const o of labs) if (o !== l && o.py > b.y0 - 6 && o.py < b.y1 + 6) cost += 60;
+          if (!best || cost < best.cost) best = { cost, b, by, left };
+        }
+      }
+      placed.push(best.b);
+      l.m.val.setAttribute('x', F.fx(best.left ? cx - 10 : cx + 10));
+      l.m.val.setAttribute('y', F.fx(best.by));
+      l.m.val.setAttribute('text-anchor', best.left ? 'end' : 'start');
     }
   }
 
@@ -445,9 +542,16 @@ export default async function mount(fig, ctx) {
     if (step !== STEPS.length - 1) return;
     tailUser = !tailUser;
     const els = [E.tailInner, E.tailFoot].filter(Boolean);
-    if (ctx.reducedMotion || !ctx.visible) F.setAlpha(els, tailUser ? 1 : 0);
-    else gsap.to(els, { autoAlpha: tailUser ? 1 : 0, duration: F.DUR.fade, ease: F.EASE.fade, overwrite: 'auto' });
+    const fy = tailUser ? 0 : -E.footShift;
+    if (ctx.reducedMotion || !ctx.visible) {
+      F.setAlpha(els, tailUser ? 1 : 0);
+      if (E.footInner) gsap.set(E.footInner, { y: fy });
+    } else {
+      gsap.to(els, { autoAlpha: tailUser ? 1 : 0, duration: F.DUR.fade, ease: F.EASE.fade, overwrite: 'auto' });
+      if (E.footInner) gsap.to(E.footInner, { y: fy, duration: F.DUR.fade, ease: F.EASE.fade, overwrite: 'auto' });
+    }
     paintTail();
+    setTime(curT, 'select');
   }
 
   // ---------------------------------------------------------------- stepper
@@ -460,6 +564,7 @@ export default async function mount(fig, ctx) {
     }
     F.setAlpha([E.tailOuter, E.tailFootOuter].filter(Boolean), 0);
     F.setAlpha([E.tailInner, E.tailFoot].filter(Boolean), 1);
+    if (E.footOuter) { gsap.set(E.footOuter, { y: -E.footShift }); gsap.set(E.footInner, { y: 0 }); }
     tp.t = 0;
   }
   const reveal = (tl, id, at, dur = 1.5) => {
@@ -479,7 +584,11 @@ export default async function mount(fig, ctx) {
       reveal(tl, 'ipi', 0.2, 1.8); moveCursor(tl, 3, 10, 0.25, 1.8);
     } },
     { enter(tl) { reveal(tl, 'nivo', 0, 1.6); reveal(tl, 'combo', 0.25, 1.6); moveCursor(tl, 10, 10, 0, 0.1); } },
-    { enter(tl) { F.fade(tl, [E.tailOuter, E.tailFootOuter].filter(Boolean), 1, 0, 0.7); moveCursor(tl, 10, 3, 0.1, 1.2); } },
+    { enter(tl) {
+      F.fade(tl, [E.tailOuter, E.tailFootOuter].filter(Boolean), 1, 0, 0.7);
+      if (E.footOuter) tl.fromTo(E.footOuter, { y: -E.footShift }, { y: 0, duration: 0.7, ease: F.EASE.fade }, 0);
+      moveCursor(tl, 10, 3, 0.1, 1.2);
+    } },
     { enter(tl) { moveCursor(tl, 3, 5, 0, 0.8); } },
   ];
 
@@ -489,7 +598,11 @@ export default async function mount(fig, ctx) {
     shown = new Set(st.show);
     selected = st.sel;
     E.head.set(FINDINGS[i]);
-    if (i < STEPS.length - 1 && !tailUser) { tailUser = true; F.setAlpha([E.tailInner, E.tailFoot].filter(Boolean), 1); }
+    if (i < STEPS.length - 1 && !tailUser) {
+      tailUser = true;
+      F.setAlpha([E.tailInner, E.tailFoot].filter(Boolean), 1);
+      if (E.footInner) gsap.set(E.footInner, { y: 0 });
+    }
     paintTail();
     setTime(tp.t, 'step');
     names.syncAfter(stepper);

@@ -63,8 +63,11 @@ caption: Selected cancers: 32 types were significantly raised, including some wi
 spec: |
   FOCUS CHART STYLE (FIGURE-AUDIT §4, Charts): drawn on the cream plate. Where the layout notes below differ, the
   style rules win: the finding and the unit stand top left in place of an axis title, each mark has a stem from the
-  1× line and its value beside it at every width, the key sits in the plate, and the details of a row appear in the
-  plate's right column on wide stages and in the info card under the stage on narrow ones.
+  1× line and its value beside it at every width (a value just under 1× is set clear of the 1× line), the key sits in
+  the plate (at the head of the right column on wide stages, beside the rows; under the plot on narrow ones), and the
+  details of a row appear in the plate's right column on wide stages and in the info card under the stage on narrow
+  ones. With no row chosen, the right column reads out the step's own row (All cancers, then Kaposi sarcoma, then
+  Liver), its range drawn on the chart. Phone rows are ~30 px so the figure stays short.
 
   ROUND 2 CHANGES (for the builder already working from the round-1 spec): (a) marker colors follow FIGURE-AUDIT §4.20
   — the infection group and the artifact row use the chart token --chart-1 instead of the virus entity color (shapes

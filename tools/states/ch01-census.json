@@ -1,0 +1,19 @@
+[
+  {"name": "place", "actions": [{"pause": 300}], "wait": 1800},
+  {"name": "type", "actions": [{"click": "By type"}], "wait": 1600},
+  {"name": "weight", "actions": [{"click": "By weight"}], "wait": 1600},
+  {"name": "place-tcells", "actions": [{"selector": ".cz-leg[data-group=\"tcell\"]:visible"}], "wait": 1000},
+  {"name": "place-neutrophils", "actions": [{"selector": ".cz-leg[data-group=\"neutrophil\"]:visible"}], "wait": 1000},
+  {"name": "type-tcells", "actions": [{"click": "By type"}, {"pause": 900}, {"selector": ".cz-leg[data-group=\"tcell\"]:visible"}], "wait": 1000},
+  {"name": "type-plasma", "actions": [{"click": "By type"}, {"pause": 900}, {"selector": ".cz-leg[data-group=\"plasma\"]:visible"}], "wait": 1000},
+  {"name": "weight-macrophages", "actions": [{"click": "By weight"}, {"pause": 900}, {"selector": ".cz-leg[data-group=\"macrophage\"]:visible"}], "wait": 1000},
+  {"name": "weight-nk", "actions": [{"click": "By weight"}, {"pause": 900}, {"selector": ".cz-leg[data-group=\"nk\"]:visible"}], "wait": 1000},
+  {"name": "square-tcell-nodes", "actions": [{"selector": ".ug-unit:nth-child(69), .cz-sq:nth-child(69)"}], "wait": 1000},
+  {"name": "type-square-bcell", "actions": [{"click": "By type"}, {"pause": 900}, {"selector": ".ug-unit:nth-child(120), .cz-sq:nth-child(120)"}], "wait": 1000},
+  {"name": "weight-square-macrophage", "actions": [{"click": "By weight"}, {"pause": 900}, {"selector": ".ug-unit:nth-child(150), .cz-sq:nth-child(150)"}], "wait": 1000},
+  {"name": "highlight-off", "actions": [{"selector": ".cz-leg[data-group=\"tcell\"]:visible"}, {"pause": 600}, {"selector": ".cz-leg[data-group=\"tcell\"]:visible"}], "wait": 1000},
+  {"name": "numbers", "actions": [{"click": "Show numbers"}], "wait": 1000},
+  {"name": "type-back-place", "actions": [{"click": "By type"}, {"pause": 900}, {"click": "By place"}], "wait": 1400},
+  {"name": "weight-back-type", "actions": [{"click": "By weight"}, {"pause": 900}, {"click": "By type"}], "wait": 1400},
+  {"name": "keys-legend", "actions": [{"key": "Enter", "focus": ".cz-leg[data-group=\"bcell\"]:visible"}], "wait": 1000}
+]

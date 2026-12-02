@@ -63,12 +63,13 @@ spec: |
   on the surface (it sinks into a sac inside, where it is broken down); PD-L1 and stress ligands stay; the receptors
   reach into an empty gap ("+" dashed). "Who else could detect it?": an NK cell docks, its activating receptor on a
   stress ligand ("+"), its inhibitory receptor on bare membrane (no brake), and the cell dies. 2, a short non-looping
-  sequence with Replay: five cells that showed a neoantigen die in turn ("Cells showing a typo", 5 → 0) and keep their
+  sequence with Replay: five cells that showed a neoantigen die in turn ("Living cells showing a typo", 5 of 8 → 0 of 3) and keep their
   beads; three hatched cells with self peptides only divide; a T cell finds only self peptides. 4: IFN-γ from a T cell
   binds both cells; with JAK1 and JAK2, STAT1 enters the nucleus and MHC class I and PD-L1 rise; with one JAK seat
-  empty nothing is passed on and the cell keeps dividing. 5: ch07-tme's excluded nest, seven T cells held in the
-  collagen wall (capped by the drug, unmoved): "0 of 7". 6: an idle dendritic cell (not alerted: little B7) still
-  travels to a lymph node (an arrow), where a ⊣ meets its one naive T cell: few T cells are primed; one T cell ringed
+  empty nothing is passed on and the cell keeps dividing. 5: ch07-tme's excluded nest of small packed cancer cells,
+  seven T cells spread round the collagen wall (capped by the drug, unmoved) beside the blood vessel they came by:
+  "0 of 7". 6: an idle dendritic cell (not alerted: little B7) still
+  travels to a lymph node (an arrow), where a ⊣ stands before its one naive T cell: few are primed; one T cell ringed
   by a regulatory T cell, an MDSC and a macrophage whose signals reach it; T-cell activity at
   about 1/6, 1/2 with the drug (Illustrative). 7: a static trio (HLA alleles, gut bacteria, medicines) with hairlines
   to the lymph node, and from HLA to a cancer cell (what it can present).
@@ -171,7 +172,12 @@ spec: |
   to add").
   Readouts: the status line ("Cycle running", "Slowed at step k: [name]", "Stalled at step k: [name]", with ✓ ≈ ✕), a
   three-zone "Tumor control · model" bar (keeps growing / partial control / strong response) and "Side effects": one
-  row of tiles per treatment, end to end over manageable / substantial / too much. "Illustrative, not measured".
+  row of tiles per treatment, end to end over manageable / substantial / too much, each row's name inside one zone.
+  "Illustrative, not measured". A tumor heading names the profile and its fault ("Tumor · Excluded: stroma holds T
+  cells at its edge"); a key defines each mark the state draws (bridge = repairs, narrow bridge = repairs part-way,
+  frame = nothing to repair or adds nothing, the ring round badge 3 = helps a little, + reads its target, − braked by
+  PD-L1, dashed ring = brake lifted or nothing to read); B's band is labelled "Stroma". On phones the treatments,
+  the key and the heading run on under the ring, and the scene follows them, taking the height left.
   Under the stage (HTML): the profile chips (a select on phones) and the profile's description; the prompt; the tray
   (7 tiles; at most three, a fourth refused) with "N of 3 chosen" and Reset; on phones a result strip above the
   tray; the outcome message, the footnote (always shown) and the cards.
@@ -414,55 +420,57 @@ Artificial intelligence is the other main approach. Algorithms that analyze path
 title: Tumor DNA in the blood
 goal: After using this, the reader understands that tumor DNA in the blood can reveal cancer that scans cannot yet see — so leftover disease or relapse can be detected months earlier — and that a negative test lowers, but does not eliminate, the risk.
 kind: chart
-stage: light
+stage: focus
 spec: |
   OVERVIEW. A two-part interactive: (1) a small "blood sample" panel showing DNA fragments, and (2) a time chart of
   the amount of cancer in the body with two detection thresholds, driven by three scenarios. The point is the GAP
   between what scans can see and what a sensitive blood test can see. Everything on the chart is illustrative; real
-  trial numbers appear only in the two callout cards (DATA).
+  trial numbers appear only in the two trial notes at the foot (DATA).
 
-  LAYOUT — DESKTOP (light stage, ~960×520):
-  - Left 30%: BLOOD SAMPLE PANEL (OPTIONAL — the first element to cut if the schedule slips, FIGURE-AUDIT §5; the
-    chart alone must still teach the idea). A rounded test-tube outline containing ~120 short DNA fragments drawn as tiny
-    double-helix dashes, mostly grey (from healthy cells) with a few violet ones (#B65FD8) carrying a small hot-pink
-    "mutation" tick (#FF3D7F). Label below: "tumor DNA fragments: none / few / some". The number of violet fragments
-    tracks the chart value under the playhead (0 below the blood-test line, 1–3 just above it, up to ~20 at the top).
-    A magnifier ring over one violet fragment: "the tumor's own mutation identifies it". Small note under the tube
-    (verbatim): "In reality, tumor fragments are far rarer than shown."
-  - Right 70%: CHART, drawn with shared/chart.js (theme 'light'), with a visible source line under the callout cards.
-    (If the blood panel is cut, the chart takes the full width.) x-axis "Months" 0–24 (ticks every 6). y-axis "Amount of cancer in the body (illustrative)" with
-    no numeric ticks — only "more" at the top and "less" at the bottom. Two horizontal dashed lines: upper "Visible on
-    scans", lower "Detectable by this blood test". The region below the lower line is lightly hatched and labelled
-    "Too little for this test to detect". Event markers on the x-axis: a scalpel icon at month 1 ("surgery") and gold
-    antibody icons where treatment is given.
-  - Above chart: SCENARIO segmented control: "Treatment clears it" · "Hidden leftover" · "Relapse after response".
-  - Below chart: a PLAYHEAD scrubber (drag or Play) and two badges updating with the playhead: "Scan: sees cancer /
-    clear" and "Blood test: positive / negative" (icon + word, not color alone).
-  - Below that: two CALLOUT CARDS (verbatim text in DATA).
+  LAYOUT — DESKTOP (Focus chart on the cream plate, shared/chart.js plate mode, ~1152×856): the finding as headline,
+  top left, changing with the scenario.
+  - Left: CHART. x-axis "Months" 0–24 (ticks every 6). y-axis "Amount of cancer in the body (illustrative)" with no
+    numeric ticks — only "more" at the top and "less" at the bottom. Two solid horizontal rules, named at their right
+    ends: upper "Visible on scans", lower (heavier) "Detectable by this blood test". The region below the lower rule is
+    hatched and labelled "Too little for this test to detect". Under the plot, lanes named at their right ends: two
+    status lanes, "Scan sees it" and "Blood test positive", whose bars run wherever the curve is above each rule; then
+    "Surgery" (a scalpel at month 1) and "Treatment" (a drug-antibody pin per dose, every dose drawn).
+  - Right: the READOUT at the time marker ("At month X"; "Scan: sees cancer / clear", "Blood test: positive /
+    negative", each with a swatch and a word, not color alone; one line of explanation), then the BLOOD SAMPLE: a
+    rounded test tube containing ~120 short DNA fragments drawn as tiny double-helix dashes, mostly grey (from healthy
+    cells), with tumor fragments in the cancer's deep tone carrying a small hot-pink "mutation" tick. Label: "Tumor DNA
+    fragments: none / few / some". The share of tumor fragments tracks the chart value at the time marker (0 below the
+    blood-test rule, 1–3 of 120 just above it, up to ~20 of 120 at the top; a smaller tube lights the same share). A
+    loupe over one tumor fragment: "the tumor's own mutation identifies it". Small note under the tube (verbatim): "In
+    reality, tumor fragments are far rarer than shown."
+  - At the foot: the two TRIALS (verbatim text in DATA), each with its source line, then the footnote.
+  - Under the stage: SCENARIO segmented control ("Treatment clears it" · "Hidden leftover" · "Relapse after
+    response"), the toggle, and Play with a time slider; dragging on the chart also moves the time marker.
 
-  CURVES (a smooth ink line #1B1F2A; values in arbitrary units on the y-axis: 0 = blood-test line, 3 = scan line,
-  5 = top; interpolate smoothly):
+  CURVES (one line in the cancer entity's deep tone; values in arbitrary units on the y-axis: 0 = blood-test line,
+  3 = scan line, 5 = top; interpolate smoothly):
    Treatment clears it: m0 4.5 → m1 (surgery) drops to 0.8 → treatment from m2 → falls below 0 by m4 → down to −1.5 by
      m8 and stays there. Blood test negative from ~m4; scan clear from m1.
    Hidden leftover: m0 4.5 → m1 surgery to −0.5 (below the blood-test line at first) → slowly rises: crosses 0 at ~m3,
      1.5 at ~m6, crosses the scan line (3) at ~m11, 3.8 at m15, flat to m24. Blood test negative until ~m3, then
-     positive; scan clear until ~m11. Shade m3–m11 and label it "Lead time: months".
+     positive; scan clear until ~m11. Mark m3–m11 as a bracket in the scan lane, labelled "Lead time: months", with a
+     dashed drop from each crossing.
      Toggle (appears only in this scenario): "Treat when the blood test turns positive" → treatment icons from m3; the
      curve bends down from ~0.6 at m4 to between 0 and −0.5 by m9 and stays there (no dramatic plunge).
-   Relapse after response: m0 4.5 (no surgery; treatment from m0) → 2.0 by m5, 0.5 by m9 (scan clear from ~m4) → a
+   Relapse after response: m0 4.5 (no surgery; treatment from m0) → ≈2.1 by m5, ≈0.5 by m9 (scan clear from ~m4) → a
      resistant clone regrows (the curve stays above the blood-test line throughout): 1.0 at ~m12 (mark a small flag
      "blood test rises"), crosses the scan line at ~m17, 3.6 at m24.
 
   INTERACTION: a scenario change redraws the curve with a 700 ms line-draw; the playhead auto-plays once (6 s) on first
-  view and on each scenario change; dragging updates the blood panel and badges. Reduced motion: final curves drawn
+  view and on each scenario change; dragging updates the blood sample and readout. Reduced motion: final curves drawn
   instantly; playhead parked at the end.
   CAPTIONS (verbatim; aria-live): `steps` 1 = intro/default; 2–4 = the three scenarios in order; 5 = when the "Treat
   when the blood test turns positive" toggle is on.
   SCIENCE GUARDRAILS: no numeric detection limits, cell counts or tumor sizes anywhere (they vary by test and cancer
   type); keep "illustrative" in the y-axis label; the blood-test line sits BELOW the scan line; the hatched zone must
   stay — no test is perfect; lead times shown are months, not years.
-  MOBILE (<640px): the blood panel moves above the chart as a short horizontal strip; chart full width at 4:3; the
-  scenario control becomes three stacked buttons; callout cards stack.
+  MOBILE (<640px): the chart runs full width; the readout and the blood sample (the tube on its side) follow under
+  the lanes; the scenario control becomes three stacked buttons; the trials stack.
 steps:
   1. Every day, dying cells release short fragments of DNA into the blood. A tumor's fragments, its circulating tumor DNA (ctDNA), carry its mutations, so a sensitive test can distinguish them from the far more numerous fragments from healthy cells.
   2. After surgery and treatment, ctDNA disappears from the blood and stays undetectable. A negative test is reassuring, but every test has a detection limit and some tumors shed little DNA, so a negative result lowers the risk of relapse rather than ruling it out.
@@ -482,7 +490,7 @@ data: |
   display: in published studies, ctDNA has preceded imaging by a median of about three months in bladder cancer
   [Christensen E et al., J Clin Oncol 2019;37:1547–1557, PMID 31059311] and by a mean of about nine months in
   colorectal cancer [Reinert T et al., JAMA Oncol 2019;5:1124–1131, PMID 31070691].)
-alt: A chart follows the amount of cancer in the body over two years, with two thresholds: a higher one for what scans can see and a lower one for what a blood test for tumor DNA can detect. In the scenarios, the blood test reveals leftover cancer or relapse months before scans do, and stays negative when treatment succeeds, though every test has a detection limit. Two cards summarize real trials in bladder and lung cancer that used these blood tests.
+alt: A chart follows the amount of cancer in the body over two years, with two thresholds: a higher one for what scans can see and a lower one for what a blood test for tumor DNA can detect. In the scenarios, the blood test reveals leftover cancer or relapse months before scans do, and stays negative when treatment succeeds, though every test has a detection limit. Two trials at the foot summarize real results in bladder and lung cancer that used these blood tests.
 :::
 
 ## Who gets these medicines
