@@ -61,7 +61,7 @@ const HELP = `Usage: node tools/shot.mjs [--page file.html] [options]
   --motion               with --states / --compare: keep motion on (no reduced-motion emulation)
   --dpr <n>              device pixel ratio (default 1; 2 for mobile/small)
   --jobs <n>             with --states: how many chunks of states are shot at once, each in its own
-                         browser context (default 12, fewer on a small machine; 1 = one after another)
+                         browser context (default 8, fewer on a small machine; 1 = one after another)
   --out <dir>            output directory, for shots and the report (default tools/out; the report:
                          tools/out/reports)
   --name <prefix>        file name prefix (default: page name; with --states/--compare: figure id)
@@ -528,7 +528,7 @@ const combos = [];
 for (const T of targets) for (const vp of viewports) for (const theme of themes) combos.push({ T, vp, theme });
 const CHUNK = 4;
 const perCombo = states ? Math.ceil(states.length / CHUNK) : 1;
-const jobs = Math.min(opt.jobs ?? (named ? Math.min(12, Math.max(1, Math.round(os.cpus().length * 1.5))) : 1), combos.length * perCombo);
+const jobs = Math.min(opt.jobs ?? (named ? Math.min(8, Math.max(1, os.cpus().length)) : 1), combos.length * perCombo);
 const tasks = [];
 combos.forEach((c, ci) => {
   if (states && jobs > 1) for (let k = 0; k * CHUNK < states.length; k++) tasks.push({ ci, k, c, subset: states.slice(k * CHUNK, (k + 1) * CHUNK) });
