@@ -18,7 +18,7 @@ A {{protein|protein}} is a long chain of {{amino-acid|amino acids}} folded into 
 
 Antibodies typically bind a folded surface patch, an {{epitope|epitope}} whose amino acids are often far apart along the chain and come together only when the protein folds. {{t-cell|T cells}} recognize a string of amino acids that sit next to each other in the chain, and only when that string is held on another cell's surface by a molecule called {{mhc|MHC}}, for *major histocompatibility complex*, a name from transplant biology that says nothing about what the molecule does.
 
-Each MHC molecule sits on the cell surface with a cleft along its outer face, the {{peptide-binding-groove|peptide-binding groove}}. A peptide lies in the groove, partly exposed on top, where the receptor of a passing T cell can contact it. (In this guide's figures, an MHC molecule is drawn as a small silver cup with a groove along its rim.)
+Each MHC molecule sits on the cell surface with a cleft along its outer face, the {{peptide-binding-groove|peptide-binding groove}}. A peptide lies in the groove, partly exposed on top, where the receptor of a passing T cell can contact it. (In this guide's figures, an MHC molecule is drawn as a small pale cup with a groove along its rim.)
 
 Cutting proteins into peptides and displaying them this way is called **{{antigen-presentation|antigen presentation}}**. It is the only way T cells can detect what is inside a cell.
 
