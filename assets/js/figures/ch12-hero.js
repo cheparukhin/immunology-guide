@@ -1,69 +1,81 @@
-// ch12-hero (Focus): a cold tumour turning hot. On the right, the edge of a nest of cancer cells with
-// no T cells inside it; on the left, a small blood vessel cut across, its wall a ring of endothelial
-// cells. Killer T cells leave the vessel in single file: one squeezes out through a gap between two
-// cells of the wall (pinched where it passes, its nucleus squeezing after it), one crawls across the
-// tissue, and one pushes in between the cancer cells at the nest's edge. The still is the whole
-// picture; nothing moves on its own.
+// ch12-hero (Focus): a cold tumour turning hot. On the warm ground of the tissue: on the left, a small
+// blood vessel cut across, its wall a ring of endothelial cells round a lumen of blood; on the right, a
+// nest of cancer cells packed together, a step lighter than a subject (the platform: lift), with no
+// T cells inside it. Killer T cells leave the vessel in single file: one squeezes out through the wall,
+// where two of its cells have parted (its front out, its nucleus still squeezing through after it),
+// one crawls across the tissue, and one pushes in between the cancer cells at the nest's edge.
+// Neighbouring body cells stand behind, on the far plane, in the sand of the ground. The still is the
+// whole picture; nothing moves on its own.
 //
 // The reader's gesture (focusHero act): move the pointer from the vessel toward the nest, or tap, and
 // the file moves on, one cell after another, each to the place of the one ahead: one more T cell is
-// inside the nest, the next is in the gap, and (where the tier has room) a new one arrives in the
-// lumen. Leaving brings them back. Reduced motion jumps. Decorative (aria-hidden): the chapter's
-// subtitle says what it is about.
+// inside the nest, the next is at its edge, and (in the band, whose lumen has room for one) the cell
+// in the lumen enters the wall. The junction closes behind the last cell through it. Hovering or
+// focusing the Next card plays the whole move. Leaving brings them back. Reduced motion jumps.
+// Decorative (aria-hidden): the chapter's subtitle says what it is about.
+//
+// Drawn locally in the kit's grammar (kit requests): the vessel's wall, whose junction between two
+// endothelial cells opens where a T cell passes (the kit's vessel() is a closed ring), and the T cell
+// squeezing through it (the kit has no transmigrating cell).
 import * as F from '../focus/index.js';
-import { focusHero, HERO } from '../focus/hero.js';
+import { focusHero, refine, lift, HERO } from '../focus/hero.js';
 
 const D2R = Math.PI / 180;
-// vessel() draws its endothelial junctions at 0.3 rad + i * 72°: the T cells leave by the first
-const GAP = 0.3 / D2R;
+const NEST = { r: 0.25, lift: 0.12 };   // the nest's cells: radius (su; smaller than HERO.R.cancer, so that six to eight fit), and their step above a subject
+// the lumen: blood, a pale rose between the context and subject tones of the red cells
+const LUMEN = F.mix(F.tone('rbc', 'context').lit, F.tone('rbc', 'subject').lit, 0.18);
+const REST_K = 0.64;                    // how far through the wall the crossing cell rests: mostly out, its nucleus in the gap
+const REST_S = 2 + 2 * REST_K;          // ... as a station (2 to 4 are the wall)
 
 // Each tier is composed for its own shape, in su from the frame's centre (heroFrame's P).
-//   ring    the vessel [u, v, outer radius, wall], cut by the plate's edge on the left
-//   lumen   T-cell centres in the vessel: stations 0 and 1 (off the plate where the tier has no room)
+//   vessel  [u, v, outer radius, wall, the gap's angle (deg, screen)], cut by the plate's edge or whole
+//   junc    the wall's other junctions, deg from the gap (its cells are unevenly long)
+//   rbc     red blood cells in the lumen [u, v, r]
+//   lumen   T-cell centres in the vessel: stations 0 and 1
 //   route   stations 5 (crossing the tissue), 6 (the nest's edge) and 7 (inside the nest)
-//   nest    the cancer cells [u, v, seed], faint so the T cells lead (context in the thumb, where only
-//           their edges show); rbc: red blood cells in the lumen [u, v]
-//   fibres  faint collagen in the tissue [u0, v0, u1, v1]
-//   cast    which T cells are drawn (1: as in CAST; or this tier's own rest, move and window). A cell
-//           with `fade` arrives in the lumen during the gesture: blood flows across the plane of the
-//           picture, so it comes into view where it is rather than from the plate's edge
-// Stations 2 to 4 are the wall: 2 in the lumen against the gap, 3 halfway through, 4 just out. A
-// cell rests at 3.2, mostly out, its nucleus in the gap.
+//   nest    the cancer cells [u, v, size, seed, nucleus offset du, dv], back to front
+//   far     neighbouring body cells on the far plane: [angle, share of the way to the edge] (h.rim), seed
+//   cast    which T cells are drawn (1: as in CAST; or this tier's own rest, move and window)
+// Stations 2 to 4 are the wall: 2 in the lumen against the gap, 3 halfway through, 4 just out.
 const TIERS = {
   lens: {
-    ring: [-0.92, 0, 0.5, 0.065],
-    lumen: [[-1.3, -0.2], [-1.1, -0.1]],
-    route: [[0.12, 0.25], [0.6, 0.08], [0.6, -0.44]],
-    nest: [[0.36, -0.74, 3], [0.44, 0.72, 5], [1.04, 0.12, 7], [1.0, -0.66, 9], [0.96, 0.95, 11]],
-    rbc: [[-0.82, -0.27], [-0.95, 0.3]],
-    fibres: [[-0.44, -1.02, 0.12, -0.44], [-0.4, 1.02, 0.08, 0.56]],
-    cast: { B: { rest: 2, by: 1.2, win: [0.42, 1], fade: true }, C: 1, D: 1, E: 1 },
+    vessel: [-0.52, 0.26, 0.36, 0.066, -22],
+    junc: [64, 146, 218, 292],
+    rbc: [[-0.6, 0.1, 0.09], [-0.7, 0.4, 0.09], [-0.44, 0.44, 0.09]],
+    lumen: [[-0.7, 0.3], [-0.56, 0.28]],
+    route: [[0.14, -0.3], [0.48, -0.1], [0.64, 0.24]],
+    nest: [[0.84, -0.52, 1, 3, 0.2, -0.14], [0.94, -0.06, 1.04, 11, -0.2, 0.06], [0.86, 0.44, 1, 7, -0.16, -0.12], [0.7, 0.74, 1, 21, -0.1, -0.18], [0.5, -0.78, 1, 19, 0.04, 0.2], [0.3, 0.9, 1, 23, 0.1, -0.2],
+      [0.44, 0.52, 0.9, 5, 0.14, 0.12], [0.58, 0.16, 1, 13, 0.16, 0.14], [0.6, -0.34, 0.98, 9, 0.16, 0.14]],
+    far: [[-128, 1, 21], [98, 1.02, 24]],
+    cast: { C: 1, D: 1, E: 1 },
   },
   band: {
-    ring: [-1.22, -0.05, 0.55, 0.065],
-    lumen: [[-1.6, -0.3], [-1.08, -0.28]],
-    route: [[-0.11, 0.2], [0.4, 0.06], [0.92, -0.1]],
-    nest: [[0.56, -0.52, 3], [0.62, 0.6, 5], [1.04, 0.42, 7], [1.22, -0.46, 9], [1.54, 0.12, 11]],
-    rbc: [[-1.3, 0.22], [-1.06, 0.26]],
-    fibres: [[-0.72, -0.86, -0.02, -0.4], [-0.68, 0.86, 0.04, 0.5]],
-    cast: { A: { rest: 1, by: 0, win: [0.55, 1], fade: true }, B: 1, C: 1, D: 1, E: 1 },
+    vessel: [-0.86, 0.02, 0.46, 0.07, -6],
+    junc: [70, 146, 220, 290],
+    rbc: [[-0.82, -0.26, 0.095], [-0.86, 0.29, 0.095]],
+    lumen: [[-1.2, -0.02], [-1.0, -0.01]],
+    route: [[0.12, -0.16], [0.5, 0.0], [0.92, 0.04]],
+    nest: [[1.0, -0.62, 1, 3, 0.16, 0.12], [1.36, -0.3, 1, 11, -0.14, 0.16], [1.36, 0.36, 1, 17, 0.16, -0.12], [0.98, 0.62, 1, 7, -0.16, -0.12],
+      [1.02, 0.0, 1.04, 15, 0.16, 0.14], [0.66, -0.32, 0.98, 9, 0.16, 0.14], [0.64, 0.32, 0.96, 13, 0.14, -0.16]],
+    far: [[-112, 1, 21], [62, 1, 24]],
+    cast: { B: { rest: 1, by: REST_S - 1, win: [0.42, 0.95] }, C: 1, D: 1, E: 1 },
   },
   thumb: {
-    ring: [-0.86, 0.02, 0.46, 0.065],
-    lumen: [[-1.4, -0.3], [-1.2, -0.12]],
-    route: [[0.1, 0.27], [0.47, -0.1], [0.5, -0.4]],
-    nest: [[0.72, 0.48, 5], [0.6, -0.64, 3], [1.04, -0.08, 7]], nestEmph: 'context',
-    rbc: [[-0.7, -0.16]],
-    fibres: [],
-    cast: { C: 1, D: 1 },
+    vessel: [-0.62, 0.14, 0.34, 0.07, -16],
+    junc: [70, 150, 230, 300],
+    rbc: [[-0.58, 0.32, 0.085]],
+    lumen: [[-0.8, 0.14], [-0.7, 0.14]],
+    route: [[0.0, -0.14], [0.3, -0.04], [0.44, -0.02]],
+    nest: [[0.3, -0.64, 1, 19, 0.16, 0.12], [0.76, -0.02, 1, 11, -0.14, 0.16], [0.32, 0.64, 1, 23, 0.14, -0.14], [0.55, -0.32, 1, 3, 0.16, 0.12], [0.54, 0.34, 1, 13, 0.14, -0.16]],
+    far: [],
+    cast: { C: { rest: REST_S, by: 5 - REST_S, win: [0.3, 1] }, D: { rest: 6, by: 1, win: [0, 0.6] } },
   },
 };
 
 // the file of T cells: where each rests (the key picture), how far the gesture moves it, in stations,
 // and when in the gesture it moves (q, 0..1), the lead cell first, so they go one by one
 const CAST = {
-  B: { rest: 1, by: 2.2, win: [0.42, 0.95] },
-  C: { rest: 3.2, by: 1.8, win: [0.24, 0.76] },
+  C: { rest: REST_S, by: 5 - REST_S, win: [0.24, 0.76] },
   D: { rest: 5, by: 1, win: [0.12, 0.56] },
   E: { rest: 6, by: 1, win: [0, 0.42] },
 };
@@ -72,6 +84,7 @@ export default async function mount(fig, ctx) {
   const springs = { q: new F.Spring(0, 0.5, 0.92) };
   await focusHero(ctx, {
     seed: 12,
+    ground: 'warm',
     compose,
     act: {
       springs,
@@ -80,8 +93,7 @@ export default async function mount(fig, ctx) {
         // focus, or the Next card's thumb: the whole move
         if (!p || h.thumb || !d.W) return { q: 1 };
         // the pointer leads the file in, from the vessel to the nest's edge
-        const x0 = d.vx, x1 = d.edgeX;
-        return { q: F.clamp((p[0] - x0) / (x1 - x0), 0, 1) };
+        return { q: F.clamp((p[0] - d.vx) / (d.edgeX - d.vx), 0, 1) };
       },
       render,
     },
@@ -89,35 +101,39 @@ export default async function mount(fig, ctx) {
   return {};
 }
 
+const fx = (v) => Math.round(v * 100) / 100;
+
 function compose(h) {
   const L = TIERS[h.tier];
   const P = ([u, v]) => h.P(u, v);
-  const r = h.S(HERO.R.lymphocyte), rc = h.S(HERO.R.cancer);
+  const r = h.S(HERO.R.lymphocyte), rc = h.S(NEST.r);
 
-  // faint tissue between the vessel and the nest: bundles of collagen, clear of the route
-  for (const [u0, v0, u1, v1] of L.fibres) {
-    const [x0, y0] = h.P(u0, v0), [x1, y1] = h.P(u1, v1);
-    F.collagen(h.back, { x0, y0, x1, y1, n: 3, gap: h.S(0.04), amp: h.S(0.018), wave: h.S(0.06) }).setAttribute('opacity', String(F.EMPH.context));
+  // the far plane: neighbouring body cells of the tissue (focusHero prints them in the ground's colour)
+  for (const [deg, k, seed] of L.far) {
+    const [x, y] = h.rim(deg, k);
+    refine(F.healthyCell(h.far, { x, y, r: h.S(HERO.R.body), sides: 7, seed }), { nucleus: { at: [0.16, -0.12], k: 0.8 } });
   }
 
-  // the vessel (context), cut across and running off the plate, a few red blood cells in its lumen
-  const [vu, vv, vr, vwall] = L.ring;
-  const [vx, vy] = h.P(vu, vv), ro = h.S(vr), wall = h.S(vwall);
-  F.vessel(h.back, { x: vx, y: vy, rx: ro, ry: ro, wall, rbc: 0, emph: 'context' });
-  for (const [u, v] of L.rbc) { const [x, y] = h.P(u, v); F.redBloodCell(h.back, { x, y, r: h.S(0.12), emph: 'context' }); }
-  const nAng = GAP, hw = wall / 2;
-  const W = F.polar(vx, vy, ro - hw, nAng);                 // the gap, mid-wall
+  // the vessel, cut across: a lumen of blood with red cells in it, and a wall of endothelial cells
+  const [vu, vv, vr, vwall, gap] = L.vessel;
+  const [vx, vy] = h.P(vu, vv), ro = h.S(vr), wall = h.S(vwall), hw = wall / 2;
+  F.el('path', { d: F.circleD(vx, vy, ro - hw), fill: LUMEN }, h.back);
+  for (const [u, v, rr] of L.rbc) { const [x, y] = h.P(u, v); F.redBloodCell(h.back, { x, y, r: h.S(rr) }); }
+  const wn = r * 0.46;                                       // the half-width of the opening a T cell squeezes through
+  const ring = wallRing(h.back, { x: vx, y: vy, ro, wall, gap, junc: L.junc, open: wn });
+  const W = F.polar(vx, vy, ro - hw, gap);                    // the gap, mid-wall
 
-  // the cold nest: cancer cells packed together, running off the plate
-  for (const [u, v, seed] of L.nest) {
-    const [x, y] = h.P(u, v);
-    F.cancerCell(h.main, { x, y, r: rc * (0.94 + 0.12 * ((seed * 0.37) % 1)), seed, emph: L.nestEmph || 'faint' });
+  // the cold nest: cancer cells packed together, a step lighter than a subject, so that the T cells
+  // on and in it are the picture's darks
+  for (const [u, v, k, seed, du, dv] of L.nest) {
+    const [x, y] = h.P(u, v), rr = rc * k;
+    refine(lift(F.cancerCell(h.back, { x, y, r: rr, seed }), NEST.lift), { lw: HERO.line(rr), nucleus: { at: [du, dv], k: 0.9 } });
   }
 
   // the route: in the lumen (stations 0 to 2), through the wall (2 to 4), into the nest (4 to 7)
-  const R0 = r * 1.2, wn = r * 0.42;
+  const R0 = r * 1.2;
   const reach = hw + Math.sqrt(R0 * R0 - wn * wn);          // a whole cell's centre from the gap, either side
-  const inn = F.polar(W[0], W[1], -reach, nAng), out = F.polar(W[0], W[1], reach, nAng);
+  const inn = F.polar(W[0], W[1], -reach, gap), out = F.polar(W[0], W[1], reach, gap);
   const lumen = F.spline([P(L.lumen[0]), P(L.lumen[1]), inn]);
   const route = F.spline([out, ...L.route.map(P)]);
   const lt = [0, nearestT(lumen, P(L.lumen[1])), 1];
@@ -125,7 +141,7 @@ function compose(h) {
 
   // the T cells (the subject), each in its own group
   const cells = Object.entries(L.cast).map(([id, o]) => ({ id, ...(o === 1 ? CAST[id] : o), grp: F.g(h.main, { class: `ch12h-t ch12h-${id}` }), key: '' }));
-  return { W, nAng, hw, r, R0, wn, lumen, route, lt, rt, cells, vx, edgeX: P(L.route[1])[0] };
+  return { W, nAng: gap, hw, r, R0, wn, lumen, route, lt, rt, cells, ring, vx, edgeX: P(L.route[1])[0] };
 }
 
 /** the t (0..1) of the point of spline sp nearest q */
@@ -133,6 +149,57 @@ function nearestT(sp, q) {
   let best = 0, bd = Infinity;
   sp.pts.forEach(([x, y], i) => { const e = Math.hypot(x - q[0], y - q[1]); if (e < bd) { bd = e; best = i; } });
   return best / (sp.pts.length - 1);
+}
+
+/**
+ * The vessel's wall (a local part): a ring of endothelial cells meeting at junctions, each with a
+ * flattened nucleus. At the gap the junction opens: the two cells either side of it draw back from
+ * each other, their ends rounded, to the half-width `open` × the opening's share o (set(o); 0 closes
+ * it to a junction like the others).
+ */
+function wallRing(p, { x, y, ro, wall, gap, junc, open }) {
+  const t = F.tone('endothelium', 'subject'), ri = ro - wall, rm = ro - wall / 2;
+  const lw = HERO.line(ro * 0.5);
+  const seam = (0.5 / rm) / D2R;                            // a closed junction's half-width, deg
+  const cs = wall * 0.12, cg = wall * 0.42;                 // the ends' corner radii, closed and opened
+  const ringD = (o) => {
+    const half = o > 0.01 ? Math.asin(Math.min(0.9, (open * o + 0.6) / rm)) / D2R : seam, c = F.lerp(cs, cg, Math.min(1, o * 1.5));
+    return sectorD(x, y, ri, ro, gap + half, gap + 360 - half, c, c);
+  };
+  const body = F.solid(p, ringD(1), t, { size: wall * 2, line: true, lw });
+  // the junctions between its cells, and each cell's nucleus, flattened along the wall and off the
+  // cell's middle
+  const J = [gap, ...junc.map((a) => gap + a), gap + 360];
+  for (let i = 0; i < J.length - 1; i++) {
+    const a0 = J[i], a1 = J[i + 1];
+    if (i) F.el('line', { x1: x + ri * Math.cos(a0 * D2R), y1: y + ri * Math.sin(a0 * D2R), x2: x + ro * Math.cos(a0 * D2R), y2: y + ro * Math.sin(a0 * D2R), stroke: t.line, 'stroke-width': lw }, p);
+    const an = a0 + (a1 - a0) * (i % 2 ? 0.36 : 0.62), len = Math.min(wall * 1.6, (a1 - a0) * D2R * rm * 0.2);
+    const pts = Array.from({ length: 28 }, (_, j) => {
+      const th = (j / 28) * 2 * Math.PI, a = an * D2R + (Math.cos(th) * len) / rm, rr = rm + Math.sin(th) * wall * 0.22;
+      return [x + rr * Math.cos(a), y + rr * Math.sin(a)];
+    });
+    F.solid(p, F.polyD(pts, true), { lit: F.mix(t.nuc, t.lit, 0.3), sh: F.mix(t.nucSh, t.sh, 0.3) }, { size: wall * 0.5 });
+  }
+  return { set(o) { body.set(ringD(o)); } };
+}
+
+/**
+ * The wall's outline: the ring between radii ri and ro from angle a0 to a1 (deg, screen), its corners
+ * rounded with radius c0 at the a0 end and c1 at the a1 end.
+ */
+function sectorD(cx, cy, ri, ro, a0, a1, c0, c1) {
+  const pts = [], A0 = a0 * D2R, A1 = a1 * D2R, H = Math.PI / 2;
+  const at = (r, a) => [cx + r * Math.cos(a), cy + r * Math.sin(a)];
+  const arc = (r, b0, b1) => { const n = Math.max(4, Math.ceil(Math.abs(b1 - b0) * r / 3)); for (let i = 0; i <= n; i++) pts.push(at(r, b0 + ((b1 - b0) * i) / n)); };
+  const corner = ([ox, oy], c, d0, d1) => { for (let i = 0; i <= 8; i++) { const a = d0 + ((d1 - d0) * i) / 8; pts.push([ox + c * Math.cos(a), oy + c * Math.sin(a)]); } };
+  const dO0 = c0 / (ro - c0), dI0 = c0 / (ri + c0), dO1 = c1 / (ro - c1), dI1 = c1 / (ri + c1);
+  arc(ro, A0 + dO0, A1 - dO1);
+  corner(at(ro - c1, A1 - dO1), c1, A1 - dO1, A1 + H);
+  corner(at(ri + c1, A1 - dI1), c1, A1 + H, A1 + 2 * H - dI1);
+  arc(ri, A1 - dI1, A0 + dI0);
+  corner(at(ri + c0, A0 + dI0), c0, A0 + dI0 + 2 * H, A0 + 3 * H);
+  corner(at(ro - c0, A0 + dO0), c0, A0 + 3 * H, A0 + dO0 + 4 * H);
+  return F.polyD(pts, true);
 }
 
 // where a T cell is at station s, and how it looks there: crawling (the kit's activated T cell, at a
@@ -152,15 +219,15 @@ const turnTo = (a, b, t) => a + ((((b - a) % 360) + 540) % 360 - 180) * t;
 
 function render({ q }, h, d) {
   if (!d.cells) return;
+  let open = 0;
   for (const c of d.cells) {
-    // a cell that arrives comes into view in the first part of its window, then moves
-    const [w0, w1] = c.win, wm = c.fade ? w0 + (w1 - w0) * 0.4 : w0;
-    if (c.fade) F.setAlpha(c.grp, F.smooth(F.seg(q, w0, wm)));
-    const s = c.rest + c.by * F.smooth(F.seg(q, wm, w1));
+    const s = c.rest + c.by * F.smooth(F.seg(q, c.win[0], c.win[1]));
+    // the junction is open while a cell is in it
+    open = Math.max(open, Math.min(F.smooth(F.seg(s, 1.8, 2)), 1 - F.smooth(F.seg(s, 4, 4.3))));
     const at = place(d, s);
     if (at.mode === 'crawl') {
       const pol = Math.round(at.pol / 3) * 3, key = `c${pol}`;
-      if (key !== c.key) { c.grp.replaceChildren(); F.tCell(c.grp, { x: 0, y: 0, r: d.r, kind: 'cd8', state: 'activated', polarity: pol }); c.key = key; }
+      if (key !== c.key) { c.grp.replaceChildren(); refine(F.tCell(c.grp, { x: 0, y: 0, r: d.r, kind: 'cd8', state: 'activated', polarity: pol }), { lw: HERO.line(d.r) }); c.key = key; }
       c.grp.setAttribute('transform', `translate(${fx(at.x)} ${fx(at.y)})`);
     } else {
       const k = Math.round(at.k * 100) / 100, key = `w${k}`;
@@ -168,30 +235,32 @@ function render({ q }, h, d) {
       c.grp.removeAttribute('transform');
     }
   }
+  d.ring.set(open);
 }
 
 /**
- * A killer T cell squeezing through the gap between two endothelial cells of the vessel wall (a local
- * part: the kit has no transmigrating cell). Its body is two lobes, one each side of the wall, joined
- * by a neck through the gap; its nucleus squeezes through after the cytoplasm, and its granules ride
- * in the lobe that leads. k: 0 (in the lumen, against the gap) to 1 (out, its tail leaving the gap).
- * Drawn about the gap d.W along the wall's outward normal d.nAng.
+ * A killer T cell squeezing through the opened junction of the vessel wall (a local part: the kit has
+ * no transmigrating cell). Its body is two lobes, one each side of the wall, joined by a neck through
+ * the gap; its nucleus squeezes through after the cytoplasm, and its granules ride in the lobe that
+ * leads. k: 0 (in the lumen, against the gap) to 1 (out, its tail leaving the gap). Drawn about the
+ * gap d.W along the wall's outward normal d.nAng.
  */
 function migrant(p, d, k) {
   const { W, nAng, hw, r, R0, wn } = d;
   const t = F.tone('cd8', 'subject');
   const toPage = (pts) => pts.map(([x, y]) => F.polar(W[0], W[1], Math.hypot(x, y), nAng + Math.atan2(y, x) / D2R));
-  const body = passing(k, R0, wn, hw);
-  F.cellBody(p, F.polyD(toPage(body.pts), true), t, { size: 2.4 * r, lw: r >= 22 ? 3.4 : Math.max(1.6, r * 0.15) });
+  const body = passing(k, R0, wn, hw, F.seg(k, 0.15, 0.5));
+  F.cellBody(p, F.polyD(toPage(body.pts), true), t, { size: 2.4 * r, lw: HERO.line(r) });
 
-  // the nucleus: it reaches the gap a third of the way through and is out by 0.85
-  const rn = r * 0.56, wnn = wn * 0.6, back = Math.sqrt(R0 * R0 - wn * wn) + hw;
+  // the nucleus: it reaches the gap when the cell is more than half out, and is through by 0.88
+  const rn = r * 0.56, wnn = wn * 0.7, back = Math.sqrt(R0 * R0 - wn * wn) + hw;
   const dock = hw + Math.sqrt(rn * rn - wnn * wnn);
   const nuc = { lit: t.nuc, sh: t.nucSh };
-  if (k > 0.3 && k < 0.85) {
-    F.solid(p, F.polyD(toPage(passing(F.seg(k, 0.3, 0.85), rn, wnn, hw).pts), true), nuc, { size: 2 * rn });
+  const [n0, n1] = [0.61, 0.88];
+  if (k > n0 && k < n1) {
+    F.solid(p, F.polyD(toPage(passing(F.seg(k, n0, n1), rn, wnn, hw).pts), true), nuc, { size: 2 * rn });
   } else {
-    const xn = k <= 0.3 ? F.lerp(-(back + 0.32 * r), -dock, F.smooth(k / 0.3)) : F.lerp(dock, back - 0.32 * r, F.smooth((k - 0.85) / 0.15));
+    const xn = k <= n0 ? F.lerp(-(back + 0.3 * r), -dock, F.smooth(k / n0)) : F.lerp(dock, back - 0.32 * r, F.smooth((k - n1) / (1 - n1)));
     const [nx, ny] = F.polar(W[0], W[1], xn, nAng);
     F.solid(p, F.circleD(nx, ny, rn), nuc, { size: 2 * rn });
   }
@@ -214,16 +283,18 @@ function migrant(p, d, k) {
  * beyond its outer face. k 0..0.15: the front pushes into the gap; to 0.85: the body moves from the
  * rear lobe to the front one (m); to 1: the tail leaves the gap.
  */
-function passing(k, R, w, hw) {
+function passing(k, R, w, hw, lead = 0) {
   const A = 0.15, tip = w * 1.04;
   const x0 = -hw + 2 * hw * F.smooth(F.seg(k, 1 - A, 1)), x1 = -hw + 2 * hw * F.smooth(F.seg(k, 0, A));
   const m = F.seg(k, A, 1 - A);
   const rb = Math.max(tip, R * Math.sqrt(1 - m)), rf = Math.max(tip, R * Math.sqrt(m));
   const cb = x0 - Math.sqrt(rb * rb - w * w), cf = x1 + Math.sqrt(rf * rf - w * w);
   const pb = Math.atan2(w, x0 - cb), pf = Math.atan2(w, cf - x1);
-  const arc = (cx, rr, a0, a1, n) => Array.from({ length: n + 1 }, (_, i) => { const a = a0 + ((a1 - a0) * i) / n; return [cx + rr * Math.cos(a), rr * Math.sin(a)]; });
+  // lead: the front lobe crawls, a broad leading edge with fine ruffles (the kit's activated T cell)
+  const ruffle = (a) => { const f = Math.max(0, Math.cos(a)); return 1 + lead * (0.1 * f + 0.035 * Math.sin(10 * a) * f * f); };
+  const arc = (cx, rr, a0, a1, n, mod = () => 1) => Array.from({ length: n + 1 }, (_, i) => { const a = a0 + ((a1 - a0) * i) / n; return [cx + rr * mod(a) * Math.cos(a), rr * mod(a) * Math.sin(a)]; });
   // round the four lips a little (Chaikin), so the membrane bends rather than kinks
-  const pts = chaikin([...arc(cb, rb, pb, 2 * Math.PI - pb, 56), ...arc(cf, rf, Math.PI + pf, 3 * Math.PI - pf, 56)], 2);
+  const pts = chaikin([...arc(cb, rb, pb, 2 * Math.PI - pb, 56), ...arc(cf, rf, Math.PI + pf, 3 * Math.PI - pf, 72, ruffle)], 2);
   return { pts, m, rb, rf, cb, cf };
 }
 function chaikin(pts, n) {
@@ -238,4 +309,3 @@ function chaikin(pts, n) {
   }
   return p;
 }
-const fx = (v) => Math.round(v * 100) / 100;

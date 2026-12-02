@@ -1,72 +1,263 @@
-// ch10-hero — "Living drugs": a CAR-T cell, studded with gold binders, touches a cancer cell's
-// antigen knob (binder tip on knob, membranes apart), lights up, then copies itself — two CAR-T
-// cells drift apart. Reduced motion: the contact, glowing.
-import { tCell, cancerCell, car, antigen, placeOnMembrane, breathe, glowPulse, HEAD_Y, PALETTE } from '../art/index.js';
-import { heroScene, poseIn } from './shared/hero-kit.js';
-import { run } from './shared/cell-actions.js';
+// ch10-hero (Focus): a living drug, in one picture. A tumour, cancer cells in their plum a step
+// lighter than a subject's (the platform: lift), runs off the plate; its cells carry the CAR's target,
+// lavender circles on stalks. A CAR T cell, the picture's dark, has docked on one of them: its
+// engineered receptor (an ochre scFv on a grey hinge) holds the antigen, ringed (recognition), its
+// granules massed toward the contact. And it has divided: the cell is pinched in two, a nucleus in
+// each half, and the daughter that buds off it carries the same receptors. A drug that is a cell
+// finds its target and multiplies. Other cells of the tumour stand behind, on the far plane. The
+// still is the whole picture; nothing moves on its own.
+//
+// The reader's gesture (focusHero act): the story is one progress q, from the CAR T cell alone and
+// unbound, standing off the tumour, to the key picture. Moving the pointer from the tumour toward the
+// daughter plays it: the cell comes in and docks on the antigen, the ring closes round the contact,
+// then the cell draws out, pinches and buds off its daughter. Entering the plate, or hovering or
+// focusing the Next card, replays it: a quick rewind, then the binding and the division again.
+// Leaving returns to the key picture; reduced motion jumps. Decorative (aria-hidden): the chapter's
+// subtitle says what it shows.
+//
+// Drawn locally in the kit's grammar (kit request): the dividing CAR T cell, as two lobes of one
+// outline (a smooth union) so that the division can run on a spring, in the killer's tone with the
+// kit's nucleus, granules and CAR pins riding on each lobe. The kit's tCell({ state: 'dividing' }) is a
+// fixed pinch with no receptors. The kit's carPin, with its scFv outline thickened from the kit's 0.9 px
+// hairline to 1 to 1.4 px, so that the receptor holds on the sand ground and in the thumb.
+import * as F from '../focus/index.js';
+import { focusHero, refine, lift, HERO } from '../focus/hero.js';
 
-const U = 24;                                     // CAR / antigen glyph size (lens units)
-const wrap = (a) => ((a % 360) + 540) % 360 - 180;
+const D2R = Math.PI / 180;
+const TAU = 2 * Math.PI;
+// Per tier, in su from the docked cancer cell's centre (angles in screen degrees, 0 east, 90 south):
+//   tumour the platform's cancer cells, back to front, the docked one last: [u, v, seed, nucleus
+//          offset [du, dv] (× r)]
+//   dock   the angle on the docked cell of the antigen the CAR T cell holds
+//   turn   the division's axis, deg from the contact's outward normal (the daughter's way)
+//   bare   antigens with nothing bound: [tumour cell, angle]
+//   carA   the docked half's other receptors, deg from the axis (180: straight away from the daughter)
+//   carB   the daughter's receptors, deg from the axis (0: straight out)
+//   far    cells of the tumour on the far plane: [angle, share of the way to the edge (h.rim), seed]
+//   focus  the point the frame centres on
+//   k      the pins' scale (× the lens's), so that they hold in a small frame
+const TIERS = {
+  lens: {
+    tumour: [[-0.6, -0.2, 9, [-0.45, 0]], [0.12, 0.66, 4, [-0.05, -0.32]], [0, 0, 12, [-0.24, 0.14]]],
+    dock: -40,
+    turn: -72,
+    bare: [[2, -102], [2, 8], [1, -42]],
+    carA: [168],
+    carB: [-44, 54],
+    far: [[-150, 1.0, 7], [-24, 1.02, 5], [52, 1.0, 11]],
+    focus: [0.42, -0.36],
+    k: 1,
+  },
+  band: {
+    tumour: [[-0.74, 0.44, 9, [0.26, -0.24]], [0, 0.2, 12, [-0.26, 0.1]]],
+    dock: -10,
+    turn: -48,
+    bare: [[1, -64], [1, -108], [0, -50], [1, 34]],
+    carA: [150],
+    carB: [-56, 52],
+    far: [[-172, 1.0, 7], [-30, 1.0, 11], [24, 1.04, 5]],
+    focus: [0.3, 0],
+    k: 1,
+  },
+  thumb: {
+    tumour: [[0, 0, 12, [-0.4, 0.3]]],
+    dock: -45,
+    turn: -60,
+    bare: [],
+    carA: [160],
+    carB: [-50, 50],
+    far: [],
+    focus: [0.46, -0.64],
+    k: 1.3,
+  },
+};
+// the dividing cell: one blast (radius R0, su: an activated T cell, a little larger than a resting
+// lymphocyte) at the start; at the key picture two lobes of radius RL, their centres SEP × RL apart,
+// joined by a smooth union that reaches BLEND × RL (the waist)
+const R0 = 0.19, RL = 0.175, SEP = 1.86;
+const BLEND = [0.32, 0.09];
+// OKLab L: the tumour a step lighter than a subject, a little more than HERO.lift (plum and the
+// killer's tint are one grey), so that the T cells on it are the picture's darks
+const PLATFORM = 0.09;
+const STANDOFF = 0.24;              // su: how far off the antigen the unbound cell stands
+const RAYS = 180;                   // the outline, sampled round the lobes' midpoint
+// q (the story's progress) over which the cell docks, the ring closes, and the cell divides
+const DOCK = [0, 0.38], RING = [0.32, 0.42], SPLIT = [0.44, 1];
 
-export default function mount(fig, ctx) {
-  let carT, C, home, cars = [], ags = [];
-
-  /** Where the CAR-T must stand so one CAR's binder tip meets one antigen knob (the pair that
-   *  already face each other best) — binders touch the antigen, membranes never overlap. */
-  function contact(api) {
-    let best = null;
-    for (const c of cars) {
-      const ac = wrap(+c.getAttribute('data-angle'));
-      for (const g of ags) {
-        const m = Math.abs(ac) + Math.abs(wrap(+g.getAttribute('data-angle') - 180));
-        if (!best || m < best.m) best = { c, g, m };
-      }
-    }
-    const u = U * api.k;
-    const tip = poseIn(best.c, api.main, 0, HEAD_Y.car * u);
-    const knob = poseIn(best.g, api.main, 0, HEAD_Y.antigen * u);
-    return { x: carT.plan.x + knob.x - tip.x, y: carT.plan.y + knob.y - tip.y, at: { x: knob.x, y: knob.y } };
-  }
-
-  function cycle(api) {
-    const touch = contact(api);
-    api.play(run.move(carT, { x: touch.x, y: touch.y, duration: 4.5, stretch: 0.03 }));
-    api.after(4.8, () => api.play(run.recognize(carT, touch.at, { color: PALETTE.cd8, badge: false, duration: 2.4 })));
-    api.after(8, () => api.play(run.move(carT, { x: home.x + 40 * api.k, y: home.y, duration: 3.5 })));
-    api.after(12, () => {
-      const d = run.divide(carT, 2, { angle: 90, duration: 2.8, spread: 60 * api.k });
-      api.play(d);
-      // each daughter keeps drifting the way it split (never back through its sister)
-      api.after(3.4, () => d.result.forEach((c) => api.play(run.move(c, { x: home.x - 30 * api.k, y: home.y + Math.sign(c.plan.y - home.y || 1) * 112 * api.k * api.ky, duration: 6 }))));
-    });
-  }
-
-  return heroScene(ctx, {
-    seed: 110,
-    draw(api) {
-      const { stage, k } = api;
-      const tA = tCell({ variant: 'cd8', r: 42 * k, seed: 6, stage, receptors: false });
-      cars = placeOnMembrane(tA, (o) => car({ ...o, size: U * k }), { count: 8, size: U * k, seed: 1 });
-      home = { x: api.X(-140 * (api.band ? 1.3 : 1)), y: api.cy };
-      carT = api.rig(tA, home);
-      api.track(breathe(tA, { amplitude: 0.8 }));
-      const cA = cancerCell({ r: 66 * k, seed: 4, stage, receptors: false });
-      ags = placeOnMembrane(cA, (o) => antigen({ ...o, shape: 'circle' }), { count: 10, size: U * k, seed: 2, layer: 'antigens' });
-      C = api.rig(cA, { x: api.X(115 * (api.band ? 1.3 : 1)), y: api.cy });
-      api.track(breathe(cA, { amplitude: 0.8 }));
-    },
-    events: [{
-      first: 4, every: [32, 38],
-      run(api) {
-        cycle(api);
-        api.after(27, () => api.refresh({ fade: 3 }));
-      },
-    }],
-    still(api) {
-      // the key moment: binder on antigen, the CAR-T cell switched on
-      const touch = contact(api);
-      run.move(carT, { x: touch.x, y: touch.y });
-      glowPulse(carT.art, { color: PALETTE.cd8, duration: 1e9, scale: 1.5 });
+export default async function mount(fig, ctx) {
+  // a: fast, b: slow. q = 1 − a + b. Rest (a = b = 0) is the key picture. Engaging sends a to 1 and b
+  // to the pointer's progress (1 without a point): q rewinds quickly, then follows b back up.
+  const springs = { a: new F.Spring(0, 4, 1), b: new F.Spring(0, 0.5, 1) };
+  await focusHero(ctx, {
+    seed: 10,
+    ground: 'warm',
+    focus: { lens: TIERS.lens.focus, band: TIERS.band.focus, thumb: TIERS.thumb.focus },
+    compose,
+    act: {
+      springs,
+      rest: () => ({ a: 0, b: 0 }),
+      target: (p, h, d) => ({ a: 1, b: p && d.P0 ? along(p, d.P0, d.P1) : 1 }),
+      render,
     },
   });
+  return {};
+}
+
+const sub = (a, b) => [a[0] - b[0], a[1] - b[1]];
+const dot2 = (a, b) => a[0] * b[0] + a[1] * b[1];
+/** the story's progress at a pointer: how far it is along the line from the tumour to the daughter */
+const along = (p, a, b) => { const ab = sub(b, a); return F.clamp(dot2(sub(p, a), ab) / (dot2(ab, ab) || 1), 0, 1); };
+const fx = (v) => Math.round(v * 100) / 100;
+const unit = (deg) => [Math.cos(deg * D2R), Math.sin(deg * D2R)];
+
+function compose(h) {
+  const T = TIERS[h.tier], k = T.k;
+  const rc = h.S(HERO.R.cancer);
+
+  // the far plane: other cells of the tumour (focusHero prints the layer in the ground's colour)
+  for (const [deg, kk, seed] of T.far) {
+    const [x, y] = h.rim(deg, kk);
+    refine(F.cancerCell(h.far, { x, y, r: rc, seed }), { lw: HERO.line(rc), nucleus: { at: [0.1, -0.12], k: 0.8 } });
+  }
+
+  // the tumour: the scene's largest shapes, a step lighter than a subject, so that the CAR T cell on
+  // it is the picture's dark; each nucleus off-centre
+  const cells = T.tumour.map(([u, v, seed, nu]) => {
+    const [x, y] = h.P(u, v);
+    return refine(lift(F.cancerCell(h.back, { x, y, r: rc, seed }), PLATFORM), { lw: HERO.line(rc), nucleus: { at: nu, k: 0.9 } });
+  });
+  const C = cells.at(-1);
+
+  // the CAR's target on the cancer cells: lavender circles on stalks, the bare ones a little smaller
+  const agLen = Math.max(3, h.S(0.04) * k), agR = Math.max(2.8, h.S(0.036) * k);
+  const agG = F.g(h.main, { class: 'ch10h-antigens' });
+  for (const [ci, deg] of T.bare) {
+    const [x, y, nd] = cells[ci].edge(deg, -0.4);
+    F.antigenPin(agG, { x, y, ang: nd, len: agLen * 0.85, r: agR * 0.8 });
+  }
+  const [fx0, fy0, nd] = C.edge(T.dock, -0.4);
+  const ag = F.antigenPin(agG, { x: fx0, y: fy0, ang: nd, len: agLen, r: agR });
+  const n = unit(nd);
+
+  // the CAR T cell. Its docked receptor's foot is fixed: the head of the antigen, then the scFv's
+  // length, then the membrane. The docked half's centre sits a lobe's radius behind that foot.
+  const carSize = Math.max(9, h.S(0.12) * k), carTip = carSize * 1.05;
+  // (the scFv's two tips close on the head's crown, a hair inside its outline, so they read as bound)
+  const seat = carTip - agR * 0.1 - 0.4;
+  const foot = [ag.tip[0] + n[0] * seat, ag.tip[1] + n[1] * seat];
+  const axis = nd + T.turn, ax = unit(axis);
+  const r0 = h.S(R0), rl = h.S(RL);
+  const tone = F.tone('cd8', 'subject');
+
+  // everything of the T cell is in one group, moved as a whole while it docks
+  const tG = F.g(h.main, { class: 'ch10h-cart' });
+  const body = F.cellBody(tG, F.circleD(0, 0, r0), tone, { size: 2 * rl, lw: HERO.line(rl) });
+  const nucT = { lit: tone.nuc, sh: tone.nucSh };
+  const nucA = F.solid(tG, F.circleD(0, 0, 1), nucT, { size: rl });
+  const nucB = F.solid(tG, F.circleD(0, 0, 1), nucT, { size: rl });
+  // granules: the docked half's, massed toward the contact
+  const grR = Math.max(1.5, rl * 0.1);
+  const granG = F.g(tG);
+  const granOffs = [-34, -12, 12, 34].map((o, i) => ({ g: F.g(granG), o, d: i % 2 ? 0.66 : 0.6 }));
+  for (const gr of granOffs) F.solid(gr.g, F.circleD(0, 0, grR), 'pay', { size: 2 * grR, e: Math.max(1, grR * 0.34) });
+  // receptors: the docked one at the dock's size; the others three quarters of it, riding on their half
+  const pinG = F.g(tG, { class: 'ch10h-cars' });
+  // (the scFv's ink outline thickened from the kit's hairline, so the receptor holds on the sand)
+  const pinLw = fx(F.clamp(carSize * 0.05, 1, 1.4));
+  const pin = (deg, size) => {
+    const grp = F.g(pinG);
+    F.carPin(grp, { x: 0, y: 0, ang: deg, size });
+    for (const b of grp.querySelectorAll('path')) b.setAttribute('stroke-width', pinLw);
+    return { grp, deg };
+  };
+  const docked = pin(nd + 180, carSize);
+  const pinsA = T.carA.map((o) => pin(axis + o, carSize * 0.74));
+  const pinsB = T.carB.map((o) => pin(axis + o, carSize * 0.74));
+
+  // recognition at the contact, in the killer's line colour: the ring alone (no chip in a hero)
+  const cc = [ag.tip[0] - n[0] * agR * 0.4, ag.tip[1] - n[1] * agR * 0.4];
+  const ringR = Math.max(7, (agR * 2 + carSize * 0.55) * 0.95);
+  const ring = F.recognition(h.front, { x: cc[0], y: cc[1], r: ringR, line: 'cd8', lw: Math.max(1.3, rl * 0.05), chip: false });
+
+  // the key picture's daughter centre, and the line the pointer plays the story along
+  const A1 = [foot[0] + n[0] * rl, foot[1] + n[1] * rl];
+  const B1 = [A1[0] + ax[0] * SEP * rl, A1[1] + ax[1] * SEP * rl];
+  return {
+    P0: [C.x, C.y], P1: B1, foot, n, ax, r0, rl, standoff: h.S(STANDOFF),
+    tG, body, nucA, nucB, granG, granOffs, docked, pinsA, pinsB, ring: ring.grp,
+  };
+}
+
+/** the dividing cell at division progress t: its two lobes (centres, radius) and the union's blend.
+ *  The docked half's centre is set so that the union's outline toward the contact stays on the docked
+ *  receptor's foot, whatever the bulge of the blend. */
+function lobes(d, t) {
+  const u = F.clamp(t, 0, 1);
+  const kb = F.lerp(BLEND[0], BLEND[1], u) * d.rl;
+  // one cell of radius r0 at the start (the union of two coincident lobes bulges by kb ln 2)
+  const rho = F.lerp(d.r0 - kb * Math.LN2, d.rl, F.smooth(u));
+  const D = SEP * d.rl * F.smooth(u) * (0.25 + 0.75 * u);
+  const L = { A: [0, 0], B: [d.ax[0] * D, d.ax[1] * D], rho, kb };
+  const ext = reach(L, L.A, Math.atan2(-d.n[1], -d.n[0]) / D2R);
+  const A = [d.foot[0] + d.n[0] * ext, d.foot[1] + d.n[1] * ext];
+  return { A, B: [A[0] + L.B[0], A[1] + L.B[1]], rho, kb };
+}
+/** signed distance to the union of the two lobes (negative inside) */
+function sdf(L, x, y) {
+  const da = Math.hypot(x - L.A[0], y - L.A[1]) - L.rho, db = Math.hypot(x - L.B[0], y - L.B[1]) - L.rho;
+  const m = Math.min(da, db);
+  return m - L.kb * Math.log(Math.exp((m - da) / L.kb) + Math.exp((m - db) / L.kb));
+}
+/** how far the outline is from c (a point inside it) along deg */
+function reach(L, c, deg) {
+  const dx = Math.cos(deg * D2R), dy = Math.sin(deg * D2R);
+  let lo = 0, hi = L.rho * 4;
+  for (let b = 0; b < 22; b++) { const m = (lo + hi) / 2; if (sdf(L, c[0] + dx * m, c[1] + dy * m) <= 0) lo = m; else hi = m; }
+  return lo;
+}
+/** the outline's path: rays from the lobes' midpoint (inside both lobes, so the union is star-shaped from there) */
+function outline(L) {
+  const M = [(L.A[0] + L.B[0]) / 2, (L.A[1] + L.B[1]) / 2], tab = new Float64Array(RAYS);
+  for (let i = 0; i < RAYS; i++) tab[i] = reach(L, M, (i / RAYS) * 360);
+  const R = (t) => {
+    const f = ((((t / TAU) * RAYS) % RAYS) + RAYS) % RAYS, i = Math.floor(f), w = f - i;
+    return tab[i] * (1 - w) + tab[(i + 1) % RAYS] * w;
+  };
+  return F.blobD(M[0], M[1], R, { n: RAYS });
+}
+
+function render({ a, b }, h, d) {
+  if (!d.tG) return;
+  const q = F.clamp(1 - a + b, 0, 1);
+  // docking: the whole cell comes in along the contact's normal
+  const dk = F.smooth(F.seg(q, DOCK[0], DOCK[1]));
+  const off = (1 - dk) * d.standoff;
+  d.tG.setAttribute('transform', `translate(${fx(d.n[0] * off)} ${fx(d.n[1] * off)})`);
+  F.setAlpha(d.ring, F.seg(q, RING[0], RING[1]));
+  // division
+  const t = F.seg(q, SPLIT[0], SPLIT[1]);
+  const L = lobes(d, t);
+  d.body.set(outline(L));
+  // nuclei: one at the start (the two discs coincide), off-centre away from the contact, where the
+  // granules gather; then each moves to its half's far pole
+  const nr = F.lerp(d.r0 * 0.6, d.rl * 0.56, t);
+  const pole = d.rl * 0.2 * t, back = F.lerp(d.r0 * 0.16, d.rl * 0.12, t);
+  const nA = [L.A[0] - d.ax[0] * pole + d.n[0] * back, L.A[1] - d.ax[1] * pole + d.n[1] * back];
+  const nB = [L.B[0] + d.ax[0] * pole + d.n[0] * back * (1 - t), L.B[1] + d.ax[1] * pole + d.n[1] * back * (1 - t)];
+  d.nucA.set(F.circleD(nA[0], nA[1], nr));
+  d.nucB.set(F.circleD(nB[0], nB[1], nr));
+  // granules toward the contact, in the docked half
+  const inward = Math.atan2(-d.n[1], -d.n[0]) / D2R;
+  for (const gr of d.granOffs) {
+    const [gx, gy] = F.polar(L.A[0], L.A[1], L.rho * gr.d, inward + gr.o);
+    gr.g.setAttribute('transform', `translate(${fx(gx)} ${fx(gy)})`);
+  }
+  // receptors ride on their half's outline
+  const place = (p, c) => {
+    const [px, py] = F.polar(c[0], c[1], reach(L, c, p.deg) - 0.4, p.deg);
+    p.grp.setAttribute('transform', `translate(${fx(px)} ${fx(py)})`);
+  };
+  place(d.docked, L.A);
+  d.pinsA.forEach((p) => place(p, L.A));
+  d.pinsB.forEach((p) => place(p, L.B));
 }

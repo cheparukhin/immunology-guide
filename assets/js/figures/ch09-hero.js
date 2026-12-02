@@ -1,86 +1,186 @@
-// ch09-hero — "Antibodies as medicine": white-outlined drug antibodies settle tips-first onto a
-// cancer cell's surface antigens, while a bispecific quietly bridges a passing T cell to it.
-import { cancerCell, tCell, antigen, antibody, bite, placeOnMembrane, breathe, drift, crawl, glowPulse, cellInfo, rayHit, PALETTE } from '../art/index.js';
-import { heroScene, setPose, glide, capPose, settle } from './shared/hero-kit.js';
-import { run } from './shared/cell-actions.js';
+// ch09-hero (Focus): an antibody can only bind, in one picture. A cancer cell, plum a step lighter
+// than a subject's (the platform: lift), carries its surface antigens: lavender diamonds on stalks.
+// Drug antibodies hold them round one side, Ys with the drug's dark stem, each holding two antigens
+// by its arm tips, Fc pointing out; one more is on its way in, arms first. On the other side a
+// bispecific T-cell engager, bound to the cancer cell by one arm, holds a killer T cell by the other:
+// the T cell, the picture's dark, is held across the cleft and has switched on, its granules massed
+// toward the cancer cell. Each drug does nothing but bind; what it binds decides what follows. Other
+// cells of the tumour stand behind, on the far plane. The still is the whole picture; nothing moves on
+// its own.
+//
+// The reader's gesture (focusHero act): the story is one progress q, from the T cell passing at a
+// distance (resting; the engager on the cancer cell, its free arm open) to the key picture. Moving the
+// pointer from where the T cell waits toward the cancer cell brings it in: it closes on the engager's
+// free arm, is held, and switches on. Entering the plate, or hovering or focusing the Next card,
+// replays it: a quick rewind, then the T cell comes in. Leaving returns to the key picture; reduced
+// motion jumps. Decorative (aria-hidden): the chapter's subtitle says what it shows.
+import * as F from '../focus/index.js';
+import { focusHero, refine, lift, HERO } from '../focus/hero.js';
 
-export default function mount(fig, ctx) {
-  let C, ags = [], drugs = [], tc, br, contact;
+const D2R = Math.PI / 180;
+// Per tier, in su from the cancer cell's centre (angles in screen degrees, 0 east, 90 south, round the
+// cancer cell's centre):
+//   cell   the cancer cell's seed (its outline) and its nucleus offset [du, dv] (× r)
+//   dock   where the engager stands on it
+//   gap    the cleft the engager spans, membrane to membrane (su)
+//   ys     the drug antibodies bound, each on two antigens
+//   free   drug antibodies on their way in: [angle, su off the antigens they will hold, turn (deg)]
+//   bare   antigens with nothing bound
+//   far    cells of the tumour on the far plane: [angle round the frame's centre, share of the way to
+//          the edge (h.rim), seed]
+//   away   how far (su) the T cell waits along the docking line before it is brought in (in a thumb,
+//          beyond the edge: it comes in on the gesture)
+//   k      the molecules' scale (× the lens's), so that they hold in a small frame
+//   focus  the point the frame centres on
+const TIERS = {
+  lens: {
+    cell: [6, [0.14, 0.18]],
+    dock: -148,
+    gap: 0.24,
+    ys: [-92, -40, 10, 60, 112],
+    free: [[-66, 0.12, -6]],
+    bare: [160],
+    far: [[-174, 1.0, 7], [-110, 1.02, 11], [80, 1.13, 4]],
+    away: 0.26,
+    k: 1,
+    focus: [-0.2, -0.04],
+  },
+  band: {
+    cell: [6, [0.14, 0.12]],
+    dock: -174,
+    gap: 0.24,
+    ys: [-58, -8, 42],
+    free: [[-112, 0.06, 4]],
+    bare: [96, 150],
+    far: [[-160, 1.0, 7], [4, 1.04, 11], [150, 1.0, 4]],
+    away: 0.32,
+    k: 1,
+    focus: [-0.3, -0.04],
+  },
+  thumb: {
+    cell: [6, [0.18, 0.2]],
+    dock: -156,
+    gap: 0.2,
+    ys: [-98],
+    free: [],
+    bare: [],
+    far: [],
+    away: 0.6,
+    k: 1.35,
+    focus: [-0.34, -0.2],
+  },
+};
+// q over which the T cell comes in, and over which it switches on once held
+const T_IN = [0, 0.78];
+const ON = [0.72, 1];
 
-  const pickAntigen = (api, from) => ags
-    .map((g) => { const a = (+g.getAttribute('data-angle') * Math.PI) / 180; return { g, d: Math.hypot(C.plan.x + Math.cos(a) * 80 - from.x, C.plan.y + Math.sin(a) * 80 - from.y) }; })
-    .sort((a, b) => a.d - b.d)[0].g;
-
-  function dockDrug(api, D, { still = false } = {}) {
-    if (D.drift) { settle(D.node, D.drift); D.drift = null; }
-    const p = D.node.transform.baseVal.consolidate().matrix;
-    const target = pickAntigen(api, { x: p.e, y: p.f });
-    ags = ags.filter((g) => g !== target);
-    const to = capPose(target, api.main, { glyphSize: api.glyph, abSize: D.size, arm: 'right' });
-    if (still) setPose(D.node, to); else glide(api, D.node, to, { duration: 5.5 });
-  }
-  function bridge(api, { still = false } = {}) {
-    const showBite = () => {
-      api.play(api.gsap.to(br, { opacity: 1, duration: still ? 0 : 1.6 }));
-      if (!still) api.play(glowPulse(tc, { color: PALETTE.cd8, duration: 2400, scale: 1.6 }));
-    };
-    if (still) { setPose(tc, { x: contact.tx, y: contact.ty, a: 0 }); tc.setAttribute('opacity', '1'); showBite(); return; }
-    api.play(api.gsap.to(tc, { opacity: 1, duration: 1.6 }));
-    api.play(crawl(tc, { path: [[(api.X(-250) + contact.tx) / 2, contact.ty + 30 * api.ky], [contact.tx, contact.ty]], speed: 30, onArrive: () => {
-      showBite();
-      api.after(8, () => {
-        api.play(api.gsap.to(br, { opacity: 0, duration: 1.4 }));
-        api.play(crawl(tc, { path: [[contact.tx - 50, contact.ty - 80 * api.ky], [api.X(-200), api.Y(-140)]], speed: 30 }));
-        api.after(6, () => api.play(api.gsap.to(tc, { opacity: 0, duration: 2 })));
-      });
-    } }));
-  }
-
-  return heroScene(ctx, {
-    seed: 99,
-    draw(api) {
-      const { stage, k } = api;
-      const cA = cancerCell({ r: 76 * k, seed: 12, stage, receptors: false });
-      api.glyph = 24 * k;
-      ags = placeOnMembrane(cA, (o) => antigen({ ...o, shape: 'diamond' }), { count: 11, size: api.glyph, seed: 4, layer: 'antigens' });
-      C = api.rig(cA, { x: api.X(40), y: api.cy });
-      api.track(breathe(cA, { amplitude: 0.8 }));
-      drugs = [[-60, -200], [210, -150], [200, 160]].map(([dx, dy], i) => {
-        const size = 36 * k;
-        const node = antibody({ variant: 'therapeutic', size, stage });
-        setPose(node, { x: api.X(dx * (api.band ? 1.25 : 1)), y: api.Y(dy), a: 160 + i * 40 });
-        api.main.appendChild(node);
-        return { node, size, drift: api.track(drift([node], { amplitude: 10, speed: 0.13, seed: 90 + i })) };
-      });
-      // the bridge site on the cancer cell's lower-left
-      const a = (150 * Math.PI) / 180;
-      const hit = rayHit(cellInfo(cA).outline, a);
-      const L = 64 * k;
-      const mx = C.plan.x + hit.x, my = C.plan.y + hit.y;
-      const tr = 30 * k;
-      contact = { tx: mx + Math.cos(a) * (L * 0.82 + tr), ty: my + Math.sin(a) * (L * 0.82 + tr) };
-      br = bite({ size: L, targets: ['cd8', 'cancer'], stage });
-      br.setAttribute('transform', `translate(${mx + Math.cos(a) * L * 0.42} ${my + Math.sin(a) * L * 0.42}) rotate(${(a * 180) / Math.PI + 180})`);
-      br.setAttribute('opacity', '0');
-      api.main.appendChild(br);
-      tc = tCell({ variant: 'cd8', r: tr, seed: 3, stage, state: 'resting' });
-      setPose(tc, { x: api.X(-250), y: api.Y(150), a: 0 });
-      tc.setAttribute('opacity', '0');
-      api.main.appendChild(tc);
-    },
-    events: [{
-      first: 4, every: [32, 40],
-      run(api) {
-        dockDrug(api, drugs[0]);
-        api.after(2.5, () => dockDrug(api, drugs[1]));
-        api.after(3, () => bridge(api));
-        api.after(28, () => api.refresh({ fade: 3 }));
-      },
-    }],
-    still(api) {
-      dockDrug(api, drugs[0], { still: true });
-      dockDrug(api, drugs[1], { still: true });
-      bridge(api, { still: true });
+export default async function mount(fig, ctx) {
+  // a: fast, b: slow. q = 1 − a + b. Rest (a = b = 0) is the key picture. Engaging sends a to 1 and b
+  // to the pointer's progress (1 without a point): q rewinds quickly, then follows b back up.
+  const springs = { a: new F.Spring(0, 4, 1), b: new F.Spring(0, 0.55, 1) };
+  await focusHero(ctx, {
+    seed: 9,
+    ground: 'warm',
+    focus: { lens: TIERS.lens.focus, band: TIERS.band.focus, thumb: TIERS.thumb.focus },
+    compose,
+    act: {
+      springs,
+      rest: () => ({ a: 0, b: 0 }),
+      target: (p, h, d) => ({ a: 1, b: p && d.W ? along(p, d.W, d.E) : 1 }),
+      render,
     },
   });
+  return {};
+}
+
+const sub = (a, b) => [a[0] - b[0], a[1] - b[1]];
+const dot2 = (a, b) => a[0] * b[0] + a[1] * b[1];
+/** the story's progress at a pointer: how far it is along the line from where the T cell waits to the engager's foot */
+const along = (p, a, b) => { const ab = sub(b, a); return F.clamp(dot2(sub(p, a), ab) / (dot2(ab, ab) || 1), 0, 1); };
+const fx = (v) => Math.round(v * 100) / 100;
+/** a pin's place from a cell's edge(): its foot and the way it points */
+const pin = ([x, y, ang]) => ({ x, y, ang });
+
+function compose(h) {
+  const T = TIERS[h.tier], k = T.k;
+  const rc = h.S(HERO.R.cancer), rt = h.S(HERO.R.lymphocyte);
+
+  // the far plane: other cells of the tumour (focusHero prints the layer in the ground's colour)
+  for (const [deg, kk, seed] of T.far) {
+    const [x, y] = h.rim(deg, kk);
+    refine(F.cancerCell(h.far, { x, y, r: rc, seed }), { lw: HERO.line(rc), nucleus: { at: [0.1, -0.12], k: 0.8 } });
+  }
+
+  // the cancer cell: the scene's largest shape, a step lighter than a subject, so that the T cell held
+  // to it is the picture's dark; its nucleus off-centre
+  const [seed, nu] = T.cell, [cx, cy] = h.P(0, 0);
+  const C = refine(lift(F.cancerCell(h.back, { x: cx, y: cy, r: rc, seed })), { lw: HERO.line(rc), nucleus: { at: nu, k: 0.9 } });
+
+  // its surface antigens: the targets of the antibodies and of the engager's lower arm
+  const agLen = Math.max(3, h.S(0.05) * k), agR = Math.max(2.6, h.S(0.032) * k);
+  const agG = F.g(h.main, { class: 'ch9h-antigens' });
+  const antigen = (deg) => F.antigenPin(agG, { ...pin(C.edge(deg, -0.4)), len: agLen, r: agR, shape: 'diamond' });
+  for (const deg of T.bare) antigen(deg);
+
+  // the drug antibodies: each holds two antigens by its arm tips, its stem (the drug's dark hinge)
+  // pointing out; one on its way in keeps the same pose, arms toward the cell, its antigens still bare
+  const ySize = Math.max(7, h.S(0.075) * k), ys = ySize / 7;
+  const yG = F.g(h.front, { class: 'ch9h-drugs' });
+  const dA = Math.atan2(5.5 * ys, rc + agLen + 2 * agR) / D2R;   // half the angle between the two antigens a Y holds
+  for (const deg of T.ys) {
+    const a1 = antigen(deg - dA), a2 = antigen(deg + dA);
+    const nd = C.edge(deg)[2], n = [Math.cos(nd * D2R), Math.sin(nd * D2R)];
+    const d = 6 * ys - agR * 0.5;                                // the hinge, its arms' length out from their tips
+    F.yPin(yG, { x: (a1.tip[0] + a2.tip[0]) / 2 + n[0] * d, y: (a1.tip[1] + a2.tip[1]) / 2 + n[1] * d, ang: nd, size: ySize, variant: 'drug' });
+  }
+  for (const [deg, off, turn] of T.free) {
+    antigen(deg - dA); antigen(deg + dA);
+    // drawn nearer the cell where the plate's edge would come within 10 px of it
+    let o = h.S(off), x, y;
+    do { [x, y] = C.edge(deg, agLen + 2 * agR + 6 * ys + o); o -= 1; } while (o > 0 && h.dist(x, y) < 9.5 * ys + 10);
+    F.yPin(yG, { x, y, ang: C.edge(deg)[2] + turn, size: ySize, variant: 'drug' });
+  }
+
+  // the engager: bound to the cancer cell by its lower arm, its upper arm reaching across the cleft
+  const [ex, ey, nd] = C.edge(T.dock, -0.3);
+  const n = [Math.cos(nd * D2R), Math.sin(nd * D2R)];
+  const L = h.S(T.gap) * k;
+  const top = [ex + n[0] * L, ey + n[1] * L];
+  const bh = Math.max(5, h.S(0.05) * k);
+  F.engagerBridge(h.main, { x1: top[0], y1: top[1], x2: ex, y2: ey, h: bh });
+
+  // the killer T cell, two looks held by the engager's upper arm: resting (as it passes), and switched
+  // on (a blast whose front, granules massed in it, faces the cancer cell). Neither body turns, so the
+  // light stays upper left.
+  // its granules, the killer's sign, in the lens and the band at every width (the kit draws them
+  // from r = 20 only, which a 360 px phone's band falls just short of); none in a thumb
+  const pol = nd + 180, lwT = HERO.line(rt), granules = !h.thumb;
+  const tG = F.g(h.main, { class: 'ch9h-tcell' });
+  const restC = [top[0] + n[0] * (rt - 0.6), top[1] + n[1] * (rt - 0.6)];
+  const restG = F.g(tG, { transform: `translate(${fx(restC[0])} ${fx(restC[1])})` });
+  refine(F.killerT(restG, { x: 0, y: 0, r: rt, granules, seed: 3 }), { lw: lwT });
+  const probe = F.killerT(F.g(null), { x: 0, y: 0, r: rt, state: 'activated', polarity: pol, granules });
+  const front = Math.hypot(...probe.edge(pol, 0).slice(0, 2));
+  const actC = [top[0] + n[0] * (front - 0.6), top[1] + n[1] * (front - 0.6)];
+  const actG = F.g(tG, { transform: `translate(${fx(actC[0])} ${fx(actC[1])})` });
+  refine(F.killerT(actG, { x: 0, y: 0, r: rt, state: 'activated', polarity: pol, granules, seed: 3 }), { lw: lwT });
+
+  // the T cell waits whole inside the frame (in a thumb, beyond its edge)
+  let away = h.S(T.away);
+  if (!h.thumb) while (away > 0 && h.dist(restC[0] + n[0] * away, restC[1] + n[1] * away) < rt + 6) away -= 1;
+  // W: where the T cell waits, its centre; E: the engager's foot
+  const W = [restC[0] + n[0] * away, restC[1] + n[1] * away];
+  return { tG, restG, actG, n, away, W, E: [ex, ey] };
+}
+
+function render({ a, b }, h, d) {
+  if (!d.tG) return;
+  const q = F.clamp(1 - a + b, 0, 1);
+  const t = F.smooth(F.seg(q, T_IN[0], T_IN[1]));
+  const off = (1 - t) * d.away;
+  d.tG.setAttribute('transform', `translate(${fx(d.n[0] * off)} ${fx(d.n[1] * off)})`);
+  // held, it switches on in place: the blast comes up over the resting cell, which then goes
+  const on = F.smooth(F.seg(q, ON[0], ON[1]));
+  F.setAlpha(d.actG, F.seg(on, 0, 0.6));
+  F.setAlpha(d.restG, 1 - F.seg(on, 0.6, 1));
 }
