@@ -57,7 +57,7 @@ Three figures per batch, built in parallel; two or three batches may run side by
 5. For each figure: `tools/measure-figures.mjs` and a page rebuild, an entry in `tools/states/_sheet.json`, the "Done for a figure" checks, and the set sheet (`node tools/set-sheet.mjs`, colour and greyscale) compared with the last one.
 6. Commit, one commit per logical change, staging only the batch's own files. Never commit `explorations/` or `docs/aggregate/book-compare/`. Nothing is pushed unless the user asks.
 7. Run `codex-review` from a detached worktree (`git worktree add --detach <dir> HEAD`; the untracked `explorations/` is over its file limit in the main checkout), with `--base` at the commit before the batch. Commit the fixes.
-8. Amend this file: the Batches table, the kit backlog (builders' requests), and Budget if the batch's cost departed from it.
+8. Amend this file: Scope, What is next, the kit backlog (builders' requests), and Budget if the batch's cost departed from it.
 
 **Agents:**
 - Pass model and effort on every agent call.
