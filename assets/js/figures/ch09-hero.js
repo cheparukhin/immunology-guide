@@ -2,9 +2,9 @@
 // than a subject's (the platform: lift), carries its surface antigens: lavender diamonds on stalks.
 // Drug antibodies hold them round one side, Ys with the drug's dark stem, each holding two antigens
 // by its arm tips, Fc pointing out; one more is on its way in, arms first. On the other side a
-// bispecific T-cell engager, bound to the cancer cell by one arm, holds a killer T cell by the other:
-// the T cell, the picture's dark, is held across the cleft and has switched on, its granules massed
-// toward the cancer cell. Each drug does nothing but bind; what it binds decides what follows. Other
+// bispecific T-cell engager, its tumour arm on a target of its own (a circle-headed antigen), holds a
+// killer T cell by its other arm, told apart by tone: the engager is shorter than a Y, so the T cell,
+// the picture's dark, is pulled into a tight contact and has switched on, its granules massed at it. Each drug does nothing but bind; what it binds decides what follows. Other
 // cells of the tumour stand behind, on the far plane. The still is the whole picture; nothing moves on
 // its own.
 //
@@ -22,7 +22,8 @@ const D2R = Math.PI / 180;
 // cancer cell's centre):
 //   cell   the cancer cell's seed (its outline) and its nucleus offset [du, dv] (× r)
 //   dock   where the engager stands on it
-//   gap    the cleft the engager spans, membrane to membrane (su)
+//   gap    the engager's length, its target's face to the T cell's membrane (su): no longer than a
+//          drug Y, so the contact is tight
 //   ys     the drug antibodies bound, each on two antigens
 //   free   drug antibodies on their way in: [angle, su off the antigens they will hold, turn (deg)]
 //   bare   antigens with nothing bound
@@ -36,31 +37,31 @@ const TIERS = {
   lens: {
     cell: [6, [0.14, 0.18]],
     dock: -148,
-    gap: 0.24,
-    ys: [-92, -40, 10, 60, 112],
-    free: [[-66, 0.12, -6]],
-    bare: [160],
+    gap: 0.13,
+    ys: [-96, -40, 10, 60, 112],
+    free: [[150, 0.12, 6]],
+    bare: [-68],
     far: [[-174, 1.0, 7], [-110, 1.02, 11], [80, 1.13, 4]],
     away: 0.26,
     k: 1,
-    focus: [-0.2, -0.04],
+    focus: [-0.15, -0.04],
   },
   band: {
     cell: [6, [0.14, 0.12]],
     dock: -174,
-    gap: 0.24,
-    ys: [-58, -8, 42],
+    gap: 0.13,
+    ys: [-52, -4, 44],
     free: [[-112, 0.06, 4]],
     bare: [96, 150],
     far: [[-160, 1.0, 7], [4, 1.04, 11], [150, 1.0, 4]],
     away: 0.32,
     k: 1,
-    focus: [-0.3, -0.04],
+    focus: [-0.22, -0.1],
   },
   thumb: {
     cell: [6, [0.18, 0.2]],
     dock: -156,
-    gap: 0.2,
+    gap: 0.12,
     ys: [-98],
     free: [],
     bare: [],
@@ -116,7 +117,7 @@ function compose(h) {
   const [seed, nu] = T.cell, [cx, cy] = h.P(0, 0);
   const C = refine(lift(F.cancerCell(h.back, { x: cx, y: cy, r: rc, seed })), { lw: HERO.line(rc), nucleus: { at: nu, k: 0.9 } });
 
-  // its surface antigens: the targets of the antibodies and of the engager's lower arm
+  // its surface antigens: the targets of the drug antibodies (HER2, diamonds)
   const agLen = Math.max(3, h.S(0.05) * k), agR = Math.max(2.6, h.S(0.032) * k);
   const agG = F.g(h.main, { class: 'ch9h-antigens' });
   const antigen = (deg) => F.antigenPin(agG, { ...pin(C.edge(deg, -0.4)), len: agLen, r: agR, shape: 'diamond' });
@@ -141,13 +142,22 @@ function compose(h) {
     F.yPin(yG, { x, y, ang: C.edge(deg)[2] + turn, size: ySize, variant: 'drug' });
   }
 
-  // the engager: bound to the cancer cell by its lower arm, its upper arm reaching across the cleft
-  const [ex, ey, nd] = C.edge(T.dock, -0.3);
+  // the engager: its lower arm on the face of its own target (a generic engager target, a circle on a
+  // short stalk), its upper arm, for CD3, held by the T cell's membrane. The two arms bind different
+  // things, so they differ in tone: the tumour arm the drug's deep sand, the CD3 arm its pale one.
+  const [ex, ey, nd] = C.edge(T.dock, -0.4);
   const n = [Math.cos(nd * D2R), Math.sin(nd * D2R)];
-  const L = h.S(T.gap) * k;
-  const top = [ex + n[0] * L, ey + n[1] * L];
-  const bh = Math.max(5, h.S(0.05) * k);
-  F.engagerBridge(h.main, { x1: top[0], y1: top[1], x2: ex, y2: ey, h: bh });
+  const dockAg = F.antigenPin(agG, { x: ex, y: ey, ang: nd, len: agLen * 0.35, r: agR, shape: 'circle' });
+  const [fx0, fy0] = dockAg.tip;
+  // (in the lens and the band, no shorter than 20 px, nor its blocks thinner than 6.5 px, so that the
+  // two arms read on a phone; a thumb keeps its own, or the T cell would be pushed past the edge)
+  const L = Math.max(h.thumb ? 0 : 20, h.S(T.gap) * k);
+  const top = [fx0 + n[0] * L, fy0 + n[1] * L];
+  const bh = Math.max(6.5, h.S(0.048) * k);
+  const eg = F.engagerBridge(h.main, { x1: top[0], y1: top[1], x2: fx0, y2: fy0, h: bh });
+  const [cd3Arm, tumourArm] = eg.querySelectorAll('path');
+  cd3Arm.setAttribute('fill', F.ROLE.drugL.lit);
+  tumourArm.setAttribute('fill', F.ROLE.drug.sh);
 
   // the killer T cell, two looks held by the engager's upper arm: resting (as it passes), and switched
   // on (a blast whose front, granules massed in it, faces the cancer cell). Neither body turns, so the

@@ -1,11 +1,11 @@
 // ch08-hero (Focus): releasing a brake, in one picture. A killer T cell (Prussian blue, the subject)
 // is docked on a cancer cell, its receptor on a neoantigen in MHC class I, with the recognition ring
 // round the contact. The cancer cell, the largest shape, is drawn a step lighter than a subject (the
-// platform: lift) and carries PD-L1 (light carmine stacks). The T cell's PD-1 (ink squares) are capped
-// by drug antibodies (ochre Ys, their stems drawn dark: the drug sign), each bound by one arm on PD-1's
-// face, so the PD-L1 beside them has nothing to bind. The T cell has switched on: the activated form, a
-// blast crawling into its contact with its granules (payload green) massed at its front. More of the
-// drug is on its way in (not in the thumb). The drug is on the T cell, never on the cancer cell. Cells
+// platform: lift) and carries PD-L1 (light carmine stacks) and MHC class I with self peptides. The T
+// cell's PD-1 (ink squares) are capped by drug antibodies (ochre Ys, their stems drawn dark: the drug
+// sign), each bound by one arm on PD-1's face, so the PD-L1 that held them stand free, facing empty
+// space. The T cell has switched on: the activated form, a blast crawling into its contact with its
+// granules (payload green) massed at its front. More of the drug is on its way in (not in the thumb). The drug is on the T cell, never on the cancer cell. Cells
 // of the tumour stand behind, on the far plane. The still is the whole picture; nothing moves on its own.
 //
 // The reader's gesture (focusHero act): the story is one progress q, from the brake on (no drug; each
@@ -25,7 +25,9 @@ const DOCK = { len: 0.06, r: 0.036, ring: 1.85 };
 // the brake and the drug, in su: PD-1's square head (half its side), PD-L1's domains, the stalks' share
 // of a PD-1–PD-L1 pair's span, and a drug Y's size (yPin: arms 8.1/7 and stem 7/7 of it)
 const PD1 = { r: 0.026, share: 0.55 };
-const PDL1 = { r: 0.026, len: 0.05, clear: 1.2 };
+// a freed PD-L1's clear air (× its domain radius: a little more than its head's width) and how far it
+// may lean off its membrane's normal
+const PDL1 = { r: 0.026, len: 0.05, clear: 2.5, lean: 64 };
 const YS = 0.062;
 // a Y's geometry (marks.js yPin, in units of size / 7): the arm's length and its angle off the stem
 const ARM = Math.hypot(5.5, 6), SPLAY = Math.atan2(5.5, 6) / D2R;
@@ -38,6 +40,8 @@ const ARM = Math.hypot(5.5, 6), SPLAY = Math.atan2(5.5, 6) / D2R;
 //           how far a free PD-1 turns out of the gap (deg), where the antibody holds it
 //   back    PD-1 on the T cell's far side, deg from its way to the contact, with no PD-L1 to meet
 //   pdl1    more PD-L1 round the cancer cell (deg from the contact)
+//   mhc     more MHC class I round it, holding self peptides (deg from the contact): the dock's is not
+//           its only one
 //   free    drug antibodies not yet bound: where (su), the bound one whose pose each keeps, and a turn
 //   far     cancer cells of the tumour on the far plane: [angle, share of the way to the edge (h.rim), seed]
 //   focus   the point the frame centres on
@@ -46,9 +50,10 @@ const TIERS = {
     k: 1, m: 1,
     cancer: { at: [0, 0], seed: 8, nuc: [0.2, 0.18] },
     contact: -136,
-    pairs: [{ side: -1, lat: 0.78, turn: 46 }, { side: 1, lat: 0.78, turn: 46 }],
+    pairs: [{ side: -1, lat: 0.78, turn: 84 }, { side: 1, lat: 0.78, turn: 84 }],
     back: [214],
     pdl1: [62, -84],
+    mhc: [195],
     free: [{ at: [0.3, -0.84], like: 0, turn: -6 }, { at: [0.06, -1.06], like: 0, turn: 6 }],
     far: [[150, 1, 33], [12, 0.96, 31], [-98, 1.08, 35]],
     focus: [-0.32, -0.3],
@@ -57,9 +62,10 @@ const TIERS = {
     k: 1, m: 1,
     cancer: { at: [0, 0], seed: 8, nuc: [0.2, 0.14] },
     contact: -170,
-    pairs: [{ side: -1, lat: 0.78, turn: 46 }, { side: 1, lat: 0.78, turn: 46 }],
+    pairs: [{ side: -1, lat: 0.78, turn: 84 }, { side: 1, lat: 0.78, turn: 84 }],
     back: [196],
-    pdl1: [64, 124, 180, -124],
+    pdl1: [64, 124, -124],
+    mhc: [180],
     free: [{ at: [-1.32, 0.16], like: 1, turn: 10 }],
     far: [[-14, 1.02, 31], [16, 1, 35], [180, 1.02, 33]],
     focus: [-0.42, -0.02],
@@ -68,12 +74,13 @@ const TIERS = {
     k: 0.9, m: 1.2,
     cancer: { at: [0, 0], seed: 8, nuc: [-0.08, -0.08] },
     contact: -138,
-    pairs: [{ side: -1, lat: 0.8, turn: 46 }],
+    pairs: [{ side: -1, lat: 0.8, turn: 84 }],
     back: [64],
     pdl1: [],
+    mhc: [],
     free: [],
     far: [],
-    focus: [-0.4, -0.37],
+    focus: [-0.3, -0.28],
   },
 };
 // the story along q: when each bound antibody sets off (q) and how long its way in takes; when its
@@ -188,17 +195,17 @@ function compose(h) {
   };
   const cancerAt = (sg, off) => {
     for (let a = 0; a <= 90; a += 0.5) {
-      for (const s of [-1, 1]) { const [x, y] = cell.edge(T.contact + s * a, 0.4); if (sgnOf(lat([x, y])) === sg && Math.abs(lat([x, y])) >= off) return [x, y]; }
+      for (const s of [-1, 1]) { const e = cell.edge(T.contact + s * a, 0.4); if (sgnOf(lat(e)) === sg && Math.abs(lat(e)) >= off) return e; }
     }
-    return cell.edge(T.contact, 0.4).slice(0, 2);
+    return cell.edge(T.contact, 0.4);
   };
   const pdl1Tip = (len) => len * 0.36 + 0.4 + 2.78 * plR;
   const heads = pdR + pdl1Tip(0);
   const brakes = T.pairs.map(({ side, lat: k, turn }) => {
-    const { A } = footAt(looks[0], side, rt * k), sg = sgnOf(lat(A)), B = cancerAt(sg, rt * k), D = dist(A, B);
+    const { A } = footAt(looks[0], side, rt * k), sg = sgnOf(lat(A)), [bx, by, nB] = cancerAt(sg, rt * k), B = [bx, by], D = dist(A, B);
     // the stalks share what the heads leave of the span
     const lenP = Math.max(3, (D - heads) * PD1.share), lenL = Math.max(plR * 2, (D - heads - lenP) / 0.36);
-    return { side, k, sg, turn, B, lenP, lenL };
+    return { side, k, sg, turn, B, nB, lenP, lenL };
   });
   const pdLen = brakes.length ? brakes[0].lenP : M(0.05);
   const pd1s = [...brakes.map((b) => ({ b })), ...T.back.map((o) => ({ deg: tw + o, b: null }))];
@@ -235,22 +242,30 @@ function compose(h) {
   });
 
   // PD-L1 on the cancer cell: one opposite each flank PD-1, the rest round the cell, straight out
+  const ringR = cup * DOCK.ring;
   const tOutline = Array.from({ length: 120 }, (_, i) => foot(looks[1], i * 3).A);
+  const pd1Heads = looks[1].pd1.map((q) => F.polar(q.A[0], q.A[1], q.len, q.free));
+  const yPts = ys.flatMap(({ poses: [, y] }) => [y.H, ...[-1, 1].map((sg) => F.polar(y.H[0], y.H[1], (ARM * yS) / 7, y.ang + 180 + sg * SPLAY))]);
   const pairs = brakes.map((b, i) => {
     const wrap = F.g(pdl1G);
     const A0 = looks[0].pd1[i].A, bound = angTo(b.B, A0);
     F.pdl1Pin(wrap, { x: b.B[0], y: b.B[1], ang: bound, len: b.lenL, r: plR });
-    // free, it stays turned toward where PD-1 was, as little aside as keeps its head clear of the
-    // switched-on T cell (a blast, larger than the resting cell it was bound to) and of the antibody
-    // (the PD-L1's two domains, against the blast's outline and the antibody's hinge and arm tips)
+    // free, it turns from where PD-1 was, as little as leaves clear air (more than its head's width)
+    // round its head: from the switched-on T cell (a blast, larger than the resting cell it was bound
+    // to), from every PD-1 and from the antibodies (the PD-L1's two domains, against the blast's
+    // outline, the PD-1 heads and the antibodies' hinges and arm tips), so it faces empty space; it
+    // leans no more than PDL1.lean off its membrane's normal
     const tipAt = (a, t) => F.polar(b.B[0], b.B[1], t, a), tip = pdl1Tip(b.lenL);
-    const y = ys[i].poses[1], yPts = [y.H, ...[-1, 1].map((sg) => F.polar(y.H[0], y.H[1], (ARM * yS) / 7, y.ang + 180 + sg * SPLAY))];
-    const clear = (a) => Math.min(
-      ...[tip - plR * 0.65, tip - plR * 1.95].map((t) => Math.min(...tOutline.map((p) => dist(p, tipAt(a, t)))) - plR),
-      ...yPts.map((p) => dist(p, tipAt(a, tip - plR * 0.65)) - plR - yS * 0.33));
+    const doms = (a) => [tip - plR * 0.65, tip - plR * 1.95].map((t) => tipAt(a, t));
+    const clear = (a) => Math.min(...doms(a).map((c) => Math.min(
+      Math.min(...tOutline.map((p) => dist(p, c))) - plR,
+      ...pd1Heads.map((p) => dist(p, c) - plR - pdR * 1.2),
+      ...yPts.map((p) => dist(p, c) - plR - yS * 0.33),
+      dist(mhc.head, c) - ringR - plR)));
+    const ok = (s) => Math.abs(angDiff(bound + s, b.nB)) <= PDL1.lean;
     let swing = 0;
-    for (let w = 0; w <= 60 && clear(bound + swing) < PDL1.clear * plR; w += 2) {
-      swing = [-w, w].reduce((p, c) => (clear(bound + c) > clear(bound + p) ? c : p));
+    for (let w = 0; w <= 120 && clear(bound + swing) < PDL1.clear * plR; w += 2) {
+      swing = [swing, ...[-w, w].filter(ok)].reduce((p, c) => (clear(bound + c) > clear(bound + p) ? c : p));
     }
     return { wrap, B: b.B, swing };
   });
@@ -259,9 +274,15 @@ function compose(h) {
     F.pdl1Pin(pdl1G, { x, y, ang: a, len: h.S(PDL1.len * m), r: plR });
   }
 
+  // MHC class I elsewhere on the cancer cell, holding self peptides: three quarters of the dock's size
+  for (const deg of T.mhc) {
+    const [x, y, a] = cell.edge(T.contact + deg, 0.4);
+    F.mhcPin(pinG, { x, y, ang: a, len: pinLen * 0.75, r: pr * 0.75, role: 'pep' });
+  }
+
   // recognition at the contact, in the killer's line colour: the ring alone (no "+" chip in a picture
   // without text)
-  F.recognition(h.front, { x: mhc.head[0], y: mhc.head[1], r: cup * DOCK.ring, line: 'cd8', lw: Math.max(1.3, rt * 0.045), chip: false });
+  F.recognition(h.front, { x: mhc.head[0], y: mhc.head[1], r: ringR, line: 'cd8', lw: Math.max(1.3, rt * 0.045), chip: false });
 
   // drug antibodies on their way in, each in the pose of a bound one, a little turned
   const frees = T.free.map((f) => {

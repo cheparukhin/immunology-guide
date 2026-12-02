@@ -2,7 +2,7 @@
 // cells (an epithelium seen from above, buff on the warm ground) runs past the plate on every side.
 // One of them is a cancer cell, drawn as its neighbours are drawn (the same fine contour, the same
 // off-centre nucleus): only its tint and its division set it apart. It is pinched in two, a cleavage
-// furrow across its waist. Its daughters are a clear step apart in value and a little apart in hue, and
+// furrow across its waist. Its daughters are a shade apart in value and a little apart in hue, and
 // the second carries a hatch (FIGURE-AUDIT §4 rule 15: a subclone is never told by colour alone): each
 // copy of the genome brings a few new mutations. The dividing cell has grown past one cell's room, and
 // the lining has given way round it: living tissue has no empty space, so the cells next to it are
@@ -29,9 +29,11 @@ const RD = 0.33;                    // su: a daughter's radius at rest, about a 
 const LAT = 0.63;                   // su: the lining's cell spacing (centre to centre), so a lining cell has a daughter's area
 // the dividing cell: two lobes at ±s rd from its centre, of radius g rd, joined by a smooth union whose
 // blend reaches k rd (the rounded waist). Key: pinched in two. End: two daughters pressed together.
-const KEY = { s: 1.05, k: 0.2, g: 1 };
+// The waist stays open (s − g − k ln 2 < 0 at every u, so the centre is inside): at the key it is about a
+// quarter of a lobe's width, a dumbbell.
+const KEY = { s: 1.1, k: 0.19, g: 1 };
 const END = { s: 1.1, k: 0.03, g: 1.14 };
-const SUB = { hue: 20, dL: 0.11 };   // daughter B: deg of OKLab hue (rule 15: ≤ 25°) and a step of lightness
+const SUB = { hue: 20, dL: 0.06 };   // daughter B: deg of OKLab hue (rule 15: ≤ 25°) and a shade of lightness
 const NUC = 0.31;                   // a nucleus's radius, as a share of its cell's equivalent radius
 const RAYS = 720;                   // the dividing cell's outline, sampled round its centre
 // Per tier:
@@ -90,13 +92,15 @@ function dist(sh, x, y) {
   const m = Math.min(da, db), k = sh.k;
   return m - k * Math.log(Math.exp((m - da) / k) + Math.exp((m - db) / k));
 }
-/** the outline's distance from the cell's centre along each of RAYS directions (it is star-shaped from there) */
+/** the outline's distance from the cell's centre along each of RAYS directions: the last crossing, so a
+ *  ray that grazes out of the narrow waist and back into a lobe keeps the lobe (star-shaped from there) */
 function rays(sh, d) {
   const out = new Float64Array(RAYS), step = d.rd * 0.08;
+  const far = Math.max(...sh.L.map((o) => Math.hypot(o.x - d.cx, o.y - d.cy) + o.r * 1.06)) + step;
   for (let i = 0; i < RAYS; i++) {
     const c = Math.cos((i / RAYS) * TAU), s = Math.sin((i / RAYS) * TAU);
     let lo = 0, hi = step;
-    while (hi < 4 * d.rd && dist(sh, d.cx + c * hi, d.cy + s * hi) <= 0) { lo = hi; hi += step; }
+    for (let t = step; t < far; t += step) if (dist(sh, d.cx + c * t, d.cy + s * t) <= 0) { lo = t; hi = t + step; }
     for (let b = 0; b < 14; b++) { const m = (lo + hi) / 2; if (dist(sh, d.cx + c * m, d.cy + s * m) <= 0) lo = m; else hi = m; }
     out[i] = lo;
   }
@@ -289,9 +293,10 @@ function compose(h) {
   let hd = '';
   for (let o = -2 * ext; o <= 2 * ext; o += sp) hd += `M${F.fx(o - ext)},${F.fx(-ext)}L${F.fx(o + ext)},${F.fx(ext)}`;
   F.el('path', { d: hd, fill: 'none', stroke: tB.line, 'stroke-width': hw, opacity: 0.32 }, hatchG);
-  // the furrow is a fold: each daughter's surface turns away into it, in its own shade
-  const fw = 1.3 * F.facet(size);
-  const crease = [[cA, tA], [cB, tB]].map(([c, tt]) => F.el('path', { fill: 'none', stroke: tt.sh, 'stroke-width': fw, 'stroke-linecap': 'round', 'clip-path': `url(#${c.id})` }, G));
+  // the furrow is a fold: each daughter's surface turns away into it, in its own shade (narrow and
+  // half-strength, so the waist reads as one membrane folding, not a dark seam between two cells)
+  const fw = 0.8 * F.facet(size);
+  const crease = [[cA, tA], [cB, tB]].map(([c, tt]) => F.el('path', { fill: 'none', stroke: tt.sh, 'stroke-width': fw, opacity: 0.55, 'stroke-linecap': 'butt', 'clip-path': `url(#${c.id})` }, G));
   const clw = HERO.line(d.rd);
   const nuc = [tA, tB].map((tt) => {
     const grp = F.g(G), nr = d.rd * NUC;
@@ -326,9 +331,9 @@ function render({ u }, h, d) {
   d.furrow.setAttribute('d', fur);
   for (const c of d.crease) c.setAttribute('d', fur);
   d.hatchG.setAttribute('transform', `translate(${F.fx(sh.L[1].x)} ${F.fx(sh.L[1].y)}) rotate(${F.fx(ax / D2R)})`);
-  // the nuclei toward each daughter's far pole, a little off its axis
+  // the nuclei re-formed toward each daughter's far pole, mirror images across the furrow (telophase)
   sh.L.forEach((o, i) => {
-    const sg = i ? 1 : -1, off = o.r * 0.12, side = o.r * (i ? -0.07 : 0.08);
+    const sg = i ? 1 : -1, off = o.r * 0.33, side = o.r * 0.05;
     const x = o.x + sg * d.ax[0] * off - d.ax[1] * side, y = o.y + sg * d.ax[1] * off + d.ax[0] * side;
     d.nuc[i].setAttribute('transform', `translate(${F.fx(x)} ${F.fx(y)}) scale(${F.fx(o.r / d.rd)})`);
   });

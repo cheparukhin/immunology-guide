@@ -1,17 +1,20 @@
 // ch11-hero (Focus): a vaccine at work, in one picture. A dendritic cell, the largest shape, in its
 // green on the warm ground (a step lighter than a subject: the platform the event happens on), has
 // matured: its processes are long and thin. Vaccine particles drift beside it, each a grey lipid sphere
-// carrying a strand of mRNA in vermilion. It has taken two in: each lies inside it in an endosome, the
-// membrane it was closed in by. And it shows what they carried: in the notches between its processes,
-// MHC molecules hold vermilion peptides, the vaccine's target, ready for T cells. One colour runs from
-// the particle to the peptide on display. Body cells of the tissue stand behind, on the far plane, cut
+// (drawn far larger than its 0.1 µm) carrying a strand of mRNA in vermilion. It has taken two in, each
+// closed in an endosome, the membrane it was swallowed in. The earlier one is still shut; the later has
+// broken open and its strand lies free in the cytoplasm by the nucleus, where ribosomes read it: the mRNA
+// route, not the swallowed protein's. And the cell shows what the strand made: in the notches between
+// its processes, MHC molecules hold vermilion peptides, the vaccine's target, ready for T cells, with B7
+// beside them, the co-stimulation a matured cell adds. One colour runs from the strand to the peptide. Body cells of the tissue stand behind, on the far plane, cut
 // by the plate. The still is the whole picture; nothing moves on its own.
 //
 // The reader's gesture (focusHero act): the story is one progress q, from an immature cell (short,
 // thick processes round a fuller body, nothing on display) with the particles still outside, to the
 // key picture. Moving the pointer from the particles toward the cell carries them in: each presses a
 // pit into the membrane, sinks into it and is closed in, inside an endosome; then the cell matures, its
-// processes drawing out, and its MHC molecules come up with the vaccine's peptides. Entering the plate,
+// processes drawing out, the later endosome breaks open and lets its strand out to the nucleus, and only
+// then do its MHC molecules come up with the vaccine's peptides, and B7 with them. Entering the plate,
 // or hovering or focusing the Next card, replays it: a quick rewind, then the uptake and the maturation
 // again. Leaving returns to the key picture; reduced motion jumps. Decorative (aria-hidden): the
 // chapter's subtitle says what it shows.
@@ -33,7 +36,10 @@ const ARMS = 5;
 //   take   the particles it has taken in: `at` their place inside ([deg, × r]), `from` where
 //          the particle waits before the gesture ([u, v] su), `in` the angle it enters by
 //   free   particles that stay outside: [u, v] su
+//   esc    the particle whose endosome breaks open (index in take) and where its strand lies free
+//          ([u, v] × r, beside the nucleus), and how much larger it is drawn there, uncoiled
 //   pins   MHC with the vaccine's peptides, on the outline (deg); one the plate would cut is left out
+//   b7     which of the pins are B7 instead (deg)
 //   far    body cells on the far plane: [angle, share of the way to the edge] (h.rim), seed
 //   rp     a particle's radius; pr a peptide bead's
 const TIERS = {
@@ -43,27 +49,30 @@ const TIERS = {
       { at: [-12, 0.46], from: [0.43, -0.42], in: -42 },
       { at: [-84, 0.44], from: [0.65, -0.35], in: -50 },
     ],
+    esc: { i: 1, at: [-0.05, -0.19], grow: 0.7 },
     free: [[0.37, -0.6], [0.68, -0.55], [0.42, -0.95], [0.93, -0.38], [0.75, -0.83], [1.07, -0.62]],
-    pins: [-124, -108, 20, 34, 94, 106, 168],
+    pins: [-124, -108, 20, 34, 94, 106, 168], b7: [-108, 34, 106],
     far: [[-128, 1, 3], [34, 1.02, 7], [104, 1, 4]],
-    rp: 0.062, pr: 0.034,
+    rp: 0.042, pr: 0.034,
   },
   band: {
-    seed: 216, focus: [0.5, -0.12], nuc: [-0.22, 0.2, 0.66],
+    seed: 216, focus: [0.5, -0.25], nuc: [-0.22, 0.2, 0.66],
     take: [
       { at: [-12, 0.46], from: [0.4, -0.43], in: -42 },
       { at: [-84, 0.44], from: [0.62, -0.32], in: -50 },
     ],
+    esc: { i: 1, at: [-0.05, -0.19], grow: 0.7 },
     free: [[0.34, -0.62], [0.72, -0.5], [1.02, -0.3], [1.12, -0.62], [1.36, -0.36], [1.6, -0.56]],
-    pins: [-124, -108, 20, 34, 94, 106, 168],
+    pins: [-124, -108, 20, 34, 94, 106, 168], b7: [-108, 34, 106],
     far: [[-168, 1, 3], [12, 1, 7], [52, 1, 5]],
-    rp: 0.07, pr: 0.036,
+    rp: 0.048, pr: 0.036,
   },
   thumb: {
     seed: 216, focus: [0.26, -0.22], nuc: [-0.22, 0.2, 0.66],
     take: [{ at: [-20, 0.44], from: [0.44, -0.44], in: -45 }],
+    esc: { i: 0, at: [0.24, 0.17], grow: 0 },
     free: [[0.73, -0.42]],
-    pins: [-120, 22, 38],
+    pins: [-120, 22, 38], b7: [38],
     far: [],
     rp: 0.085, pr: 0.046,
   },
@@ -71,7 +80,9 @@ const TIERS = {
 // the story along q: each particle's window (a stagger), the maturation, the pins coming up
 const TAKE = { first: 0.02, every: 0.12, len: 0.3 };
 const MATURE = [0.4, 0.84];
-const PINS = { first: 0.62, len: 0.2 };          // the pins' stagger ends at q = 1, however many there are
+const ESC = [0.48, 0.66];                        // the later endosome breaks and its strand goes out
+const ESC_GAP = 130;                             // the opening in its membrane at the end (deg)
+const PINS = { first: 0.66, len: 0.2 };          // the pins' stagger ends at q = 1, however many there are
 
 export default async function mount(fig, ctx) {
   // a: fast, b: slow; q = 1 − a + b. Rest (a = b = 0) is the key picture. Engaging sends a to 1 and b
@@ -98,6 +109,11 @@ const dot2 = (a, b) => a[0] * b[0] + a[1] * b[1];
 const along = (p, a, b) => { const ab = sub(b, a); return F.clamp(dot2(sub(p, a), ab) / (dot2(ab, ab) || 1), 0, 1); };
 const angDiff = (a, b) => ((((a - b) % 360) + 540) % 360) - 180;
 const fx = (v) => Math.round(v * 100) / 100;
+/** a circle's arc from deg a0 clockwise to a1 (screen degrees), open */
+const arcD = (x, y, r, a0, a1) => {
+  const [x0, y0] = F.polar(x, y, r, a0), [x1, y1] = F.polar(x, y, r, a1);
+  return `M${fx(x0)},${fx(y0)}A${fx(r)},${fx(r)} 0 ${a1 - a0 > 180 ? 1 : 0} 1 ${fx(x1)},${fx(y1)}`;
+};
 
 // the kit's dendritic outline, as radial functions of the screen angle (rad): mature (long thin
 // processes) and immature (short thick ones round a fuller body); dendritic() in cells.js
@@ -119,13 +135,19 @@ function edgeOf(cx, cy, R, deg, out = 0) {
 // the vaccine particle: a lipid nanoparticle, a grey sphere (made, not grown: no cell's colour) that
 // carries one strand of mRNA, in the vermilion of what it encodes
 const LNP = (() => { const r = F.ramp('linker'); return { lit: F.mix(r.body, r.mid, 0.35), sh: r.mid, line: r.rim }; })();
-function particle(p, rp) {
+function particle(p, rp, withStrand = true) {
   const grp = F.g(p);
   F.solid(grp, F.circleD(0, 0, rp), LNP, { size: 2 * rp, line: true, lw: Math.max(0.9, rp * 0.09) });
-  const s = rp * 0.46;
+  if (withStrand) strand(grp, rp);
+  return grp;
+}
+/** the mRNA strand a particle carries, centred on the origin (scaled to its particle) */
+function strand(p, rp) {
+  const grp = F.g(p);
+  const s = rp * 0.5;
   F.el('path', {
     d: `M${fx(-1.05 * s)},${fx(0.35 * s)}C${fx(-0.6 * s)},${fx(-0.9 * s)} ${fx(-0.1 * s)},${fx(0.9 * s)} ${fx(0.3 * s)},${fx(-0.15 * s)}S${fx(0.95 * s)},${fx(-0.55 * s)} ${fx(1.1 * s)},${fx(0.2 * s)}`,
-    fill: 'none', stroke: F.ROLE.hot.lit, 'stroke-width': fx(Math.max(1.3, rp * 0.22)), 'stroke-linecap': 'round',
+    fill: 'none', stroke: F.ROLE.hot.lit, 'stroke-width': fx(Math.max(1.3, rp * 0.24)), 'stroke-linecap': 'round',
   }, grp);
   return grp;
 }
@@ -155,7 +177,8 @@ function compose(h) {
   const pins = T.pins.filter((deg) => h.dist(...dc.edge(deg, pinLen + 2 * pr)) > 4 && h.dist(...dc.edge(deg, 0)) > 4).map((deg) => {
     const [x, y, n] = dc.edge(deg, 0.4);
     const grp = F.g(pinG);
-    F.mhcPin(grp, { x, y, ang: n, len: pinLen, r: pr, role: 'hot' });
+    if (T.b7.includes(deg)) F.b7Pin(grp, { x, y, ang: n, len: pinLen, r: pr * 0.9 });
+    else F.mhcPin(grp, { x, y, ang: n, len: pinLen, r: pr, role: 'hot' });
     return { grp, deg, x, y };
   });
 
@@ -164,10 +187,23 @@ function compose(h) {
   const take = T.take.map((L, i) => {
     const E = at(L.at), re = rp * 1.32;
     const eg = F.g(inG);
-    F.endosome(eg, { x: E[0], y: E[1], r: re, cargo: 0, host: 'dc', seed: 5 + i });
+    const en = F.endosome(eg, { x: E[0], y: E[1], r: re, cargo: 0, host: 'dc', seed: 5 + i });
     const pg = F.g(inG);
-    particle(pg, rp);
-    return { eg, pg, E, S: su(L.from), inDeg: L.in, i };
+    const opens = T.esc && T.esc.i === i;
+    particle(pg, rp, !opens);
+    const t = { eg, pg, E, re, S: su(L.from), inDeg: L.in, i };
+    if (opens) {
+      // the endosome that breaks open: its membrane (the kit's two cased lines) is redrawn as an arc
+      // whose opening faces where the strand goes; the strand is its own group
+      [t.fill, ...t.mem] = en.grp.querySelectorAll('path');
+      t.memD = t.mem.map((m) => m.getAttribute('d'));
+      t.sg = F.g(inG);
+      strand(t.sg, rp);
+      t.F = [cx + T.esc.at[0] * rd, cy + T.esc.at[1] * rd];
+      t.grow = T.esc.grow;
+      t.outDeg = Math.atan2(t.F[1] - E[1], t.F[0] - E[0]) / D2R;
+    }
+    return t;
   });
 
   // particles that stay outside, the same in every pose
@@ -216,6 +252,18 @@ function render({ a, b }, h, d) {
     t.pg.setAttribute('transform', `translate(${fx(x)} ${fx(y)})`);
     t.eg.setAttribute('transform', `translate(${fx(x - t.E[0])} ${fx(y - t.E[1])})`);
     F.setAlpha(t.eg, ves);
+    if (t.sg) {
+      // the escape: the membrane parts towards the nucleus, the lipid is spent, the strand goes out
+      const e = F.smooth(F.seg(q, ESC[0], ESC[1]));
+      const gap = e * ESC_GAP;
+      const dm = gap < 1 ? null : arcD(t.E[0], t.E[1], t.re, t.outDeg + gap / 2, t.outDeg - gap / 2 + 360);
+      t.mem.forEach((m, k) => m.setAttribute('d', dm || t.memD[k]));
+      F.setAlpha(t.pg, 1 - F.seg(e, 0, 0.6));
+      t.fill.setAttribute('opacity', fx(1 - 0.75 * e));
+      // out of its particle the strand uncoils: drawn larger, lying free by the nucleus
+      const sx = F.lerp(x, t.F[0], e), sy = F.lerp(y, t.F[1], e);
+      t.sg.setAttribute('transform', `translate(${fx(sx)} ${fx(sy)}) rotate(${fx(e * -20)}) scale(${fx(1 + t.grow * e)})`);
+    }
   }
 
   // the body: the kit's mature outline in the key picture, else the reshaped one

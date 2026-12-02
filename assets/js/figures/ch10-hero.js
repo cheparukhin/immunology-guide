@@ -1,16 +1,17 @@
 // ch10-hero (Focus): a living drug, in one picture. A tumour, cancer cells in their plum a step
-// lighter than a subject's (the platform: lift), runs off the plate; its cells carry the CAR's target,
-// lavender circles on stalks. A CAR T cell, the picture's dark, has docked on one of them: its
+// lighter than a subject's (the platform: lift), runs off the plate; its cells stand a little apart, as
+// in a lymph node, not pressed into a carcinoma's sheet, and carry the CAR's target, lavender circles
+// on stalks. A CAR T cell, the picture's dark, has docked on one of them: its
 // engineered receptor (an ochre scFv on a grey hinge) holds the antigen, ringed (recognition), its
-// granules massed toward the contact. And it has divided: the cell is pinched in two, a nucleus in
+// granules massed toward the contact (they gather there only once it has bound). And it has divided: the cell is pinched in two, a nucleus in
 // each half, and the daughter that buds off it carries the same receptors. A drug that is a cell
 // finds its target and multiplies. Other cells of the tumour stand behind, on the far plane. The
 // still is the whole picture; nothing moves on its own.
 //
 // The reader's gesture (focusHero act): the story is one progress q, from the CAR T cell alone and
-// unbound, standing off the tumour, to the key picture. Moving the pointer from the tumour toward the
-// daughter plays it: the cell comes in and docks on the antigen, the ring closes round the contact,
-// then the cell draws out, pinches and buds off its daughter. Entering the plate, or hovering or
+// unbound, standing off the tumour with its granules scattered, to the key picture. Moving the pointer
+// from the tumour toward the daughter plays it: the cell comes in and docks on the antigen, the ring
+// closes round the contact as the granules move to it, then the cell draws out, pinches and buds off its daughter. Entering the plate, or hovering or
 // focusing the Next card, replays it: a quick rewind, then the binding and the division again.
 // Leaving returns to the key picture; reduced motion jumps. Decorative (aria-hidden): the chapter's
 // subtitle says what it shows.
@@ -38,7 +39,7 @@ const TAU = 2 * Math.PI;
 //   k      the pins' scale (× the lens's), so that they hold in a small frame
 const TIERS = {
   lens: {
-    tumour: [[-0.6, -0.2, 9, [-0.45, 0]], [0.12, 0.66, 4, [-0.05, -0.32]], [0, 0, 12, [-0.24, 0.14]]],
+    tumour: [[-0.8, -0.3, 9, [0.12, 0.04]], [0.2, 0.8, 4, [-0.1, -0.36]], [0, 0, 12, [-0.24, 0.14]]],
     dock: -40,
     turn: -72,
     bare: [[2, -102], [2, 8], [1, -42]],
@@ -49,7 +50,7 @@ const TIERS = {
     k: 1,
   },
   band: {
-    tumour: [[-0.74, 0.44, 9, [0.26, -0.24]], [0, 0.2, 12, [-0.26, 0.1]]],
+    tumour: [[-0.86, 0.38, 9, [0.26, -0.24]], [0, 0.2, 12, [-0.26, 0.1]]],
     dock: -10,
     turn: -48,
     bare: [[1, -64], [1, -108], [0, -50], [1, 34]],
@@ -60,14 +61,14 @@ const TIERS = {
     k: 1,
   },
   thumb: {
-    tumour: [[0, 0, 12, [-0.4, 0.3]]],
+    tumour: [[0, 0, 12, [0.02, -0.12]]],
     dock: -45,
     turn: -60,
     bare: [],
     carA: [160],
     carB: [-50, 50],
     far: [],
-    focus: [0.46, -0.64],
+    focus: [0.35, -0.55],
     k: 1.3,
   },
 };
@@ -75,7 +76,7 @@ const TIERS = {
 // lymphocyte) at the start; at the key picture two lobes of radius RL, their centres SEP × RL apart,
 // joined by a smooth union that reaches BLEND × RL (the waist)
 const R0 = 0.19, RL = 0.175, SEP = 1.86;
-const BLEND = [0.32, 0.09];
+const BLEND = [0.32, 0.055];
 // OKLab L: the tumour a step lighter than a subject, a little more than HERO.lift (plum and the
 // killer's tint are one grey), so that the T cells on it are the picture's darks
 const PLATFORM = 0.09;
@@ -121,7 +122,8 @@ function compose(h) {
   }
 
   // the tumour: the scene's largest shapes, a step lighter than a subject, so that the CAR T cell on
-  // it is the picture's dark; each nucleus off-centre
+  // it is the picture's dark; each nucleus off-centre; a little ground between the cells (a node's
+  // cancer, not a carcinoma's sheet)
   const cells = T.tumour.map(([u, v, seed, nu]) => {
     const [x, y] = h.P(u, v);
     return refine(lift(F.cancerCell(h.back, { x, y, r: rc, seed }), PLATFORM), { lw: HERO.line(rc), nucleus: { at: nu, k: 0.9 } });
@@ -155,10 +157,12 @@ function compose(h) {
   const nucT = { lit: tone.nuc, sh: tone.nucSh };
   const nucA = F.solid(tG, F.circleD(0, 0, 1), nucT, { size: rl });
   const nucB = F.solid(tG, F.circleD(0, 0, 1), nucT, { size: rl });
-  // granules: the docked half's, massed toward the contact
+  // granules: scattered round the nucleus while the cell is unbound (s, ds: deg from the contact's way,
+  // × the blast's radius); massed toward the contact in the docked half once it has bound (o, d)
   const grR = Math.max(1.5, rl * 0.1);
   const granG = F.g(tG);
-  const granOffs = [-34, -12, 12, 34].map((o, i) => ({ g: F.g(granG), o, d: i % 2 ? 0.66 : 0.6 }));
+  const scatter = [[-100, 0.76], [-40, 0.72], [30, 0.72], [95, 0.76]];
+  const granOffs = [-34, -12, 12, 34].map((o, i) => ({ g: F.g(granG), o, d: i % 2 ? 0.8 : 0.74, s: scatter[i][0], ds: scatter[i][1] }));
   for (const gr of granOffs) F.solid(gr.g, F.circleD(0, 0, grR), 'pay', { size: 2 * grR, e: Math.max(1, grR * 0.34) });
   // receptors: the docked one at the dock's size; the others three quarters of it, riding on their half
   const pinG = F.g(tG, { class: 'ch10h-cars' });
@@ -238,18 +242,20 @@ function render({ a, b }, h, d) {
   const t = F.seg(q, SPLIT[0], SPLIT[1]);
   const L = lobes(d, t);
   d.body.set(outline(L));
-  // nuclei: one at the start (the two discs coincide), off-centre away from the contact, where the
-  // granules gather; then each moves to its half's far pole
+  // nuclei: one at the start (the two discs coincide), off-centre away from the contact, leaving room
+  // for the granules to gather; then each moves to its half's far pole
   const nr = F.lerp(d.r0 * 0.6, d.rl * 0.56, t);
   const pole = d.rl * 0.2 * t, back = F.lerp(d.r0 * 0.16, d.rl * 0.12, t);
   const nA = [L.A[0] - d.ax[0] * pole + d.n[0] * back, L.A[1] - d.ax[1] * pole + d.n[1] * back];
   const nB = [L.B[0] + d.ax[0] * pole + d.n[0] * back * (1 - t), L.B[1] + d.ax[1] * pole + d.n[1] * back * (1 - t)];
   d.nucA.set(F.circleD(nA[0], nA[1], nr));
   d.nucB.set(F.circleD(nB[0], nB[1], nr));
-  // granules toward the contact, in the docked half
+  // granules: scattered while unbound; they move to the contact as the ring closes (a result of the
+  // binding, never before it), into the docked half
   const inward = Math.atan2(-d.n[1], -d.n[0]) / D2R;
+  const gq = F.smooth(F.seg(q, RING[0], RING[1]));
   for (const gr of d.granOffs) {
-    const [gx, gy] = F.polar(L.A[0], L.A[1], L.rho * gr.d, inward + gr.o);
+    const [gx, gy] = F.polar(L.A[0], L.A[1], F.lerp(d.r0 * gr.ds, L.rho * gr.d, gq), inward + F.lerp(gr.s, gr.o, gq));
     gr.g.setAttribute('transform', `translate(${fx(gx)} ${fx(gy)})`);
   }
   // receptors ride on their half's outline

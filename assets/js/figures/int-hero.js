@@ -38,9 +38,9 @@ const TIERS = {
     tumour: [[0.84, 0.8, 6, [-0.26, -0.24]], [-0.68, 0.92, 9, [0.26, -0.24]], [-0.1, 0.74, 4, [0.06, -0.12]], [0.48, 0.46, 12, [0.14, 0.12]]],
     dock: [3, -92],
     ys: [[2, -76], [2, -110]],
-    bare: [[1, -58], [3, -24]],
-    chains: [[-0.66, 0.36, -22, 3, 10]],
-    rods: [[-0.42, 0.14, -38]],
+    bare: [[1, -58], [3, -46]],
+    chains: [[-0.6, 0.3, -22, 2, 12]],
+    rods: [[-0.5, -0.02, -38]],
     car: [100, 180, 260],
     far: [[-150, 1.0, 7], [-86, 1.04, 11]],
     k: 1,
@@ -50,8 +50,8 @@ const TIERS = {
     dock: [3, -92],
     ys: [[2, -74], [2, -108]],
     bare: [[1, -60], [3, -26], [3, -156]],
-    chains: [[-1.02, 0.12, -16, 3, 10]],
-    rods: [[-0.74, -0.14, -30]],
+    chains: [[-1.04, 0.14, -16, 2, 12]],
+    rods: [[-0.74, -0.2, -30]],
     car: [100, 180, 260],
     far: [[-166, 1.02, 7], [-106, 1.02, 5], [-14, 1.02, 11]],
     k: 1,
@@ -62,7 +62,7 @@ const TIERS = {
     ys: [[0, -138, -6]],
     bare: [],
     chains: [],
-    rods: [[-0.42, -0.06, -30]],
+    rods: [[-0.36, -0.36, -30]],
     car: [120, 240],
     far: [],
     k: 1.3,
@@ -76,7 +76,10 @@ const RING_IN = [0.9, 0.98];
 // the tumour's step above a subject's plum, [OKLab L, × chroma]: the platform; plum and the killer's
 // blue are equal in value, so the step is larger than the kit's, and the CAR T cell stays the darker
 const PLATFORM = [0.12, 1.05];
-const NUCLEOID = 0.62;              // a coccus's nucleoid loop, × the kit's
+const NUCLEOID = 0.4;               // a coccus's nucleoid loop, × the kit's
+// a coccus's diameter, su: about the drug antibody's span, so that no antibody looks larger than a
+// bacterium (a streptococcus is some 70 times an IgG); the Serratia rod is 0.8 as wide, 2.5 as long
+const BUG = 0.11;
 
 export default async function mount(fig, ctx) {
   // a: fast, b: slow. q = 1 − a + b. Rest (a = b = 0) is the key picture. Engaging sends a to 1 and b
@@ -89,7 +92,8 @@ export default async function mount(fig, ctx) {
     act: {
       springs,
       rest: () => ({ a: 0, b: 0 }),
-      target: (p, h, d) => ({ a: 1, b: p && d.B ? Math.min(1, along(p, d.B, d.K) * 1.15) : 1 }),
+      // the thumb, too small to point along, plays the whole story through
+      target: (p, h, d) => ({ a: 1, b: p && d.B && !h.thumb ? Math.min(1, along(p, d.B, d.K) * 1.15) : 1 }),
       render,
     },
   });
@@ -156,7 +160,7 @@ function compose(h) {
   });
 
   // its surface antigens: the targets of both the antibodies and the CAR
-  const agLen = Math.max(3, h.S(0.034) * k), agR = Math.max(2.6, h.S(0.034) * k);
+  const agLen = Math.max(3, h.S(0.034) * k), agR = Math.max(2.6, h.S(0.03) * k);
   const agG = F.g(h.main, { class: 'inth-antigens' });
   const antigen = ([ci, deg]) => {
     const [x, y, nd] = cells[ci].edge(deg, -0.4);
@@ -173,7 +177,7 @@ function compose(h) {
 
   // the drug antibodies: each holds two antigens by its arm tips, its stem (the drug's dark hinge)
   // pointing out, near upright, so that it reads as a Y
-  const ySize = Math.max(7, h.S(0.072) * k), ys = ySize / 7;
+  const ySize = Math.max(7, h.S(0.06) * k), ys = ySize / 7;
   const yG = F.g(h.front, { class: 'inth-drugs' });
   const drugs = T.ys.map(([ci, deg, lean = 0]) => {
     const c = cells[ci];
@@ -217,16 +221,16 @@ function compose(h) {
   const ring = F.recognition(h.front, { x: cc[0], y: cc[1], r: ringR, line: 'cd8', lw: Math.max(1.3, rt * 0.045), chip: false });
 
   // Coley's bacteria: chains of streptococci in the tissue by the tumour, touching nothing
-  const w = Math.max(5, h.S(0.072) * (h.thumb ? 1.25 : 1));
+  const w = Math.max(6, h.S(BUG) * (h.thumb ? 1.25 : 1));
   const bugs = T.chains.map(([cu, cv, heading, n, bend]) => {
     const [x, y] = h.P(cu, cv);
     strepChain(h.main, { x, y, w, heading, n, bend });
     return [x, y];
   });
-  const rw = Math.max(5, h.S(0.076) * (h.thumb ? 1.25 : 1));
+  const rw = w * 0.8;
   for (const [ru, rv, ang] of T.rods) {
     const [x, y] = h.P(ru, rv);
-    thinWalls(F.bacterium(h.main, { x, y, len: rw * 2.6, w: rw, ang, flagella: 1, seed: 5, emph: 'subject' }), HERO.line(rw));
+    thinWalls(F.bacterium(h.main, { x, y, len: w * 2.5, w: rw, ang, flagella: 1, seed: 5, emph: 'subject' }), HERO.line(rw));
     bugs.push([x, y]);
   }
   const B = [bugs.reduce((s, q) => s + q[0], 0) / bugs.length, bugs.reduce((s, q) => s + q[1], 0) / bugs.length];

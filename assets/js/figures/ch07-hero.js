@@ -23,11 +23,13 @@ const DOCK = { len: 0.08, r: 0.047 };
 // Per tier (su from the scene origin; angles in screen degrees, 0 east, 90 south):
 //   k      the cells' scale, × HERO.R. The thumb draws them smaller (the dock keeps its size), so that
 //          both cancer cells and the T cell are whole in it.
+//   kt     the T cell's scale, when not k: the thumb draws it a little larger, so that it reads there
 //   vis    the cancer cell that displays MHC class I: centre, seed, nucleus offset (× its radius)
 //   hid    the one that has lost it, drawn alike
 //   pins   MHC class I round the displaying cell (deg from its centre; none where it presses on its
 //          neighbour, none where the plate would cut it)
-//   hot    which of them hold a neoantigen; the first is the contact in the key picture
+//   hot    which of them hold a neoantigen, a few of the cell's MHC class I: the first is the contact
+//          in the key picture, on the displaying cell's free top, so that the T cell plainly reads it
 //   tcr    the T cell's other receptors, three at most, at three quarters of the docked one's size
 //          (deg from it): the first turned toward the bare cell
 //   pass   where the Next card (or keyboard focus) sends the T cell: deg from the bare cell's centre
@@ -38,34 +40,35 @@ const TIERS = {
     k: 1,
     vis: { at: [-0.38, 0.04], seed: 36, nuc: [-0.2, 0.16] },
     hid: { at: [0.36, 0.13], seed: 20, nuc: [0.2, 0.12] },
-    pins: [-50, -86, -144, 172, 130, 90],
-    hot: [-50, -144, 90],
+    pins: [-94, -46, -144, 172, 130, 90],
+    hot: [-94, -46],
     tcr: [-78, 84, 178],
     pass: -78,
-    far: [[-128, 1, 31], [-30, 1.02, 33], [64, 1, 35]],
-    focus: [-0.06, -0.12],
+    far: [[-128, 1, 31], [-30, 1.02, 33], [60, 0.96, 35]],
+    focus: [-0.06, -0.2],
   },
   band: {
-    k: 1,
-    vis: { at: [-0.38, 0.04], seed: 36, nuc: [-0.2, 0.16] },
-    hid: { at: [0.38, 0.06], seed: 20, nuc: [0.2, 0.12] },
-    pins: [-50, -98, -144, 174, 138],
-    hot: [-50, -144],
+    k: 0.82,
+    vis: { at: [-0.32, 0.04], seed: 36, nuc: [-0.2, 0.16] },
+    hid: { at: [0.32, 0.06], seed: 20, nuc: [0.2, 0.12] },
+    pins: [-94, -46, -144, 174, 146],
+    hot: [-94, 174],
     tcr: [-78, 84, 178],
     pass: -78,
     far: [[180, 1.02, 31], [-14, 1, 33], [16, 1.02, 35]],
-    focus: [-0.04, -0.17],
+    focus: [-0.04, -0.24],
   },
   thumb: {
-    k: 0.74,
-    vis: { at: [-0.3, 0.1], seed: 36, nuc: [-0.2, 0.16] },
-    hid: { at: [0.29, 0.2], seed: 20, nuc: [0.2, 0.12] },
-    pins: [-50, -100, -138],
-    hot: [-50, -138],
+    k: 0.68,
+    kt: 0.86,
+    vis: { at: [-0.275, 0.14], seed: 36, nuc: [-0.2, 0.16] },
+    hid: { at: [0.265, 0.22], seed: 20, nuc: [0.2, 0.12] },
+    pins: [-100, -152, 168],
+    hot: [-100],
     tcr: [-80, 90],
     pass: -82,
     far: [],
-    focus: [0, -0.04],
+    focus: [-0.06, -0.05],
   },
 };
 
@@ -120,20 +123,11 @@ function cancer(p, h, c, r) {
 
 function compose(h) {
   const T = TIERS[h.tier];
-  const rc = h.S(HERO.R.cancer * T.k), rt = h.S(HERO.R.lymphocyte * T.k);
+  const rc = h.S(HERO.R.cancer * T.k), rt = h.S(HERO.R.lymphocyte * (T.kt ?? T.k));
   const pinLen = Math.max(4, h.S(DOCK.len)), pr = Math.max(2.4, h.S(DOCK.r));
   const tLen = Math.max(3, rt * 0.32), cup = pr * 1.25;
   const reach = pinLen + pr - 0.6 + tLen + cup * 0.55;          // from the membrane to the T cell's edge, docked
   const stand = pr * 1.4;                                       // the gap it keeps where it finds nothing
-
-  // the far plane: body cells of the tissue round the cluster, cut by the plate (tissue that goes on);
-  // focusHero prints them in the ground's colour. No receptors: the only pins in the picture are the
-  // displaying cell's.
-  for (const [deg, k, seed] of T.far) {
-    const [x, y] = h.rim(deg, k);
-    const rb = h.S(HERO.R.body * 0.92);
-    refine(F.healthyCell(h.far, { x, y, r: rb, sides: 12, seed }), { lw: HERO.line(rb), nucleus: { at: [0.12, -0.1], k: 0.9 } });
-  }
 
   // the cluster: two cancer cells alike, at subject strength; the bare one behind, the displaying one
   // pressed against it
@@ -177,6 +171,32 @@ function compose(h) {
   // recognition at the contact, in the killer's line colour: the ring alone (no "+" chip in a picture
   // without text)
   const rec = F.recognition(h.front, { x: 0, y: 0, r: cup * 2.1, line: 'cd8', lw: Math.max(1.3, rt * 0.045), chip: false });
+
+  // the far plane: body cells of the tissue round the cluster, cut by the plate (tissue that goes on);
+  // focusHero prints them in the ground's colour. Each carries a few MHC class I pins with their own
+  // peptides, as every healthy nucleated cell does, on the side that faces the cluster and clear of
+  // the plate's edge and of the subject (the T cell at rest, the cluster's cells): a cell with no pins
+  // in this picture is one that has lost them.
+  const D0 = hot[0].D;
+  const near = (x, y) => Math.hypot(x - D0[0], y - D0[1]) < rt + tLen + cup * 2 + pr * 2
+    || [vis, hid].some((c) => Math.hypot(x - c.x, y - c.y) < c.r * 1.08 + pr * 2);
+  const rb = h.S(HERO.R.body * 0.92), farAt = T.far.map(([deg, k]) => h.rim(deg, k)), tips = [];
+  for (const [i, [, , seed]] of T.far.entries()) {
+    const [x, y] = farAt[i];
+    const cell = refine(F.healthyCell(h.far, { x, y, r: rb, sides: 12, seed }), { lw: HERO.line(rb), nucleus: { at: [0.12, -0.1], k: 0.9 } });
+    const inward = Math.atan2(h.cy - y, h.cx - x) / D2R;
+    let n = 0, last = [];
+    for (const o of [0, -32, 32, -64, 64, -96, 96, -128, 128]) {
+      const [px, py, nd] = cell.edge(inward + o, 0.4);
+      const [tx, ty] = F.polar(px, py, pinLen * 0.85 + pr * 1.7, nd);
+      if (n === 3 || h.dist(tx, ty) < pr * 2 || near(tx, ty) || last.some((q) => Math.abs(q - o) < 30)
+        || farAt.some(([fx0, fy0], j) => j !== i && Math.hypot(tx - fx0, ty - fy0) < rb * 1.1)
+        || tips.some(([qx, qy]) => Math.hypot(tx - qx, ty - qy) < pr * 5)) continue;
+      F.mhcPin(h.far, { x: px, y: py, ang: nd, len: pinLen * 0.85, r: pr * 0.85, role: 'pep' });
+      n += 1; last.push(o); tips.push([tx, ty]);
+    }
+  }
+
   const d = { C, path, hot, restDeg, passDeg, tG, tcrG, rec, rt, out: tLen * 0.8 + cup };
   for (const c of hot) c.ok = whole(h, d, c.th);
   return d;

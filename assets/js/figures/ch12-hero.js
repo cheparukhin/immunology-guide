@@ -16,12 +16,14 @@
 //
 // Drawn locally in the kit's grammar (kit requests): the vessel's wall, whose junction between two
 // endothelial cells opens where a T cell passes (the kit's vessel() is a closed ring), and the T cell
-// squeezing through it (the kit has no transmigrating cell).
+// squeezing through it (the kit has no transmigrating cell), and the crawling killers' granules behind
+// the nucleus (the kit's activated T cell masses them at its front; a crawling killer carries them in
+// its uropod, and turns them forward only at a synapse: a `granules: 'rear'` option would serve).
 import * as F from '../focus/index.js';
 import { focusHero, refine, lift, HERO } from '../focus/hero.js';
 
 const D2R = Math.PI / 180;
-const NEST = { r: 0.25, lift: 0.12 };   // the nest's cells: radius (su; smaller than HERO.R.cancer, so that six to eight fit), and their step above a subject
+const NEST = { r: 0.32, lift: 0.12 };   // the nest's cells: radius (su; a little under HERO.R.cancer, so that five fit, yet about 1.7 times a crawling T cell across), and their step above a subject
 // the lumen: blood, a pale rose between the context and subject tones of the red cells
 const LUMEN = F.mix(F.tone('rbc', 'context').lit, F.tone('rbc', 'subject').lit, 0.18);
 const REST_K = 0.64;                    // how far through the wall the crossing cell rests: mostly out, its nucleus in the gap
@@ -41,32 +43,34 @@ const TIERS = {
   lens: {
     vessel: [-0.52, 0.26, 0.36, 0.066, -22],
     junc: [64, 146, 218, 292],
-    rbc: [[-0.6, 0.1, 0.09], [-0.7, 0.4, 0.09], [-0.44, 0.44, 0.09]],
+    rbc: [[-0.563, 0.419, 0.115], [-0.655, 0.165, 0.115]],
     lumen: [[-0.7, 0.3], [-0.56, 0.28]],
-    route: [[0.14, -0.3], [0.48, -0.1], [0.64, 0.24]],
-    nest: [[0.84, -0.52, 1, 3, 0.2, -0.14], [0.94, -0.06, 1.04, 11, -0.2, 0.06], [0.86, 0.44, 1, 7, -0.16, -0.12], [0.7, 0.74, 1, 21, -0.1, -0.18], [0.5, -0.78, 1, 19, 0.04, 0.2], [0.3, 0.9, 1, 23, 0.1, -0.2],
-      [0.44, 0.52, 0.9, 5, 0.14, 0.12], [0.58, 0.16, 1, 13, 0.16, 0.14], [0.6, -0.34, 0.98, 9, 0.16, 0.14]],
+    route: [[0.08, -0.36], [0.42, 0.02], [0.72, 0.2]],
+    nest: [[0.38, -0.95, 1, 19, 0.04, 0.2], [0.34, 0.92, 1, 23, 0.1, -0.2], [0.92, 0.0, 1.04, 11, -0.2, 0.06],
+      [0.64, -0.49, 1, 9, 0.16, 0.14], [0.64, 0.49, 0.96, 13, 0.16, -0.12]],
     far: [[-128, 1, 21], [98, 1.02, 24]],
-    cast: { C: 1, D: 1, E: 1 },
+    // D stops a little short of the nest's edge, so that it does not run into E there
+    cast: { C: 1, D: { rest: 5, by: 0.75, win: [0.12, 0.56] }, E: 1 },
   },
   band: {
     vessel: [-0.86, 0.02, 0.46, 0.07, -6],
     junc: [70, 146, 220, 290],
-    rbc: [[-0.82, -0.26, 0.095], [-0.86, 0.29, 0.095]],
-    lumen: [[-1.2, -0.02], [-1.0, -0.01]],
-    route: [[0.12, -0.16], [0.5, 0.0], [0.92, 0.04]],
-    nest: [[1.0, -0.62, 1, 3, 0.16, 0.12], [1.36, -0.3, 1, 11, -0.14, 0.16], [1.36, 0.36, 1, 17, 0.16, -0.12], [0.98, 0.62, 1, 7, -0.16, -0.12],
-      [1.02, 0.0, 1.04, 15, 0.16, 0.14], [0.66, -0.32, 0.98, 9, 0.16, 0.14], [0.64, 0.32, 0.96, 13, 0.14, -0.16]],
+    rbc: [[-1.003, 0.225, 0.115], [-0.717, 0.225, 0.115]],
+    // station 1 lies against the wall's inner face, crawling along it toward the gap
+    lumen: [[-1.015, 0.258], [-0.975, -0.144]],
+    route: [[0.12, -0.18], [0.52, 0.0], [1.04, 0.08]],
+    nest: [[1.34, -0.64, 1, 3, 0.16, 0.12], [1.34, 0.64, 1, 17, 0.16, -0.12], [1.36, 0.0, 1.04, 15, -0.14, 0.16],
+      [0.84, -0.34, 1, 9, 0.16, 0.14], [0.84, 0.34, 0.98, 13, 0.14, -0.16]],
     far: [[-112, 1, 21], [62, 1, 24]],
     cast: { B: { rest: 1, by: REST_S - 1, win: [0.42, 0.95] }, C: 1, D: 1, E: 1 },
   },
   thumb: {
-    vessel: [-0.62, 0.14, 0.34, 0.07, -16],
+    vessel: [-0.5, 0.12, 0.34, 0.07, -16],
     junc: [70, 150, 230, 300],
-    rbc: [[-0.58, 0.32, 0.085]],
-    lumen: [[-0.8, 0.14], [-0.7, 0.14]],
-    route: [[0.0, -0.14], [0.3, -0.04], [0.44, -0.02]],
-    nest: [[0.3, -0.64, 1, 19, 0.16, 0.12], [0.76, -0.02, 1, 11, -0.14, 0.16], [0.32, 0.64, 1, 23, 0.14, -0.14], [0.55, -0.32, 1, 3, 0.16, 0.12], [0.54, 0.34, 1, 13, 0.14, -0.16]],
+    rbc: [[-0.56, 0.22, 0.115]],
+    lumen: [[-0.68, 0.12], [-0.6, 0.12]],
+    route: [[0.06, -0.2], [0.32, -0.06], [0.52, -0.04]],
+    nest: [[0.8, -0.04, 1, 11, -0.14, 0.16], [0.24, -0.72, 1, 19, 0.16, 0.12], [0.28, 0.7, 1, 23, 0.14, -0.14], [0.6, -0.44, 1, 3, 0.16, 0.12], [0.64, 0.34, 1, 13, 0.14, -0.16]],
     far: [],
     cast: { C: { rest: REST_S, by: 5 - REST_S, win: [0.3, 1] }, D: { rest: 6, by: 1, win: [0, 0.6] } },
   },
@@ -227,7 +231,13 @@ function render({ q }, h, d) {
     const at = place(d, s);
     if (at.mode === 'crawl') {
       const pol = Math.round(at.pol / 3) * 3, key = `c${pol}`;
-      if (key !== c.key) { c.grp.replaceChildren(); refine(F.tCell(c.grp, { x: 0, y: 0, r: d.r, kind: 'cd8', state: 'activated', polarity: pol }), { lw: HERO.line(d.r) }); c.key = key; }
+      if (key !== c.key) {
+        c.grp.replaceChildren();
+        refine(F.tCell(c.grp, { x: 0, y: 0, r: d.r, kind: 'cd8', state: 'activated', polarity: pol, granules: false }), { lw: HERO.line(d.r) });
+        // the granules ride behind the nucleus (the kit's activated cell has them at its front)
+        if (d.r >= 20) rearGranules(c.grp, d.r, F.polar(0, 0, -0.32 * d.r, pol), 0.56 * d.r, pol + 180);
+        c.key = key;
+      }
       c.grp.setAttribute('transform', `translate(${fx(at.x)} ${fx(at.y)})`);
     } else {
       const k = Math.round(at.k * 100) / 100, key = `w${k}`;
@@ -241,15 +251,18 @@ function render({ q }, h, d) {
 /**
  * A killer T cell squeezing through the opened junction of the vessel wall (a local part: the kit has
  * no transmigrating cell). Its body is two lobes, one each side of the wall, joined by a neck through
- * the gap; its nucleus squeezes through after the cytoplasm, and its granules ride in the lobe that
- * leads. k: 0 (in the lumen, against the gap) to 1 (out, its tail leaving the gap). Drawn about the
+ * the gap; its nucleus squeezes through after most of the cytoplasm, and its granules ride behind the
+ * nucleus. k: 0 (in the lumen, against the gap) to 1 (out, its tail leaving the gap). Drawn about the
  * gap d.W along the wall's outward normal d.nAng.
  */
 function migrant(p, d, k) {
   const { W, nAng, hw, r, R0, wn } = d;
   const t = F.tone('cd8', 'subject');
   const toPage = (pts) => pts.map(([x, y]) => F.polar(W[0], W[1], Math.hypot(x, y), nAng + Math.atan2(y, x) / D2R));
-  const body = passing(k, R0, wn, hw, F.seg(k, 0.15, 0.5));
+  // the cytoplasm moves through ahead of the nucleus, but not all of it: at rest the cell has as much
+  // body in the lumen as out of it, the nucleus pinched in the gap between them
+  const kb = Math.pow(k, 1.6);
+  const body = passing(kb, R0, wn, hw, F.seg(kb, 0.15, 0.5));
   F.cellBody(p, F.polyD(toPage(body.pts), true), t, { size: 2.4 * r, lw: HERO.line(r) });
 
   // the nucleus: it reaches the gap when the cell is more than half out, and is through by 0.88
@@ -257,23 +270,53 @@ function migrant(p, d, k) {
   const dock = hw + Math.sqrt(rn * rn - wnn * wnn);
   const nuc = { lit: t.nuc, sh: t.nucSh };
   const [n0, n1] = [0.61, 0.88];
+  let nb;                                                    // the nucleus's rear part: [x, r] along the way through
   if (k > n0 && k < n1) {
-    F.solid(p, F.polyD(toPage(passing(F.seg(k, n0, n1), rn, wnn, hw).pts), true), nuc, { size: 2 * rn });
+    const np = passing(F.seg(k, n0, n1), rn, wnn, hw);
+    F.solid(p, F.polyD(toPage(np.pts), true), nuc, { size: 2 * rn });
+    nb = [np.cb, np.rb];
   } else {
     const xn = k <= n0 ? F.lerp(-(back + 0.3 * r), -dock, F.smooth(k / n0)) : F.lerp(dock, back - 0.32 * r, F.smooth((k - n1) / (1 - n1)));
     const [nx, ny] = F.polar(W[0], W[1], xn, nAng);
     F.solid(p, F.circleD(nx, ny, rn), nuc, { size: 2 * rn });
+    nb = [xn, rn];
   }
-  // lytic granules massed at the front of the lobe that leads
+  // lytic granules behind the nucleus, in the part of the cell that passes last (a crawling killer
+  // carries them there; they go to its front only at a synapse with a target)
   if (r >= 20) {
-    const front = body.m >= 0.42, rad = front ? body.rf : body.rb, cx = front ? body.cf : body.cb;
-    const gr = Math.max(1.5, r * 0.1);
-    const spots = front ? [[0.62, -0.42], [0.82, -0.1], [0.8, 0.24], [0.6, 0.5], [0.4, 0.06]] : [[0.5, -0.66], [0.72, -0.3], [0.72, 0.3], [0.5, 0.66]];
-    for (const [u, a] of spots) {
-      const [gx, gy] = toPage([[cx + rad * u * Math.cos(a), rad * u * Math.sin(a)]])[0];
-      F.solid(p, F.circleD(gx, gy, gr), 'pay', { size: 2 * gr, e: Math.max(1, gr * 0.34) });
-    }
+    const fits = (x, y, m) => inPoly(body.pts, x, y) && body.pts.every(([u, v]) => Math.hypot(u - x, v - y) >= m);
+    rearGranules(p, r, [nb[0], 0], nb[1], 180, fits, toPage);
   }
+}
+
+/**
+ * A killer T cell's lytic granules (payload green), clustered round the back of its nucleus (centre
+ * nc, radius rn; back: the screen angle, deg, pointing away from the cell's front). fits(x, y, m):
+ * whether a granule fits there with margin m (else it is placed further round the nucleus's flank);
+ * map: from the frame those are in to the page's.
+ */
+function rearGranules(p, r, nc, rn, back, fits = () => true, map = (pts) => pts) {
+  const gr = Math.max(1.5, r * 0.1);
+  const spots = [[0, 0.2], [27, 0.15], [-25, 0.16], [52, 0.17], [-50, 0.14], [76, 0.15], [-74, 0.15], [98, 0.15], [-96, 0.15]];
+  let n = 0;
+  for (const [a, e] of spots) {
+    if (n === 5) break;
+    const [x, y] = F.polar(nc[0], nc[1], rn + e * r, back + a);
+    if (!fits(x, y, gr * 1.3)) continue;
+    const [gx, gy] = map([[x, y]])[0];
+    F.solid(p, F.circleD(gx, gy, gr), 'pay', { size: 2 * gr, e: Math.max(1, gr * 0.34) });
+    n++;
+  }
+}
+
+/** whether (x, y) is inside the polygon pts */
+function inPoly(pts, x, y) {
+  let c = false;
+  for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
+    const [xi, yi] = pts[i], [xj, yj] = pts[j];
+    if ((yi > y) !== (yj > y) && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) c = !c;
+  }
+  return c;
 }
 
 /**
