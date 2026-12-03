@@ -1,19 +1,22 @@
 // home-big-idea · "The big idea in 30 seconds" (index.html): self, altered self and immunotherapy.
 //
-// One killer T cell and the cell it touches, large, mid-plate. What decides the outcome happens in the
-// gap between them, drawn at contact scale. The T-cell receptor's ochre head is a square-cornered cup
-// (the kit's tcrPin and the cover's cup, drawn solid at this scale); the MHC class I holder under it
-// carries a peptide in a square groove, and the cup's rims rest on the holder's rims either side of the
-// peptide ("this peptide, in this groove"). A round self peptide half-fills the cup: a loose fit, and
-// the T cell moves on. The unfamiliar peptide, a vermilion square as on the cover, fills it flush:
-// recognition, the ring and "+". Beside it PD-1 meets PD-L1: "−",
-// the brake. A drug antibody covers PD-1, the granules reach the contact, the cancer cell dies and the
-// T cell lets go (FIGURE-AUDIT §4 rules 3, 5, 6, 7, 9, 10).
+// One killer T cell checks a row of cells by touch. Its contact is drawn as the cover draws it: the
+// T-cell receptor an ochre cup on a stalk, MHC class I a pale holder whose socket carries the peptide,
+// and the cup's arms resting on the holder's rims either side of it ("this peptide, in this groove").
+// A round self peptide sits low in the socket and half-fills the closed cup: a loose fit, and the T cell
+// moves on. The unfamiliar peptide, a vermilion square as on the cover, fills it flush: recognition, the
+// ring and "+". Beside it PD-1 meets PD-L1: "−", the brake. A drug antibody covers PD-1; two granules
+// dock at the contact and release their contents into the gap; the cancer cell dies and the T cell
+// lets go (FIGURE-AUDIT §4 rules 3, 5, 6, 7, 9, 10).
 //   step 1  the patrol: three healthy cells, every peptide self; the T cell checks each and moves on
-//   step 2  the next cell is a cancer cell: recognition, then the brake
-//   step 3  an antibody covers PD-1; the granules reach the contact; the cancer cell dies; the T cell lets go
-// The T cell (three receptors, three PD-1, six granules) is the same in every state. Nothing moves on
-// its own; reduced motion lands on end states. Every part is named on hover, tap or keyboard (F.namer).
+//   step 2  the camera follows it to the next cell, a cancer cell, among healthy neighbours:
+//           recognition, then the brake
+//   step 3  an antibody covers PD-1; two granules release their contents at the contact; the cancer
+//           cell dies; the T cell lets go
+// The scene is one world drawn once; from step 2 a camera shows it closer (GEO z), so the neighbour the
+// T cell has just checked stays in view beside the cancer cell. The T cell (three receptors, three PD-1,
+// six granules) is the same in every state. Nothing moves on its own; reduced motion lands on end
+// states. Every part is named on hover, tap or keyboard (F.namer).
 import * as F from '../focus/index.js';
 
 const { INK, ROLE } = F;
@@ -30,25 +33,41 @@ const LAYOUTS = {
   compact: { w: 328, h: 580 },
 };
 
-// k: the contact parts' scale (the kit's pins × k); rt, rc, rh: T cell, cancer cell, healthy cells;
-// (cx, cy): the cancer cell; row, ry: the healthy cells of step 1; col: the label columns' distance
-// from the axis; peak: how high the receptor rises between cells; s1: where step 1's labels stand.
+// World measures (step 1's view is the world itself). rt, rh, rc: the T cell, healthy and cancer cells;
+// u, us: the dock unit at the contact and on the cells' displays; row, ry: the healthy cells of step 1;
+// gap: from the last of them to the cancer cell, and from it to the next healthy cell; z, at: from step
+// 2 the camera's scale and where the cancer cell's centre stands on the plate; peak: how high the
+// receptor rises between cells.
 const GEO = {
-  desktop: { k: 2.3, rt: 62, rc: 126, cx: 576, cy: 452, rh: 96, row: [176, 480, 784], ry: 416, col: 176, peak: 92, tag: [1128, 34], count: [40, 84], side: 'wide' },
-  mid: { k: 1.85, rt: 50, rc: 102, cx: 440, cy: 378, rh: 76, row: [122, 358, 594], ry: 368, col: 146, peak: 76, tag: [858, 30], count: [28, 66], side: 'wide' },
-  tablet: { k: 1.8, rt: 50, rc: 100, cx: 300, cy: 404, rh: 54, row: [70, 222, 374], ry: 410, col: 118, peak: 70, tag: [584, 28], count: [16, 62], side: 'narrow' },
-  compact: { k: 1.5, rt: 42, rc: 94, cx: 164, cy: 382, rh: 80, row: [164], ry: 396, peak: 0, tag: [316, 22], side: 'compact' },
+  desktop: { rt: 56, rh: 96, rc: 124, u: 18, us: 10, row: [176, 480, 784], ry: 432, gap: 160, z: 1.25, at: [598, 462], peak: 76, tag: [1128, 34], count: [40, 84], side: 'wide' },
+  tablet: { rt: 40, rh: 56, rc: 88, u: 12, us: 7, row: [74, 226, 378], ry: 410, gap: 80, z: 1.38, at: [300, 392], peak: 60, tag: [584, 28], count: [16, 62], side: 'narrow' },
+  compact: { rt: 40, rh: 80, rc: 94, u: 12, us: 6.6, row: [164], ry: 396, gap: 150, z: 1, at: [164, 368], peak: 0, tag: [316, 22], side: 'compact' },
 };
+/** the desktop staging at scale f, moved down by dy: the mid layout */
+function scaled(G, f, dy, extra) {
+  const out = { ...G, ...extra };
+  for (const k of ['rt', 'rh', 'rc', 'u', 'us', 'gap', 'peak']) out[k] = G[k] * f;
+  out.row = G.row.map((x) => x * f);
+  out.ry = G.ry * f + dy;
+  out.at = [G.at[0] * f, G.at[1] * f + dy];
+  return out;
+}
+GEO.mid = scaled(GEO.desktop, 0.764, 20, { tag: [858, 30], count: [28, 66] });
 
-/** the measures of the contact parts and pins, from the layout's scale */
-function sizes(k, rt) {
-  const w = 11 * k, m = 0.62 * w;
+/** the measures of the contact parts and pins, from the layout's units */
+function sizes(G) {
+  const { u, us, rt } = G;
+  const gr = Math.max(4.4, rt * 0.13);
   return {
-    w, m, b: 0.42 * w, hb: m + 0.32 * w, Lt: 5.5 * k, Lm: 6 * k,
-    rp: 4.4 * k, rl: 4.2 * k, Ll: 9 * k, chip: 5.6 * k, ring: 1.5 * w,
-    gr: Math.max(5, rt * 0.14), grD: Math.max(10, rt * 0.24), ysz: 7.2 * k,
-    ws: 0.42 * w, ls: 3.6 * k, rps: 0.62 * 4.4 * k, rls: 2.3 * k, Lls: 5.6 * k, yszS: 0.7 * 7.2 * k,
-    DT: 19 * k, DP: 15 * k, slide: 12 * k, lean: 32,
+    D: dock(u), Ds: dock(us), Dt: dock(0.5 * u),
+    hs: 0.4 * u, hss: 0.4 * us,           // the holders' stalks
+    tLen: 0.9 * u,                       // the receptor's stalk
+    D0: 2.25 * u,                        // the receptor's and PD-1's offsets either side of the cells' axis
+    rp: 0.5 * u, rl: 0.42 * u, lenL: 1.2 * u,  // PD-1's head, PD-L1's domains and stalk
+    rps: 0.32 * u, rls: 0.34 * us / 0.62, lenLs: 0.7 * us / 0.62,
+    chip: Math.max(8, 0.6 * u), ring: 1.95 * u,
+    gr, dr: gr * 1.45,                   // a granule, and a docked one's dome
+    ysz: 0.9 * u, yszS: 0.62 * u, slide: 0.7 * u, lean: 32,
   };
 }
 
@@ -70,9 +89,6 @@ const NAMES = {
 const ORDER = ['tcell', 'receptor', 'self', 'hot', 'plus', 'pd1', 'pdl1', 'minus', 'drug', 'granule', 'healthy', 'cancer', 'dying'];
 
 // ------------------------------------------------------------------ geometry helpers
-/** a point s along ang and t across it, from (x, y) */
-const at = (x, y, ang, s, t = 0) => [x + s * Math.cos(ang * D2R) - t * Math.sin(ang * D2R), y + s * Math.sin(ang * D2R) + t * Math.cos(ang * D2R)];
-const P2 = (q) => `${F.fx(q[0])},${F.fx(q[1])}`;
 const add = (a, b) => [a[0] + b[0], a[1] + b[1]];
 
 // shared with ch12-resistance.js (copied unchanged; kit requests)
@@ -106,47 +122,107 @@ function drugY(p, o) {
   return y;
 }
 
-// ------------------------------------------------------------------ local parts (kit requests)
+// from home-hero.js (unchanged): dock
 /**
- * The T-cell receptor at contact scale: an ink stalk and an ochre head whose outer face is cut by a
- * square-cornered notch, mouth half-width m and as deep, flat rims either side: a cup. The unfamiliar
- * peptide (a square of half-side m) fills the cup flush; a round self peptide cannot. (x, y) the foot,
- * ang outward, len the stalk, w the head's half-width, b its depth under the notch.
- * → { grp, rim (the mouth's centre), right (the rim's outer corner on the −t side: the right, for ang 90) }
+ * The dock's measures in px from its unit u, along the membrane's normal from the holder's foot (0).
+ * The holder (MHC class I) is a squat block with a socket in its top; a fragment sits in the socket.
+ *   wf, wo       the block's half-width at its foot and at its top; top its height; wi the socket's
+ *                inner half-width, floor its floor
+ *   sq, headS    the square's half-side and its centre (it stands on the socket's floor)
+ *   rb, headR    the round bead's radius (wider than the whole cup) and its centre: it rests on the
+ *                socket's rim
+ *   cw, half     the cup's stroke and centre-line half-width; its inner edges line up with the socket's
+ *   arm          the cup's depth from its base's centre line to the arms' tips
+ *   open         how far (deg) each arm leans out on a receptor that is touching nothing
+ *   openOff      how far each arm is pushed out while the cup presses on a bead: wide, nearly flat, so
+ *                that a cup that has not closed cannot be taken for one that has (a cup closes only on
+ *                a fragment that fits it)
+ *   cupFit       where the cup's base stands when it has closed over a square: its arms' tips on the
+ *                socket's rim, so cup and holder enclose the square
+ *   cupOff       where it stands when it presses on a bead: its base on the bead's crown, its arms
+ *                still open, clear of the bead, far from the rim (touching, unable to close)
+ *   ring         the recognition ring's radius round the square
  */
-function receptorPin(p, { x, y, ang, len, w, m, b }) {
-  const grp = F.g(p, { class: 'hb-tcr' });
-  const P = (s, t) => at(x, y, ang, s, t);
-  const e = P(len + 0.5, 0);
-  F.el('line', { x1: x, y1: y, x2: e[0], y2: e[1], stroke: ROLE.ink.lit, 'stroke-width': Math.max(1.6, w * 0.24), 'stroke-linecap': 'round' }, grp);
-  const r = len + b + m;
-  F.solid(grp, F.polyD([P(len, -w), P(r, -w), P(r, -m), P(len + b, -m), P(len + b, m), P(r, m), P(r, w), P(len, w)], true), 'gold', { size: 2 * w, line: ROLE.ink.lit, lw: Math.max(1, w * 0.07) });
-  return { grp, rim: P(r, 0), right: P(r, -w) };
+function dock(u) {
+  const sq = 0.8 * u, wi = sq + 0.07 * u, wo = wi + 0.3 * u, wf = 0.6 * u;
+  const top = 1.05 * u, floor = top - 0.5 * u, headS = floor + sq;
+  const rb = 1.0 * u, h = Math.sqrt(rb * rb - wi * wi), headR = top + h;
+  const cw = 0.3 * u, half = wi + cw / 2;
+  const cupFit = headS + sq + 0.07 * u + cw / 2, arm = cupFit - top;
+  const cupOff = headR + rb + cw / 2 - 0.03 * u;
+  return { u, sq, wi, wo, wf, top, floor, headS, rb, headR, cw, half, arm, open: 40, openOff: 68, cupFit, cupOff, lw: Math.max(0.7, Math.min(1, u * 0.09)), ring: 3.2 * u };
 }
-/**
- * MHC class I at contact scale: a pale-stone holder on a stalk, its outer face cut by a square groove
- * of half-width m, as deep. A self peptide is a bead of radius 0.7 m resting on the groove's floor,
- * standing less than half a notch proud of the rims; the unfamiliar peptide is a vermilion square of
- * half-side m, its lower half in the groove and its upper half a notch proud. (x, y) the foot, ang outward.
- * → { grp, rim (the groove's centre on the rim line), head (the peptide's centre), side (its outer corner, −t) }
- */
-function mhcHolder(p, { x, y, ang, len, w, m, hb, kind = 'self' }) {
-  const grp = F.g(p, { class: 'hb-mhc' });
-  const P = (s, t) => at(x, y, ang, s, t);
-  const e = P(len + 0.5, 0);
-  F.el('line', { x1: x, y1: y, x2: e[0], y2: e[1], stroke: ROLE.self.line, 'stroke-width': Math.max(1.3, w * 0.17), 'stroke-linecap': 'round' }, grp);
-  const r = len + hb;
-  const d = F.polyD([P(len, -w), P(r, -w), P(r, -m), P(r - m, -m), P(r - m, m), P(r, m), P(r, w), P(len, w)], true);
-  F.solid(grp, d, 'self', { size: 2 * w, line: true, lw: Math.max(0.9, w * 0.06) });
-  let head;
-  if (kind === 'hot') {
-    head = P(r, 0);
-    F.cloneKey(grp, { x: head[0], y: head[1], r: (m * Math.SQRT2) / 1.18, shape: 'square', role: 'hot', ang });
-  } else {
-    head = P(r - 0.3 * m, 0);
-    F.dot(grp, head[0], head[1], 0.7 * m, 'pep');
+
+// ------------------------------------------------------------------ local parts (kit requests)
+// the cup's fine contour: a deep ochre, so the ochre band reads on the cream plate
+const CUP_LINE = F.mix(ROLE.gold.text, ROLE.gold.line, 0.25);
+// a self peptide's bead here is smaller than the cover's: it sits in the socket and half-fills the cup
+const BEAD = 0.5;
+
+/** a band of half-width h along the polyline pts, with mitred corners: a closed path */
+function band(pts, h) {
+  const nrm = (a, b) => { const dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1; return [-dy / l, dx / l]; };
+  const L = [], R = [], N = pts.length;
+  for (let i = 0; i < N; i++) {
+    let n;
+    if (i === 0) n = nrm(pts[0], pts[1]);
+    else if (i === N - 1) n = nrm(pts[N - 2], pts[N - 1]);
+    else {
+      const a = nrm(pts[i - 1], pts[i]), b = nrm(pts[i], pts[i + 1]), m = [a[0] + b[0], a[1] + b[1]], ml = Math.hypot(m[0], m[1]) || 1;
+      const c = (m[0] * a[0] + m[1] * a[1]) / ml;
+      n = [m[0] / ml / c, m[1] / ml / c];
+    }
+    L.push([pts[i][0] + n[0] * h, pts[i][1] + n[1] * h]);
+    R.push([pts[i][0] - n[0] * h, pts[i][1] - n[1] * h]);
   }
-  return { grp, rim: P(r, 0), head, side: P(r, -m) };
+  return F.polyD([...L, ...R.reverse()], true);
+}
+
+/**
+ * The T-cell receptor: an ink stalk and the cover's square-cornered cup (home-hero.js tRig), an ochre U
+ * with a fine contour. (x, y) its foot on the membrane, ang outward, len the stalk, D the dock, open the
+ * arms' lean (deg; 0 closed, the arms parallel). → { grp, base (the cup base's centre), tips: [the arm at
+ * ang − 90, the arm at ang + 90] (for ang 90: right, left) }
+ */
+function receptor(p, { x, y, ang, len, D, open = 0 }) {
+  const grp = F.g(p, { class: 'hb-tcr' });
+  const base = F.polar(x, y, len, ang);
+  const a1 = F.polar(base[0], base[1], D.half, ang - 90), a2 = F.polar(base[0], base[1], D.half, ang + 90);
+  const c1 = F.polar(a1[0], a1[1], D.arm, ang - open), c2 = F.polar(a2[0], a2[1], D.arm, ang + open);
+  F.el('line', { x1: F.fx(x), y1: F.fx(y), x2: F.fx(base[0]), y2: F.fx(base[1]), stroke: ROLE.ink.lit, 'stroke-width': F.fx(Math.max(1.4, D.u * 0.24)), 'stroke-linecap': 'butt' }, grp);
+  F.solid(grp, band([c1, a1, a2, c2], D.cw / 2), 'gold', { size: D.cw * 2, line: CUP_LINE, lw: D.lw });
+  return { grp, base, tips: [c1, c2] };
+}
+
+/**
+ * MHC class I: the cover's holder (home-hero.js), a squat pale block whose socket carries the peptide,
+ * here on a short stalk so that it stands upright wherever it meets the membrane. kind 's': the
+ * unfamiliar peptide, a vermilion square standing on the socket's floor, half of it proud; 'r': a self
+ * peptide, a bead smaller than the square, resting on the floor. (x, y) the foot, ang outward, hs the
+ * stalk. → { grp, head (the peptide's centre), rim (the socket's mouth), side (the square's outer face) }
+ */
+function holder(p, { x, y, ang, D, hs, kind = 'r' }) {
+  const grp = F.g(p, { class: 'hb-mhc' });
+  const n = [Math.cos(ang * D2R), Math.sin(ang * D2R)], tg = [-n[1], n[0]];
+  const pt = (s, w) => [x + n[0] * (hs + s) + tg[0] * w, y + n[1] * (hs + s) + tg[1] * w];
+  const { wf, wo, wi, top, floor, lw } = D;
+  if (hs > 0.5) {
+    const e = pt(0.6, 0);
+    F.el('line', { x1: F.fx(x), y1: F.fx(y), x2: F.fx(e[0]), y2: F.fx(e[1]), stroke: ROLE.self.line, 'stroke-width': F.fx(Math.max(1.2, D.u * 0.17)), 'stroke-linecap': 'round' }, grp);
+  }
+  const block = [pt(-0.6, -wf), pt(top, -wo), pt(top, -wi), pt(floor, -wi), pt(floor, wi), pt(top, wi), pt(top, wo), pt(-0.6, wf)];
+  F.solid(grp, F.polyD(block, true), 'self', { size: 2 * wo, line: true, lw });
+  let head;
+  if (kind === 's') {
+    head = pt(D.headS, 0);
+    const c = [pt(D.headS - D.sq, -D.sq), pt(D.headS - D.sq, D.sq), pt(D.headS + D.sq, D.sq), pt(D.headS + D.sq, -D.sq)];
+    F.solid(grp, F.polyD(c, true), 'hot', { size: 2 * D.sq, e: Math.max(1, D.u * 0.2), line: true, lw });
+  } else {
+    const rb = BEAD * D.u;
+    head = pt(floor + rb, 0);
+    F.solid(grp, F.circleD(head[0], head[1], rb), 'pep', { size: 2 * rb, e: Math.max(1, D.u * 0.2), line: true, lw });
+  }
+  return { grp, head, rim: pt(top, 0), side: pt(D.headS, D.sq), top: pt(D.headS + D.sq, 0) };
 }
 
 // ================================================================== mount
@@ -162,9 +238,16 @@ export default async function mount(fig, ctx) {
 
   // ---------------------------------------------------------------- draw (one layout)
   function draw(root, L) {
-    const G = GEO[L.name] || GEO.desktop, S = sizes(G.k, G.rt), C = G.side === 'compact';
-    const ly = { back: F.g(root), row: F.g(root), cancer: F.g(root), marks: F.g(root), t: F.g(root), tags: F.g(root), labs: F.g(root, { class: 'hb-labels' }) };
+    const G = { ...(GEO[L.name] || GEO.desktop) }, S = sizes(G), C = G.side === 'compact';
+    const { D, Ds, Dt } = S;
+    // the world, under the camera; the tags and labels stand on the plate
+    const cam = F.g(root, { class: 'hb-cam' });
+    const ly = { back: F.g(cam), row: F.g(cam), cancer: F.g(cam), marks: F.g(cam), t: F.g(cam), front: F.g(cam), spill: F.g(cam), tags: F.g(root), labs: F.g(root, { class: 'hb-labels' }) };
     const out = { G, S, labs: ly.labs };
+    G.cx = G.row[G.row.length - 1] + G.rh + G.gap + G.rc;
+    G.cy = G.ry - G.rh + G.rc;
+    // the camera from step 2: world → plate
+    const M2 = (q) => [G.z * (q[0] - G.cx) + G.at[0], G.z * (q[1] - G.cy) + G.at[1]];
 
     // the tags: "Time compressed" joins from step 3 (FIGURE-AUDIT §4 rules 16, 17)
     out.tagA = F.note(ly.tags, G.tag[0], G.tag[1], 'Not to scale', { anchor: 'end' });
@@ -176,16 +259,18 @@ export default async function mount(fig, ctx) {
     const T = fine(F.tCell(tBody, { x: 0, y: 0, r: G.rt, kind: 'cd8', state: 'activated', polarity: 90, granules: false }), [0, 0, 0.86]);
     const o0 = [0, 0], u = [0, 1];
     const pT = (d) => edgeAt(T, o0, u, d, 90);
-    // its contact receptor (left of the axis) and contact PD-1 (right)
-    const fT = pT(S.DT);
-    const cup = receptorPin(nm(F.g(tG, { 'data-hb-at': 'contact' }), 'receptor', { fill: ROLE.ink.text }), { x: fT[0], y: fT[1], ang: 90, len: S.Lt, w: S.w, m: S.m, b: S.b });
-    const rimLocal = cup.rim[1];
-    // the other receptors and PD-1, at the T cell's sides and top: the same molecules, at the display's scale
-    for (const a of [196, 344]) { const [x, y, na] = T.edge(a, 0); receptorPin(nm(F.g(tG), 'receptor', { fill: ROLE.ink.text }), { x, y, ang: na, len: S.ls, w: S.ws, m: 0.62 * S.ws, b: 0.42 * S.ws }); }
-    // PD-1 stands as tall as the receptor beside it, at either scale: PD-1 with PD-L1 spans the same gap
-    // as the receptor with MHC, which is why the two pairs share the contact
-    const upper = [], lenS = S.ls + 1.04 * S.ws - S.rps;
-    for (const a of [238, 302]) {
+    // its contact receptor, left of the axis (+d is to the left), and the contact PD-1, right of it
+    const fT = pT(S.D0);
+    const cupW = nm(F.g(tG, { 'data-hb-at': 'contact' }), 'receptor', { fill: ROLE.ink.text });
+    const cup = receptor(cupW, { x: fT[0], y: fT[1], ang: 90, len: S.tLen, D });
+    const rimLocal = cup.tips[0][1];                       // where the arms' tips are, below the T cell's centre
+    // the other receptors and PD-1, at the T cell's sides and top: the same molecules, smaller, free
+    for (const a of [194, 346]) {
+      const [x, y, na] = T.edge(a, 0);
+      receptor(nm(F.g(tG), 'receptor', { fill: ROLE.ink.text }), { x, y, ang: na, len: 0.75 * S.tLen, D: Dt, open: Dt.open });
+    }
+    const upper = [], lenS = 0.9 * S.tLen;
+    for (const a of [236, 304]) {
       const [x, y, na] = T.edge(a, 0);
       const pw = nm(F.g(tG), 'pd1', { fill: ROLE.ink.text });
       F.pd1Pin(pw, { x, y, ang: na, len: lenS, r: S.rps });
@@ -194,106 +279,138 @@ export default async function mount(fig, ctx) {
       drugY(yw, { x: hx, y: hy, ang: na, size: S.yszS });
       upper.push({ yw, ang: na });
     }
-    // the contact PD-1: one length in every state, its face level with the receptor's; PD-L1 slides in
-    // under it (the brake); it leans away under the antibody
-    const fP = pT(-S.DP);
-    const pdW = nm(F.g(tG, { 'data-hb-at': 'contact' }), 'pd1', { fill: ROLE.ink.text });
-    const pdArm = F.g(pdW);
-    const lenP = Math.max(S.ls, rimLocal - fP[1] - S.rp);
-    F.pd1Pin(pdArm, { x: fP[0], y: fP[1], ang: 90, len: lenP, r: S.rp });
-    // the antibody that will cover it, drawn where it binds once PD-1 has leaned away
-    const yC = nm(F.g(tG, { 'data-hb-at': 'contact' }), 'drug', { fill: ROLE.drug.text });
-    const hingeC = F.polar(fP[0], fP[1], lenP + S.ysz, S.lean);
-    const yPinC = drugY(yC, { x: hingeC[0], y: hingeC[1], ang: S.lean, size: S.ysz });
-    // six granules: three each side at rest; two dock at the contact and four mass behind them
-    const loc = (ax, la) => [-la * G.rt, ax * G.rt];
-    const rest = [[-0.5, 0.8], [-0.1, 0.92], [0.3, 0.84], [-0.5, -0.8], [-0.1, -0.92], [0.3, -0.84]].map(([a, b]) => loc(a, b));
-    const dk = [pT(S.DT * 0.2), pT(-S.DP * 0.45)];
-    const fwd = [loc(0.36, 0.42), loc(0.6, 0.2), dk[0].slice(0, 2).map((v, i) => v + (i ? -S.grD * 0.5 : 0)), loc(0.36, -0.36), loc(0.62, -0.12), dk[1].slice(0, 2).map((v, i) => v + (i ? -S.grD * 0.5 : 0))];
-    const grs = rest.map(([x, y]) => {
-      const w = nm(F.g(tG), 'granule', { fill: ROLE.pay.text });
-      F.granule(w, { x, y, r: S.gr });
-      return w;
-    });
-    const domes = dk.map(([x, y]) => nm(docked(tG, x, y, S.grD, 90), 'granule', { fill: ROLE.pay.text }));
-    // granules 2 and 5 dock; the rest mass behind
-    const grTo = grs.map((_, i) => [fwd[i][0] - rest[i][0], fwd[i][1] - rest[i][1]]);
+    const fP = pT(-S.D0);
 
-    // ---- the cancer cell: alive, and dead (apoptotic), both about (cx, cy)
+    // ---- the cancer cell: alive, and dead (apoptotic), both about (cx, cy); a healthy neighbour beyond it
     const cWrap = F.g(ly.cancer);
+    const nbW = F.g(cWrap);
+    const pinsC = [];
     const liveW = nm(F.g(cWrap), 'cancer', { fill: F.tone('cancer').text });
     const live = fine(F.cancerCell(liveW, { x: G.cx, y: G.cy, r: G.rc, seed: 3 }), [0.07, 0.1, 0.84]);
     const deadW = nm(F.g(cWrap), 'dying', { fill: F.tone('cancer').text });
     // it shrinks toward the contact; drawn lighter, so its broken nucleus does not outweigh the T cell
     const dead = fine(F.cancerCell(deadW, { x: G.cx, y: G.cy - 0.12 * G.rc, r: G.rc, seed: 3, state: 'apoptotic', opacity: 0.62 }));
     const oc = [G.cx, 0];
-    // the contact holder (the unfamiliar peptide) and the contact PD-L1, at the receptor's and PD-1's offsets
-    const pinsC = [];
     const pinOn = (cell, d) => edgeAt(cell, oc, u, d, 270);
-    const hC0 = pinOn(live, S.DT), hC1 = pinOn(dead, S.DT);
-    const holdW = nm(F.g(cWrap, { 'data-hb-at': 'contact' }), 'hot', { fill: ROLE.hot.text });
-    const holdC = mhcHolder(holdW, { x: hC0[0], y: hC0[1], ang: 270, len: S.Lm, w: S.w, m: S.m, hb: S.hb, kind: 'hot' });
-    pinsC.push({ w: holdW, d: [hC1[0] - hC0[0], hC1[1] - hC0[1]], o: 0.8 });
-    // PD-L1 at the contact: its face on the same plane as the holder's rim, where PD-1's face is
-    const lC0 = pinOn(live, -S.DP), lC1 = pinOn(dead, -S.DP);
-    const pdl1W = nm(F.g(cWrap, { 'data-hb-at': 'contact' }), 'pdl1', { fill: ROLE.brake.text });
-    const lenL = Math.max(0.4 * S.Ll, (lC0[1] - holdC.rim[1] - 2.78 * S.rl) / 0.36);
-    const pdl1 = F.pdl1Pin(pdl1W, { x: lC0[0], y: lC0[1], ang: 270, len: lenL, r: S.rl });
-    pinsC.push({ w: pdl1W, d: [lC1[0] - lC0[0], lC1[1] - lC0[1]], o: 0.8 });
-    // before the brake it stands further out on the membrane, upright to it, and slides in along it
-    // (lateral diffusion) until it stands under PD-1: { x, y, rotation } keyframes about its foot
-    const slide = { x: [], y: [], rotation: [] };
-    for (let i = 0; i <= 8; i++) {
-      const t = i / 8, [x, y, na] = pinOn(live, -S.DP - S.slide * (1 - t));
-      slide.x.push(x - lC0[0]); slide.y.push(y - lC0[1]);
-      slide.rotation.push((((na - 270) % 360 + 540) % 360 - 180) * (1 - t));
-    }
-    // the rest of its display: mostly self, one more unfamiliar peptide; PD-L1 among them
-    const disp = [[326, 'self'], [358, 'pdl1'], [30, 'self'], [62, 'self'], [96, 'self'], [124, 'pdl1'], [150, 'hot'], [206, 'self'], [232, 'self']];
-    for (const [a, kind] of disp) {
-      const [x, y, na] = live.edge(a, 0.4), [x1, y1] = dead.edge(a, 0.4);
-      const w = nm(F.g(cWrap), kind, { fill: kind === 'hot' ? ROLE.hot.text : kind === 'pdl1' ? ROLE.brake.text : ROLE.self.text });
-      if (kind === 'pdl1') F.pdl1Pin(w, { x, y, ang: na, len: S.Lls, r: S.rls });
-      else mhcHolder(w, { x, y, ang: na, len: S.ls, w: S.ws, m: 0.62 * S.ws, hb: 0.62 * S.ws + 0.32 * S.ws, kind });
-      pinsC.push({ w, d: [x1 - x, y1 - y] });
-    }
+    // the contact holder (the unfamiliar peptide), upright, left of the axis
+    const hC0 = pinOn(live, S.D0), hC1 = pinOn(dead, S.D0);
+    // drawn in front of the T cell, so the receptor's hit pad does not cover the peptide inside its cup;
+    // it moves with the cancer cell
+    const holdF = F.g(ly.front);
+    const holdW = nm(F.g(holdF, { 'data-hb-at': 'contact' }), 'hot', { fill: ROLE.hot.text });
+    const holdC = holder(holdW, { x: hC0[0], y: hC0[1], ang: 270, D, hs: S.hs, kind: 's' });
+    const dHold = [hC1[0] - hC0[0], hC1[1] - hC0[1]];
+    pinsC.push({ w: holdW, d: dHold, o: 0.8 });
 
-    // ---- where the T cell docks on the cancer cell: its receptor's rims on the holder's
+    // ---- where the T cell docks on the cancer cell: its cup's arms on the holder's rims
     const tDock = [G.cx, holdC.rim[1] - rimLocal];
     const fPw = add(tDock, fP);
     const apr = 0.5 * G.rt;                                 // the approach height, before it docks
     const tAppr = [tDock[0], tDock[1] - apr];
-    const lift = 0.22 * G.rt;                                // where it stands once it lets go
+    const lift = 0.3 * G.rt;                                 // where it stands once it lets go
     const tLift = [tDock[0], tDock[1] - lift];
+
+    // PD-L1 at the contact, right of the axis, and the contact PD-1 above it: one length in every state,
+    // the pair spanning the gap the receptor and holder span (FIGURE-AUDIT §4 rule 7)
+    const lC0 = pinOn(live, -S.D0), lC1 = pinOn(dead, -S.D0);
+    const pdl1W = nm(F.g(cWrap, { 'data-hb-at': 'contact' }), 'pdl1', { fill: ROLE.brake.text });
+    const pdl1 = F.pdl1Pin(pdl1W, { x: lC0[0], y: lC0[1], ang: 270, len: S.lenL, r: S.rl });
+    pinsC.push({ w: pdl1W, d: [lC1[0] - lC0[0], lC1[1] - lC0[1]], o: 0.8 });
+    const faceY = pdl1.tip[1];                              // PD-L1's face, where PD-1's meets it
+    const lenP = Math.max(0.5 * S.tLen, faceY - fPw[1] - S.rp);
+    const pdW = nm(F.g(tG, { 'data-hb-at': 'contact' }), 'pd1', { fill: ROLE.ink.text });
+    const pdArm = F.g(pdW);
+    F.pd1Pin(pdArm, { x: fP[0], y: fP[1], ang: 90, len: lenP, r: S.rp });
+    // the antibody that will cover it, drawn where it binds once PD-1 has leaned away
+    const yC = nm(F.g(tG, { 'data-hb-at': 'contact' }), 'drug', { fill: ROLE.drug.text });
+    const hingeC = F.polar(fP[0], fP[1], lenP + S.ysz, S.lean);
+    const yPinC = drugY(yC, { x: hingeC[0], y: hingeC[1], ang: S.lean, size: S.ysz });
+    // before the brake PD-L1 stands further out on the membrane, upright to it, and slides in along it
+    // (lateral diffusion) until it stands under PD-1: { x, y, rotation } keyframes about its foot
+    const slide = { x: [], y: [], rotation: [] };
+    for (let i = 0; i <= 8; i++) {
+      const t = i / 8, [x, y, na] = pinOn(live, -S.D0 - S.slide * (1 - t));
+      slide.x.push(x - lC0[0]); slide.y.push(y - lC0[1]);
+      slide.rotation.push((((na - 270) % 360 + 540) % 360 - 180) * (1 - t));
+    }
+    // the rest of its display, large enough to read: mostly self, one more unfamiliar peptide, PD-L1
+    const disp = [[336, 'self'], [352, 'pdl1'], [24, 'hot'], [58, 'self'], [92, 'self'], [126, 'pdl1'], [160, 'self'], [196, 'self']];
+    for (const [a, kind] of disp) {
+      const [x, y, na] = live.edge(a, 0.4), [x1, y1] = dead.edge(a, 0.4);
+      const w = nm(F.g(cWrap), kind, { fill: kind === 'hot' ? ROLE.hot.text : kind === 'pdl1' ? ROLE.brake.text : ROLE.self.text });
+      if (kind === 'pdl1') F.pdl1Pin(w, { x, y, ang: na, len: S.lenLs, r: S.rls });
+      else holder(w, { x, y, ang: na, D: Ds, hs: S.hss, kind: kind === 'hot' ? 's' : 'r' });
+      pinsC.push({ w, d: [x1 - x, y1 - y] });
+    }
+    // the next healthy cell along the row, beyond the cancer cell
+    const nb = { x: G.cx + G.rc + G.gap + G.rh, y: G.ry };
+    const nbCell = fine(F.healthyCell(nm(F.g(nbW), 'healthy', { fill: F.tone('healthy').text }), { x: nb.x, y: nb.y, r: G.rh, seed: 20, sides: 6 }));
+    for (const a of [200, 250, 300, 160, 120]) {
+      const [px, py, na] = nbCell.edge(a, 0.4);
+      holder(nm(F.g(nbW), 'self', { fill: ROLE.self.text }), { x: px, y: py, ang: na, D: Ds, hs: S.hss });
+    }
 
     // ---- the marks at the contact (world): the recognition ring with its "+", and the brake's "−"
     const ringG = F.g(ly.marks);
-    const rec = F.recognition(ringG, { x: holdC.rim[0], y: holdC.rim[1], r: S.ring, chipR: S.chip, ang: 180, gap: 4 });
+    const ringAt = holdC.head;
+    const rec = F.recognition(ringG, { x: ringAt[0], y: ringAt[1], r: S.ring, chipR: S.chip, ang: 180, gap: 4 });
     nm(rec.chip, 'plus', { fill: ROLE.go.text });
-    const plusAt = [holdC.rim[0] - S.ring - 4 - S.chip, holdC.rim[1]];
+    const plusAt = [ringAt[0] - S.ring - 4 - S.chip, ringAt[1]];
     const headE = [fPw[0], fPw[1] + lenP];
-    const minusAt = [fPw[0] + S.rp + S.chip + 5, headE[1] - S.rp * 0.15];
+    const minusAt = [fPw[0] + S.rp + S.chip + 5, headE[1]];
     const minusG = nm(F.g(ly.marks), 'minus', { fill: ROLE.brake.text });
     F.chip(minusG, { x: minusAt[0], y: minusAt[1], r: S.chip, sign: -1, state: 'on' });
+
+    // ---- six granules: three each side at rest. In step 3 two move to the contact, between the
+    // receptor and PD-1 (the release site beside the receptors), and dock there as domes; the other four
+    // mass behind them
+    const loc = (ax, la) => [-la * G.rt, ax * G.rt];
+    const rest = [[-0.5, 0.8], [-0.1, 0.92], [0.3, 0.84], [-0.5, -0.8], [-0.1, -0.92], [0.3, -0.84]].map(([a, b]) => loc(a, b));
+    const dx0 = S.dr + 0.12 * G.u;
+    const site = [pT(dx0), pT(-dx0)].map(([x, y]) => [x, y - 0.4]);
+    const fwd = [loc(0.36, 0.46), loc(0.6, 0.24), [site[0][0], site[0][1] - S.dr * 0.6], loc(0.36, -0.46), loc(0.6, -0.24), [site[1][0], site[1][1] - S.dr * 0.6]];
+    const grs = rest.map(([x, y]) => {
+      const w = nm(F.g(tG), 'granule', { fill: ROLE.pay.text });
+      F.granule(w, { x, y, r: S.gr });
+      return w;
+    });
+    const domes = site.map(([x, y]) => nm(docked(tG, x, y, S.dr, 90), 'granule', { fill: ROLE.pay.text }));
+    const grTo = grs.map((_, i) => [fwd[i][0] - rest[i][0], fwd[i][1] - rest[i][1]]);
+    // their contents, released into the gap (home-hero.js's release): three dots from each dome, in the
+    // granules' own colour, swelling on the way and stopping a dot's width short of the cancer cell
+    const spillR = [0.5, 0.64, 0.78].map((k) => Math.max(1.4, S.gr * k));
+    const spill = site.map(([x, y], s) => {
+      const top = add(tDock, [x, y]);
+      const [, yM] = pinOn(dead, -x);
+      const d0 = S.dr * 0.55 + spillR[0], d2 = Math.max(d0 + 6, yM - top[1] - 1.4 * spillR[2] - 2);
+      const lean = Math.tan(5 * D2R) * (s ? 1 : -1);
+      const g = nm(F.g(ly.spill), 'granule', { fill: ROLE.pay.text });
+      const dots = spillR.map((r, j) => {
+        const d = d0 + (d2 - d0) * (j / 2);
+        const c = F.el('circle', { cx: F.fx(top[0] + lean * d), cy: F.fx(top[1] + d), r: F.fx(r), fill: ROLE.pay.lit }, g);
+        return { c, from: [-lean * (d - d0 * 0.4), -(d - d0 * 0.4)] };
+      });
+      return { g, dots };
+    });
 
     // ---- step 1: the healthy cells and the patrol
     const rowW = F.g(ly.row);
     const cells = G.row.map((x, i) => {
-      const w = nm(F.g(rowW), 'healthy', { fill: F.tone('healthy').text });
-      const c = fine(F.healthyCell(w, { x, y: G.ry, r: G.rh, seed: 8 + i * 3, sides: 6 }));
+      const w = F.g(rowW);
+      const c = fine(F.healthyCell(nm(F.g(w), 'healthy', { fill: F.tone('healthy').text }), { x, y: G.ry, r: G.rh, seed: 8 + i * 3, sides: 6 }));
       for (const a of [326, 30, 90, 150, 214]) {
         const [px, py, na] = c.edge(a, 0.4);
-        mhcHolder(nm(F.g(rowW, { opacity: 0.9 }), 'self', { fill: ROLE.self.text }), { x: px, y: py, ang: na, len: S.ls, w: S.ws, m: 0.62 * S.ws, hb: 0.62 * S.ws + 0.32 * S.ws });
+        holder(nm(F.g(w), 'self', { fill: ROLE.self.text }), { x: px, y: py, ang: na, D: Ds, hs: S.hss });
       }
-      // the pin it touches: drawn at the contact's scale
+      // the pin it touches: drawn at the contact's scale, upright, at the cell's top
       const [qx, qy] = edgeAt(c, [x, 0], u, 0, 270);
-      const h = mhcHolder(nm(F.g(rowW), 'self', { fill: ROLE.self.text }), { x: qx, y: qy, ang: 270, len: S.Lm, w: S.w, m: S.m, hb: S.hb });
-      return { c, h, x };
+      const hh = holder(nm(F.g(w), 'self', { fill: ROLE.self.text }), { x: qx, y: qy, ang: 270, D, hs: S.hs });
+      return { c, h: hh, x, w };
     });
-    // the T cell at each cell it checks: its receptor's rims on that cell's holder
-    const dockOn = (h) => [h.rim[0] + S.DT, h.rim[1] - rimLocal];
+    // the T cell at each cell it checks: its cup's arms on that cell's holder
+    const dockOn = (hh) => [hh.rim[0] + S.D0, hh.rim[1] - rimLocal];
     const tS1 = dockOn(cells[cells.length - 1].h);
-    // its route: the receptor's tip from the left, down to each cell's display and up again
+    // its route: the receptor's cup from the left, down to each cell's holder and up again
     const tip = cells.map((q) => q.h.rim);
     const top = Math.min(...tip.map((q) => q[1])) - G.peak;
     const hops = [];
@@ -311,8 +428,8 @@ export default async function mount(fig, ctx) {
     const pathG = F.g(ly.back);
     const hopPaths = hops.map((pts) => {
       const sp = F.spline(pts, 60);
-      // the dotted route stops at the top of the receptor's head, so no dot shows inside the open cup
-      const end = pts[pts.length - 1], drawn = sp.pts.filter((q) => Math.hypot(q[0] - end[0], q[1] - end[1]) > S.m + S.b + 3);
+      // the dotted route stops above the cup, so no dot shows inside it
+      const end = pts[pts.length - 1], drawn = sp.pts.filter((q) => Math.hypot(q[0] - end[0], q[1] - end[1]) > D.arm + D.cw + 3);
       F.el('path', { d: F.polyD(drawn), fill: 'none', stroke: INK.type3, 'stroke-width': 2.4, 'stroke-dasharray': '0.1 8', 'stroke-linecap': 'round' }, pathG);
       return { sp, el: pathG.lastElementChild };
     });
@@ -322,86 +439,99 @@ export default async function mount(fig, ctx) {
 
     // ---- labels
     const labsS = buildLabels(ly.labs, {
-      G, S, C, T, tS1, tDock, tLift, cells, holdC, dHold: [hC1[0] - hC0[0], hC1[1] - hC0[1]], plusAt, minusAt, fPw, headE, lenP, lC0, lC1, pdl1, live, dead, rest, fwd, cupRight: cup.right,
+      G, S, C, T, M2, tS1, tDock, tLift, cells, holdC, dHold, plusAt, minusAt, fP, fPw, headE, lenP, pdl1, live, dead, rest, site, spill, cup,
       yStem: add(tLift, yPinC.at.stem),
     });
 
     E = {
-      ...out, G, S, C, tG, tS1, tDock, tAppr, tLift, cells, rowW, cWrap, liveW, deadW, pinsC, ringG, minusG, pathG, hopPaths, arrow,
-      pdArm, fP, pdl1W, lC0, slide, upper, yC, grs, grTo, domes, labsS, tip, rimLocal,
+      ...out, G, S, C, cam, tG, tS1, tDock, tAppr, tLift, cells, rowW, cWrap: [cWrap, holdF], liveW, deadW, nbW, pinsC, ringG, minusG, pathG, hopPaths, arrow,
+      pdArm, fP, pdl1W, lC0, slide, upper, yC, grs, grTo, domes, spill, labsS, tip, rimLocal,
     };
-    // the slide into step 2: the cancer cell arrives from beyond the plate's right edge and the row moves
-    // left with it, as the T cell crawls on to the next cell
-    E.cancerFrom = L.x1 + G.rc * 1.3 - G.cx;
-    E.slideRow = -E.cancerFrom;
+    // the cancer cell must be off the plate in step 1: where it is not, it slides in from beyond the
+    // plate's right edge as the camera follows the T cell
+    E.cancerFrom = Math.max(0, L.x1 + 14 - (G.cx - G.rc - 3 * G.us));
     reset();
   }
 
   // ---------------------------------------------------------------- labels, per layout
   function buildLabels(p, q) {
-    const { G, S, C } = q;
+    const { G, S, C, M2 } = q;
     const out = {};
     const lab = (o) => F.label(F.g(p), o).grp;
     const tx = (e) => F.tone(e).text;
-    const n = G.side === 'narrow';
+    const n = G.side === 'narrow', z = G.z;
+    const T2 = M2(q.tDock), TL = M2(q.tLift);
+    const plus = M2(q.plusAt), minus = M2(q.minusAt), sq = M2(q.holdC.head);
+    const rim = M2(q.holdC.rim);
+    const hb = M2(add(q.holdC.rim, [-(S.D.wo - 0.3 * (S.D.wo - S.D.wf)) + 1, S.D.top * 0.3]));   // the holder's left face
+    const pdl1L = M2(add(q.pdl1.head, [S.rl * 0.95 + 1, S.rl * 0.3]));
+    const pd1R = M2([q.fPw[0] + S.rp * 0.2, q.fPw[1] + q.lenP * 0.45]);
+    const gran = M2(add(q.tDock, q.rest[4]));                                       // a right-hand granule at rest
+    const dome = M2(add(q.tLift, [q.site[1][0], q.site[1][1] - 0.45 * S.dr]));      // the right-hand dome, once it has let go
+    const domeL = M2(add(q.tLift, [q.site[0][0], q.site[0][1] - 0.45 * S.dr]));     // and the left-hand one
+    const sqD = M2(add(add(q.holdC.head, q.dHold), [-S.D.sq * 0.5, 0]));
     if (C) {
-      // ---- phone: names on top, the two signs in the T cell's flanks, the outcome under the cell.
+      // ---- phone: names on top, the signs in the T cell's flanks, the outcome under the cell.
       // Step 1 shows the one cell it is touching, so no count: the plate has room for no other
-      const cupL = add(q.cells[0].h.rim, [-S.w, 0]);
+      const cupL = add(q.cup.tips[1], q.tS1);
+      const pd1S1 = [q.tS1[0] + q.fP[0] + S.rp + 1, q.tS1[1] + q.fP[1] + q.lenP];
       out.s1 = [
-        lab({ x: 164, y: 104, name: 'Killer T cell', anchor: 'middle', fill: tx('cd8') }),
-        lab({ x: 12, y: cupL[1] - 66, name: 'Loose fit', gloss: ['a self peptide', 'only half-fills', 'its receptor:', 'it moves on'], fill: INK.type, to: [cupL[0] - 4, cupL[1]] }),
+        lab({ x: 164, y: q.tS1[1] - G.rt * 1.2 - 40, name: 'Killer T cell', anchor: 'middle', fill: tx('cd8') }),
+        lab({ x: 12, y: cupL[1] - 70, name: 'Loose fit', gloss: ['a self peptide', 'only half-fills', 'its receptor:', 'it moves on'], fill: INK.type, to: [cupL[0] - S.D.cw, cupL[1] - S.D.arm * 0.5] }),
+        lab({ x: 318, y: pd1S1[1] + 30, name: 'PD-1', gloss: ['a brake on', 'the T cell'], anchor: 'end', fill: ROLE.ink.text, to: pd1S1 }),
         lab({ x: 164, y: G.ry + G.rh + 58, name: 'Healthy cell', gloss: ['displays only self peptides,', 'held by MHC class I'], anchor: 'middle', fill: tx('healthy') }),
       ];
       out.count = [];
-      const yF = q.plusAt[1] - 60;
+      const yF = plus[1] - 84, rT = G.rt * 1.2;
       out.s2 = [
-        lab({ x: 164, y: 56, name: 'Killer T cell', gloss: ['its granules stay back'], anchor: 'middle', fill: tx('cd8') }),
-        lab({ x: 10, y: yF, name: 'Fits: +', gloss: ['an unfamiliar', 'peptide fills', 'the receptor'], fill: ROLE.go.text, to: [q.plusAt[0] - S.chip - 3, q.plusAt[1] - 2] }),
-        lab({ x: 318, y: yF, name: 'Brake: −', gloss: ['PD-L1 on the', 'cancer cell', 'binds PD-1'], anchor: 'end', fill: ROLE.brake.text, to: [q.minusAt[0] + S.chip * 0.72, q.minusAt[1] - S.chip * 0.72] }),
-        lab({ x: 164, y: G.cy + G.rc + 50, name: 'Cancer cell', gloss: ['recognized, yet it survives'], anchor: 'middle', fill: tx('cancer') }),
+        lab({ x: 164, y: T2[1] - rT - 52, name: 'Killer T cell', gloss: ['its granules stay back'], anchor: 'middle', fill: tx('cd8'), to: gran }),
+        lab({ x: 10, y: yF, name: 'Fits: +', gloss: ['an unfamiliar', 'peptide fills', 'the receptor'], fill: ROLE.go.text, to: [plus[0] - S.chip - 3, plus[1] - 2] }),
+        lab({ x: 10, y: plus[1] + 36, name: 'MHC class I', gloss: ['holds it'], fill: ROLE.self.text, to: hb }),
+        lab({ x: 318, y: yF, name: 'Brake: −', gloss: ['PD-L1 on the', 'cancer cell', 'binds PD-1'], anchor: 'end', fill: ROLE.brake.text, to: [minus[0] + S.chip * 0.72, minus[1] - S.chip * 0.72] }),
+        lab({ x: 164, y: G.at[1] + G.rc + 50, name: 'Cancer cell', gloss: ['recognized, yet it survives'], anchor: 'middle', fill: tx('cancer') }),
       ];
-      const dia = add(q.holdC.side, q.dHold);
       out.s3 = [
-        lab({ x: 164, y: 56, name: 'Killer T cell', gloss: ['released its granules, let go'], anchor: 'middle', fill: tx('cd8') }),
-        lab({ x: 10, y: yF + 14, name: 'Recognized', gloss: ['the unfamiliar', 'peptide'], fill: ROLE.hot.text, to: [dia[0] - 3, dia[1]] }),
-        lab({ x: 318, y: yF, name: 'Brake off', gloss: ['an antibody', 'covers PD-1'], anchor: 'end', fill: ROLE.drug.text, to: q.yStem }),
-        lab({ x: 164, y: G.cy + G.rc * 0.8 + 44, name: 'The cancer cell dies', gloss: ['killed by the T cell,', 'not by the antibody'], anchor: 'middle', fill: tx('cancer') }),
+        // on the left, so its leader reaches the released granule past the nucleus
+        lab({ x: 10, y: TL[1] - rT - 20, name: 'Killer T cell', gloss: ['released its', 'granules, let go'], fill: tx('cd8'), to: domeL }),
+        lab({ x: 10, y: yF + 6, name: 'Its target', gloss: ['the unfamiliar', 'peptide it', 'recognized'], fill: ROLE.hot.text, to: [sqD[0] - S.D.sq * 0.4, sqD[1]] }),
+        lab({ x: 318, y: yF, name: 'Brake off', gloss: ['an antibody', 'covers PD-1'], anchor: 'end', fill: ROLE.drug.text, to: M2(q.yStem) }),
+        lab({ x: 164, y: G.at[1] + G.rc * 0.8 + 44, name: 'The cancer cell dies', gloss: ['killed by the T cell,', 'not by the antibody'], anchor: 'middle', fill: tx('cancer') }),
       ];
       return out;
     }
-    // ---- desktop, mid and tablet: two label columns either side of the axis
-    const xl = G.cx - G.col, xr = G.cx + G.col;
+    // ---- desktop, mid and tablet: step 1 in the world's own coordinates
     const last = q.cells[q.cells.length - 1];
     const T1 = q.tS1;
-    const fitX = T1[0] + S.DP + S.rp + (n ? 14 : 34);
-    // the leader meets the contact's right corner from below, clear of PD-1's face beside it
-    const fitTo = add(q.cupRight, [T1[0] + 3, T1[1] + 0.25 * S.hb]);
+    const rT = G.rt * 1.2;                                   // the activated T cell's outline is about 1.2 r
+    const fitX = T1[0] + q.fP[0] + S.rp + (n ? 18 : 40);
+    const fitTo = add(q.cup.tips[0], [T1[0] + S.D.cw * 0.9, T1[1] - S.D.arm * 0.35]);
+    const pd1S1 = [T1[0] + q.fP[0] + S.rp + 1, T1[1] + q.fP[1] + q.lenP * 0.7];
     out.s1 = [
-      lab({ x: T1[0] - G.rt * 1.2 - 22, y: T1[1] - G.rt * 1.15, name: 'Killer T cell', anchor: 'end', fill: tx('cd8'), to: add(T1, q.T.edge(222, 4).slice(0, 2)) }),
+      lab({ x: T1[0] - rT - 26, y: T1[1] - rT * 0.95, name: 'Killer T cell', anchor: 'end', fill: tx('cd8'), to: add(T1, q.T.edge(222, 4).slice(0, 2)) }),
       lab(n
-        ? { x: fitX, y: last.h.rim[1] + 18, name: 'Loose fit', gloss: ['a self peptide', 'only half-fills', 'its receptor:', 'it moves on'], fill: INK.type, to: fitTo }
-        : { x: fitX, y: last.h.rim[1] + 22, name: 'Loose fit', gloss: ['a self peptide only half-fills', 'its receptor: it moves on'], fill: INK.type, to: fitTo }),
-      lab({ x: q.cells[1].x, y: G.ry + G.rh + 54, name: 'Healthy cells', gloss: ['display only self peptides,', 'held by MHC class I'], anchor: 'middle', fill: tx('healthy') }),
+        ? { x: fitX, y: last.h.rim[1] + 34, name: 'Loose fit', gloss: ['a self peptide', 'only half-fills', 'its receptor:', 'it moves on'], fill: INK.type, to: fitTo }
+        : { x: fitX, y: last.h.rim[1] + 40, name: 'Loose fit', gloss: ['a self peptide only half-fills', 'its receptor: it moves on'], fill: INK.type, to: fitTo }),
+      lab({ x: fitX + (n ? 0 : 6), y: T1[1] + (n ? rT * 0.62 : -14), name: 'PD-1', gloss: [n ? 'the T cell’s brake' : 'a brake on the T cell'], fill: ROLE.ink.text, to: pd1S1 }),
+      lab({ x: q.cells[1].x, y: G.ry + G.rh + 52, name: 'Healthy cells', gloss: ['display only self peptides,', 'held by MHC class I'], anchor: 'middle', fill: tx('healthy') }),
     ];
     out.count = [0, 1, 2, 3].map((k) => lab({ x: G.count[0], y: G.count[1], name: `Checked: ${k}`, gloss: ['recognized: 0'], fill: INK.type }));
-    const Td = q.tDock;
-    const gR = add(Td, q.rest[3]);
-    const pd1Top = [q.fPw[0] + 2, q.fPw[1] + Math.min(5, q.lenP * 0.3)];
+    // ---- steps 2 and 3, through the camera: two label columns either side of the pair
+    const rTz = rT * z;
+    const xl = plus[0] - S.chip * z - (n ? 14 : 22);         // the left column's right edge
+    const xr = minus[0] + S.chip * z + (n ? 16 : 26);        // the right column's left edge
     out.s2 = [
-      lab({ x: xr, y: Td[1] - G.rt * 1.25, name: 'Killer T cell', gloss: ['its granules stay back'], fill: tx('cd8'), to: [gR[0] + S.gr + 1, gR[1] - 3] }),
-      lab({ x: xl, y: q.plusAt[1] + 5, name: 'Unfamiliar peptide', gloss: ['fills the receptor: +'], anchor: 'end', fill: ROLE.hot.text, to: [q.plusAt[0] - S.chip - 3, q.plusAt[1]] }),
-      lab({ x: xr, y: q.minusAt[1] - S.chip - 30, name: 'PD-1', gloss: [n ? 'the T cell’s brake' : 'a brake on the T cell'], fill: ROLE.ink.text, to: pd1Top }),
-      lab({ x: xr, y: q.lC0[1] - 4, name: 'PD-L1 binds PD-1', gloss: ['the brake: −'], fill: ROLE.brake.text, to: [q.pdl1.head[0] + S.rl * 0.95 + 2, q.pdl1.head[1] + S.rl * 1.4] }),
-      lab({ x: xl, y: G.cy + G.rc * 0.42, name: 'Cancer cell', gloss: ['recognized, yet it survives'], anchor: 'end', fill: tx('cancer'), to: q.live.edge(178, 3).slice(0, 2) }),
+      lab({ x: xr, y: T2[1] - rTz * 0.95, name: 'Killer T cell', gloss: ['its granules stay back'], fill: tx('cd8'), to: gran }),
+      lab({ x: xl, y: plus[1] + 5, name: 'Unfamiliar peptide', gloss: ['fills the receptor: +'], anchor: 'end', fill: ROLE.hot.text, to: [plus[0] - S.chip * z - 3, plus[1]] }),
+      lab({ x: xl - (n ? 26 : 0), y: rim[1] + (n ? 40 : 54), name: 'MHC class I', gloss: ['holds it'], anchor: 'end', fill: ROLE.self.text, to: hb }),
+      lab({ x: xr, y: minus[1] - S.chip * z - (n ? 34 : 40), name: 'PD-1', gloss: [n ? 'the T cell’s brake' : 'a brake on the T cell'], fill: ROLE.ink.text, to: pd1R }),
+      lab({ x: xr, y: minus[1] + S.chip * z + (n ? 10 : 22), name: 'PD-L1 binds PD-1', gloss: ['the brake: −'], fill: ROLE.brake.text, to: pdl1L }),
+      lab({ x: xl - (n ? 4 : 0), y: G.at[1] + G.rc * z * (n ? 0.78 : 0.62), name: 'Cancer cell', gloss: ['recognized, yet it survives'], anchor: 'end', fill: tx('cancer'), to: M2(q.live.edge(143, 3).slice(0, 2)) }),
     ];
-    const Tl = q.tLift;
-    const dia = add(q.holdC.side, q.dHold);
     out.s3 = [
-      lab({ x: xr, y: Tl[1] - G.rt * 1.05, name: 'Killer T cell', gloss: [n ? 'released its granules,' : 'released its granules, let go', ...(n ? ['let go'] : [])], fill: tx('cd8'), to: add(Tl, q.T.edge(330, 4).slice(0, 2)) }),
-      lab({ x: xr, y: q.yStem[1] + 36, name: n ? 'Antibody on PD-1' : 'Antibody covers PD-1', gloss: ['PD-L1 cannot bind:', 'the brake is off'], fill: ROLE.drug.text, to: q.yStem }),
-      lab({ x: xl, y: dia[1] + 5, name: 'Unfamiliar peptide', gloss: ['recognized'], anchor: 'end', fill: ROLE.hot.text, to: [dia[0] - 3, dia[1]] }),
-      lab({ x: xl, y: G.cy + G.rc * 0.3, name: 'The cancer cell dies', gloss: ['killed by the T cell,', 'not by the antibody'], anchor: 'end', fill: tx('cancer'), to: q.dead.edge(178, 3).slice(0, 2) }),
+      lab({ x: xr, y: TL[1] - rTz * 0.55, name: 'Killer T cell', gloss: [n ? 'released its granules,' : 'released its granules, let go', ...(n ? ['let go'] : [])], fill: tx('cd8'), to: dome }),
+      lab({ x: xr, y: M2(q.yStem)[1] + (n ? 40 : 46), name: n ? 'Antibody on PD-1' : 'Antibody covers PD-1', gloss: ['PD-L1 cannot bind:', 'the brake is off'], fill: ROLE.drug.text, to: M2(q.yStem) }),
+      lab({ x: xl, y: sqD[1] + 5, name: 'Unfamiliar peptide', gloss: ['what it recognized'], anchor: 'end', fill: ROLE.hot.text, to: [sqD[0] - S.D.sq * z * 0.6, sqD[1]] }),
+      lab({ x: xl - (n ? 4 : 0), y: G.at[1] + G.rc * z * (n ? 0.62 : 0.46), name: 'The cancer cell dies', gloss: ['killed by the T cell,', 'not by the antibody'], anchor: 'end', fill: tx('cancer'), to: M2(q.dead.edge(150, 3).slice(0, 2)) }),
     ];
     return out;
   }
@@ -409,17 +539,18 @@ export default async function mount(fig, ctx) {
   // ---------------------------------------------------------------- the state before step 1
   function reset() {
     if (!E) return;
+    set(E.cam, { x: 0, y: 0, scale: 1, svgOrigin: '0 0' });
     const first = E.hopPaths[0].sp.pts[0];
-    set(E.tG, { x: first[0] + E.S.DT, y: first[1] - E.rimLocal });
-    set(E.rowW, { x: 0 });
+    set(E.tG, { x: first[0] + E.S.D0, y: first[1] - E.rimLocal });
+    E.cells.forEach((c) => show(c.w, 1));
     set(E.cWrap, { x: E.cancerFrom });
-    show([E.rowW, E.liveW], 1);
-    show(E.cWrap, 0);                 // off the plate until it slides in: nothing there to name
+    show([E.liveW, E.nbW], 1);
+    show(E.cWrap, 0);                 // off the plate until the camera reaches it: nothing there to name
     show(E.deadW, 0);
     for (const q of E.pinsC) { set(q.w, { x: 0, y: 0 }); show(q.w, 1); }
     // the contact PD-L1 further out on the membrane, where it waits until step 2's brake
     set(E.pdl1W, { x: E.slide.x[0], y: E.slide.y[0], rotation: E.slide.rotation[0], svgOrigin: `${E.lC0[0]} ${E.lC0[1]}` });
-    show(E.hopPaths.map((h) => h.el), 0);
+    show(E.hopPaths.map((hp) => hp.el), 0);
     show(E.arrow, 0);
     show([E.ringG, E.minusG], 0);
     // the contact PD-1 upright
@@ -427,6 +558,7 @@ export default async function mount(fig, ctx) {
     show([E.yC, ...E.upper.map((q) => q.yw)], 0);
     E.grs.forEach((g) => { set(g, { x: 0, y: 0 }); show(g, 1); });
     show(E.domes, 0);
+    for (const s of E.spill) { show(s.g, 0); s.dots.forEach((d) => set(d.c, { x: 0, y: 0, scale: 1 })); }
     show([...E.labsS.s1, ...E.labsS.s2, ...E.labsS.s3, ...E.labsS.count], 0);
     show(E.labsS.count[0], 1);
     show(E.tagA, 1);
@@ -437,20 +569,20 @@ export default async function mount(fig, ctx) {
   const MV = F.EASE.move;
   const along = (tl, sp, at, dur) => {
     const pts = sp.pts;
-    tl.to(E.tG, { keyframes: { x: pts.map((q) => q[0] + E.S.DT), y: pts.map((q) => q[1] - E.rimLocal), easeEach: 'none' }, duration: dur, ease: 'sine.inOut' }, at);
+    tl.to(E.tG, { keyframes: { x: pts.map((q) => q[0] + E.S.D0), y: pts.map((q) => q[1] - E.rimLocal), easeEach: 'none' }, duration: dur, ease: 'sine.inOut' }, at);
   };
   const tTo = (tl, pt, at, dur = 0.9, ease = MV) => tl.to(E.tG, { x: pt[0], y: pt[1], duration: dur, ease }, at);
 
   function enterStep(tl, i) {
     if (!E) return;
-    const L = E.labsS;
+    const L = E.labsS, G = E.G;
     switch (i) {
       case 0: { // the patrol: check each cell, find only self, move on
         let t = 0.2;
-        E.hopPaths.forEach((h, k) => {
+        E.hopPaths.forEach((hp, k) => {
           const dur = k === 0 ? 1.3 : 1.5;
-          along(tl, h.sp, t, dur);
-          F.fade(tl, h.el, 1, t + dur * 0.3, dur * 0.6);
+          along(tl, hp.sp, t, dur);
+          F.fade(tl, hp.el, 1, t + dur * 0.3, dur * 0.6);
           t += dur;
           // it touches: the count goes up (the phone has no count)
           if (L.count.length) {
@@ -464,32 +596,36 @@ export default async function mount(fig, ctx) {
         F.fade(tl, L.s1, 1, t - 0.1, 0.5);
         break;
       }
-      case 1: { // the next cell is a cancer cell: recognition, then the brake
+      case 1: { // the camera follows it to the next cell, a cancer cell: recognition, then the brake
         F.fade(tl, [...L.s1, ...L.count.slice(3), E.arrow], 0, 0, 0.3);
-        F.fade(tl, E.hopPaths.map((h) => h.el), 0, 0.1, 0.4);
-        tTo(tl, [E.tS1[0], E.tS1[1] - E.G.rt * 0.5], 0.15, 0.5, 'sine.inOut');
-        tl.to(E.rowW, { x: E.slideRow, duration: 1.5, ease: MV }, 0.45);
-        F.fade(tl, E.rowW, 0, 0.75, 1.0);
-        F.fade(tl, E.cWrap, 1, 0.45, 0.2);
-        tl.to(E.cWrap, { x: 0, duration: 1.5, ease: MV }, 0.45);
-        tTo(tl, E.tAppr, 0.55, 1.4);
+        F.fade(tl, E.hopPaths.map((hp) => hp.el), 0, 0.1, 0.4);
+        tTo(tl, [E.tS1[0], E.tS1[1] - G.rt * 0.5], 0.15, 0.5, 'sine.inOut');
+        // the camera moves in and along; the cells it has passed leave, the one it has just checked stays
+        // beside the cancer cell as context
+        const cx = G.at[0] - G.z * G.cx, cy = G.at[1] - G.z * G.cy;
+        tl.to(E.cam, { x: cx, y: cy, scale: G.z, svgOrigin: '0 0', duration: 1.7, ease: MV }, 0.45);
+        E.cells.forEach((c, k) => F.fade(tl, c.w, k === E.cells.length - 1 ? 0.42 : 0, 0.6, 0.9));
+        F.fade(tl, E.cWrap, 1, 0.45, 0.3);
+        tl.to(E.cWrap, { x: 0, duration: 1.7, ease: MV }, 0.45);
+        F.fade(tl, E.nbW, 0.42, 0.6, 0.9);
+        tTo(tl, E.tAppr, 0.55, 1.55);
         // it docks: the square fills the cup; the ring and "+"
-        tTo(tl, E.tDock, 2.1, 0.6, 'sine.out');
-        F.fade(tl, E.ringG, 1, 2.65, 0.4);
-        F.fade(tl, L.s2[1], 1, 2.8, 0.45);
+        tTo(tl, E.tDock, 2.2, 0.6, 'sine.out');
+        F.fade(tl, E.ringG, 1, 2.75, 0.4);
+        F.fade(tl, [L.s2[1], L.s2[2]], 1, 2.9, 0.45);
         // PD-L1 slides along the membrane until it meets PD-1 face to face: the brake, "−"
-        tl.to(E.pdl1W, { keyframes: { ...E.slide, easeEach: 'none' }, duration: 0.8, ease: MV }, 3.1);
-        F.fade(tl, E.minusG, 1, 3.85, 0.35);
-        F.fade(tl, [L.s2[2], L.s2[3]], 1, 4.0, 0.45);
-        F.fade(tl, [L.s2[0], L.s2[4]], 1, 4.3, 0.45);
+        tl.to(E.pdl1W, { keyframes: { ...E.slide, easeEach: 'none' }, duration: 0.8, ease: MV }, 3.2);
+        F.fade(tl, E.minusG, 1, 3.95, 0.35);
+        F.fade(tl, [L.s2[3], L.s2[4]], 1, 4.1, 0.45);
+        F.fade(tl, [L.s2[0], L.s2[5]], 1, 4.4, 0.45);
         break;
       }
-      case 2: { // an antibody covers PD-1; the granules reach the contact; the cell dies; the T cell lets go
+      case 2: { // an antibody covers PD-1; the granules release at the contact; the cell dies; the T cell lets go
         F.fade(tl, L.s2, 0, 0, 0.3);
         F.fade(tl, E.tagB, 1, 0.1, 0.35);
         F.fade(tl, E.tagA, 0, 0.25, 0.3);
         // antibodies arrive from the upper right onto the free PD-1
-        const off = { x: E.G.rt * 0.7, y: -E.G.rt * 0.7 };
+        const off = { x: G.rt * 0.7, y: -G.rt * 0.7 };
         E.upper.forEach((q, k) => {
           tl.fromTo(q.yw, { x: off.x, y: off.y }, { x: 0, y: 0, duration: 0.8, ease: MV }, 0.3 + k * 0.15);
           F.fade(tl, q.yw, 1, 0.3 + k * 0.15, 0.4);
@@ -500,21 +636,25 @@ export default async function mount(fig, ctx) {
         tl.fromTo(E.yC, { x: off.x, y: off.y }, { x: 0, y: 0, duration: 0.8, ease: MV }, 1.5);
         F.fade(tl, E.yC, 1, 1.5, 0.4);
         // the granules move to the contact: two dock there, four behind them
-        E.grs.forEach((g, k) => tl.to(g, { x: E.grTo[k][0], y: E.grTo[k][1], duration: 0.8, ease: MV }, 2.4 + k * 0.05));
-        F.fade(tl, [E.grs[2], E.grs[5]], 0, 3.15, 0.25);
-        F.fade(tl, E.domes, 1, 3.1, 0.25);
-        // they release their contents: the cancer cell dies by apoptosis
-        F.fade(tl, E.domes, 0, 3.75, 0.4);
-        F.fade(tl, E.deadW, 1, 3.8, 0.7);
-        F.fade(tl, E.liveW, 0, 4.1, 0.6);
+        E.grs.forEach((g, k) => tl.to(g, { x: E.grTo[k][0], y: E.grTo[k][1], duration: 0.8, ease: MV }, 2.3 + k * 0.05));
+        F.fade(tl, [E.grs[2], E.grs[5]], 0, 3.05, 0.25);
+        F.fade(tl, E.domes, 1, 3.0, 0.25);
+        // they release their contents into the gap, toward the cancer cell
+        E.spill.forEach((s, k) => {
+          F.fade(tl, s.g, 1, 3.3 + k * 0.08, 0.2);
+          s.dots.forEach((d, j) => tl.fromTo(d.c, { x: d.from[0], y: d.from[1], scale: 0.4, svgOrigin: `${d.c.getAttribute('cx')} ${d.c.getAttribute('cy')}` }, { x: 0, y: 0, scale: 1, duration: 0.55 + j * 0.12, ease: 'sine.out' }, 3.3 + k * 0.08));
+        });
+        // the cancer cell dies by apoptosis
+        F.fade(tl, E.deadW, 1, 3.95, 0.7);
+        F.fade(tl, E.liveW, 0, 4.25, 0.6);
         E.pinsC.forEach((q) => {
-          tl.to(q.w, { x: q.d[0], y: q.d[1], duration: 0.8, ease: MV }, 3.8);
-          tl.to(q.w, { autoAlpha: q.o ?? 0.5, duration: 0.6, ease: F.EASE.fade }, 3.9);
+          tl.to(q.w, { x: q.d[0], y: q.d[1], duration: 0.8, ease: MV }, 3.95);
+          tl.to(q.w, { autoAlpha: q.o ?? 0.5, duration: 0.6, ease: F.EASE.fade }, 4.05);
         });
         // the T cell lets go, intact; the "+" ends with the contact
-        tTo(tl, E.tLift, 4.6, 0.8);
-        F.fade(tl, E.ringG, 0, 4.6, 0.35);
-        F.fade(tl, L.s3, 1, 5.2, 0.5);
+        tTo(tl, E.tLift, 4.75, 0.8);
+        F.fade(tl, E.ringG, 0, 4.75, 0.35);
+        F.fade(tl, L.s3, 1, 5.35, 0.5);
         break;
       }
       default: break;
