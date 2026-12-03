@@ -64,6 +64,11 @@ export function namer(ctx, { onChange = null, chars = null, pad = 4, minHit = 24
   let current = null, pinned = false, still = null;
   let tabDir = 0;   // +1 / -1 while a Tab / Shift+Tab is moving the focus (order only)
   const recs = new Map();
+  // Entities registered and not measured yet. Their boxes are read together, by the next sync() or at
+  // the end of the task that registered them: reading each one in add() would force a layout per
+  // entity while the scene is still being drawn.
+  const pending = [];
+  let flushQueued = false;
   const api = {
     get current() { return current; },
     get pinned() { return !!current && pinned; },
@@ -121,46 +126,52 @@ export function namer(ctx, { onChange = null, chars = null, pad = 4, minHit = 24
       }
       return api;
     },
-    reset() { hide(); recs.clear(); layer = null; stopStill(); },
+    reset() { hide(); recs.clear(); pending.length = 0; layer = null; stopStill(); },
     add(node, spec) {
       if (!node) return null;
       const id = `n${++seq}`;
       const rec = { id, node, pad, ...spec };
-      rec.box = localBox(node);
+      rec.box = null;
       node.classList.add('fk-hit');   // figures.css gives it the pointer cursor
       node.setAttribute('data-fk-name', id);
-      if (rec.box) { makePad(rec); placePad(rec, false); }   // the whole box for now: sync() fits it to what shows
+      // the pad takes its place now, after what is drawn so far; its shape waits for the box (flush)
+      if (drawnIn(node)) makePad(rec);
       recs.set(id, rec);
       nesting(rec);
+      pending.push(rec);
+      if (!flushQueued) { flushQueued = true; queueMicrotask(flush); }
       return rec;
     },
     show: (x, o) => show(typeof x?.id === 'string' && recs.has(x.id) ? x : recFrom(x), o || {}),
     hide: () => hide(),
     sync() {
+      flush();
       const seen = new Set();
-      // every box first: a pad is cut by the boxes of the entities round it
-      for (const rec of recs.values()) {
+      const all = [...recs.values()];
+      // Reads first, writes last, so the browser lays the scene out once. Every box first: a pad is cut
+      // by the boxes of the entities round it.
+      for (const rec of all) {
         rec.vis = rec.node.isConnected && visible(rec.node);   // a removed entity never takes its kind's stop
         measure(rec);   // hidden entities too, so a pad depends on the state, not on the path to it
       }
-      for (const rec of recs.values()) {
-        const vis = rec.vis;
-        placePad(rec);
-        nesting(rec);
-        rec.stop = vis && !rec.gone && !seen.has(rec.kind ?? rec.id);
+      const shapes = all.map((rec) => padShape(rec, rec.vis));
+      for (const rec of all) nesting(rec);
+      all.forEach((rec, i) => {
+        writePad(rec, shapes[i], true);
+        rec.stop = rec.vis && !rec.gone && !seen.has(rec.kind ?? rec.id);
         if (rec.stop) {
           seen.add(rec.kind ?? rec.id);
-          rec.node.setAttribute('tabindex', '0');
-          rec.node.setAttribute('role', 'button');
-          rec.node.setAttribute('aria-label', read(rec.label) || read(rec.name));
+          attr(rec.node, 'tabindex', '0');
+          attr(rec.node, 'role', 'button');
+          attr(rec.node, 'aria-label', read(rec.label) || read(rec.name));
         } else {
-          rec.node.removeAttribute('tabindex'); rec.node.removeAttribute('role'); rec.node.removeAttribute('aria-label');
+          attr(rec.node, 'tabindex', null); attr(rec.node, 'role', null); attr(rec.node, 'aria-label', null);
         }
-      }
+      });
       // An entity with other stops inside it is a group that takes focus, not a button: what a button
       // contains is presentational to assistive technology, which would lose the names inside it.
-      const stops = [...recs.values()].filter((r) => r.stop);
-      for (const rec of stops) if (stops.some((o) => o !== rec && rec.node.contains(o.node))) rec.node.setAttribute('role', 'group');
+      const stops = all.filter((r) => r.stop);
+      for (const rec of stops) if (stops.some((o) => o !== rec && rec.node.contains(o.node))) attr(rec.node, 'role', 'group');
       if (current && !shown(current)) hide();
       return api;
     },
@@ -396,10 +407,28 @@ export function namer(ctx, { onChange = null, chars = null, pad = 4, minHit = 24
     }
     return out;
   }
+  /**
+   * Measure the entities registered since the last flush, all reads before any write: each one's box as
+   * drawn now, and its pad (made in add()) set to that whole box for now; sync() fits it to what shows.
+   * A pad made for a group whose drawn parts have no extent yet is taken out again, to be made when
+   * something in it first shows.
+   */
+  function flush() {
+    flushQueued = false;
+    if (!pending.length) return;
+    const list = pending.splice(0).filter((rec) => recs.get(rec.id) === rec);
+    const boxes = list.map((rec) => localBox(rec.node));
+    list.forEach((rec, i) => {
+      rec.box = boxes[i];
+      if (!rec.box && rec.hit) { rec.hit.remove(); rec.hit = null; }
+      if (rec.box) placePad(rec, false);
+    });
+  }
   /** refit the entity's box (and its hit pad) to what is shown inside it now */
   function fit(rec) { measure(rec); placePad(rec); }
   /** the entity's box, what is shown inside it now; and that box, padded, in root units (rec.rb) */
   function measure(rec) {
+    if (pending.length) flush();
     const b = shownBox(rec.node);
     // a group with drawn parts, none of which shows now: it answers nothing until one shows again
     // (a shape named itself has no parts to measure and keeps its own box)
@@ -445,16 +474,23 @@ export function namer(ctx, { onChange = null, chars = null, pad = 4, minHit = 24
   }
   function placePad(rec, fitted = true) {
     if (!rec.hit) return;
-    const b = rec.box;
-    if (!b) { rec.hit.setAttribute('d', ''); rec.hit.setAttribute('visibility', 'hidden'); return; }
-    const B = padBox(rec), { x, y, w, h } = B;
     // a pad answers only for an entity that is shown: one faded out by opacity alone would otherwise
     // keep the pointer from what lies under it. Only a pad that answers is cut for its neighbours.
-    const on = fitted && rec.node.isConnected && visible(rec.node);
-    rec.hit.setAttribute('d', (on && !rec.at && cutPad(rec, B)) || `M${fx(x)},${fx(y)}h${fx(w)}v${fx(h)}h${fx(-w)}Z`);
-    if (!fitted) return;
-    if (on) rec.hit.removeAttribute('visibility');
-    else rec.hit.setAttribute('visibility', 'hidden');
+    const on = fitted && !!rec.box && rec.node.isConnected && visible(rec.node);
+    writePad(rec, padShape(rec, on), fitted);
+  }
+  /** the pad's path (reads only): { d, on }, or null for an entity without a pad */
+  function padShape(rec, on) {
+    if (!rec.hit) return null;
+    if (!rec.box) return { d: '', on: false, none: true };
+    const B = padBox(rec), { x, y, w, h } = B;
+    return { d: (on && !rec.at && cutPad(rec, B)) || `M${fx(x)},${fx(y)}h${fx(w)}v${fx(h)}h${fx(-w)}Z`, on };
+  }
+  function writePad(rec, s, fitted) {
+    if (!s) return;
+    attr(rec.hit, 'd', s.d);
+    if (s.none) attr(rec.hit, 'visibility', 'hidden');
+    else if (fitted) attr(rec.hit, 'visibility', s.on ? null : 'hidden');
   }
   function rootBox(rec) {
     fit(rec);
@@ -504,6 +540,21 @@ function beside(node, B, pad, minHit, others) {
   let n = open0;   // the disputed cells no part holds yet
   // every disputed cell whose centre passes `inside`, among those the box x0..x1, y0..y1 touches, is held
   const mark = (x0, y0, x1, y1, inside) => each(x0, y0, x1, y1, (k, gx, gy) => { if (grid[k] === 1 && inside(gx, gy)) { grid[k] = 2; n--; } });
+  // how far (x, y) is from the centre of the nearest cell still disputed
+  let openList = null;
+  const nearestOpen = (x, y) => {
+    if (!openList) { openList = []; for (let k = 0; k < grid.length; k++) if (grid[k] === 1) openList.push(k); }
+    let best = Infinity, w = 0;
+    for (let q = 0; q < openList.length; q++) {
+      const k = openList[q];
+      if (grid[k] !== 1) continue;
+      openList[w++] = k;
+      const dd = Math.hypot(B.x + ((k % nx) + 0.5) * cw - x, B.y + (Math.floor(k / nx) + 0.5) * ch - y);
+      if (dd < best) best = dd;
+    }
+    openList.length = w;
+    return best;
+  };
   const pt = node.ownerSVGElement?.createSVGPoint?.();
   const leaf = (el2, m) => {
     let b;
@@ -519,17 +570,37 @@ function beside(node, B, pad, minHit, others) {
     // (a path of many pieces, a stipple or a row of beads, is a region: its box serves, and measuring
     // along it would cost far more than it is worth)
     if (large && pt && el2.isPointInFill && el2.getTotalLength && !(el2.tagName === 'path' && /[Mm][^Mm]*[Mm]/.test(el2.getAttribute('d') || ''))) {
-      let hits = 0, len = 0;
+      let hits = 0, len = 0, along = null;
       try {
         for (const u of [0.25, 0.5, 0.75]) for (const v of [0.25, 0.5, 0.75]) { pt.x = b.x + u * b.width; pt.y = b.y + v * b.height; if (el2.isPointInFill(pt)) hits++; }
-        if (hits < 5) len = el2.getTotalLength();
+        if (hits < 5) { along = outline(el2); len = along.len; }
       } catch { hits = 9; }
       if (hits < 5 && len > 0) {
         const sw = (parseFloat(getComputedStyle(el2).strokeWidth) || 0) * k;
         const R = Math.max(sw / 2 + pad, minHit / 2) + 0.71 * c, steps = Math.min(400, Math.max(1, Math.ceil((len * k) / (0.75 * c))));
-        for (let i = 0; i <= steps; i++) {
-          const lp = el2.getPointAtLength((len * i) / steps), [px, py] = to(lp.x, lp.y);
+        // Samples at equal steps along the outline. Each read from the browser costs a walk along the
+        // path, so they are cached per path and read only where they can still hold a cell: sample i
+        // lies within the arc between it and a sample already read (stretched by the frame, plus a
+        // little for the browser's flattening of curves), so while the nearest disputed cell is farther
+        // than that from the read one, i cannot hold it and is not read. Every fourth sample first, then
+        // every second, then the rest: the cells held are the same as if every sample were read.
+        const kx = stretch(m), step = len / steps, got = new Array(steps + 1);
+        const read1 = (i) => {
+          const lp = along.at(i, steps), q = to(lp[0], lp[1]), [px, py] = q;
+          got[i] = q;
           mark(px - R, py - R, px + R, py + R, (gx, gy) => Math.hypot(gx - px, gy - py) <= R);
+        };
+        const outOfReach = (i) => {
+          for (let d = 1; d <= steps; d++) {
+            const c = i - d >= 0 && got[i - d] ? i - d : i + d <= steps && got[i + d] ? i + d : -1;
+            if (c < 0) continue;
+            return ((nearestOpen(got[c][0], got[c][1]) - R - 0.5) / kx - 2) / (step * 1.02) > d;
+          }
+          return false;
+        };
+        for (const stride of [4, 2, 1]) {
+          for (let i = 0; i <= steps && n; i += stride) if (!got[i] && !outOfReach(i)) read1(i);
+          if (!n) break;
         }
         return;
       }
@@ -584,8 +655,52 @@ function beside(node, B, pad, minHit, others) {
   return d || null;
 }
 
+/** the largest stretch of a 2D matrix (its larger singular value) */
+function stretch(m) {
+  const s = m.a * m.a + m.b * m.b + m.c * m.c + m.d * m.d, det = m.a * m.d - m.b * m.c;
+  return Math.sqrt((s + Math.sqrt(Math.max(0, s * s - 4 * det * det))) / 2) || 1;
+}
+// a path's length and its points at equal steps, per path data: the same outline is often drawn more
+// than once (a solid's body, lit face and contour) and fitted again at every sync
+const OUTLINES = new Map();
+/** { len, at(i, steps) → [x, y] }: the point at len · i / steps along `el`, read once per path */
+function outline(el) {
+  const d = el.tagName.toLowerCase() === 'path' ? el.getAttribute('d') : null;
+  let o = d != null ? OUTLINES.get(d) : null;
+  if (!o) {
+    o = { len: el.getTotalLength(), by: new Map() };
+    if (d != null) { if (OUTLINES.size >= 256) OUTLINES.clear(); OUTLINES.set(d, o); }
+  }
+  return {
+    len: o.len,
+    at(i, steps) {
+      let pts = o.by.get(steps);
+      if (!pts) { pts = []; o.by.set(steps, pts); }
+      let p = pts[i];
+      if (!p) { const q = el.getPointAtLength((o.len * i) / steps); p = pts[i] = [q.x, q.y]; }
+      return p;
+    },
+  };
+}
+
 function localBox(node) {
   try { const b = node.getBBox(); return b && (b.width || b.height) ? { x: b.x, y: b.y, width: b.width, height: b.height } : null; } catch { return null; }
+}
+/** set (or, for null, remove) an attribute only when it changes, so a sync that changes nothing lays nothing out again */
+function attr(node, name, v) {
+  if (v == null) { if (node.hasAttribute(name)) node.removeAttribute(name); } else if (node.getAttribute(name) !== v) node.setAttribute(name, v);
+}
+const GEOM = 'path, circle, ellipse, rect, line, polyline, polygon, text, image, use, foreignObject';
+const NOT_DRAWN = new Set(['clippath', 'defs', 'mask', 'pattern', 'marker', 'symbol', 'lineargradient', 'radialgradient', 'filter']);
+/** whether a group holds a shape outside its defs and clip paths (where add() puts a pad), read from the DOM without a layout */
+function drawnIn(node) {
+  if (node.tagName.toLowerCase() !== 'g') return false;
+  for (const e of node.querySelectorAll(GEOM)) {
+    let ok = true;
+    for (let p = e.parentNode; p && p !== node; p = p.parentNode) if (NOT_DRAWN.has(p.tagName.toLowerCase())) { ok = false; break; }
+    if (ok) return true;
+  }
+  return false;
 }
 
 // what a hit pad never fits: other pads, and parts that draw nothing themselves

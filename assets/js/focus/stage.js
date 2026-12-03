@@ -76,6 +76,12 @@ export async function focusStage(ctx, { layouts, draw, onLayout = null, pick = n
     if (relayout || force) {
       current = name;
       for (const c of [...root.childNodes]) if (c !== root.defs) c.remove();
+      // The text scale (--u: user units per CSS px, ctx.refreshTextScale), as it will read once
+      // the stage takes this layout's shape, set while the root is empty: set after the draw, a new value
+      // restyles everything drawn. Only at 1 or under, where every size that scales by it (the .t-*
+      // classes) stays at its floor, so the scene draws and measures exactly as it would without it.
+      const u = (1 / f.s).toFixed(3), u0 = root.style.getPropertyValue('--u');
+      if (+u <= 1 && (!u0 || +u0 <= 1)) root.style.setProperty('--u', u);
       resetIds(root);
       names?.reset();
       const [bx0, bx1] = bleed(L);
@@ -90,7 +96,11 @@ export async function focusStage(ctx, { layouts, draw, onLayout = null, pick = n
     if (changed && onLayout) onLayout({ name, ...L });
   }
   render(true);
-  ctx.onResize(() => render(false));
+  // ctx.onResize calls its handler at once, at the width just drawn at: that call would change nothing
+  // (the same layout, viewBox, shape and text scale) and only lay the page out again, so it is skipped
+  let now = true;
+  ctx.onResize(() => { if (now) return; render(false); });
+  now = false;
   window.__fk = Object.assign(window.__fk || {}, { audit });
   return st;
 }

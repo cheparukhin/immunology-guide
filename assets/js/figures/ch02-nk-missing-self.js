@@ -416,7 +416,7 @@ export default async function mount(fig, ctx) {
     const tKey = type === 'cancer' ? null : type;
     nm(tc.grp.parentNode, 'target', tKey || 'cancerKept', { fill: T(ent), name: TYPE[type].name, label: `The target: ${TYPE[type].name}`, gloss: () => NAMES[type === 'cancer' ? (M.nM === 0 ? 'cancerEmpty' : 'cancerKept') : M.nM === 0 ? `${type}Empty` : type][1] });
     nm(dead, 'dead', type === 'infected' ? 'deadInfected' : 'dead', { fill: T(ent) });
-    gsap.set(dead, { autoAlpha: 0 });
+    F.setAutoAlpha(dead, 0);   // gsap.set's write, without its read
 
     // the NK cell: one wrapper moved when it leaves; the docked body cross-fades to a round one
     const gap = C.gap, nr = C.nr;
@@ -426,7 +426,7 @@ export default async function mount(fig, ctx) {
     const dk = dockedNK(docked, { x: nkX, y: nkY, r: nr, on: tc, pol: 90, gap });
     // once it has decided, the NK cell is context: the outcome is the target's
     F.nkCell(round, { x: nkX, y: nkY - nr * 0.12, r: nr * 0.96, seed: 5, emph: 'context' });
-    gsap.set(round, { autoAlpha: 0 });
+    F.setAutoAlpha(round, 0);
     // granules in two poses: scattered (deciding) and massed at the contact (killing)
     const grR = Math.max(2.4, nr * 0.1);
     const POSE = {
@@ -437,7 +437,7 @@ export default async function mount(fig, ctx) {
     const grs = POSE.scat.map(() => { const q = g(grG); F.granule(q, { x: 0, y: 0, r: grR }); return q; });
     const face = dk.faceDist;
     const domes = [-0.2, 0.2].map((u) => { const q = g(docked); F.granule(q, { x: nkX + u * nr, y: nkY + face - 1.6, r: grR * 1.15, docked: true, dir: 1 }); return q; });
-    gsap.set(domes, { autoAlpha: 0 });
+    F.setAutoAlpha(domes, 0);
     const placeGr = (pose) => grs.forEach((q, i) => { const [u, v] = POSE[pose][i]; gsap.set(q, { x: nkX + u * nr, y: nkY + v * nr }); });
     placeGr('scat');
     nm(nkWrap, 'nk', 'nk', { fill: T('nk'), gloss: () => NAMES[S.decided === 'killed' ? 'nkLeft' : S.decided === 'spared' ? 'nkSpared' : 'nk'][1] });
@@ -520,7 +520,7 @@ export default async function mount(fig, ctx) {
         nm(dome, 'granule', 'granule', { fill: ROLE.pay.text });
         nm(pay, 'payload', 'payload', { fill: ROLE.pay.text, pad: 6 });
         nm(perf, 'payload', 'payload', { fill: ROLE.pay.text, pad: 6 });
-        gsap.set([dome, pay, perf], { autoAlpha: 0 });
+        F.setAutoAlpha([dome, pay, perf], 0);   // gsap.set's write, without its read
         E.stations[i] = { i, row, cx, kx, gx, K, Nk, Mh, Mi, mhcG, micaG, cK, cN, chK, chN, dome, pay, perf, yChip };
       }
       nkSides.push(nkS); bondGs.push(bonds); killGs.push(killG);
@@ -537,7 +537,7 @@ export default async function mount(fig, ctx) {
     // bare cone to the target's top (spared) or the dying target's (killed)
     E.conn = connect(mid, E.src, A.box);
     E.connOff = { spared: connect(mid, E.src, A.box, { ring: false }), killed: connect(mid, E.srcDead, A.box, { ring: false }) };
-    gsap.set(Object.values(E.connOff), { autoAlpha: 0 });
+    F.setAutoAlpha(Object.values(E.connOff), 0);
     // the receptors' names and what each reads, one per kind of signal: above the window (leaders
     // drop through the free column beside the station), or in the first row's NK band on tablets
     // and phones. Inhibitory on the left, activating on the right, as in every station and on the
@@ -613,8 +613,8 @@ export default async function mount(fig, ctx) {
     const bottom = Math.min(colsGo, M.nL + 2);
     goList.splice(bottom - 2, 0, { sign: 1, everyday: true }, { sign: 1, everyday: true });
     put(B.pans[1], goList, rG, colsGo);
-    gsap.set(B.pans[0].sub[0], { autoAlpha: M.nM ? 1 : 0 });
-    gsap.set(B.pans[1].sub[1], { autoAlpha: M.nL ? 1 : 0 });
+    F.setAutoAlpha(B.pans[0].sub[0], M.nM ? 1 : 0);
+    F.setAutoAlpha(B.pans[1].sub[1], M.nL ? 1 : 0);
     // the counts over the pans
     const Bg = B.G, cx = B.cx, hx = B.half;
     B.cntG.replaceChildren();
@@ -634,9 +634,12 @@ export default async function mount(fig, ctx) {
     M = model(S.win, S.flags);
     if (!E) return;
     const dur = instant || ctx.reducedMotion ? 0 : F.DUR.quick;
-    const vis = (els, on) => { for (const e of [].concat(els)) if (e) gsap.to(e, { autoAlpha: on ? 1 : 0, duration: dur, overwrite: true }); };
+    // at once (dur 0): what the zero-length tween does (it kills the target's other tweens, overwrite: true,
+    // and writes), without its read of the current value (F.setAutoAlpha)
+    const to = (e, v) => { if (dur) gsap.to(e, { autoAlpha: v, duration: dur, overwrite: true }); else { gsap.killTweensOf(e); F.setAutoAlpha(e, v); } };
+    const vis = (els, on) => { for (const e of [].concat(els)) if (e) to(e, on ? 1 : 0); };
     // a receptor that holds its partner is signalling: the subject; one with nothing to read is faint
-    const emph = (e, on) => gsap.to(e, { autoAlpha: on ? 1 : F.EMPH.faint, duration: dur, overwrite: true });
+    const emph = (e, on) => to(e, on ? 1 : F.EMPH.faint);
     for (const s of E.stations) {
       const m = hasM(s.i, M.nM), l = hasL(s.i, M.nL);
       vis(s.mhcG, m); vis(s.cK, m); vis(s.chK.on, m); vis(s.chK.off, !m); emph(s.K.grp, m);
@@ -746,17 +749,17 @@ export default async function mount(fig, ctx) {
     S.decided = null;
     if (!E) return;
     gsap.set(E.nkWrap, { x: 0, y: 0 });
-    gsap.set(E.docked, { autoAlpha: 1 });
-    gsap.set(E.round, { autoAlpha: 0 });
-    gsap.set(E.domes, { autoAlpha: 0 });
+    F.setAutoAlpha(E.docked, 1);
+    F.setAutoAlpha(E.round, 0);
+    F.setAutoAlpha(E.domes, 0);
     E.placeGr('scat');
-    gsap.set(E.alive, { autoAlpha: 1 });
-    gsap.set(E.dead, { autoAlpha: 0 });
+    F.setAutoAlpha(E.alive, 1);
+    F.setAutoAlpha(E.dead, 0);
     gsap.set(E.nkSides, { y: 0 });
-    gsap.set(E.bondGs, { autoAlpha: 1 });
-    gsap.set(E.conn, { autoAlpha: 1 });
-    gsap.set(Object.values(E.connOff), { autoAlpha: 0 });
-    for (const s of E.stations) gsap.set([s.dome, s.pay, s.perf], { autoAlpha: 0 });
+    F.setAutoAlpha(E.bondGs, 1);
+    F.setAutoAlpha(E.conn, 1);
+    F.setAutoAlpha(Object.values(E.connOff), 0);
+    for (const s of E.stations) F.setAutoAlpha([s.dome, s.pay, s.perf], 0);
   }
   /** the decision's timeline, built from the docked state */
   function build(v) {

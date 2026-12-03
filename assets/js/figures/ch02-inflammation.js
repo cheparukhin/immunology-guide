@@ -1193,7 +1193,11 @@ export default async function mount(fig, ctx) {
 
     // ---- signals (kept clear of the labels shown while they are)
     const OL = overviewLabels(G);
-    const boxes = OL.map((list) => list.filter((o) => !o.caps).map((o) => F.measureLabel(labs, { x: o.at[0], y: o.at[1], anchor: o.anchor || 'start', name: o.name, gloss: o.gloss })));
+    // every block measured in one pass (F.labels with measure: true is measureLabel for many)
+    const mItems = OL.map((list) => list.filter((o) => !o.caps).map((o) => [labs, { x: o.at[0], y: o.at[1], anchor: o.anchor || 'start', name: o.name, gloss: o.gloss, to: null, measure: true }]));
+    const mBoxes = F.labels(mItems.flat()).map((r) => r.box);
+    let mk = 0;
+    const boxes = mItems.map((list) => list.map(() => mBoxes[mk++]));
     const clearOf = (steps, pad = 6) => (x, y) => !steps.some((i) => boxes[i].some((b) => x > b.x0 - pad && x < b.x1 + pad && y > b.y0 - pad && y < b.y1 + pad));
     const sg = signals;
     const rnd = F.rng(17);
@@ -1322,14 +1326,16 @@ export default async function mount(fig, ctx) {
     }
 
     // ---- overview labels, per step
+    const B = F.labelBatch();   // measured in one pass
     OL.forEach((list, i) => {
       const lg = g(labs);
       for (const o of list) {
         if (o.caps) { F.caps(lg, o.at[0], o.at[1], o.caps, { anchor: o.anchor, fill: o.fill }); continue; }
-        F.label(lg, { x: o.at[0], y: o.at[1], anchor: o.anchor || 'start', name: o.name, gloss: o.gloss, fill: o.fill, to: o.to });
+        B.add(lg, { x: o.at[0], y: o.at[1], anchor: o.anchor || 'start', name: o.name, gloss: o.gloss, fill: o.fill, to: o.to });
       }
       V(lg, on(i), 0.9);
     });
+    B.end();
 
     // ---- the clock
     e.clock = F.clock(hud, { x: G.clock[0], y: G.clock[1], value: CLOCK[stepIdx()] });
@@ -1342,7 +1348,7 @@ export default async function mount(fig, ctx) {
   function reset() {
     if (!E) return;
     names.hide();
-    for (const v of E.T.vis) gsap.set(v.node, { autoAlpha: v.f(-1) });
+    for (const v of E.T.vis) F.setAutoAlpha(v.node, v.f(-1));   // gsap.set's write, without its read
     for (const t of E.T.tr) gsap.set(t.node, { attr: { transform: t.f(-1) } });
     for (const a of E.T.at) gsap.set(a.node, { attr: a.f(-1) });
   }

@@ -433,8 +433,9 @@ export default async function mount(fig, ctx) {
     if (a.st === 0) { a.dw -= dt; if (a.dw <= 0 && t >= SETTLE) a.st = 4; }
     return 0;
   }
-  /** run the seeded crowd ahead (no drawing): every cell's first contact, the match, one cell to follow */
-  function planRun(seed, t0) {
+  /** run the seeded crowd ahead (no drawing): every cell's first contact, the match, one cell to follow.
+   *  A generator that pauses every 30 steps, so newRun() can run it in idle moments. */
+  function* planSteps(seed, t0) {
     const sim = makeAgents(seed);
     const n = sim.length, steps = Math.round(LOOK / DT);
     const first = new Float64Array(n).fill(-1), firstCount = new Int32Array(n);
@@ -450,6 +451,7 @@ export default async function mount(fig, ctx) {
         if (was === 1 && a.st === 2) { const c = touches[i][touches[i].length - 1]; if (c) c[1] = s; }
       }
       if (s % SAMPLE === 0) { const k = (s / SAMPLE) * n * 2; for (let i = 0; i < n; i++) { pos[k + i * 2] = sim[i].x; pos[k + i * 2 + 1] = sim[i].y; } }
+      if (s % 30 === 0) yield;
     }
     const stayed = (i, tt) => sim[i].firstExit < 0 || sim[i].firstExit - t0 > tt;
     const R = rng(seed * 31 + 5);
@@ -503,12 +505,19 @@ export default async function mount(fig, ctx) {
 
   function newRun(seed, t0) {
     runSeed = seed;
-    const plan = planRun(seed, t0);
+    // The plan (the match, the cell to follow) is first read once the run moves, the match is asked for
+    // or a still is shown: it runs ahead in idle moments meanwhile, and is finished at once if read before.
+    run?.planner?.cancel();
+    const it = planSteps(seed, t0);
+    let plan = null;
+    const planner = F.later(() => { const r = it.next(); if (r.done) plan = r.value; return r.done; });
+    const need = () => { if (!plan) planner.flush(); return plan; };
     const agents = makeAgents(seed);
     const ringPool = Array.from({ length: RINGS }, () => ({ kind: 'ring', x: 0, y: 0, e: 1, alpha: 0, hidden: true, life: 0, cell: null }));
     run?.matchTl?.kill();
     run = {
-      seed, t0, step: 0, t: t0, agents, ringPool, list: agents.concat(ringPool), plan, M: plan.M, follow: plan.follow,
+      seed, t0, step: 0, t: t0, agents, ringPool, list: agents.concat(ringPool), planner,
+      get plan() { return need(); }, get M() { return need().M; }, get follow() { return need().follow; },
       contacts: 0, found: false, revealed: false, still: false, foundAfter: 0, trail: [], matchTl: null, held: null,
     };
     run.tick = fixedStep(stepAll, { dt: DT, max: 48 });
@@ -950,14 +959,16 @@ export default async function mount(fig, ctx) {
     let moving = false;
     if (dt == null || RM()) eCrowd = want;
     else if (Math.abs(want - eCrowd) > 0.005) { eCrowd += (want - eCrowd) * (1 - Math.exp(-dt * 4)); moving = true; } else eCrowd = want;
-    const fol = r.follow, fi = fol?.i ?? -1;
+    // before the run first moves the followed cell is not out yet (its walk starts 300 steps in at the
+    // earliest), so the plan is not needed to know it
+    const fol = r.step === 0 && !r.planner.done ? null : r.follow, fi = fol?.i ?? -1;
     const folOn = fol && !r.revealed && !r.found && r.step >= fol.steps[0] - TRACK_EVERY && r.step <= fol.steps[fol.steps.length - 1] + 40;
     for (let i = 0; i < r.agents.length; i++) {
       const a = r.agents[i];
       let al = Math.min(1, (r.t - a.born) / FADE_IN);
       if (a.st === 4) al = Math.min(al, (Math.hypot(a.x - G.exit[0], a.y - G.exit[1]) - EXIT_R) / 34);
       a.alpha = clamp(al, 0, 1);
-      a.hidden = (i === r.M && (r.found || r.revealed)) || a.alpha <= 0.02;
+      a.hidden = ((r.found || r.revealed) && i === r.M) || a.alpha <= 0.02;
       a.e = i === fi && folOn ? 2 : eCrowd;
     }
     for (const q of r.ringPool) {
@@ -985,7 +996,7 @@ export default async function mount(fig, ctx) {
 
   // ---- the followed cell's positions, drawn as they happen (a record of its walk)
   function updateTrack() {
-    const fol = run.follow;
+    const fol = run.step === 0 && !run.planner.done ? null : run.follow;   // (syncAgents)
     if (!E.trackHit) {
       E.trackHit = el('path', { d: '', fill: 'none', stroke: 'transparent', 'stroke-width': 14, 'pointer-events': 'stroke' }, E.trackG);
       names.add(E.trackHit, nameOf('track', INK.type, { pad: 0 }));

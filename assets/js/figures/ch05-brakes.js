@@ -388,7 +388,7 @@ export default async function mount(fig, ctx) {
   /** a step label: drawn once, hidden, shown by the states that list it */
   function stepLabel(e, key, p, opts) {
     if (!opts) return null;
-    const lb = F.label(p, opts);
+    const lb = e.labBatch ? e.labBatch.add(p, opts) : F.label(p, opts);   // in a batch: measured at its end()
     F.setAlpha(lb.grp, 0);
     e.labels[key] = lb.grp;
     return lb;
@@ -501,6 +501,7 @@ export default async function mount(fig, ctx) {
     // labels
     const Lb = N.lab, tl = e.labs;
     const cd4t = F.tone('cd4').text;
+    e.labBatch = F.labelBatch();   // these blocks measured in one pass
     stepLabel(e, 'dc', tl, Lb.dc && { x: Lb.dc.x, y: Lb.dc.y, name: 'Dendritic cell', gloss: Lb.dc.gloss, fill: F.tone('dc').text, anchor: Lb.dc.anchor || 'start', to: (b) => nearArm(dc, b) });
     const cl = e.clones.map((w, i) => [...N.clones[i], N.cR]);
     stepLabel(e, 'clones1', tl, { x: Lb.clones1.x, y: Lb.clones1.y, name: '8 copies', gloss: Lb.clones1.gloss, fill: cd4t, to: F.nearestClear(cl) });
@@ -521,6 +522,7 @@ export default async function mount(fig, ctx) {
     organLab('heart', Lb.heart, [bm.at.heart[0] + 14 * N.body.s, bm.at.heart[1] - 12 * N.body.s]);
     organLab('liver', Lb.liver, [bm.at.liver[0] - 24 * N.body.s, bm.at.liver[1] + 10 * N.body.s]);
     organLab('pancreas', Lb.pancreas, [bm.at.pancreas[0] + 22 * N.body.s, bm.at.pancreas[1] + 4 * N.body.s]);
+    e.labBatch.end(); e.labBatch = null;
   }
   // a dendritic cell's leader target: the process tip nearest the label
   function nearArm(dc, b) {
@@ -789,7 +791,7 @@ export default async function mount(fig, ctx) {
   }
 
   // ================================================================ states
-  const show = (els, v) => { for (const n of [els].flat()) if (n) gsap.set(n, { autoAlpha: v }); };
+  const show = (els, v) => { for (const n of [els].flat()) if (n) F.setAutoAlpha(n, v); };   // gsap.set's write, without its read
   const fade = (tl, els, v, at, d = F.DUR.fade) => F.fade(tl, [els].flat().filter(Boolean), v, at, d);
 
   /** the ledger to a state: chips and status lines crossfade, bars slide, the net marker moves */
@@ -834,18 +836,21 @@ export default async function mount(fig, ctx) {
   function reset() {
     if (!E) return;
     const N = E.G.node;
+    // the moved parts' transforms read first, from one layout (F.readTransforms); show() and the
+    // opacities below write as gsap.set does, without its read of the current value (F.setAutoAlpha)
+    F.readTransforms(gsap, [E.hWrap, ...E.clones, ...E.ctla4.map((c) => c.w), ...E.b7.map((b) => b.w), E.kWrap]);
     // node scene: the helper on its way, no clones yet, no knockout
     show([E.nodeG, E.capsule.grp, E.dc.grp, E.treg, ...E.dcB7], 1);
     gsap.set(E.hWrap, { x: E.dock[0] + N.hFrom[0], y: E.dock[1] + N.hFrom[1] });
     show(E.hNaive, 1); show(E.hAct, 0);
-    E.clones.forEach((w) => gsap.set(w, { autoAlpha: 0, x: 0, y: 0 }));
+    E.clones.forEach((w) => { gsap.set(w, { x: 0, y: 0 }); F.setAutoAlpha(w, 0); });
     show(E.koG, 1); show([...E.koCells, E.koArrow, E.bodyG, E.organT], 0);
     // node loupe: hidden until the contact; CD28 bound to every B7, no CTLA-4 yet
     show(E.nlG, 0);
     show(E.ring, 0);
     E.cd28.forEach((c) => { show(c.on, 0); show(c.off, 1); });
-    E.ctla4.forEach((c) => gsap.set(c.w, { autoAlpha: 0, x: 0, y: -E.G.nl.s * 3, scale: 1 }));
-    E.b7.forEach((b) => gsap.set(b.w, { autoAlpha: 1, x: b.x, y: 0, scale: 1 }));
+    E.ctla4.forEach((c) => { gsap.set(c.w, { x: 0, y: -E.G.nl.s * 3, scale: 1 }); F.setAutoAlpha(c.w, 0); });
+    E.b7.forEach((b) => { gsap.set(b.w, { x: b.x, y: 0, scale: 1 }); F.setAutoAlpha(b.w, 1); });
     show(E.endo, 0);
     // tissue: not yet
     show(E.tisG, 0); show(E.tlG, 0);

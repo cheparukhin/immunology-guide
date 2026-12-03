@@ -199,6 +199,13 @@ function at(series, x, log = false) {
   }
   return series[series.length - 1][1];
 }
+/** Math.hypot(dx, dy) < r, decided on the squared distance except where the two could disagree (the
+ *  model's placements and render() test it many thousand times) */
+function within(dx, dy, r) {
+  if (!(r > 0)) return Math.hypot(dx, dy) < r;
+  const d2 = dx * dx + dy * dy, r2 = r * r;
+  return d2 < r2 * (1 - 1e-9) || (d2 <= r2 * (1 + 1e-9) && Math.hypot(dx, dy) < r);
+}
 /** a tween that drives fn(p), p 0 → 1, on a stepper timeline (setters fire on seeks too) */
 function drive(tl, fn, { duration = 1, ease = 'none', pos } = {}) {
   let v = 0;
@@ -311,7 +318,7 @@ export default async function mount(fig, ctx) {
       for (let i = 0; slots.length < n + 8 && i < n * 12; i++) {
         const rad = sp * Math.sqrt(i + 0.6) * 1.06, a = i * GOLDEN + seed;
         const sx = x + Math.cos(a) * rad, sy = y + Math.sin(a) * rad;
-        if (!ok(sx, sy) || used.some((u) => Math.hypot(u[0] - sx, u[1] - sy) < u[2] * pack)) continue;
+        if (!ok(sx, sy) || used.some((u) => within(u[0] - sx, u[1] - sy, u[2] * pack))) continue;
         slots.push([sx, sy]);
       }
     }
@@ -380,7 +387,7 @@ export default async function mount(fig, ctx) {
         if (t && t % 2500 === 0) gapN *= 0.7;      // a crowded follicle packs a little tighter
         const a = R() * TAU, d = Math.sqrt(R()) * (f.r - G.rN - 1.5), x = f.x + Math.cos(a) * d, y = f.y + Math.sin(a) * d;
         if (inKeep(x, y, G.rN + 2) || !e.inNode(x, y, G.rN + LINE)) continue;
-        if (list.some((q) => Math.hypot(q.x - x, q.y - y) < 2 * G.rN + gapN)) continue;
+        if (list.some((q) => within(q.x - x, q.y - y, 2 * G.rN + gapN))) continue;
         if (e.medulla && Math.hypot(x - e.medulla[0], y - e.medulla[1]) < e.medulla[2] + G.rN) continue;
         list.push({ x, y });
       }
@@ -389,7 +396,7 @@ export default async function mount(fig, ctx) {
     for (const a of naive) {
       if (a.founder) used.push([a.x, a.y, G.rN + G.rF + 1.2]);    // the clones push other naive cells aside (render)
       if (a.founder) continue;
-      for (const [id, parts] of Object.entries(e.footprint)) if (parts.some(([x, y, r]) => Math.hypot(a.x - x, a.y - y) < r + G.rN + 1)) a.under = id;
+      for (const [id, parts] of Object.entries(e.footprint)) if (parts.some(([x, y, r]) => within(a.x - x, a.y - y, r + G.rN + 1))) a.under = id;
     }
     // first time: three clones from the A founders
     const famA = A_KEYS.map((_, j) => {
@@ -546,9 +553,9 @@ export default async function mount(fig, ctx) {
       const i0 = Math.floor(a.x / cs), j0 = Math.floor(a.y / cs);
       let hit = false;
       for (let i = i0 - 1; i <= i0 + 1 && !hit; i++) for (let j = j0 - 1; j <= j0 + 1 && !hit; j++) {
-        for (const ag of grid.get(`${i},${j}`) || []) if (Math.hypot(ag.x - a.x, ag.y - a.y) < G.rF + G.rN + 0.6) { hit = true; break; }
+        for (const ag of grid.get(`${i},${j}`) || []) if (within(ag.x - a.x, ag.y - a.y, G.rF + G.rN + 0.6)) { hit = true; break; }
       }
-      if (!hit) for (const m of memOn) if (Math.hypot(m.c.pos[0] - a.x, m.c.pos[1] - a.y) < G.rM + G.rN + 2) { hit = true; break; }
+      if (!hit) for (const m of memOn) if (within(m.c.pos[0] - a.x, m.c.pos[1] - a.y, G.rM + G.rN + 2)) { hit = true; break; }
       a.agent.hidden = hit;
     }
     // what the card counts: the drawn cells whose receptor fits the pathogen of this exposure
@@ -584,7 +591,11 @@ export default async function mount(fig, ctx) {
     }
     cr?.draw();
   }
-  const put = (o) => { Object.assign(S, o); render(); };
+  // while the stepper primes its timeline (every step rendered to its end and back to its start) the
+  // drawing would be redone at every step and none of it seen: S is kept and drawn once after (prime())
+  let priming = false, primed = false;
+  const put = (o) => { Object.assign(S, o); if (priming) primed = true; else render(); };
+  const prime = (build) => { priming = true; try { build(); } finally { priming = false; } if (primed) { primed = false; render(); } };
 
   // ================================================================ drawing
   function draw(root, L) {
@@ -1274,54 +1285,59 @@ export default async function mount(fig, ctx) {
   function reset() {
     if (!E) return;
     const e = E;
+    // Every element moved below has its transform read first, from one layout (F.readTransforms), and
+    // every opacity is written as GSAP writes it (F.setAutoAlpha: visibility inherit, where setAlpha
+    // leaves it empty), so the steps' fades read their start from the element and not from a restyle
+    const fit = e.mag.fit, pl = e.mag.plasma, ag = e.mag.again, bc = e.mag.bact;
+    F.readTransforms(gsap, [...e.f.piecesA, ...e.f.piecesA2, ...e.f.bact, e.f.dc, ...e.f.plasma, ...pl.flying].map((q) => q.w)
+      .concat(fit.vir, fit.recs.map((r) => r.body), ag.vir, ag.recs.map((r) => r.w), ag.abs.map((a) => a.w), bc.bac, bc.recs.map((r) => r.w)));
     // field subjects: none yet
-    for (const q of [...e.f.piecesA, ...e.f.piecesA2, ...e.f.bact]) gsap.set(q.w, { x: q.s.from[0] - q.s.rest[0], y: q.s.from[1] - q.s.rest[1], autoAlpha: 0 });
-    gsap.set(e.f.dc.w, { x: e.f.dc.from[0] - e.f.dc.rest[0], y: e.f.dc.from[1] - e.f.dc.rest[1], autoAlpha: 0 });
-    for (const f of [...e.f.foundA, ...e.f.foundB]) { F.setAlpha(f.cell, 0); F.setAlpha(f.help, 0); F.setAlpha(f.w, 1); }
-    for (const q of e.f.plasma) gsap.set(q.w, { x: 0, y: 0, autoAlpha: 0 });
-    F.setAlpha(e.f.arrow, 0);
-    for (const m of [...e.mem, ...e.mem2]) { F.setAlpha(m.w, 0); F.setAlpha(m.live, 1); F.setAlpha(m.pale, 0); }
-    for (const c of [...e.clonesA, ...e.clonesA2, ...e.clonesB]) F.setAlpha(c.w, 0);
-    for (const s of e.srcs) F.setAlpha(s, 0);
-    F.setAlpha(e.srcs[0], 1);
+    for (const q of [...e.f.piecesA, ...e.f.piecesA2, ...e.f.bact]) { gsap.set(q.w, { x: q.s.from[0] - q.s.rest[0], y: q.s.from[1] - q.s.rest[1] }); F.setAutoAlpha(q.w, 0); }
+    gsap.set(e.f.dc.w, { x: e.f.dc.from[0] - e.f.dc.rest[0], y: e.f.dc.from[1] - e.f.dc.rest[1] }); F.setAutoAlpha(e.f.dc.w, 0);
+    for (const f of [...e.f.foundA, ...e.f.foundB]) { F.setAutoAlpha(f.cell, 0); F.setAutoAlpha(f.help, 0); F.setAutoAlpha(f.w, 1); }
+    for (const q of e.f.plasma) { gsap.set(q.w, { x: 0, y: 0 }); F.setAutoAlpha(q.w, 0); }
+    F.setAutoAlpha(e.f.arrow, 0);
+    for (const m of [...e.mem, ...e.mem2]) { F.setAutoAlpha(m.w, 0); F.setAutoAlpha(m.live, 1); F.setAutoAlpha(m.pale, 0); }
+    for (const c of [...e.clonesA, ...e.clonesA2, ...e.clonesB]) F.setAutoAlpha(c.w, 0);
+    for (const s of e.srcs) F.setAutoAlpha(s, 0);
+    F.setAutoAlpha(e.srcs[0], 1);
     // card and labels
-    for (const c of e.cards) F.setAlpha(c, 0);
-    for (const n of Object.values(e.lab)) if (n) F.setAlpha(n, 0);
-    F.setAlpha(e.lab.naive, 1);
+    for (const c of e.cards) F.setAutoAlpha(c, 0);
+    for (const n of Object.values(e.lab)) if (n) F.setAutoAlpha(n, 0);
+    F.setAutoAlpha(e.lab.naive, 1);
     // the magnifier: the fit scene, receptors waiting, no virus yet
-    const fit = e.mag.fit;
-    F.setAlpha(fit.scene, 1); F.setAlpha(fit.labs, 1);
-    gsap.set(fit.vir, { y: G.mag.h * 0.62, autoAlpha: 0 });
-    for (const r of fit.recs) { const [ux, uy] = [Math.cos(r.a * F.D2R), Math.sin(r.a * F.D2R)]; gsap.set(r.body, { x: ux * r.out1, y: uy * r.out1 }); F.setAlpha(r.body, 1); F.setAlpha(r.vm, 0); }
-    for (const k of ['tl2', 'yes', 'no', 'foot2']) F.setAlpha(e.magL[k], 0);
-    for (const k of ['tl1', 'one', 'none', 'foot']) F.setAlpha(e.magL[k], 1);
+    F.setAutoAlpha(fit.scene, 1); F.setAutoAlpha(fit.labs, 1);
+    gsap.set(fit.vir, { y: G.mag.h * 0.62 }); F.setAutoAlpha(fit.vir, 0);
+    for (const r of fit.recs) { const [ux, uy] = [Math.cos(r.a * F.D2R), Math.sin(r.a * F.D2R)]; gsap.set(r.body, { x: ux * r.out1, y: uy * r.out1 }); F.setAutoAlpha(r.body, 1); F.setAutoAlpha(r.vm, 0); }
+    for (const k of ['tl2', 'yes', 'no', 'foot2']) F.setAutoAlpha(e.magL[k], 0);
+    for (const k of ['tl1', 'one', 'none', 'foot']) F.setAutoAlpha(e.magL[k], 1);
     const tr = e.mag.tree;
-    F.setAlpha(tr.scene, 0); F.setAlpha(tr.labs, 0);
-    for (const c of tr.cols) { F.setAlpha(c.col, 0); F.setAlpha(c.num, 0); }
-    const pl = e.mag.plasma;
-    F.setAlpha(pl.scene, 0); F.setAlpha(pl.labs, 0);
-    for (const d of pl.docked) F.setAlpha(d, 0);
-    for (const f of pl.flying) gsap.set(f.w, { x: f.from[0], y: f.from[1], autoAlpha: 0 });
+    F.setAutoAlpha(tr.scene, 0); F.setAutoAlpha(tr.labs, 0);
+    for (const c of tr.cols) { F.setAutoAlpha(c.col, 0); F.setAutoAlpha(c.num, 0); }
+    F.setAutoAlpha(pl.scene, 0); F.setAutoAlpha(pl.labs, 0);
+    for (const d of pl.docked) F.setAutoAlpha(d, 0);
+    for (const f of pl.flying) { gsap.set(f.w, { x: f.from[0], y: f.from[1] }); F.setAutoAlpha(f.w, 0); }
     const ta = e.mag.tally;
-    F.setAlpha(ta.scene, 0); F.setAlpha(ta.labs, 0);
+    F.setAutoAlpha(ta.scene, 0); F.setAutoAlpha(ta.labs, 0);
     tallyAt(1);
-    for (const n of [ta.memL, ta.memG, ta.stL, ta.stG]) F.setAlpha(n, 0);
-    const ag = e.mag.again;
-    F.setAlpha(ag.scene, 0); F.setAlpha(ag.labs, 0);
+    for (const n of [ta.memL, ta.memG, ta.stL, ta.stG]) F.setAutoAlpha(n, 0);
+    F.setAutoAlpha(ag.scene, 0); F.setAutoAlpha(ag.labs, 0);
     gsap.set(ag.vir, { y: G.mag.h * 0.62 });
     for (const r of ag.recs) { const [ux, uy] = [Math.cos(r.a * F.D2R), Math.sin(r.a * F.D2R)]; gsap.set(r.w, { x: ux * r.out, y: uy * r.out }); }
     for (const a of ag.abs) { const [ux, uy] = [Math.cos(a.a * F.D2R), Math.sin(a.a * F.D2R)]; gsap.set(a.w, { x: ux * a.out, y: uy * a.out }); }
-    F.setAlpha([ag.l1, ag.l2], 0);
-    const bc = e.mag.bact;
-    F.setAlpha(bc.scene, 0); F.setAlpha(bc.labs, 0);
+    F.setAutoAlpha([ag.l1, ag.l2], 0);
+    F.setAutoAlpha(bc.scene, 0); F.setAutoAlpha(bc.labs, 0);
     gsap.set(bc.bac, { y: G.mag.h * 0.5 });
     for (const r of bc.recs) gsap.set(r.w, { y: -r.out });
-    F.setAlpha([bc.l1, bc.l2], 0);
+    F.setAutoAlpha([bc.l1, bc.l2], 0);
+    // the scenes' own titles and notes, shown with their scene: written at the 1 they are at, so the
+    // steps' fades of them read it from the element (opacity 1 is what they have, unwritten)
+    for (const n of [tr.t, tr.f1, tr.f2, pl.t, pl.l1, pl.l2, pl.f1, ta.t, ag.t, bc.t]) if (n && !n.style.opacity && !n.hasAttribute('opacity')) F.setAutoAlpha(n, 1);
     // charts
-    F.setAlpha(e.meas.p, 1); F.setAlpha(e.ill.p, 0);
-    F.setAlpha([e.meas.vPeak, e.meas.vMem], 0);
-    F.setAlpha([e.ill.lA, e.ill.lP, e.ill.lB], 0);
-    e.ill.wins.forEach((w, i) => F.setAlpha(w.wg, i === 0 ? 0.4 : i === 1 ? 1 : 0));
+    F.setAutoAlpha(e.meas.p, 1); F.setAutoAlpha(e.ill.p, 0);
+    F.setAutoAlpha([e.meas.vPeak, e.meas.vMem], 0);
+    F.setAutoAlpha([e.ill.lA, e.ill.lP, e.ill.lB], 0);
+    e.ill.wins.forEach((w, i) => F.setAutoAlpha(w.wg, i === 0 ? 0.4 : i === 1 ? 1 : 0));
     Object.assign(S, { step: 0, q: 1, p: 1 });
     render();
   }
@@ -1529,9 +1545,9 @@ export default async function mount(fig, ctx) {
     names,
     svg: { interactive: true, label: 'Figure 3.3: a lymph node whose B cells are selected by a pathogen, multiply, mostly die and leave memory cells, beside a magnified view and a chart' },
     draw: (root, L) => { draw(root, L); drawSources(E); },
-    onLayout: () => { names.hide(); stepper?.rebuild(); render(); names.sync(); },
+    onLayout: () => { names.hide(); prime(() => stepper?.rebuild()); render(); names.sync(); },
   });
-  stepper = ctx.ui.stepper({
+  prime(() => { stepper = ctx.ui.stepper({
     steps,
     reset,
     scene,
@@ -1541,7 +1557,7 @@ export default async function mount(fig, ctx) {
       { label: 'A new pathogen', short: 'New pathogen', steps: [6] },
     ],
     onChange() { names.hide(); render(); names.syncAfter(stepper); },
-  });
+  }); });
   names.sync();
   if (/[?&]cs-debug/.test(location.search)) fig.__cs = { get E() { return E; }, get cr() { return cr; }, S, render };
   return { destroy() { names.hide(); cr?.destroy(); } };

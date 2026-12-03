@@ -65,8 +65,8 @@ export async function devContext(fig) {
       return r;
     },
     setAspect(d, c) {
-      fig.style.setProperty('--fig-aspect', String(d));
-      fig.style.setProperty('--fig-aspect-compact', String(c ?? d));
+      stage.style.setProperty('--fig-aspect', String(d));
+      stage.style.setProperty('--fig-aspect-compact', String(c ?? d));
       requestAnimationFrame(fire);
     },
     refreshTextScale: textScale,

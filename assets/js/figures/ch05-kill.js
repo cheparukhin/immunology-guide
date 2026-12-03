@@ -342,7 +342,7 @@ export default async function mount(fig, ctx) {
 
   const names = F.namer(ctx, { onChange: (rec) => { for (const l of E?.labRoots || []) l.classList.toggle('is-off', !!rec); } });
   const set = (el, vars) => { if (el && (!Array.isArray(el) || el.length)) gsap.set(el, vars); };
-  const show = (els, v) => set(els, { autoAlpha: v });
+  const show = (els, v) => { if (els && (!Array.isArray(els) || els.length)) F.setAutoAlpha(els, v); };   // gsap.set's write, without its read
 
   // ---------------------------------------------------------------- drawing
   function draw(root, L) {
@@ -1067,6 +1067,11 @@ export default async function mount(fig, ctx) {
   function reset() {
     if (!E) return;
     const { G, c2, c4 } = E;
+    // the moved parts' transforms read first, from one layout (F.readTransforms), leaving out any that
+    // holds a part whose transform attribute is set here; show() writes as gsap.set does, without its read
+    const byAttr = [c2.fit.outer, ...c2.fit.lines.map((q) => q.l)];
+    F.readTransforms(gsap, [E.goer.grp, E.macWrap, E.kWrap, E.cs, ...E.grs, ...E.ifn.map((q) => q.g), E.lpFade, c4.sphere, ...[...c4.gzs, ...c4.pfs].map((q) => q.g)]
+      .flat().filter((el) => el && !byAttr.some((a) => a && el.contains(a))));
     set(E.cam, { attr: { transform: camStr(G.cam.wide) } });
     show(E.periph, 1);
     show([E.B.map((b) => b.ctx), E.t2c].flat(), 1);
@@ -1078,7 +1083,7 @@ export default async function mount(fig, ctx) {
     show(E.eng, 0);
     set(E.goer.grp, { x: 0, y: 0 });
     set(E.macWrap, { x: E.G.A.Mfrom[0] - E.G.A.M[0], y: E.G.A.Mfrom[1] - E.G.A.M[1] });
-    set(E.fragG, { opacity: 0, visibility: 'hidden' });
+    F.setAutoAlpha(E.fragG, 0);   // what gsap.set({ opacity: 0, visibility: 'hidden' }) writes
     // killer
     set(E.kWrap, { x: E.route[0][0], y: E.route[0][1] });
     show(E.kBodies, 0);

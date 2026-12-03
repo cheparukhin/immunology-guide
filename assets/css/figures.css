@@ -48,7 +48,14 @@
 }
 
 /* ---------- Stage ---------- */
+/* The stage's shape: the build writes it on the figure, the stage takes it from there, and a mounted
+   module's ctx.setAspect writes it on the stage itself. Registered as not inherited, it stops at the
+   stage, so a new shape restyles the stage alone and not everything drawn in it. */
+@property --fig-aspect { syntax: '*'; inherits: false; }
+@property --fig-aspect-compact { syntax: '*'; inherits: false; }
 .fig__stage {
+  --fig-aspect: inherit;
+  --fig-aspect-compact: inherit;
   /* Variables figure authors use (CSS, SVG classes, ctx.colors.stage.*) */
   --fg: var(--ink);
   --fg-2: var(--ink-2);

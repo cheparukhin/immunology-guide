@@ -1081,7 +1081,7 @@ export default async function mount(fig, ctx) {
     const ly6 = layer(5);
     ly6.content = atDy(P.dy, () => sandbox(ly6, mut));
     E.popRoot = g(root);
-    for (const ly of E.layers) gsap.set([ly.art, ly.band, ly.lab], { autoAlpha: 0 });
+    for (const ly of E.layers) F.setAutoAlpha([ly.art, ly.band, ly.lab], 0);
     bindTiles();
   }
   /** run fn with the window's rows moved up by dy (the codon numbers, window, band and strip stay) */
@@ -1362,7 +1362,7 @@ export default async function mount(fig, ctx) {
 
   stepper = ctx.ui.stepper({
     steps,
-    reset() { if (!E) return; for (const ly of E.layers) gsap.set([ly.art, ly.band, ly.lab], { autoAlpha: 0 }); gsap.set(E.shell, { y: 0 }); },
+    reset() { if (!E) return; for (const ly of E.layers) F.setAutoAlpha([ly.art, ly.band, ly.lab], 0); gsap.set(E.shell, { y: 0 }); },
     onChange(i) {
       const was = stepIndex;
       stepIndex = i;

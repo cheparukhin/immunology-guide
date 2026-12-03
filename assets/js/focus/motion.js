@@ -118,3 +118,60 @@ export function setAlpha(els, o) {
     el.style.visibility = v < 0.01 ? 'hidden' : '';
   }
 }
+
+// ------------------------------------------------------------------ work that can wait
+/**
+ * later(work, { budget = 8 }) → { flush(), cancel(), done }
+ * Mount draws and sets up only what the first state needs; work that can wait (a plan run ahead, the
+ * layouts of later states) goes here. work() does one small piece and returns true when there is no
+ * more; it is called in the browser's idle time (requestIdleCallback, else short timeouts), in slices of
+ * about `budget` ms, so scrolling is never blocked for long. flush() does the rest at once, for a state
+ * that needs the result now: call it wherever the result is read.
+ */
+export function later(work, { budget = 8 } = {}) {
+  let done = false, h = 0;
+  const ric = typeof requestIdleCallback === 'function';
+  const queue = () => { h = ric ? requestIdleCallback(slice, { timeout: 2000 }) : setTimeout(slice, 30); };
+  const slice = (dl) => {
+    h = 0;
+    const room = dl && typeof dl.timeRemaining === 'function' ? Math.max(2, Math.min(budget, dl.timeRemaining())) : budget;
+    const end = performance.now() + room;
+    while (!done && performance.now() < end) done = !!work();
+    if (!done) queue();
+  };
+  const api = {
+    get done() { return done; },
+    flush() { if (h) api.cancel(); while (!done) done = !!work(); return api; },
+    cancel() { if (h) { if (ric) cancelIdleCallback(h); else clearTimeout(h); h = 0; } return api; },
+  };
+  queue();
+  return api;
+}
+
+/**
+ * setAutoAlpha(el, v): exactly what gsap.set(el, { autoAlpha: v }) writes (opacity rounded to four
+ * decimals; visibility inherit, or hidden at 0), without GSAP's reading of the current value first.
+ * That read restyles whatever was written before it (and lays out the figure, a size container), so a
+ * reset() that sets many elements in turn pays for it once per element; this pays nothing.
+ */
+export function setAutoAlpha(els, v) {
+  const n = parseFloat(v);
+  for (const el of list(els)) {
+    if (!el) continue;
+    if (!el.style) { if (typeof el.length === 'number' && typeof el !== 'string') setAutoAlpha(el, v); continue; }   // a nested list, as gsap.set takes
+    el.style.opacity = String(Math.round(n * 1e4) / 1e4);
+    el.style.visibility = n ? 'inherit' : 'hidden';
+  }
+}
+
+/**
+ * readTransforms(gsap, els): GSAP reads an element's transform (and, in an SVG, its box) the first time
+ * it moves it. A reset() that sets many elements in turn makes the browser lay the scene out again before
+ * each of those reads; call this first, before the reset writes anything, and they are all read from
+ * one layout. An element that holds another of els is left to be read when it is set, since the other's
+ * move changes its box.
+ */
+export function readTransforms(gsap, els) {
+  const L = list(els).filter(Boolean);
+  for (const el of L) if (!L.some((o) => o !== el && el.contains(o))) gsap.getProperty(el, 'x');
+}

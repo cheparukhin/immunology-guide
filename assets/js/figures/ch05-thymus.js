@@ -730,11 +730,14 @@ export default async function mount(fig, ctx) {
 
   // ================================================================ step states
   const move = (tl, el, vars, at, d = 0.9) => tl.to(el, { ...vars, duration: d, ease: SPRING }, at);
-  const show = (els, v) => { for (const n of [els].flat()) if (n) gsap.set(n, { autoAlpha: v }); };
+  const show = (els, v) => { for (const n of [els].flat()) if (n) F.setAutoAlpha(n, v); };   // gsap.set's write, without its read
 
   function reset() {
     if (!E) return;
     const s = E.G.loupe.s, sM = (E.G.loupeM || E.G.loupe).s;
+    // the moved parts' transforms read first, from one layout (F.readTransforms); show() writes as
+    // gsap.set does, without its read of the current value
+    F.readTransforms(gsap, [E.mapDot, E.T1.wrap, E.T2.wrap, E.T3.wrap, E.T4.wrap, E.cvC.upper, E.cvC.tcrG, E.cvM.upper, E.cvD.upper, E.needle]);
     show([E.run], 0);
     show([E.steps, E.headC.grp, E.sceneC, E.loupeC, E.capsC, E.mapHiC, E.mapNote], 1);
     show([E.headM.grp, E.sceneM, E.loupeM, E.capsM, E.mapHiM, E.headC4.grp, E.gapName], 0);
@@ -756,7 +759,7 @@ export default async function mount(fig, ctx) {
     show([E.T4.b, E.cd4Lab], 0);
     // loupes
     gsap.set(E.cvC.upper, { y: (UP.far - 1.6) * s });
-    gsap.set(E.cvC.tcrG, { y: -LIFT.far * s, autoAlpha: 0 });
+    gsap.set(E.cvC.tcrG, { y: -LIFT.far * s }); F.setAutoAlpha(E.cvC.tcrG, 0);
     gsap.set(E.cvC.lower, { opacity: F.EMPH.context });
     gsap.set([E.cvC.cd8G, E.cvC.cd4G], { opacity: F.EMPH.context });
     gsap.set([E.cvD.cd8G, E.cvD.cd4G], { opacity: F.EMPH.context });
@@ -767,7 +770,7 @@ export default async function mount(fig, ctx) {
     show([E.cvC.cd4Tag, E.cvC.cd8Tag, E.cvD.cd4Tag, E.cvD.cd8Tag], 1);
     show([...E.lab, ...E.fit], 0);
     // dial
-    gsap.set(E.needle, { rotation: 0, svgOrigin: E.needleOrigin, autoAlpha: 0 });
+    gsap.set(E.needle, { rotation: 0, svgOrigin: E.needleOrigin }); F.setAutoAlpha(E.needle, 0);
     show([...E.zoneG], 1);
     show([...E.zoneL], 1);
     // the verdict
@@ -969,7 +972,7 @@ export default async function mount(fig, ctx) {
   function paintCounts() {
     const c = run.counts;
     setNum(E.bandN, c.N); setNum(E.bandD, c.D); setNum(E.bandG, c.G); setNum(E.survGl, c.G - c.esc); setNum(E.escN, c.esc);
-    gsap.set(E.escG, { autoAlpha: c.esc > 0 ? 1 : 0 });
+    F.setAutoAlpha(E.escG, c.esc > 0 ? 1 : 0);
     // brackets over the neglect and deleted bands, as far as they have filled
     const { colX } = E.tallyBox, T = E.G.run.tally, y = E.bracketY, h = E.narrow ? 4 : 6;
     const span = (i0, i1) => [colX(Math.floor(i0 / 25)) + 1, colX(Math.floor(i1 / 25) + 1) - (T.pitch - 2 * T.r) - 1];

@@ -397,6 +397,14 @@ const CSS = `
 }
 `;
 
+/** Math.hypot(dx, dy) < r, decided on the squared distance except where the two could disagree (the
+ *  annotations test thousands of candidate places against every cell) */
+function within(dx, dy, r) {
+  if (!(r > 0)) return Math.hypot(dx, dy) < r;
+  const d2 = dx * dx + dy * dy, r2 = r * r;
+  return d2 < r2 * (1 - 1e-9) || (d2 <= r2 * (1 + 1e-9) && Math.hypot(dx, dy) < r);
+}
+
 export default async function mount(fig, ctx) {
   if (!document.getElementById(`${ID}-style`)) document.head.append(ctx.h('style', { id: `${ID}-style`, text: CSS }));
   const RM = () => ctx.reducedMotion;
@@ -1283,8 +1291,8 @@ export default async function mount(fig, ctx) {
     for (let k = 1; k < n; k++) {
       const u = k / n, x = s0[0] + (t[0] - s0[0]) * u, y = s0[1] + (t[1] - s0[1]) * u;
       if (taken.some((b) => x > b.x0 - 3 && x < b.x1 + 3 && y > b.y0 - 3 && y < b.y1 + 3)) return false;
-      if (lo && Math.hypot(x - lo.cx, y - lo.cy) < lo.r + 3) return false;
-      if (u < 0.9 && obst.some((c) => c !== tgt && Math.hypot(c.x - x, c.y - y) < (c.r || 6) * (c.scale ?? 1) + 1.5)) return false;
+      if (lo && within(x - lo.cx, y - lo.cy, lo.r + 3)) return false;
+      if (u < 0.9 && obst.some((c) => c !== tgt && within(c.x - x, c.y - y, (c.r || 6) * (c.scale ?? 1) + 1.5))) return false;
     }
     return !segs.some(([p, q]) => segsCross(s0, t, p, q));
   }
@@ -1297,7 +1305,9 @@ export default async function mount(fig, ctx) {
     const tg = nearTargets(Ls);
     if (!tg.length) return null;
     const M = {};
-    for (const an of ['start', 'end', 'middle']) M[an] = F.measureLabel(set, { x: 0, y: 0, name: Ls.name, gloss: Ls.gloss, anchor: an });
+    // the three blocks measured in one pass (F.labels, measure: true: measureLabel for several)
+    const ANS = ['start', 'end', 'middle'];
+    F.labels(ANS.map((an) => [set, { x: 0, y: 0, name: Ls.name, gloss: Ls.gloss, anchor: an, to: null, measure: true }])).forEach((r, i) => { M[ANS[i]] = r.box; });
     const cands = [];
     for (const [a, pen] of tg) {
       const ar = a.fixed ? 2 : (a.r || 6) * (a.scale ?? 1);
@@ -1431,9 +1441,9 @@ export default async function mount(fig, ctx) {
     const P = LOUPES[E.L.name], f = E.G.field, fx1 = Math.min(f.x1 ?? E.L.w, E.L.w);
     const vpts = F.spline(E.G.vessel).pts, vw = E.G.vw;
     const M = new Map();
-    const clearOfTumour = (c, m) => !pts.some((a) => Math.hypot(a.x - c.cx, a.y - c.cy) < c.r + (a.r || 6) + m);
+    const clearOfTumour = (c, m) => !pts.some((a) => within(a.x - c.cx, a.y - c.cy, c.r + (a.r || 6) + m));
     const okCircle = (c) => c.cx - c.r >= 6 && c.cx + c.r <= fx1 - 6 && c.cy - c.r >= f.y0 + 2 && c.cy + c.r <= f.y1 - 2
-      && !vpts.some((q) => Math.hypot(q[0] - c.cx, q[1] - c.cy) < c.r + vw / 2 + 4)
+      && !vpts.some((q) => within(q[0] - c.cx, q[1] - c.cy, c.r + vw / 2 + 4))
       && !taken.some((b) => boxCircle(b, c, 6)) && clearOfTumour(c, 10 + gm);
     const tests = LOUPE_TESTS[kind] || [];
     const [mx, my] = tumourMid(), outer = (a) => Math.hypot(a.x - mx, a.y - my);
@@ -1531,6 +1541,20 @@ export default async function mount(fig, ctx) {
       return true;
     });
     const tests = LOUPE_TESTS[kind] || [];
+    // with nothing to avoid every candidate is clear: the nearest of the first kind there is (the first
+    // in the crowd's order among equals, as the sort below keeps it), found without sorting every kind
+    if (!zones.length) {
+      for (const test of tests) {
+        let best = null, bd = Infinity;
+        for (const a of agents) {
+          if (!test(a) || !far(a)) continue;
+          const d = Math.hypot(a.x - Lp.cx, a.y - Lp.cy);
+          if (d < bd) { bd = d; best = a; }
+        }
+        if (best) return best;
+      }
+      return null;
+    }
     // by preference: the first kind with a clear candidate, else the nearest of the first kind there is
     const lists = tests.map((test) => agents.filter((a) => test(a) && far(a)).map((a) => [Math.hypot(a.x - Lp.cx, a.y - Lp.cy), a]).sort((p, q) => p[0] - q[0]).map(([, a]) => a));
     for (const L of lists) { const a = L.find(clearOf); if (a) return a; }

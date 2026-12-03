@@ -72,16 +72,30 @@ export function lymphNode(p, { cx, cy, rx, ry, hilum = 0, emph = 'context', lw =
     return { x: fx0, y: fy0, r };
   });
   if (cut) el('path', { d: polyD(b.pts, true), fill: 'none', stroke: tone('lymph', emph).line, 'stroke-width': lw, class: 'fk-ground' }, grp);
+  // the outline as flat arrays, for the tests a crowd's placement runs thousands of times
+  const n = b.pts.length, PX = Float64Array.from(b.pts, (q) => q[0]), PY = Float64Array.from(b.pts, (q) => q[1]);
   const inBean = (x, y) => {   // even-odd ray test on the outline
     let c = false;
-    for (let i = 0, j = b.pts.length - 1; i < b.pts.length; j = i++) {
-      const [xi, yi] = b.pts[i], [xj, yj] = b.pts[j];
+    for (let i = 0, j = n - 1; i < n; j = i++) {
+      const xi = PX[i], yi = PY[i], xj = PX[j], yj = PY[j];
       if ((yi > y) !== (yj > y) && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) c = !c;
     }
     return c;
   };
+  // toRim(x, y) >= m, stopping at the first stretch of outline nearer than m (a squared distance
+  // decides; the exact one is taken only where the two could disagree)
+  const clearOf = (x, y, m) => {
+    const m2 = m * m * (1 + 1e-9);
+    for (let i = 1; i < n; i++) {
+      const ax = PX[i - 1], ay = PY[i - 1], ex = PX[i] - ax, ey = PY[i] - ay;
+      const t = Math.max(0, Math.min(1, ((x - ax) * ex + (y - ay) * ey) / (ex * ex + ey * ey || 1)));
+      const dx = x - ax - t * ex, dy = y - ay - t * ey;
+      if (dx * dx + dy * dy < m2 && Math.hypot(dx, dy) < m) return false;
+    }
+    return true;
+  };
   // m px within the ellipse the bean is pressed from, and m px within the bean itself (its dent)
-  const inside = (x, y, m = 0) => ((x - cx) / (rx - m)) ** 2 + ((y - cy) / (ry - m)) ** 2 < 1 && inBean(x, y) && (m <= 0 || toRim(x, y) >= m);
+  const inside = (x, y, m = 0) => ((x - cx) / (rx - m)) ** 2 + ((y - cy) / (ry - m)) ** 2 < 1 && inBean(x, y) && (m <= 0 || clearOf(x, y, m));
   return { grp, inside, rim: b.rim, hilum: b.rim(hilum), follicles: fol };
 }
 

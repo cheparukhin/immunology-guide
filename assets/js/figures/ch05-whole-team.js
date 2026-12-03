@@ -862,6 +862,7 @@ export default async function mount(fig, ctx) {
       lp8: { name: 'Long-lived plasma cell', gloss: ['antibodies for years'], fill: lt('bCell'), to: ex(S.lp, 0, R.plasma * 1.3 + 2) },
       ab8: { name: 'Antibodies', gloss: ['a steady level'], fill: ROLE.ab.text, to: W ? ex(V.blood.at(0.2), -90, 8) : ex(V.blood.at(0.7), 0, 8) },
     };
+    const B = F.labelBatch();   // the labels measured in one pass
     for (const [key, o] of Object.entries(DEF)) {
       const pp = pos[key];
       if (!pp) continue;
@@ -871,9 +872,10 @@ export default async function mount(fig, ctx) {
       else if (o.chip) {
         const c = wordChip(g, { x, y, word: o.chip });
         if (o.gloss) F.lines(g, x + 4, y + c.h / 2 + 16, o.gloss, 'fk-gloss', { fill: o.fill || INK.type2 });
-      } else F.label(g, { x, y, name: o.name, gloss: o.gloss || [], anchor: anchor || 'start', fill: o.fill || INK.type, to: o.to || null, from: o.from || null });
+      } else B.add(g, { x, y, name: o.name, gloss: o.gloss || [], anchor: anchor || 'start', fill: o.fill || INK.type, to: o.to || null, from: o.from || null });
       e.labels[key] = g;
     }
+    B.end();
   }
 
   // ---------------------------------------------------------------- the loupes (contacts on)
@@ -975,19 +977,22 @@ export default async function mount(fig, ctx) {
     return spot ? [spot[0] - a.home[0], spot[1] - a.home[1]] : [0, 0];
   }
   function setState(s) {
+    // the moved actors' transforms read first, from one layout (F.readTransforms), and every opacity
+    // written as GSAP writes it (F.setAutoAlpha), so the steps' fades read their start from the element
+    F.readTransforms(gsap, Object.keys(PLAN).map((key) => E.actors[key]).filter((a) => a && !a.alpha).map((a) => a.w));
     for (const [key, row] of Object.entries(PLAN)) {
       const a = E.actors[key];
       if (!a) continue;
       const v = row[s];
-      if (a.alpha) { F.setAlpha(a.w, typeof v === 'number' ? v : 0); continue; }
+      if (a.alpha) { F.setAutoAlpha(a.w, typeof v === 'number' ? v : 0); continue; }
       const lk = lookAt(key, s), ck = canon(key, s);
-      for (const [k, lg] of Object.entries(a.looks)) F.setAlpha(lg, k === ck ? 1 : 0);
-      F.setAlpha(a.w, lk ? 1 : 0);   // an actor with no look is hidden whole, so its name's hit pad is too
+      for (const [k, lg] of Object.entries(a.looks)) F.setAutoAlpha(lg, k === ck ? 1 : 0);
+      F.setAutoAlpha(a.w, lk ? 1 : 0);   // an actor with no look is hidden whole, so its name's hit pad is too
       const [dx, dy] = offsetOf(a, v);
       gsap.set(a.w, { x: dx, y: dy });
     }
     const on = labelSet(s);
-    for (const [k, n] of Object.entries(E.labels)) F.setAlpha(n, on.has(k) ? 1 : 0);
+    for (const [k, n] of Object.entries(E.labels)) F.setAutoAlpha(n, on.has(k) ? 1 : 0);
     ribbonSet(s);
   }
   function labelSet(s) {
@@ -999,10 +1004,10 @@ export default async function mount(fig, ctx) {
   function ribbonSet(s) {
     const rb = E.rib;
     rb.head.setAttribute('transform', rb.place(STEP_U[s]));
-    F.setAlpha(rb.head, s ? 1 : 0);
-    for (const k of Object.keys(BANDS)) { const on = ACTIVE[s].includes(k); F.setAlpha(rb.bands[k].on, on ? 1 : 0); F.setAlpha(rb.bands[k].off, on ? 0 : 1); }
+    F.setAutoAlpha(rb.head, s ? 1 : 0);
+    for (const k of Object.keys(BANDS)) { const on = ACTIVE[s].includes(k); F.setAutoAlpha(rb.bands[k].on, on ? 1 : 0); F.setAutoAlpha(rb.bands[k].off, on ? 0 : 1); }
     const z = zoneOf(s);
-    rb.zones.forEach((Z, i) => { F.setAlpha(Z.on, i === z ? 1 : 0); F.setAlpha(Z.off, i === z ? 0 : 1); });
+    rb.zones.forEach((Z, i) => { F.setAutoAlpha(Z.on, i === z ? 1 : 0); F.setAutoAlpha(Z.off, i === z ? 0 : 1); });
   }
   const zoneOf = (s) => (s ? Math.min(4, Math.floor(STEP_U[s])) : -1);
 

@@ -704,7 +704,7 @@ export default async function mount(fig, ctx) {
   }
 
   // ================================================================ states
-  const show = (els, v) => { for (const n of [els].flat()) if (n) gsap.set(n, { autoAlpha: v }); };
+  const show = (els, v) => { for (const n of [els].flat()) if (n) F.setAutoAlpha(n, v); };   // gsap.set's write, without its read
   const fade = (tl, els, v, at, d = F.DUR.fade) => F.fade(tl, [els].flat().filter(Boolean), v, at, d);
 
   /** a dendritic cell's look: subject (deep, pins full) or faint (context) */
@@ -815,7 +815,7 @@ export default async function mount(fig, ctx) {
     show(E.ringRec, 0);
     show(E.b7on, 0); show(E.b7low, 1);
     chip2Set(null);
-    gsap.set(E.ckr, { autoAlpha: 0.45 });
+    F.setAutoAlpha(E.ckr, 0.45);
     show([E.ckBound, E.ckFlow], 0);
     verdictSet(null);
     show(Object.values(E.outs), 0);
@@ -939,7 +939,7 @@ export default async function mount(fig, ctx) {
     show(E.ringRec, 0);
     show(E.b7on, S.s2 ? 1 : 0); show(E.b7low, S.s2 ? 0 : 1);
     chip2Set(null);
-    gsap.set(E.ckr, { autoAlpha: 0.45 });
+    F.setAutoAlpha(E.ckr, 0.45);
     show([E.ckBound, E.ckFlow], 0);
     verdictSet(null);
     show(Object.values(E.outs), 0);

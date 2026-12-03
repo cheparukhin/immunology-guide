@@ -13,6 +13,7 @@
 // never while the figure is off-screen or its tab hidden, and a hit-test lets namer() name its cells.
 // API: README.md ("Canvas sprites").
 import { NS } from './svg.js';
+import { later } from './motion.js';
 
 const TAU = Math.PI * 2;
 const DPR_MAX = 2;
@@ -123,13 +124,17 @@ function readTree(node, host, out, st) {
       const stroke = paintOf(cs.stroke);
       const sw = parseFloat(cs.strokeWidth) || 0;
       if (!fill && !(stroke && sw > 0)) continue;
-      const dash = cs.strokeDasharray && cs.strokeDasharray !== 'none' ? cs.strokeDasharray.split(/[\s,]+/).map(parseFloat).filter((v) => v >= 0) : null;
+      // each computed value read costs a call into the browser: read the fill's only for a fill and the
+      // stroke's only for a stroke (paintOps reads nothing else)
+      const stroked = !!stroke && sw > 0;
+      const da = stroked ? cs.strokeDasharray : null;
+      const dash = da && da !== 'none' ? da.split(/[\s,]+/).map(parseFloat).filter((v) => v >= 0) : null;
       out.push({
         ...op, t: 's', path,
-        fill, rule: cs.fillRule === 'evenodd' ? 'evenodd' : 'nonzero', fo: parseFloat(cs.fillOpacity) || (cs.fillOpacity === '0' ? 0 : 1),
-        stroke: sw > 0 ? stroke : null, sw, so: cs.strokeOpacity === '0' ? 0 : parseFloat(cs.strokeOpacity) || 1,
-        cap: cs.strokeLinecap || 'butt', join: cs.strokeLinejoin || 'miter', miter: parseFloat(cs.strokeMiterlimit) || 4,
-        dash: dash && dash.some((v) => v > 0) ? dash : null, dashOff: parseFloat(cs.strokeDashoffset) || 0,
+        fill, rule: fill && cs.fillRule === 'evenodd' ? 'evenodd' : 'nonzero', fo: fill ? parseFloat(cs.fillOpacity) || (cs.fillOpacity === '0' ? 0 : 1) : 1,
+        stroke: stroked ? stroke : null, sw, so: stroked ? (cs.strokeOpacity === '0' ? 0 : parseFloat(cs.strokeOpacity) || 1) : 1,
+        cap: (stroked && cs.strokeLinecap) || 'butt', join: (stroked && cs.strokeLinejoin) || 'miter', miter: (stroked && parseFloat(cs.strokeMiterlimit)) || 4,
+        dash: dash && dash.some((v) => v > 0) ? dash : null, dashOff: (stroked && parseFloat(cs.strokeDashoffset)) || 0,
       });
       if (stroke && sw > 0) st.sw = Math.max(st.sw || 0, sw * st.k * scaleOf(m));
     } else if (tag === 'text' && !warnedText) {
@@ -148,23 +153,33 @@ const count = (ops) => ops.reduce((n, op) => n + (op.t === 'g' ? op.n : 1), 0);
  * box: its bounds in user units, padded for strokes. r and at: the glyph's own (its radius and named
  * points, relative to the origin). Pure data: render it with raster() or paintOps().
  */
-export function glyph(draw, opts = {}) {
+export function glyph(draw, opts = {}) { return drawGlyphs([[draw, opts]])[0]; }
+
+/** glyph() for several [draw, opts] at once: all drawn first, then all read, so the browser styles and
+ *  lays them out once rather than once per glyph */
+function drawGlyphs(specs) {
   const host = labRoot();
-  const grp = document.createElementNS(NS, 'g');
-  host.appendChild(grp);
+  const made = [];
   try {
-    const res = draw(grp, { x: 0, y: 0, ...opts }) || {};
-    const st = { k: 1, sw: 0 };
-    const ops = readTree(grp, host, [], st);
-    let b;
-    try { b = grp.getBBox(); } catch { b = { x: -10, y: -10, width: 20, height: 20 }; }
-    const pad = st.sw / 2 + 1.5;
-    return {
-      ops, kind: draw.name || 'glyph', r: res.r ?? Math.max(b.width, b.height) / 2, at: res.at || null,
-      box: { x0: b.x - pad, y0: b.y - pad, x1: b.x + b.width + pad, y1: b.y + b.height + pad },
-    };
+    for (const [draw, opts] of specs) {
+      const grp = document.createElementNS(NS, 'g');
+      host.appendChild(grp);
+      made.push({ grp, draw, res: null });
+      made[made.length - 1].res = draw(grp, { x: 0, y: 0, ...opts }) || {};
+    }
+    return made.map(({ grp, draw, res }) => {
+      const st = { k: 1, sw: 0 };
+      const ops = readTree(grp, host, [], st);
+      let b;
+      try { b = grp.getBBox(); } catch { b = { x: -10, y: -10, width: 20, height: 20 }; }
+      const pad = st.sw / 2 + 1.5;
+      return {
+        ops, kind: draw.name || 'glyph', r: res.r ?? Math.max(b.width, b.height) / 2, at: res.at || null,
+        box: { x0: b.x - pad, y0: b.y - pad, x1: b.x + b.width + pad, y1: b.y + b.height + pad },
+      };
+    });
   } finally {
-    grp.remove();
+    for (const m of made) m.grp.remove();
   }
 }
 
@@ -262,23 +277,41 @@ export function raster(gl, S) {
 export function crowd(ctx, { kinds, names = null, ground = null, onFrame = null, minHit = 24, maxDpr = DPR_MAX } = {}) {
   // ---- glyphs: kind → variant → dir → level (scale-free; bitmaps are made per scale on demand)
   const tBuild = performance.now();
+  // Each look is drawn and read when first needed: a kind's first look now (its radius), the one a
+  // draw asks for at that draw, and the rest in idle moments after the mount (later()).
   const sheet = {};
+  const todo = [];                // [per, lv, spec] of every look not drawn yet, in the sheet's order
   for (const [key, K] of Object.entries(kinds)) {
     const levels = (K.emph || LEVEL_NAME).map((e) => (typeof e === 'number' ? e : EMPH_LEVEL[e]));
     const seeds = K.seeds || Array.from({ length: K.variants || 1 }, (_, i) => (K.opts?.seed ?? 1) + i);
     const dirs = K.dirs || 0;
     const gl = seeds.map((seed) => (dirs ? Array.from({ length: dirs }, (_, d) => d) : [null]).map((d) => {
       const per = [];
+      per.spec = [];
       for (const lv of levels) {
         const o = { ...K.opts, seed, emph: LEVEL_NAME[lv] };
         if (d !== null) o[K.dirKey || 'polarity'] = (d * 360) / dirs;
-        per[lv] = glyph(K.draw, o);
+        per.spec[lv] = [K.draw, o];
+        todo.push([per, lv]);
       }
       return per;
     }));
-    const any = gl[0][0].find(Boolean);
-    sheet[key] = { key, K, gl, dirs, levels, r: any.r, ras: new Map() };
+    sheet[key] = { key, K, gl, dirs, levels, r: 0, ras: new Map() };
   }
+  /** the looks given ([per, lv] pairs) drawn and read, in one pass */
+  const make = (list) => {
+    const need = list.filter(([per, lv]) => !per[lv]);
+    drawGlyphs(need.map(([per, lv]) => per.spec[lv])).forEach((gl, i) => { need[i][0][need[i][1]] = gl; });
+  };
+  const look = (per, lv) => { if (!per[lv]) make([[per, lv]]); return per[lv]; };
+  make(Object.values(sheet).map((s) => [s.gl[0][0], s.levels.reduce((a, b) => Math.min(a, b))]));
+  for (const s of Object.values(sheet)) s.r = s.gl[0][0].find(Boolean).r;
+  let ti = 0;
+  const rest = later(() => {
+    while (ti < todo.length && todo[ti][0][todo[ti][1]]) ti++;
+    if (ti < todo.length) make(todo.slice(ti, ti + 4));
+    return ti >= todo.length;
+  });
   const maxR = Math.max(...Object.values(sheet).map((s) => s.r));
   const glyphs = Object.values(sheet).reduce((n, s) => n + s.gl.length * s.gl[0].length * s.levels.length, 0);
   const buildMs = performance.now() - tBuild;
@@ -286,7 +319,7 @@ export function crowd(ctx, { kinds, names = null, ground = null, onFrame = null,
   let root = null, L = null, agents = [];
   let canvas = null, g = null, groundOps = null, groundImg = null;
   let map = null;                         // { s: css px per unit, e, f: unit origin in css px, dpr, S }
-  let onScreen = true, stale = true, wantWake = false, rafFit = 0;
+  let onScreen = true, ioSeen = false, stale = true, wantWake = false, rafFit = 0;
   const stats = { frames: 0, drawMs: 0, stepMs: 0, lastDraw: 0, sprites: 0, skipped: 0, glyphs, buildMs, rasterMs: 0, bitmaps: 0 };
 
   function setup(r) {
@@ -299,6 +332,7 @@ export function crowd(ctx, { kinds, names = null, ground = null, onFrame = null,
     g = canvas.getContext('2d');
     if ('IntersectionObserver' in window) {
       const io = new IntersectionObserver((es) => {
+        ioSeen = true;
         onScreen = es[es.length - 1].isIntersecting;
         if (onScreen) { if (wantWake) { wantWake = false; api.wake(); } else if (stale) api.draw(); }
       }, { threshold: 0 });
@@ -319,6 +353,9 @@ export function crowd(ctx, { kinds, names = null, ground = null, onFrame = null,
     if (!root || !root.isConnected) return false;
     const rc = canvas.getBoundingClientRect(), m = root.getScreenCTM();
     if (!m || !rc.width) return false;
+    // until the observer first reports, whether the canvas shows is read here (a mount ahead of the
+    // reader then draws nothing until it scrolls in)
+    if (!ioSeen) onScreen = rc.bottom > 0 && rc.top < innerHeight && rc.right > 0 && rc.left < innerWidth;
     const dpr = Math.min(maxDpr, window.devicePixelRatio || 1);
     const W = Math.round(rc.width * dpr), H = Math.round(rc.height * dpr);
     if (canvas.width !== W || canvas.height !== H) { canvas.width = W; canvas.height = H; }
@@ -345,7 +382,7 @@ export function crowd(ctx, { kinds, names = null, ground = null, onFrame = null,
     let b = s.ras.get(id);
     if (!b) {
       const per = s.gl[v][d];
-      const gl = per[lv] || per[nearest(s.levels, lv)];
+      const gl = look(per, s.levels.includes(lv) ? lv : nearest(s.levels, lv));
       const t0 = performance.now();
       b = raster(gl, map.S);
       stats.rasterMs += performance.now() - t0; stats.bitmaps++;
@@ -440,7 +477,11 @@ export function crowd(ctx, { kinds, names = null, ground = null, onFrame = null,
     },
     /** draw now (skipped, and done later, while off-screen or hidden) */
     draw() {
-      if (!g || (!map && !fit())) return false;
+      // Laid out but not fitted yet: layout() fits and draws in the next frame, before anything is
+      // painted, so a draw asked for meanwhile (a mount's renders, a stepper priming its timeline) waits
+      // for that one rather than forcing a layout and painting a canvas no one sees.
+      if (!g) return false;
+      if (!map) { stale = true; return false; }
       if (!onScreen || document.hidden) { stale = true; stats.skipped++; return false; }
       stale = false;
       const t0 = performance.now();
@@ -489,9 +530,9 @@ export function crowd(ctx, { kinds, names = null, ground = null, onFrame = null,
       return [p.x, p.y];
     },
     /** a kind's glyph data (r, at) for variant v */
-    glyph(kind, v = 0) { const s = sheet[kind]; const per = s?.gl[v % s.gl.length][0]; return per?.find(Boolean) || null; },
+    glyph(kind, v = 0) { const s = sheet[kind]; const per = s?.gl[v % s.gl.length][0]; return per ? look(per, s.levels.reduce((a, b) => Math.min(a, b))) : null; },
     radius(kind) { return sheet[kind]?.r ?? 0; },
-    destroy() { loop.pause(); cleanup.forEach((f) => f()); canvas?.remove(); },
+    destroy() { loop.pause(); rest.cancel(); cleanup.forEach((f) => f()); canvas?.remove(); },
   };
 
   // ---------------------------------------------------------------- naming crowd cells

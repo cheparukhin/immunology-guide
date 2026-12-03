@@ -64,13 +64,53 @@ export function leader(p, pts, { dot = true, owner = null } = {}) {
  * retarget() moves leader i (default 0) to a new target, re-attaching its start to the side of the
  * block that faces it (or keeping `from`), e.g. while the thing it names moves.
  */
-export function label(p, { x, y, name = null, gloss = [], anchor = 'start', fill = INK.type, nameCls = 'fk-name', glossFill = INK.type2, to = null, via = null, from = null, dot = true, measure: only = false }) {
+export function label(p, o) {
+  const L = labelText(p, o);
+  return labelLeaders(L, measure(L.grp, L.m));
+}
+
+/**
+ * labels([[p, opts], ...]) → [label(p, opts), ...], the same labels drawn the same way, with every block
+ * measured in one pass after all are written: drawn one by one, each measurement lays the scene out again.
+ * For labels whose places and targets do not depend on one another's boxes.
+ */
+export function labels(items) {
+  const b = labelBatch();
+  const out = items.map(([p, o]) => b.add(p, o));
+  b.end();
+  return out;
+}
+/**
+ * labelBatch() → { add(p, opts), end() }: labels() for a loop that draws other things between its
+ * labels. add() writes the block where label() would (its result has grp and id at once, the rest after
+ * end()); end() measures every block added and draws the leaders.
+ */
+export function labelBatch() {
+  const made = [];
+  return {
+    add(p, o) { const L = labelText(p, o), out = { grp: L.grp, id: L.id }; made.push([L, out]); return out; },
+    end() {
+      const boxes = made.map(([L]) => measure(L.grp, L.m));
+      made.forEach(([L, out], i) => Object.assign(out, labelLeaders(L, boxes[i])));
+      made.length = 0;
+    },
+  };
+}
+
+/** a label's block written (no measuring yet) */
+function labelText(p, o) {
+  const { x, y, name = null, gloss = [], anchor = 'start', fill = INK.type, nameCls = 'fk-name', glossFill = INK.type2 } = o;
   const id = uid(p, 'l'); // scoped to the figure's root, so it doesn't depend on which figure mounted first
   const grp = g(p, { class: 'fk-label', 'data-fk-label': id });
   const gl = Array.isArray(gloss) ? gloss : gloss ? [gloss] : [];
   if (name) text(grp, x, y, name, nameCls, { anchor, fill });
   if (gl.length) lines(grp, x, y + (name ? TYPE.nameToGloss : 0), gl, 'fk-gloss', { anchor, fill: glossFill });
-  const box = measure(grp, { x, y, name, gl, anchor });
+  return { o, id, grp, m: { x, y, name, gl, anchor } };
+}
+
+/** a label's leaders, once its block is measured */
+function labelLeaders({ o, id, grp }, box) {
+  const { to = null, via = null, from = null, dot = true, measure: only = false } = o;
   if (only) { grp.remove(); return { box }; }
   const leaders = [];
   const vias = [];

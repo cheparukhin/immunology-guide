@@ -572,9 +572,11 @@ function createContext(fig, { stage, controls, caption }, gsap, uiLib) {
       const d = parseRatio(desktop);
       const c = parseRatio(compactRatio ?? desktop);
       stage.classList.toggle('is-auto-height', d == null);
-      if (d != null) fig.style.setProperty('--fig-aspect', String(d));
-      if (c != null) fig.style.setProperty('--fig-aspect-compact', String(c));
-      else fig.style.removeProperty('--fig-aspect-compact');
+      // on the stage, which alone reads them (figures.css): set on the figure they would restyle
+      // everything drawn in the stage
+      if (d != null) stage.style.setProperty('--fig-aspect', String(d));
+      if (c != null) stage.style.setProperty('--fig-aspect-compact', String(c));
+      else stage.style.setProperty('--fig-aspect-compact', 'initial');
       requestAnimationFrame(fireResize);
     },
 

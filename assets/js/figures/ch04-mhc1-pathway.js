@@ -591,7 +591,7 @@ export default async function mount(fig, ctx) {
       names.add(tp.plug, nameOf('plug', ROLE.hot.text, { pad: 6 }));
       const [bx, by] = tp.at.block;
       e.block = blockMark(e.st.tap, { x: bx, y: by, ang: G.tap.ang, len: 18, bar: 16 });
-      gsap.set(e.block, { autoAlpha: 0 });
+      F.setAutoAlpha(e.block, 0);
     }
 
     // ---- the surface: membrane and the twelve molecules (the loaded one travels from the ER)
@@ -639,7 +639,7 @@ export default async function mount(fig, ctx) {
     e.tcCtx = g(e.tcMove);
     const tcw = F.tCell(e.tcCtx, { x: dockX, y: dockY, r: C.r, kind: 'cd8', state: 'activated', polarity: C.waitPol, emph: 'context' });
     for (const a of [C.waitPol - 26, C.waitPol, C.waitPol + 26]) { const [px, py, na] = tcw.edge(a); F.tcrPin(e.tcCtx, { x: px, y: py, ang: na, len: pinLen, cup }); }
-    gsap.set(e.tcCtx, { autoAlpha: WAIT_A });
+    F.setAutoAlpha(e.tcCtx, WAIT_A);
     e.tcSub = g(e.tcMove, { opacity: 0, style: 'visibility:hidden' });
     const tcs = F.tCell(e.tcSub, { x: dockX, y: dockY, r: C.r, kind: 'cd8', state: 'activated', polarity: 90 });
     // the receptor at the contact, and (where there is room beside the label) two more on its flanks
@@ -648,7 +648,7 @@ export default async function mount(fig, ctx) {
     e.tcDock = [dockX, dockY, tcs];
     if (!shut && scen !== 'healthy') {
       e.ring = F.recognition(cellsL, { x: e.target[0], y: e.target[1] - 1, r: Math.max(8, 2.2 * s), line: 'cd8', ang: 0, gap: 3, chipR: Math.max(6, 1.25 * s) }).grp;
-      gsap.set(e.ring, { autoAlpha: 0 });
+      F.setAutoAlpha(e.ring, 0);
     }
     // the NK cell (shuttered)
     if (shut) {
@@ -708,7 +708,7 @@ export default async function mount(fig, ctx) {
     e.rd.fin = g(grp);
     F.text(e.rd.fin, R.cx, R.cy, COUNT[scen][0], 'fk-name', { fill: scen === 'virus' || scen === 'mutated' ? ROLE.hot.text : INK.type });
     if (COUNT[scen][1]) F.text(e.rd.fin, R.cx, R.cy + 17, COUNT[scen][1], 'fk-gloss', { fill: INK.type2 });
-    gsap.set(e.rd.fin, { autoAlpha: 0 });
+    F.setAutoAlpha(e.rd.fin, 0);
     // in the labels' layer, so a pinned name card never sits on it
     F.lines(e.labs, R.ix, R.iy, R.chars ? F.wrap(ILLUS, R.chars) : [ILLUS], 'fk-note', { fill: INK.type3 });
     names.add(hit, nameOf('readout', INK.type));
@@ -733,7 +733,7 @@ export default async function mount(fig, ctx) {
     const shownSet = e.shut ? SHOWN_SHUT : SHOWN;
     for (let k = 1; k <= 4; k++) {
       const t = F.text(grp, Tg.x, Tg.shownY, shownSet[k], 'fk-name', { fill: INK.type });
-      gsap.set(t, { autoAlpha: 0 });
+      F.setAutoAlpha(t, 0);
       e.tally.shown[k] = t;
     }
     const realLines = (str) => {
@@ -762,7 +762,7 @@ export default async function mount(fig, ctx) {
     const src = [G.erXs[G.k0], e.erFloor - 7.35 * G.s];
     const lp = loupeAt(p, P, src, Math.max(12, 3.6 * G.s), G.name);
     e.lp4 = { lp, grp: lp.grp };
-    gsap.set(lp.grp, { autoAlpha: 0 });
+    F.setAutoAlpha(lp.grp, 0);
     const I = lp.inner;
     const gt = F.grooveTop(g(I), { x: 0, y: gy, u, pockets: ['round', 'round'], ridge: ['TS', 'ST'] });
     gt.body.parentNode.setAttribute('data-mp', 'groove');
@@ -788,7 +788,7 @@ export default async function mount(fig, ctx) {
     tB.shades.forEach((sh) => sh.setAttribute('opacity', 0));
     names.add(pB, nameOf('pepB', ROLE.pep.text));
     e.lp4.noB = F.verdictMark(e.lp4.B, { x: -3 * u, y: -0.95 * u, kind: 'no', s: Math.max(12, 0.55 * u), color: INK.type, w: 2 });
-    gsap.set(e.lp4.noB, { autoAlpha: 0 });
+    F.setAutoAlpha(e.lp4.noB, 0);
     // A: circle anchors, nine residues
     e.lp4.A = g(I, { transform: e.lp4.pose.in, opacity: 0, style: 'visibility:hidden' });
     const pA = g(e.lp4.A);
@@ -811,7 +811,7 @@ export default async function mount(fig, ctx) {
     const cmp4 = G.name === 'compact';
     e.lp4.labB = F.label(lp.labels, { x: P.cx, y: P.cy - (cmp4 ? 0.7 : 0.64) * P.r, anchor: 'middle', name: cmp4 ? 'Square anchor' : 'Square anchor, round pocket', gloss: [cmp4 ? 'doesn’t fit: released' : 'released; the next one tries'], fill: INK.type, to: bAt }).grp;
     e.lp4.labA = F.label(lp.labels, { x: P.cx, y: P.cy + (cmp4 ? 0.62 : 0.66) * P.r, anchor: 'middle', name: 'Both anchors fit', gloss: ['it stays bound'], fill: fillA, to: null }).grp;
-    gsap.set([e.lp4.labA, e.lp4.labB], { autoAlpha: 0 });
+    F.setAutoAlpha([e.lp4.labA, e.lp4.labB], 0);
   }
 
   // ---------------------------------------------------------------- loupe 6: the contact at nm scale
@@ -821,7 +821,7 @@ export default async function mount(fig, ctx) {
     const P = G.lp6, s = P.s, sb = F.synapseBands(s);
     const lp = loupeAt(p, P, [e.target[0], e.target[1] - 1], Math.max(12, 3.4 * G.s), G.name);
     e.lp6 = { lp, grp: lp.grp };
-    gsap.set(lp.grp, { autoAlpha: 0 });
+    F.setAutoAlpha(lp.grp, 0);
     const I = lp.inner, R = P.r;
     F.membrane(I, -R, R, sb.yT, sb.th, F.membraneTone('cd8'));
     F.membrane(I, -R, R, sb.yB, sb.th, F.membraneTone(e.host));
@@ -842,7 +842,7 @@ export default async function mount(fig, ctx) {
     if (scen !== 'healthy') F.solid(I, F.shapeD(key, kx + 0.4 * s, m.at.top[1] + 1.4 * s, 0.75 * s), 'gold', { size: 1.5 * s, line: true, lw: 1.1 });
     if (scen !== 'healthy') {
       e.lp6.ring = F.recognition(I, { x: m.at.top[0], y: m.at.top[1] - 0.6 * s, r: 2.6 * s, ang: -32, chipR: 1.3 * s }).grp;
-      gsap.set(e.lp6.ring, { autoAlpha: 0 });
+      F.setAutoAlpha(e.lp6.ring, 0);
     }
     const cmp = G.name === 'compact';
     const pepName = { self: 'Self peptide', viral: 'Viral peptide', neo: 'Neoantigen' }[e.kA];
@@ -860,13 +860,13 @@ export default async function mount(fig, ctx) {
       e.lp6.labT = F.label(lp.labels, { x: lx, y: P.cy - 0.3 * sb.yB - (cmp ? 0 : 12), name: nT, gloss: cmp ? [] : fit[1], fill: F.tone('cd8').text, to: tAt }).grp;
       e.lp6.labP = F.label(lp.labels, { x: lx, y: P.cy + 0.42 * sb.yB, name: pepName, gloss: cmp ? [] : pepGloss, fill: e.kA === 'self' ? ROLE.pep.text : ROLE.hot.text, to: pAt }).grp;
     }
-    gsap.set([e.lp6.labT, e.lp6.labP], { autoAlpha: 0 });
+    F.setAutoAlpha([e.lp6.labT, e.lp6.labP], 0);
   }
 
   // ---------------------------------------------------------------- labels at cell scale
   function drawLabels(e) {
     const { G } = e, Lb = G.lab, p = e.labs, s = G.s;
-    const lab = (key, o) => { const l = F.label(p, { ...Lb[key], ...o }); gsap.set(l.grp, { autoAlpha: 0 }); e.lab[key] = l.grp; return l; };
+    const lab = (key, o) => { const l = F.label(p, { ...Lb[key], ...o }); F.setAutoAlpha(l.grp, 0); e.lab[key] = l.grp; return l; };
     const cmp = G.name === 'compact';
     // each part's name where the eye is, with a few words on what it does; more on demand
     const col = !G.row; // stacked layouts take the shorter glosses
@@ -945,46 +945,46 @@ export default async function mount(fig, ctx) {
     if (!E) return;
     names.hide();
     const e = E;
-    for (const [k, v] of Object.entries({ prot: 'C', frag: 'C', tap: 'C', er: 'C', surf: 'C', vir: 'C' })) gsap.set(e.st[k], { autoAlpha: EM[v] });
-    gsap.set(e.st.surv, { autoAlpha: 1 });
+    for (const [k, v] of Object.entries({ prot: 'C', frag: 'C', tap: 'C', er: 'C', surf: 'C', vir: 'C' })) F.setAutoAlpha(e.st[k], EM[v]);
+    F.setAutoAlpha(e.st.surv, 1);
     gsap.set(e.prog.el, { attr: { 'stroke-dashoffset': e.prog.total } });
     e.proteins.forEach((q) => gsap.set(q.wrap, { attr: { transform: `translate(${fx(q.home[0])} ${fx(q.home[1])}) scale(1)` }, autoAlpha: 1 }));
     e.frags.forEach((f) => {
       gsap.set(f.wrap, { attr: { transform: fragPose(e.exit[0], e.exit[1], f.home[2], 0.3) }, autoAlpha: 0 });
       f.pieces.forEach((pc) => gsap.set(pc.grp, { attr: { transform: 'translate(0 0)' }, autoAlpha: 1 }));
-      if (f.pep) gsap.set(f.pep, { autoAlpha: 0 });
+      if (f.pep) F.setAutoAlpha(f.pep, 0);
     });
-    gsap.set(e.erap, { autoAlpha: 0 });
-    if (e.block) gsap.set(e.block, { autoAlpha: 0 });
+    F.setAutoAlpha(e.erap, 0);
+    if (e.block) F.setAutoAlpha(e.block, 0);
     e.erMols.forEach((m) => gsap.set(m, { autoAlpha: 1 }));
     gsap.set(e.travel, { attr: { transform: e.travelFrom }, autoAlpha: 0 });
-    gsap.set(e.route, { autoAlpha: 0 });
+    F.setAutoAlpha(e.route, 0);
     e.mols.forEach((m) => m && gsap.set(m.w, { autoAlpha: 0 }));
     e.rd.slots.forEach((sg) => sg && gsap.set(sg, { autoAlpha: 0 }));
-    gsap.set(e.rd.pend, { autoAlpha: 1 });
-    gsap.set(e.rd.fin, { autoAlpha: 0 });
-    gsap.set(e.rd.key, { autoAlpha: 0 });
-    gsap.set(e.neo, { autoAlpha: 0 });
-    gsap.set(e.tally.grp, { autoAlpha: 0 });
-    for (const [n, tg] of Object.entries(e.tally.T)) gsap.set(tg, { autoAlpha: +n === 10 ? 1 : 0 });
+    F.setAutoAlpha(e.rd.pend, 1);
+    F.setAutoAlpha(e.rd.fin, 0);
+    F.setAutoAlpha(e.rd.key, 0);
+    F.setAutoAlpha(e.neo, 0);
+    F.setAutoAlpha(e.tally.grp, 0);
+    for (const [n, tg] of Object.entries(e.tally.T)) F.setAutoAlpha(tg, +n === 10 ? 1 : 0);
     e.tally.shown.forEach((t) => t && gsap.set(t, { autoAlpha: 0 }));
-    gsap.set(e.tally.real, { autoAlpha: 0 });
-    gsap.set(e.lp4.grp, { autoAlpha: 0 });
+    F.setAutoAlpha(e.tally.real, 0);
+    F.setAutoAlpha(e.lp4.grp, 0);
     if (e.lp4.A) {
       gsap.set([e.lp4.A, e.lp4.B], { attr: { transform: e.lp4.pose.in }, autoAlpha: 0 });
-      gsap.set([e.lp4.noB, e.lp4.yes, e.lp4.ruler, e.lp4.labA, e.lp4.labB, ...e.lp4.shadesA], { autoAlpha: 0 });
+      F.setAutoAlpha([e.lp4.noB, e.lp4.yes, e.lp4.ruler, e.lp4.labA, e.lp4.labB, ...e.lp4.shadesA], 0);
     }
     if (e.lp6) {
-      gsap.set(e.lp6.grp, { autoAlpha: 0 });
+      F.setAutoAlpha(e.lp6.grp, 0);
       liftSet(e.lp6.tcr, LIFT0);
-      if (e.lp6.ring) gsap.set(e.lp6.ring, { autoAlpha: 0 });
-      gsap.set([e.lp6.labT, e.lp6.labP], { autoAlpha: 0 });
+      if (e.lp6.ring) F.setAutoAlpha(e.lp6.ring, 0);
+      F.setAutoAlpha([e.lp6.labT, e.lp6.labP], 0);
     }
     const C = e.G.tc;
     gsap.set(e.tcMove, { attr: { transform: `translate(${fx(C.wait[0] - e.tcDock[0])} ${fx(C.wait[1] - e.tcDock[1])})` } });
-    gsap.set(e.tcCtx, { autoAlpha: WAIT_A });
-    gsap.set(e.tcSub, { autoAlpha: 0 });
-    if (e.ring) gsap.set(e.ring, { autoAlpha: 0 });
+    F.setAutoAlpha(e.tcCtx, WAIT_A);
+    F.setAutoAlpha(e.tcSub, 0);
+    if (e.ring) F.setAutoAlpha(e.ring, 0);
     if (e.nkMove) gsap.set(e.nkMove, { attr: { transform: `translate(${e.G.nk.from[0]} ${e.G.nk.from[1]})` }, autoAlpha: 0 });
     Object.values(e.lab).forEach((l) => gsap.set(l, { autoAlpha: 0 }));
   }

@@ -233,7 +233,7 @@ export default async function mount(fig, ctx) {
   let stepper = null;
   const names = F.namer(ctx, { chars: 36, order: ORDER, onChange: (rec) => E?.labs.classList.toggle('hb-off', !!rec) });
   const set = (el, v) => { if (el) gsap.set(el, v); };
-  const show = (els, v) => { for (const el of [els].flat(3)) if (el) gsap.set(el, { autoAlpha: v }); };
+  const show = (els, v) => { for (const el of [els].flat(3)) if (el) F.setAutoAlpha(el, v); };
   const nm = (node, key, extra = {}) => { names.add(node, { kind: key, name: NAMES[key][0], gloss: NAMES[key][1], fill: extra.fill || INK.type, ...extra }); node.setAttribute('data-hb', key); return node; };
 
   // ---------------------------------------------------------------- draw (one layout)

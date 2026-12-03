@@ -163,11 +163,15 @@ function items() {
   return { list, add(node, spec) { if (node) list.push({ el: node, ...spec }); return node; } };
 }
 function setState(gsap, its, s) {
+  // GSAP reads an element's transform (and its box) the first time it sets it: read them before writing
+  // any, so the scene is laid out once, not once per element. Not for one that holds another moved here,
+  // whose box the other's move changes: that one is read when it is set, as before.
+  const moved = its.list.filter((it) => it.xy).map((it) => it.el);
+  for (const el of moved) if (!moved.some((o) => o !== el && el.contains(o))) gsap.getProperty(el, 'x');
   for (const it of its.list) {
-    const v = {};
-    if (it.a) v.autoAlpha = it.a(s);
-    if (it.xy) { const [x, y] = it.xy(s); v.x = x; v.y = y; }
-    gsap.set(it.el, v);
+    // gsap.set's writes; the opacity without its read of the current value (F.setAutoAlpha)
+    if (it.xy) { const [x, y] = it.xy(s); gsap.set(it.el, { x, y }); }
+    if (it.a) F.setAutoAlpha(it.el, it.a(s));
   }
 }
 function goState(tl, its, s, at, k = 1) {
@@ -860,7 +864,7 @@ export default async function mount(fig, ctx) {
   }
 
   // ---------------------------------------------------------------- states
-  const show = (els, v) => { for (const n of [els].flat()) if (n) gsap.set(n, { autoAlpha: v }); };
+  const show = (els, v) => { for (const n of [els].flat()) if (n) F.setAutoAlpha(n, v); };
   function reset() {
     if (!E) return;
     show(E.groups.fNode, 1);

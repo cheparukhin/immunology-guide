@@ -866,7 +866,7 @@ export default async function mount(fig, ctx) {
 
   function stateAt(i) {
     const V = variant;
-    for (const o of OPS) gsap.set(o.node, { autoAlpha: o.f(i, V) });
+    for (const o of OPS) F.setAutoAlpha(o.node, o.f(i, V));
     for (const m of MOVES) { const [x, y] = m.pos(i, V); gsap.set(m.node, { x, y }); }
   }
   function reset() { stateAt(-1); }

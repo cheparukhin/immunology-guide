@@ -1133,7 +1133,7 @@ export default async function mount(fig, ctx) {
   function setShown(el, v) {
     if (isWheel(el)) { el.style.opacity = String(v); el.style.display = v < 0.01 ? 'none' : 'inline'; }
     else if (E.inner.has(el)) el.style.opacity = String(Math.round(v * 1000) / 1000);
-    else F.setAlpha(el, v);
+    else F.setAutoAlpha(el, v);   // as GSAP writes it (visibility inherit), so a step's fade reads its start from the element
   }
   /** fade a part to v: a wheel by opacity, shown before it fades in and removed once faded out */
   function fadePart(tl, el, v0, v, [at, dur]) {
@@ -1147,6 +1147,7 @@ export default async function mount(fig, ctx) {
   function setLook(Lk) {
     const { out, sc, scene } = targets(Lk);
     for (const [el, v] of out) setShown(el, v);
+    F.readTransforms(gsap, sc.map(([el]) => el));   // every scaled medallion read from one layout, not one each
     for (const [el, s, o] of sc) gsap.set(el, { scale: s, svgOrigin: o });
     gsap.set(E.big, bigXform(scene));
   }

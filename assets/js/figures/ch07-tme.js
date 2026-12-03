@@ -531,14 +531,16 @@ export default async function mount(fig, ctx) {
       'desert-drug': [['tl', 'Cancer cells', ['still untouched'], cancer, T(alive)], ['bl', 'Drug antibodies', ['almost no T cells', 'to bind'], drug, T(loose)]],
     };
     const slots = G.slots;
+    const items = [];   // drawn together, measured in one pass (F.labels)
     for (const [key, list] of Object.entries(specs)) {
       const grp = F.g(parent);
       D.labels[key] = grp;
       for (const [slot, name, gloss, fill, to] of list) {
         const s0 = slots[slot];
-        F.label(grp, { x: s0.x, y: s0.y, name, gloss: gloss || [], anchor: s0.anchor, fill, to });
+        items.push([grp, { x: s0.x, y: s0.y, name, gloss: gloss || [], anchor: s0.anchor, fill, to }]);
       }
     }
+    F.labels(items);
   }
 
   /** a cap's pose in its actor's frame (px): [x, y, ang] for cap j in a profile */
@@ -561,9 +563,10 @@ export default async function mount(fig, ctx) {
     const view = (key) => { const v = F.g(parent, { class: `tme-view tme-view--${key}` }); D.views[key] = v; return v; };
     // on a phone the loupe sits under the section, without connectors: the header names the ring
     const head = (v, str) => F.caps(v, Pn.cx, Pn.head, G.side ? str : str.replace(/^(One|The) (\w+)/, 'The circled $2'), { anchor: 'middle', fill: F.INK.type2 });
-    const statement = (v, name, gloss, fill) => F.label(v, { x: Pn.x0, y: Pn.stmt, name, gloss: F.wrap(gloss, G.wrap.stmt), fill });
+    const statement = (v, name, gloss, fill) => labB.add(v, { x: Pn.x0, y: Pn.stmt, name, gloss: F.wrap(gloss, G.wrap.stmt), fill });
     const LP = Pn.loupe;
     const src = sources(G, P);
+    labB = F.labelBatch();   // the views' statements and loupe labels, measured in one pass at the end
     const mk = (key, title, drawFn, stmt) => {
       const v = view(key);
       head(v, title);
@@ -579,6 +582,7 @@ export default async function mount(fig, ctx) {
     mk('empty', 'The tumor surface, magnified', (inner, labs, map, g) => loupeEmpty(inner, labs, map, g, false), ['Almost no T cells arrived', 'The cancer cells may display mutated peptides, but almost no killer T cell comes to read them.', F.tone('cancer').text]);
     mk('emptyDrug', 'The tumor surface, magnified', (inner, labs, map, g) => loupeEmpty(inner, labs, map, g, true), ['Little for the drug to act on', 'The drug frees T cells from their brakes, and there are almost none here.', F.ROLE.drug.text]);
     for (const c of CHIPS) buildRouteView(view(`route-${c.value}`), c, G);
+    labB.end(); labB = null;
   }
 
   /** where each loupe's source ring sits in the section */
@@ -618,11 +622,12 @@ export default async function mount(fig, ctx) {
   // compact]; null leaves a label out of that layout), so 13-15 px text never crowds the drawing,
   // which scales with the loupe. Molecule positions are in local units.
   const pick2 = (G, pair) => (G.small ? pair[1] : pair[0]);
+  let labB = null;   // buildViews' label batch (F.labelBatch), while it draws
   function pl(labs, G, pair, o) {
     const d = pick2(G, pair);
     if (!d) return null;
     const LP = G.panel.loupe;
-    return F.label(labs, { x: LP.cx + d[0], y: LP.cy + d[1], ...o });
+    return (labB ? labB.add(labs, { x: LP.cx + d[0], y: LP.cy + d[1], ...o }) : F.label(labs, { x: LP.cx + d[0], y: LP.cy + d[1], ...o }));
   }
   function pcaps(labs, G, pair, str, fill, anchor) {
     const d = pick2(G, pair);
@@ -739,12 +744,14 @@ export default async function mount(fig, ctx) {
     let y = Math.max(Pn.head + (C ? 32 : 48), (Pn.head + Pn.read) / 2 - blockH / 2 + (C ? 4 : 8));
     F.lines(v, Pn.x0, y, card, C ? 'fk-body' : 'fk-body-l', { lh, fill: F.INK.type });
     y += (card.length - 1) * lh + gapCard;
+    const B = F.labelBatch();   // the rows' labels measured in one pass
     rows.forEach((r, i) => {
       const gl = F.wrap(r.gloss, glN), textH = 17 + gl.length * 16, mid = y + rowH[i] / 2;
       r.icon(v, Pn.x0 + iconW / 2 - (C ? 6 : 10), mid, s);
-      F.label(v, { x: Pn.x0 + iconW, y: mid - textH / 2 + 12, name: r.name, gloss: gl, fill: r.fill || F.INK.type });
+      B.add(v, { x: Pn.x0 + iconW, y: mid - textH / 2 + 12, name: r.name, gloss: gl, fill: r.fill || F.INK.type });
       y += rowH[i] + gapRow;
     });
+    B.end();
   }
   function routeKey(route) {
     const cell = (fn) => (p, x, y, s) => fn(p, x, y, s);
@@ -825,7 +832,7 @@ export default async function mount(fig, ctx) {
   }
 
   const opNow = (el) => { const v = el.style.opacity; return v === '' ? 1 : parseFloat(v); };
-  const setO = (el, v) => gsap.set(el, { autoAlpha: v });
+  const setO = (el, v) => F.setAutoAlpha(el, v);   // gsap.set's autoAlpha, without its read of the current value
   function fade(T, el, v, pos, dur = 0.5) {
     if (!el) return;
     if (Math.abs(opNow(el) - v) < 1e-3 && (v > 0 || el.style.visibility === 'hidden')) return;
