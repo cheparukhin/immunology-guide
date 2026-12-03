@@ -16,5 +16,5 @@
   {"name": "back-s4-to-s3", "actions": [{"step": 4}, {"step": 3}], "wait": 2000},
   {"name": "back-s2-to-s1", "actions": [{"step": 2}, {"step": 1}], "wait": 2000},
   {"name": "s5-name-point", "actions": [{"step": 5}, {"eval": "fig.querySelectorAll('.tl-combo .tl-dots .fk-hit, .tl-combo .tl-dot-hit')[2].dispatchEvent(new MouseEvent('click', { bubbles: true }))"}], "wait": 900},
-  {"name": "s5-row-keys", "actions": [{"step": 5}, {"key": "Enter", "focus": ".tl-row:nth-of-type(2), li:nth-of-type(2) .tl-row"}], "wait": 900}
+  {"name": "s5-row-keys", "actions": [{"step": 5}, {"key": "Enter", "focus": ".tl-rowwrap:nth-of-type(2) > .tl-row, .tl-row:nth-of-type(2), li:nth-of-type(2) .tl-row"}], "wait": 900}
 ]

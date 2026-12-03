@@ -284,7 +284,9 @@ async function runLazy() {
         // Figures whose top is within viewport + 900px margin may load; nothing else.
         const atLoad = [...new Set(fetched)];
         const near = await page.evaluate(() => [...document.querySelectorAll('figure.fig[data-figure]')].filter((f) => { const r = f.getBoundingClientRect(); return r.top < innerHeight + 900 && r.bottom > -900; }).map((f) => f.dataset.figure));
-        const early = atLoad.filter((id) => !near.includes(id) && !/^(art|shared)/.test(id));
+        const onPage = await page.evaluate(() => [...document.querySelectorAll('figure.fig[data-figure]')].map((f) => f.dataset.figure));
+        // Only a figure of this page can be early: a module under figures/ that is no figure (home-progress.js, the reading record) is not.
+        const early = atLoad.filter((id) => onPage.includes(id) && !near.includes(id));
         if (early.length) err(`lazy ${file} ${vpName}: figure modules fetched before nearing the viewport: ${early.join(', ')}`);
         // Find a scroll position with no figure on screen (prose or sources) and measure idle rAF.
         const spot = await page.evaluate(() => {

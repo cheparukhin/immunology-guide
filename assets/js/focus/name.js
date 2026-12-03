@@ -157,6 +157,10 @@ export function namer(ctx, { onChange = null, chars = null, pad = 4, minHit = 24
           rec.node.removeAttribute('tabindex'); rec.node.removeAttribute('role'); rec.node.removeAttribute('aria-label');
         }
       }
+      // An entity with other stops inside it is a group that takes focus, not a button: what a button
+      // contains is presentational to assistive technology, which would lose the names inside it.
+      const stops = [...recs.values()].filter((r) => r.stop);
+      for (const rec of stops) if (stops.some((o) => o !== rec && rec.node.contains(o.node))) rec.node.setAttribute('role', 'group');
       if (current && !shown(current)) hide();
       return api;
     },

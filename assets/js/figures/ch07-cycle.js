@@ -952,7 +952,7 @@ const CSS = `
 [data-figure="${ID}"] .c7-tray__toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 [data-figure="${ID}"] .c7-tray__toggle .ico { width: 1.1rem; height: 1.1rem; color: var(--ink-3); transition: transform var(--dur-2); }
 [data-figure="${ID}"] .c7-tray__toggle[aria-expanded="true"] .ico { transform: rotate(180deg); }
-[data-figure="${ID}"] .c7-part { padding: 0.15rem 0.45rem; border-radius: var(--r-pill); background: color-mix(in srgb, var(--c-drug) 16%, transparent); color: var(--c-drug-deep); font-size: var(--text-2xs); font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
+[data-figure="${ID}"] .c7-part { padding: 0.15rem 0.45rem; border-radius: var(--r-pill); background: color-mix(in srgb, var(--c-drug) 16%, transparent); color: color-mix(in srgb, var(--c-drug-deep) 82%, #000); font-size: var(--text-2xs); font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) [data-figure="${ID}"] .c7-part { color: var(--c-drug); } }
 :root[data-theme="dark"] [data-figure="${ID}"] .c7-part { color: var(--c-drug); }
 [data-figure="${ID}"] .c7-tray__body[hidden] { display: none; }

@@ -308,7 +308,9 @@ export default async function mount(fig, ctx) {
     E.listG = F.g(ck, { class: 'tl-list', role: 'group', 'aria-label': 'Survival at the time marker' });
     LIST.forEach((id, k) => {
       const s = BY[id];
-      const rg = F.g(E.listG, { class: 'tl-row', role: 'button', tabindex: 0, 'aria-pressed': 'false', 'data-id': id });
+      // the row is a button; its status, which can hold a source link, stands beside it in the wrap, not inside it
+      const wrap = F.g(E.listG, { class: 'tl-rowwrap' });
+      const rg = F.g(wrap, { class: 'tl-row', role: 'button', tabindex: 0, 'aria-pressed': 'false', 'data-id': id });
       F.el('rect', { class: 'tl-row__band', x: Ls.x - 8, y: 0, width: Ls.w + 16, height: Ls.rowH, 'data-fk-ground': '' }, rg);
       // one line per curve: key, name, then the value and its source (or "no data") at the right
       const by = Ls.rowH / 2 + 4.5;
@@ -316,10 +318,11 @@ export default async function mount(fig, ctx) {
       const nm = F.text(rg, Ls.x + 32, by, s.label, 'fk-gloss', { fill: F.INK.type });
       try { if (nm.getComputedTextLength() > Ls.w - 32 - 72) nm.textContent = s.short; } catch { /* not rendered */ }
       const val = F.text(rg, Ls.x + Ls.w, by, '', 'ck-val is-strong', { anchor: 'end' });
-      const status = F.el('text', { class: 'tl-status', x: Ls.x + Ls.w, y: by, 'text-anchor': 'end' }, rg);
+      const status = F.el('text', { class: 'tl-status', x: Ls.x + Ls.w, y: by, 'text-anchor': 'end' }, wrap);
       ctx.on(rg, 'click', () => select(id));
+      ctx.on(status, 'click', (ev) => { if (!ev.target.closest('a')) select(id); });
       ctx.on(rg, 'keydown', (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); select(id); } });
-      E.rows[id] = { g: rg, val, status, k };
+      E.rows[id] = { g: rg, wrap, val, status, k };
     });
 
     // ---- the long-tail note where the band has no room for it, then the smoothing footnote and the sources
@@ -426,8 +429,8 @@ export default async function mount(fig, ctx) {
       const q = BY[id];
       const row = E.rows[id];
       const on = shown.has(id);
-      row.g.setAttribute('display', on ? 'inline' : 'none');
-      row.g.setAttribute('transform', `translate(0 ${G.list.y + (on ? k++ : 0) * G.list.rowH})`);
+      row.wrap.setAttribute('display', on ? 'inline' : 'none');
+      row.wrap.setAttribute('transform', `translate(0 ${G.list.y + (on ? k++ : 0) * G.list.rowH})`);
       row.g.setAttribute('aria-pressed', String(on && id === selected));
       const rv = valueAt(q, snapped);
       // published: the value and its source; approximate: "≈" before the value; past the curve's end: "no data"
