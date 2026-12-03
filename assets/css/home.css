@@ -635,6 +635,11 @@
 
 .demo-window { margin: 0; }
 .demo-window .fig__head { margin-bottom: var(--s-2); }
+/* On a 428–599 px stage the figure draws its 428 × 396 layout, not the phone's: reserve that shape
+   before it mounts, so the page does not jump. */
+@container fig (min-width: 428px) and (max-width: 599.98px) {
+  .js .demo-window:not(.is-mounted):not(.is-failed) .fig__stage { aspect-ratio: 428 / 396; }
+}
 
 .demo-glossary {
   margin: 0;
@@ -783,9 +788,13 @@
   margin: 0;
   padding: 0;
   list-style: none;
-  font-family: var(--font-ui);
+  /* the key stands on the figures' own plate, in their palette and type, the same in both themes */
+  padding: 1rem 1.15rem;
+  background: var(--fk-plate);
+  border: 1px solid var(--fk-frame);
+  font-family: var(--font-focus);
   font-size: var(--text-xs);
-  color: var(--ink-2);
+  color: var(--fk-type);
 }
 .prose .about-swatches > li { display: flex; align-items: center; gap: 0.6rem; margin: 0; }
 .prose .about-swatches > li::before { content: none; }
@@ -794,7 +803,7 @@
   width: 0.85rem; height: 0.85rem;
   border-radius: 50%;
   background: var(--sw);
-  box-shadow: 0 0 0 1px color-mix(in srgb, var(--sw) 60%, var(--ink) 15%);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--sw) 60%, var(--fk-type) 15%);
 }
 .about-sign {
   font-family: var(--font-ui);

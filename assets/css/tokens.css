@@ -198,13 +198,15 @@
    Focus figures: the new entity palette (round 6 palette test), scoped to
    <figure data-stage="focus"> so a redrawn figure's chrome (legend swatches,
    chips, info cards, badges) matches its plate, while figures not yet redrawn
-   keep the palette above. Same in both themes. -deep is the identity tone
+   keep the palette above. The About page's colour key (.about-swatches) is
+   shown on the same plate and takes the same values. Same in both themes. -deep is the identity tone
    darkened to ≥ 4.6:1 on the cream plate, for lines and text in that colour.
    WHEN THE FOCUS PASS MERGES: move these --c-* values into the "Cell &
    molecule palette" block of :root above (the dark-theme blocks below do not
    redefine --c-*), then delete this rule.
    --------------------------------------------------------------------- */
-.fig[data-stage="focus"] {
+.fig[data-stage="focus"],
+.about-swatches {
   --c-healthy: #D0C2AF;      --c-healthy-deep: #776955;
   --c-cancer: #74417C;       --c-cancer-deep: #74417C;
   --c-cd8: #366C97;          --c-cd8-deep: #366C97;
