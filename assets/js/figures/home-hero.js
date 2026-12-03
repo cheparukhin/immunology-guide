@@ -1,15 +1,16 @@
 // home-hero (Focus): the cover of the guide, the plate behind and beside the title on the home page.
 //
 // A tissue at night, flat: the guide's one deep plate. Sand body cells recede in three planes, each
-// displaying its own fragments on MHC class I holders: round beads. Killer T cells check them by contact,
-// pressing a square cup (the T-cell receptor) on each bead; a bead is wider than the cup's mouth, so the
-// cup stops on its crown, open, and the T cell moves on. One plum cancer cell displays mostly its own
-// round beads and three square, unfamiliar fragments: there a cup closes all the way down onto the
-// holder, and the recognition ring (cream: the T cell's own line vanishes on this ground) marks the
-// contact. Then the killer flattens on its target, its granules gather at the contact and two fuse with
-// the membrane, releasing their contents into the gap inside the ring; it lets go whole, with four
-// granules of six, and the cancer cell shrinks, blebs and breaks into membrane-wrapped remains while
-// the patrol goes on. Only the T cells and the cancer cell change.
+// displaying its own fragments on MHC class I holders: small round beads. Killer T cells check them by
+// contact, pressing a square cup (the T-cell receptor) on each bead; a cup closes only on a fragment that
+// fits it, so on a bead it stops on the crown with its arms still open, far from the holder, and the T
+// cell moves on. One plum cancer cell, the subject, a step lighter than the quieted sand cells, displays
+// mostly its own round beads and three square, unfamiliar fragments: there a cup closes all the way down
+// onto the holder, and the recognition ring (cream, heavy: the T cell's own line vanishes on this
+// ground) marks the contact. Then the killer flattens on its target, its granules gather at the contact
+// and two fuse with the membrane, releasing their contents as two plumes into the gap inside the ring;
+// it lets go whole, with four granules of six, and the cancer cell shrinks, blebs and breaks into
+// membrane-wrapped remains while the patrol goes on. Only the T cells and the cancer cell change.
 //
 // Five moments, in order (the states file reaches each one by name):
 //   0 patrol-hunter-approaches  1 still-recognition (the key picture, the share card)
@@ -53,10 +54,10 @@ const SAY = [
 // ================================================================== the ground and its planes
 const night = (() => { const [, a, b] = F.oklab(F.ROLE.ink.lit); return F.fromOklab([0.275, a * 0.78, b * 0.78]); })();
 /** every ink in node moved t of the way to the ground (OKLab): a plane of depth, tone on tone at t near 1 */
-function toward(node, ground, t, { keep = 0, hue = 1 } = {}) {
+function toward(node, ground, t, { keep = 0, hue = 1, skip = null } = {}) {
   const hex = /^#[0-9a-f]{6}$/i, G = F.oklab(ground);
   for (const n of node.querySelectorAll('[fill], [stroke]')) {
-    if (n.closest('clipPath')) continue;
+    if (n.closest('clipPath') || (skip && n.closest(skip))) continue;
     for (const k of ['fill', 'stroke']) {
       const v = n.getAttribute(k);
       if (!v || !hex.test(v)) continue;
@@ -72,15 +73,20 @@ function inkOn(hex, ground, min = 7) {
   for (let i = 0; i < 80; i++) { const c = F.fromOklab([L, a, b]); if (F.contrast(c, ground) >= min) return c; L += 0.01; }
   return F.fromOklab([L, a, b]);
 }
-const NAME_INK = (entity) => inkOn(F.mix(entity === 'virus' ? F.ROLE.virus.lit : F.tone(entity).lit, F.INK.white, 0.25), night, 7);
+// names: light tints at 7:1 on the ground; the healthy cell's a sand, not near-white, so that it does not
+// outshine the names of the event
+const NAME_INK = (entity) => inkOn(entity === 'healthy' ? F.tone('healthy').nuc : F.mix(entity === 'virus' ? F.ROLE.virus.lit : F.tone(entity).lit, F.INK.white, 0.25), night, 7);
 const LEAD_INK = F.mix(F.INK.frame, night, 0.12);
 const RING_INK = F.INK.paper;
 const SPILL = F.mix(F.ROLE.pay.lit, F.INK.white, 0.42);       // granule contents, on the deep gap
 const STALK = F.tone('cd8').lit;                               // the receptor's stalk (the ink stalk vanishes on this ground)
 
-// the fragments: the cell's own a quiet warm grey bead, the unfamiliar one a vermilion square
-const greyAt = (L, k = 1.15) => { const [, a, b] = F.oklab(F.ROLE.pep.lit); return F.fromOklab([L, a * k, b * k]); };
-const OWN = { lit: greyAt(0.72), sh: greyAt(0.655), line: F.ROLE.self.line };
+// the fragments: the cell's own a small clean sand bead (the healthy cell's own hue), the unfamiliar one a
+// vermilion square
+const sandAt = (L, k) => { const [, a, b] = F.oklab(F.tone('healthy').nuc); return F.fromOklab([L, a * k, b * k]); };
+const OWN = { lit: sandAt(0.8, 1.25), sh: sandAt(0.74, 1.3), line: F.mix(F.ROLE.self.line, F.tone('healthy').nuc, 0.3) };
+// what is not the event steps back: the near healthy cells' bodies and the T cells checking them
+const QUIET = { cell: 0.18, t: 0.18 };
 const OTHER = { lit: F.ROLE.hot.lit, sh: F.ROLE.hot.sh, line: F.ROLE.hot.line };
 // the dying cell's condensed chromatin in a deep plum, not near-black
 const PLUM_COND = { lit: F.tone('cancer').nuc, sh: F.tone('cancer').nucSh };
@@ -184,20 +190,22 @@ function dockedKiller(p, { x, y, r, on, pol, gap = GAP, emph = 'subject' }) {
  *                socket's rim
  *   cw, half     the cup's stroke and centre-line half-width; its inner edges line up with the socket's
  *   arm          the cup's depth from its base's centre line to the arms' tips
+ *   open         how far (deg) each arm leans out while the cup has not closed: a cup closes only on
+ *                a fragment that fits it
  *   cupFit       where the cup's base stands when it has closed over a square: its arms' tips on the
  *                socket's rim, so cup and holder enclose the square
- *   cupOff       where it stands when it rests on a bead: its arms' tips on the bead's shoulders, open,
- *                a gap between them and the rim (touching, unable to close)
+ *   cupOff       where it stands when it presses on a bead: its base on the bead's crown, its arms
+ *                still open, clear of the bead, far from the rim (touching, unable to close)
  *   ring         the recognition ring's radius round the square
  */
 function dock(u) {
-  const sq = 0.86 * u, wi = sq + 0.07 * u, wo = wi + 0.44 * u, wf = 0.74 * u;
-  const top = 1.3 * u, floor = top - 0.55 * u, headS = floor + sq;
-  const rb = 1.42 * u, h = Math.sqrt(rb * rb - wi * wi), headR = top + h;
-  const cw = 0.34 * u, half = wi + cw / 2;
+  const sq = 0.8 * u, wi = sq + 0.07 * u, wo = wi + 0.3 * u, wf = 0.6 * u;
+  const top = 1.05 * u, floor = top - 0.5 * u, headS = floor + sq;
+  const rb = 1.0 * u, h = Math.sqrt(rb * rb - wi * wi), headR = top + h;
+  const cw = 0.3 * u, half = wi + cw / 2;
   const cupFit = headS + sq + 0.07 * u + cw / 2, arm = cupFit - top;
-  const cupOff = headR + h + arm;
-  return { u, sq, wi, wo, wf, top, floor, headS, rb, headR, cw, half, arm, cupFit, cupOff, lw: Math.max(0.8, Math.min(1.2, u * 0.1)), ring: 2.55 * u };
+  const cupOff = headR + rb + cw / 2 - 0.03 * u;
+  return { u, sq, wi, wo, wf, top, floor, headS, rb, headR, cw, half, arm, open: 40, cupFit, cupOff, lw: Math.max(0.7, Math.min(1, u * 0.09)), ring: 3.2 * u };
 }
 
 /** an MHC class I holder at the membrane point (x, y), facing ang, holding a round bead ('r') or a square ('s') → { grp, head } */
@@ -225,6 +233,7 @@ function holder(p, { x, y, ang, D, kind = 'r' }) {
  * moves and reshapes it in place (the kit's grammar: cellBody, solid; the light stays upper left):
  *   x, y, pol   its centre and the way it faces (deg: its front, or the cell it presses on)
  *   dk          0 crawling (receptors spread round it), 1 docked (one receptor along pol, full size)
+ *   close       the docked receptor's cup: 0 open (on a bead, or crawling), 1 closed over a square
  *   flat, Rf    0 round (the kit's crawling outline), 1 the outline Rf (pressed flat on a target)
  *   g           its granules: 0 clustered behind the nucleus (not aimed at anything), 1 gathered at the face
  *   fuse, gone  two granules fused with the membrane as domes open to the gap, their contents beside
@@ -241,15 +250,18 @@ function tRig(p, { r, D, tLen, rec = true }) {
   const nuc = F.solid(grp, F.circleD(0, 0, r * 0.56), { lit: t.nuc, sh: t.nucSh }, { size: r });
   const gr = Math.max(1.6, r * 0.1), withG = r >= 20;
   const grans = withG ? Array.from({ length: 6 }, () => F.solid(grp, F.circleD(0, 0, gr), 'pay', { size: 2 * gr, e: Math.max(1, gr * 0.34) })) : [];
-  // the two that fuse: domes on the membrane, and their contents in the gap
+  // the two that fuse: domes on the membrane, and their contents released into the gap as a plume
+  // that fills it toward the target and stops short of its membrane
   const dr = gr * 1.45, domes = [], spill = [];
+  let gapLen = 0;
   if (withG) for (let s = 0; s < 2; s++) {
+    const sp = F.g(grp);
+    const plume = F.el('path', { fill: SPILL }, sp);
+    const specks = [0, 1, 2].map(() => F.el('circle', { cx: 0, cy: 0, r: fx(Math.max(1.2, gr * 0.36)), fill: F.ROLE.pay.lit }, sp));
+    spill.push({ g: sp, plume, specks });
     const dg = F.g(grp);
     const dm = F.solid(dg, `M${-dr},0A${dr},${dr} 0 0 1 ${dr},0Z`, 'pay', { size: dr, e: Math.max(1.2, dr * 0.12) });
     domes.push({ g: dg, solid: dm });
-    const sp = F.g(grp);
-    const dots = [0, 1, 2].map(() => F.el('circle', { cx: 0, cy: 0, r: fx(Math.max(1.9, gr * 0.55)), fill: SPILL }, sp));
-    spill.push({ g: sp, dots });
   }
   const tcr = rec ? [0, 1, 2].map(() => {
     const g = F.g(grp, { class: 'hh-tcr' });
@@ -272,10 +284,11 @@ function tRig(p, { r, D, tLen, rec = true }) {
     const m = Math.hypot(tx, ty) || 1, nx = ty / m, ny = -tx / m;
     return [rr * Math.cos(a) + nx * out, rr * Math.sin(a) + ny * out, Math.atan2(ny, nx) / D2R];
   }
-  function cup(rc, x, y, ang, len, k) {
+  // the cup: its base across the stalk's end, its arms leaning out by `open` degrees (0: closed, parallel)
+  function cup(rc, x, y, ang, len, k, open) {
     const [x2, y2] = F.polar(x, y, len, ang), half = D.half * k, arm = D.arm * k;
     const a1 = F.polar(x2, y2, half, ang - 90), a2 = F.polar(x2, y2, half, ang + 90);
-    const c1 = F.polar(a1[0], a1[1], arm, ang), c2 = F.polar(a2[0], a2[1], arm, ang);
+    const c1 = F.polar(a1[0], a1[1], arm, ang - open), c2 = F.polar(a2[0], a2[1], arm, ang + open);
     rc.line.setAttribute('x1', fx(x)); rc.line.setAttribute('y1', fx(y)); rc.line.setAttribute('x2', fx(x2)); rc.line.setAttribute('y2', fx(y2));
     rc.line.setAttribute('stroke-width', fx(Math.max(1.4, D.u * 0.3 * k)));
     rc.cup.setAttribute('d', F.polyD([c1, a1, a2, c2]));
@@ -305,13 +318,22 @@ function tRig(p, { r, D, tLen, rec = true }) {
         const w = (s ? 1 : -1) * off, [bx, by] = loc(face - 0.4, w);
         domes[s].g.setAttribute('transform', `translate(${fx(bx)} ${fx(by)}) rotate(${fx(pol - 90)})`);
         F.setAlpha(domes[s].g, fuse * (1 - gone));
-        // contents: in the gap in front of the dome (toward the target)
-        spill[s].dots.forEach((c, j) => {
-          const [du, dw] = [[1.1, -0.35], [2.0, 0.42], [2.9, -0.1]][j];
-          const [cx, cy] = loc(face + du * dr * lerp(0.4, 1, fuse), w + dw * dr);
+        // contents: a plume from the dome toward the target, leaning a little away from the receptor,
+        // its front rounded and short of the target's membrane
+        const sg = s ? 1 : -1, lean = Math.tan(13 * D2R) * sg;
+        const Lp = Math.max(dr * 2, (gapLen - Math.max(2.5, gr * 0.8)) * lerp(0.35, 1, F.smooth(fuse)));
+        const hw = (q) => dr * (0.5 + 0.75 * Math.sin(Math.min(1, q / 0.8) * Math.PI / 2));
+        const H = hw(1), B = Lp - H, side = [], back = [];
+        for (let i = 0; i <= 8; i++) { const q = i / 8, u = face - 0.4 + q * B, c = w + lean * q * B; side.push(loc(u, c - hw(q))); back.unshift(loc(u, c + hw(q))); }
+        const cF = w + lean * B, frontPts = [];
+        for (let i = 1; i < 8; i++) { const a = -Math.PI / 2 + (i / 8) * Math.PI; frontPts.push(loc(face - 0.4 + B + H * Math.cos(a), cF + H * Math.sin(a))); }
+        spill[s].plume.setAttribute('d', F.polyD([...side, ...frontPts, ...back], true));
+        spill[s].specks.forEach((c, j) => {
+          const q = [0.42, 0.72, 1.0][j], dw = [0.35, -0.4, 0.15][j] * sg;
+          const [cx, cy] = loc(face - 0.4 + q * B, w + lean * q * B + dw * hw(q));
           c.setAttribute('cx', fx(cx)); c.setAttribute('cy', fx(cy));
         });
-        F.setAlpha(spill[s].g, F.smooth(F.clamp((fuse - 0.35) / 0.65, 0, 1)) * (1 - gone));
+        F.setAlpha(spill[s].g, F.smooth(F.clamp((fuse - 0.15) / 0.6, 0, 1)) * (1 - gone));
       }
     }
     if (rec) {
@@ -321,8 +343,8 @@ function tRig(p, { r, D, tLen, rec = true }) {
         const [qx, qy, qn] = edgeAt(R, pol + o, -0.6);
         if (i === 0) {
           const ang = lerpAng(qn, pol, dk), k = lerp(0.74, 1, dk), len = lerp(tLen * 0.8, len0, dk);
-          cup(rc, qx, qy, ang, len, k);
-        } else cup(rc, qx, qy, qn, tLen * lerp(0.8, 1.2, f), 0.74);
+          cup(rc, qx, qy, ang, len, k, D.open * (1 - (pose.close ?? 0)));
+        } else cup(rc, qx, qy, qn, tLen * lerp(0.8, 1.2, f), 0.74, D.open);
       });
     }
   }
@@ -338,6 +360,7 @@ function tRig(p, { r, D, tLen, rec = true }) {
       const k = dockedKiller(F.g(null), { x, y, r, on: proxy, pol, gap: GAP });
       const S = Array.from({ length: N }, (_, i) => { const [ex, ey] = k.edge((i / N) * 360); return Math.hypot(ex - x, ey - y); });
       Rf = (a) => { const f = ((((a / (2 * Math.PI)) % 1) + 1) % 1) * N, i = Math.floor(f) % N, q = f - Math.floor(f); return lerp(S[i], S[(i + 1) % N], q); };
+      gapLen = gap;
       return Rf(pol * D2R);
     },
     /** the distance from its centre to its front, crawling */
@@ -363,20 +386,21 @@ const PLANE_T = { mid: 0.44, far: 0.8 };       // how far a plane's inks move to
  *   cells           body cells: [plane, x, y, r, shape, holder angles]
  *   T               each T cell's plane and its poses at the five moments (and between them, keys at
  *                   t), each { on, ang, mode: 'off' | 'fit' | 'flat' } against a cell, { at: [x, y], pol }
- *                   crawling, or { off, ang, back, pol } (let go: `back` × r from where it was docked)
+ *                   crawling, or { off, ang, back, side, pol } (let go: `back` × r from where it was
+ *                   docked, then moved by `side` [dx, dy])
  *   names           where each name stands (see place())
  */
 const GEO = {
   desktop: {
     near: { u: 10.5, rt: 40, tLen: 12 }, mid: { u: 6.4, rt: 24, tLen: 7 }, far: { u: 4, rt: 15, tLen: 4.5 },
     C: { x: 850, y: 372, r: 100, seed: 5, nuc: [0.2, 0.16] },
-    cPins: [[-152, 's'], [-114, 'r'], [-76, 'r'], [-38, 'r'], [-2, 'r'], [30, 's'], [68, 'r'], [104, 'r'], [138, 's'], [174, 'r']],
+    cPins: [[-152, 's'], [-114, 'r'], [-62, 'r'], [-8, 'r'], [30, 's'], [84, 'r'], [138, 's'], [174, 'r']],
     dock: -152, label: 30,
     cells: {
-      H1: ['near', 1046, 138, 66, 3, [170, -128, -66, 52, 112]],
-      H2: ['near', 1150, 500, 84, 0, [-150, 160, 136]],
-      H3: ['near', 640, 694, 72, 1, [-160, -112, -70, -22]],
-      M1: ['mid', 440, 54, 42, 2, [-20, 30, 85, 150, 205]],
+      H1: ['near', 1046, 138, 66, 3, [170, -128, -40, 75]],
+      H2: ['near', 1150, 500, 84, 0, [-150, 160, 128]],
+      H3: ['near', 660, 672, 72, 1, [-150, -100, -48]],
+      M1: ['mid', 440, 54, 42, 2, [-20, 30, 120, 200]],
       F1: ['far', 168, 22, 32, 1, []],
       F2: ['far', 34, 648, 38, 0, []],
       F3: ['far', 1148, 316, 28, 3, []],
@@ -386,13 +410,13 @@ const GEO = {
         [0, { at: [664, 196], pol: 38 }], [0.36, { on: 'C', ang: -114, mode: 'off' }], [0.48, { on: 'C', ang: -114, mode: 'off' }],
         [0.8, { on: 'C', ang: -152, mode: 'off' }], [0.93, { on: 'C', ang: -152, mode: 'fit' }],
         [1.05, { on: 'C', ang: -152, mode: 'fit' }], [1.45, { on: 'C', ang: -152, mode: 'flat' }],
-        [2.08, { on: 'C', ang: -152, mode: 'flat' }], [2.55, { off: 'C', ang: -152, back: 0.5, pol: 112 }],
-        [3.1, { off: 'C', ang: -152, back: 0.5, pol: 112 }], [3.85, { on: 'H3', ang: -70, mode: 'off' }],
+        [2.08, { on: 'C', ang: -152, mode: 'flat' }], [2.55, { off: 'C', ang: -152, back: 0.5, side: [-24, 44], pol: 100 }],
+        [3.1, { off: 'C', ang: -152, back: 0.5, side: [-24, 44], pol: 100 }], [3.85, { on: 'H3', ang: -100, mode: 'off' }],
       ] },
+      // it stays on H2 to the end, clear of the remains and their name
       T2: { plane: 'near', keys: [
         [0, { on: 'H1', ang: 170, mode: 'off' }], [1.15, { on: 'H1', ang: 170, mode: 'off' }], [1.85, { at: [1050, 352], pol: 100 }],
         [2.15, { at: [1050, 352], pol: 100 }], [2.85, { on: 'H2', ang: 160, mode: 'off' }],
-        [3.2, { on: 'H2', ang: 160, mode: 'off' }], [3.9, { at: [986, 358], pol: -70 }],
       ] },
       T3: { plane: 'mid', keys: [
         [0, { at: [534, 132], pol: 200 }], [0.15, { at: [534, 132], pol: 200 }], [0.8, { on: 'M1', ang: 30, mode: 'off' }],
@@ -417,10 +441,10 @@ const GEO = {
   tablet: {
     near: { u: 7, rt: 26, tLen: 8 }, mid: { u: 4.6, rt: 17, tLen: 5 }, far: { u: 3, rt: 11, tLen: 3.5 },
     C: { x: 336, y: 226, r: 66, seed: 5, nuc: [0.2, 0.16] },
-    cPins: [[-152, 's'], [-114, 'r'], [-76, 'r'], [-38, 'r'], [-2, 'r'], [30, 's'], [68, 'r'], [104, 'r'], [138, 's'], [174, 'r']],
+    cPins: [[-152, 's'], [-114, 'r'], [-62, 'r'], [-8, 'r'], [30, 's'], [84, 'r'], [138, 's'], [174, 'r']],
     dock: -152, label: 30,
     cells: {
-      H1: ['near', 486, 74, 44, 3, [170, -128, -66, 52, 112]],
+      H1: ['near', 486, 74, 44, 3, [170, -128, 52, 112]],
       H2: ['near', 600, 318, 56, 0, [-150, 160, 136]],
       H3: ['near', 70, 330, 48, 1, [-120, -70, -22, 30]],
       M1: ['mid', 92, 72, 30, 2, [-20, 30, 85, 150]],
@@ -438,7 +462,6 @@ const GEO = {
       T2: { plane: 'near', keys: [
         [0, { on: 'H1', ang: 170, mode: 'off' }], [1.15, { on: 'H1', ang: 170, mode: 'off' }], [1.85, { at: [490, 214], pol: 100 }],
         [2.15, { at: [490, 214], pol: 100 }], [2.85, { on: 'H2', ang: 160, mode: 'off' }],
-        [3.2, { on: 'H2', ang: 160, mode: 'off' }], [3.9, { at: [470, 262], pol: -70 }],
       ] },
       T3: { plane: 'mid', keys: [
         [0, { at: [168, 40], pol: 160 }], [0.15, { at: [168, 40], pol: 160 }], [0.8, { on: 'M1', ang: -20, mode: 'off' }],
@@ -456,40 +479,39 @@ const GEO = {
       remains: { at: [0, -46], anchor: 'middle' },
     },
   },
-  // the scene in y 0–372 over the words (from y 392)
+  // the scene in y 0–372 over the words (from y 392), composed for the phone's shape: the healthy check at
+  // the top right (H1 whole, named, its fragment named where T2 presses on it), the dock below at the
+  // left of the cancer cell, a healthy cell cut by the left edge for T1's next check, a mid and a far
+  // cell for depth, nothing piled at the top left
   compact: {
     near: { u: 6.4, rt: 24, tLen: 7 }, mid: { u: 4.2, rt: 16, tLen: 5 }, far: { u: 3, rt: 11, tLen: 3.5 },
-    C: { x: 208, y: 250, r: 60, seed: 5, nuc: [0.2, 0.16] },
-    cPins: [[-152, 's'], [-114, 'r'], [-76, 'r'], [-38, 'r'], [-2, 'r'], [30, 's'], [68, 'r'], [104, 'r'], [138, 's'], [174, 'r']],
+    C: { x: 214, y: 250, r: 58, seed: 5, nuc: [0.2, 0.16] },
+    cPins: [[-152, 's'], [-114, 'r'], [-62, 'r'], [-8, 'r'], [30, 's'], [84, 'r'], [138, 's'], [174, 'r']],
     dock: -152, label: 30,
     cells: {
-      H1: ['near', 264, 60, 40, 3, [170, -128, -66, -4, 58, 114]],
-      H2: ['near', 6, 336, 46, 0, [-62, -10, 26]],
-      M1: ['mid', 118, 16, 26, 2, [60, 150, 210]],
-      F2: ['far', 328, 190, 22, 2, []],
+      H1: ['near', 252, 84, 38, 3, [180, -70, -10, 50]],
+      H2: ['near', 8, 344, 46, 0, [-74, -30, 20]],
+      M1: ['mid', 6, 34, 26, 2, [20, 75]],
+      F2: ['far', 330, 188, 22, 2, []],
     },
     T: {
       T1: { plane: 'near', keys: [
-        [0, { at: [64, 168], pol: 30 }], [0.2, { at: [64, 168], pol: 30 }], [0.55, { on: 'C', ang: 174, mode: 'off' }],
+        [0, { at: [72, 156], pol: 40 }], [0.2, { at: [72, 156], pol: 40 }], [0.55, { on: 'C', ang: 174, mode: 'off' }],
         [0.66, { on: 'C', ang: 174, mode: 'off' }], [0.86, { on: 'C', ang: -152, mode: 'off' }], [0.93, { on: 'C', ang: -152, mode: 'fit' }],
         [1.05, { on: 'C', ang: -152, mode: 'fit' }], [1.45, { on: 'C', ang: -152, mode: 'flat' }],
-        [2.08, { on: 'C', ang: -152, mode: 'flat' }], [2.55, { off: 'C', ang: -152, back: 0.5, pol: 112 }],
-        [3.1, { off: 'C', ang: -152, back: 0.5, pol: 112 }], [3.85, { on: 'H2', ang: -10, mode: 'off' }],
+        [2.08, { on: 'C', ang: -152, mode: 'flat' }], [2.55, { off: 'C', ang: -152, back: 0.5, side: [-8, 10], pol: 112 }],
+        [3.1, { off: 'C', ang: -152, back: 0.5, side: [-8, 10], pol: 112 }], [3.85, { on: 'H2', ang: -30, mode: 'off' }],
       ] },
       T2: { plane: 'near', keys: [
-        [0, { on: 'H1', ang: 170, mode: 'off' }], [3.2, { on: 'H1', ang: 170, mode: 'off' }], [3.9, { at: [292, 306], pol: 80 }],
-      ] },
-      T3: { plane: 'mid', keys: [
-        [0, { on: 'M1', ang: 150, mode: 'off' }], [1.2, { on: 'M1', ang: 150, mode: 'off' }], [1.8, { on: 'M1', ang: 210, mode: 'off' }],
-        [3.2, { on: 'M1', ang: 210, mode: 'off' }], [3.85, { on: 'M1', ang: 150, mode: 'off' }],
+        [0, { on: 'H1', ang: 180, mode: 'off' }], [4, { on: 'H1', ang: 180, mode: 'off' }],
       ] },
     },
     names: {
       cls: 'fk-gloss', lh: 15,
       T1: { dx: 2, dy: -7, anchor: 'middle' },
-      // the name gives way while the hunter, on arrival, stops on the cancer cell's round fragment at 174° beside it
-      healthy: { at: [12, 268], anchor: 'start', own: { pin: ['H1', 114], at: [-4, 44], anchor: 'middle' }, yield: [[0.34, 1], [0.42, 0], [0.82, 0], [0.9, 1]] },
-      cancer: { dy: 20, anchor: 'middle' },
+      // the whole healthy cell is named; its fragment is named where T2's cup presses on it
+      healthy: { at: [254, 150], anchor: 'middle', own: { pin: ['H1', 180], at: [0, -44], anchor: 'middle', to: [0.45, -0.9] } },
+      cancer: { dx: -10, dy: 20, anchor: 'middle' },
       other: { at: [50, 46], anchor: 'end' },
       remains: { at: [0, -44], anchor: 'middle' },
     },
@@ -605,7 +627,8 @@ function build(root, L, G) {
   // ---- the cancer cell: alive (mostly its own round fragments, three squares), dying, remains
   const C = G.C, DN = D.near;
   const aliveG = F.g(cLayer, { class: 'hh-alive' });
-  const cc = lift(cancer(aliveG, C.x, C.y, C.r, C.seed, C.nuc));
+  // the subject a step lighter than a platform cell, so that on the deep ground it leads the sand cells
+  const cc = lift(cancer(aliveG, C.x, C.y, C.r, C.seed, C.nuc), 0.11, 1);
   const cPins = G.cPins.map(([a, kind]) => { const [px, py, nd] = cc.edge(a, 0.4); return holder(aliveG, { x: px, y: py, ang: nd, D: DN, kind }); });
   cells.C = { ...cc, plane: 'near' };
   const dyingG = F.g(cLayer, { class: 'hh-dying' });
@@ -642,7 +665,7 @@ function build(root, L, G) {
 
   // ---- the ring round the contact (cream: on this ground the T cell's own line would vanish)
   const ringAt = cPins[G.cPins.findIndex(([a]) => a === G.dock)].head;
-  const ring = F.recognition(front, { x: ringAt[0], y: ringAt[1], r: DN.ring, line: RING_INK, lw: Math.max(1.4, G.near.rt * 0.04), chip: false });
+  const ring = F.recognition(front, { x: ringAt[0], y: ringAt[1], r: DN.ring, line: RING_INK, lw: Math.max(1.8, G.near.u * 0.27), chip: false });
 
   // planes
   toward(layer.far, night, PLANE_T.far, { keep: 0.12 });
@@ -650,6 +673,8 @@ function build(root, L, G) {
   toward(layer.mid, night, PLANE_T.mid, { hue: 0.45 });
   toward(tLayer.mid, night, PLANE_T.mid, { hue: 0.45 });
   toward(layer.near, night, 0.08, { hue: 0 });
+  for (const c of Object.values(cells)) if (c.plane === 'near' && c !== cells.C) toward(c.grp, night, QUIET.cell, { hue: 0 });
+  for (const [id, t] of Object.entries(T)) if (id !== 'T1' && t.spec.plane === 'near') toward(t.rig.grp, night, QUIET.t, { hue: 0.3, skip: '.hh-tcr' });
 
   const scene = { L, G, cells, pins, C, cc, cPins, deadPins, dead, aliveG, dyingG, remG, T, ring, ringAt, D, words };
   scene.names = names(scene);
@@ -666,15 +691,15 @@ function plum(node) {
 /** a pose spec resolved to { x, y, pol, dk, flat, on, ang, reach } for T cell `id` */
 function resolve(S, id, spec) {
   const t = S.T[id], D = t.D, rt = t.pl.rt, front = t.rig.front;
-  if (spec.at) return { x: spec.at[0], y: spec.at[1], pol: spec.pol, dk: 0, flat: 0 };
+  if (spec.at) return { x: spec.at[0], y: spec.at[1], pol: spec.pol, dk: 0, flat: 0, close: 0 };
   if (spec.off) {
     const base = resolve(S, id, { on: spec.off, ang: spec.ang, mode: 'fit' });
-    const n = (base.pol + 180) * D2R, b = rt * spec.back;
-    return { x: base.x + Math.cos(n) * b, y: base.y + Math.sin(n) * b, pol: spec.pol, dk: 0, flat: 0 };
+    const n = (base.pol + 180) * D2R, b = rt * spec.back, [sx, sy] = spec.side ?? [0, 0];
+    return { x: base.x + Math.cos(n) * b + sx, y: base.y + Math.sin(n) * b + sy, pol: spec.pol, dk: 0, flat: 0, close: 0 };
   }
-  if (spec.mode === 'flat') { const f = t.flat; return { x: f.x, y: f.y, pol: f.pol, dk: 1, flat: 1, len: f.len, on: spec.on, ang: spec.ang }; }
-  const reach = spec.mode === 'fit' ? D.cupFit : D.cupOff;
-  return { ...dockAt(S, spec.on, spec.ang, reach, t.pl.tLen, front), dk: 1, flat: 0, on: spec.on, ang: spec.ang, reach };
+  if (spec.mode === 'flat') { const f = t.flat; return { x: f.x, y: f.y, pol: f.pol, dk: 1, flat: 1, close: 1, len: f.len, on: spec.on, ang: spec.ang }; }
+  const fit = spec.mode === 'fit', reach = fit ? D.cupFit : D.cupOff;
+  return { ...dockAt(S, spec.on, spec.ang, reach, t.pl.tLen, front), dk: 1, flat: 0, close: fit ? 1 : 0, on: spec.on, ang: spec.ang, reach };
 }
 function dockAt(S, on, ang, reach, tLen, front) {
   const [px, py, nd] = S.cells[on].edge(ang, 0.4), d = reach + tLen + front - 0.6;
@@ -691,9 +716,9 @@ function poseAt(S, id, t) {
   const a = resolve(S, id, A), b = resolve(S, id, B);
   if (a.on && a.on === b.on && !a.flat && !b.flat) {
     const tt = S.T[id];
-    return { ...dockAt(S, a.on, lerpAng(a.ang, b.ang, u), lerp(a.reach, b.reach, u), tt.pl.tLen, tt.rig.front), dk: 1, flat: 0 };
+    return { ...dockAt(S, a.on, lerpAng(a.ang, b.ang, u), lerp(a.reach, b.reach, u), tt.pl.tLen, tt.rig.front), dk: 1, flat: 0, close: lerp(a.close, b.close, u) };
   }
-  return { x: lerp(a.x, b.x, u), y: lerp(a.y, b.y, u), pol: lerpAng(a.pol, b.pol, u), dk: lerp(a.dk, b.dk, u), flat: lerp(a.flat, b.flat, u), len: lerp(a.len ?? 1, b.len ?? 1, u) };
+  return { x: lerp(a.x, b.x, u), y: lerp(a.y, b.y, u), pol: lerpAng(a.pol, b.pol, u), dk: lerp(a.dk, b.dk, u), flat: lerp(a.flat, b.flat, u), close: lerp(a.close, b.close, u), len: lerp(a.len ?? 1, b.len ?? 1, u) };
 }
 /** a value keyed in time: [[t, v], ...], eased between keys */
 function keyed(keys, t) {
@@ -710,7 +735,7 @@ const K = {
   fuse: [[1.7, 0], [1.98, 1]],
   gone: [[2.06, 0], [2.32, 1]],
   ring: [[0.86, 0], [1, 1], [2.04, 1], [2.2, 0]],
-  ringR: [[1.1, 1], [1.5, 1.25]],
+  ringR: [[1.1, 1], [1.5, 1.14]],
   shrink: [[2.2, 0], [2.92, 1]],
   clear: [[3.3, 0], [3.62, 1]],
 };
@@ -739,8 +764,8 @@ function names(S) {
   mk(out.healthy, H.at[0], H.at[1], 'Healthy cell', 'healthy', { anchor: H.anchor });
   if (H.own) {
     const pin = S.pins[H.own.pin[0]].find((q, i) => G.cells[H.own.pin[0]][5][i] === H.own.pin[1]);
-    const [bx, by] = pin.head, D = S.D.near;
-    mk(words, bx + H.own.at[0], by + H.own.at[1], 'Own fragment', 'healthy', { anchor: H.own.anchor, to: [bx - D.rb * 0.72, by - D.rb * 0.72] });
+    const [bx, by] = pin.head, D = S.D.near, [tu, tv] = H.own.to ?? [-0.72, -0.72];
+    mk(words, bx + H.own.at[0], by + H.own.at[1], 'Own fragment', 'healthy', { anchor: H.own.anchor, to: [bx + D.rb * tu, by + D.rb * tv] });
   }
   // the cancer cell, alive and dying
   out.cancer = F.g(words);
@@ -780,7 +805,7 @@ function render(S, t) {
   const top = p1.y - t1.pl.rt * 1.32 - t1.pl.tLen * 0.8 - t1.D.arm * 0.74;
   N.t1.setAttribute('transform', `translate(${fx(p1.x + NT.dx)} ${fx(top + NT.dy)})`);
   const cy = C.y + C.r * s + DN.headR + DN.rb + G.names.cancer.dy;
-  N.cancer.setAttribute('transform', `translate(${fx(C.x)} ${fx(cy)})`);
+  N.cancer.setAttribute('transform', `translate(${fx(C.x + (G.names.cancer.dx ?? 0))} ${fx(cy)})`);
   F.setAlpha(N.cancer, 1 - cl);
   F.setAlpha(N.otherA, 1 - F.smooth(F.clamp(sh / 0.6, 0, 1)));
   F.setAlpha(N.otherD, F.smooth(F.clamp((sh - 0.4) / 0.6, 0, 1)) * (1 - cl));
