@@ -4,7 +4,7 @@ A dependency-free library of cells, molecules, pathogens and scenes in the style
 
 **Guide figures are drawn with the Focus kit, not with this library.** The kit is `assets/js/focus/`; its `README.md` is the API reference, and its dev pages are `_focus-kit.html`, `_focus-roster.html` (every entity at three emphases) and `_focus-sprites.html` (canvas crowds). The binding vocabulary is FIGURE-AUDIT §4, and the builder brief `docs/BUILD.md`. A Focus module imports nothing from `../art/`.
 
-**What uses this library:** the shared modules that draw with it (`shared/cell-actions.js`, `agents.js` for its sprites and effects, `activity-meter.js`, `synapse.js`, `hero-kit.js`, `exhaustion-marks.js`; `docs/shared/README.md` says what a Focus figure uses instead), figures on a dark or light stage, and the dev pages `_sample.html`, `_kit-demo.html` and `art-gallery.html`. The rest of this document is its reference.
+**What uses this library:** the shared modules that draw with it (`shared/cell-actions.js`, `agents.js` for its sprites and effects, `activity-meter.js`, `synapse.js`; `docs/shared/README.md` says what a Focus figure uses instead), the ten figures still on a dark or light stage (`docs/PLAN.md` §4, Figure stages), and the dev pages `_sample.html`, `_kit-demo.html` and `art-gallery.html`. The rest of this document is its reference.
 
 * **Live gallery (dev only):** `art-gallery.html` at the repo root — every factory, every state,
   both stages, sizes, molecules on membranes, scenes, motion, sprites, plus a color-vision
@@ -212,7 +212,7 @@ few px. Daughter cells keep their parent's key (same `key`, same color). For can
 
 ### 5c. The groove up close: pockets, anchors, ridges (`groove.js`)
 
-For ch04-peptide-plus-groove (and HLA variants anywhere). **Shape carries the logic:**
+For HLA variants and the fit of a peptide in its groove (the Focus kit's equivalent is its `groove.js`). **Shape carries the logic:**
 anchor beads `'circle'` ● / `'square'` ■ / `'triangle'` ▲; pockets `'round'` (fits ●), `'square'` (■),
 `'triangle'` (▲), `'wide'` (● or ■); ridge patterns `'A' | 'B' | 'C'` (three bumps per wall; other
 strings are seeded); up-facing patterns `'x' | 'y' | 'z'` (dot / twin bars / chevron caps on beads 4–6).
@@ -238,7 +238,7 @@ strings are seeded); up-facing patterns `'x' | 'y' | 'z'` (dot / twin bars / che
 
 | Function | Options | Look |
 |---|---|---|
-| `vesicle({ kind: 'endosome' })` | `r` (24), `cargo` (debris bits), `tagged` (of which carry a hot-pink tumor-protein tag), `seed`, `stage`, `color` | clear bubble with a double membrane holding eaten debris (ch04-cross-presentation's "bubble") |
+| `vesicle({ kind: 'endosome' })` | `r` (24), `cargo` (debris bits), `tagged` (of which carry a hot-pink tumor-protein tag), `seed`, `stage`, `color` | clear bubble with a double membrane holding eaten debris |
 | `vesicle({ kind: 'lysosome' })` | `r` (12) | small, dense, granular |
 | `vesicle({ kind: 'er' })` | `width` (220), `height` (150), `ribosomes` (true) | the ER as one smooth, soft-edged compartment studded with ribosomes (an honest simplification — don't add the Golgi) |
 | `tapGate({ size: 28, state: 'open'|'closed'|'blocked', peptide })` | anchor = channel centre on the membrane; channel along y (cytosol −y → ER +y; rotate as needed) | two pale-silver halves around a channel, nucleotide-binding domains on the cytosolic side; `peptide:true` shows beads in transit; `blocked` adds the crimson ⊣ bar across the mouth (rule 10) |
@@ -348,7 +348,7 @@ patch), `joints` (knees), `muscle` (upper arm), `nerves` (arm). Aliases: `colon`
 * `organIcon(name, { size: 24, stage })` (or `organIcon({ name, size })`) — one organ as a
   standalone icon centred at (0,0): AIRE organ proteins (pancreas, eye, stomach, salivary gland),
   legends, cards.
-* ch08-side-effects is a light stage: use `stage: stageFor(fig)` and re-render on theme change.
+* On a light stage, pass `stage: stageFor(fig)` and re-render on theme change.
 
 ---
 

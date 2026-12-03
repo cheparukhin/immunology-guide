@@ -28,7 +28,7 @@ node tools/build-content.mjs --glossary-report     # + docs/reviews/glossary-con
 * Chapter end: Next card (from the next draft's frontmatter: title, first sentence of `subtitle`, `reading_time`, `hero`), then the collapsed Sources, then the pager (Previous only). The last chapter gets the end-of-book panel, with text from its frontmatter `coda:`.
 * Per-chapter CSS for prose: create `assets/css/chapters/chNN.css`, then re-run the build so the page links it. Figure CSS goes in the figure's module.
 * Stages: a `:::figure` block's `stage:` is `dark` (default), `light` or `focus` (the Focus plate). Chapter heroes take theirs from the frontmatter `hero_stage:` (default `dark`), in the chapter hero and in the previous chapter's Next card; a hero `:::figure` block's own `stage:` wins.
-* Reserved shape before mount (no layout shift): `assets/data/figure-sizes.json` when measured, else the module's first literal `ctx.setAspect(a, b)`, else a Focus module's `layouts` literal (`{ desktop: { w, h }, tablet: { w, h }, compact: { w, h } }`, entries may carry `from` and `max`: `desktop` (else the first non-`compact` layout) on wide stages, `tablet` on stages 600–1151 px wide, capped at its height × `max`, `compact` on narrow ones), else the draft's `aspect:`, else dark 16:9 / 4:5, focus 16:10 / 1:2, light 16:9.
+* Reserved shape before mount (no layout shift): the build reads it from the measurements, the module or the draft, in the order given in `docs/FIGURES.md` §9.
 * Delete `_preview-*.html` files when you're done (`tools/check.mjs` ignores them).
 
 ## shot.mjs: screenshots + diagnostics
@@ -96,7 +96,7 @@ node tools/set-sheet.mjs                                   # shoot each key stat
 node tools/set-sheet.mjs --viewport mobile --cols 7
 node tools/set-sheet.mjs --from explorations/redraw/_baseline --out explorations/redraw/_baseline/sheets
 ```
-A contact sheet of the built Focus figures, one key state each, so the set can be read at a glance: how dark and how large each figure's subject is beside the others. The state for each figure comes from `tools/states/_sheet.json` (`{ "<figure id>": "<state name>" }`, in sheet order): a state with the mechanism in full view, not an empty first step or a naming card. A built figure (a `tools/states/<id>.json`) without an entry is skipped with a note.
+A contact sheet of the built Focus figures, one key state each, so the set can be read at a glance: how dark and how large each figure's subject is beside the others. The state for each figure comes from `tools/states/_sheet.json` (`{ "<figure id>": "<state name>" }`, in sheet order): a state with the mechanism in full view, not an empty first step or a naming card. The map runs in guide order: the home page, then each chapter (the interlude between chapters 7 and 8), its hero first. A figure with no states file (a chapter hero) takes the entry `"default"`: its plain shot, `<page>-<id>-<viewport>-light.png`, what `node tools/shot.mjs --figure <id> --crop stage --out <dir>/<id>` writes (with `--from`, the newest such file; without, shot that way); its report's problems, error, or the figure failing to mount flag it. A built figure (a `tools/states/<id>.json`) without an entry is skipped with a note.
 
 | Option | |
 |---|---|
@@ -118,9 +118,9 @@ For each mounted figure, at 1440, 768 and 390 px wide, it records the stage aspe
 ## stepper-check.mjs: stepper state consistency
 
 ```bash
-node tools/stepper-check.mjs --page _sample.html --figure demo-stepper [--viewport mobile]
+node tools/stepper-check.mjs --page _sample.html --figure demo-stepper [--viewport mobile] [--speed 20]
 ```
-Mounts every figure on the page first (so the page stops growing), re-centers the figure before each action, and clicks programmatically (works on phones where dots are hidden). Steps through with Next to record a reference state per step, then checks that Back, dot jumps in a scrambled order, rapid clicking, and reduced-motion jumps all land in exactly the same state (every attribute inside the stage, rounded; idle loops registered with `ctx.ambient` are ignored). If a figure only builds a stepper under reduced motion (a continuous sim otherwise, e.g. ch11-oncolytic), it checks Next against dot jumps there. Exit code 1 if anything disagrees. The report, `tools/out/reports/stepper-check-<id>-<viewport>-<YYYYMMDD-HHMMSS>-<pid>.txt`, has a line per path checked, added as each is checked, with up to six differing attributes under each that disagrees; the summary counts the steps, the paths that agree and the problems, and names each problem.
+`--speed` is GSAP's time scale during the check (default 20, so steps play twenty times faster). Mounts every figure on the page first (so the page stops growing), re-centers the figure before each action, and clicks programmatically (works on phones where dots are hidden). Steps through with Next to record a reference state per step, then checks that Back, dot jumps in a scrambled order, rapid clicking, and reduced-motion jumps all land in exactly the same state (every attribute inside the stage, rounded; idle loops registered with `ctx.ambient` are ignored). If a figure only builds a stepper under reduced motion (a continuous sim otherwise, e.g. ch11-oncolytic), it checks Next against dot jumps there. Exit code 1 if anything disagrees. The report, `tools/out/reports/stepper-check-<id>-<viewport>-<YYYYMMDD-HHMMSS>-<pid>.txt`, has a line per path checked, added as each is checked, with up to six differing attributes under each that disagrees; the summary counts the steps, the paths that agree and the problems, and names each problem.
 
 ## check.mjs: site-wide checker
 

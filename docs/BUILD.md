@@ -9,7 +9,7 @@ You are building one figure of "Self & Other", an illustrated, interactive guide
 4. `docs/FIGURES.md` (the module contract, `ctx`, the stepper) and `docs/DESIGN.md` §8.
 5. Your figure's `:::figure <id>` block in `content/drafts/NN-*.md` (title, goal, spec, steps, data, alt) **and the chapter text around it**, so the figure matches the narrative. Then the figure's working files in `explorations/redraw/<id>/`: `CONTENT.md` (the steps, captions, facts, controls and states) and `DIRECTION.md` (the staging of each state and the layout per width, with the supervisor's rulings at its end, which override the text above them). Build to the direction.
 6. The figure on `main` (`git show main:assets/js/figures/<id>.js`, and its page), only to learn its behaviour: what each step and control does and how it uses `ctx`. Don't copy its drawing or layout.
-7. The reference Focus figures: `ch08-blockade` (controls) and `ch05-kill` (a stepper); `ch04-hero` for a hero; `ch01-binding` for a hands-on figure.
+7. The reference Focus figures: `ch08-blockade` (controls) and `ch05-kill` (a stepper); `ch01-hero` and `ch05-hero` for a hero; `ch01-binding` for a hands-on figure.
 
 ## Rules
 - **Parity.** Every step, control, caption and fact of the figure on `main` works in yours, including any tap or hover identification and every readout. Stage the "why" in the picture: show the mechanism, count the outcome, and name what changed where it changed.
@@ -30,7 +30,7 @@ You are building one figure of "Self & Other", an illustrated, interactive guide
 - **Layouts.** Design `desktop` 1152 units wide, `tablet` 600 and `compact` 328, at 1 unit = 1 CSS px. Write them as a literal of `{ w, h }` entries (numeric `from` and `max` are fine): the build reads `desktop`, `tablet` and `compact` from it to reserve the stage's shape at each width. The compact layout fits in about 1.3 phone screens.
 - **Text** is at least 12 px rendered at every width from 360 to 1600 px, in the kit's `fk-*` classes (not the site's `.t-*`). No label on drawn art, no overlaps, no crossing leaders. Mark region fills that carry their own names (a cortex, a lumen) with `fk-ground`.
 - **One sign, one meaning** (FIGURE-AUDIT §4 rule 10): within a figure, no mark stands for two things.
-- **Motion.** Nothing moves on its own: no `ctx.ambient`, no idle loops. Steps run through `ctx.ui.stepper` and ease with `F.EASE.move` and `F.fade`; controls drive springs with `F.settle`. Reduced motion lands on end states. Nothing runs off-screen: give `ctx.track` one handle for the figure's lifetime that pauses, resumes and stops whichever timeline is current, never each new timeline (the runtime keeps every handle and resumes killed timelines), and land a scene on its end state when `!ctx.visible`. Controls that change the scene stay disabled until the stage has drawn.
+- **Motion** follows FIGURE-AUDIT §4 F, built as `docs/FIGURES.md` §8 says: steps through `ctx.ui.stepper`, controls on springs, no `ctx.ambient`, one `ctx.track` handle, end states under reduced motion and off-screen.
 - **Hands-on figures** (`FOCUS-PASS.md`, decision 6). Where the direction lets the reader move a part into place, the part waits on a bench, named, with a row for each result. While the reader's try runs, the rest of the stage is still and pale and the try is timed or counted where they acted. The fit is felt during the gesture: a pull toward a target that fits, none toward one that does not, resistance on the way out. A drop seats in the nearest free target within half a pitch, and a miss says why on the stage. On touch the part rides above the finger, the page does not scroll while it is held, and a close-up shows what the finger covers. Tap-then-tap and the keyboard do everything the drag does, each input with its own instructions, and `ctx.announce` reports each event once. Test it with real mouse, touch, tap and key input, with motion and under reduced motion (`ch01-binding` is the reference).
 - **Performance:** up to about 60 SVG cells on a stage; a crowd (about 150 moving cells or more) goes on canvas with the kit's `crowd()`. 60 fps on a laptop.
 - **Accessibility:** controls from `ctx.ui`, keyboard-operable; tap targets for controls at least 44 px; `ctx.announce` for changes the screen does not say; never meaning by colour alone.
@@ -59,9 +59,7 @@ Scratch files go under `tools/out/`, which is git-ignored.
 ## Charts
 A chart figure follows everything above, with these differences:
 - It is drawn with `shared/chart.js` in its plate style, `chartRoot(root, { plate: true })`, inside `focusStage` (`docs/shared/chart.md` §0a). Read `FIGURE-AUDIT.md` §4, rule 20 and "Charts", and the two reference modules: `ch07-evidence.js` (rows) and `ch08-tail.js` (lines over time).
-- Colour comes from `SERIES` and the `C` tokens, sizes from `MARK`: no ink or measure of your own. The subject takes series 1; the rest is `C.context` unless it is a second subject.
-- The stage states the finding (`headline()`), names its marks and their values, and ends in the footnotes and the source line (`sourceLine()`). No legend box, no `chartFrame`, no HTML inside the stage.
-- The data block is copied from the draft. Check every plotted value against it; a restyle moves none.
+- The rules (one subject, the finding, names on the marks, colour, measures, the foot, the numbers) are FIGURE-AUDIT §4 rule 20 and Charts; the API for them (`SERIES`, `MARK`, `C`, `headline()`, `sourceLine()`, no `chartFrame` and no HTML inside the stage) is `chart.md` §0a.
 - The states file covers each step, each control setting, a selected row or series, a named point and the moves back. Use selectors that exist on `main` too, so that `--compare main` shoots the same states.
 
 ## Fixing an accuracy review

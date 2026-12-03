@@ -19,9 +19,9 @@ Rule of thumb: **use tokens, never raw values.** If you need a value that doesn'
 ## 1. Principles
 
 1. **Reading first.** The text column is sacred: about 68 characters per line, 18–20px serif, nothing animated next to it.
-2. **Figures are plates.** Every figure, chart and hero is drawn in Focus on a cream plate with a hairline frame: flat shapes with one step of form shading, the Polychromie palette, Jost type. In each state the subject is deep and saturated and the context pale.
+2. **Figures are plates.** Every figure and chart is drawn in Focus on a cream plate with a hairline frame: flat shapes with one step of form shading, the Polychromie palette, Jost type. In each state the subject is deep and saturated and the context pale. A hero's plate is filled with a flat ground colour, and the home page's cover is the one deep plate (FIGURE-AUDIT §6). The ten figures not yet redrawn keep the dark or light stage (PLAN §4, Figure stages).
 3. **Quiet chrome.** Page UI is Inter, small, gray, and gets out of the way. A figure's label and controls are Jost, the type of its stage, so the figure and its controls read as one object. The accent, Prussian, marks only links, labels and the current state.
-4. **Calm motion.** Figures move only when the reader acts, on springs; nothing flashes; everything respects reduced motion and does no work off-screen.
+4. **Calm motion.** Figures move when the reader acts (FIGURE-AUDIT §4 F; the mechanics are FIGURES.md §8).
 5. **Two themes, equal care.** Every component is designed for both. The Focus plate is identical in both themes.
 
 ---
@@ -43,12 +43,12 @@ Rule of thumb: **use tokens, never raw values.** If you need a value that doesn'
 | `--accent-soft`, `--accent-line` | translucent accent | | hover fills, underlines |
 | `--success`, `--danger` (+ `-soft`) | | | quiz feedback only |
 | `--key`, `--clinic`, `--note` (+ `-ink`, `-tint`) | Prussian (the accent), teal, bronze | | callout identities |
-| `--chart-1…5`, `--chart-muted`, `--chart-grid`, `--chart-axis` | | | data series (print inks on a Focus plate) |
+| `--chart-1…5`, `--chart-muted`, `--chart-grid`, `--chart-axis` | | | data series. On a Focus plate `figures.css` sets them to print inks for the cream, the same in both themes, and adds `--chart-context` (data marks that are not the subject) and `--chart-band` (FIGURE-AUDIT §4 rule 20) |
 
 ### Cell & molecule palette (both themes, PLAN §4)
 The Polychromie entity palette. `tokens.css` defines it on `.fig[data-stage="focus"]`, so a Focus figure and its HTML chrome (legend swatches, chips, info cards, badges) read it in both themes; `:root` holds the palette of the dark and light stages. Figures draw with the kit's `PALETTE`, `ROLE` and `tone()` (`assets/js/focus/tokens.js`), which hold the same anchors; keep the two in sync.
 
-`--c-healthy #D0C2AF` · `--c-cancer #74417C` · `--c-cd8 #366C97` · `--c-cd4 #74A8B8` · `--c-treg #7D839D` · `--c-bcell #EDB87A` · `--c-antibody #EDB87A` · `--c-nk #B6744C` · `--c-macrophage #E58B55` · `--c-m2 #C0869C` · `--c-dc #3E6F54` · `--c-neutrophil #E6C8CE` · `--c-mast #B5A7B9` (granules `--c-mast-granule #454482`) · `--c-mdsc #7C813E` · `--c-fibroblast #BFB6AE` · `--c-bacteria #A6C15E` · `--c-virus #DA553A` · `--c-mhc #E7E4DD` · `--c-self-peptide #A79A91` · `--c-neo-peptide #DA553A` · `--c-inhibit #971140` · `--c-activate #49988B` · `--c-drug #EDB87A` (+ `--c-drug-outline #1D1C1A`: the drug's outline is ink; its sign, the dark hinge, is the kit's `ROLE.knot`, deep umber `#6D4200`).
+`--c-healthy #D0C2AF` · `--c-cancer #74417C` · `--c-cd8 #366C97` · `--c-cd4 #74A8B8` · `--c-treg #7D839D` · `--c-bcell #EDB87A` · `--c-antibody #EDB87A` · `--c-nk #B6744C` · `--c-macrophage #E58B55` · `--c-m2 #C0869C` · `--c-dc #3E6F54` · `--c-neutrophil #E6C8CE` · `--c-mast #B5A7B9` (granules `--c-mast-granule #454482`) · `--c-mdsc #7C813E` · `--c-fibroblast #BFB6AE` · `--c-bacteria #A6C15E` · `--c-virus #DA553A` · `--c-mhc #E7E4DD` · `--c-self-peptide #A79A91` · `--c-neo-peptide #DA553A` · `--c-inhibit #971140` · `--c-activate #49988B` · `--c-drug #EDB87A` (+ `--c-drug-outline #1D1C1A`: the drug's outline is ink; its sign, the dark hinge, is the kit's `ROLE.knot`, deep umber `#6D4200`). The kit's `PALETTE` also holds tones with no CSS token, such as the red blood cell's oxide red `#9F4A41`; the entities' names and silhouettes are in PLAN §4.
 
 Each has a `-deep` twin (e.g. `--c-cd4-deep #3D7281`): the identity tone darkened to at least 4.6:1 on the plate, for lines and text in that colour. Use the base colour for fills. In JS, `ctx.colors.stroke.<name>` gives the `-deep` value on a Focus stage (`ctx.colors.<name>` and `ctx.colors.deep.<name>` are the raw values), and so does the chart kit's `C.stroke(name)` on a Focus plate, in both page themes.
 
@@ -139,7 +139,7 @@ The easiest way to get the exact header and footer is to copy them from `_sample
 * Every direct child sits in `content` by default.
 * `.is-wide` / `.fig--wide` → up to `--wide` (72rem). `.is-full` / `.fig--full` → edge to edge.
 * On phones every column collapses to the screen minus 16px gutters. Nothing may overflow horizontally (`tools/check.mjs` tests 390px).
-* **Hero** (`.hero`): kicker (Part), numeral, label ("Chapter 4"), title, dek, meta (reading time, figure count). Optional hero figure (frontmatter `hero: <figure-id>` and `hero_stage: focus` → `.hero--art .hero__art > .fig.fig--hero`): a round lens beside the title on wide screens (≥ 75rem), a crisp cream disc with the hairline ring, and a square 2:1 band with the hairline frame under the dek on narrower screens; both the same in either theme. With a lens, the title and dek share a 28.5rem column (`--hero-text-w`) and the title's size is capped by its longest word (`--title-longest`, emitted by the build), so a title of any length wraps beside the lens and never runs under it (checked for every chapter from 360 to 2560 px wide). Minimal frame: no number, title, controls or caption. Reference pages (glossary, sources) use the quieter `.hero--page`.
+* **Hero** (`.hero`): kicker (Part), numeral, label ("Chapter 4"), title, dek, meta (reading time, figure count). Optional hero figure (frontmatter `hero: <figure-id>` and `hero_stage: focus` → `.hero--art .hero__art > .fig.fig--hero`): a round lens beside the title on wide screens (≥ 75rem), a crisp disc with the hairline ring, and a square 2:1 band with the hairline frame under the dek on narrower screens; both are filled with the hero's flat ground (FIGURE-AUDIT §6) and look the same in either theme. With a lens, the title and dek share a 28.5rem column (`--hero-text-w`) and the title's size is capped by its longest word (`--title-longest`, emitted by the build), so a title of any length wraps beside the lens and never runs under it (checked for every chapter from 360 to 2560 px wide). Minimal frame: no number, title, controls or caption. Reference pages (glossary, sources) use the quieter `.hero--page`.
 * **TOC** (`details.toc`): the build lists every `h2` (+ Takeaways, Sources). Below 75rem it's a collapsed "In this chapter" disclosure at the top of the article. From 75rem up it becomes a fixed rail in the left margin that appears after the hero and fades away whenever a wide figure passes behind it. Scroll-spy marks the current section (`aria-current`).
 * **Chapter end**: after the takeaways comes a **Next card** (`nav.next-chapter > a.next-card`). It shows the next chapter's label, title, the first sentence of its subtitle, its reading time and a small round lens with that chapter's live hero figure (`.fig--hero.fig--lens`, lazy-loaded like any figure). Then **Sources**, collapsed (`details.sources-block` with the "Sources (N)" heading in its summary). `site.js` opens it before any jump to `#src-n` or `#sources`, and each cited source ends with a ↩ link to its first citation (`a.src-up`). Last comes the **pager** (`nav.pager`), which keeps only "Previous" on chapters, because Next is the card above. The last chapter shows an **end-of-book panel** (`section.book-end`) instead of a Next card: the frontmatter `coda:` text plus Glossary, All sources, About and Start again (Chapter 1).
 * **Pull quote** (`blockquote.pullquote`, written as HTML in a draft, `aria-hidden` because it repeats the text): a quiet epigraph, not a heading. It is centered in a 28rem column under a short accent rule, in light Fraunces at about 1.25–1.5rem in `--ink-2`, with less space below than above.
@@ -303,9 +303,9 @@ Built by `ctx.ui.chips`, `ctx.ui.infoCard`, `ctx.ui.badge` / `badgeHTML`, `ctx.b
 The binding rules are FIGURE-AUDIT §4; how each part is drawn is in the kit's `assets/js/focus/README.md`; the builder's workflow is `docs/BUILD.md`. This section is the short version.
 
 ### Stages
-* **The Focus plate** (`stage: focus`) holds every figure, chart and hero: `--fk-plate` cream, square corners, a 1 px hairline frame drawn above the drawing (so art that runs to the edge keeps it), no shadow, no dust. It is identical in both page themes. The kit draws into it with `focusStage`.
+* **The Focus plate** (`stage: focus`) holds every figure, chart and hero: `--fk-plate` cream, square corners, a 1 px hairline frame drawn above the drawing (so art that runs to the edge keeps it), no shadow, no dust. It is identical in both page themes. The kit draws into it with `focusStage`, and a hero with `focusHero`, which fills it with the hero's flat ground (the cover's is the deep one).
 * One stage per figure: no panels of another stage inside it. Charts inside a scene sit on the same plate.
-* `figures.css` also styles `stage: dark` (deep navy, identical in both themes) and `stage: light` (paper, follows the page theme), which the dev samples use.
+* `figures.css` also styles `stage: dark` (deep navy, identical in both themes) and `stage: light` (paper, follows the page theme), which the dev samples and the ten figures not yet redrawn use (PLAN §4, Figure stages).
 
 ### Composition
 * One idea per figure. One subject per state, deep and saturated (`emph: 'subject'`); context pale (`'context'`); background faint (`'faint'`). To point at something, make it the subject: never a new hue, a glow or a flash.
@@ -329,7 +329,7 @@ The binding rules are FIGURE-AUDIT §4; how each part is drawn is in the kit's `
 | `fk-body`, `fk-body-l` | 15 / 17, 450, line height 1.45 | short in-stage prose, in SVG or in HTML over the stage |
 
 * Sizes are SVG user units, and a Focus layout is drawn at 1 unit = 1 CSS px at the narrowest stage it serves (`desktop` 1152, `tablet` 600, `compact` 328), so they are the rendered sizes: at least 12 px at every width from 360 to 1600 px. `fk-num` sets tabular figures.
-* The site's `.t-*` classes scale with the stage. Inside a Focus stage they belong to charts only, where they render in Jost.
+* Inside a Focus stage the kit's own text uses the kit's `fk-*` classes, at the sizes above. The site's `.t-*` classes, which scale with the stage, are used there only by charts drawn with `chart.js`, a chart inside an illustrated figure included, where they render in Jost and take the plate's inks.
 * Labels sit horizontally, never rotated. A leader (`fk-lead`, 1 px) leaves the side of the label that faces its target and ends on a dot. Labels never overlap, never sit on drawn art, and leaders never cross: the kit's `audit()` checks all three.
 * A label is a name and at most a few short gloss lines. Explanations belong in the caption. Entities a reader may ask about are named on hover, tap or keyboard (`namer()`), in a card inside the plate.
 * The kit sets text colour inline (`tone(…).text`, at least 4.6:1 on the plate).
@@ -345,9 +345,7 @@ The binding rules are FIGURE-AUDIT §4; how each part is drawn is in the kit's `
 * Tap targets for controls are at least 44 px; the kit pads thin molecules to a hit area of at least 24 px. Never hide information behind hover alone: naming works on tap and keyboard too.
 
 ### Motion
-* Nothing moves on its own: no ambient loops, idle breathing or drift. Motion follows a step or a control.
-* Steps ease with `F.EASE.move` (positions and turns, 0.9 s) and `F.EASE.fade` (opacity, 0.45 s); controls and drags drive springs (`F.settle`).
-* Reduced motion lands on end states. Nothing flashes or strobes, and nothing runs off-screen.
+The rule is FIGURE-AUDIT §4 F, the mechanics FIGURES.md §8, the eases and durations the kit's (`assets/js/focus/README.md`, Motion).
 
 ---
 

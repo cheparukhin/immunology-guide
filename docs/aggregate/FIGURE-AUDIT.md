@@ -1,8 +1,8 @@
-# Figure audit: the whole set, before the build
+# Figure audit: the whole set
 
-Art direction and interaction-design decisions for all **50 figures** in `all-figure-specs.md`, plus 13 chapter heroes. Where this document conflicts with a figure spec on **look, vocabulary, shared code or build grouping**, this document wins. Where it conflicts on **science or reader-facing text**, the spec wins unless §7 says otherwise. Builders still use the writers' captions verbatim.
+Art direction and interaction-design decisions for all **51 figures** (the 50 in `all-figure-specs.md` and ch05-whole-team, specified in its draft), the 13 chapter heroes, and the home page's four figures: the cover and the vignettes (§6), and home-big-idea and home-window, which follow §4 like any figure. That makes 68 in all. Where this document conflicts with a figure spec on **look, vocabulary, shared code or build grouping**, this document wins. Where it conflicts on **science or reader-facing text**, the spec wins unless §7 says otherwise. Builders still use the writers' captions verbatim.
 
-Effort units: S = 1, M = 2, L = 3, XL = 5. The total is about 151 units.
+Effort units: S = 1, M = 2, L = 3, XL = 5. The 50 figures of `all-figure-specs.md` total about 151 units; ch05-whole-team is not rated.
 
 ---
 
@@ -33,6 +33,7 @@ Risk tags: **Sci** = scientific accuracy, **Mob** = phone layout, **Perf** = per
 | ch05-kill | 5 | stepper | Contact kill: recognize, seal, perforate, self-destruct, move on | L | Mob: lens replaces main view; the canonical kill (sets the grammar) |
 | ch05-brakes | 5 | explorer | CTLA-4 caps priming, PD-1 dampens tissue attack; knockouts → autoimmunity | XL | Load: 2 scenes × scrubber × knockout; overlap with ch08 |
 | ch05-exhaustion | 5 | sim | Chronic antigen → TOX exhaustion; the stem-like reserve answers PD-1 release | XL | Load; chart inside the scene; overlap with ch08-two-brakes |
+| ch05-whole-team | 5 | stepper | One infection in order: innate holds the line and licenses the adaptive branch, which takes about a week; die-off, then memory | — | Mob: the route map restacks on tablets and phones |
 | ch06-clonal-evolution | 6 | sim | Mutation + selection; drivers pile up; trunk vs branch | XL | Sci/Perf: tuning; 1,200-site canvas + live tree; Mob: tree |
 | ch06-antigen-kinds | 6 | explorer | Every tumor target is a trade-off | M | Mob: chip tray + card |
 | ch06-typo-to-target | 6 | stepper | Five gates; inherited HLA decides display | L | Sci: HLA constraints; Load: Part B |
@@ -63,7 +64,7 @@ Risk tags: **Sci** = scientific accuracy, **Mob** = phone layout, **Perf** = per
 | ch12-neoadjuvant | 12 | stepper | A tumor in place primes more clones | L | Two synced lanes; Mob: lane toggle |
 | ch12-ctdna | 12 | chart | ctDNA sees relapse months before scans, above a floor | M | 2025–26 card facts |
 
-**Mix:** 11 steppers, 12 simulations, 20 explorers, 7 charts. Every stage is the Focus plate (§4 rule 1).
+**Mix:** 12 steppers, 12 simulations, 20 explorers, 7 charts. Ten of the 51 are drawn as charts (§4, Charts): the seven charts, int-timeline, ch06-antigen-kinds and ch08-side-effects. Every stage is the Focus plate (§4 rule 1), except the ten figures not yet redrawn (`PLAN.md` §4, Figure stages).
 
 ---
 
@@ -106,7 +107,7 @@ All of them use one lymph-node interior (§4 rule 14), one division move for "ph
 
 **J. Weakest-link models** (ch11-four-fixes min(P,K); ch12-combinations min over steps; ch12-resistance outcome badge). Decision: **one outcome vocabulary**, the foundation badge ✕ / ≈ / ✓ / ~. ch11-four-fixes tiers become ✕ "Little or no effect", ≈ "A response, no clear benefit" and ✓ (tier 2 text verbatim), replacing ○ ◐ ●.
 
-**K. Body map** (ch05-thymus AIRE-off, ch05-brakes knockout, ch08-side-effects). Decision: **one kit part**, a body map.
+**K. Body map** (ch05-brakes knockout, ch08-side-effects). Decision: **one drawing.** Each figure draws its own body map, to the same drawing; a shared kit part would replace both.
 
 **L. Unit grids / "out of 100"** (ch01-census, ch05-thymus, ch06-typo scoreboard, ch08-tail, ch11-hpv, ch11-four-fixes dots). Decision: **one readout**, the kit's `tally`.
 
@@ -123,10 +124,10 @@ Drawing is shared through the **Focus kit**, `assets/js/focus/` (API: its `READM
 | Naming on hover, tap and keyboard | `namer()` | every illustrated figure (§4 rule 22) |
 | Readouts on illustrated figures | `dial`, `bar`, `tally` | the "out of 100" figures (§2L), the activity readouts of ch05-brakes, ch08-blockade, ch08-two-brakes, ch10-build-a-car, ch10-logic-gates, ch11-four-fixes, ch12-resistance, ch12-combinations |
 | Motion | `Spring`, `settle`, `EASE`, `DUR`, `fade`, `move` | every figure that moves |
-| Crowds on canvas (about 150 moving cells or more; `BUILD.md`, Performance) | the kit's `crowd()` (`sprites.js`), drawn with the same glyphs | the simulations and home-hero |
+| Crowds on canvas (about 150 moving cells or more; `BUILD.md`, Performance) | the kit's `crowd()` (`sprites.js`), drawn with the same glyphs | the crowd simulations: ch03-clonal-selection, ch04-lymph-node-search, ch06-clonal-evolution, ch07-immunoediting |
 | Seeded simulation logic | `shared/agents.js`: `rng`, `fixedStep`, `rateToP`, `spatialHash`, `walk`, `relax` | the simulations |
 | Heroes | `focusHero`, `heroFrame`, `HERO`, `refine`, `lift`, `recede`, `scatter` (`hero.js`) | 13 heroes |
-| The cancer-immunity cycle | `shared/cycle-data.js` (the wheel is drawn with the kit): STEPS, THERAPIES, MECHANISMS, PROFILES, and STATUS, the single source for every "approved / in trials / company-reported" phrase | ch07-cycle, ch12-resistance, ch12-combinations |
+| The cancer-immunity cycle | `shared/cycle-data.js` (the wheel is drawn with the kit): STEPS, THERAPIES, MECHANISMS, PROFILES, and STATUS, the single source for every "approved / in trials / company-reported" phrase | ch07-cycle, int-timeline, ch12-resistance, ch12-combinations |
 | Charts and their unit grids | `shared/chart.js`, `shared/unit-grid.js`, on the plate | the 10 charts |
 | Controls and stage chrome | `ctx.ui.chips`, `ctx.ui.infoCard` (replaces every "bottom sheet" in the specs), `ctx.ui.badge`, `ctx.tag`, `ctx.ui.clock`, icons | about 30 figures |
 
@@ -146,7 +147,7 @@ Every figure, chart and hero is drawn in the **Focus** language with the kit in 
 - **C. Architecture.** Molecules are drawn by their domains and chains at nm scale (`s` px per nm, membranes `SYN.gap` apart in a synapse), and as the kit's pins at cell scale. Cells are told apart by silhouette and nucleus as well as colour. No faces or eyes on cells.
 - **D. Colour is the palette** (Polychromie: the kit's `PALETTE`, `ROLE` and `tone()`; `--c-*` for a figure's HTML chrome). No hex values in a figure, no new hue for an existing entity, and no meaning carried by colour alone: every distinction also has a shape, a sign, a label or a position. A new tone passes the kit's palette check (`dev/palcheck.js`) before it enters the kit.
 - **E. Type** is Jost, with Greek from Didact Gothic, in the kit's `fk-*` classes. Rendered text is at least 12 px at every page width from 360 to 1600 px. Labels never overlap each other, never sit on drawn art, and their leaders never cross: the kit's audit checks all of this.
-- **F. Motion is the reader's.** Nothing moves on its own: no ambient loops, breathing or drift. The one exception is a stepper's first step, which plays once when the figure scrolls into view. A step or control change moves on springs (`EASE`, `settle`), and reduced motion lands on the end state. Nothing flashes.
+- **F. Motion is the reader's.** Nothing moves on its own: no ambient loops, breathing or drift. The exceptions play once, when the figure first scrolls into view: a stepper's first step, and the cover's patrol up to the recognition (§6). A step or control change moves on springs (`EASE`, `settle`), and reduced motion lands on the end state. Nothing flashes.
 
 **Vocabulary.**
 
@@ -179,7 +180,7 @@ Every figure, chart and hero is drawn in the **Focus** language with the kit in 
 - **The finding, top left.** One line states what this state of the chart shows ("The biggest rises are mostly in cancers linked to infections"): `headline()`, swapped per step, two lines reserved on the phone. The unit is written out once, under the finding or as a small-caps axis title ("times as common as in the general population"). No text is rotated.
 - **Names on the marks.** Row names beside their rows, series names at the line ends, values beside the marks in tabular figures (`ck-val`) at every width. No legend box; a short key of mark shapes stands in the plate only where shape, not position, carries a meaning.
 - **A quiet axis.** Hairline gridlines at labelled values, one baseline, tick labels in type-2, no frame. A heavier rule marks a reference value alone (1×, the median) and carries its name.
-- **Marks** take the measures in `MARK`: lines 3.4 (subject), 2.2 (other series), 1.6 (context); points of radius 5.5 and 4.5, published points 3.4 with a ring of the plate's colour; bars 16 thick, square-ended, 10 apart. A mark on a ratio or difference scale has a stem from the reference value, so the change is a length. A band is one flat tone (`C.band`); nothing is filled under a line. An "out of 100" in a chart is `shared/unit-grid.js` in the series ink (people as its `person` shape; five rows of twenty on the phone); the illustrated figures keep the kit's `tally` (§2L).
+- **Marks** take the measures in `MARK`: lines 3.4 (subject), 2.2 (other series), 1.6 (context); points of radius 5.5 and 4.5, published points 3.4 with a ring of the plate's colour; stems 2.2 (subject) and 1.4 (context); bars 16 thick, square-ended, 10 apart. A figure sets no ink or measure of its own. A mark on a ratio or difference scale has a stem from the reference value, so the change is a length. A band is one flat tone (`C.band`); nothing is filled under a line. An "out of 100" in a chart is `shared/unit-grid.js` in the series ink (people as its `person` shape; five rows of twenty on the phone); the illustrated figures keep the kit's `tally` (§2L).
 - **Reading and selecting.** A mouse hover previews a row and leaving clears it; a click, a tap or Enter pins it (`rows({ hoverSelects: 'preview' })`), as the kit's naming does. The selected row stands on a flat band with its range drawn on the mark; keyboard focus is a 2 px ink outline. Details are set in the plate's right column on the desktop layout and in `ctx.ui.infoCard` under the stage on narrower ones. A time marker is a hairline with a grip and its time on top, and a ringed dot with the value where it crosses each line. A published point is named with its value and source through `namer()` (rule 19).
 - **The foot of the plate** holds the footnotes a chart must always show, then the source line (`sourceLine()`, 12 px, type-3). A note on how the data were chosen goes to the figure's `caption:` in the draft.
 - **Layouts.** Margins 36, 20 and 14 units. Desktop: the plot takes about two thirds, the details or readouts the right column. Tablet: the plot at full width, readouts under it in two columns. Phone: the plot, the per-series readout, any unit grid, then the foot, within about 1.3 screens. Text that shows in some states only is set where its absence leaves no hole: in a band of the plot, in a slot another text fills until then, or last in the foot.
@@ -205,7 +206,7 @@ Every figure, chart and hero is drawn in the **Focus** language with the kit in 
 - *Naked antibody mechanisms in ch09:* ch03-antibody's "Target: cancer cell" toggle covers them; ch09 text links to it.
 - *Oncogene vs tumor suppressor:* stays in text; ch09-wiring later shows "stuck on".
 
-**No new figures are added.** **No cuts are required.** If the schedule slips, cut in this order:
+**The set is the 51 figures of §1.** **No cuts are required.** If the schedule slips, cut in this order:
 1. ch02-macrophage-spectrum: the text plus ch07-tme's TAMs carry the idea.
 2. ch03-numbers: becomes a static ladder.
 3. ch12-ctdna's blood-sample panel: drop it and keep the chart.
@@ -247,9 +248,9 @@ Every figure, chart and hero is drawn in the **Focus** language with the kit in 
 | ch11 | warm | A dendritic cell that has taken up vaccine particles and matured: long dendrites, and the vaccine's peptides in its MHC. | The uptake and the maturation. |
 | ch12 | warm | At the edge of a cold tumour nest, T cells leave a vessel and enter the nest: a cold tumour turning hot. | T cells entering one by one. |
 
-**The cover** (`home-hero`) is the header of the home page and owns the patrol and the kill. It is drawn in the heroes' language at the size of a page header, on the guide's one deep plate: flat deep Prussian, a tissue at night, with a dozen body cells in three planes that each show round fragments of their own, killer T cells whose cups touch those fragments and stay open, and one cancer cell that shows a few square fragments, where a cup closes down onto the holder inside the recognition ring. It is the one hero that carries words (it names its cells on the plate). It plays patrol to recognition once when it comes into view and has a Play control for the kill and the clearing; reduced motion shows the still and steps by cuts. Its still is the site's share card (`tools/make-images.mjs`).
+**The cover** (`home-hero`) is the header of the home page and owns the patrol and the kill. It is drawn in the heroes' language at the size of a page header, on the guide's one deep plate: flat deep Prussian, a tissue at night, with four or five body cells in three planes, the near and mid ones showing round fragments of their own, killer T cells whose cups touch those fragments and stay open, and one cancer cell that shows a few square fragments, where a cup closes down onto the holder inside the recognition ring. It is the one hero that carries words (it names its cells on the plate). It plays patrol to recognition once when it comes into view and has a Play control for the kill and the clearing; reduced motion shows the still and steps by cuts. Its still is the site's share card (`tools/make-images.mjs`).
 
-**The vignettes** (`home-vignette`) on the home page's part cards are three small heroes on one warm ground: a cast of three defenders, with no docking and no ring; a cancer cell and its daughter among lining cells; a T cell with a drug on it beside a cancer cell that is breaking up.
+**The vignettes** (`home-vignette`) in the headers of the home page's three Parts are three small heroes on one warm ground: a cast of three defenders, with no docking and no ring; a cancer cell and its daughter among lining cells; a T cell with a drug on it beside a cancer cell that is breaking up.
 
 ---
 

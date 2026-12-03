@@ -92,7 +92,7 @@ Each chapter may assume everything in earlier chapters. A brief recap with a lin
 
 **Ch 12 — The Frontier.** Primary vs acquired resistance (antigen loss, B2M/MHC loss, JAK1/2 loss, exclusion); turning cold tumors hot (radiation, some chemotherapies, STING agonists, oncolytics); combinations (and why many fail); **neoadjuvant immunotherapy** — treating before surgery (e.g., NADINA trial in melanoma, NEJM 2024; dostarlimab in dMMR rectal cancer, Cercek et al. NEJM 2022 and later updates — verify); the gut microbiome & response (FMT trials, Baruch 2021, Davar 2021 Science); biomarkers, liquid biopsy (ctDNA) & AI; next-gen targets (myeloid cells, CD47 — and why magrolimab failed; NK engagers; cytokine engineering); cost and access; closing: questions a patient or family might ask a doctor, clinical trials (clinicaltrials.gov), warning about clinics selling unproven "immunotherapies". End on honest hope.
 
-**Home (`index.html`).** Hero with a scene of T cells patrolling tissue, one recognizing and killing a cancer cell (still until the reader acts, §4); headline + one-paragraph pitch; "the big idea in 30 seconds" (a 3-step mini interactive: self vs non-self → cancer hides → therapy reveals); three Part sections with chapter cards; "How to read this guide" (layers); credits/disclaimer link.
+**Home (`index.html`).** Hero with a scene of T cells patrolling tissue, one recognizing and killing a cancer cell (it plays up to the recognition once, then the kill on the reader's Play, §4); headline + one-paragraph pitch; "the big idea in 30 seconds" (a 3-step mini interactive: self vs non-self → cancer hides → therapy reveals); three Part sections with chapter cards; "How to read this guide" (layers); credits/disclaimer link.
 
 ---
 
@@ -100,49 +100,49 @@ Each chapter may assume everything in earlier chapters. A brief recap with a lin
 
 **Concept: "Focus".** The page is warm paper; each figure is a plate: an exact, flat drawing on cream, framed by a hairline. Flat shapes with one step of form shading, the Polychromie palette (a mid-century palette of chalky tints and deep identity tones), Jost type. Few objects, one subject per state: the subject deep and saturated, the context pale. Molecules are drawn by their architecture, cells by their silhouette and nucleus. Elegant, calm, scientific, never cartoonish. **No faces or eyes on cells.** The binding rules are `docs/aggregate/FIGURE-AUDIT.md` §4; the drawing kit is `assets/js/focus/` (`README.md`).
 
-### Page palette (light theme)
-- Paper `#FAF7F2`, surface `#FFFFFF`, ink `#1B1F2A`, ink-2 (secondary text) `#4A5163`, ink-3 (muted) `#666C80`, rule `#E6E0D6`.
-- Accent (links, UI) Prussian `#13497E`, the ink of the figures' immune chains; on the dark theme its lighter partner `#86AEDC`. The values live in `tokens.css` (`DESIGN.md` §2).
-- Dark theme: deep ink background (`#0E121B`), light text; the page must look equally good in both.
+### Page palette
+- Warm paper, white surfaces, near-black ink with a secondary and a muted step, and pale hairline rules.
+- Accent (links, UI) Prussian, the ink of the figures' immune chains; on the dark theme its lighter partner.
+- Dark theme: deep ink background, light text; the page must look equally good in both.
+- Every value, of the page and of the figures (plate, inks, the palette below), is in `tokens.css` and listed in `DESIGN.md` §2.
 
 ### Figure stages
-- **One stage: the Focus plate.** Cream `#F4EDE2` with square corners and a 1 px hairline frame (`#D5CCC1`), type in near-black `#1D1C1A`. Every figure, chart and hero sits on it, and it looks the same in both page themes: on the dark page it stays cream at full strength, never dimmed.
+- **One stage: the Focus plate.** Cream with square corners and a 1 px hairline frame, type in near-black. Every figure and chart sits on it, and it looks the same in both page themes: on the dark page it stays cream at full strength, never dimmed. A chapter hero fills the plate with one flat ground colour (`warm` sand or `cool` lymph blue), and the home page's cover is the guide's one deep plate, flat deep Prussian (`FIGURE-AUDIT.md` §6).
+- Ten figures are not yet drawn in Focus. They keep the illustration library of `docs/ART.md` and the stages they were built on: `ch06-antigen-kinds` and `ch10-journey` the light stage, which follows the page theme; `ch06-typo-to-target`, `ch09-bridge`, `ch10-build-a-car`, `ch10-logic-gates`, `ch10-crs`, `ch11-four-fixes`, `ch11-personal-vaccine` and `ch11-oncolytic` the dark stage, deep navy in both themes. Their specs stand, and they move to the plate when they are redrawn.
 - Flat fills with one step of form shading, lit from the upper left. No glow, blur, gradients, noise or fog.
 - Labels: Jost, horizontal, at least 12 px rendered at every width, with thin leaders. Keep in-stage text short; long explanations go in the HTML caption below the stage.
 
 ### Cell & molecule palette (Polychromie, on cream)
 | Entity | Identity tone | Silhouette cues |
 |---|---|---|
-| Healthy body cell | sand `#D0C2AF` | rounded polygon, round central nucleus with a nucleolus |
-| Cancer cell | plum `#74417C` | irregular outline, large nucleus; pinched in two when dividing |
-| Killer (CD8) T cell | Prussian blue `#366C97` | small round lymphocyte, nearly all nucleus; lytic granules |
-| Helper (CD4) T cell | cerulean `#74A8B8` | like the killer, without granules |
-| Regulatory T cell | slate violet `#7D839D` | like a T cell, with FOXP3 marks on the chromatin |
-| B cell / plasma cell / antibodies | ochre `#EDB87A` | lymphocyte with antibody receptors (Ys, arms out); the plasma cell an oval with its nucleus at one end |
-| NK cell | orange ochre `#B6744C` | larger lymphocyte, indented nucleus, big granules |
-| Macrophage | coral `#E58B55`; tumour-associated: old rose `#C0869C` | large, kidney-shaped nucleus, vacuoles; ruffled all round when fighting, smoother and drawn out in a tumour |
-| Dendritic cell | English green `#3E6F54` | star of processes: long and thin when mature, short and thick when immature |
-| Neutrophil | pale rose `#E6C8CE` | three to five nuclear lobes joined by strands, fine granules |
-| Mast cell | rose lilac `#B5A7B9` | packed with indigo granules round a round nucleus |
-| MDSC | olive `#7C813E` | small, horseshoe nucleus |
-| Fibroblast / stroma | pale umber `#BFB6AE` | spindle |
-| Red blood cell | oxide red `#9F4A41` | disc with no nucleus, paler centre |
-| Bacteria | yellow green `#A6C15E` | rods or cocci, a cased wall, flagella |
-| Virus | vermilion `#DA553A` | hexagonal capsid in a spiked envelope |
-| MHC molecule | pale stone `#E7E4DD` | its domains at molecular scale; a pin with a bead at cell scale |
-| Self peptide | grey umber `#A79A91` | a bead string held in the MHC groove |
-| Foreign / neo-peptide | vermilion `#DA553A` | the same, in the colour of what is recognized |
+| Healthy body cell | sand | rounded polygon, round central nucleus with a nucleolus |
+| Cancer cell | plum | irregular outline, large nucleus; pinched in two when dividing |
+| Killer (CD8) T cell | Prussian blue | small round lymphocyte, nearly all nucleus; lytic granules |
+| Helper (CD4) T cell | cerulean | like the killer, without granules |
+| Regulatory T cell | slate violet | like a T cell, with FOXP3 marks on the chromatin |
+| B cell / plasma cell / antibodies | ochre | lymphocyte with antibody receptors (Ys, arms out); the plasma cell an oval with its nucleus at one end |
+| NK cell | orange ochre | larger lymphocyte, indented nucleus, big granules |
+| Macrophage | coral; tumour-associated: old rose | large, kidney-shaped nucleus, vacuoles; ruffled all round when fighting, smoother and drawn out in a tumour |
+| Dendritic cell | English green | star of processes: long and thin when mature, short and thick when immature |
+| Neutrophil | pale rose | three to five nuclear lobes joined by strands, fine granules |
+| Mast cell | rose lilac | packed with indigo granules round a round nucleus |
+| MDSC | olive | small, horseshoe nucleus |
+| Fibroblast / stroma | pale umber | spindle |
+| Red blood cell | oxide red | disc with no nucleus, paler centre |
+| Bacteria | yellow green | rods or cocci, a cased wall, flagella |
+| Virus | vermilion | hexagonal capsid in a spiked envelope |
+| MHC molecule | pale stone | its domains at molecular scale; a pin with a bead at cell scale |
+| Self peptide | grey umber | a bead string held in the MHC groove |
+| Foreign / neo-peptide | vermilion | the same, in the colour of what is recognized |
 | Cytokines / signals | the sending cell's tone | small dots |
-| Inhibitory signal (brakes) | carmine `#971140` + a "−" chip | PD-L1 in light carmine |
-| Activating signal | viridian `#49988B` + a "+" chip | CD28 in viridian |
+| Inhibitory signal (brakes) | carmine + a "−" chip | PD-L1 in light carmine |
+| Activating signal | viridian + a "+" chip | CD28 in viridian |
 | Drugs (antibody-based) | the antibody's ochre with an ink outline | a dark hinge, the drug sign, in deep umber: the hinge strands, the stem of a small Y, the linker of a format with no hinge |
 
 Colorblind safety: every distinction carried by color must also be carried by shape, sign, label or position. A new tone passes the kit's palette check before it is used.
 
 ### Motion
-- Nothing moves on its own: no ambient loops, idle breathing or drift. Motion follows the reader's step or control and is spring-damped. Nothing flashes.
-- Every animated figure honors `prefers-reduced-motion` (jump to end states).
-- Nothing runs while off-screen or while the tab is hidden.
+Motion is the reader's: nothing moves on its own, and nothing flashes. The rule, with its two exceptions, is `FIGURE-AUDIT.md` §4 F; reduced motion, off-screen figures and hidden tabs are handled as `docs/FIGURES.md` §8 says.
 
 ### Typography
 - Display: **Fraunces** (soft optical serif) for titles.

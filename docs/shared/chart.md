@@ -1,8 +1,8 @@
 # `shared/chart.js`: the chart kit
 
-Lightweight SVG primitives for every data chart on the site (ch03-numbers, ch03-clonal-selection, ch05-exhaustion, ch06-tmb, ch07-evidence, ch07-immunoediting, ch08-tail, ch10-crs, ch10-journey, ch10-logic-gates, ch11-hpv, ch12-ctdna). Owner: **P3**. Unit grids ("out of 100") live in [`unit-grid.md`](unit-grid.md).
+Lightweight SVG primitives for every data chart on the site: the chart figures (ch01-census, ch03-numbers, ch06-antigen-kinds, ch06-tmb, ch07-evidence, int-timeline, ch08-tail, ch08-side-effects, ch11-hpv, ch12-ctdna) and the charts inside illustrated figures (ch03-clonal-selection, ch05-exhaustion, ch06-typo-to-target, ch07-immunoediting, ch10-crs, ch10-journey, ch10-logic-gates, ch11-four-fixes). Owner: **P3**. Unit grids ("out of 100") live in [`unit-grid.md`](unit-grid.md).
 
-Reference users, both in the Focus chart style (§0a): `assets/js/figures/ch07-evidence.js` (rows on a log scale: stems, a stepper, a re-sort, details in the plate) and `assets/js/figures/ch08-tail.js` (lines over time: the series order, line-end names, a time marker that reads each line, a unit grid). `assets/js/figures/ch06-tmb.js` shows quantile dot strips (29 rows, show-all, sort and filter) on the old light stage.
+Reference users, both in the Focus chart style (§0a): `assets/js/figures/ch07-evidence.js` (rows on a log scale: stems, a stepper, a re-sort, details in the plate) and `assets/js/figures/ch08-tail.js` (lines over time: the series order, line-end names, a time marker that reads each line, a unit grid). `assets/js/figures/ch06-tmb.js` shows quantile dot strips on the plate (29 rows, show-all, sort and filter).
 
 ```js
 import {
@@ -19,7 +19,7 @@ The kit does **not** own the stage, the stepper or the controls: you still call 
 
 * **Geometry is in SVG user units (px of your viewBox).** Primitives never guess a scale: map data with `scale()` and pass pixels. Only `axis` and `cursor` take a scale, because they need ticks / inversion.
 * **Colors are CSS custom properties**, so a light-stage chart follows the page theme with no redraw, and the same code draws dark-native on a dark stage. Use the `C` tokens (below) or any CSS color string. Never `ctx.colors.*` hex values inside kit marks (they would freeze the theme).
-* **Text.** In the Focus chart style (§0a) text is Jost in the kit's `fk-*` classes and the kit's own `ck-finding`, `ck-unit`, `ck-val` and `ck-src`, all 12 px or more at 1 unit = 1 CSS px. Off the plate it uses the site classes (`t-label`, `t-small`, `t-caps`, `t-num` …), which never render below ~13 px on phones. Never rotate text.
+* **Text.** In the Focus chart style (§0a) text is Jost in the kit's `fk-*` classes and the kit's own `ck-finding`, `ck-unit`, `ck-val` and `ck-src`, all 12 px or more at 1 unit = 1 CSS px. A root without `plate` (a chart inside an illustrated figure, or on a dark or light stage) uses the site classes (`t-label`, `t-small`, `t-caps`, `t-num` …), which never render below ~13 px on phones; on a Focus stage they render in Jost and take the plate's inks (`docs/DESIGN.md` §8). Never rotate text.
 * **Animation.** Every method that moves or reveals something takes `{ tl, at, duration, ease, delay }`:
   * `tl` given → the tween is **appended to that GSAP timeline** at position `at` (stepper-safe: it uses `tl.to`/`tl.fromTo` only, no `call()` state);
   * no `tl`, `duration > 0` → a standalone tween (instant under `prefers-reduced-motion`);
@@ -46,12 +46,12 @@ The kit does **not** own the stage, the stepper or the controls: you still call 
 
 Entity names are the palette keys in kebab case (`cd8`, `virus`, `neo-peptide`, …). FIGURE-AUDIT §4.20: series use `C.s1…5` unless the series *is* an entity.
 
-**On a Focus stage** (every chart in the guide, FIGURE-AUDIT §4 rule 1), `'auto'` gives `'light'`. The plate fixes the tokens these resolve to (`--fg*`, `--grid`, `--halo`, `--accent`, and `--chart-*` as print inks for the cream) to the same values in both page themes, `C.fill` reads the Focus palette, and the `.t-*` text classes render in Jost. So a chart on the plate looks the same in both themes.
+**On a Focus stage** (every chart in the guide but those of the ten figures not yet redrawn, PLAN §4), `'auto'` gives `'light'`. The plate fixes the tokens these resolve to (`--fg*`, `--grid`, `--halo`, `--accent`, and `--chart-*` as print inks for the cream) to the same values in both page themes, `C.fill` reads the Focus palette, and the `.t-*` text classes render in Jost. So a chart on the plate looks the same in both themes.
 
 If you also draw with `ctx.colors` (canvas, gradients), redraw in `ctx.onThemeChange`. Kit marks themselves need no redraw.
 
 ### 0a. The Focus chart style: `chartRoot(root, { plate: true })`
-Every chart figure is drawn this way (the rules are in FIGURE-AUDIT §4, Charts). The chart lives in the kit's stage, so the label audit reads it and the layouts are the kit's three:
+Every redrawn chart figure is drawn this way (the rules are in FIGURE-AUDIT §4, Charts). The chart lives in the kit's stage, so the label audit reads it and the layouts are the kit's three:
 
 ```js
 import * as F from '../focus/index.js';
@@ -59,7 +59,7 @@ const LAYOUTS = { desktop: { w: 1152, h: 680 }, tablet: { w: 600, h: 764 }, comp
 await F.focusStage(ctx, { layouts: LAYOUTS, svg: { interactive: true, label: '…' }, onLayout: () => stepper?.rebuild(),
   draw(root, L) { const ck = chartRoot(root, { plate: true }); /* headline, axis, marks, sourceLine … */ } });
 ```
-Don't use `chartFrame` on the plate: the finding, the key, the readouts and the source line are drawn in the stage (`headline`, `textBlock`, `sourceLine`), controls go to `ctx.controls`, and long details go to `ctx.ui.infoCard({ placement: 'below' })` on the layouts that have no room for them in the plate.
+Don't use `chartFrame` or any HTML inside the stage on the plate: the finding, the key, the readouts and the source line are drawn in the stage (`headline`, `textBlock`, `sourceLine`), controls go to `ctx.controls`, and long details go to `ctx.ui.infoCard({ placement: 'below' })` on the layouts that have no room for them in the plate.
 
 Inside a plate root the primitives change their defaults; every option still overrides them, and a root without `plate` draws as before (the charts inside the illustrated figures):
 
@@ -72,9 +72,9 @@ Inside a plate root the primitives change their defaults; every option still ove
 | `directLabel` | name in `fk-name`, `sub` in `fk-gloss` (`subClass`), halo in the plate's colour |
 | `rows` | names 15 px (`--ck-row-fs` on the svg for another size), square bands marked as ground, the selected row on `C.band` |
 
-**`SERIES`** is the series order: `SERIES[i]` is `{ color, dash, shape, fill }`, to spread into `line()` and `marker()`. 1 Prussian, solid, circle (the subject); 2 green, solid, square; 3 ochre, long dash, triangle; 4 vermilion, short dash, diamond; 5 deep umber, dotted, ring. A series takes all three together.
+**`SERIES`** is the series order of FIGURE-AUDIT §4 rule 20 (ink, line style and mark shape, taken together): `SERIES[i]` is `{ color, dash, shape, fill }`, to spread into `line()` and `marker()`.
 
-**`MARK`** holds the measures in user units: `line` (`subject` 3.4, `series` 2.2, `context` 1.6), `point` (`subject` 5.5, `series` 4.5, `published` 3.4), `stem` (`subject` 2.2, `context` 1.4), `bar` (`thick` 16, `gap` 10).
+**`MARK`** holds the measures of FIGURE-AUDIT §4, Charts (Marks), in user units: `line` (`subject`, `series`, `context`), `point` (`subject`, `series`, `published`), `stem` (`subject`, `context`), `bar` (`thick`, `gap`).
 
 ```js
 headline(g, { x, y, w, text, unit, lines = 1 }) → { el, finding, unit, bottom, set(text) }

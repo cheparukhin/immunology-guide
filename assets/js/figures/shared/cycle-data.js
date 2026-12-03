@@ -1,6 +1,6 @@
 // The cancer-immunity cycle: single source of truth for ch07-cycle,
 // ch12-resistance and ch12-combinations (FIGURE-AUDIT §2B). Owner: P5.
-// API + usage: docs/shared/cycle-wheel.md.
+// API + usage: docs/shared/cycle-data.md.
 //
 // Every reader-facing string about a step, a therapy's mapping or a regulatory
 // status lives here. Figures import it; they never retype it.

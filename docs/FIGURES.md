@@ -1,6 +1,6 @@
 # Building figures: the module contract
 
-Every interactive figure on the site is one ES module, `assets/js/figures/<figure-id>.js`, loaded only when the reader scrolls near it. This document is the contract between those modules and the page. Every figure in the guide is drawn in Focus on the kit in `assets/js/focus/` (API and conventions: its `README.md`); the builder's workflow is `docs/BUILD.md`, and the reference Focus figures are named there. The demo modules below show the rest of the contract (stepper, canvas, charts, the UI kit) on the dark and light stages of the sample page:
+Every interactive figure on the site is one ES module, `assets/js/figures/<figure-id>.js`, loaded only when the reader scrolls near it. This document is the contract between those modules and the page. Every figure in the guide is drawn in Focus on the kit in `assets/js/focus/` (API and conventions: its `README.md`), except the ten not yet redrawn (PLAN §4, Figure stages); the builder's workflow is `docs/BUILD.md`, and the reference Focus figures are named there. The demo modules below show the rest of the contract (stepper, canvas, charts, the UI kit) on the dark and light stages of the sample page:
 
 | File | Shows |
 |---|---|
@@ -80,7 +80,7 @@ The build (`tools/build-content.mjs`) turns that into:
 | Draft field | Where it goes |
 |---|---|
 | `title` | figure header (and `ctx.title`) |
-| `stage` | `data-stage`: `focus` (the Focus plate, the same in both themes; every guide figure), `dark` (the same in both themes) or `light` (follows the page theme). Default `dark` |
+| `stage` | `data-stage`: `focus` (the Focus plate, the same in both themes; every redrawn figure and every hero), `dark` (the same in both themes) or `light` (follows the page theme). Default `dark` |
 | `alt` | the fallback text. It is shown if JS fails, and is the screen-reader description once mounted |
 | `steps` | `ctx.steps`: `[{ title, html, text }]`. Use them verbatim as stepper captions (`**Title** — caption` gives a title). A caption change is made here, never in the module |
 | `caption` *(optional)* | a static caption paragraph under the figure |
@@ -208,7 +208,7 @@ const stepper = ctx.ui.stepper({
 
 **Phases** (FIGURE-AUDIT §4 rule 16): pass `phases` instead of hand-rolling grouped pips. Each group gets a small-caps label above its dots, the current phase is highlighted, a hairline separates groups, the caption reads "Step 3 of 9 · The four signs", and phones show `Four signs · 3 / 9`. Phases must cover every step once, in order (console warning otherwise). Reference: `demo-stepper.js`.
 
-What the reader gets: ‹ Back, step dots with titles (a "2 / 5" counter on phones), Next ›, Play all / Pause / Replay, ←/→/Home/End when focus is on the controls, and captions with "Step 2 of 5 · Title". Each change is announced to screen readers. The first step plays once, when the figure is 35% visible: the one motion a Focus figure starts by itself. Any interaction stops play-all, and play-all pauses while off-screen.
+What the reader gets: ‹ Back, step dots with titles (a "2 / 5" counter on phones), Next ›, Play all / Pause / Replay, ←/→/Home/End when focus is on the controls, and captions with "Step 2 of 5 · Title". Each change is announced to screen readers. The first step plays once, when the figure is 35% visible: one of the two motions a figure starts by itself (FIGURE-AUDIT §4 F). Any interaction stops play-all, and play-all pauses while off-screen.
 
 **Caption placement**. In chapters, the step caption always sits **directly under the stepper bar, before your own controls**. After `mount()` returns, the frame moves the stepper and its caption into a `.fig__stepbar` slot between the stage and `ctx.controls`: stage → stepper → caption → your controls (legends, toggles, notes) → `figcaption` (anything you appended to `ctx.caption`). You don't need to do anything. Keep creating the stepper with the default `parent`. While `mount()` runs, the captions are still in `ctx.caption` (`ctx.caption.querySelectorAll('.fig__steps > .fig__step')` works). After mount, look them up under `ctx.el`. The home page keeps its own layout.
 
@@ -365,7 +365,7 @@ More names for `icon(name)` (HTML) and `ctx.iconSVG(name, { x, y, size = 20, col
 
 Larger building blocks shared by many figures live in `assets/js/figures/shared/`. Import them from a figure as `./shared/<name>.js`, and read their doc before use: [`docs/shared/README.md`](shared/README.md) lists them and says what a Focus figure uses.
 
-Request a change rather than forking one. The modules that draw with the art library (`cell-actions`, `activity-meter`, `synapse`, `hero-kit`, and the sprites and effects of `agents`) belong to the dark and light stages. A Focus figure takes those parts from the kit (`docs/shared/README.md`, FIGURE-AUDIT §3) and uses `chart.js`, `unit-grid.js`, `cycle-data.js` and the seeded helpers of `agents.js` as they are.
+Request a change rather than forking one. The modules that draw with the art library (`cell-actions`, `activity-meter`, `synapse`, and the sprites and effects of `agents`) belong to the dark and light stages. A Focus figure takes those parts from the kit (`docs/shared/README.md`, FIGURE-AUDIT §3) and uses `chart.js`, `unit-grid.js`, `cycle-data.js` and the seeded helpers of `agents.js` as they are.
 
 ---
 
@@ -393,7 +393,7 @@ Vendored GSAP 3.15 (ES modules, minified per file) lives in `assets/vendor/gsap/
 | CSS animations inside the stage | Pause them under `.fig.is-offscreen` and `@media (prefers-reduced-motion: reduce)`. |
 | Your own timers | Pause in `api.pause()`, resume in `api.resume()`. |
 
-Nothing may animate while off-screen or in a hidden tab.
+Nothing may animate while off-screen or in a hidden tab. Give `ctx.track` one handle for the figure's lifetime that pauses, resumes and stops whichever timeline is current, never each new timeline (the runtime keeps every handle and resumes killed timelines), and land a scene on its end state when `!ctx.visible`. Controls that change the scene stay disabled until the stage has drawn. The rule these serve, with its two exceptions, is FIGURE-AUDIT §4 F.
 
 ---
 
@@ -405,7 +405,7 @@ Nothing may animate while off-screen or in a hidden tab.
 
 ### No layout shift
 Figures load lazily, so the page must not jump when they mount. The build reserves each figure's mounted shape before its module loads:
-1. **Stage aspect:** taken from your module's first literal `ctx.setAspect(a, b)` call (numbers or simple arithmetic such as `16 / 9, 400 / 640`), or, in a Focus module, from its `layouts` literal: `desktop` (else the first layout not named `compact`) for wide stages, `tablet` for stages 600–1151 px wide, and `compact` for narrow ones. So write the layouts as a literal of `{ w: N, h: N }` entries (numeric `from` and `max` may follow `h`; a computed entry falls back to the defaults). If your aspect is computed at runtime, it comes from the measurements in step 3. Otherwise the draft's `aspect:` applies, else defaults (focus 16:10 / 1:2 on phones, dark 16:9 / 4:5, light 16:9).
+1. **Stage aspect:** taken from your module's first literal `ctx.setAspect(a, b)` call (numbers or simple arithmetic such as `16 / 9, 400 / 640`), or, in a Focus module, from its `layouts` literal: `desktop` (else the first layout not named `compact`) for wide stages, `tablet` for stages 600–1151 px wide (capped at its height × its `max`), and `compact` for narrow ones. So write the layouts as a literal of `{ w: N, h: N }` entries (numeric `from` and `max` may follow `h`; a computed entry falls back to the defaults). If your aspect is computed at runtime, it comes from the measurements in step 3. Otherwise the draft's `aspect:` applies, else defaults (focus 16:10 / 1:2 on phones, dark 16:9 / 4:5, light 16:9).
 2. **Steppers:** the stepper row is reserved, and the writer's first step caption is pre-rendered (all captions are in the HTML for no-JS readers and print). On mount, the stepper takes over that space (§5: caption placement and height).
 3. **Everything else** (extra control rows, legends, info cards below the stage, computed aspects) is **measured**: `node tools/measure-figures.mjs <page>.html` records each mounted figure's stage aspect and its extra height at desktop (1440), tablet (768) and phone (390) widths in `assets/data/figure-sizes.json` (the tablet values are used for Focus figures, whose tablet layout holds across 600–1151 px stages; other figures reserve their desktop shape there). The build turns that into reserved space.
 
@@ -439,7 +439,7 @@ The verify loop, with its commands, is in `docs/BUILD.md` (Verify).
 
 ## 13. Hero figures
 
-The front matter keys `hero:` and `hero_stage:` are in §2. A hero module draws with the kit's `focusHero` (`assets/js/focus/README.md`, Heroes), and CSS decides its shape: don't call `ctx.setAspect`. `ctx.hero` is `true`, so one module can serve as a hero and as a normal figure; `ctx.ui` controls are hidden in a hero. The rules and each chapter's vignette are in FIGURE-AUDIT §6. Reference: `ch04-hero.js`.
+The front matter keys `hero:` and `hero_stage:` are in §2. A hero module draws with the kit's `focusHero` (`assets/js/focus/README.md`, Heroes), and CSS decides its shape: don't call `ctx.setAspect`. `ctx.hero` is `true`, so one module can serve as a hero and as a normal figure; `ctx.ui` controls are hidden in a hero. The rules and each chapter's vignette are in FIGURE-AUDIT §6. References: `ch01-hero.js` and `ch05-hero.js`.
 
 ---
 
