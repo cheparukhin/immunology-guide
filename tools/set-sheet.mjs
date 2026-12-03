@@ -33,7 +33,9 @@ const HELP = `Usage: node tools/set-sheet.mjs [options]
   --cols <n>           columns (default 5)
   --out <dir>          output directory (default tools/out)
 
-  Which state: tools/states/_sheet.json, { "<figure id>": "<state name>" }, in sheet order. A built
+  Which state: tools/states/_sheet.json, { "<figure id>": "<state name>" }, in sheet order. A figure
+  with no states file (a chapter hero) takes "default": its plain shot, <page>-<id>-<viewport>-light.png
+  (what shot.mjs --figure <id> --crop stage writes, named after the page). A built
   figure (a tools/states/<id>.json) without an entry is skipped with a note; an entry with no shot
   keeps its place as an empty captioned cell. Either, or a state whose actions failed, makes the
   summary's ok false and the exit code 1.
@@ -68,7 +70,11 @@ const notes = built.filter((id) => !(id in map)).map((id) => `${id}: no entry in
 const cells = Object.entries(map).map(([id, state]) => ({ id, state, failed: false }));
 const shoots = [];
 for (const c of cells) {
-  if (!built.includes(c.id)) { c.missing = `no tools/states/${c.id}.json`; continue; }
+  // no states file: "default" is the figure's plain shot (a hero), anything else has nothing to shoot
+  if (!built.includes(c.id)) {
+    if (c.state === 'default') { c.plain = true; shoots.push(c); } else c.missing = `no tools/states/${c.id}.json (only "default", the plain shot, needs none)`;
+    continue;
+  }
   const names = JSON.parse(fs.readFileSync(path.join(STATES, `${c.id}.json`), 'utf8'));
   const def = (Array.isArray(names) ? names : names.states).find((s) => s.name === c.state);
   if (!def) { c.missing = `no state "${c.state}" in tools/states/${c.id}.json`; continue; }
@@ -77,24 +83,33 @@ for (const c of cells) {
   shoots.push(c);
 }
 const shotDir = opt.from || path.join(opt.out, 'set-sheet');
-const fileOf = ({ id, state }) => path.join(shotDir, id, `${id}-${state}-${opt.viewport}-light.png`);
+// a plain shot is named after its page (<page>-<id>-<viewport>-light.png): the newest such file
+const plainRe = (id) => new RegExp(`^.+-${id.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}-${opt.viewport}-light\\.png$`);
+const plainShots = (id) => { const dir = path.join(shotDir, id); return (fs.existsSync(dir) ? fs.readdirSync(dir) : [])
+  .filter((f) => plainRe(id).test(f)).map((f) => path.join(dir, f)).sort((a, b) => fs.statSync(b).mtimeMs - fs.statSync(a).mtimeMs); };
+const fileOf = ({ id, state, plain }) => plain ? (plainShots(id)[0] || path.join(shotDir, id, `<page>-${id}-${opt.viewport}-light.png`))
+  : path.join(shotDir, id, `${id}-${state}-${opt.viewport}-light.png`);
 const shown = (f) => { const r = path.relative(process.cwd(), f); return r.startsWith('..') ? f : r; };
 // a state's failed actions in a shot.mjs summary (one run or a list of runs): its problems, notes
-// aside, and (for a run of that state alone) the run's error
-const failures = (summary, state, alone) => [summary].flat()
+// aside, and (for a run of that state alone) the run's error; for a plain shot (c.plain), every
+// problem of the run, its error and the figure failing to mount
+const failures = (summary, c, alone) => [summary].flat()
   .filter((r) => r && (!r.viewport || r.viewport.startsWith(`${opt.viewport} `)) && (!r.theme || r.theme === 'light'))
-  .flatMap((r) => [...(r.problems || []).filter((p) => p.startsWith(`${state}: `) && !p.includes(': note: ')), ...(alone && r.error ? [r.error.split('\n')[0]] : [])]);
+  .flatMap((r) => [...(r.problems || []).filter((p) => (c.plain || p.startsWith(`${c.state}: `)) && !p.includes(': note: ')),
+    ...(c.plain && r.figures?.failed?.includes(c.id) ? [`${c.id} failed to mount`] : []),
+    ...((alone || c.plain) && r.error ? [r.error.split('\n')[0]] : [])]);
 
 // ------------------------------------------------------------------ shoot (unless --from)
 function shoot(c) {
-  fs.rmSync(fileOf(c), { force: true });   // a failed shoot must not leave an old shot in the sheet
-  const args = [path.join(TOOLS, 'shot.mjs'), '--figure', c.id, '--states', path.join(STATES, `${c.id}.json`), '--state', c.state,
+  // a failed shoot must not leave an old shot in the sheet
+  for (const f of c.plain ? plainShots(c.id) : [fileOf(c)]) fs.rmSync(f, { force: true });
+  const args = [path.join(TOOLS, 'shot.mjs'), '--figure', c.id, ...(c.plain ? [] : ['--states', path.join(STATES, `${c.id}.json`), '--state', c.state]),
     '--viewport', opt.viewport, '--theme', 'light', '--crop', 'stage', '--out', path.join(shotDir, c.id), '--json'];
   return new Promise((resolve) => {
     execFile(process.execPath, args, { cwd: ROOT, maxBuffer: 64 << 20 }, (err, stdout) => {
       let r = null;
       try { r = JSON.parse(stdout); } catch { /* reported below */ }
-      resolve(r ? failures(r, c.state, true) : [String(err?.message || 'shot.mjs printed no summary').split('\n')[0]]);
+      resolve(r ? failures(r, c, true) : [String(err?.message || 'shot.mjs printed no summary').split('\n')[0]]);
     });
   });
 }
@@ -116,7 +131,7 @@ if (!opt.from && shoots.length) {
       let r = null;
       try { r = JSON.parse(fs.readFileSync(f, 'utf8')); } catch { continue; }
       const shot = [r].flat().some((x) => x?.screenshots?.some((s) => path.basename(s) === png));
-      const problems = failures(r, c.state, false);
+      const problems = failures(r, c, false);
       if (shot || problems.length) { c.problems = problems; c.older = !shot; break; }
     }
   }
