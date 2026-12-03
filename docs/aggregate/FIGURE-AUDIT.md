@@ -150,7 +150,7 @@ Every figure, chart and hero is drawn in the **Focus** language with the kit in 
 
 **Vocabulary.**
 
-1. **Stages.** One stage everywhere: the Focus plate (`stage: focus`), cream with square corners and a hairline frame, identical in both page themes (a hero's plate is filled with a flat ground colour: §6). No panels of another stage inside it. The charts inside ch03-clonal-selection, ch05-exhaustion, ch07-immunoediting, ch10-crs and ch10-logic-gates are drawn on the same plate with `chart.js`, whose tokens take the plate's print inks.
+1. **Stages.** One stage everywhere: the Focus plate (`stage: focus`), cream with square corners and a hairline frame, identical in both page themes (a hero's plate is filled with a flat ground colour, and the home page's cover is the guide's one deep plate: §6). No panels of another stage inside it. The charts inside ch03-clonal-selection, ch05-exhaustion, ch07-immunoediting, ch10-crs and ch10-logic-gates are drawn on the same plate with `chart.js`, whose tokens take the plate's print inks.
 2. **Cells** come from the kit's factories in their palette tones. Red blood cells are `redBloodCell`; the mast cell is `mastCell`. TAMs are `tam()`, never labelled "M2". Exhausted cells are `tCell({ state: 'exhausted' })`. Activated T cells are drawn only when activated (naive cells never patrol tissue).
 3. **MHC-I + peptide** is `mhc1({ peptide })` at molecular scale and `mhcPin` at cell scale. Peptide colour is status: a self peptide takes the `pep` role, and any foreign or neo peptide the `hot` role (vermilion). ch04-mhc1-pathway, which contrasts virus with mutation side by side, tells the two apart with origin icons. **A shuttered window is absent MHC, never empty cups on the surface:** a cell hiding from T cells is drawn with no MHC pins. Show a peptide at molecular scale or in a loupe whenever its identity matters.
 4. **Surface antigens** (CAR, antibody and engager targets) are `antigen()` on a stalk, or `antigenPin` at cell scale; the head's shape is the identity. HER2 is a diamond; a generic CAR or engager target is a circle; logic-gate A is a square, B a triangle. Peptides never stand on stalks, and antigens never sit in MHC. EGFR is the only bespoke receptor (ch09-wiring).
@@ -246,6 +246,10 @@ Every figure, chart and hero is drawn in the **Focus** language with the kit in 
 | ch10 | warm | A CAR T cell bound to a cancer cell's antigen, beside its daughter: it has divided. | The binding, then the division. |
 | ch11 | warm | A dendritic cell that has taken up vaccine particles and matured: long dendrites, and the vaccine's peptides in its MHC. | The uptake and the maturation. |
 | ch12 | warm | At the edge of a cold tumour nest, T cells leave a vessel and enter the nest: a cold tumour turning hot. | T cells entering one by one. |
+
+**The cover** (`home-hero`) is the header of the home page and owns the patrol and the kill. It is drawn in the heroes' language at the size of a page header, on the guide's one deep plate: flat deep Prussian, a tissue at night, with a dozen body cells in three planes that each show round fragments of their own, killer T cells whose cups touch those fragments and stay open, and one cancer cell that shows a few square fragments, where a cup closes down onto the holder inside the recognition ring. It is the one hero that carries words (it names its cells on the plate). It plays patrol to recognition once when it comes into view and has a Play control for the kill and the clearing; reduced motion shows the still and steps by cuts. Its still is the site's share card (`tools/make-images.mjs`).
+
+**The vignettes** (`home-vignette`) on the home page's part cards are three small heroes on one warm ground: a cast of three defenders, with no docking and no ring; a cancer cell and its daughter among lining cells; a T cell with a drug on it beside a cancer cell that is breaking up.
 
 ---
 
