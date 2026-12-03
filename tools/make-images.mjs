@@ -2,7 +2,7 @@
 // Generate the site's raster images from the live site (dev-only; re-run after a
 // brand or home-hero change):
 //   assets/img/share-card.jpg        1200×630 Open Graph / Twitter card (the home hero; JPEG ≈ 100 KB,
-//                                    a PNG of this glowing scene is ~1 MB)
+//                                    a PNG of this scene is far larger)
 //   assets/img/favicon-32.png        32×32 PNG favicon (from assets/img/favicon.svg)
 //   assets/img/apple-touch-icon.png  180×180 home-screen icon (full bleed; iOS rounds it)
 //

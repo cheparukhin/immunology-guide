@@ -91,7 +91,7 @@ export function siteConfig() {
       title: site.title || 'Self & Other',
       url: site.url ? String(site.url).replace(/\/?$/, '/') : '',
       shareImage: site.shareImage || 'assets/img/share-card.jpg',
-      shareImageAlt: site.shareImageAlt || 'Self & Other: glowing immune cells under the microscope. An illustrated guide to the immune system and cancer immunotherapy.',
+      shareImageAlt: site.shareImageAlt || 'Self & Other: killer T cells checking body cells, one of which is a cancer cell. An illustrated guide to the immune system and cancer immunotherapy.',
     };
   }
   return siteCache;

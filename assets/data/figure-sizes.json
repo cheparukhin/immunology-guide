@@ -711,21 +711,29 @@
   },
   "home-big-idea": {
     "desktop": {
-      "aspect": 1.7778,
-      "extra": 52
+      "aspect": 1.6941,
+      "extra": 174
     },
     "mobile": {
-      "aspect": 0.9091,
-      "extra": 323
+      "aspect": 0.5655,
+      "extra": 267
+    },
+    "tablet": {
+      "aspect": 1,
+      "extra": 171
     }
   },
   "home-hero": {
     "desktop": {
-      "aspect": 1.7011,
+      "aspect": 1.7294,
       "extra": 0
     },
     "mobile": {
-      "aspect": 0.4795,
+      "aspect": 0.4316,
+      "extra": 0
+    },
+    "tablet": {
+      "aspect": 0.7916,
       "extra": 0
     }
   },
@@ -737,16 +745,24 @@
     "mobile": {
       "aspect": 1,
       "extra": 0
+    },
+    "tablet": {
+      "aspect": 1,
+      "extra": 0
     }
   },
   "home-window": {
     "desktop": {
-      "aspect": 1.7778,
+      "aspect": 1.5,
       "extra": 122
     },
     "mobile": {
-      "aspect": 1,
+      "aspect": 0.6074,
       "extra": 151
+    },
+    "tablet": {
+      "aspect": 1.5,
+      "extra": 128
     }
   },
   "int-timeline": {
