@@ -1,0 +1,15 @@
+[
+ { "name": "healthy", "actions": [], "wait": 1200 },
+ { "name": "infected", "actions": [ { "click": "Infected", "wait": 400 } ], "wait": 2600 },
+ { "name": "cancer", "actions": [ { "click": "Cancer", "wait": 400 } ], "wait": 2600 },
+ { "name": "back-cancer-to-infected", "actions": [ { "click": "Cancer", "wait": 2600 }, { "click": "Infected", "wait": 400 } ], "wait": 2600 },
+ { "name": "back-infected-to-healthy", "actions": [ { "click": "Infected", "wait": 2600 }, { "click": "Healthy", "wait": 400 } ], "wait": 2600 },
+ { "name": "back-cancer-to-healthy", "actions": [ { "click": "Cancer", "wait": 2600 }, { "click": "Healthy", "wait": 400 } ], "wait": 2600 },
+ { "name": "infected-peptide-named", "actions": [ { "click": "Infected", "wait": 2600 }, { "eval": "fig.querySelector(\"[data-hit='peptide'][tabindex]\")?.dispatchEvent(new MouseEvent('click', { bubbles: true }))" } ], "wait": 800 },
+ { "name": "cancer-peptide-named", "actions": [ { "click": "Cancer", "wait": 2600 }, { "eval": "fig.querySelector(\"[data-hit='peptide'][tabindex]\")?.dispatchEvent(new MouseEvent('click', { bubbles: true }))" } ], "wait": 800 },
+ { "name": "healthy-cell-named", "actions": [ { "eval": "fig.querySelector(\"[data-hit='cell'][tabindex]\")?.dispatchEvent(new MouseEvent('click', { bubbles: true }))" } ], "wait": 800 },
+ { "name": "healthy-pieces-named", "actions": [ { "eval": "fig.querySelector(\"[data-hit='pieces'][tabindex]\")?.dispatchEvent(new MouseEvent('click', { bubbles: true }))" } ], "wait": 800 },
+ { "name": "infected-virus-named", "actions": [ { "click": "Infected", "wait": 2600 }, { "eval": "fig.querySelector(\"[data-hit='virus'][tabindex]\")?.dispatchEvent(new MouseEvent('click', { bubbles: true }))" } ], "wait": 800 },
+ { "name": "cancer-chain-named", "actions": [ { "click": "Cancer", "wait": 2600 }, { "eval": "fig.querySelector(\"[data-hit='chainA'][tabindex]\")?.dispatchEvent(new MouseEvent('click', { bubbles: true }))" } ], "wait": 800 },
+ { "name": "key-name-mhc", "actions": [ { "key": "Enter", "focus": "[data-hit=\"mhc\"][tabindex]" } ], "wait": 900 }
+]

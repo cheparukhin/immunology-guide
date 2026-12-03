@@ -110,56 +110,34 @@ The timeline plots 28 milestones from 1891 to 2026. It is nearly empty until 197
 title: Milestones in cancer immunotherapy, 1891–2026
 goal: After using this, the reader sees the acceleration. For about 80 years there were only a handful of milestones, then a burst after 2010, led by the release of the immune brakes. Filtering by treatment type is a secondary aid that shows when each Part III modality arrived.
 kind: explorer
-stage: light
+stage: focus
+caption: A selection, not a complete record. Each milestone stands at its first report or at its US approval; BCG and IL-2 stand at their first results in patients, and their US approvals followed in 1990, and in 1992 and 1998.
 spec: |
-  ONE IDEA: almost nothing for decades, then a crowded burst after 2010. Every design choice below serves that. The timeline is a reference map and comes at the end of the narrative, so keep it calm and readable. All text comes from the JSON in `data`.
+  ONE IDEA: almost nothing for decades, then a crowded burst after 2010, led by the release of the immune brakes. A chart in the Focus chart style (FIGURE-AUDIT §4, Charts) on the cream plate. All milestone text comes from the JSON in `data`.
 
-  DESKTOP (≥ 768px), top to bottom:
-  1. CHIP ROW: "All" plus 5 lane chips (lane glyph + label + color swatch). Hovering or focusing a chip, or selecting it, shows that lane's one-line `description` beneath the row. Under the chips is a one-line legend of the three marker shapes, each shown inline: "○ finding or trial result  ◆ approval  ⊘ setback".
-  2. MAIN PLOT: linear time on x, 1885 → 2027, never compressed. The long empty stretch is the point. Five horizontal lanes, labeled at the left in small caps and ordered top to bottom: Ideas & recognition · Microbes, cytokines & vaccines · Antibody drugs · Checkpoint inhibitors · Cell therapies. Each milestone is a marker on its lane at its date.
-     - Marker shape follows `type`: "finding" = ring, "approval" = filled diamond, "setback" = ring with a diagonal slash, drawn at 16px minimum so the slash stays legible. Fill = lane color, with a 2px paper-colored outline.
-     - Where markers in one lane would collide (2010s–2020s), offset them vertically within the lane (at most 2 rows). They never overlap.
-     - Labels (`short`, 1–4 words) show only where they fit without overlapping, which in practice means the sparse years. Elsewhere a label appears on hover or focus.
-     - Three faint era bands with small-caps labels at the top: "Hunches" (to 1975), "Tools and doubt" (1975–2010), "Breakthrough and branching out" (2010 onward). They match the chapter's section arc.
-     - A thin vertical line at the right labeled "Now (2026)".
-     - Year ticks every 10 years, with labels every 20 years.
-  No pace strip and no "evenly spaced" mode on desktop. The linear axis alone carries the message.
+  TIME TO SCALE, NEVER COMPRESSED: five lanes, ordered Ideas & recognition · Microbes, cytokines & vaccines · Antibody drugs · Checkpoint inhibitors · Cell therapies. Each lane is a string from its first milestone to 2026; each milestone a mark on it shaped by its type: ring = finding, result or prize; filled diamond = US approval; slashed ring = setback; dotted ring = company-reported (the 2026 vaccine result; never counted as a finding, never "approved"). A key of the four shapes stands in the plate. Lanes take no series inks (shape carries the type); one lane is the subject in the first ink: a chosen lane, else the open card's lane, else Checkpoint inhibitors.
 
-  FILTERING: a chip toggles its lane. Unselected lanes fade to ~15% opacity but stay visible, so the overall shape persists. "All" resets. With one lane selected, all of its labels are forced visible, using leader lines if needed.
+  ERAS: a rule where each begins (1891, 1975, 2010), its name, and its count as a large numeral over its true width: "3 in 84 years", "11 in 35 years", "14 in 16 years". A flat band over 2010–2026. The finding, top left: "Three milestones in 84 years, then fourteen in sixteen". The axis ends at "2026".
 
-  CARD: clicking or tapping a marker, or pressing Enter/Space on a focused one, opens the detail card in `ctx.ui.infoCard()` (beside the stage on desktop, an inline panel under the stage on phones; no popovers or bottom sheets, per FIGURE-AUDIT). Card contents:
-    - date, formatted from `date` ("1891", "Nov 1984", "30 Aug 2017")
-    - lane glyph, lane name and `tag` (for example "Checkpoint inhibitors · Approval")
-    - `title`
-    - "What happened": `what`
-    - "Why it mattered": `why`
-    - a link chip "Read more → Chapter N: Title", built from `chapter` via chapters.json
-    - superscript source numbers (`sources`) linking to this page's Sources list
-    - Prev/Next buttons (chronological, visible milestones only) and a close button. Esc closes.
-    - For `interpath-2026`, the tag and the "What happened" text are the shared status strings from `shared/cycle-data.js` (`STATUS['mrna-vaccine'].tag` and `.text`), copied verbatim, so every figure says "company-reported" and "not yet approved" the same way (FIGURE-AUDIT §7.2). Builders do not edit them.
-  The open marker gets a soft halo and enlarges 1.25×. Nothing else moves.
+  CONTROLS (under the stage, every width): lane chips ("All" plus five, any number; one chosen lane opens on wide stages and repeats its marks in an evenly spaced row, framed as a panel off the time scale, each joined to its date by a hairline; in the Checkpoint inhibitors lane and on the 1975 card a dashed link joins monoclonal antibodies to ipilimumab, labelled "every approved checkpoint drug is one"; a chip under the pointer or the focus shows its lane's description in the unit line) and the span switch "1891–2026" | "1975–2026" (the zoom names every milestone since 1975 and folds the three before it behind an axis break; it closes a card outside the span).
 
-  SOURCE LINE (real data, FIGURE-AUDIT §4 rule 19): under the plot, in ink-3 at 12px, always visible: "Dates: FDA approval records and published papers; see Sources below." Each card shows its own source numbers.
+  MARKS: hover, focus or tap names one ("Apr 2012 · CAR-T for a child", with its lane and kind). Click, tap, Enter or Space opens its card; ←/→ previous/next visible mark, ↑/↓ nearest in the adjacent lane, Home/End; an open card follows; Esc closes. Until the first interaction, ipilimumab 2011 is ringed: "tap any marker".
 
-  KEYBOARD AND A11Y: markers sit in the tab order chronologically. Left/Right arrows move to the previous or next milestone, and Up/Down move to the nearest milestone in the adjacent lane. Focus rings are visible. Each marker has an aria-label like "1996, Checkpoint inhibitors, finding: Releasing the brake". The card's title is announced politely when it opens. Chips are buttons with aria-pressed (`ctx.ui.chips`).
+  CARD (in the plate, in room kept for it from the start, so nothing moves): date; lane · tag; title; What happened; Why it mattered; "Read more → Chapter N: Title" (chapters.json); source numbers linking to Sources; Earlier/Later among visible marks; Close. The open mark grows 1.2×, ringed and named with its year, and a notch marks its date on the axis. Two cards draw what they say: nude mice 1974, the Ideas string dotted for 25 years ("immunosurveillance out of fashion, about 25 years"); ipilimumab 2011, two bars, 10 months against 6.4 (comparison vaccine alone). For `interpath-2026` the tag and "What happened" are the shared status strings (`STATUS['mrna-vaccine']` in `shared/cycle-data.js`), copied verbatim (FIGURE-AUDIT §7.2).
 
-  INITIAL STATE: all lanes on, no card open. A static (not pulsing) ring with the caption "Tap any marker" sits next to the 2011 ipilimumab marker and disappears after the first interaction.
+  TABLET AND PHONE: one brick per milestone, stacked by decade on a time line to scale, the gaps bracketed ("66 years", "17 years"); then every milestone as a row (mark, year, name, lane) under its era's head and count, in two columns on the tablet. A tapped row takes a band; its card opens across the foot (tablet) or under the row (phone).
 
-  COLORS: lanes are data series, so they use the chart tokens (FIGURE-AUDIT §4 rule 20), which already have light and dark values: Ideas & recognition = `--chart-4`; Microbes, cytokines & vaccines = `--chart-2`; Antibody drugs = `--chart-3`; Checkpoint inhibitors = `--chart-5`; Cell therapies = `--chart-1`. No entity colors. Never rely on color alone: lane position, glyph and label carry the modality, and shape carries the milestone type.
+  SOURCE LINE (real data, rule 19): "Dates: FDA approval records and published papers; see Sources below." Each card shows its own source numbers.
 
-  LANE GLYPHS (small line icons): Ideas = open book; Microbes, cytokines & vaccines = rod-shaped bacterium; Antibody drugs = Y; Checkpoint inhibitors = brake bar with a minus sign; Cell therapies = round cell with one receptor spike.
-
-  PHONE (< 768px): a vertical list. A thin rail on the left runs from 1891 at the top to 2026 at the bottom. Each row shows marker (shape + color), date, `short` label, and the lane glyph and name in muted small text. Rows are evenly spaced. Each gap longer than 10 years becomes a dashed divider with its length, for example "… 66 years …" for 1891 → 1957, so the emptiness of the early decades stays visible without endless scrolling. Tapping a row opens the infoCard as an inline panel directly under that row. The chip row scrolls horizontally on its own, never the page.
-
-  MOTION: no ambient animation. Fades of ≤ 250 ms on filter changes and card open, and instant under prefers-reduced-motion.
+  MOTION: no ambient animation. A change moves the marks and strings on springs and fades in what is new; reduced motion lands on the end state.
 data: |
   {
     "lanes": [
-      {"id": "ideas",       "label": "Ideas & recognition",            "glyph": "book",      "description": "Theories, lab discoveries and prizes that changed what people thought was possible."},
-      {"id": "microbes",    "label": "Microbes, cytokines & vaccines", "glyph": "bacterium", "description": "Rousing immunity with germs, signaling proteins or vaccines (Chapter 11; cytokines return in Chapter 12)."},
-      {"id": "antibodies",  "label": "Antibody drugs",                 "glyph": "y",         "description": "Lab-made antibodies that mark, block or carry poison to cancer cells, or link T cells to them (Chapter 9)."},
+      {"id": "ideas",      "label": "Ideas & recognition",            "glyph": "book",      "description": "Theories, lab discoveries and prizes that changed what people thought was possible."},
+      {"id": "microbes",   "label": "Microbes, cytokines & vaccines", "glyph": "bacterium", "description": "Stimulating immunity with microbes, cytokines or vaccines (Chapter 11; cytokines return in Chapter 12)."},
+      {"id": "antibodies", "label": "Antibody drugs",                 "glyph": "y",         "description": "Lab-made antibodies that mark or block cancer cells, carry drugs into them, or link T cells to them (Chapter 9)."},
       {"id": "checkpoints", "label": "Checkpoint inhibitors",          "glyph": "brake",     "description": "Antibodies that release the brakes on T cells (Chapter 8)."},
-      {"id": "cells",       "label": "Cell therapies",                 "glyph": "cell",      "description": "T cells removed, multiplied or engineered, then returned to the patient (Chapter 10)."}
+      {"id": "cells",      "label": "Cell therapies",                 "glyph": "cell",      "description": "T cells removed, multiplied or engineered, then returned to the patient (Chapter 10)."}
     ],
     "types": ["finding", "approval", "setback"],
     "sources_note": "Numbers refer to this chapter's Sources list. US approval dates come from FDA announcements and records [8].",
@@ -181,8 +159,8 @@ data: |
        "chapter": "07-escape", "sources": [3, 21]},
       {"id": "hybridoma-1975", "date": "1975-08", "lane": "antibodies", "type": "finding", "tag": "Lab finding",
        "title": "Monoclonal antibodies", "short": "Monoclonal antibodies",
-       "what": "Georges Köhler and César Milstein in Cambridge fuse antibody-making cells with immortal cancer cells. The resulting 'hybridomas' make unlimited amounts of one chosen antibody. They shared the 1984 Nobel Prize with Niels Jerne.",
-       "why": "Antibodies became precision tools and, two decades later, drugs. Every checkpoint inhibitor approved so far is an antibody.",
+       "what": "Georges Köhler and César Milstein in Cambridge fuse antibody-secreting B cells with immortal myeloma (cancer) cells. The resulting 'hybridomas' secrete unlimited amounts of one chosen antibody. They shared the 1984 Nobel Prize with Niels Jerne.",
+       "why": "Antibodies became precision tools, then drugs (the first in 1986) and, from 1997, cancer drugs. Every checkpoint inhibitor approved so far is an antibody.",
        "chapter": "09-antibodies", "sources": [4, 2]},
       {"id": "bcg-1976", "date": "1976-08", "lane": "microbes", "type": "finding", "tag": "Clinical study",
        "title": "BCG for bladder cancer", "short": "BCG",
@@ -191,17 +169,17 @@ data: |
        "chapter": "11-vaccines", "sources": [5, 8]},
       {"id": "il2-1984", "date": "1984-11", "lane": "microbes", "type": "finding", "tag": "Clinical trial",
        "title": "First IL-2 responder", "short": "IL-2 works",
-       "what": "At the US National Cancer Institute, a 33-year-old woman with widespread melanoma responds to very high doses of interleukin-2, a signal that makes T cells multiply. Her tumors disappear within months, and nearly 30 years later she was still disease-free.",
+       "what": "At the US National Cancer Institute, a 33-year-old woman with widespread melanoma responds to very high doses of interleukin-2, a cytokine that makes T cells multiply. Her tumors disappear within months, and nearly 30 years later she was still disease-free.",
        "why": "An immune-only treatment could erase large tumors, at the cost of severe toxicity. IL-2 was approved for kidney cancer (1992) and melanoma (1998); roughly 5–10% of patients respond completely.",
        "chapter": "12-frontier", "sources": [6]},
       {"id": "ctla4-1987", "date": "1987", "lane": "checkpoints", "type": "finding", "tag": "Lab finding",
        "title": "CTLA-4 found", "short": "CTLA-4 found",
-       "what": "Pierre Golstein's lab in Marseille finds CTLA-4, a T-cell molecule of unknown function. In 1994–95 two groups show that it is a brake on T-cell activation.",
+       "what": "Pierre Golstein's lab in Marseille finds CTLA-4, a T-cell molecule of unknown function. In 1994–95 two groups show that it is an inhibitory receptor, a brake on T-cell activation.",
        "why": "The first of the brakes that checkpoint drugs would later release.",
        "chapter": "05-t-cells", "sources": [2]},
       {"id": "til-1988", "date": "1988-12", "lane": "cells", "type": "finding", "tag": "Clinical trial",
        "title": "TIL therapy", "short": "First TIL",
-       "what": "Steven Rosenberg's team grows T cells out of patients' melanomas, multiplies them with IL-2 and infuses them back. Tumors shrink in about half of the first 20 patients.",
+       "what": "Steven Rosenberg's team grows T cells out of patients' melanomas, expands them with IL-2 and infuses them back. Tumors shrink in about half of the first 20 patients.",
        "why": "It showed that a patient's own T cells, expanded outside the body, can attack cancer. This is the root of later cell therapies.",
        "chapter": "10-cell-therapy", "sources": [6]},
       {"id": "car-1989", "date": "1989-12", "lane": "cells", "type": "finding", "tag": "Lab finding",
@@ -211,8 +189,8 @@ data: |
        "chapter": "10-cell-therapy", "sources": [12, 13]},
       {"id": "pd1-1992", "date": "1992-11", "lane": "checkpoints", "type": "finding", "tag": "Lab finding",
        "title": "PD-1 found", "short": "PD-1 found",
-       "what": "Tasuku Honjo's lab in Kyoto, studying genes switched on as cells die, finds PD-1 ('programmed death-1'). Mice lacking it later reveal it as a second brake on T cells.",
-       "why": "PD-1 and its partner PD-L1 are the targets of most of today's checkpoint inhibitors.",
+       "what": "Tasuku Honjo's lab in Kyoto, studying genes expressed during apoptosis (programmed cell death), finds PD-1 ('programmed death-1'). Mice lacking it later reveal it as a second brake on T cells.",
+       "why": "PD-1 and its ligand PD-L1 are the targets of most of today's checkpoint inhibitors.",
        "chapter": "05-t-cells", "sources": [2]},
       {"id": "ctla4block-1996", "date": "1996-03", "lane": "checkpoints", "type": "finding", "tag": "Lab finding",
        "title": "Releasing the brake", "short": "Releasing the brake",
@@ -221,7 +199,7 @@ data: |
        "chapter": "08-checkpoints", "sources": [9, 2]},
       {"id": "rituximab-1997", "date": "1997-11-26", "lane": "antibodies", "type": "approval", "tag": "Approval",
        "title": "Rituximab", "short": "Rituximab",
-       "what": "Rituximab (Rituxan), which flags lymphoma cells carrying the CD20 molecule for destruction, becomes the first monoclonal antibody approved in the US to treat cancer. Trastuzumab (Herceptin), for HER2-positive breast cancer, follows in 1998.",
+       "what": "Rituximab (Rituxan), which marks lymphoma cells carrying the CD20 molecule for destruction, becomes the first monoclonal antibody approved in the US to treat cancer. Trastuzumab (Herceptin), for HER2-positive breast cancer, follows in 1998.",
        "why": "Köhler and Milstein's lab tool becomes a mainstream cancer drug.",
        "chapter": "09-antibodies", "sources": [8]},
       {"id": "hpv-2006", "date": "2006-06-08", "lane": "microbes", "type": "approval", "tag": "Approval",
@@ -242,11 +220,11 @@ data: |
       {"id": "emily-2012", "date": "2012-04", "lane": "cells", "type": "finding", "tag": "Clinical trial",
        "title": "Emily Whitehead", "short": "CAR-T for a child",
        "what": "Six-year-old Emily Whitehead, whose leukemia had relapsed twice, becomes the first child to receive the Philadelphia team's CD19-targeted CAR-T cells. Ten years later she was still cancer-free.",
-       "why": "CAR-T cells could clear aggressive, treatment-resistant leukemia in a child. Chapter 10 tells her story, including how her doctors saved her from the treatment's side effects.",
+       "why": "CAR-T cells could clear aggressive, treatment-resistant leukemia in a child. Chapter 10 describes her case, including how her doctors saved her from the treatment's side effects.",
        "chapter": "10-cell-therapy", "sources": [14, 15]},
       {"id": "pembro-2014", "date": "2014-09-04", "lane": "checkpoints", "type": "approval", "tag": "Approval",
        "title": "PD-1 blockers", "short": "PD-1 blockers",
-       "what": "After a 2012 trial showed lasting tumor shrinkage in about one in five to one in four patients with melanoma, lung or kidney cancer, pembrolizumab (Keytruda) becomes the first PD-1 blocker approved in the US. Nivolumab (Opdivo) follows in December.",
+       "what": "After a 2012 trial of nivolumab shrank tumors in about one in five to over one in four patients with melanoma, lung or kidney cancer, most of them lastingly, pembrolizumab (Keytruda) becomes the first PD-1 blocker approved in the US. Nivolumab (Opdivo) follows in December.",
        "why": "PD-1 blockers went on to be approved for many types of cancer.",
        "chapter": "08-checkpoints", "sources": [22, 2, 8]},
       {"id": "blinatumomab-2014", "date": "2014-12-03", "lane": "antibodies", "type": "approval", "tag": "Approval",
@@ -256,8 +234,8 @@ data: |
        "chapter": "09-antibodies", "sources": [8]},
       {"id": "tvec-2015", "date": "2015-10-27", "lane": "microbes", "type": "approval", "tag": "Approval",
        "title": "A cancer-killing virus", "short": "Cancer-killing virus",
-       "what": "Talimogene laherparepvec (T-VEC, Imlygic) is approved for melanoma and is injected directly into tumors. It is a herpes virus engineered to infect and burst cancer cells and to release an immune-attracting signal.",
-       "why": "The first oncolytic virus approved in the US, a living drug that turns the tumor into its own vaccine.",
+       "what": "Talimogene laherparepvec (T-VEC, Imlygic) is approved for melanoma and is injected directly into tumors. It is a herpes virus engineered to infect and lyse (burst) cancer cells and to make them secrete an immune-attracting cytokine.",
+       "why": "The first oncolytic virus approved in the US. It turns the injected tumor into its own vaccine.",
        "chapter": "11-vaccines", "sources": [8]},
       {"id": "msi-2017", "date": "2017-05-23", "lane": "checkpoints", "type": "approval", "tag": "Approval",
        "title": "One drug, any organ", "short": "Tissue-agnostic",
@@ -275,8 +253,8 @@ data: |
        "why": "It recognized the brakes, and the idea of releasing them, as a new pillar of cancer treatment.",
        "chapter": "08-checkpoints", "sources": [2]},
       {"id": "tdxd-2019", "date": "2019-12-20", "lane": "antibodies", "type": "approval", "tag": "Approval",
-       "title": "An antibody that delivers poison", "short": "Antibody–drug conjugate",
-       "what": "Trastuzumab deruxtecan (Enhertu), an antibody that carries a potent drug into cancer cells bearing HER2, is approved for HER2-positive breast cancer. In 2022 it becomes the first drug approved in the US for 'HER2-low' breast cancer.",
+       "title": "An antibody that delivers a drug", "short": "Antibody–drug conjugate",
+       "what": "Trastuzumab deruxtecan (Enhertu), an antibody that carries a potent cytotoxic drug into cancer cells bearing HER2, is approved for HER2-positive breast cancer. In 2022 it becomes the first drug approved in the US for 'HER2-low' breast cancer.",
        "why": "It showed that a well-designed antibody–drug conjugate can work even when tumors carry only modest amounts of the target.",
        "chapter": "09-antibodies", "sources": [8]},
       {"id": "lifileucel-2024", "date": "2024-02-16", "lane": "cells", "type": "approval", "tag": "Approval",
@@ -296,7 +274,7 @@ data: |
        "chapter": "12-frontier", "sources": [17]},
       {"id": "afamicel-2024", "date": "2024-08-02", "lane": "cells", "type": "approval", "tag": "Approval",
        "title": "Engineered T-cell receptors", "short": "First TCR-T",
-       "what": "Afamitresgene autoleucel (Tecelra) is approved for synovial sarcoma, a soft-tissue cancer, in patients with a matching tissue type; 43% responded. It consists of T cells engineered with a receptor that recognizes a fragment of the MAGE-A4 protein.",
+       "what": "Afamitresgene autoleucel (Tecelra) is approved for synovial sarcoma, a soft-tissue cancer, in patients with a matching tissue type; 43% responded. It consists of T cells engineered with a receptor that recognizes a peptide from the MAGE-A4 protein.",
        "why": "The first engineered T-cell receptor therapy approved in the US. Unlike a CAR, it can target proteins made inside the cell.",
        "chapter": "10-cell-therapy", "sources": [8]},
       {"id": "interpath-2026", "date": "2026-08-19", "lane": "microbes", "type": "finding", "tag": "Company-reported, not yet approved",
@@ -306,7 +284,7 @@ data: |
        "chapter": "11-vaccines", "sources": [18, 19]}
     ]
   }
-alt: A timeline of 28 milestones in cancer immunotherapy from 1891 to 2026, in five lanes by type of treatment. Before 1975 there are only three: Coley's bacterial toxins (1891), the immunosurveillance hypothesis (1957) and the 1974 mouse experiment that seemed to disprove it. Between 1975 and 2010 come monoclonal antibodies, BCG, IL-2, the discovery of the CTLA-4 and PD-1 brakes, early T-cell therapies, the first antibody drugs and a failed trial. After 2010 the markers crowd together: checkpoint inhibitors from 2011, the first CAR-T approval in 2017, the 2018 Nobel Prize, newer antibody drugs, the first TIL and TCR-T approvals in 2024, and a company-reported phase 3 result for a personalized mRNA vaccine in 2026, not yet approved.
+alt: A timeline of 28 milestones in cancer immunotherapy from 1891 to 2026, in five lanes: four kinds of treatment and one of ideas. Before 1975 there are only three: Coley's bacterial toxins (1891), the immunosurveillance hypothesis (1957) and the 1974 mouse experiment that seemed to disprove it. Between 1975 and 2010 come monoclonal antibodies, BCG, IL-2, the discovery of CTLA-4 and PD-1, later shown to be brakes on T cells, early T-cell therapies, the first antibody drugs and a failed trial. After 2010 the markers crowd together: checkpoint inhibitors from 2011, the first CAR-T approval in 2017, the 2018 Nobel Prize, newer antibody drugs, the first TIL and TCR-T approvals in 2024, and a company-reported phase 3 result for a personalized mRNA vaccine in 2026, not yet approved.
 :::
 
 :::clinic

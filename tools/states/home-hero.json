@@ -1,0 +1,12 @@
+[
+  { "name": "still-recognition", "actions": [], "wait": 1500 },
+  { "name": "patrol-hunter-approaches", "actions": [{ "click": "Play the animation", "wait": 2000 }, { "eval": "fig.__hh?.show('patrol-hunter-approaches')" }], "wait": 300 },
+  { "name": "recognition-ring", "actions": [{ "click": "Play the animation", "wait": 8000 }, { "eval": "fig.__hh?.show('recognition-ring')" }], "wait": 300 },
+  { "name": "kill-apoptosis", "actions": [{ "click": "Play the animation", "wait": 12000 }, { "eval": "fig.__hh?.show('kill-apoptosis')" }], "wait": 300 },
+  { "name": "clearance-fade", "actions": [{ "click": "Play the animation", "wait": 16500 }, { "eval": "fig.__hh?.show('clearance-fade')" }], "wait": 300 },
+  { "name": "next-cancer-emerges", "actions": [{ "click": "Play the animation", "wait": 24000 }, { "eval": "fig.__hh?.show('clearance-fade')" }], "wait": 300 },
+  { "name": "paused-mid-cycle", "actions": [{ "click": "Play the animation", "wait": 8000 }, { "eval": "fig.querySelector('[aria-label=\"Pause the animation\"]')?.click()", "wait": 1500 }, { "eval": "fig.__hh?.pauseAt(2.45)" }], "wait": 800 },
+  { "name": "rm-press-twice", "actions": [{ "click": "Play the animation" }, { "click": "Play the animation" }], "wait": 600 },
+  { "name": "rm-replay-ready", "actions": [{ "click": "Play the animation" }, { "click": "Play the animation" }, { "click": "Play the animation" }], "wait": 600 },
+  { "name": "rm-replay-patrol", "actions": [{ "click": "Play the animation" }, { "click": "Play the animation" }, { "click": "Play the animation" }, { "click": "Replay the animation" }], "wait": 600 }
+]

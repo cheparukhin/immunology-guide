@@ -1,26 +1,36 @@
-// int-timeline — "130 years of immunotherapy, at a glance" (interlude).
+// int-timeline — "Milestones in cancer immunotherapy, 1891–2026" (Interlude, Figure 1)
 //
-// ONE idea: almost nothing for decades, then a crowded burst after 2010.
-// Desktop: a linear 1885 → 2027 axis (never compressed) with five modality lanes
-// (chart tokens, FIGURE-AUDIT §4 rule 20), three faint era bands, a "Now" line and a
-// source line (rule 19). Markers: ring = finding, diamond = approval, ⊘ = setback.
-// Labels appear only where they fit; elsewhere on hover / focus, or when one lane is
-// chosen (then forced, with leader lines). Phones (< 768 px): a vertical list with a
-// rail, dashed dividers for gaps longer than 10 years, and the detail card inline under
-// the tapped row. Every milestone opens ctx.ui.infoCard. The personalized-vaccine card
-// copies the shared STATUS strings verbatim (FIGURE-AUDIT §7.2).
-// All milestone text is the draft's verified `data` JSON, embedded below unchanged.
-import { scale, chartRoot, axis, chartFrame } from './shared/chart.js';
+// A chart of real dates (FIGURE-AUDIT §4, Charts; docs/shared/chart.md §0a). Time is drawn to scale and
+// never compressed: each of five lanes is a string that begins at its first milestone, each milestone is
+// a mark on it shaped by its type (ring: finding, result or prize; diamond: US approval; slashed ring:
+// setback; dotted ring: company-reported), and each era carries its count over its true width (3, 11,
+// 14). One lane is the subject, in the first series ink: a chosen lane, else the open card's lane, else
+// Checkpoint inhibitors. The others are context, told apart by position and name: lanes take no series
+// inks, because shape already carries the milestone's type (rule 20's exception, recorded in the
+// figure's direction).
+//
+// Desktop: the time line. A chosen lane opens and repeats its marks in an evenly spaced row, each joined
+// to its date by a hairline; "1975–2026" spreads the dense years and names all 25 marks since 1975, the
+// three earlier ones folded behind an axis break. A mark's card stands in the plate under the axis, in
+// room the plate keeps from the start, so opening it never moves the page.
+// Tablet and phone: one brick per milestone, stacked by decade on a time line to scale, then every
+// milestone as a row; a row's card opens across the foot of the plate (tablet) or under the row (phone).
+// Hover, focus or a tap names a mark (namer); a click, a tap, Enter or Space opens its card; the arrow
+// keys move between marks and an open card follows; Esc closes it. The draft's block has no captions.
+import * as F from '../focus/index.js';
+import { C, MARK, markerPath, chartRoot, headline, textBlock, sourceLine, axisBreak } from './shared/chart.js';
 import { STATUS } from './shared/cycle-data.js';
 
-const DATA = // verbatim from content/drafts/interlude-history.md (figure int-timeline, data)
-{
+const ID = 'int-timeline';
+
+// ------------------------------------------------------------------ data (verbatim from the draft's `data`)
+const DATA = {
   "lanes": [
-    {"id": "ideas",       "label": "Ideas & recognition",            "glyph": "book",      "description": "Theories, lab discoveries and prizes that changed what people thought was possible."},
-    {"id": "microbes",    "label": "Microbes, cytokines & vaccines", "glyph": "bacterium", "description": "Stimulating immunity with microbes, cytokines or vaccines (Chapter 11; cytokines return in Chapter 12)."},
-    {"id": "antibodies",  "label": "Antibody drugs",                 "glyph": "y",         "description": "Lab-made antibodies that mark or block cancer cells, carry drugs into them, or link T cells to them (Chapter 9)."},
+    {"id": "ideas",      "label": "Ideas & recognition",            "glyph": "book",      "description": "Theories, lab discoveries and prizes that changed what people thought was possible."},
+    {"id": "microbes",   "label": "Microbes, cytokines & vaccines", "glyph": "bacterium", "description": "Stimulating immunity with microbes, cytokines or vaccines (Chapter 11; cytokines return in Chapter 12)."},
+    {"id": "antibodies", "label": "Antibody drugs",                 "glyph": "y",         "description": "Lab-made antibodies that mark or block cancer cells, carry drugs into them, or link T cells to them (Chapter 9)."},
     {"id": "checkpoints", "label": "Checkpoint inhibitors",          "glyph": "brake",     "description": "Antibodies that release the brakes on T cells (Chapter 8)."},
-    {"id": "cells",       "label": "Cell therapies",                 "glyph": "cell",      "description": "T cells removed, multiplied or engineered, then returned to the patient (Chapter 10)."}
+    {"id": "cells",      "label": "Cell therapies",                 "glyph": "cell",      "description": "T cells removed, multiplied or engineered, then returned to the patient (Chapter 10)."}
   ],
   "types": ["finding", "approval", "setback"],
   "sources_note": "Numbers refer to this chapter's Sources list. US approval dates come from FDA announcements and records [8].",
@@ -43,7 +53,7 @@ const DATA = // verbatim from content/drafts/interlude-history.md (figure int-ti
     {"id": "hybridoma-1975", "date": "1975-08", "lane": "antibodies", "type": "finding", "tag": "Lab finding",
      "title": "Monoclonal antibodies", "short": "Monoclonal antibodies",
      "what": "Georges Köhler and César Milstein in Cambridge fuse antibody-secreting B cells with immortal myeloma (cancer) cells. The resulting 'hybridomas' secrete unlimited amounts of one chosen antibody. They shared the 1984 Nobel Prize with Niels Jerne.",
-     "why": "Antibodies became precision tools and, two decades later, drugs. Every checkpoint inhibitor approved so far is an antibody.",
+     "why": "Antibodies became precision tools, then drugs (the first in 1986) and, from 1997, cancer drugs. Every checkpoint inhibitor approved so far is an antibody.",
      "chapter": "09-antibodies", "sources": [4, 2]},
     {"id": "bcg-1976", "date": "1976-08", "lane": "microbes", "type": "finding", "tag": "Clinical study",
      "title": "BCG for bladder cancer", "short": "BCG",
@@ -52,7 +62,7 @@ const DATA = // verbatim from content/drafts/interlude-history.md (figure int-ti
      "chapter": "11-vaccines", "sources": [5, 8]},
     {"id": "il2-1984", "date": "1984-11", "lane": "microbes", "type": "finding", "tag": "Clinical trial",
      "title": "First IL-2 responder", "short": "IL-2 works",
-     "what": "At the US National Cancer Institute, a 33-year-old woman with widespread melanoma responds to very high doses of interleukin-2, a cytokine that drives T cells to proliferate. Her tumors disappear within months, and nearly 30 years later she was still disease-free.",
+     "what": "At the US National Cancer Institute, a 33-year-old woman with widespread melanoma responds to very high doses of interleukin-2, a cytokine that makes T cells multiply. Her tumors disappear within months, and nearly 30 years later she was still disease-free.",
      "why": "An immune-only treatment could erase large tumors, at the cost of severe toxicity. IL-2 was approved for kidney cancer (1992) and melanoma (1998); roughly 5–10% of patients respond completely.",
      "chapter": "12-frontier", "sources": [6]},
     {"id": "ctla4-1987", "date": "1987", "lane": "checkpoints", "type": "finding", "tag": "Lab finding",
@@ -107,7 +117,7 @@ const DATA = // verbatim from content/drafts/interlude-history.md (figure int-ti
      "chapter": "10-cell-therapy", "sources": [14, 15]},
     {"id": "pembro-2014", "date": "2014-09-04", "lane": "checkpoints", "type": "approval", "tag": "Approval",
      "title": "PD-1 blockers", "short": "PD-1 blockers",
-     "what": "After a 2012 trial showed lasting tumor shrinkage in about one in five to one in four patients with melanoma, lung or kidney cancer, pembrolizumab (Keytruda) becomes the first PD-1 blocker approved in the US. Nivolumab (Opdivo) follows in December.",
+     "what": "After a 2012 trial of nivolumab shrank tumors in about one in five to over one in four patients with melanoma, lung or kidney cancer, most of them lastingly, pembrolizumab (Keytruda) becomes the first PD-1 blocker approved in the US. Nivolumab (Opdivo) follows in December.",
      "why": "PD-1 blockers went on to be approved for many types of cancer.",
      "chapter": "08-checkpoints", "sources": [22, 2, 8]},
     {"id": "blinatumomab-2014", "date": "2014-12-03", "lane": "antibodies", "type": "approval", "tag": "Approval",
@@ -168,141 +178,119 @@ const DATA = // verbatim from content/drafts/interlude-history.md (figure int-ti
   ]
 };
 
-const ID = 'int-timeline';
-const LANE_VAR = {
-  ideas: 'var(--chart-4)', microbes: 'var(--chart-2)', antibodies: 'var(--chart-3)', checkpoints: 'var(--chart-5)', cells: 'var(--chart-1)',
-};
-const ERAS = [
-  { label: 'Hunches', from: 1885, to: 1975, wash: 0 },
-  { label: 'Tools and doubt', from: 1975, to: 2010, wash: 0.028 },
-  { label: 'Breakthrough and branching out', from: 2010, to: 2027, wash: 0.055 },
-];
-const DOMAIN = [1885, 2027];
-const ZOOM = [1972.6, 2027.4];             // POLISH B9: "Zoom to 1975–2026" (the dense years, every label shown)
-const ZOOM_FROM = 1975;
-const NOW = 2026.78;                       // early October 2026
-const VERTICAL_BELOW = 768;                // viewport width (px) below which the list layout is used
-const HINT_ID = 'ipilimumab-2011';
-const SOURCE_TEXT = 'Dates: FDA approval records and published papers; see Sources below.';
-const DEFAULT_DESC = 'Five kinds of treatment, one lane each. Choose a lane to highlight it.';
+// ------------------------------------------------------------------ derived data
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-const TYPE_LABEL = { finding: 'finding', approval: 'approval', setback: 'setback' };
-
-// Small line glyphs (24-unit box, stroke = currentColor).
-const GLYPHS = {
-  book: '<path d="M12 7.2C9.6 5.6 6.4 5.2 3 6v12.4c3.4-.8 6.6-.4 9 1.2 2.4-1.6 5.6-2 9-1.2V6c-3.4-.8-6.6-.4-9 1.2z"/><path d="M12 7.2v12.4"/>',
-  bacterium: '<rect x="3.2" y="8.3" width="17.6" height="7.4" rx="3.7" transform="rotate(-24 12 12)"/><path d="M19.4 6.2c1-.9 1.2-2.1 2.4-2.5"/><circle cx="9.6" cy="13" r=".9" fill="currentColor" stroke="none"/><circle cx="13.6" cy="11.2" r=".9" fill="currentColor" stroke="none"/>',
-  y: '<path d="M12 21.2v-8.4M12 12.8 6.6 6.6M12 12.8l5.4-6.2"/><path d="M4.4 8.6 7.6 5M19.6 8.6 16.4 5"/>',
-  brake: '<path d="M4.5 4.5v15" stroke-width="2.6"/><circle cx="15" cy="12" r="5.6"/><path d="M12.4 12h5.2"/>',
-  cell: '<circle cx="10.4" cy="13.4" r="7"/><circle cx="10.4" cy="13.4" r="2.4"/><path d="M15.4 8.4l3-3"/><path d="M16.3 3.6l3.9.2.2 3.9"/>',
-};
-const glyphMarkup = (name, size = 16) => `<svg class="tl-glyph" viewBox="0 0 24 24" width="${size}" height="${size}" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${GLYPHS[name] || ''}</svg>`;
-
-// Marker shapes (centered at 0,0). r = ring radius; the diamond is a little larger so both read as 16 px+.
-const R_RING = 7.4;
-const R_DIAMOND = 9.6;
-function markerMarkup(type, color, { scale: k = 1 } = {}) {
-  const r = R_RING * k;
-  const d = R_DIAMOND * k;
-  if (type === 'approval') {
-    const dd = d + 2.2 * k;
-    return `<path d="M0 ${-dd}L${dd} 0L0 ${dd}L${-dd} 0Z" style="fill:var(--halo)"/>`
-      + `<path d="M0 ${-d}L${d} 0L0 ${d}L${-d} 0Z" style="fill:${color}"/>`;
-  }
-  let s = `<circle r="${(r + 3.3 * k).toFixed(2)}" style="fill:var(--halo)"/>`
-    + `<circle r="${r.toFixed(2)}" style="fill:var(--halo);stroke:${color};stroke-width:${(2.6 * k).toFixed(2)}"/>`;
-  if (type === 'setback') {
-    const q = r * 0.72;
-    s += `<path d="M${q.toFixed(2)} ${(-q).toFixed(2)}L${(-q).toFixed(2)} ${q.toFixed(2)}" style="stroke:${color};stroke-width:${(2.4 * k).toFixed(2)};stroke-linecap:round"/>`;
-  }
-  return s;
+function parseDate(str) {
+  const [y, m, d] = str.split('-').map(Number);
+  const frac = m ? (m - 1 + (d ? (d - 0.5) / 31 : 0.5)) / 12 : 0.5;
+  const label = d ? `${d} ${MONTHS[m - 1]} ${y}` : m ? `${MONTHS[m - 1]} ${y}` : String(y);
+  return { y, t: y + frac, label };
 }
-const markerSVG = (type, color, size = 22) => `<svg class="tl-mk" viewBox="-12 -12 24 24" width="${size}" height="${size}" aria-hidden="true" focusable="false">${markerMarkup(type, color)}</svg>`;
+// typographic quotes for display (the data keeps the draft's ASCII quotes)
+const smart = (s) => String(s)
+  .replace(/(^|[\s([{—–-])'/g, '$1‘').replace(/'/g, '’')
+  .replace(/(^|[\s([{—–-])"/g, '$1“').replace(/"/g, '”');
+
+const LANES = DATA.lanes.map((l, i) => ({ ...l, index: i }));
+const LANE = Object.fromEntries(LANES.map((l) => [l.id, l]));
+const MS = DATA.milestones.map((m) => ({ ...m, ...parseDate(m.date) })).sort((a, b) => a.t - b.t);
+const BY = Object.fromEntries(MS.map((m) => [m.id, m]));
+
+// The personalized-vaccine card takes the one shared status string (FIGURE-AUDIT §7.2), and its mark is
+// the dotted ring: a company report, not a peer-reviewed result, and never "approved".
+function statusFor(m) {
+  if (m.id !== 'interpath-2026') return null;
+  const st = STATUS['mrna-vaccine'];
+  return st ? { tag: st.tag, what: st.card ?? `${st.text}.` } : null;
+}
+const tagOf = (m) => statusFor(m)?.tag ?? m.tag;
+const whatOf = (m) => statusFor(m)?.what ?? m.what;
+const kindOf = (m) => (statusFor(m) ? 'provisional' : m.type);
+const TYPE_WORD = { finding: 'finding', approval: 'approval', setback: 'setback', provisional: 'company-reported' };
+const ariaOf = (m) => `${m.label}, ${LANE[m.lane].label}, ${TYPE_WORD[kindOf(m)]}: ${smart(m.title)}`;
+const nameOf = (m) => `${m.label} · ${smart(m.short)}`;
+
+// Eras, as the chapter tells them. `start` is where each era's count is measured from and where its head
+// stands: the spans the early accuracy read checked are 1891–1974 (84 years), 1975–2009 (35) and
+// 2011–2026 (16); the 2010s band starts at 2010.
+const ERAS = [
+  { id: 'hunches', label: 'Hunches', from: 1885, to: 1975, start: 1891, years: 84 },
+  { id: 'tools', label: 'Tools and doubt', from: 1975, to: 2010, start: 1975, years: 35 },
+  { id: 'burst', label: 'Breakthrough and branching out', from: 2010, to: 2027, start: 2010, years: 16 },
+];
+for (const e of ERAS) e.n = MS.filter((m) => m.t >= e.from && m.t < e.to).length;   // 3, 11, 14
+const SPAN = [1885, 2027];
+const ZOOM_FROM = 1975;
+const ZSPAN = [1975, 2027];
+
+// ------------------------------------------------------------------ words on the stage
+const FINDING = {
+  overview: `Three milestones in ${ERAS[0].years} years, then fourteen in sixteen`,
+  zoom: 'Of the twelve approvals marked, ten came from 2011 on, in four of the five lanes',
+};
+// a chosen lane's finding: what its own marks show (the unit line under it names the lane)
+const LANE_FINDING = {
+  ideas: 'A theory in 1957, a setback in 1974, a Nobel Prize in 2018',
+  microbes: 'The oldest lane, from 1891 to a company-reported result in 2026',
+  antibodies: 'A lab method in 1975, the first US approval for cancer in 1997',
+  checkpoints: 'Two molecules found by 1992, later shown to be brakes; one failed trial; approvals from 2011',
+  cells: 'From the first TIL trial in 1988 to the first TIL approval, more than 35 years later, in 2024',
+};
+const UNIT = {
+  overview: '28 milestones on a time line drawn to scale: four kinds of treatment and one of ideas, one lane each',
+  zoom: 'The 25 milestones since 1975, each named; the three before are folded at the left, 1891–1974',
+  strip: 'One brick per milestone, by decade, to scale',
+};
+// copied unchanged from ch08-tail.js (kit request: a shared source-number link for charts)
+const cite = (n) => ({ text: `[${n}]`, href: `#src-${n}`, label: `Source ${n}` });
+const sourcesOf = (m) => [m.sources.length > 1 ? 'Sources ' : 'Source ', ...m.sources.map(cite)];
+const SOURCE = ['Dates: FDA approval records and published papers; see ', { text: 'Sources', href: '#sources', label: 'Sources' }, ' below.'];
+const KEY = [['finding', 'finding, result or prize'], ['approval', 'US approval'], ['setback', 'setback'], ['provisional', 'company-reported']];
+// lane tags in the list rows: short, and none names a member of the lane it doesn't fit (the
+// microbes lane holds cytokines and vaccines too)
+const LANE_TAG = { ideas: 'Ideas', microbes: 'Immune stimulants', antibodies: 'Antibodies', checkpoints: 'Checkpoints', cells: 'Cells' };
+// the overview's names: where each stands (R right, L left, A above), and whether it carries its year
+const OVERVIEW_NAMES = [
+  ['coley-1891', 'R', true], ['surveillance-1957', 'L', true], ['nude-1974', 'R', true], ['hybridoma-1975', 'L'],
+  ['bcg-1976', 'L'], ['il2-1984', 'R'], ['ctla4-1987', 'L'], ['til-1988', 'L'], ['car-1989', 'R'],
+  ['rituximab-1997', 'R'], ['nobel-2018', 'L'],
+];
+const HINT_ID = 'ipilimumab-2011';
+// the label of the dashed link from the 1975 method to ipilimumab (small-molecule PD-L1 blockers are in trials)
+const LINK = ['Monoclonal antibodies, 1975', ': every approved checkpoint drug is one'];
+// the nude-mouse setback put immunosurveillance out of fashion for about 25 years (its card)
+const SPAN_1974 = { id: 'nude-1974', years: 25, text: ['immunosurveillance out of fashion,', 'about 25 years'] };
+
+// ------------------------------------------------------------------ layouts
+// The list layouts' plates grow by an open card, under its row (BASE_H keeps the literal heights).
+const LAYOUTS = {
+  desktop: { w: 1152, h: 662 },
+  tablet: { w: 600, h: 736 },
+  compact: { w: 328, h: 1133 },
+};
+const BASE_H = Object.fromEntries(Object.entries(LAYOUTS).map(([k, v]) => [k, v.h]));
+const GEO = {
+  // x0–x1 the plot; zx0 where the zoomed scale starts; lanes of laneH from lanesTop (a chosen lane opens
+  // to `open`, the others close to `shut`); an open card takes the head of the plate, its first line at cardTop
+  desktop: { x0: 36, x1: 1116, headY: 54, headW: 1000, eraY: 140, numY: 182, lanesTop: 214, laneH: 66, open: 186, shut: 36, cardTop: 36,
+    zx0: 152, fold: { 'coley-1891': 58, 'surveillance-1957': 84, 'nude-1974': 110 }, breakX: 132 },
+  tablet: { x0: 14, x1: 586, headY: 40, headW: 572, headLines: 2, stripBase: 214, brick: 10, gap: 2,
+    listY: 242, rowH: 26, cols: 2, colGap: 18 },
+  compact: { x0: 14, x1: 314, headY: 30, headW: 300, headLines: 3, stripBase: 218, brick: 8, gap: 2,
+    listY: 244, rowH: 24, cols: 1 },
+};
 
 const CSS = `
-[data-figure="${ID}"] .tl-top { display: flex; flex-direction: column; gap: 6px; }
-[data-figure="${ID}"] .tl-row2 { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 18px; }
-[data-figure="${ID}"].tl-vertical .tl-zoom { display: none; }
-[data-figure="${ID}"] .tl-desc { margin: 0; min-height: 1.45em; font: 450 14px/1.45 var(--font-ui); color: var(--fg-2); text-wrap: pretty; }
-[data-figure="${ID}"] .tl-desc b { font-weight: 620; color: var(--fg); }
-[data-figure="${ID}"] .tl-legend { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 0; padding: 0; list-style: none; font: 500 13px/1.4 var(--font-ui); color: var(--fg-2); }
-[data-figure="${ID}"] .tl-legend li { display: inline-flex; align-items: center; gap: 6px; }
-[data-figure="${ID}"] .tl-legend .tl-mk { width: 18px; height: 18px; }
-[data-figure="${ID}"] .chip .tl-chiplabel { display: inline-flex; align-items: center; gap: 6px; }
-[data-figure="${ID}"] .chip .tl-glyph { flex: none; color: var(--fg-2); }
-[data-figure="${ID}"] .chip[aria-pressed="true"] .tl-glyph { color: var(--fg); }
-[data-figure="${ID}"] .tl-svg { display: block; width: 100%; height: auto; overflow: visible; }
-[data-figure="${ID}"] svg .tl-m { cursor: pointer; outline: none; transition: opacity .25s ease; }
-[data-figure="${ID}"] svg .tl-m__shape { transform-box: fill-box; transform-origin: center; transition: transform .2s ease; }
-[data-figure="${ID}"] svg .tl-m:hover .tl-m__shape { transform: scale(1.12); }
-[data-figure="${ID}"] svg .tl-m.is-open .tl-m__shape { transform: scale(1.25); }
-[data-figure="${ID}"] svg .tl-m__halo { opacity: 0; transition: opacity .25s ease; }
-[data-figure="${ID}"] svg .tl-m.is-open .tl-m__halo { opacity: 0.22; }
-[data-figure="${ID}"] svg .tl-m__focus { fill: none; stroke: var(--stage-focus, var(--accent)); stroke-width: 2; opacity: 0; }
-[data-figure="${ID}"] svg .tl-m:focus-visible .tl-m__focus { opacity: 1; }
-[data-figure="${ID}"] svg .is-dim { opacity: 0.15; }
-[data-figure="${ID}"] svg .tl-lbl { transition: opacity .25s ease; pointer-events: none; }
-[data-figure="${ID}"] svg .tl-lbl text { font-weight: 520; fill: var(--fg); }
-[data-figure="${ID}"] svg .tl-lane-name { fill: var(--fg-2); }
-[data-figure="${ID}"] svg .tl-era { fill: var(--fg-3); }
-[data-figure="${ID}"] svg .tl-hint text { fill: var(--accent); font-weight: 600; }
-[data-figure="${ID}"] svg .tl-hover { pointer-events: none; }
-[data-figure="${ID}"] svg .tl-hover rect { fill: var(--surface); stroke: var(--rule-strong, var(--line)); stroke-width: 1; }
-[data-figure="${ID}"] svg .tl-hover text { fill: var(--fg); font-weight: 560; }
-[data-figure="${ID}"] svg .tl-now { fill: var(--fg); font-weight: 650; }
-/* phone list */
-[data-figure="${ID}"] .tl-list { position: relative; list-style: none; margin: 4px 0 0; padding: 0; }
-[data-figure="${ID}"] .tl-list::before { content: ""; position: absolute; left: 19px; top: 6px; bottom: 6px; width: 2px; border-radius: 1px; background: var(--rule-strong, var(--line)); }
-[data-figure="${ID}"] .tl-list > li { position: relative; margin: 0; padding: 0; transition: opacity .25s ease; }
-[data-figure="${ID}"] .tl-list > li.is-dim { opacity: 0.15; }
-[data-figure="${ID}"] .tl-row { display: grid; grid-template-columns: 40px 50px minmax(0, 1fr); align-items: center; gap: 0 6px; width: 100%; min-height: 62px;
-  margin: 0; padding: 4px 6px 4px 0; border: 0; border-radius: var(--r-md, 10px); background: transparent; color: inherit; text-align: left; font: inherit; cursor: pointer; }
-[data-figure="${ID}"] .tl-row:hover { background: color-mix(in srgb, var(--fg) 4%, transparent); }
-[data-figure="${ID}"] .tl-row:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
-[data-figure="${ID}"] .tl-row.is-open { background: color-mix(in srgb, var(--fg) 6%, transparent); }
-[data-figure="${ID}"] .tl-row__mk { display: grid; place-items: center; }
-[data-figure="${ID}"] .tl-row__date { display: flex; flex-direction: column; font: 500 13px/1.3 var(--font-ui); font-variant-numeric: tabular-nums; color: var(--fg-3); }
-[data-figure="${ID}"] .tl-row__date b { font-weight: 650; font-size: 14px; color: var(--fg-2); }
-[data-figure="${ID}"] .tl-row__txt { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-[data-figure="${ID}"] .tl-row__title { font: 600 15px/1.3 var(--font-ui); color: var(--fg); }
-[data-figure="${ID}"] .tl-row__lane { display: inline-flex; align-items: center; gap: 5px; font: 500 13px/1.3 var(--font-ui); color: var(--fg-3); }
-[data-figure="${ID}"] .tl-row__lane .tl-glyph { width: 14px; height: 14px; flex: none; }
-[data-figure="${ID}"] .tl-list > li.tl-gap { display: flex; align-items: center; gap: 10px; height: 46px; padding-left: 46px; font: 500 13px/1 var(--font-ui); color: var(--fg-3); font-variant-numeric: tabular-nums; }
-[data-figure="${ID}"] .tl-gap::before { content: ""; position: absolute; left: 15px; top: 4px; bottom: 4px; width: 10px; background: var(--halo, var(--surface)); }
-[data-figure="${ID}"] .tl-gap::after { content: ""; position: absolute; left: 19px; top: 4px; bottom: 4px; border-left: 2px dashed var(--rule-strong, var(--line)); }
-[data-figure="${ID}"] .tl-gap span { flex: none; }
-[data-figure="${ID}"] .tl-gap i { flex: 1; height: 0; border-top: 1px dashed var(--rule-strong, var(--line)); }
-[data-figure="${ID}"] .tl-list > li.tl-eraH { padding: 14px 0 4px 46px; font: 650 11px/1.2 var(--font-ui); letter-spacing: .08em; text-transform: uppercase; color: var(--fg-3); }
-[data-figure="${ID}"] .tl-list > li.tl-eraH:first-child { padding-top: 2px; }
-[data-figure="${ID}"] .tl-list > li.tl-cardslot { padding: 2px 0 12px 30px; }
-[data-figure="${ID}"].tl-vertical .chips__tray { flex-wrap: nowrap; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: thin; padding-bottom: 4px; }
-[data-figure="${ID}"].tl-vertical .chip { flex: none; }
-[data-figure="${ID}"].tl-vertical .info-card.is-empty { display: none; }
-/* card */
-[data-figure="${ID}"] .info-card__kicker:has(.tl-k) { text-transform: none; letter-spacing: 0; color: inherit; font-weight: inherit; }
-[data-figure="${ID}"] .tl-k { display: flex; flex-direction: column; gap: 4px; margin-bottom: 2px; }
-[data-figure="${ID}"] .tl-k__date { font: 650 15px/1.2 var(--font-ui); font-variant-numeric: tabular-nums; color: var(--ink); }
-[data-figure="${ID}"] .tl-k__lane { display: flex; align-items: flex-start; gap: 7px; font: 520 13px/1.35 var(--font-ui); color: var(--ink-2); }
-[data-figure="${ID}"] .tl-k__lane > span:first-child { flex: none; display: inline-flex; margin-top: 1px; }
-[data-figure="${ID}"] .tl-c-h { margin: 0.9em 0 0.15em !important; font: 650 11px/1.3 var(--font-ui); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); }
-[data-figure="${ID}"] .tl-c-h:first-child { margin-top: 0 !important; }
-[data-figure="${ID}"] .tl-c-h + p { margin-top: 0 !important; }
-[data-figure="${ID}"] .tl-c-link { margin-top: 1em !important; }
-[data-figure="${ID}"] .tl-chip { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; min-height: 36px; border-radius: var(--r-pill); border: 1px solid var(--rule-strong, var(--rule));
-  font: 560 13px/1.3 var(--font-ui); color: var(--accent); text-decoration: none; background: var(--surface); }
-[data-figure="${ID}"] .tl-chip:hover { border-color: var(--accent); }
-[data-figure="${ID}"] .tl-c-src { font: 500 12px/1.45 var(--font-ui); color: var(--ink-3); }
-[data-figure="${ID}"] .tl-c-src a { color: var(--accent); text-decoration: none; font-variant-numeric: tabular-nums; }
-[data-figure="${ID}"] .tl-c-nav { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 1em !important; padding-top: 10px; border-top: 1px solid var(--rule); }
-[data-figure="${ID}"] .tl-c-nav .tl-c-close { margin-left: auto; }
-[data-figure="${ID}"] svg .tl-lbl .leader { stroke: var(--fg-3); }
-[data-figure="${ID}"] svg .tl-lbl .tl-ldot { fill: var(--fg-3); }
-[data-figure="${ID}"] svg .tl-bracket { fill: none; stroke: var(--fg-3); stroke-width: 1; opacity: .55; }
-@container fig (max-width: 899.98px) { [data-figure="${ID}"] .tl-c-nav .tl-c-close { display: none; } }
-@media (prefers-reduced-motion: reduce) {
-  [data-figure="${ID}"] svg .tl-m, [data-figure="${ID}"] svg .tl-m__shape, [data-figure="${ID}"] svg .tl-m__halo,
-  [data-figure="${ID}"] svg .tl-lbl, [data-figure="${ID}"] .tl-list > li { transition: none; }
-}
+[data-figure="${ID}"] svg .tl-m, [data-figure="${ID}"] svg .tl-btn, [data-figure="${ID}"] svg .tl-rep { cursor: pointer; outline: none; }
+[data-figure="${ID}"] svg .tl-ghost, [data-figure="${ID}"] svg .tl-ghost * { pointer-events: none !important; }
+[data-figure="${ID}"] svg .tl-row__band { fill: transparent; }
+[data-figure="${ID}"] svg .tl-row:hover .tl-row__band { fill: var(--ck-hover); }
+[data-figure="${ID}"] svg .tl-row.is-open .tl-row__band { fill: var(--ck-band); }
+[data-figure="${ID}"] svg .tl-row:focus-visible .tl-row__band, [data-figure="${ID}"] svg .tl-btn:focus-visible .tl-btn__hit { stroke: var(--stage-focus); stroke-width: 2; }
+[data-figure="${ID}"] svg .tl-btn:hover .tl-btn__label { text-decoration: underline; }
+[data-figure="${ID}"] svg .tl-body { font-size: 14px; }
+[data-figure="${ID}"] svg a.ck-link:focus-visible { outline: 2px solid var(--stage-focus); outline-offset: 2px; }
+[data-figure="${ID}"] .tl-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 24px; }
 `;
 function injectCSS() {
   if (document.getElementById(`${ID}-css`)) return;
@@ -312,682 +300,872 @@ function injectCSS() {
   document.head.append(s);
 }
 
-// ------------------------------------------------------------------ data helpers
-function parseDate(str) {
-  const [y, m, d] = str.split('-').map(Number);
-  const frac = m ? (m - 1 + (d ? (d - 0.5) / 31 : 0.5)) / 12 : 0.5;
-  const label = d ? `${d} ${MONTHS[m - 1]} ${y}` : m ? `${MONTHS[m - 1]} ${y}` : String(y);
-  return { y, t: y + frac, label };
+// ------------------------------------------------------------------ the parts (kit requests: drawn here)
+/** One milestone's mark, centred on (0, 0) of `p`: its shape is its type. */
+function drawMark(p, kind, { r = MARK.point.subject, color = C.context, w = 2 } = {}) {
+  if (kind === 'approval') {
+    F.el('path', { d: markerPath('diamond', r), style: `fill:${color};stroke:${C.surface};stroke-width:1.6px;paint-order:stroke fill` }, p);
+    return;
+  }
+  const dash = kind === 'provisional' ? `;stroke-dasharray:${F.fx((Math.PI * 2 * r) / 16)} ${F.fx((Math.PI * 2 * r) / 16)}` : '';
+  F.el('circle', { r, style: `fill:${C.surface};stroke:${color};stroke-width:${w}px${dash}` }, p);
+  if (kind === 'setback') {
+    const q = r * 0.72;
+    F.el('path', { d: `M${F.fx(-q)},${F.fx(q)}L${F.fx(q)},${F.fx(-q)}`, style: `fill:none;stroke:${color};stroke-width:${w}px;stroke-linecap:round` }, p);
+  }
 }
-// Typographic quotes for display (the data keeps the draft's ASCII quotes).
-const smart = (s) => String(s)
-  .replace(/(^|[\s([{—–-])'/g, '$1‘').replace(/'/g, '’')
-  .replace(/(^|[\s([{—–-])"/g, '$1“').replace(/"/g, '”');
-const lcFirst = (s) => s.charAt(0).toLowerCase() + s.slice(1);
-
-const LANES = DATA.lanes.map((l, i) => ({ ...l, index: i, color: LANE_VAR[l.id] }));
-const LANE = Object.fromEntries(LANES.map((l) => [l.id, l]));
-const MS = DATA.milestones
-  .map((m) => ({ ...m, ...parseDate(m.date) }))
-  .sort((a, b) => a.t - b.t);
-MS.forEach((m, i) => { m.order = i; });
-
-// The personalized-vaccine card uses the one shared status string (FIGURE-AUDIT §7.2).
-function statusFor(m) {
-  if (m.id !== 'interpath-2026') return null;
-  const st = STATUS['mrna-vaccine'];
-  if (!st) return null;
-  return { tag: st.tag, what: st.card ?? `${st.text}.` };
-}
-const tagOf = (m) => statusFor(m)?.tag ?? m.tag;
-const whatOf = (m) => statusFor(m)?.what ?? m.what;
-const ariaOf = (m) => `${m.label}, ${LANE[m.lane].label}, ${TYPE_LABEL[m.type]}: ${smart(m.title)}`;
 
 // ================================================================== mount
 export default async function mount(fig, ctx) {
   injectCSS();
-  const F = chartFrame(ctx, { toolbar: true, source: '', card: false });
-  F.sourceEl.hidden = false;
-  F.sourceEl.replaceChildren(
-    document.createTextNode(SOURCE_TEXT.replace('Sources below.', '')),
-    ctx.h('a', { href: '#sources' }, 'Sources'),
-    document.createTextNode(' below.'),
-  );
-  F.sourceEl.style.cssText = 'color: var(--fg-3)';
-  const srcLink = F.sourceEl.querySelector('a');
-  srcLink.style.cssText = 'color: inherit; text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 2px;';
+  const { gsap } = ctx;
 
-  // Chapter titles for the "Read more" chips (chapters.json; graceful fallback).
+  // ---------------------------------------------------------------- state
+  let sel = new Set();          // chosen lanes (empty: all)
+  let openId = null;            // the open card
+  let zoom = false;             // 1975–2026
+  let hint = true;              // the ring at ipilimumab, until the first interaction
+  let hoverLane = null;         // a chip under the pointer or the focus: its lane's description
+  let ready = false;
+  let L = null;                 // the current layout
+  let E = {};                   // what draw() made
+  let st = null;
+  let kbd = false;              // the last input was a key (focus follows a redraw only then)
+  let pendingFocus = null;
+
+  const laneOn = (id) => !sel.size || sel.has(id);
+  const inView = (m) => !zoom || m.t >= ZOOM_FROM;
+  const visible = () => MS.filter((m) => laneOn(m.lane) && inView(m));
+  const subjects = () => new Set(sel.size ? sel : openId ? [BY[openId].lane] : ['checkpoints']);
+  const emphOf = (lane) => (subjects().has(lane) ? 'subject' : sel.size ? 'faint' : 'context');
+  const fanLane = () => (L?.name === 'desktop' && !zoom && sel.size === 1 ? [...sel][0] : null);
+  const findingText = (short = false) => {
+    if (sel.size === 1) { const id = [...sel][0]; return short ? LANE_FINDING[id] : `${LANE[id].label}: ${lcFirst(LANE_FINDING[id])}`; }
+    return zoom ? FINDING.zoom : FINDING.overview;
+  };
+  const lcFirst = (s) => (/^[A-Z](?:[a-z]|\s)/.test(s) && !/^(TIL|CAR)/.test(s) ? s.charAt(0).toLowerCase() + s.slice(1) : s);
+  const unitText = (strip = false) => {
+    // a chosen lane's finding names it on the wide layouts; the phone's shorter finding leaves that to the unit
+    if (!hoverLane && sel.size === 1 && L?.name !== 'compact') return LANE[[...sel][0]].description;
+    const lane = hoverLane ? LANE[hoverLane] : sel.size === 1 ? LANE[[...sel][0]] : null;
+    if (lane) return `${lane.label}: ${lane.description}`;
+    if (sel.size > 1) return `Showing ${listOf(LANES.filter((l) => sel.has(l.id)).map((l) => l.label))}.`;
+    return strip ? UNIT.strip : zoom ? UNIT.zoom : UNIT.overview;
+  };
+  const listOf = (a) => (a.length < 2 ? a.join('') : `${a.slice(0, -1).join(', ')} and ${a[a.length - 1]}`);
+
+  // ---------------------------------------------------------------- controls (under the stage)
+  const bar = ctx.h('div', { class: 'tl-controls' });
+  ctx.controls.append(bar);
+  const chips = ctx.ui.chips({
+    label: 'Choose a lane to highlight it', multi: true, parent: bar, value: ['all'],
+    options: [{ value: 'all', label: 'All' }, ...LANES.map((l) => ({ value: l.id, label: l.label, title: l.description }))],
+    onChange: (_v, { option }) => onChip(option?.value),
+  });
+  const span = ctx.ui.segmented({
+    label: 'Years shown', hideLabel: true, parent: bar, value: 'all',
+    options: [{ value: 'all', label: '1891–2026' }, { value: 'zoom', label: '1975–2026' }],
+    onChange: (v) => setZoom(v === 'zoom'),
+  });
+  span.el.classList.add('tl-zoom');
+  // stable ids (ctx.ui ids come from a page-wide counter that depends on load order)
+  { const lab = span.el.querySelector('.segmented__label'); lab.id = `${ID}-span-label`; span.el.querySelector('[role="radiogroup"]').setAttribute('aria-labelledby', lab.id); }
+  const ctlButtons = [...bar.querySelectorAll('button')];
+  ctlButtons.forEach((b) => { b.disabled = true; });
+  // a chip under the pointer or the focus shows its lane's description in the unit line
+  for (const [v, b] of chips.buttons) {
+    if (v === 'all') continue;
+    const set = (on) => { hoverLane = on ? v : null; E.unit?.set(unitText(L?.name !== 'desktop')); };
+    ctx.on(b, 'pointerenter', (e) => { if (e.pointerType === 'mouse') set(true); });
+    ctx.on(b, 'pointerleave', () => set(false));
+    ctx.on(b, 'focus', () => set(true));
+    ctx.on(b, 'blur', () => set(false));
+  }
+
+  function onChip(v) {
+    hint = false;
+    if (!v || v === 'all') sel = new Set();
+    else if (sel.has(v)) sel.delete(v);
+    else sel.add(v);
+    if (sel.size === LANES.length) sel = new Set();
+    chips.set(sel.size ? [...sel] : ['all']);
+    apply();
+    ctx.announce(sel.size ? `Showing ${listOf(LANES.filter((l) => sel.has(l.id)).map((l) => l.label))}. ${sel.size === 1 ? findingText() : ''}` : 'Showing all five lanes.');
+  }
+  function setZoom(on) {
+    if (on === zoom) return;
+    zoom = on;
+    hint = false;
+    if (openId && !inView(BY[openId])) openId = null;   // a card outside the span closes
+    span.set(on ? 'zoom' : 'all');
+    apply();
+    ctx.announce(on ? 'Showing 1975 to 2026, with every milestone since 1975 named; the 3 earlier ones are folded at the left.' : 'Showing the whole span, 1891 to 2026.');
+  }
+
+  // ---------------------------------------------------------------- chapters (for "Read more")
   let CHAPTERS = {};
   try {
     const res = await fetch(new URL('../../data/chapters.json', import.meta.url));
     if (res.ok) CHAPTERS = Object.fromEntries((await res.json()).pages.map((p) => [p.id, p]));
-  } catch (e) { /* the chip falls back to the chapter number */ }
+  } catch { /* the link falls back to the chapter number */ }
   const chapterOf = (id) => {
     const p = CHAPTERS[id];
-    const n = Number.parseInt(id, 10);
-    return {
-      href: p?.file || `${id}.html`,
-      text: p ? `${p.label}: ${p.title}` : `Chapter ${n}`,
-    };
+    return { href: p?.file || `${id}.html`, text: p ? `${p.label}: ${p.title}` : `Chapter ${Number.parseInt(id, 10)}` };
   };
 
-  // ---------------------------------------------------------------- state
-  let selected = new Set();                 // empty = all lanes
-  let openId = null;
-  let hintOn = true;
-  let vertical = null;
-  let zoom = false;                         // desktop only: 1975–2026 instead of the full span
-  let lastW = 0;
-  let H = {};                               // horizontal-layout handles
-  let V = {};                               // vertical-layout handles
-  const laneOn = (id) => selected.size === 0 || selected.has(id);
-  const inView = (m) => vertical || !zoom || m.t >= ZOOM_FROM;
-  const visibleMs = () => MS.filter((m) => laneOn(m.lane) && inView(m));
+  // ---------------------------------------------------------------- measuring
+  const widths = new Map();
+  function tw(str, cls) {
+    const k = `${cls}|${str}`;
+    if (widths.has(k)) return widths.get(k);
+    const t = F.text(E.root || st.root, -9999, -9999, str, cls);
+    let w = 0;
+    try { w = t.getComputedTextLength(); } catch { /* not rendered */ }
+    t.remove();
+    w = w || str.length * 7;
+    widths.set(k, w);
+    return w;
+  }
+  /** words of `text` in lines no wider than w */
+  function wrapTo(text, w, cls) {
+    const out = [];
+    let cur = '';
+    for (const word of text.split(' ')) {
+      const next = cur ? `${cur} ${word}` : word;
+      if (cur && tw(next, cls) > w) { out.push(cur); cur = word; } else cur = next;
+    }
+    if (cur) out.push(cur);
+    return out;
+  }
 
-  // ---------------------------------------------------------------- top: chips, description, legend
-  const chipLabel = (l) => {
-    const s = ctx.h('span', { class: 'tl-chiplabel', html: glyphMarkup(l.glyph, 16) });
-    s.append(document.createTextNode(l.label));
-    return s;
+  // ---------------------------------------------------------------- drawing helpers
+  const names = F.namer(ctx);
+  const hair = (p, d, color, w = 1, extra = '') => F.el('path', { d, style: `fill:none;stroke:${color};stroke-width:${w}px${extra}` }, p);
+  /** a key: data-k names an element across redraws, so a change can move it (move), retrace it (path)
+   *  or fade it in (anything new) */
+  const keyed = (el, k, kind = 'fade', x = 0, y = 0) => {
+    el.setAttribute('data-k', k);
+    el.setAttribute('data-kind', kind);
+    if (kind === 'move' || kind === 'rect') { el.dataset.x = F.fx(x); el.dataset.y = F.fx(y); }
+    return el;
   };
-  const chips = ctx.ui.chips({
-    label: 'Show treatment types',
-    hideLabel: true,
-    multi: true,
-    parent: F.toolbar,
-    value: ['all'],
-    options: [
-      { value: 'all', label: 'All' },
-      ...LANES.map((l) => ({ value: l.id, label: chipLabel(l), color: l.color, title: l.description })),
-    ],
-    onChange: (_v, { option }) => onChip(option?.value),
-  });
-  const desc = ctx.h('p', { class: 'tl-desc', 'aria-live': 'off' });
-  const legend = ctx.h('ul', { class: 'tl-legend', 'aria-label': 'Marker shapes' },
-    ctx.h('li', { html: `${markerSVG('finding', 'var(--fg-2)')}<span>finding or trial result</span>` }),
-    ctx.h('li', { html: `${markerSVG('approval', 'var(--fg-2)')}<span>approval</span>` }),
-    ctx.h('li', { html: `${markerSVG('setback', 'var(--fg-2)')}<span>setback</span>` }));
-  const zoomSeg = ctx.ui.segmented({
-    label: 'Years shown', hideLabel: true, parent: null, value: 'all',
-    options: [{ value: 'all', label: '1890–2026' }, { value: 'zoom', label: 'Zoom to 1975–2026' }],
-    onChange: (v) => {
-      zoom = v === 'zoom';
-      dismissHint();
-      if (openId && !inView(MS.find((m) => m.id === openId))) closeCard();
-      drawHorizontal();
-      ctx.announce(zoom ? 'Showing 1975 to 2026, with every milestone labeled.' : 'Showing the whole span, 1890 to 2026.');
-    },
-  });
-  zoomSeg.el.classList.add('tl-zoom');
-  F.top.append(ctx.h('div', { class: 'tl-top' }, desc, ctx.h('div', { class: 'tl-row2' }, legend, zoomSeg.el)));
-
-  let hoverDesc = null;
-  function paintDesc() {
-    const lane = hoverDesc ? LANE[hoverDesc] : selected.size === 1 ? LANE[[...selected][0]] : null;
-    desc.replaceChildren();
-    if (lane) {
-      desc.append(ctx.h('b', null, `${lane.label}: `), document.createTextNode(lane.description));
-    } else if (selected.size > 1) {
-      desc.textContent = `Showing ${[...selected].map((id) => LANE[id].label).join(', ')}.`;
-    } else desc.textContent = DEFAULT_DESC;
+  /** a button drawn in the plate: a label and a hit area at least 44 tall */
+  function button(p, { x, y, text, anchor = 'start', cls, act, label, disabled = false, k }) {
+    const g = F.g(p, { class: `tl-btn ${cls}`, 'data-act': disabled ? null : act, 'data-k': k, role: 'button', tabindex: disabled ? null : 0,
+      'aria-label': label, 'aria-disabled': disabled ? 'true' : null, 'data-fk-label': cls });
+    const w = tw(text, 'fk-gloss');
+    const bx = anchor === 'end' ? x - w : anchor === 'middle' ? x - w / 2 : x;
+    F.el('rect', { class: 'tl-btn__hit', x: F.fx(bx - 8), y: F.fx(y - 27), width: F.fx(w + 16), height: 44, rx: 3, fill: 'transparent' }, g);
+    F.text(g, x, y, text, 'fk-gloss tl-btn__label', { anchor, fill: disabled ? F.INK.type3 : F.INK.type });
+    return g;
   }
-  for (const [v, b] of chips.buttons) {
-    if (v === 'all') continue;
-    ctx.on(b, 'pointerenter', (e) => { if (e.pointerType === 'mouse') { hoverDesc = v; paintDesc(); } });
-    ctx.on(b, 'pointerleave', () => { hoverDesc = null; paintDesc(); });
-    ctx.on(b, 'focus', () => { hoverDesc = v; paintDesc(); });
-    ctx.on(b, 'blur', () => { hoverDesc = null; paintDesc(); });
+  /** a link that wraps to w: one <a>, so one stop for the keyboard */
+  function linkBlock(p, { x, y, w, text, href, lh = 17, cls = 'fk-gloss' }) {
+    const ls = wrapTo(text, w, cls);
+    const a = F.el('a', { href, class: 'ck-link tl-link' }, p);
+    const t = F.el('text', { class: cls, style: `fill:${F.INK.type}` }, a);
+    ls.forEach((s, i) => F.el('tspan', { x, y: F.fx(y + i * lh), text: s }, t));
+    return { el: a, bottom: y + (ls.length - 1) * lh, width: Math.max(...ls.map((s) => tw(s, cls))) };
   }
-  paintDesc();
-
-  function onChip(v) {
-    dismissHint();
-    if (!v || v === 'all') selected = new Set();
-    else if (selected.has(v)) selected.delete(v);
-    else selected.add(v);
-    if (selected.size === LANES.length) selected = new Set();
-    chips.set(selected.size ? [...selected] : ['all']);
-    paintDesc();
-    applyFilter();
-    const names = selected.size ? [...selected].map((id) => LANE[id].label).join(', ') : 'all treatment types';
-    ctx.announce(`Showing ${names}.`);
-  }
-
-  // ---------------------------------------------------------------- info card
-  const card = ctx.ui.infoCard({ placement: 'auto', width: '19.5rem', empty: 'Tap any marker to see what happened and why it mattered.', closable: true });
-  const cardHome = card.el.parentElement;
-  ctx.on(card.el.querySelector('.info-card__close'), 'click', () => closeCard({ fromKit: true }));
-
-  function cardBody(m) {
-    const lane = LANE[m.lane];
-    const ch = chapterOf(m.chapter);
-    const body = ctx.h('div', { class: 'tl-c' },
-      ctx.h('p', { class: 'tl-c-h' }, 'What happened'),
-      ctx.h('p', null, smart(whatOf(m))),
-      ctx.h('p', { class: 'tl-c-h' }, 'Why it mattered'),
-      ctx.h('p', null, smart(m.why)),
-      ctx.h('p', { class: 'tl-c-link' }, ctx.h('a', { class: 'tl-chip', href: ch.href }, `Read more → ${ch.text}`)));
-    const src = ctx.h('p', { class: 'tl-c-src' }, m.sources.length > 1 ? 'Sources ' : 'Source ');
-    const sup = ctx.h('sup');
-    m.sources.forEach((n, i) => {
-      if (i) sup.append(document.createTextNode(', '));
-      sup.append(ctx.h('a', { href: `#src-${n}`, 'aria-label': `Source ${n}` }, String(n)));
+  function keyRow(p, x, y, { gap = 26, cols = null } = {}) {
+    let cx = x;
+    KEY.forEach(([kind, word], i) => {
+      const at = cols ? [cols[i % cols.length], y + Math.floor(i / cols.length) * 20] : [cx, y];
+      const mg = F.g(p, { transform: `translate(${F.fx(at[0] + 7)} ${F.fx(at[1] - 4.5)})` });
+      drawMark(mg, kind, { r: 5, color: C.ink2, w: 1.7 });
+      F.text(p, at[0] + 19, at[1], word, 'fk-gloss', { fill: F.INK.type2 });
+      cx += 19 + tw(word, 'fk-gloss') + gap;
     });
-    src.append(sup);
-    body.append(src);
-    const vis = visibleMs();
-    const k = vis.indexOf(m);
-    const prev = k > 0 ? vis[k - 1] : k < 0 ? [...vis].reverse().find((x) => x.t < m.t) : null;
-    const next = k >= 0 ? vis[k + 1] : vis.find((x) => x.t > m.t);
-    const btn = (label, iconPath, target, cls) => {
-      const b = ctx.h('button', { type: 'button', class: `btn btn--ghost btn--sm ${cls}`, 'aria-label': target ? `${label}: ${target.label}, ${smart(target.title)}` : label,
-        html: `${iconPath}<span class="btn__text">${label}</span>` });
-      if (!target) b.disabled = true;
-      else b.addEventListener('click', () => openCard(target.id, { focus: true }));
-      return b;
-    };
-    const ic = (d) => `<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`;
-    const close = ctx.h('button', { type: 'button', class: 'btn btn--ghost btn--sm btn--icon tl-c-close', 'aria-label': 'Close details', title: 'Close (Esc)', html: ic('M6 6l12 12M18 6L6 18') });
-    close.addEventListener('click', () => closeCard({ refocus: true }));
-    body.append(ctx.h('div', { class: 'tl-c-nav' },
-      btn('Earlier', ic('M15 5l-7 7 7 7'), prev, 'tl-c-prev'),
-      btn('Later', ic('M9 5l7 7-7 7'), next, 'tl-c-next'),
-      close));
-    void lane;
-    return body;
+    return cols ? y + Math.ceil(KEY.length / cols.length - 1) * 20 : y;
   }
-  function kicker(m) {
-    const lane = LANE[m.lane];
-    const k = ctx.h('span', { class: 'tl-k' },
-      ctx.h('span', { class: 'tl-k__date' }, m.label),
-      ctx.h('span', { class: 'tl-k__lane', html: `<span style="color:${lane.color}">${glyphMarkup(lane.glyph, 16)}</span>` }, ctx.h('span', null, `${lane.label} · ${tagOf(m)}`)));
-    return k;
+  const markInk = (lane) => { const e = emphOf(lane); return e === 'subject' ? C.s1 : e === 'faint' ? C.muted : C.context; };
+
+  // ================================================================ desktop: the time line
+  function drawWide(ck) {
+    const G = GEO.desktop;
+    const { x0, x1, zx0 } = G;
+    const X = zoom ? (t) => zx0 + ((t - ZSPAN[0]) / (ZSPAN[1] - ZSPAN[0])) * (x1 - zx0) : (t) => x0 + ((t - SPAN[0]) / (SPAN[1] - SPAN[0])) * (x1 - x0);
+    const early = (m) => zoom && m.t < ZOOM_FROM;
+    const xOf = (m) => (early(m) ? G.fold[m.id] : X(m.t));
+    const fan = fanLane();
+    const axisY = G.lanesTop + 5 * G.laneH + 14;
+    E.X = X;
+
+    // one flat band over the crowded years
+    const bx = X(2010);
+    F.el('rect', { x: F.fx(bx), y: G.lanesTop - 12, width: F.fx(x1 + 8 - bx), height: axisY - G.lanesTop + 12, class: 'fk-ground', style: `fill:${C.band}` }, ck);
+
+    // ---- the head of the plate: the finding and the eras, or, while a card is open, the card
+    // (it opens in the plate's own room, so nothing under the plate moves)
+    if (!openId) {
+      const hg = F.g(ck, { class: 'tl-head' });
+      keyed(hg, `head-${zoom ? 'z' : 'f'}`);
+      const head = headline(hg, { x: x0, y: G.headY, w: G.headW, text: findingText(), unit: unitText() });
+      E.unit = head.unit;
+      // eras: a rule where each begins, its name, and its count over its true width
+      for (const e of ERAS) {
+        if (zoom && e.id === 'hunches') {   // folded with its marks
+          F.caps(hg, x0, G.eraY, e.label, { fill: F.INK.type3 });
+          F.text(hg, x0, G.numY, String(e.n), 'fk-read', { fill: F.INK.type3 });
+          continue;
+        }
+        const rx = X(e.start), tx = rx + 9;
+        const ls = wrapTo(e.label.toUpperCase(), x1 + 4 - tx, 'fk-caps');
+        const top = G.eraY - (ls.length - 1) * 15;
+        F.el('line', { x1: F.fx(rx), x2: F.fx(rx), y1: top - 12, y2: G.numY + 3, style: `stroke:${C.axis};stroke-width:1px` }, hg);
+        ls.forEach((s, i) => F.text(hg, tx, top + i * 15, s, 'fk-caps', { fill: F.INK.type2 }));
+        F.text(hg, tx, G.numY, String(e.n), 'fk-read', { fill: F.INK.type });
+        F.text(hg, tx + tw(String(e.n), 'fk-read') + 8, G.numY, `in ${e.years} years`, 'fk-gloss', { fill: F.INK.type2 });
+      }
+    }
+
+    // ---- lanes: heights (a chosen lane opens), names, strings. While a lane is open, every name stands
+    // 10 units over its own string (Coley's ring clears the name over it), with the wider gap under the
+    // string, so no name pairs with the next string
+    const lanes = {};
+    let yy = G.lanesTop;
+    for (const l of LANES) {
+      const h = fan ? (l.id === fan ? G.open : G.shut) : G.laneH;
+      const nameY = !fan ? yy + 14 : l.id === fan ? yy + 22 : yy + 13;
+      lanes[l.id] = { top: yy, h, yc: fan ? nameY + 10 : yy + 38, nameY };
+      yy += h;
+    }
+    E.lanes = lanes;
+    const stringsG = F.g(ck, { class: 'tl-strings' });
+    const lanesG = F.g(ck, { class: 'tl-lane-names' });
+    const boxes = [];                       // what a name may not touch
+    const hit = (b) => boxes.some((o) => b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1]);
+    for (const l of LANES) {
+      const g = lanes[l.id], e = emphOf(l.id);
+      const nm = F.g(lanesG);
+      keyed(nm, `lane-${l.id}`, 'move', 0, g.nameY);
+      const mv = F.g(nm);
+      F.caps(mv, x0, g.nameY, l.label, { fill: e === 'subject' ? C.s1 : e === 'faint' ? F.INK.type3 : F.INK.type2 });
+      boxes.push([x0 - 2, g.nameY - 12, x0 + tw(l.label.toUpperCase(), 'fk-caps') + 6, g.nameY + 4]);
+    }
+
+    // ---- marks: where each stands; two marks closer than a mark's width share the string, one above, one below
+    const pos = {};
+    for (const l of LANES) {
+      const ms = MS.filter((m) => m.lane === l.id);
+      for (const m of ms) pos[m.id] = { x: xOf(m), y: lanes[l.id].yc, lane: l.id };
+      for (let i = 1; i < ms.length; i++) {
+        const a = pos[ms[i - 1].id], b = pos[ms[i].id];
+        if (!early(ms[i]) && b.x - a.x < 15) { a.y -= 7; b.y += 7; }
+      }
+    }
+    E.pos = pos;
+    const marksG = F.g(ck, { class: 'tl-marks' });
+    for (const m of MS) {
+      const p = pos[m.id];
+      const e = emphOf(m.lane), ghost = early(m), isOpen = m.id === openId;
+      const g = F.g(marksG, { class: `tl-m${ghost ? ' tl-ghost' : ''}`, 'data-id': ghost ? null : m.id, 'data-act': ghost ? null : 'open',
+        transform: `translate(${F.fx(p.x)} ${F.fx(p.y)})` });
+      keyed(g, `m-${m.id}`, 'move', p.x, p.y);
+      const mv = F.g(g, { class: 'tl-mv' });
+      drawMark(mv, kindOf(m), {
+        r: ghost ? 4 : MARK.point.subject * (isOpen ? 1.2 : 1),
+        color: ghost ? C.muted : markInk(m.lane),
+        w: ghost ? 1.5 : e === 'subject' ? 2.4 : 2,
+      });
+      if (!ghost) {
+        names.add(g, { kind: m.id, name: nameOf(m), gloss: `${LANE[m.lane].label} · ${tagOf(m)}`, label: ariaOf(m), pad: 5 });
+        boxes.push([p.x - 8, p.y - 8, p.x + 8, p.y + 8]);
+      }
+    }
+
+    // strings: from each lane's first mark to the end of 2026 (the nude-mouse card draws its 25 years dotted)
+    const dotted = openId === SPAN_1974.id ? [pos[SPAN_1974.id].x + 8, X(BY[SPAN_1974.id].t + SPAN_1974.years)] : null;
+    for (const l of LANES) {
+      const g = lanes[l.id], e = emphOf(l.id);
+      const ms = MS.filter((m) => m.lane === l.id);
+      const xa = pos[ms[0].id].x;
+      let d = `M${F.fx(xa)} ${F.fx(g.yc)}H${F.fx(x1)}`;
+      if (dotted && l.id === BY[SPAN_1974.id].lane) d = `M${F.fx(xa)} ${F.fx(g.yc)}H${F.fx(dotted[0] - 8)}M${F.fx(dotted[1])} ${F.fx(g.yc)}H${F.fx(x1)}`;
+      const ink = e === 'subject' ? C.s1 : e === 'faint' ? C.muted : C.context;
+      const path = hair(stringsG, d, ink, e === 'subject' ? 1.8 : 1.1);
+      keyed(path, `str-${l.id}`, 'path');
+      if (zoom && MS.some((m) => m.lane === l.id && early(m))) {   // the fold's break across the string
+        F.el('rect', { x: G.breakX - 4, y: g.yc - 3, width: 8, height: 6, style: `fill:${C.surface}` }, stringsG);
+      }
+    }
+    if (dotted) {
+      const g = lanes[BY[SPAN_1974.id].lane];
+      const dl = hair(stringsG, `M${F.fx(dotted[0])} ${F.fx(g.yc)}H${F.fx(dotted[1])}`, markInk(BY[SPAN_1974.id].lane), 1.8, ';stroke-dasharray:0.1 5;stroke-linecap:round');
+      keyed(dl, 'span-1974');
+    }
+
+    // ---- names on the marks
+    const labelsG = F.g(ck, { class: 'tl-names' });
+    // a name stays in its own lane (the last lane may use the air above the axis)
+    const inBounds = (b, m, loose = 0) => {
+      const g = lanes[m.lane], last = m.lane === LANES[LANES.length - 1].id;
+      return b[0] >= x0 - 2 && b[2] <= x1 + 6 && b[1] >= g.top + 1 - loose && b[3] <= (last ? axisY - 3 : g.top + g.h - 1 + loose);
+    };
+    function nameAt(m, side, { year = false, strong = null, cls = null, lift = 0, ringed = false } = {}) {
+      const p = pos[m.id];
+      const e = emphOf(m.lane);
+      const on = strong ?? e === 'subject';
+      const c = cls || (on ? 'fk-zone is-on' : 'fk-zone');
+      const parts = [[smart(m.short), null, null]];
+      if (year) parts.push([`  ${m.y}`, 'fk-num', F.INK.type2]);
+      const w = tw(smart(m.short) + (year ? `  ${m.y}` : ''), c);
+      let x, y, anchor;
+      const off = ringed ? 19 : 12;   // a ringed mark keeps its name clear of the ring
+      if (side === 'R') { x = p.x + off; y = p.y + 4.5; anchor = 'start'; }
+      else if (side === 'L') { x = p.x - off; y = p.y + 4.5; anchor = 'end'; }
+      else {
+        // above or below: centred on the mark, or slid half its width to one side (still touching it)
+        y = side[0] === 'A' ? p.y - 12 - lift : p.y + 20 + lift;
+        const slide = side[1] === '<' ? -(w / 2 - 8) : side[1] === '>' ? w / 2 - 8 : 0;
+        x = Math.min(Math.max(p.x + slide, x0 + w / 2), x1 - w / 2); anchor = 'middle';
+      }
+      const xl = anchor === 'start' ? x : anchor === 'end' ? x - w : x - w / 2;
+      // a name beside its mark keeps a word's space from the next one on the string (not from its own mark)
+      const box = side === 'R' ? [xl - 2, y - 12, xl + w + 9, y + 4] : side === 'L' ? [xl - 9, y - 12, xl + w + 2, y + 4] : [xl - 3, y - 12, xl + w + 3, y + 4];
+      const fill = e === 'faint' ? F.INK.type3 : on ? F.INK.type : F.INK.type2;
+      return {
+        box, side,
+        draw() {
+          const lg = F.g(labelsG, { 'data-fk-label': `name-${m.id}` });
+          keyed(lg, `name-${m.id}-${Math.round(x)}-${Math.round(y)}`);
+          // a name set on the string breaks it: the plate shows through behind the name
+          if (side === 'R' || side === 'L') F.el('rect', { x: F.fx(xl - 4), y: F.fx(p.y - 3), width: F.fx(w + 8), height: 6, style: `fill:${C.surface}` }, lg);
+          F.text(lg, x, y, parts, c, { anchor, fill });
+          boxes.push(box);
+          return lg;
+        },
+      };
+    }
+    const place = (m, order, o = {}) => {
+      order = order.flatMap((s) => (s === 'A' || s === 'B' ? [s, `${s}<`, `${s}>`] : [s]));
+      for (const s of order) { const n = nameAt(m, s, o); if (inBounds(n.box, m, o.loose) && !hit(n.box)) return { ...n, el: n.draw() }; }
+      return null;
+    };
+
+    // the open card's mark: ringed, named with its year; until the first interaction, the hint
+    const ring = (m, r = 13) => {
+      const p = pos[m.id];
+      const c = F.el('circle', { cx: F.fx(p.x), cy: F.fx(p.y), r, style: `fill:none;stroke:${F.INK.type};stroke-width:1.4px` }, labelsG);
+      boxes.push([p.x - r - 2, p.y - r - 2, p.x + r + 2, p.y + r + 2]);
+      return c;
+    };
+    // what the 1975 antibody method made: a dashed link to the first checkpoint drug, drawn only where its
+    // label fits, left of the 1975 mark (on the 1975 card the label is that mark's name), and never across
+    // the open antibody lane's row
+    const link = !zoom && (fan === 'checkpoints' || (openId === 'hybridoma-1975' && fan !== 'antibodies'));
+    if (link) {
+      const a = pos['hybridoma-1975'], on = openId === 'hybridoma-1975';
+      const x = a.x - (on ? 19 : 12);
+      const tg = F.g(labelsG, { 'data-fk-label': 'arc' });
+      keyed(tg, `arc-text-${fan || openId}`);
+      F.text(tg, x, a.y + 4.5, [[LINK[0], on ? 'fk-zone is-on' : 'fk-zone', F.INK.type], [LINK[1], null, F.INK.type2]], 'fk-gloss', { anchor: 'end' });
+      boxes.push([x - tw(LINK[0], 'fk-zone is-on') - tw(LINK[1], 'fk-gloss') - 3, a.y - 8, x + 3, a.y + 6]);
+    }
+    if (openId && pos[openId] && !early(BY[openId])) {
+      const m = BY[openId];
+      const o = { year: true, strong: true };
+      // an open lane's name sits close over its string: the open mark's name leans into the gap above;
+      // a closed lane is too low for a name over its ring: it may lean into the gap above
+      const named = (link && openId === 'hybridoma-1975')
+        || (m.lane === fan ? place(m, ['A'], { ...o, lift: 8, loose: 14 }) || place(m, ['R', 'L'], { ...o, ringed: true })
+          : place(m, ['A', 'B'], { ...o, lift: 8 }) || place(m, ['R', 'L'], { ...o, ringed: true }) || place(m, ['A'], { ...o, lift: 4, loose: 12 }));
+      if (!named) console.warn(`[${ID}] no room for the open mark's name`);
+      keyed(ring(m), `ring-${openId}`);
+    } else if (hint && !zoom && !sel.size) {
+      const m = BY[HINT_ID], p = pos[HINT_ID];
+      const n = place(m, ['A'], { year: true, strong: true, lift: 8 });
+      E.hint = [ring(m)];
+      if (n) E.hint.push(n.el);
+      E.hint.push(F.note(labelsG, p.x, p.y + 30, 'tap any marker', { anchor: 'middle' }));
+      boxes.push([p.x - 45, p.y + 18, p.x + 45, p.y + 33]);
+    }
+    // the nude-mouse card: its 25 years, named under the dotted string
+    if (dotted) {
+      const g = lanes[BY[SPAN_1974.id].lane];
+      const tg = F.g(labelsG, { 'data-fk-label': 'span-1974' });
+      keyed(tg, 'span-1974-text');
+      F.lines(tg, dotted[0] + 2, g.yc + 20, SPAN_1974.text, 'fk-gloss', { lh: 15, fill: F.INK.type });
+      boxes.push([dotted[0], g.yc + 6, dotted[0] + 240, g.yc + 39]);
+    }
+    if (zoom) {
+      // every milestone since 1975 is named: beside its mark where there is room, else above or below it
+      for (const m of MS) {
+        if (early(m) || m.id === openId) continue;
+        const p = pos[m.id], ly = lanes[m.lane].yc;
+        const order = p.y < ly ? ['A', 'L', 'R'] : p.y > ly ? ['B', 'R', 'L'] : ['R', 'L', 'A', 'B'];
+        if (!place(m, order)) console.warn(`[${ID}] no room for the name of ${m.id}`);
+      }
+    } else if (!fan) {
+      for (const [id, side, year] of OVERVIEW_NAMES) {
+        const m = BY[id];
+        if (id === openId || emphOf(m.lane) === 'faint') continue;
+        place(m, [side], { year: !!year });   // a name stands where it fits
+      }
+    }
+
+    // ---- a chosen lane, opened: its marks repeated in an evenly spaced row, each joined to its date
+    if (fan) {
+      const g = lanes[fan], ms = MS.filter((m) => m.lane === fan), n = ms.length;
+      // 150 a mark, or the longest name and air, as the plot allows
+      const need = Math.max(...ms.map((m) => tw(smart(m.short), 'fk-zone is-on'))) + 28;
+      const step = Math.min((x1 - x0) / n, Math.max(150, need)), rowW = step * n;
+      const mid = ms.reduce((s, m) => s + pos[m.id].x, 0) / n;
+      const left = Math.max(x0, Math.min(x1 - rowW, mid - rowW / 2));
+      const sy = g.top + 106, top = sy - 16, bot = sy + 70;
+      const rowG = F.g(ck, { class: 'tl-fan' });
+      keyed(rowG, `fan-${fan}`);
+      // the row is off the time scale: it stands in a framed panel that hides the band and the scale behind it
+      F.el('rect', { x: F.fx(left), y: top, width: F.fx(rowW), height: bot - top, rx: 3, class: 'fk-ground', 'data-fk-ground': '',
+        style: `fill:${C.surface};stroke:${C.axis};stroke-width:1px` }, rowG);
+      ms.forEach((m, i) => {
+        const sx = left + step * (i + 0.5), p = pos[m.id];
+        hair(rowG, `M${F.fx(p.x)} ${F.fx(p.y + 8)}L${F.fx(sx)} ${F.fx(top)}`, C.s1, 1, ';opacity:0.5');
+        const rg = F.g(rowG, { class: 'tl-rep', 'data-act': 'open', 'data-rep': m.id, 'aria-hidden': 'true' });
+        F.el('rect', { x: F.fx(sx - step / 2 + 4), y: sy - 14, width: F.fx(step - 8), height: 58, fill: 'transparent' }, rg);
+        const mg = F.g(rg, { transform: `translate(${F.fx(sx)} ${sy})` });
+        drawMark(mg, kindOf(m), { r: MARK.point.subject * (m.id === openId ? 1.2 : 1), color: C.s1, w: 2.4 });
+        F.text(rg, sx, sy + 25, smart(m.short), 'fk-zone is-on', { anchor: 'middle', fill: F.INK.type });
+        F.text(rg, sx, sy + 42, String(m.y), 'fk-gloss fk-num', { anchor: 'middle', fill: F.INK.type2 });
+      });
+      F.note(rowG, left + rowW / 2, bot - 9, 'in date order, evenly spaced', { anchor: 'middle' });
+    }
+
+    // ---- the link (its label stands left of the 1975 mark, placed with the names)
+    if (link) {
+      const a = pos['hybridoma-1975'], b = pos['ipilimumab-2011'];
+      const lg = F.g(ck, { class: 'tl-link-arc' });
+      keyed(lg, `arc-${fan || openId}`);
+      const midY = Math.min(b.y - 22, a.y + 30);
+      hair(lg, `M${F.fx(a.x + 6)} ${F.fx(a.y + 5)}C${F.fx(a.x + 40)} ${F.fx(midY)} ${F.fx(b.x - 90)} ${F.fx(midY)} ${F.fx(b.x - 6)} ${F.fx(b.y - 7)}`, F.INK.type3, 1.2, ';stroke-dasharray:3 3');
+    }
+
+    // ---- the axis: the years, the fold, the card's date
+    const axG = F.g(ck, { class: 'tl-axis' });
+    hair(axG, `M${x0} ${axisY}H${x1}`, C.axis);
+    const ticks = [];
+    for (let y = zoom ? 1975 : 1890; y <= 2020; y += zoom ? 5 : 10) ticks.push(y);
+    for (const y of ticks) {
+      hair(axG, `M${F.fx(X(y))} ${axisY}v5`, C.axis);
+      if (zoom || (y - 1890) % 20 === 0) F.text(axG, X(y), axisY + 20, String(y), 'fk-gloss fk-num', { anchor: 'middle', fill: F.INK.type2 });
+    }
+    hair(axG, `M${x1} ${axisY}v5`, C.axis);
+    F.text(axG, x1, axisY + 20, '2026', 'fk-gloss fk-num', { anchor: 'end', fill: F.INK.type });
+    if (zoom) {
+      axisBreak(axG, { x: G.breakX, y: axisY, size: 7 });
+      F.text(axG, x0, axisY + 20, '1891–1974', 'fk-gloss fk-num', { fill: F.INK.type3 });
+    }
+
+    // ---- the open card: its date on the axis
+    if (openId) {
+      const mx = pos[openId].x;
+      const notch = F.el('path', { d: `M${F.fx(mx - 5)} ${axisY + 1}h10l-5 7z`, style: `fill:${F.INK.type}` }, ck);
+      keyed(notch, `notch-${openId}`);
+      drawCardWide(ck, BY[openId], mx);
+    }
+
+    // ---- the foot: the key of mark shapes, the source line
+    const fy = axisY + 58;
+    keyRow(ck, x0, fy);
+    sourceLine(ck, { x: x0, y: fy + 24, w: 900, text: SOURCE });
   }
 
-  function openCard(id, { focus = false } = {}) {
-    dismissHint();
-    const m = MS.find((x) => x.id === id);
-    if (!m) return;
-    openId = id;
-    paintOpen();
-    if (vertical) placeCardUnderRow(id);
-    card.show({ kicker: kicker(m), title: smart(m.title), body: cardBody(m), scroll: !!vertical });
-    if (focus) focusMarker(id);
+  /** the card, in the head of the plate: a caret on its lower rule points down to the mark */
+  function drawCardWide(p, m, mx) {
+    const G = GEO.desktop;
+    const { x0, x1 } = G;
+    const g = F.g(p, { class: 'tl-card', role: 'group', 'aria-label': `${m.label}: ${smart(m.title)}` });
+    keyed(g, `card-${m.id}`);
+    const bot = G.lanesTop - 22;
+    hair(g, `M${x0} ${bot}H${F.fx(mx - 7)}L${F.fx(mx)} ${bot + 7}L${F.fx(mx + 7)} ${bot}H${x1}`, C.axis);
+    const y0 = G.cardTop;
+    // column A: when, which lane and kind, what it is called (and, for ipilimumab, its two medians)
+    const aw = 250;
+    const mg = F.g(g, { transform: `translate(${x0 + 6} ${y0 - 5})` });
+    drawMark(mg, kindOf(m), { r: 5.5, color: markInk(m.lane), w: 2.2 });
+    F.text(g, x0 + 20, y0, m.label, 'fk-name fk-num', { fill: F.INK.type });
+    const tag = textBlock(g, { x: x0, y: y0 + 22, w: aw, text: `${LANE[m.lane].label} · ${tagOf(m)}`, className: 'fk-gloss', fill: F.INK.type2, lh: 17 });
+    const ttl = textBlock(g, { x: x0, y: tag.bottom + 28, w: aw, text: smart(m.title), className: 'fk-head', lh: 21 });
+    if (m.id === 'ipilimumab-2011') survivalBars(g, x0, ttl.bottom + 30, 14);
+    // columns B and C: what happened, why it mattered
+    const bx = 312, bw = 386, cx = 728, cw = x1 - 728;
+    F.caps(g, bx, y0 - 1, 'What happened');
+    textBlock(g, { x: bx, y: y0 + 22, w: bw, text: smart(whatOf(m)), className: 'fk-gloss tl-body', fill: F.INK.type, lh: 20 });
+    F.caps(g, cx, y0 - 1, 'Why it mattered');
+    textBlock(g, { x: cx, y: y0 + 22, w: cw - 70, text: smart(m.why), className: 'fk-gloss tl-body', fill: F.INK.type, lh: 20 });
+    button(g, { x: x1, y: y0, text: 'Close ✕', anchor: 'end', cls: 'tl-c-close', act: 'close', label: 'Close details', k: 'btn-close' });
+    // the foot of the card: where to read on, the sources, the neighbours
+    const fy = bot - 18;
+    const ch = chapterOf(m.chapter);
+    const more = linkBlock(g, { x: bx, y: fy, w: 560, text: `Read more → ${ch.text}`, href: ch.href });
+    textBlock(g, { x: bx + more.width + 28, y: fy, w: 200, text: sourcesOf(m), className: 'fk-gloss fk-num', fill: F.INK.type2 });
+    navButtons(g, m, x1, fy);
   }
-  function closeCard({ refocus = false, fromKit = false } = {}) {
+
+  /** the ipilimumab card's two medians, as two lengths, each named over its bar */
+  function survivalBars(p, x, y, k) {
+    F.caps(p, x, y, 'Median survival');
+    const rows = [[10, '10 months', 'ipilimumab', C.s1], [6.4, '6.4 months', 'comparison vaccine alone', C.context]];
+    rows.forEach(([v, val, who, ink], i) => {
+      const ty = y + 20 + i * 32;
+      F.text(p, x, ty, [[val, 'fk-zone is-on fk-num', F.INK.type], [`  ${who}`, null, F.INK.type2]], 'fk-gloss');
+      F.el('rect', { x, y: ty + 5, width: F.fx(v * k), height: 10, style: `fill:${ink}` }, p);
+    });
+    return y + 20 + 32 + 15;
+  }
+  function neighbours(m) {
+    const vis = visible();
+    const prev = [...vis].reverse().find((x) => x.t < m.t || (x.t === m.t && MS.indexOf(x) < MS.indexOf(m)));
+    const next = vis.find((x) => x.t > m.t || (x.t === m.t && MS.indexOf(x) > MS.indexOf(m)));
+    return { prev, next };
+  }
+  function navButtons(p, m, xr, y) {
+    const { prev, next } = neighbours(m);
+    button(p, { x: xr, y, text: 'Later ›', anchor: 'end', cls: 'tl-c-next', act: 'next', disabled: !next, k: 'btn-next',
+      label: next ? `Later: ${next.label}, ${smart(next.title)}` : 'Later: none' });
+    button(p, { x: xr - tw('Later ›', 'fk-gloss') - 30, y, text: '‹ Earlier', anchor: 'end', cls: 'tl-c-prev', act: 'prev', disabled: !prev, k: 'btn-prev',
+      label: prev ? `Earlier: ${prev.label}, ${smart(prev.title)}` : 'Earlier: none' });
+  }
+
+  // ================================================================ tablet and phone: the strip and the list
+  function drawList(ck) {
+    const G = GEO[L.name];
+    const tab = L.name === 'tablet';
+    const { x0, x1 } = G;
+    const subj = subjects();
+
+    // the finding (lines reserved), its unit right under it
+    const hg = F.g(ck, { class: 'ck-headline' });
+    const fnd = textBlock(hg, { x: x0, y: G.headY, w: G.headW, text: findingText(!tab), className: 'ck-finding', lh: 21, max: G.headLines });
+    E.finding = fnd;
+    E.unit = textBlock(hg, { x: x0, y: fnd.bottom + 21, w: G.headW, text: unitText(true), className: 'ck-unit', lh: 16 });
+
+    // ---- the strip: one brick per milestone, stacked by decade on a time line to scale
+    const sb = G.stripBase, bh = G.brick, bg = G.gap;
+    const fold = zoom ? 22 : 0;
+    const zs = x0 + fold + 10;
+    const SX = zoom ? (t) => zs + ((t - ZSPAN[0]) / (ZSPAN[1] - ZSPAN[0])) * (x1 - zs) : (t) => x0 + ((t - SPAN[0]) / (SPAN[1] - SPAN[0])) * (x1 - x0);
+    const tallest = 9;
+    F.el('rect', { x: F.fx(SX(2010)), y: sb - tallest * (bh + bg) - 12, width: F.fx(x1 + 6 - SX(2010)), height: tallest * (bh + bg) + 12, class: 'fk-ground', style: `fill:${C.band}` }, ck);
+    const stack = {};
+    let foldN = 0;
+    for (const m of MS) {
+      const ink = emphOf(m.lane) === 'subject' ? C.s1 : emphOf(m.lane) === 'faint' ? C.muted : C.context;
+      let xa, xb, k;
+      if (zoom && m.t < ZOOM_FROM) { xa = x0; xb = x0 + fold - 4; k = ++foldN; }
+      else {
+        const d = Math.floor(m.y / 10) * 10;
+        k = (stack[d] = (stack[d] || 0) + 1);
+        xa = SX(Math.max(d, zoom ? ZSPAN[0] : SPAN[0])) + 1; xb = SX(Math.min(d + 10, SPAN[1])) - 1;
+      }
+      const y = sb - 1 - k * (bh + bg) + bg;
+      const r = F.el('rect', { x: F.fx(xa), y: F.fx(y), width: F.fx(xb - xa), height: bh, style: `fill:${zoom && m.t < ZOOM_FROM ? C.muted : ink}` }, ck);
+      keyed(r, `b-${m.id}`, 'rect', xa, y);
+      r.dataset.w = F.fx(xb - xa);
+      if (m.id === openId) {
+        F.el('rect', { x: F.fx(xa - 1.5), y: F.fx(y - 1.5), width: F.fx(xb - xa + 3), height: bh + 3, style: `fill:none;stroke:${F.INK.type};stroke-width:1.5px` }, ck);
+        F.el('path', { d: `M${F.fx((xa + xb) / 2 - 5)} ${sb + 8}h10l-5 -7z`, style: `fill:${F.INK.type}` }, ck);
+      }
+    }
+    hair(ck, `M${x0} ${sb}H${x1}`, C.axis);
+    const yticks = zoom ? (tab ? [1990, 2010] : [2000]) : [1900, 1950, 2000];
+    for (const y of yticks) {
+      hair(ck, `M${F.fx(SX(y))} ${sb}v4`, C.axis);
+      F.text(ck, SX(y), sb + 18, String(y), 'fk-gloss fk-num', { anchor: 'middle', fill: F.INK.type2 });
+    }
+    hair(ck, `M${x1} ${sb}v4`, C.axis);
+    F.text(ck, x1, sb + 18, '2026', 'fk-gloss fk-num', { anchor: 'end', fill: F.INK.type });
+    if (zoom) {
+      axisBreak(ck, { x: x0 + fold + 3, y: sb, size: 6 });
+      F.text(ck, x0, sb + 18, '1891–1974', 'fk-gloss fk-num', { fill: F.INK.type3 });
+    } else {
+      // the two long gaps, as lengths between the milestones that bound them
+      for (const [a, b, s] of [['coley-1891', 'surveillance-1957'], ['surveillance-1957', 'nude-1974']].map(([p, q]) => [BY[p], BY[q], `${BY[q].y - BY[p].y} years`])) {
+        const xa = SX(a.t) + 1, xb = SX(b.t) - 1, y = sb - 34;
+        hair(ck, `M${F.fx(xa)} ${y}H${F.fx(xb)}M${F.fx(xa)} ${y - 4}v8M${F.fx(xb)} ${y - 4}v8`, C.ink3);
+        F.text(ck, (xa + xb) / 2, y - 8, s, 'fk-gloss fk-num', { anchor: 'middle', fill: F.INK.type2 });
+      }
+    }
+
+    // ---- the list: every milestone, in order, under its era
+    const cols = G.cols;
+    const colW = cols === 2 ? (x1 - x0 - G.colGap) / 2 : x1 - x0;
+    const colX = [x0, x0 + colW + G.colGap];
+    let y = G.listY, col = 0;
+    const bottoms = [G.listY, G.listY];
+    const listG = F.g(ck, { class: 'tl-list', role: 'group', 'aria-label': 'Milestones, oldest first' });
+    E.rows = {};
+    for (const e of ERAS) {
+      if (cols === 2 && e.id === 'burst') { col = 1; y = G.listY; }
+      const cx = colX[col];
+      const count = [[String(e.n), 'fk-zone is-on fk-num', F.INK.type], [` in ${e.years} years`, null, F.INK.type2]];
+      const cw = tw(`${e.n} in ${e.years} years`, 'fk-gloss') + 16;
+      const ls = wrapTo(e.label.toUpperCase(), colW - cw, 'fk-caps');
+      y += 8;
+      ls.forEach((s, i) => F.caps(listG, cx, y + 13 + i * 15, s, { fill: F.INK.type2 }));
+      y += (ls.length - 1) * 15;
+      F.text(listG, cx + colW, y + 13, count, 'fk-gloss', { anchor: 'end' });
+      y += 22;
+      for (const m of MS.filter((q) => q.t >= e.from && q.t < e.to)) {
+        drawRow(listG, m, cx, colW, y, subj);
+        y += G.rowH;
+        if (m.id === openId) y = drawCardList(listG, m, y, cx, cx + colW);
+      }
+      bottoms[col] = y;
+    }
+    // ---- the key, the source line; the plate ends under them (a card under its row lengthens it)
+    const fy = Math.max(...bottoms) + 30;
+    const kb = tab ? keyRow(ck, x0, fy) : keyRow(ck, x0, fy, { cols: [x0, x0 + 158] });
+    const src = sourceLine(ck, { x: x0, y: kb + (tab ? 24 : 30), w: x1 - x0, text: SOURCE });
+    E.bottom = Math.ceil(src.bottom + 16);
+    // the plate's literal height is the list's with no card open
+    if (!openId && Math.abs(E.bottom - BASE_H[L.name]) > 1) console.warn(`[${ID}] ${L.name} plate ${BASE_H[L.name]}, content ${E.bottom}`);
+  }
+
+  function drawRow(p, m, x, w, y, subj) {
+    const G = GEO[L.name];
+    const ghost = zoom && m.t < ZOOM_FROM;
+    const e = emphOf(m.lane);
+    const sub = subj.has(m.lane) && !ghost;
+    const faint = ghost || e === 'faint';
+    const isOpen = m.id === openId;
+    const rg = F.g(p, {
+      class: `tl-m tl-row${isOpen ? ' is-open' : ''}${ghost ? ' tl-ghost' : ''}`, 'data-id': m.id, 'data-act': ghost ? null : 'row',
+      role: ghost ? null : 'button', tabindex: ghost ? null : (faint ? -1 : 0), 'aria-expanded': ghost ? null : String(isOpen),
+      'aria-label': ariaOf(m), transform: `translate(0 ${F.fx(y)})`,
+    });
+    keyed(rg, `row-${m.id}`, 'move', 0, y);
+    const mv = F.g(rg, { class: 'tl-mv' });
+    F.el('rect', { class: 'tl-row__band', x: x - 6, y: 0, width: w + 12, height: G.rowH, 'data-fk-ground': '' }, mv);
+    const cy = G.rowH / 2;
+    const mg = F.g(mv, { transform: `translate(${x + 7} ${F.fx(cy)})` });
+    drawMark(mg, kindOf(m), { r: 5.5, color: ghost ? C.muted : markInk(m.lane), w: sub ? 2.4 : 1.9 });
+    const ink = faint ? F.INK.type3 : F.INK.type;
+    F.text(mv, x + 20, cy + 4.5, String(m.y), 'fk-gloss fk-num', { fill: faint ? F.INK.type3 : F.INK.type2 });
+    F.text(mv, x + 56, cy + 4.5, smart(m.short), sub ? 'fk-zone is-on' : 'fk-zone', { fill: ink });
+    F.text(mv, x + w, cy + 4.5, LANE_TAG[m.lane], 'fk-note', { anchor: 'end', fill: sub ? C.s1 : F.INK.type3 });
+    E.rows[m.id] = rg;
+  }
+
+  // the card of a list row, under the row: a rule down its left side ties it to the row
+  function drawCardList(p, m, y0, x0, x1) {
+    const g = F.g(p, { class: 'tl-card', role: 'group', 'aria-label': `${m.label}: ${smart(m.title)}` });
+    keyed(g, `card-${m.id}`);
+    const x = x0 + 22, w = x1 - x;
+    let y = y0 + 22;
+    F.text(g, x, y, m.label, 'fk-name fk-num', { fill: F.INK.type });
+    button(g, { x: x1, y, text: 'Close ✕', anchor: 'end', cls: 'tl-c-close', act: 'close', label: 'Close details', k: 'btn-close' });
+    y = textBlock(g, { x, y: y + 20, w, text: `${LANE[m.lane].label} · ${tagOf(m)}`, className: 'fk-gloss', fill: F.INK.type2, lh: 17 }).bottom;
+    y = textBlock(g, { x, y: y + 25, w, text: smart(m.title), className: 'fk-head', lh: 21 }).bottom;
+    if (m.id === 'ipilimumab-2011') y = survivalBars(g, x, y + 30, 14) - 8;
+    F.caps(g, x, y + 30, 'What happened');
+    y = textBlock(g, { x, y: y + 50, w, text: smart(whatOf(m)), className: 'fk-gloss tl-body', fill: F.INK.type, lh: 20 }).bottom;
+    F.caps(g, x, y + 30, 'Why it mattered');
+    y = textBlock(g, { x, y: y + 50, w, text: smart(m.why), className: 'fk-gloss tl-body', fill: F.INK.type, lh: 20 }).bottom;
+    const ch = chapterOf(m.chapter);
+    y = linkBlock(g, { x, y: y + 28, w, text: `Read more → ${ch.text}`, href: ch.href }).bottom;
+    y += 26;
+    textBlock(g, { x, y, w: 120, text: sourcesOf(m), className: 'fk-gloss fk-num', fill: F.INK.type2 });
+    navButtons(g, m, x1, y);
+    const bottom = y + 22;
+    hair(g, `M${x0 + 7} ${y0 + 2}V${F.fx(bottom - 6)}`, C.s1, 2);
+    return bottom;
+  }
+
+  // ================================================================ draw, redraw, motion
+  function draw(root, lay) {
+    L = lay;
+    E = { root };
+    const ck = chartRoot(root, { plate: true });
+    E.ck = ck;
+    if (L.name === 'desktop') drawWide(ck); else drawList(ck);
+  }
+  /** after every draw: keyboard stops (the namer gives every shown mark one; faint and folded marks get
+   *  none, as the arrows skip them) and the open state */
+  function afterDraw() {
+    if (L.name === 'desktop') {
+      for (const g of st.root.querySelectorAll('.tl-marks .tl-m[data-id]')) {
+        const m = BY[g.dataset.id];
+        if (!laneOn(m.lane) || !inView(m)) g.setAttribute('tabindex', '-1');
+        g.setAttribute('aria-expanded', String(m.id === openId));
+      }
+    }
+  }
+
+  let tl = null;
+  const motion = { pause() { tl?.pause(); }, resume() { tl?.resume(); }, stop() { if (tl) { tl.progress(1).kill(); tl = null; } } };
+  ctx.track(motion);
+
+  function snapshot() {
+    const out = new Map();
+    for (const el of st.root.querySelectorAll('[data-k]')) out.set(el.dataset.k, { x: +el.dataset.x || 0, y: +el.dataset.y || 0, w: +el.dataset.w || 0, d: el.getAttribute('d') });
+    return out;
+  }
+  const numbers = (d) => (d || '').replace(/-?\d*\.?\d+/g, '#');
+  function animate(old) {
+    motion.stop();
+    if (!old || ctx.reducedMotion || !ctx.visible) return;
+    tl = gsap.timeline({ onComplete: () => { tl = null; } });
+    for (const el of st.root.querySelectorAll('[data-k]')) {
+      const o = old.get(el.dataset.k);
+      const kind = el.dataset.kind;
+      if (!o) {
+        if (kind !== 'static') tl.fromTo(el, { autoAlpha: 0 }, { autoAlpha: 1, duration: F.DUR.fade, ease: F.EASE.fade }, el.closest('.tl-card') === el ? 0.15 : 0.4);
+        continue;
+      }
+      if (kind === 'move') {
+        const dx = o.x - (+el.dataset.x || 0), dy = o.y - (+el.dataset.y || 0);
+        const mv = el.querySelector(':scope > .tl-mv') || el.firstElementChild;
+        if (mv && Math.abs(dx) + Math.abs(dy) > 0.5) tl.fromTo(mv, { x: dx, y: dy }, { x: 0, y: 0, duration: F.DUR.move, ease: F.EASE.move }, 0);
+      } else if (kind === 'path') {
+        const d = el.getAttribute('d');
+        if (o.d && d !== o.d && numbers(d) === numbers(o.d)) tl.fromTo(el, { attr: { d: o.d } }, { attr: { d }, duration: F.DUR.move, ease: F.EASE.move }, 0);
+        else if (d !== o.d) tl.fromTo(el, { autoAlpha: 0 }, { autoAlpha: 1, duration: F.DUR.fade, ease: F.EASE.fade }, 0.3);
+      } else if (kind === 'rect') {
+        const nx = +el.dataset.x, ny = +el.dataset.y, nw = +el.dataset.w;
+        if (Math.abs(o.x - nx) + Math.abs(o.y - ny) + Math.abs(o.w - nw) > 0.5) tl.fromTo(el, { attr: { x: o.x, y: o.y, width: o.w } }, { attr: { x: nx, y: ny, width: nw }, duration: F.DUR.move, ease: F.EASE.move }, 0);
+      }
+    }
+  }
+
+  /** the list layouts' plate takes the height of what draw() made (a card under its row lengthens it) */
+  function fitList() {
+    if (L.name === 'desktop' || !E.bottom || Math.abs(E.bottom - LAYOUTS[L.name].h) <= 1) return;
+    LAYOUTS[L.name].h = E.bottom;
+    st.redraw();
+  }
+  /** redraw for the current state, moving what moved and fading in what is new */
+  function apply() {
+    if (!ready) return;
+    const old = snapshot();
+    const act = document.activeElement;
+    const inside = st.root.contains(act);
+    const focusK = pendingFocus || (kbd && inside ? act.closest('[data-k]')?.dataset.k : null);
+    pendingFocus = null;
+    names.hide();
+    if (!openId) { LAYOUTS.tablet.h = BASE_H.tablet; LAYOUTS.compact.h = BASE_H.compact; }
+    st.redraw();
+    fitList();
+    afterDraw();
+    animate(old);
+    const to = focusK && st.root.querySelector(`[data-k="${focusK}"]`);
+    // the redraw replaced what had the focus: keep it in the figure (on the stage itself after a click,
+    // so Esc still closes the card and no name card opens)
+    if (to) to.focus({ preventScroll: true });
+    else if (inside) st.root.focus({ preventScroll: true });
+  }
+
+  // ---------------------------------------------------------------- the card
+  function openCard(id, { focus = null } = {}) {
+    const m = BY[id];
+    if (!m || !inView(m)) return;
+    hint = false;
+    openId = id;
+    if (focus) pendingFocus = focus;
+    apply();
+    ctx.announce(`${m.label}, ${LANE[m.lane].label} · ${tagOf(m)}: ${smart(m.title)}. What happened: ${smart(whatOf(m))} Why it mattered: ${smart(m.why)}`);
+    if (L.name !== 'desktop') revealCard();
+  }
+  function closeCard({ refocus = false } = {}) {
+    if (!openId) return;
     const was = openId;
     openId = null;
-    paintOpen();
-    if (!fromKit) card.hide();
-    restoreCard();
-    if (refocus && was) focusMarker(was);
+    if (refocus) pendingFocus = L.name === 'desktop' ? `m-${was}` : `row-${was}`;
+    apply();
+    ctx.announce('Details closed.');
   }
-  function restoreCard() {
-    if (card.el.parentElement !== cardHome) cardHome.append(card.el);
-    V.slot?.remove();
-    if (V.slot) V.slot = null;
+  // the phone: bring the opened card into view if it runs below the screen
+  function revealCard() {
+    const c = st.root.querySelector('.tl-card');
+    if (!c) return;
+    requestAnimationFrame(() => {
+      const r = c.getBoundingClientRect();
+      if (r.bottom > innerHeight) window.scrollBy({ top: Math.min(r.bottom - innerHeight + 16, r.top - 72), behavior: ctx.reducedMotion ? 'auto' : 'smooth' });
+    });
   }
-  ctx.on(fig, 'keydown', (e) => {
-    if (e.key === 'Escape' && openId) { e.preventDefault(); closeCard({ refocus: true }); }
+
+  // ---------------------------------------------------------------- input
+  function act(kind, el) {
+    hint = false;
+    if (kind === 'open') { const id = el.dataset.id || el.dataset.rep; openCard(id, { focus: kbd && !el.dataset.rep ? `m-${id}` : null }); return; }
+    if (kind === 'row') { const id = el.dataset.id; if (openId === id) closeCard({ refocus: kbd }); else openCard(id, { focus: kbd ? `row-${id}` : null }); return; }
+    if (kind === 'close') { closeCard({ refocus: kbd }); return; }
+    if (kind === 'next' || kind === 'prev') {
+      const { prev, next } = neighbours(BY[openId]);
+      const t = kind === 'next' ? next : prev;
+      if (t) openCard(t.id, { focus: kbd ? `btn-${kind}` : null });
+    }
+  }
+  function onClick(e) {
+    const a = e.target.closest?.('[data-act]');
+    if (!a || !st.root.contains(a)) return;
+    e.stopPropagation();
+    if (!ready) return;
+    act(a.dataset.act, a);
+  }
+  function onKey(e) {
+    const t = e.target;
+    if (!(t instanceof Element) || !st.root.contains(t)) return;
+    const a = t.closest('[data-act]');
+    if ((e.key === 'Enter' || e.key === ' ') && a) { e.preventDefault(); e.stopPropagation(); act(a.dataset.act, a); return; }
+    const mk = t.closest('.tl-marks .tl-m[data-id]');
+    const row = t.closest('.tl-row');
+    if (!mk && !row) return;
+    const m = BY[(mk || row).dataset.id];
+    const vis = visible();
+    let target = null;
+    if (mk) {
+      if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+        const list = vis.includes(m) ? vis : MS;
+        target = list[Math.max(0, Math.min(list.length - 1, list.indexOf(m) + (e.key === 'ArrowRight' ? 1 : -1)))];
+      } else if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+        const dir = e.key === 'ArrowDown' ? 1 : -1;
+        for (let li = LANE[m.lane].index + dir; li >= 0 && li < LANES.length; li += dir) {
+          const cand = vis.filter((x) => x.lane === LANES[li].id);
+          if (cand.length) { target = cand.reduce((p, q) => (Math.abs(q.t - m.t) < Math.abs(p.t - m.t) ? q : p)); break; }
+        }
+      }
+    } else if (e.key === 'ArrowDown' || e.key === 'ArrowUp' || e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+      const k = vis.indexOf(m), d = e.key === 'ArrowDown' || e.key === 'ArrowRight' ? 1 : -1;
+      target = vis[Math.max(0, Math.min(vis.length - 1, (k < 0 ? MS.indexOf(m) : k) + d))];
+    }
+    if (e.key === 'Home') target = vis[0];
+    if (e.key === 'End') target = vis[vis.length - 1];
+    if (!target && !['ArrowRight', 'ArrowLeft', 'ArrowUp', 'ArrowDown', 'Home', 'End'].includes(e.key)) return;
+    e.preventDefault();
+    hint = false;
+    if (!target || target === m) { E.hint?.forEach((n) => n?.remove()); return; }
+    const key = mk ? `m-${target.id}` : `row-${target.id}`;
+    // an open card follows (in the lists it stays under its own row)
+    if (openId && L.name === 'desktop') openCard(target.id, { focus: key });
+    else {
+      E.hint?.forEach((n) => n?.remove());
+      st.root.querySelector(`[data-k="${key}"]`)?.focus({ preventScroll: L.name === 'desktop' });
+    }
+  }
+
+  // ---------------------------------------------------------------- lifecycle
+  st = await F.focusStage(ctx, {
+    layouts: LAYOUTS,
+    names,
+    draw,
+    onLayout: () => { fitList(); afterDraw(); },
+    svg: { interactive: true, label: 'Time line of 28 milestones in cancer immunotherapy, 1891 to 2026, in five lanes. Tab to the marks; the arrow keys move between them, Enter opens the details.' },
+  });
+  afterDraw();
+  st.root.setAttribute('tabindex', '-1');   // the focus rests on the stage after a click redraws what had it
+  ready = true;
+  ctlButtons.forEach((b) => { b.disabled = false; });
+
+  ctx.on(st.root, 'click', onClick, { capture: true });
+  ctx.on(st.root, 'keydown', onKey, { capture: true });
+  ctx.on(document, 'keydown', () => { kbd = true; }, { capture: true });
+  ctx.on(document, 'pointerdown', () => { kbd = false; }, { capture: true });
+  ctx.on(fig, 'keydown', (e) => { if (e.key === 'Escape' && openId) { e.preventDefault(); closeCard({ refocus: true }); } });
+  // the hint goes at the first touch of a mark, a row or a control
+  ctx.on(fig, 'pointerdown', (e) => {
+    if (hint && e.target.closest?.('.tl-m, .tl-rep, .chip, .segmented__opt')) { hint = false; E.hint?.forEach((n) => n?.remove()); }
   });
 
-  function focusMarker(id) {
-    const el = vertical ? V.rows?.[id]?.btn : H.marks?.[id]?.el;
-    el?.focus({ preventScroll: !vertical });
-  }
-  function paintOpen() {
-    if (H.marks) for (const [id, mk] of Object.entries(H.marks)) mk.el.classList.toggle('is-open', id === openId);
-    if (V.rows) for (const [id, r] of Object.entries(V.rows)) {
-      r.btn.classList.toggle('is-open', id === openId);
-      r.btn.setAttribute('aria-expanded', String(id === openId));
-    }
-    if (H.marks) placeLabels();
-  }
-
-  // ---------------------------------------------------------------- hint
-  function dismissHint() {
-    if (!hintOn) return;
-    hintOn = false;
-    H.hint?.remove();
-    if (H.marks) placeLabels();
-  }
-
-  // ================================================================ horizontal layout
-  function measureFactory(svg) {
-    const probe = ctx.svg('text', { class: 't-small', x: -9999, y: -9999, 'aria-hidden': 'true' }, svg);
-    const cache = new Map();
-    return (text, cls = 't-small') => {
-      const key = `${cls}|${text}`;
-      if (cache.has(key)) return cache.get(key);
-      probe.setAttribute('class', cls);
-      probe.textContent = text;
-      let w = 0;
-      try { w = probe.getComputedTextLength(); } catch (e) { /* not rendered */ }
-      if (!w) w = text.length * 7;
-      cache.set(key, w);
-      return w;
-    };
-  }
-
-  function drawHorizontal() {
-    const W = Math.max(480, Math.round(F.main.clientWidth || ctx.width - 40));
-    lastW = W;
-    F.main.replaceChildren();
-    const padL = 6;
-    const padR = 10;
-    const eraH = 44;
-    const laneH = 70;
-    const lanesTop = eraH + 4;
-    const axisY = lanesTop + LANES.length * laneH + 2;
-    const Ht = axisY + 46;
-    const svg = ctx.createSVG({
-      viewBox: `0 0 ${W} ${Ht}`, parent: F.main, interactive: true, className: 'tl-svg',
-      label: 'Timeline from 1885 to 2027 in five lanes. Tab to the markers; use the arrow keys to move between them and Enter for details.',
-    });
-    svg.setAttribute('width', W);
-    svg.setAttribute('height', Ht);
-    const g = chartRoot(svg);
-    const measure = measureFactory(svg);
-    const D = zoom ? ZOOM : DOMAIN;
-    const x = scale({ domain: D, range: [padL, W - padR] });
-    // Eras clipped to the shown span; a sliver too narrow to name is dropped.
-    const eras = ERAS.map((e) => ({ ...e, from: Math.max(e.from, D[0]), to: Math.min(e.to, D[1]) })).filter((e) => e.to - e.from >= (zoom ? 6 : 1));
-    const laneTop = (i) => lanesTop + i * laneH;
-    const rowY = (i, row) => laneTop(i) + (row ? 58 : 36);
-
-    // Era bands (faint washes) and their labels.
-    const bandsG = ctx.svg('g', { class: 'tl-bands', 'aria-hidden': 'true' }, g);
-    for (const e of eras) {
-      if (e.wash) ctx.svg('rect', { x: x(e.from), y: 0, width: x(e.to) - x(e.from), height: axisY, style: `fill:var(--fg);fill-opacity:${e.wash}` }, bandsG);
-      ctx.svg('line', { x1: x(e.from), x2: x(e.from), y1: 0, y2: axisY, class: 'ck-grid', style: e.from === D[0] ? 'opacity:0' : 'stroke-dasharray:2 3' }, bandsG);
-    }
-    // Era labels: one line, left-aligned in the band, when it fits; otherwise two lines, and
-    // right-aligned to the band's end if still too wide. A neighbour that would collide is
-    // wrapped onto two lines as well.
-    const eraLayout = (e, wrap) => {
-      const text = e.label.toUpperCase();
-      const bw = x(e.to) - x(e.from) - 10;
-      let lines = [text];
-      if (wrap || measure(text, 't-caps') > bw) {
-        const words = text.split(' ');
-        let best = null;
-        for (let k = 1; k < words.length; k++) {
-          const ls = [words.slice(0, k).join(' '), words.slice(k).join(' ')];
-          const mw = Math.max(...ls.map((l) => measure(l, 't-caps')));
-          if (!best || mw < best.mw) best = { ls, mw };
-        }
-        if (best) lines = best.ls;
-      }
-      const mw = Math.max(...lines.map((l) => measure(l, 't-caps')));
-      const end = mw > bw;
-      const ax = end ? Math.min(x(e.to), W - padR) - 4 : x(e.from) + 6;
-      return { e, lines, anchor: end ? 'end' : 'start', ax, left: end ? ax - mw : ax, right: end ? ax : ax + mw };
-    };
-    const eraL = eras.map((e) => eraLayout(e, false));
-    for (let i = eraL.length - 1; i > 0; i--) {
-      if (eraL[i].left < eraL[i - 1].right + 12) eraL[i - 1] = eraLayout(eras[i - 1], true);
-    }
-    for (const e of eras) {
-      const bx0 = x(e.from) + 3;
-      const bx1 = Math.min(x(e.to), W - padR) - 3;
-      ctx.svg('path', { class: 'tl-bracket', d: `M${bx0} ${eraH - 1}V${eraH - 5}H${bx1}V${eraH - 1}` }, g);
-    }
-    for (const L of eraL) {
-      const t = ctx.svg('text', { class: `t-caps tl-era${L.anchor === 'end' ? ' t-end' : ''}`, x: L.ax, y: L.lines.length > 1 ? 12 : 26 }, g);
-      L.lines.forEach((ln, i) => ctx.svg('tspan', { x: L.ax, dy: i ? 15 : 0, text: ln }, t));
-    }
-
-    // Axis: ticks every 10 years, labels every 20, faint gridlines.
-    const ticks = [];
-    if (zoom) for (let yv = 1975; yv <= 2025; yv += 5) ticks.push(yv);
-    else for (let yv = 1890; yv <= 2020; yv += 10) ticks.push(yv);
-    axis(g, {
-      scale: x, orient: 'bottom', at: axisY, ticks, format: String,
-      labels: (v) => (zoom ? v % 10 === 0 : (v - 1890) % 20 === 0), grid: [lanesTop, axisY], tickSize: 5,
-    });
-    if (zoom) {
-      const n = MS.filter((m) => m.t < ZOOM_FROM).length;
-      ctx.svg('text', { class: 't-small t-muted', x: padL + 2, y: axisY + 36, text: `← ${n} earlier milestones, 1891–1974`, style: 'fill:var(--fg-3)' }, g);
-    }
-    // Lane separators and headers.
-    const lanesG = ctx.svg('g', { class: 'tl-lanes' }, g);
-    LANES.forEach((l, i) => {
-      if (i) ctx.svg('line', { class: 'ck-grid', x1: padL, x2: W - padR, y1: laneTop(i), y2: laneTop(i) }, lanesG);
-      const hg = ctx.svg('g', { class: 'tl-lane-h', 'data-lane': l.id, transform: `translate(${padL + 2} ${laneTop(i) + 15})` }, lanesG);
-      const gl = ctx.svg('g', { transform: 'translate(0 -11) scale(0.62)', style: `color:${l.color}`, fill: 'none', stroke: 'currentColor', 'stroke-width': 2.2, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, hg);
-      gl.innerHTML = GLYPHS[l.glyph];
-      ctx.svg('text', { class: 't-caps t-halo tl-lane-name', x: 21, y: 0, text: l.label.toUpperCase() }, hg);
-    });
-
-    // "Now" line.
-    const nowX = x(NOW);
-    ctx.svg('line', { x1: nowX, x2: nowX, y1: lanesTop - 2, y2: axisY + 4, style: 'stroke:var(--fg-2);stroke-width:1.25' }, g);
-    ctx.svg('text', { class: 't-small t-end tl-now', x: nowX + 3, y: axisY + 36, text: 'Now (2026)' }, g);
-
-    // Marker rows: collision-free within each lane (≤ 2 rows).
-    const minSep = 21;
-    const rowLast = {};
-    const shown = MS.filter(inView);
-    for (const m of shown) {
-      const li = LANE[m.lane].index;
-      const px = x(m.t);
-      const last = rowLast[li] || [-Infinity, -Infinity];
-      let row = 0;
-      if (px - last[0] < minSep) row = px - last[1] >= minSep ? 1 : 0;
-      last[row] = px;
-      rowLast[li] = last;
-      m.px = px;
-      m.py = rowY(li, row);
-      m.row = row;
-    }
-
-    const labelsG = ctx.svg('g', { class: 'tl-labels', 'aria-hidden': 'true' }, g);
-    const marksG = ctx.svg('g', { class: 'tl-marks' }, g);
-    const marks = {};
-    for (const m of shown) {
-      const lane = LANE[m.lane];
-      const el = ctx.svg('g', {
-        class: 'tl-m', tabindex: 0, role: 'button', 'aria-label': ariaOf(m), 'data-id': m.id, 'data-lane': m.lane,
-        transform: `translate(${m.px.toFixed(1)} ${m.py})`,
-      }, marksG);
-      ctx.svg('circle', { class: 'tl-m__halo', r: 17, style: `fill:${lane.color}` }, el);
-      const shape = ctx.svg('g', { class: 'tl-m__shape' }, el);
-      shape.innerHTML = markerMarkup(m.type, lane.color);
-      ctx.svg('circle', { class: 'tl-m__focus', r: 14.5 }, el);
-      ctx.svg('circle', { r: 13, style: 'fill:transparent' }, el);
-      marks[m.id] = { el, m };
-      el.addEventListener('click', () => openCard(m.id), { signal: ctx.signal });
-      el.addEventListener('keydown', (e) => onMarkerKey(e, m), { signal: ctx.signal });
-      el.addEventListener('pointerenter', () => showHover(m), { signal: ctx.signal });
-      el.addEventListener('pointerleave', () => hideHover(m), { signal: ctx.signal });
-      el.addEventListener('focus', () => showHover(m), { signal: ctx.signal });
-      el.addEventListener('blur', () => hideHover(m), { signal: ctx.signal });
-    }
-
-    // Hover / focus label (for markers whose label is hidden).
-    const hover = ctx.svg('g', { class: 'tl-hover', opacity: 0, 'aria-hidden': 'true' }, g);
-    const hoverRect = ctx.svg('rect', { rx: 6, ry: 6, height: 24 }, hover);
-    const hoverText = ctx.svg('text', { class: 't-small', y: 0 }, hover);
-
-    // Initial hint next to the 2011 ipilimumab marker.
-    let hint = null;
-    if (hintOn) {
-      const hm = MS.find((m) => m.id === HINT_ID);
-      hint = ctx.svg('g', { class: 'tl-hint', 'aria-hidden': 'true' }, g);
-      ctx.svg('circle', { cx: hm.px, cy: hm.py, r: 16.5, style: 'fill:none;stroke:var(--accent);stroke-width:1.6' }, hint);
-      const ty = laneTop(LANE[hm.lane].index) + 15;
-      const tx = hm.px - 26;
-      const tw = measure('Tap any marker', 't-small');
-      ctx.svg('path', { d: `M${tx + 4} ${ty - 4} Q${hm.px - 10} ${ty - 4} ${hm.px - 9} ${hm.py - 13}`, style: 'fill:none;stroke:var(--accent);stroke-width:1.2' }, hint);
-      ctx.svg('text', { class: 't-small t-end t-halo', x: tx, y: ty, text: 'Tap any marker' }, hint);
-      hint.dataset.box = JSON.stringify([tx - tw - 2, ty - 13, tw + 6, 18]);
-    }
-
-    H = { svg, g, x, marks, labelsG, hover, hoverRect, hoverText, hint, measure, W, padL, padR, laneTop, labelOf: {} };
-    applyFilter({ instant: true });
-    paintOpen();
-  }
-
-  // Label placement: fit-only by default; forced (with leaders) when exactly one lane is chosen.
-  function placeLabels() {
-    if (!H.labelsG) return;
-    const { labelsG, measure, W, padL, padR, laneTop } = H;
-    labelsG.replaceChildren();
-    H.labelOf = {};
-    const boxes = [];
-    const hit = (b) => boxes.some((o) => b[0] < o[0] + o[2] && b[0] + b[2] > o[0] && b[1] < o[1] + o[3] && b[1] + b[3] > o[1]);
-    const forced = selected.size === 1 ? [...selected][0] : null;
-    const relevant = MS.filter((m) => laneOn(m.lane) && inView(m));
-    // Obstacles: markers (all, unless forcing a lane), lane headers, the hint.
-    for (const m of MS.filter(inView)) {
-      if (forced && m.lane !== forced) continue;
-      boxes.push([m.px - 11, m.py - 11, 22, 22]);
-    }
-    LANES.forEach((l, i) => boxes.push([padL, laneTop(i) + 2, 24 + measure(l.label.toUpperCase(), 't-caps'), 18]));
-    if (hintOn && H.hint?.dataset.box) boxes.push(JSON.parse(H.hint.dataset.box));
-    const xMin = padL + 2;
-    const xMax = W - padR - 4;
-    const put = (m, text, tx, ty, anchor, leader) => {
-      const lg = ctx.svg('g', { class: `tl-lbl${laneOn(m.lane) ? '' : ' is-dim'}`, 'data-lane': m.lane }, labelsG);
-      if (leader) {
-        ctx.svg('path', { class: 'leader', d: leader.d }, lg);
-        ctx.svg('circle', { class: 'tl-ldot', cx: leader.x, cy: leader.y, r: 1.8 }, lg);
-      }
-      ctx.svg('text', { class: `t-small t-halo${anchor === 'end' ? ' t-end' : anchor === 'middle' ? ' t-mid' : ''}`, x: tx.toFixed(1), y: ty.toFixed(1), text }, lg);
-      H.labelOf[m.id] = lg;
-    };
-    // Open marker first (its label must show), then chronological.
-    const order = [...relevant].sort((a, b) => (a.id === openId ? -1 : b.id === openId ? 1 : a.t - b.t));
-    // Unforced labels only where the timeline is sparse: before 2010, or a marker that stands
-    // alone in its lane. The burst stays a crowd of shapes; hover, focus or a lane chip names them.
-    const isolated = (m) => !MS.some((o) => o !== m && o.lane === m.lane && Math.abs(o.t - m.t) < 6);
-    const pending = [];
-    for (const m of order) {
-      if (!zoom && !forced && m.id !== openId && m.t >= 2010 && !isolated(m)) continue;   // zoomed: try every label
-      if (forced && m.lane !== forced && m.id !== openId) continue;
-      const text = smart(m.short);
-      const w = measure(text, 't-small');
-      const cands = [
-        { b: [m.px + 13, m.py - 9, w + 2, 18], tx: m.px + 13, ty: m.py + 4.5, anchor: 'start' },
-        { b: [m.px - 13 - w - 2, m.py - 9, w + 2, 18], tx: m.px - 13, ty: m.py + 4.5, anchor: 'end' },
-      ];
-      if (zoom && !forced && m.id !== openId) {
-        // Zoomed: a label may also sit just above or below its marker (inside its own lane),
-        // nudged sideways with a short leader when the spot right over the marker is taken.
-        const li = LANE[m.lane].index;
-        const lo = laneTop(li) + 1;
-        const hi = laneTop(li) + 69;
-        for (const dir of [-1, 1]) {
-          const ty = dir < 0 ? m.py - 15 : m.py + 25;
-          if (ty - 13 < lo || ty + 5 > hi) continue;
-          for (const shift of [0, w / 2 + 8, -(w / 2 + 8)]) {
-            const lx = Math.min(Math.max(m.px + shift, xMin + w / 2), xMax - w / 2);
-            const leader = Math.abs(lx - m.px) > w / 2 - 4
-              ? { d: `M${(lx + (lx > m.px ? -w / 2 : w / 2)).toFixed(1)} ${(ty - 4).toFixed(1)}L${m.px.toFixed(1)} ${(m.py + dir * 10).toFixed(1)}`, x: m.px.toFixed(1), y: (m.py + dir * 10).toFixed(1) }
-              : null;
-            cands.push({ b: [lx - w / 2 - 1, ty - 13, w + 2, 18], tx: lx, ty, anchor: 'middle', leader });
-          }
-        }
-      }
-      if (m.id === openId && forced !== m.lane) {
-        for (const k of [1, 2, 3, 4]) {
-          for (const dir of m.row ? [1, -1] : [-1, 1]) {
-            const ty = m.py + dir * (k * 19 + (dir < 0 ? 0 : 8));
-            for (const shift of [0, w / 2 + 10, -(w / 2 + 10)]) {
-              const lx = Math.min(Math.max(m.px + shift, xMin + w / 2), xMax - w / 2);
-              const top = ty - 13;
-              if (top < 30 || ty > H.svg.viewBox.baseVal.height - 46) continue;
-              const ly = dir < 0 ? ty + 4 : ty - 13;
-              cands.push({ b: [lx - w / 2 - 1, top, w + 2, 18], tx: lx, ty, anchor: 'middle',
-                leader: { d: `M${lx.toFixed(1)} ${ly.toFixed(1)}L${m.px.toFixed(1)} ${(m.py + dir * 12).toFixed(1)}`, x: m.px.toFixed(1), y: (m.py + dir * 12).toFixed(1) } });
-            }
-          }
-        }
-      }
-      const c = cands.find((cd) => cd.b[0] >= xMin && cd.b[0] + cd.b[2] <= xMax && !hit(cd.b));
-      if (c) { boxes.push(c.b); put(m, text, c.tx, c.ty, c.anchor, c.leader); }
-      else if (forced === m.lane) pending.push({ m, text, w: w + 2 });
-    }
-    // Forced lane: every label that did not fit beside its marker goes into the row above the
-    // markers, spread in date order (so leaders never cross) and slid left into the empty decades.
-    if (pending.length) {
-      const li = LANE[forced].index;
-      const lo = padL + 34 + measure(LANE[forced].label.toUpperCase(), 't-caps');
-      const gap = 12;
-      // Spread labels in date order between lo and xMax, as close to their markers as possible.
-      const relax = (items) => {
-        let edge = lo;
-        for (const it of items) { it.x = Math.max(it.m.px - it.w / 2, edge); edge = it.x + it.w + gap; }
-        edge = xMax;
-        for (let i = items.length - 1; i >= 0; i--) { const it = items[i]; it.x = Math.min(it.x, edge - it.w); edge = it.x - gap; }
-        return !items.length || (items[0].x >= lo - 0.5 && items.every((it) => Math.abs(it.x + it.w / 2 - it.m.px) < 80));
-      };
-      pending.sort((a, b) => a.m.px - b.m.px);
-      const tiers = [{ y: laneTop(li) + 13, items: pending }];
-      if (!relax(pending)) {
-        // Two staggered rows (the upper one reaches into the faded lane above).
-        const upper = li > 0 ? laneTop(li) - 7 : laneTop(li) + 82;
-        tiers[0].items = pending.filter((_, i) => i % 2 === 0);
-        tiers.push({ y: upper, items: pending.filter((_, i) => i % 2 === 1) });
-        tiers.forEach((t) => relax(t.items));
-      }
-      for (const t of tiers) {
-        for (const it of t.items) {
-          if (it.x < lo - 1) continue;
-          const cx = it.x + it.w / 2;
-          const below = t.y > it.m.py;
-          const ly = below ? t.y - 13 : t.y + 4;
-          const my = it.m.py + (below ? 11 : -11);
-          put(it.m, it.text, cx, t.y, 'middle', { d: `M${cx.toFixed(1)} ${ly}L${it.m.px.toFixed(1)} ${my.toFixed(1)}`, x: it.m.px.toFixed(1), y: my.toFixed(1) });
-        }
-      }
-    }
-  }
-
-  function showHover(m) {
-    if (!H.hover || H.labelOf[m.id]) return;
-    const text = `${m.label} · ${smart(m.short)}`;
-    const w = H.measure(text, 't-small') + 16;
-    const lx = Math.min(Math.max(m.px - w / 2, H.padL), H.W - H.padR - w);
-    const above = m.py - 24 > 30;
-    const ty = above ? m.py - 30 : m.py + 16;
-    H.hoverRect.setAttribute('x', lx);
-    H.hoverRect.setAttribute('y', ty);
-    H.hoverRect.setAttribute('width', w);
-    H.hoverText.setAttribute('x', lx + 8);
-    H.hoverText.setAttribute('y', ty + 16.5);
-    H.hoverText.textContent = text;
-    H.hover.setAttribute('opacity', 1);
-    H.hover.dataset.id = m.id;
-  }
-  function hideHover(m) {
-    if (!H.hover || (m && H.hover.dataset.id !== m.id)) return;
-    H.hover.setAttribute('opacity', 0);
-  }
-
-  function onMarkerKey(e, m) {
-    const vis = visibleMs();
-    let target = null;
-    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openCard(m.id); return; }
-    if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
-      const k = vis.indexOf(m);
-      const list = k >= 0 ? vis : MS;
-      const j = list.indexOf(m) + (e.key === 'ArrowRight' ? 1 : -1);
-      target = list[Math.max(0, Math.min(list.length - 1, j))];
-    } else if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
-      const dir = e.key === 'ArrowDown' ? 1 : -1;
-      for (let li = LANE[m.lane].index + dir; li >= 0 && li < LANES.length; li += dir) {
-        if (!laneOn(LANES[li].id)) continue;
-        const cand = MS.filter((x) => x.lane === LANES[li].id && inView(x));
-        if (!cand.length) continue;
-        target = cand.reduce((a, b) => (Math.abs(b.t - m.t) < Math.abs(a.t - m.t) ? b : a));
-        break;
-      }
-    } else if (e.key === 'Home') target = vis[0];
-    else if (e.key === 'End') target = vis[vis.length - 1];
-    else return;
-    e.preventDefault();
-    dismissHint();
-    if (target && target !== m) {
-      H.marks[target.id]?.el.focus({ preventScroll: true });
-      if (openId) openCard(target.id);
-    }
-  }
-
-  // ================================================================ vertical layout (phones)
-  function drawVertical() {
-    lastW = 0;
-    F.main.replaceChildren();
-    const list = ctx.h('ol', { class: 'tl-list', 'aria-label': 'Milestones, oldest first' });
-    const rows = {};
-    let prev = null;
-    let era = null;
-    for (const m of MS) {
-      const e = ERAS.find((er) => m.t >= er.from && m.t < er.to) || ERAS[ERAS.length - 1];
-      if (e !== era) {
-        era = e;
-        list.append(ctx.h('li', { class: 'tl-eraH', 'aria-hidden': 'true' }, e.label));
-      } else if (prev && m.y - prev.y > 10) {
-        const gap = ctx.h('li', { class: 'tl-gap' }, ctx.h('span', null, `… ${m.y - prev.y} years …`), ctx.h('i', { 'aria-hidden': 'true' }));
-        gap.setAttribute('aria-label', `${m.y - prev.y} years with no milestone`);
-        list.append(gap);
-      }
-      const lane = LANE[m.lane];
-      const btn = ctx.h('button', { type: 'button', class: 'tl-row', 'aria-label': ariaOf(m), 'aria-expanded': 'false', dataset: { id: m.id } },
-        ctx.h('span', { class: 'tl-row__mk', html: markerSVG(m.type, lane.color, 22) }),
-        ctx.h('span', { class: 'tl-row__date' }, ctx.h('b', null, String(m.y)), m.label === String(m.y) ? null : ctx.h('span', null, m.label.replace(` ${m.y}`, ''))),
-        ctx.h('span', { class: 'tl-row__txt' },
-          ctx.h('span', { class: 'tl-row__title' }, smart(m.short)),
-          ctx.h('span', { class: 'tl-row__lane', html: `<span style="color:${lane.color};display:inline-flex">${glyphMarkup(lane.glyph, 14)}</span>` }, lane.label)));
-      btn.addEventListener('click', () => (openId === m.id ? closeCard() : openCard(m.id)), { signal: ctx.signal });
-      const li = ctx.h('li', { class: 'tl-item', dataset: { lane: m.lane } }, btn);
-      list.append(li);
-      rows[m.id] = { li, btn };
-      prev = m;
-    }
-    F.main.append(list);
-    V = { list, rows, slot: null };
-    applyFilter({ instant: true });
-    paintOpen();
-  }
-  function placeCardUnderRow(id) {
-    const r = V.rows?.[id];
-    if (!r) return;
-    if (!V.slot) V.slot = ctx.h('li', { class: 'tl-cardslot' });
-    r.li.after(V.slot);
-    V.slot.append(card.el);
-  }
-
-  // ---------------------------------------------------------------- filtering
-  function applyFilter() {
-    if (H.marks && !vertical) {
-      for (const { el, m } of Object.values(H.marks)) {
-        const on = laneOn(m.lane);
-        el.classList.toggle('is-dim', !on);
-        el.setAttribute('tabindex', on ? '0' : '-1');
-      }
-      H.svg.querySelectorAll('.tl-lane-h').forEach((n) => n.classList.toggle('is-dim', !laneOn(n.dataset.lane)));
-      placeLabels();
-    }
-    if (V.rows && vertical) {
-      for (const [id, r] of Object.entries(V.rows)) {
-        const on = laneOn(MS.find((m) => m.id === id).lane);
-        r.li.classList.toggle('is-dim', !on);
-      }
-    }
-    // Keep the open card's Prev/Next in step with the filter.
-    if (openId) {
-      const m = MS.find((x) => x.id === openId);
-      card.show({ kicker: kicker(m), title: smart(m.title), body: cardBody(m) });
-    }
-  }
-
-  // ---------------------------------------------------------------- layout switching
-  function layout() {
-    // Phones (< 768 px viewport), or any figure too narrow for a readable horizontal axis.
-    const wantVertical = window.innerWidth < VERTICAL_BELOW || (fig.clientWidth || ctx.width) < 560;
-    fig.classList.toggle('tl-vertical', wantVertical);
-    if (wantVertical !== vertical) {
-      vertical = wantVertical;
-      H = {};
-      V = {};
-      restoreCard();
-      if (vertical) drawVertical(); else drawHorizontal();
-      if (openId) openCard(openId);
-      return;
-    }
-    if (!vertical) {
-      const W = Math.round(F.main.clientWidth);
-      if (W && Math.abs(W - lastW) > 2) drawHorizontal();
-    }
-  }
-  ctx.onResize(() => layout());
-  layout();
-  // Re-measure labels once the web fonts are in.
-  document.fonts?.ready?.then(() => { if (!vertical && !ctx.signal.aborted) drawHorizontal(); });
-
-  ctx.on(fig, 'pointerdown', (e) => { if (e.target.closest?.('.tl-m, .chip, .tl-row')) dismissHint(); });
-
-  return {};
+  return { destroy() { motion.stop(); names.hide(); } };
 }

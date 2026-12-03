@@ -1,0 +1,15 @@
+[
+  {"name": "s1-patrol-self-only", "actions": [], "wait": 2000},
+  {"name": "s2-altered-self-brake-on", "actions": [{"step": 2}], "wait": 1800},
+  {"name": "s3-brake-released-kill", "actions": [{"step": 3}], "wait": 1800},
+  {"name": "back-2-to-1", "actions": [{"step": 2, "wait": 1200}, {"click": "Previous step"}], "wait": 1800},
+  {"name": "back-3-to-2", "actions": [{"step": 3, "wait": 1200}, {"click": "Previous step"}], "wait": 1800},
+  {"name": "jump-3-to-1", "actions": [{"step": 3, "wait": 1200}, {"step": 1}], "wait": 1800},
+  {"name": "play-all-to-end", "actions": [{"click": "Play all steps", "wait": 4000}], "wait": 800},
+  {"name": "replay-from-end", "actions": [{"step": 3, "wait": 1200}, {"click": "Replay all steps", "wait": 1500}], "wait": 800},
+  {"name": "card-receptor-s1", "actions": [{"pause": 1500}, {"selector": "[data-hb=receptor][data-hb-at=contact]"}], "wait": 900},
+  {"name": "card-peptide-s2", "actions": [{"step": 2, "wait": 1500}, {"selector": "[data-hb=hot][data-hb-at=contact]"}], "wait": 900},
+  {"name": "card-pdl1-s2", "actions": [{"step": 2, "wait": 1500}, {"selector": "[data-hb=pdl1][data-hb-at=contact]"}], "wait": 900},
+  {"name": "card-drug-s3", "actions": [{"step": 3, "wait": 1500}, {"selector": "[data-hb=drug][data-hb-at=contact]"}], "wait": 900},
+  {"name": "card-dying-s3", "actions": [{"step": 3, "wait": 1500}, {"selector": "[data-hb=dying]"}], "wait": 900}
+]
