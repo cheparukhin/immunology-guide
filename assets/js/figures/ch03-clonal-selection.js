@@ -52,6 +52,11 @@ const MEM = 6;            // memory cells per clone after the first exposure (18
 const FAM2 = 112;         // cells drawn per clone in the second response (by day 5, more than the first by day 8)
 const MEM2 = 3;           // memory cells each clone adds (18 → 27)
 
+// The capsule's line (lymphNode's lw) and the clear space every B cell keeps inside it; how far a cell's
+// outline reaches past its radius (half its contour); a dividing clone cell's size (the crowd's div
+// glyph: 2.2 r long, so it reaches 1.1 r along its pinch)
+const CAPSULE_LW = 2, CAP = 2, LINE = 0.6, DIV_R = 1.32;
+
 // Steps: the exposure (0 virus A, 1 virus A again, 2 bacterium B), the days the clock runs over, the
 // step's seconds, and an opening cross-fade (pre) when an exposure begins months later.
 const ST = [
@@ -298,13 +303,17 @@ export default async function mount(fig, ctx) {
     const R = rng(seed);
     const sp = G.sp * tight;
     const nRoot = roots ? roots.length : 1;
-    // slots: a golden-angle spiral round the founder, skipping what must stay clear
-    const slots = [];
-    for (let i = 0; slots.length < n + 8 && i < n * 12; i++) {
-      const rad = sp * Math.sqrt(i + 0.6) * 1.06, a = i * GOLDEN + seed;
-      const sx = x + Math.cos(a) * rad, sy = y + Math.sin(a) * rad;
-      if (!ok(sx, sy) || used.some((u) => Math.hypot(u[0] - sx, u[1] - sy) < u[2])) continue;
-      slots.push([sx, sy]);
+    // slots: a golden-angle spiral round the founder, skipping what must stay clear; a clone hemmed in by
+    // the capsule and the cells already placed packs a little closer to them, so it still holds n cells
+    let slots = [];
+    for (let pack = 1; slots.length < n && pack > 0.8; pack -= 0.05) {
+      slots = [];
+      for (let i = 0; slots.length < n + 8 && i < n * 12; i++) {
+        const rad = sp * Math.sqrt(i + 0.6) * 1.06, a = i * GOLDEN + seed;
+        const sx = x + Math.cos(a) * rad, sy = y + Math.sin(a) * rad;
+        if (!ok(sx, sy) || used.some((u) => Math.hypot(u[0] - sx, u[1] - sy) < u[2] * pack)) continue;
+        slots.push([sx, sy]);
+      }
     }
     const cells = [];
     const free = new Set(slots.map((_, i) => i));
@@ -346,7 +355,12 @@ export default async function mount(fig, ctx) {
     const fol = info.follicles;
     const keep = e.keep;
     const inKeep = (x, y, m) => keep.some((b) => x > b.x0 - m && x < b.x1 + m && y > b.y0 - m && y < b.y1 + m);
-    const okIn = (m) => (x, y) => e.inBean(x, y, m + 4) && !inKeep(x, y, m + 3) && !(e.medulla && Math.hypot(x - e.medulla[0], y - e.medulla[1]) < e.medulla[2]);
+    // a clone cell keeps more than CAP clear at rest; pinched while it divides, it reaches 1.1 × DIV_R × rF
+    // and comes within about one unit of the capsule's line for that moment
+    const okIn = (m) => (x, y) => e.inNode(x, y, G.rF + 1) && !inKeep(x, y, m + 3) && !(e.medulla && Math.hypot(x - e.medulla[0], y - e.medulla[1]) < e.medulla[2]);
+    // a memory cell (SVG, larger than a clone cell) needs room for its ring and, at its upper right, its key
+    const kr = Math.max(2.6, G.rM * 0.42);
+    const memFits = ([x, y]) => e.inNode(x, y, G.rM + Math.max(2.6, G.rM * 0.16) + LINE) && e.inNode(x + G.rM * 0.95, y - G.rM * 0.95, kr * 1.3 + LINE);
     const used = [];         // [x, y, clear radius] taken by cells placed so far
     for (const c of e.clear) used.push(c);
     // naive B cells in the follicles; the five founders are among them
@@ -365,7 +379,7 @@ export default async function mount(fig, ctx) {
       for (let t = 0; list.length < per(i) && t < 12000; t++) {
         if (t && t % 2500 === 0) gapN *= 0.7;      // a crowded follicle packs a little tighter
         const a = R() * TAU, d = Math.sqrt(R()) * (f.r - G.rN - 1.5), x = f.x + Math.cos(a) * d, y = f.y + Math.sin(a) * d;
-        if (inKeep(x, y, G.rN + 2) || !e.inBean(x, y, G.rN + 3)) continue;
+        if (inKeep(x, y, G.rN + 2) || !e.inNode(x, y, G.rN + LINE)) continue;
         if (list.some((q) => Math.hypot(q.x - x, q.y - y) < 2 * G.rN + gapN)) continue;
         if (e.medulla && Math.hypot(x - e.medulla[0], y - e.medulla[1]) < e.medulla[2] + G.rN) continue;
         list.push({ x, y });
@@ -388,12 +402,20 @@ export default async function mount(fig, ctx) {
     const memA = famA.map((cells, j) => {
       const pool = cells.filter((c) => c.k > 0 && c.k < 48);
       const pick = [pool[0]];
+      const dist = (a, b) => Math.hypot(a.pos[0] - b.pos[0], a.pos[1] - b.pos[1]);
       while (pick.length < MEM && pool.length) {
         let best = null, bd = -1;
-        for (const c of pool) { if (pick.includes(c)) continue; const d = Math.min(...pick.map((q) => Math.hypot(q.pos[0] - c.pos[0], q.pos[1] - c.pos[1]))); if (d > bd) { bd = d; best = c; } }
+        for (const c of pool) { if (pick.includes(c)) continue; const d = Math.min(...pick.map((q) => dist(q, c))); if (d > bd) { bd = d; best = c; } }
         if (!best || bd < G.rM * 2.6) break;
         pick.push(best);
       }
+      // a pick whose ring or key would touch the capsule gives way to the nearest early cell that fits
+      pick.forEach((c, i) => {
+        if (memFits(c.pos)) return;
+        const alt = pool.filter((q) => !pick.includes(q) && memFits(q.pos) && pick.every((o, k) => k === i || dist(o, q) >= G.rM * 2.6))
+          .sort((a, b) => dist(a, c) - dist(b, c))[0];
+        if (alt) pick[i] = alt;
+      });
       pick.forEach((c, i) => { c.memAt = 16 + j * 1.6 + i * 1.1; });
       return pick;
     });
@@ -417,7 +439,7 @@ export default async function mount(fig, ctx) {
       const pick = [];
       for (const c of cells) {
         if (pick.length >= MEM2) break;
-        if (c.gen > 2) continue;
+        if (c.gen > 2 || !memFits(c.pos)) continue;
         if (pick.some((q) => Math.hypot(q.pos[0] - c.pos[0], q.pos[1] - c.pos[1]) < G.rM * 3)) continue;
         pick.push(c);
       }
@@ -573,19 +595,10 @@ export default async function mount(fig, ctx) {
     // the node's geometry (drawn on the crowd's canvas, under the cells)
     e.info = F.lymphNode(g(null), G.node);
     const fol = e.info.follicles, N = G.node;
-    // the capsule as a polygon: inside it, at least m from the outline (the bean's hilum included)
-    const poly = Array.from({ length: 180 }, (_, i) => e.info.rim(i * 2));
-    e.poly = poly;
-    e.inBean = (x, y, m = 0) => {
-      let inside = false, dmin = Infinity;
-      for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
-        const [xi, yi] = poly[i], [xj, yj] = poly[j];
-        if ((yi > y) !== (yj > y) && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) inside = !inside;
-        const dx = xj - xi, dy = yj - yi, t = clamp(((x - xi) * dx + (y - yi) * dy) / (dx * dx + dy * dy || 1), 0, 1);
-        dmin = Math.min(dmin, Math.hypot(x - xi - t * dx, y - yi - t * dy));
-      }
-      return inside && dmin >= m;
-    };
+    // a cell whose outline reaches r from (x, y) lies inside the capsule (the bean, its dent at the hilum
+    // included) and keeps CAP clear of its line; a follicle is cut off along the capsule, so this, not
+    // the follicle's disc, bounds the cells placed in it
+    e.inNode = (x, y, r) => e.info.inside(x, y, r + CAPSULE_LW / 2 + CAP);
     e.hil = e.info.hilum;
     e.medulla = [e.hil[0] - N.rx * 0.2, e.hil[1] + 6, N.rx * 0.12];
     // the founders: a spot in each of their follicles, toward the node's centre
@@ -628,7 +641,7 @@ export default async function mount(fig, ctx) {
         kinds: {
           naive: { draw: F.bCell, opts: { ...k, bcr: false }, variants: 3, name: NAMES.naive[0], gloss: NAMES.naive[1], fill: bText },
           fam: { draw: F.bCell, opts: { r: G.rF, bcr: false }, variants: 2, emph: ['faint', 'context', 'subject'] },
-          div: { draw: F.bCell, opts: { r: G.rF * 1.32, state: 'dividing' }, dirs: 8, dirKey: 'ang' },
+          div: { draw: F.bCell, opts: { r: G.rF * DIV_R, state: 'dividing' }, dirs: 8, dirKey: 'ang' },
           dead: { draw: F.apoptoticBody, opts: { r: G.rF * 0.8, entity: 'bCell', lw: 1 }, variants: 2, emph: ['faint', 'context'] },
         },
       });
@@ -739,7 +752,7 @@ export default async function mount(fig, ctx) {
     e.f.foundB = B_KEYS.map((k, j) => founder(k, e.founders[`B${j}`], 'founderB', 'bact', j));
     // plasma cells in the medulla, by the hilum; two leave through it for the bone marrow
     const m = e.medulla;
-    const spots = C ? [[-4, -20, 200], [10, 8, 160], [-14, 30, 190], [18, -36, 205], [-24, -2, 170], [2, 44, 185]]
+    const spots = C ? [[-4, -20, 200], [10, 8, 160], [-14, 30, 190], [14, -36, 205], [-24, -2, 170], [2, 44, 185]]
       : [[-10, -36, 200], [14, -6, 160], [-20, 26, 190], [20, 40, 205], [-40, -4, 170], [0, 64, 185]];
     e.f.plasma = spots.map(([dx, dy, a]) => {
       const w = g(e.art, { class: 'cs-plasma' });
