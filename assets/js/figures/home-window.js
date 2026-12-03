@@ -12,10 +12,11 @@
 //             it takes 2 of the 10 pins
 // Self pieces look the same in every state (the self-peptide role at context emphasis) and foreign
 // ones take the hot role at full strength, so a foreign piece differs in value as well as hue
-// (FIGURE-AUDIT §4 rule 3). In the loupe the self peptide is opaque, in the colour a self piece shows
-// in the cell, with each bead outlined so it reads against the helices; a foreign peptide also has a
-// shape of its own: raised residues, several on the viral peptide and one, the changed amino acid,
-// on the mutated one.
+// (FIGURE-AUDIT §4 rule 3), and is square where a self piece is round, as on the cover: in the chains,
+// on its way out and on the pins. In the loupe the self peptide is opaque, in the colour a self piece
+// shows in the cell, with each bead outlined so it reads against the helices; a foreign peptide has
+// square residues and raised ones of its own, several on the viral peptide and one, the changed
+// amino acid, on the mutated one.
 //
 // A switch replays the route in order: the old chain A and its pieces fade, the new chain A is made
 // bead by bead from the end where it starts, then cut into its pieces; then the loupe's pin and
@@ -165,13 +166,34 @@ function beadRow(p, beads, r, tone, lw) {
   return beads.map(([x, y]) => F.solid(p, F.circleD(x, y, r), tone, { size: 2 * r, e: Math.max(1, r * 0.35), line: true, lw }).grp);
 }
 
-/** a raised residue: a side chain standing up from the bead at (x, y), h bead radii tall, as the
- *  kit's neo peptide draws its changed residue (molecules.js peptide()) */
+/** a square residue's side in the groove: the kit's 1.64 r, but narrower than the pitch. Kit request:
+ *  peptide()'s square residues touch at the groove's pitch and merge into one bar. */
+const residueSide = (beads, r) => Math.min(1.64 * r, 0.86 * Math.hypot(beads[1][0] - beads[0][0], beads[1][1] - beads[0][1]));
+/** a foreign peptide in the groove as a row of square residues, each outlined, the backbone under them */
+function squareRow(p, beads, r, lw) {
+  const [x0, y0] = beads[0], [x1, y1] = beads[beads.length - 1], side = residueSide(beads, r);
+  el('line', { x1: fx(x0), y1: fx(y0), x2: fx(x1), y2: fx(y1), stroke: ROLE.hot.sh, 'stroke-width': fx(r * 0.7) }, p);
+  for (const [x, y] of beads) F.solid(p, F.rrect(x, y, side, side, 0), 'hot', { size: side, e: Math.max(1, r * 0.35), line: true, lw });
+}
+
+/** a raised residue: a side chain standing up from the bead at (x, y), h bead radii tall, ending in a
+ *  square residue, as the kit's neo peptide draws its changed residue (molecules.js peptide(), shape
+ *  'square') */
 function raised(p, x, y, r, dir, h = 2.3) {
   const grp = g(p);
   el('line', { x1: fx(x), y1: fx(y), x2: fx(x), y2: fx(y + dir * r * (h - 0.2)), stroke: ROLE.hot.lit, 'stroke-width': fx(r * 0.6), 'stroke-linecap': 'round' }, grp);
-  F.solid(grp, F.circleD(x, y + dir * r * h, r * 0.92), 'hot', { size: 2 * r, e: Math.max(1, r * 0.35) });
-  return { grp, top: [x, y + dir * r * (h + 0.92)] };
+  F.solid(grp, F.rrect(x, y + dir * r * h, 1.64 * r * 0.92, 1.64 * r * 0.92, 0), 'hot', { size: 2 * r, e: Math.max(1, r * 0.35) });
+  return { grp, top: [x, y + dir * r * (h + 0.82 * 0.92)] };
+}
+
+/** a peptide in the cell: a self one a round bead (F.dot), a foreign one a square the size of the
+ *  kit's square on an MHC pin (marks.js mhcPin), its faces along ang (kit request: a shape option for
+ *  dot()) → its group */
+function piece(p, x, y, r, role, ang = 0) {
+  if (role !== 'hot') return F.dot(p, x, y, r, role);
+  const grp = g(p), side = 1.64 * r;
+  F.solid(grp, F.polyD([45, 135, 225, 315].map((a) => F.polar(x, y, r * 0.82 * Math.SQRT2, ang + a)), true), 'hot', { size: side, e: Math.min(0.22 * side, Math.max(1.4, side * 0.085)) });
+  return grp;
 }
 
 // ------------------------------------------------------------------ a linear clock for F.settle
@@ -283,16 +305,16 @@ export default async function mount(fig, ctx) {
         const on = v ? (s) => (s === v ? 1 : 0) : null;
         const selfG = g(grp, { opacity: SELF_O }), hotG = g(grp);
         const lines = [g(selfG), g(hotG)], dots = [g(selfG), g(hotG)];
-        pts.forEach(([x, y], i) => {
+        pts.forEach(([x, y, deg], i) => {
           const parts = [];
           if (i) { const h = hot(i - 1) && hot(i); parts.push(seg(lines[+h], i, h ? ROLE.hot.sh : ROLE.pep.sh)); }
-          parts.push(F.dot(dots[+hot(i)], x, y, br, hot(i) ? 'hot' : 'pep'));
+          parts.push(piece(dots[+hot(i)], x, y, br, hot(i) ? 'hot' : 'pep', deg));
           if (on) for (const n of parts) fade(n, on, (dir) => (dir > 0 ? W.bead(i) : W.out));
         });
         // the cut pieces on their way to the pin
         const pSelf = g(piecesG, { opacity: SELF_O });
-        pp.forEach(([x, y], j) => {
-          const d = F.dot(hot(j, true) ? piecesG : pSelf, x, y, br, hot(j, true) ? 'hot' : 'pep');
+        pp.forEach(([x, y, deg], j) => {
+          const d = piece(hot(j, true) ? piecesG : pSelf, x, y, br, hot(j, true) ? 'hot' : 'pep', deg);
           if (on) fade(d, on, (dir) => (dir > 0 ? W.piece(j) : W.out));
         });
       }
@@ -321,7 +343,7 @@ export default async function mount(fig, ctx) {
       const self = F.mhcPin(pg, { x: hx, y: hy, ang: ha, len: G.pin, r: br + 0.9, role: 'pep' });
       self.grp.lastChild.setAttribute('opacity', SELF_O);
       const hotG = g(pg);
-      F.mhcPin(hotG, { x: hx, y: hy, ang: ha, len: G.pin, r: br + 0.9, role: 'hot' });
+      F.mhcPin(hotG, { x: hx, y: hy, ang: ha, len: G.pin, r: br + 0.9, role: 'hot', shape: 'square' });
       // the loupe's pin turns with the loupe; the others after it, in the order the state lists them
       const k = (s) => hotOrder(s).indexOf(i);
       fade(hotG, (s) => (k(s) >= 0 ? 1 : 0), (dir) => (i === G.loupe.pin ? W.loupe : W.pin(Math.max(0, k(dir > 0 ? cur : prev) - 1))));
@@ -360,10 +382,11 @@ export default async function mount(fig, ctx) {
     const selfPepG = g(null), viralG = g(null), mutG = g(null);
     for (const q of [selfPepG, viralG, mutG]) m.grp.insertBefore(q, nearHelix);
     const selfBeads = beadRow(selfPepG, beads, pr, LOUPE_SELF, plw);
-    F.peptide(viralG, { x0: beads[0][0], x1: beads[beads.length - 1][0], y: beads[0][1], r: pr, n: beads.length, kind: 'foreign', dir: -1 });
+    squareRow(viralG, beads, pr, plw);
     let viralTop = null;
     for (const [i, h] of VIRAL_UP) { const t = raised(viralG, beads[i][0], beads[i][1], pr, -1, h).top; if (!viralTop || t[1] < viralTop[1]) viralTop = t; }
-    F.solid(mutG, F.circleD(beads[MUT_UP][0], beads[MUT_UP][1], pr), 'hot', { size: 2 * pr, e: Math.max(1, pr * 0.35), line: true, lw: plw });
+    const rs = residueSide(beads, pr);
+    F.solid(mutG, F.rrect(beads[MUT_UP][0], beads[MUT_UP][1], rs, rs, 0), 'hot', { size: 2 * pr, e: Math.max(1, pr * 0.35), line: true, lw: plw });
     const mutTop = raised(mutG, beads[MUT_UP][0], beads[MUT_UP][1], pr, -1).top;
     fade(selfPepG, (st) => (st === 'infected' ? 0 : 1), W.loupe);
     fade(selfBeads[MUT_UP], (st) => (st === 'cancer' ? 0 : 1), W.loupe);

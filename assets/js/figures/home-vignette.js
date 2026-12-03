@@ -5,8 +5,9 @@
 // nothing that moves. Decorative (aria-hidden): the Part's header says what it shows. The three share
 // one scale (HERO.R, T and B cells × TK), one line (HERO.line), one way of drawing a cell (an organic
 // outline in the kit's tone, its nucleus a shape in the cell's own hue, a step deeper, off its centre)
-// and one bead: a peptide on its MHC stalk, small and grey for the body's own, larger and vermilion
-// for what is not, so the two differ by size as well as colour (in greyscale too).
+// and one bead: a peptide on its MHC stalk, small, grey and round for the body's own, larger, vermilion
+// and square for what is not (as on the cover), so the two differ by size and shape as well as colour
+// (in greyscale too).
 //   defenders  Part I, the cast. A mature dendritic cell, the largest shape (green, its processes run
 //              off the plate), holds peptides up in the notch between two processes: one of the body's
 //              own (grey) and one foreign (vermilion). A killer T cell (Prussian blue, its receptors
@@ -44,7 +45,7 @@ const gauss = (d, w) => Math.exp(-((d / w) ** 2));
 // T and B cells, × HERO.R.lymphocyte: the same in I and III
 const TK = 1.3;
 // the bead: an MHC pin's stalk and its peptide bead, su (floors in px). A foreign bead is `hot` × a
-// self one, so the two differ by size as well as colour. A receptor's cup is `cup` × the bead it faces.
+// self one (and square), so the two differ by size and shape as well as colour. A receptor's cup is `cup` × the bead it faces.
 const PIN = { len: 0.05, r: 0.038, minLen: 3.6, minR: 2.6, hot: 1.5, cup: 1.28 };
 // a phone's disc (6rem) and a tablet's (6.5rem) are under this many px: the phone tables apply below it
 const PHONE = 100;
@@ -66,9 +67,10 @@ function beads(h) {
   const len = Math.max(PIN.minLen, h.S(PIN.len)), pr = Math.max(PIN.minR, h.S(PIN.r));
   return { len, pr, hr: pr * PIN.hot };
 }
-/** a peptide on its MHC stalk, standing out of a membrane at (x, y) along ang: grey (self) or vermilion, larger (foreign) */
+/** a peptide on its MHC stalk, standing out of a membrane at (x, y) along ang: grey and round (self) or
+ *  vermilion, larger and square (foreign), as on the cover */
 function bead(p, K, x, y, ang, role) {
-  return F.mhcPin(p, { x, y, ang, len: K.len, r: role === 'hot' ? K.hr : K.pr, role });
+  return F.mhcPin(p, { x, y, ang, len: K.len, r: role === 'hot' ? K.hr : K.pr, role, shape: 'square' });
 }
 
 // ------------------------------------------------------------------ shapes
@@ -374,7 +376,7 @@ function tide(h) {
   // the dock, nearly square on (FIGURE-AUDIT §6: a fit turned 45° reads as two diamonds): the pin is
   // turned 16° up, so the T cell sits upper right of the dying cell and the pair fills the disc
   const nd = Cn.contact, [mx, my] = cell.edge(nd, 0.4);
-  const m = F.mhcPin(pinG, { x: mx, y: my, ang: nd, len: K.len, r: K.hr, role: 'hot' });
+  const m = F.mhcPin(pinG, { x: mx, y: my, ang: nd, len: K.len, r: K.hr, role: 'hot', shape: 'square' });
   const tw = nd + 180, n = unit(nd), cup = K.hr * PIN.cup;
   // the ring round bead and cup, and the T cell's receptor stalk long enough that its membrane clears it
   const ringR = cup * 1.3, ringC = F.polar(m.head[0], m.head[1], K.hr * 0.45, nd), ringW = Math.max(1.2, rt * 0.075);
