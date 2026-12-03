@@ -4,7 +4,7 @@ This plan redraws every figure stage in the Focus language (Polychromie palette,
 
 **The bar:** in blind judging, each figure is clearly more legible than the one it replaces, and is ranked ahead of it on looks as a picture on its own.
 
-The work is on the `focus-redraw` branch, merged once every figure passes. The kit is `assets/js/focus/` (API in its `README.md`; dev pages `_focus-kit.html`, `_focus-roster.html`, `_focus-sprites.html`). The builder brief is `docs/BUILD.md`. Working files are under `explorations/redraw/`, which is untracked.
+The work is on the `focus-redraw` branch, merged once every figure passes; whether it merges before the ten set-aside figures are built is the user's decision (Scope). The kit is `assets/js/focus/` (API in its `README.md`; dev pages `_focus-kit.html`, `_focus-roster.html`, `_focus-sprites.html`). The builder brief is `docs/BUILD.md`. Working files are under `explorations/redraw/`, which is untracked.
 
 This is a working plan: it says what is built, what is next and how a batch runs. Its lasting rules are in `PLAN.md` §4, `DESIGN.md`, `ART.md`, `FIGURES.md`, `BUILD.md` and `FIGURE-AUDIT.md` §4. When the pass merges, this file is deleted.
 
@@ -26,24 +26,22 @@ This is a working plan: it says what is built, what is next and how a batch runs
 | Kind | Count | Built | Left |
 |---|---|---|---|
 | Illustrated figures | 41 | 32 | `ch06-typo-to-target`, `ch09-bridge`, `ch10-build-a-car`, `ch10-logic-gates`, `ch10-journey`, `ch10-crs`, `ch11-four-fixes`, `ch11-personal-vaccine`, `ch11-oncolytic` |
-| Charts | 10 | 8 | `int-timeline` (five lanes: it needs its own direction), `ch06-antigen-kinds` (it draws cells: a full redraw) |
+| Charts | 10 | 9 | `ch06-antigen-kinds` (it draws cells: a full redraw) |
 | Heroes | 13 | 13 | none |
-| Home page | 4 | 0 | `home-hero`, `home-big-idea`, `home-vignette`, `home-window` |
+| Home page | 4 | 4 | none |
 
-Every built figure, hero and chart passed its blind comparison with the live one (decision 3) after its last change. Charts are restyled to the Charts passage of `FIGURE-AUDIT.md` §4, with `ch07-evidence` and `ch08-tail` as references; heroes are built to §6, with `ch01-hero` and `ch05-hero` as references.
+Every built figure, hero and chart (58 of 68) passed its blind comparison with the live one (decision 3) after its last change. Charts are restyled to the Charts passage of `FIGURE-AUDIT.md` §4, with `ch07-evidence` and `ch08-tail` as references; heroes are built to §6, with `ch01-hero` and `ch05-hero` as references; the home page's cover and vignettes follow the two passages after §6's table. The home page is hand-written (`index.html`): its figures' markup and reserved heights are edited there.
 
 **Set aside for the user: ten figures the model's safety filter stops.** Agents on Opus 5.5 that read these figures' content are stopped by its safeguards ("biology-research-adjacent work"), and automatic model switching is off: the nine illustrated figures left, and `ch06-antigen-kinds`. Their work is not retried or done another way until the user says how to proceed. `ch06-typo-to-target`, `ch09-bridge` and `ch11-four-fixes` have a states file and live shots but no packet; Chapter 10's four were not attempted (the chapter has tripped the filter before). The prose colour pass of Chapters 10 and 11 waits for the same reason. Builders, reviewers and judges were not stopped on any other figure, hero or chart of Chapters 6, 9, 10, 11 and 12.
 
-Two kinds of figure cost about half again as much to build: canvas figures, which draw their crowds with the kit's `crowd()` (`ch10-crs`, `ch11-oncolytic`, `home-hero`, `ch06-antigen-kinds`), and the largest modules.
+Two kinds of figure cost about half again as much to build: canvas figures, which draw their crowds with the kit's `crowd()` (of those left: `ch10-crs`, `ch11-oncolytic`, `ch06-antigen-kinds`), and the largest modules.
 
 ## What is next
 
-1. **Directions for the six figures with packets** (`explorations/redraw/<id>/CONTENT.md`, states files and live shots exist): the four home-page figures and `int-timeline`. The home page is hand-written (`index.html`), so each builder also edits its figure's markup there.
-2. **Kit curation** of the parts batch 8, the heroes and the charts drew locally (Kit backlog).
-3. **`codex-review`** of everything since the tag `batch8-base`, from a detached worktree.
-4. **Retrofits and kit faults** (Changes to built figures).
-5. **The ten set-aside figures,** once the user has decided.
-6. **Before the merge** (below).
+1. **The ten set-aside figures,** once the user has decided how to proceed (Scope). They run as batches (below), after a kit curation of the parts they want (Kit backlog).
+2. **Before the merge** (below), once the user has decided whether the branch merges with those ten in the old style.
+
+The faults listed under the Kit backlog are improvements to built figures, not conditions of the merge.
 
 ## Batches
 
@@ -52,12 +50,11 @@ Three figures per batch, built in parallel; two or three batches may run side by
 **Running a batch** (the supervisor):
 1. Check usage (decision 4).
 2. Merge `main` into the branch. Where `main` changed a figure that is already redrawn, keep the Focus module and carry the fact or caption change into its draft block.
-3. Curate the kit for this batch: the parts its directions name. Fable does it. A part is copied into the kit as its figure draws it; the figure is switched to the kit's part only if every one of its shots stays byte-identical (`cmp`; shots do not vary between runs), and otherwise keeps its own copy. A part whose look changes is a change to built figures (below).
+3. Curate the kit for this batch: the parts its directions name. Fable does it. A part is copied into the kit as its figure draws it; the figure is switched to the kit's part only if none of its shots moves, and otherwise keeps its own copy. With Playwright's own Chromium, shots do not vary between runs and `cmp` serves; on the system Chrome fallback they differ by antialiasing, and `shot-diff.py` (Working files) compares them with a tolerance. A part whose look changes is a change to built figures (below).
 4. Run the per-figure pipeline for the three figures.
 5. For each figure: `tools/measure-figures.mjs` and a page rebuild, an entry in `tools/states/_sheet.json`, the "Done for a figure" checks, and the set sheet (`node tools/set-sheet.mjs`, colour and greyscale) compared with the last one.
 6. Commit, one commit per logical change, staging only the batch's own files. Never commit `explorations/` or `docs/aggregate/book-compare/`. Nothing is pushed unless the user asks.
-7. Run `codex-review` from a detached worktree (`git worktree add --detach <dir> HEAD`; the untracked `explorations/` is over its file limit in the main checkout), with `--base` at the commit before the batch. Commit the fixes.
-8. Amend this file: Scope, What is next, the kit backlog (builders' requests), and Budget if the batch's cost departed from it.
+7. Amend this file: Scope, What is next, the kit backlog (builders' requests), and Budget if the batch's cost departed from it.
 
 **Agents:**
 - Pass model and effort on every agent call.
@@ -65,15 +62,20 @@ Three figures per batch, built in parallel; two or three batches may run side by
 - No agent waits more than four minutes on one command (`BUILD.md`, Work cheaply).
 - A fix or polish goes to a fresh agent as one numbered list, with the module's path and the states to reshoot. It is told to expect one pass.
 
-**Working files** (untracked): `explorations/redraw/<id>/` holds a figure's `CONTENT.md`, `DIRECTION.md`, prototype, accuracy reviews and judge folders. `explorations/redraw/_scripts/` holds the last batch's workflow scripts to adapt (`b8-focus-packets-*.js`, `b8-focus-directions.js`, `b8-focus-build.js`, `b8-focus-polish-8.js`, `b8-focus-heroes-*.js`, `b8-focus-charts.js`, `b8-focus-prose-colours.js`), `judge-prep.py` (builds a blind A/B folder from any two sets of shots and records the order in `explorations/redraw/_order/`), `wf-summary.py` (a workflow's verdicts in build and live terms) and `prof.py` (cost per agent from transcripts). Shots go under `tools/out/`.
+**Working files** (untracked): `explorations/redraw/<id>/` holds a figure's `CONTENT.md`, `DIRECTION.md`, prototype, accuracy reviews and judge folders. `explorations/redraw/_scripts/` holds the last batch's workflow scripts to adapt (`b8-focus-packets-*.js`, `b8-focus-directions.js`, `b8-focus-build.js`, `b8-focus-polish-8.js`, `b8-focus-heroes-*.js`, `b8-focus-charts.js`, `b8-focus-prose-colours.js`), the home page's (`b9-focus-directions-home.js`, `b9-focus-build-home.js`, `b9-focus-build-home-hero.js`), `judge-prep.py` (builds a blind A/B folder from any two sets of shots and records the order in `explorations/redraw/_order/`), `wf-summary.py` (a workflow's verdicts in build and live terms), `prof.py` (cost per agent from transcripts), and for a kit regression `shoot-all.sh` (every state of every built figure, stage crop) with `shot-diff.py` (the shots that moved between two such folders). Shots go under `tools/out/`.
 
 **Prose colour pass:** once a chapter's figures are built, one agent corrects every place where the chapter's text names a colour or an effect the redrawn figures no longer show. It is done for every chapter except 10 and 11, and found three places in all; a chapter is passed again only if a later figure changes what its text describes.
 
-**Before the merge:**
-- move the Focus palette from `.fig[data-stage="focus"]` to `:root` in `tokens.css` (its comment says how), and the control type from `.fig[data-stage="focus"]` to `.fig` in `figures.css`;
-- full-site QA with `tools/check.mjs` and shots of every page in both themes, with Playwright's own Chromium installed (`tools/README.md`: the tools fall back to the system Chrome, whose shots differ by a few pixels);
-- one blind judge pair on a sample of figures across the chapters;
-- the documents checked against what was built.
+**Before the merge.** These checks were run on the 58 built figures; each is run again only for what changes after it:
+- full-site QA: `tools/check.mjs` and `tools/site-audit.mjs` (clean but for the old-style figures of Chapters 10 and 11: two contrast warnings and an animation loop that keeps running off-screen), a look at every page in both themes at desktop and phone widths, and a pass on mount times (on a phone at four times CPU throttle no redrawn figure takes more than about 380 ms). The pages of Chapters 10 and 11 were checked by the tools only. All of it ran on the system Chrome fallback (`tools/README.md`); with Playwright's own Chromium installed, shots stop varying between runs;
+- a blind judge pair on a sample of eight figures across the chapters: every verdict ranked the build first on legibility, clearly, and first on looks;
+- the set sheet of every built figure (`node tools/set-sheet.mjs`), in colour and greyscale;
+- the documents checked against what was built, and a `codex-review` of the branch.
+
+Left for the merge itself:
+- once no figure is left on the old stage, move the Focus palette from `.fig[data-stage="focus"]` to `:root` in `tokens.css` (its comment says how), and the control type from `.fig[data-stage="focus"]` to `.fig` in `figures.css`; while a figure remains in the old style, both stay scoped as they are;
+- if any figure is still in the old style, the About page's note on the art says so in one sentence (it describes the Focus style only);
+- the open items of the Kit backlog and its faults moved to the kit's `README.md`, and this file deleted.
 
 ## Per-figure pipeline
 
@@ -118,17 +120,17 @@ Parts that builders drew locally and asked for. An item moves into the kit at th
 - **Scale parts** (`ch01-scale`): an enveloped virus without a capsid (club spikes, RNA granules), a hand and a finger, a skin-section mosaic, a bead field for amino acids, the ruler and the next-view frame; microvilli on a large `tCell`.
 - **Tissue and clones** (`ch06-clonal-evolution`, `ch06-hero`): a lining cell seen obliquely and in profile, a basement membrane with a breach, a share bar; `cancerCell({ hue, hatch })`, a dividing cell with a progress setting and a furrow, a tiled epithelium whose cells deform; `crowd` passing the agent to its name and gloss functions. Wanted by `ch06-typo-to-target` and `ch06-antigen-kinds`.
 - **Cycle and resistance parts** (`ch12-combinations`, `ch12-resistance`, `ch12-neoadjuvant`): `link`, `spur`, `wallArc`, `wallRing`, a docked T cell and cancer cell pair, the interferon receptor with its JAK seats, a STAT mark, an NK pin, a capsule, a tilde verdict mark; clone locks and keyed peptide pins (also drawn in `ch08-two-brakes`), a removed site, a cut vessel, a time strip; `cycle-data.js` to take the new profile labels and mechanisms.
-- **Hero parts** (the heroes): an engulfing macrophage; a B-cell receptor socket; a dividing lymphocyte and a dividing CAR T cell that can be tweened; `healthyCell` with virions that can be placed, an outline option and a rotation; a lipid nanoparticle; a continuous maturity for `dendritic()`; a T cell squeezing through a wall gap and a `vessel()` with an opened junction; a streptococcus chain; the hero's ground as the stage background before mount; the cover's planes of depth and its dock of a square cup on a holder (`home-hero` draws its own deep plate; the kit now has `ground: 'deep'`, `recede` above it and `inkOn`).
+- **Hero parts** (the heroes): an engulfing macrophage; a B-cell receptor socket; a dividing lymphocyte and a dividing CAR T cell that can be tweened; `healthyCell` with virions that can be placed, an outline option and a rotation; a lipid nanoparticle; a continuous maturity for `dendritic()`; a T cell squeezing through a wall gap and a `vessel()` with an opened junction; a streptococcus chain; the cover's planes of depth and its dock of a square cup on a holder (`home-hero` draws them itself, on the kit's `deep` ground).
 - **Chart parts** (the charts): an emphasis option in `unit-grid.js`; a body map and a band meter (`ch08-side-effects`). `ch03-numbers` sets its powers of ten with its own raised runs and `ch12-ctdna` breaks its time marker at the words itself; `chart.js` now has `sup()` and `cursor({ skip })` for both.
 
 Faults to fix in the kit or the built figures:
-- **Lymph node:** `ch03-clonal-selection` places its B cells by a follicle's full radius, so on the phone a few sit on the capsule line, where the kit now cuts the disc off: place them with the node's `inside()`.
 - **Namer:** a seated peptide and its hit pad lie over the pockets under it, which are not nested in it and so stay out of the pointer's reach, and the browser's focus outline on an SVG group includes its hidden children (`ch04-peptide-plus-groove`); `ch05-exhaustion` still moves a card off its mark names itself (`cardOff`), where `namer({ keepOut })` now serves (switching it moves two of its card states: the kit takes the first free place in its order, the figure the nearest), and the figures that name each spread pin on its own to keep a wrapper's pad off its neighbours (`ch02-macrophage-spectrum`, `ch03-antibody`, `ch05-whole-team`) no longer need to.
 - **Emphasis:** `vessel()` draws its red cells at subject inside a context vessel; the dashed "off" ring and a dying cell are too weak to show an absence; `marks.js` keeps the old healthy-cell line colour; `ch07-tme` and `ch05-thymus` hard-code colours that should follow the tokens.
-- **Drug labels:** a drug label's leader should end on the drug sign (rule 9): in `ch08-blockade`, `ch08-two-brakes`, `ch07-cycle` and `ch07-tme` it ends on the Fc or beside the molecule. `ch03-antibody`'s note under the controls and its name card describe a drug antibody as sand with an ink outline; both should name the dark hinge.
 - **Cells:** the built figures that draw a crawling killer T cell still mass its lytic granules at the leading edge (the default; `granules: 'rear'` puts them behind the nucleus), and those that pass `dendritic({ pins: true })` still show MHC class II, which reads as class I (`pins: 'b7'` leaves it out): both are changes to built figures. `macrophage()`'s row of vacuoles over the nucleus reads as a face; a coccus's three-lobed nucleoid reads as a triangle when small. The heroes dress their cells with `refine` and `ch01-hero` relights its ligands itself; the factories' `lw` and `nucleus` options and `ligand()`'s `light(rot)` now do both.
 - **Tones:** the `tam` tone sits close to the neutrophils', and a judge read the tumour-associated macrophage of `ch02-macrophage-spectrum` as another kind of cell. It is a kit-wide colour change (Changes to built figures).
-- **Controls:** the shared segmented control is 40 px high; a phone wants 44.
+- **Controls:** the shared controls are 44 px on touch; a few figures' own are smaller: `ch07-tme`'s top tabs (38 px), `ch01-scale`'s ticks, `ch01-gene-to-protein`'s skip, and the inline links of `ch12-resistance`.
+- **Phone and tablet layouts:** `ch07-immunoediting` moves the page by about 50 px as it mounts at desktop and phone widths, and `ch03-antibody`, `ch08-side-effects` and `ch08-tail` by 8–16 px at 768 px (the reserved heights in `figure-sizes.json` do not match what they draw there; each page's layout-shift score stays under 0.02). On a phone, `ch08-tail` keeps two blank bands for rows that later steps fill, and `ch04-cross-presentation`'s magnified panel arrives four seconds into step 1, so the lower half of its stage is empty until then.
+- **Square fragments:** `peptide({ shape: 'square' })` merges into a solid bar at the groove's pitch, so `home-window` draws its own narrower squares; `dot()` has no shape option.
 
 ## Changes to built figures
 
@@ -145,7 +147,7 @@ A built figure changes in two ways: a kit-wide change (colour tokens, a shared p
 
 **Pass rule:** a change is merged only if, after the polish, no judge ranks the built figure ahead on legibility. If the second judge still does, the change is dropped or goes to the user.
 
-**Retrofit candidates** (figures that draw nearly everything at subject, or whose context outweighs their subject): `ch03-antibody`, `ch04-three-signals`, `ch05-thymus`, `ch07-cycle` (its overview).
+**Retrofit candidates:** none open. `ch04-three-signals` was tried and dropped under the pass rule (the judges ranked the built figure ahead on legibility); the dropped module and its diff are in `explorations/redraw/ch04-three-signals/retrofit/`.
 
 ## Stop rules
 
@@ -169,20 +171,18 @@ Within a batch, builds take 40–55% of the spend, accuracy reviews and fixes 15
 
 **Measured on batch 8's day** (one supervisor session; the two limits moved from 12% and 22% to 70% and 83%): eight directions with prototypes, eight builds with their reviews, fixes, one or two polish passes and judges, thirteen heroes and eight charts with their art direction, the drug-sign change, one retrofit, nineteen packets and the colour pass took about 58% of the all-models limit and about 61% of the Fable limit. A direction with its prototype is about 3–4% of the Fable limit; an art-direction pass for a set (heroes, charts, the drug sign) about 5–6%; a judge at high about 0.2%. A hero is about 0.5% of the all-models limit to build, and a chart restyle with its review, fix and judge about 1%.
 
+**Measured on the day after** (one supervisor session; both limits had just reset and ended at 43% and 57%): the home page's four figures and `int-timeline` from build to polish, three recompositions and one dropped retrofit, the kit's faults with a regression over every built figure, and the checks of Before the merge. Of those checks, the mount-time pass (about 840,000 agent tokens) and the page-level fixes that followed the look at every page (about 390,000) were the two large items; the page fixes moved the all-models limit by about 1%. Most of the Fable share on such a day is the supervisor's own context.
+
 **What remains** (estimates, shares of one weekly all-models limit):
 
 | Item | Share |
 |---|---|
-| Home page (4) and `int-timeline`: directions, builds, polish | 15–20% |
-| Kit curation of batch 8's, the heroes' and the charts' parts | 5–10% |
-| `codex-review` fixes | 2–4% |
-| Retrofits (four candidates) and the `tam` tone | 15–20% |
-| The ten set-aside figures, if they can be built | 35–45% |
-| Before the merge | 5–8% |
-| **Total** | **about 45–60% without the set-aside figures, 80–105% with them** |
+| The ten set-aside figures, if they can be built, with the kit curation they want | 40–55% |
+| What is left for the merge itself | under 1% |
+| The `tam` tone, if it is changed | about 7% |
 
 ## Risks
 
 - **Kit changes can break built figures.** The reshoot at each curation catches this.
 - **Consistency across about 40 builders** rests on one builder brief, the rule that the kit comes first, curation before each batch, and the supervisor looking at every figure.
-- **The branch drifts from `main`** while the prose and the live figures are still being edited. `main` has not been merged into the branch yet; merging before each batch keeps the drift small.
+- **The branch drifts from `main`** if the prose or the live figures are edited there. `main` has not moved since the branch was cut; if it does, merging it before the next batch keeps the drift small.
