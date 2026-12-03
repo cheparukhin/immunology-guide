@@ -156,7 +156,7 @@ node tools/site-audit.mjs file       [pages…]   # file:// shows figure descrip
 node tools/site-audit.mjs meta                  # lang, title, description, Open Graph/Twitter, icons, theme-color; dev pages unlinked + noindex
 node tools/site-audit.mjs all  [--json out.json] [--quiet]
 ```
-Default pages are the reader-facing ones (chapters.json pages + extras); dev pages are only audited when named. Findings in shared code are errors; findings inside a figure are listed by figure id (warnings). Exit code 1 on errors. `npm install` in `tools/` brings `@axe-core/playwright`; the extra engines need `npx playwright install webkit firefox`. An engine that cannot start is skipped with a warning. The figure loader records `loadMs`/`mountMs` per figure in `window.__so.figures()`, which `perf` uses.
+Default pages are the reader-facing ones (chapters.json pages + extras); dev pages are only audited when named. Under `all`, pages are measured in parallel and a mount time can read a quarter high; before acting on one, run `perf` on that page alone. Findings in shared code are errors; findings inside a figure are listed by figure id (warnings). Exit code 1 on errors. `npm install` in `tools/` brings `@axe-core/playwright`; the extra engines need `npx playwright install webkit firefox`. An engine that cannot start is skipped with a warning. The figure loader records `loadMs`/`mountMs` per figure in `window.__so.figures()`, which `perf` uses.
 
 ## make-images.mjs: share card and PNG icons
 
