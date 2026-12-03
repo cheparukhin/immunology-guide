@@ -371,9 +371,9 @@ export function platelet(p, { x, y, r = 7, state = 'resting', seed = 9, emph = '
   const R = state === 'activated'
     ? (a) => r * (0.78 + 0.62 * Math.pow((Math.cos(5 * (a + ph)) + 1) / 2, 5))
     : (a) => r * (1 + 0.1 * Math.sin(2 * a + ph) + 0.06 * Math.sin(3 * a + ph * 2)) * (1 - 0.25 * Math.abs(Math.sin(a + ph)));
-  cellBody(grp, blobD(x, y, R, { n: 60 }), t, { size: 2 * r, lw: 1.2 });
+  const body = cellBody(grp, blobD(x, y, R, { n: 60 }), t, { size: 2 * r, lw: 1.2 });
   for (const [u, v] of [[-0.25, -0.1], [0.22, 0.12], [0.02, -0.32]]) el('circle', { cx: x + u * r, cy: y + v * r, r: Math.max(0.9, r * 0.13), fill: t.nucSh }, grp);
-  return { grp, x, y, r, edge: radialEdge(x, y, R), at: {} };
+  return { grp, x, y, r, edge: radialEdge(x, y, R), at: {}, body };
 }
 
 /**
@@ -454,7 +454,7 @@ export function apoptoticBody(p, { x, y, r = 12, entity = 'healthy', emph = 'sub
   const q = rng(seed * 31 + 3), ph = q() * 6;
   const t = tone(entity, emph), grp = wrap(p, opacity, 'fk-fragment');
   const R = (a) => r * (1 + 0.06 * Math.sin(3 * a + ph));
-  cellBody(grp, blobD(x, y, R), t, { size: 2 * r, lw });
+  const body = cellBody(grp, blobD(x, y, R), t, { size: 2 * r, lw });
   for (let i = 0; i < chromatin; i++) {
     const [cx, cy] = polar(x, y, chromatin > 1 ? r * 0.3 : r * 0.08, ph * 60 + i * 140);
     solid(grp, circleD(cx, cy, r * (chromatin > 1 ? 0.24 : 0.32)), 'cond', { size: r * 0.6, e: 1.4 });
@@ -463,7 +463,7 @@ export function apoptoticBody(p, { x, y, r = 12, entity = 'healthy', emph = 'sub
     const [vx, vy] = polar(x, y, r * 0.48, ph * 60 + 200), vr = Math.max(2.6, r * 0.2);
     solid(grp, polyD(Array.from({ length: 6 }, (_, i) => polar(vx, vy, vr, i * 60 + 30)), true), 'virus', { size: 2 * vr, e: 1 });
   }
-  return { grp, x, y, r, edge: radialEdge(x, y, R), at: {} };
+  return { grp, x, y, r, edge: radialEdge(x, y, R), at: {}, body };
 }
 
 /**

@@ -349,7 +349,7 @@ export function adc(parent, { dar = 4, sites = null, linker = 'plain', ...o } = 
   const s = o.s ?? 10, k = o.k ?? 0.6, H = ab.at.hinge;
   const w = IG.w * k * s, hr = 0.95 * s * k + 1.2;
   const spots = [['fc', -1], ['fc', 1], ['fab1', 1], ['fab2', -1], ['fcEnd', -1], ['fcEnd', 1]].slice(0, dar);
-  const payloads = [];
+  const payloads = [], joints = [];
   for (const [key, side] of spots) {
     const P = ab.at[key], v = [P[0] - H[0], P[1] - H[1]], L = Math.hypot(...v) || 1;
     const n = [-v[1] / L * side, v[0] / L * side];
@@ -359,10 +359,10 @@ export function adc(parent, { dar = 4, sites = null, linker = 'plain', ...o } = 
     chain(grp, A[0], A[1], B[0], B[1], ROLE.linker.line, Math.max(1, 0.18 * s * k));
     const C = [B[0] + n[0] * hr, B[1] + n[1] * hr];
     solid(grp, polyD(Array.from({ length: 6 }, (_, i) => polar(C[0], C[1], hr, i * 60)), true), 'warhead', { size: 2 * hr, e: Math.max(0.8, hr * 0.22) });
-    if (linker === 'cleavable') joint(grp, [(A[0] + B[0]) / 2, (A[1] + B[1]) / 2], Math.max(1, 0.18 * s * k));
+    if (linker === 'cleavable') joints.push(joint(grp, [(A[0] + B[0]) / 2, (A[1] + B[1]) / 2], Math.max(1, 0.18 * s * k)));
     payloads.push(C);
   }
-  return { grp, at: { ...ab.at, payloads }, knot: ab.knot };
+  return { grp, at: { ...ab.at, payloads, joints }, knot: ab.knot };
 }
 // the joint of a cleavable linker: an open circle on it, where a protease cuts
 function joint(p, at, lw) {
