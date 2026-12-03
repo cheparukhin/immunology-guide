@@ -2,41 +2,55 @@
 //
 // The seven-step cancer-immunity cycle (Chen & Mellman 2013) as a ring of seven medallions, each a
 // small emblem built from kit cells, on a road coloured by place: Tumor (plum), Lymph node (lymph
-// blue), Blood (rose). Arrows run clockwise, k → k+1 and 7 → 1. The centre gives the status ("Cycle
-// running" or "Stalled at step N: <name>"); a panel beside the wheel (under it on tablets and phones)
-// draws the state's subject large, so the "why" is drawn where it happens.
+// blue), Blood (rose). Arrows run clockwise, k → k+1 and 7 → 1. Two compositions, chosen by the panel
+// look() returns:
+//   Wheel-led (the overview and "Your turn", nothing broken or previewed): the wheel alone, centred, its
+//             arrows leading; in the hub "Cycle running" and one turn of the cycle (under the wheel on a
+//             phone). The Lymph node and Blood place names carry those places' name cards.
+//   Scene-led (a step, a break, a preview): the panel draws the state's subject large, so the "why" is
+//             drawn where it happens, and the wheel is ch12-resistance's small locator beside it (above
+//             it on tablets and phones): a lit step is a medallion with its emblem, the rest number
+//             badges; the places in its hub, the names round it; the status ("Cycle running", "Stalled at
+//             step N: <name>") under it (a column beside it on tablets). The large wheel fades out as it
+//             shrinks onto the locator, and grows back from it.
 //   Tour      9 steps: Overview · 1 Release … 7 Killing · Your turn. Steps 2–8 select steps 1–7 (the
-//             selected medallion is the subject, the others recede); the panel draws that step. A tap
-//             or Enter on a medallion jumps the tour there. Reaching "Your turn" opens the tray.
+//             selected medallion is lit and ringed, the others are badges); the panel draws that step. A
+//             tap or Enter on a medallion or badge jumps the tour there (one set of seven step buttons
+//             answers at a time, on the wheel that shows). Reaching "Your turn" opens the tray.
 //   Break     "Break this step" / "Restore" (one at a time): the step's emblem shows how tumors break
-//             it, a carmine ⊣ blocks the arrow leaving it, "broken" tags it, the rest of the loop
-//             dims and the centre says where it stalled. Drawn, never animated (rule F).
+//             it, a carmine ⊣ bars the road after it, "broken" tags it, the rest of the loop greys out
+//             (badges, names, chevrons, and a veil over its road) and the status says where it stalled.
+//             Drawn, never animated (rule F).
 //   Previews  "Where Part III treatments act": seven chips in four families, display only, one at a
 //             time. A site is marked the way a break is: the step's number badge turns drug brown and
 //             the step is tagged "acts here" (main site) or "also acts here" (secondary site), under
 //             its name, where "broken" goes. Ready-made killers (CAR-T cells, T-cell engagers) join at
-//             step 4; steps 1–3 are "not needed" and step 6 "no MHC needed"; 4, 5 and 7 stay. The
+//             step 4; steps 1–3 are "not needed" (greyed and veiled, as a stall greys) and step 6 "no MHC
+//             needed" (named at full strength: it still happens); 4, 5 and 7 stay. The
 //             panel shows each treatment on its target: molecular loupes for anti-PD-1, anti-CTLA-4,
 //             CAR-T cells and engagers, cell scenes for radiation, vaccines and TGF-β blockers.
-//   Names     each step's name sits beside its medallion, its tags on the lines under the name. On a
-//             phone the wheel is turned a quarter step, so no two medallions share a height and each
-//             name keeps to its own node.
-//   Identify  hover, tap or keyboard names any cell or molecule in the panel and the joining killer
-//             (F.namer). Medallions are step buttons, not named entities.
+//   Names     each step's name sits beside its medallion, its tags on the lines under the name (on a
+//             phone the tagged steps are listed under the status instead). On a phone the large wheel
+//             is turned a quarter step, so no two medallions share a height and each name keeps to its
+//             own node.
+//   Identify  hover, tap or keyboard names any cell or molecule in the panel, the joining killer, and
+//             the lymph node and the blood vessel on the large wheel's place names (F.namer).
+//             Medallions are step buttons, not named entities.
 // Accuracy (CONTENT.md doubts, ACCURACY.md): anti-PD-1 acts mainly at step 7 and also at step 3;
 // crossing the vessel wall is drawn only at step 5; the engager gloss says most engagers need no MHC
 // (tebentafusp does); captions 7–9 are amended in the draft. Captions are the draft's steps
 // (content/drafts/07-escape.md), through the site stepper. Step text, therapy sites and lines, family
 // names and status strings come verbatim from shared/cycle-data.js, which carries the review's
 // corrections (anti-PD-1's sites, the step 4 and step 7 cards, the engager family's name).
-// Motion: every state is a set of opacities (and the selected medallion's scale). The stepper's steps
-// fade from one state to the next; a break or a preview rebuilds the timeline and fades from what was
-// on screen to the rebuilt state. Reduced motion lands on end states.
+// Motion: every state is a set of opacities (and the selected medallion's scale, and the large wheel's
+// place). The stepper's steps fade from one state to the next; a break or a preview rebuilds the
+// timeline and fades from what was on screen to the rebuilt state. Reduced motion lands on end states.
 //
 // From the kit: the dividing T cell (tCell state 'dividing'), the T-cell engager (engagerBridge at cell
 // scale, engager at molecular scale), arcMembrane and synapseBands. Parts the kit lacks, drawn below in
 // its grammar: blockMark (⊣ across a step's arrow), wallBand (a strip of vessel wall at cell scale),
-// adhesionPin (an adhesion molecule on the vessel wall), beam (radiation).
+// adhesionPin (an adhesion molecule on the vessel wall), beam (radiation). The locator is drawn as
+// ch12-resistance draws its wheel (a kit request: one cycle locator for both figures).
 import * as F from '../focus/index.js';
 import { STEPS, FAMILIES, therapy, therapyPreview, statusOf, chapterLink, richText, plainText } from './shared/cycle-data.js';
 
@@ -47,8 +61,9 @@ const FADE = F.EASE.fade;
 const D2R = Math.PI / 180;
 const fx = F.fx;
 
-// compact h leaves room for the anti-PD-1 key's three-line first item (the anti-PD-L1 note folds into it)
-const LAYOUTS = { desktop: { w: 1152, h: 640 }, tablet: { w: 600, h: 836 }, compact: { w: 328, h: 1040 } };
+// compact h leaves room under the named locator, its status lines and the scene for the anti-PD-1 key's
+// three-line first item (the anti-PD-L1 note folds into it)
+const LAYOUTS = { desktop: { w: 1152, h: 640 }, tablet: { w: 600, h: 836 }, compact: { w: 328, h: 700 } };
 
 const BYO = new Set(['car-t', 'bispecific']);
 
@@ -101,44 +116,64 @@ const NAMES = {
 };
 
 // ------------------------------------------------------------------ geometry
+// Two compositions per layout. W: the built wheel, alone and centred, when it leads (the overview and
+// "Your turn"), with the one-turn sentence in its hub (hub.y "Cycle running", hub.turn the two lines).
+// loc: ch12-resistance's small wheel, a locator beside the scene, when the scene leads (a step, a break,
+// a preview): centre, radius, road, medallion and badge radii; the names round it, with their tags under
+// them (wide layouts) or in the status lines (the phone: tags false, small); the places in its hub
+// (zones: a place's first baseline from the centre, where the default spot would meet a lit medallion);
+// the joining killer's offset from step 4 and its words' offset from the killer. status: the status line
+// under the locator (block: the phone's centred lines, the status, then one per tagged step); side: the
+// status column beside it (the tablet).
 function geom(name) {
   if (name === 'desktop') {
     return {
       name, narrow: false,
-      W: { kind: 'circle', cx: 330, cy: 330, R: 212, mr: 48, road: 112, half: 0.3 },
+      W: { kind: 'circle', cx: 576, cy: 330, R: 212, mr: 48, road: 112, half: 0.3 },
       // names: 2 and 7 outside the wheel, so they don't pair up as one row across its top
       names: { 1: ['b'], 2: ['r'], 3: ['l'], 4: ['b'], 5: ['b'], 6: ['r'], 7: ['l'] },
-      place: { tumor: [5.5, 44, 'middle'], node: [1.5, -40, 'end'], blood: [3.45, -44, 'middle'] },
-      join: [168, 16], joinTxt: [0, 36],
-      panel: { mode: 'side', head: [688, 58], ox: 694, oy: 92, k: 1.1, x0: 688, x1: 1128 },
-      overview: { x: 688, y: 104, row: 88, turn: 406, cols: 1 },
+      // Blood inside the ring beside step 4, the step it names
+      place: { tumor: [5.5, 44, 'middle'], node: [1.5, -40, 'end'], blood: [3, -66, 'middle'] },
+      hub: { y: 318, turn: 342 },
+      // the locator fills the left column (its names reach x 24 and the scene's edge), centred on the column
+      // with its status under it; the lymph node's name 8 px left of its default spot, clear of a ringed 3
+      loc: { cx: 280, cy: 290, R: 120, road: 36, mr: 35, br: 13, names: true, zones: { node: [42, -3] }, join: [100, 4], joinTxt: [24, 5] },
+      status: { x: 280, y: 502 },
+      panel: { mode: 'side', head: [548, 52], ox: 560, oy: 80, k: 1.36, x0: 548, x1: 1128 },
     };
   }
   if (name === 'tablet') {
     return {
       name, narrow: false,
-      // cy leaves room under step 5's name for two tag lines above the panel's heading
-      W: { kind: 'circle', cx: 300, cy: 256, R: 172, mr: 40, road: 94, half: 0.31 },
+      W: { kind: 'circle', cx: 300, cy: 418, R: 172, mr: 40, road: 94, half: 0.31 },
       names: { 1: ['b'], 2: ['r'], 3: ['l'], 4: ['b'], 5: ['b'], 6: ['r'], 7: ['l'] },
-      place: { tumor: [5.5, 36, 'middle'], node: [1.5, -36, 'end'], blood: [3.5, -42, 'middle'] },
-      join: [148, 18], joinTxt: [0, 34],
-      panel: { mode: 'key', head: [24, 532], ox: 24, oy: 548, k: 0.8, key: [356, 568], chars: 26 },
-      overview: { x: 24, y: 572, row: 74, turn: 572, turnX: 330, cols: 2 },
+      // the lymph node's name on two lines (split), clear of the hub's lines and of the arrow from 2 to 3
+      place: { tumor: [5.5, 36, 'middle'], node: [1.5, -34, 'end', true], blood: [3, -60, 'middle'] },
+      hub: { y: 398, turn: 420 },
+      // cy 146 (direction: 134) leaves room above step 1 for its name and a tag line
+      loc: { cx: 200, cy: 146, R: 72, road: 26, mr: 22, br: 10, names: true, zones: { tumor: [-16, -19], node: [22, -5], blood: [5, 38] }, join: [72, 2], joinTxt: [23, 5] },
+      side: { x: 404, y: 76, chars: 28 },
+      panel: { mode: 'side', head: [24, 300], ox: 50, oy: 316, k: 1.25, x0: 24, x1: 576 },
     };
   }
   return {
     name, narrow: true,
     // turned a quarter step clockwise (rot, deg), so no two medallions share a height: on a wheel this
     // narrow, two names side by side across it would run together
-    W: { kind: 'ellipse', cx: 164, cy: 300, rx: 108, ry: 240, mr: 30, road: 70, half: 0.2, rot: 360 / 28 },
-    // 1 sits high and its ⊣ further along (blockAt), so two tag lines clear the ⊣; 5 leans clear of the ⊣ after 4
+    W: { kind: 'ellipse', cx: 164, cy: 320, rx: 108, ry: 240, mr: 30, road: 70, half: 0.2, rot: 360 / 28 },
+    // 1 sits high and 5 leans left, clear of the arrows round them
     names: { 1: ['r', 0, -14], 2: ['l'], 3: ['l'], 4: ['b'], 5: ['b', -10], 6: ['r', 0, 6], 7: ['r', 0, 8] },
-    blockAt: { 1: 0.25 },
     place: { tumor: [4.6, -14, 'start'], node: [1.75, -12, 'end'], blood: [3, -50, 'middle'] },
-    centreY: 262,   // between step 2's tags and step 6's name
-    join: [87, -14], joinTxt: [0, -26],   // beside step 4, its words clear of the arrow from step 3
-    panel: { mode: 'key', head: [16, 640], ox: 24, oy: 652, k: 0.7, key: [16, 874], chars: 40 },
-    overview: { x: 16, y: 678, row: 64, turn: 892, cols: 1 },
+    hub: { y: 288, turn: 640 },   // "Cycle running" between step 2's name and step 6's; the one turn under the wheel
+    // centred, so a name fits on each side (a lit Recognition reaches x 13, a lit Presentation x 314); the
+    // places packed in the hub inside the medallions' reach
+    loc: { cx: 168, cy: 118, R: 60, road: 22, mr: 20, br: 9.5, names: true, tags: false, small: true, zones: { tumor: [0, -16], node: [10, -1], blood: [0, 27] }, join: [50, -8], joinTxt: [20, -3], joinStack: true },
+    status: { x: 168, y: 236, block: true },
+    // the head under the most status lines its panel's states show: one (a step, a break), two (a treatment
+    // acting at one or two steps), three (anti-PD-1; a ready-made killer, with a break at 4, 5 or 7), four
+    // (a ready-made killer with a break at 1–3: "… join after it")
+    panel: { mode: 'key', head: [16, 268], ox: 24, oy: 282, k: 0.7, key: [16, 504], chars: 40,
+      dy: { rad: 10, vac: 10, tgf: 10, ctla4: 10, pd1: 24, s4b: 24, s5b: 24, s7b: 24, s4bc: 24, s5bc: 24, s7bc: 24, car: 44, eng: 44 } },
   };
 }
 
@@ -869,6 +904,7 @@ function loupeEngager(p, T, nm, L) {
 // ------------------------------------------------------------------ module CSS (the HTML card and tray)
 const CSS = `
 [data-figure="${ID}"] .cw-node { cursor: pointer; outline: none; }
+[data-figure="${ID}"] .c7-node { outline: none; }
 [data-figure="${ID}"] .c7-labels { transition: opacity 0.2s ease-out; }
 [data-figure="${ID}"] .c7-labels.is-off { opacity: 0; }
 /* a drug label's leader ends on the molecule's hinge, its middle: let a tap there reach the molecule */
@@ -994,166 +1030,193 @@ export default async function mount(fig, ctx) {
       join,
     };
   }
+  // the composition a state takes: the wheel leads only in the overview panel (the overview and "Your
+  // turn" with nothing broken or previewed); every other state is a scene beside the locator
+  const sceneLed = (Lk) => Lk.panel !== 'over';
+  // a locator step is lit (a medallion with its emblem) where the built wheel drew it at 1 or 0.6, else a
+  // number badge
+  const litOf = (Lk, k) => Lk.e[k] >= 0.5;
+  // a step the stall leaves idle (every unlit step while one is broken) or a ready-made killer skips: its
+  // badge and name grey out and its stretch of road is veiled, so the stall (or the skip) is drawn
+  const idle = (Lk, k) => !litOf(Lk, k) && ((Lk.block && k !== Lk.block) || Lk.tags[k].includes('skip'));
+  /** a locator step's name and tags as a state shows them, and the key of the block drawn so. A step that
+   *  works without MHC under a ready-made killer keeps its name at full strength: it is not skipped. */
+  function labSpec(Lk, k) {
+    const lit = litOf(Lk, k), isB = Lk.block === k, dim = idle(Lk, k);
+    const alpha = lit && !Lk.tags[k].includes('noMHC') ? Math.max(0.55, Lk.e[k]) : 1;
+    const tags = E.G.loc.tags === false ? [] : Lk.tags[k];
+    return { k, lit, isB, dim, alpha, tags, key: `${lit ? 'm' : 's'}${isB ? 'b' : ''}${dim ? 'd' : ''}${alpha}|${tags.join(',')}` };
+  }
+  /** the idle steps' stretches of road, as runs round the loop: [first pos, last pos] (a step's stretch runs
+   *  from half a step before it to half a step after) */
+  function idleRuns(Lk) {
+    const on = [1, 2, 3, 4, 5, 6, 7].map((k) => idle(Lk, k));
+    if (!on.some(Boolean)) return [];
+    const start = on.findIndex((v, i) => !v && on[(i + 1) % 7]);   // a busy step followed by an idle one
+    const runs = [];
+    for (let j = 1; j <= 7; j++) {
+      const i = (start + j) % 7;
+      if (!on[i]) continue;
+      const last = runs.at(-1);
+      if (last && last[1] === start + j - 1) last[1] = start + j; else runs.push([start + j, start + j]);
+    }
+    return runs.map(([a, b]) => [a - 0.5, b + 0.5]);
+  }
+  const veilKey = (Lk) => idleRuns(Lk).map(([a, b]) => `${a}:${b}`).join(',');
+  /** the phone's status lines for the tagged steps: one per tag, its steps named or numbered ("broken" is
+   *  the status line's) */
+  function tagLines(Lk) {
+    const by = new Map();
+    for (let k = 1; k <= 7; k++) {
+      for (const t of Lk.tags[k]) {
+        const b = t.replace(/2$/, '');
+        if (b === 'broken') continue;
+        if (!by.has(b)) by.set(b, []);
+        by.get(b).push(k);
+      }
+    }
+    return ['acts', 'also', 'skip', 'noMHC'].filter((t) => by.has(t)).map((t) => {
+      const ks = by.get(t);
+      const run = ks.length > 2 && ks.every((k, i) => !i || k === ks[i - 1] + 1);
+      const who = ks.length === 1 ? `${ks[0]} ${STEPS[ks[0] - 1].short}` : run ? `${ks[0]}–${ks.at(-1)}` : `${ks.slice(0, -1).join(', ')} and ${ks.at(-1)}`;
+      return { tag: t, who, key: `${t}${ks.join('')}` };
+    });
+  }
+  const statusKey = (Lk) => (E.G.status?.block ? `${Lk.centre}|${tagLines(Lk).map((l) => l.key).join(',')}` : Lk.centre);
+  /** the large wheel's transform, as an attribute (one structure, so a tween interpolates each number and
+   *  its centre travels in a straight line): at home when it leads, else shrunk onto the locator (it has
+   *  faded out by then) */
+  function bigXform(scene) {
+    const W = E.G.W, C = E.G.loc;
+    if (!scene) return { attr: { transform: 'translate(0 0) scale(1)' } };
+    const s = C.R / (W.kind === 'circle' ? W.R : Math.sqrt(W.rx * W.ry));
+    return { attr: { transform: `translate(${fx(C.cx - s * W.cx)} ${fx(C.cy - s * W.cy)}) scale(${fx(s)})` } };
+  }
+
   /** [element, opacity] for every part a state sets, and [element, scale] for the medallions */
   function targets(Lk) {
     const out = [], sc = [];
+    const scene = sceneLed(Lk);
+    out.push([E.big, scene ? 0 : 1], [E.loc, scene ? 1 : 0]);
     for (let k = 1; k <= 7; k++) {
-      const M = E.med[k];
-      for (const [vk, node] of Object.entries(M.emb)) out.push([node, vk === Lk.variant[k] ? Lk.e[k] : 0]);
-      out.push([M.selRing, Lk.sel === k ? 1 : 0]);
+      const M = E.med[k], lit = litOf(Lk, k);
       const isB = Lk.block === k, site = !isB && (Lk.acts.has(k) || Lk.also.has(k));
-      out.push([M.badgeN, isB || site ? 0 : Lk.e[k] < 0.5 ? 0.55 : 1], [M.badgeB, isB ? 1 : 0], [M.badgeD, site ? 1 : 0]);
-      const nameO = Math.max(0.55, Lk.e[k]);
-      out.push([M.nameN, isB ? 0 : nameO], [M.nameB, isB ? 1 : 0]);
-      for (const [tk, node] of Object.entries(M.tags)) out.push([node, Lk.tags[k].includes(tk) ? 1 : 0]);
-      out.push([M.arrow, Lk.arrow(k)], [M.block, isB ? 1 : 0]);
+      out.push([M.medG, lit ? 1 : 0], [M.smallG, lit ? 0 : 1]);
+      // the emblem at the step's strength while its medallion shows; it holds still while the medallion is
+      // hidden (a fade under a medallion being hidden in the same step would read its start as 0)
+      for (const [vk, node] of Object.entries(M.emb)) out.push([node, vk === Lk.variant[k] ? (lit ? Lk.e[k] : 1) : 0]);
+      out.push([M.selRing, Lk.sel === k ? 1 : 0]);
+      out.push([M.badgeN, isB || site ? 0 : 1], [M.badgeB, isB ? 1 : 0], [M.badgeD, site ? 1 : 0]);
+      const grey = idle(Lk, k) ? 0.4 : 1;
+      out.push([M.small3, site ? 0 : grey], [M.smallD, site ? grey : 0]);
+      if (M.labs.size) { const lk = labSpec(Lk, k).key; for (const [key, node] of M.labs) out.push([node, key === lk ? 1 : 0]); }
+      out.push([M.chev, isB ? 0 : Lk.arrow(k)], [M.block, isB ? 1 : 0]);
       sc.push([M.scaleG, Lk.sel === k ? 1.08 : 1, M.origin]);
     }
-    for (const [key, node] of Object.entries(E.centre)) out.push([node, key === Lk.centre ? 1 : 0]);
+    const vk = veilKey(Lk);
+    for (const [key, node] of E.veils) out.push([node, key === vk ? 1 : 0]);
+    const sk = statusKey(Lk);
+    for (const [key, node] of E.status) out.push([node, key === sk ? 1 : 0]);
     for (const [key, node] of Object.entries(E.join)) out.push([node, key === Lk.join ? 1 : 0]);
     for (const [key, node] of E.panels) out.push([node, key === Lk.panel ? 1 : 0]);
-    out.push([E.places, Lk.sel || Lk.block ? 0.7 : 1]);
-    return { out, sc };
+    if (E.zones) out.push([E.zones, Lk.sel || Lk.block ? 0.7 : 1]);
+    return { out, sc, scene };
   }
-  const alphaOf = (el) => (el.style.visibility === 'hidden' ? 0 : el.style.opacity === '' ? 1 : parseFloat(el.style.opacity));
+  // GSAP's autoAlpha reads a part whose ancestor is visibility-hidden, at opacity 1, as starting from 0,
+  // so a seek back to a step would land it at 0. So nothing that fades sits under an ancestor that
+  // autoAlpha hides: the two wheels are hidden with display (and fade by opacity), and the parts inside a
+  // locator medallion or badge (E.inner: emblems, rings, badges) fade by opacity alone, their medallion or
+  // badge doing the hiding.
+  const isWheel = (el) => el === E.big || el === E.loc;
+  const opOf = (el) => (el.style.opacity === '' ? 1 : parseFloat(el.style.opacity));
+  const alphaOf = (el) => (isWheel(el) ? (el.style.display === 'none' ? 0 : opOf(el)) : E.inner.has(el) ? opOf(el) : el.style.visibility === 'hidden' ? 0 : opOf(el));
+  function setShown(el, v) {
+    if (isWheel(el)) { el.style.opacity = String(v); el.style.display = v < 0.01 ? 'none' : 'inline'; }
+    else if (E.inner.has(el)) el.style.opacity = String(Math.round(v * 1000) / 1000);
+    else F.setAlpha(el, v);
+  }
+  /** fade a part to v: a wheel by opacity, shown before it fades in and removed once faded out */
+  function fadePart(tl, el, v0, v, [at, dur]) {
+    if (isWheel(el)) {
+      if (v > v0) tl.set(el, { display: 'inline' }, at);
+      tl.to(el, { opacity: v, duration: dur, ease: FADE }, at);
+      if (v < 0.01) tl.set(el, { display: 'none' }, at + dur);
+    } else if (E.inner.has(el)) tl.to(el, { opacity: v, duration: dur, ease: FADE }, at);
+    else F.fade(tl, el, v, at, { dur, ease: FADE });
+  }
   function setLook(Lk) {
-    const { out, sc } = targets(Lk);
-    for (const [el, v] of out) F.setAlpha(el, v);
+    const { out, sc, scene } = targets(Lk);
+    for (const [el, v] of out) setShown(el, v);
     for (const [el, s, o] of sc) gsap.set(el, { scale: s, svgOrigin: o });
+    gsap.set(E.big, bigXform(scene));
   }
   function reset() { if (!E) return; ensure(); setLook(look(0)); }
+  /** when a part fades: [delay, duration]. The large wheel fades out while it shrinks onto the locator (and
+   *  in while it grows back); the locator comes in as it lands; panels after the wheel's parts. */
+  function timing(el, out) {
+    if (el === E.big) return out ? [0, 0.6] : [0.1, 0.7];
+    if (el === E.loc) return out ? [0, 0.35] : [0.3, 0.5];
+    return out ? [0, 0.35] : [E.panelSet.has(el) ? 0.25 : 0.1, 0.55];
+  }
   function enterStep(tl, i) {
     if (i === 0) return;
     const A = targets(look(i - 1)), B = targets(look(i));
     B.out.forEach(([el, v], j) => {
       const v0 = A.out[j][1];
       if (Math.abs(v - v0) < 1e-3) return;
-      const panel = E.panelSet.has(el);
-      F.fade(tl, el, v, v < v0 ? 0 : panel ? 0.25 : 0.1, { dur: v < v0 ? 0.35 : 0.55, ease: FADE });
+      fadePart(tl, el, v0, v, timing(el, v < v0));
     });
     B.sc.forEach(([el, s, o], j) => { if (s !== A.sc[j][1]) tl.to(el, { scale: s, svgOrigin: o, duration: 0.7, ease: MOVE }, 0); });
+    if (A.scene !== B.scene) tl.to(E.big, { ...bigXform(B.scene), duration: 0.8, ease: MOVE }, 0);
   }
-  // the panels and emblem variants every tour step needs in the current break and preview
+  // the panels, emblem variants, names and status every tour step needs in the current break and preview
   function ensure() {
     if (!E) return;
     for (let i = 0; i < 9; i++) {
       const Lk = look(i);
       if (!E.panels.has(Lk.panel)) drawPanel(E, Lk.panel);
-      for (let k = 1; k <= 7; k++) if (!E.med[k].emb[Lk.variant[k]]) drawEmblem(E, k, Lk.variant[k]);
+      for (let k = 1; k <= 7; k++) {
+        const M = E.med[k];
+        if (!M.emb[Lk.variant[k]]) drawEmblem(E, k, Lk.variant[k]);
+        if (E.G.loc.names) { const s = labSpec(Lk, k); if (!M.labs.has(s.key)) drawLab(E, s); }
+      }
+      const sk = statusKey(Lk);
+      if (!E.status.has(sk)) drawStatus(E, Lk, sk);
+      const vk = veilKey(Lk);
+      if (vk && !E.veils.has(vk)) drawVeil(E, Lk, vk);
     }
+  }
+  /** one set of seven step buttons answers at a time, the set on the wheel that shows; keyboard focus on a
+   *  step of the other moves to the same step once its wheel is drawn */
+  function syncNodes(i = stepper?.index) {
+    if (!E || i == null) return;
+    const scene = sceneLed(look(i));
+    const on = scene ? E.locNodes : E.bigNodes, off = scene ? E.bigNodes : E.locNodes;
+    const had = Object.values(off).find((n) => n.contains(document.activeElement));
+    for (const n of Object.values(off)) { n.setAttribute('class', 'c7-node'); n.setAttribute('tabindex', '-1'); n.setAttribute('aria-hidden', 'true'); }
+    for (const n of Object.values(on)) { n.setAttribute('class', 'cw-node'); n.setAttribute('tabindex', '0'); n.removeAttribute('aria-hidden'); }
+    if (!had) return;
+    const to = on[had.dataset.step], wheel = scene ? E.loc : E.big;
+    let n = 0;
+    const tryFocus = () => {
+      if (!to.isConnected || document.activeElement === to) return;
+      if (wheel.style.display !== 'none') to.focus({ preventScroll: true });
+      else if (++n < 90) requestAnimationFrame(tryFocus);
+    };
+    tryFocus();
   }
 
   // ---------------------------------------------------------------- drawing
   function draw(root, L) {
-    const G = geom(L.name), W = G.W, Lp = loop(W);
-    const e = { root, L, G, Lp, med: {}, centre: {}, join: {}, panels: new Map(), panelSet: new Set(), ids: root.dataset.fkIds };
+    const G = geom(L.name);
+    const e = { root, L, G, med: {}, join: {}, status: new Map(), veils: new Map(), panels: new Map(), panelSet: new Set(), ids: root.dataset.fkIds, bigNodes: {}, locNodes: {}, inner: new Set() };
     E = e;
-    const road = F.g(root), arrows = F.g(root), meds = F.g(root), front = F.g(root);
-    e.places = F.g(root);
+    e.big = F.g(root, { class: 'c7-wheel', transform: 'translate(0 0) scale(1)' });
+    drawBig(e);
+    e.loc = F.g(root, { class: 'c7-locator' });
+    drawLocator(e);
     e.panelLayer = F.g(root, { class: 'c7-panels' });
     e.lazy = F.g(root, { class: 'c7-later' });
-    e.layers = { meds };
-    // ---- the road, coloured by place (ground)
-    const roadTone = { tumor: F.tone('cancer', 'faint').wash, node: F.tone('lymph', 'faint').wash, blood: F.mix(F.tone('rbc', 'faint').wash, INK.plate, 0.25) };
-    for (const [key, a, b] of [['tumor', 3.5, 8], ['node', 1, 2.5], ['blood', 2.5, 3.5]]) {
-      F.el('path', { d: F.polyD(Lp.pts(a, b, 0, 60)), fill: 'none', stroke: roadTone[key], 'stroke-width': W.road, class: 'fk-ground', 'data-fk-ground': '' }, road);
-    }
-    // ---- place names on the road
-    const P = G.place;
-    const spot = (q) => (Array.isArray(q) ? { xy: Lp.at(q[0], q[1]), anchor: q[2] } : { xy: [q.x, q.y], anchor: q.anchor });
-    const capsG = F.g(e.places, { class: 'c7-labels' });   // steps back while a name card is open
-    const plc = (q, str, fill) => { const { xy: [x, y], anchor } = spot(q); F.caps(capsG, x, y + 4, str, { anchor, fill }); };
-    plc(P.tumor, 'Tumor', F.tone('cancer').text);
-    plc(P.node, 'Lymph node', F.tone('lymph').text);
-    plc(P.blood, 'Blood', F.tone('rbc').text);
-    // ---- arrows k → k+1, 7 → 1; the ⊣ after a broken step
-    for (let k = 1; k <= 7; k++) {
-      const p0 = k - 1 + W.half, p1 = k - W.half;
-      const M = (e.med[k] = { emb: {}, tags: {} });
-      M.arrow = F.arrow(arrows, Lp.pts(p0, p1, 0, 16), { color: INK.lead, w: 1.6, head: 7 });
-      // the ⊣ a little way along the arrow, its stem clear of the selected (scaled) medallion's rim (where
-      // the turned phone wheel runs slowly past the bottom, a fixed step along it would tuck under the rim)
-      const stem = G.narrow ? 10 : 14, [mx, my] = Lp.at(k - 1);
-      let pb = p0 + Math.max(0.13, G.blockAt?.[k] ?? 0);
-      while (pb < (p0 + p1) / 2 && Math.hypot(Lp.at(pb)[0] - mx, Lp.at(pb)[1] - my) < W.mr * 1.08 + stem + 4) pb += 0.01;
-      const [x, y] = Lp.at(pb);
-      M.block = blockMark(arrows, { x, y, dir: Lp.tan(pb), len: G.narrow ? 16 : 20, stem });
-    }
-    // ---- the seven steps: medallion buttons
-    for (const s of STEPS) {
-      const k = s.n, [x, y] = Lp.at(k - 1), M = e.med[k];
-      M.x = x; M.y = y; M.origin = `${fx(x)} ${fx(y)}`;
-      const btn = F.g(meds, { class: 'cw-node', 'data-step': k, role: 'button', tabindex: '0', 'aria-label': `Step ${k}, ${s.short}: ${plainText(s.what)}` });
-      M.btn = btn;
-      M.scaleG = F.g(btn);
-      F.el('circle', { cx: x, cy: y, r: W.mr, fill: INK.paper, stroke: INK.frame, 'stroke-width': 1.8 }, M.scaleG);
-      M.selRing = F.el('circle', { cx: x, cy: y, r: W.mr, fill: 'none', stroke: INK.lead, 'stroke-width': 2.6 }, M.scaleG);
-      M.embG = F.g(M.scaleG);
-      drawEmblem(e, k, 'ok');
-      const [bx, by] = F.polar(x, y, W.mr, -135);
-      // the number badge: grey; carmine where the step is broken; drug brown where a treatment acts
-      M.badgeN = F.badge(M.scaleG, bx, by, k, { fill: INK.type2, r: G.narrow ? 9 : 10 });
-      M.badgeB = F.badge(M.scaleG, bx, by, k, { fill: ROLE.brake.lit, r: G.narrow ? 9 : 10 });
-      M.badgeD = F.badge(M.scaleG, bx, by, k, { fill: ROLE.drug.text, r: G.narrow ? 9 : 10 });
-      F.el('circle', { class: 'c7-focus', cx: x, cy: y, r: W.mr + 5, fill: 'none', stroke: INK.type, 'stroke-width': 2 }, btn);
-      ctx.on(btn, 'click', () => stepper?.go(k));
-      ctx.on(btn, 'keydown', (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); stepper?.go(k); } });
-      // the name beside the medallion, and its tags on the lines under it (a treatment's site on the
-      // second line when the step is also broken)
-      const nm = namePos(G, k, x, y);
-      M.nameN = F.text(front, nm.x, nm.y, s.short, 'fk-name', { anchor: nm.anchor, fill: INK.type });
-      M.nameB = F.text(front, nm.x, nm.y, s.short, 'fk-name', { anchor: nm.anchor, fill: ROLE.brake.text });
-      const tag = (str, fill, line = 1) => F.text(front, nm.x, nm.y + line * F.TYPE.glossStep, str, 'fk-gloss', { anchor: nm.anchor, fill });
-      M.tags.broken = tag('broken', ROLE.brake.text);
-      M.tags.skip = tag('not needed', INK.type2);
-      M.tags.noMHC = tag('no MHC needed', INK.type2);
-      for (const line of [1, 2]) {
-        const n = line === 1 ? '' : '2';
-        M.tags[`acts${n}`] = tag('acts here', ROLE.drug.text, line);
-        M.tags[`also${n}`] = tag('also acts here', ROLE.drug.text, line);
-      }
-    }
-    // ---- ready-made killers join at step 4
-    {
-      const M4 = e.med[4];
-      const [jx, jy] = [M4.x + G.join[0], M4.y + G.join[1]];
-      const into = (r) => [F.polar(jx, jy, r, Math.atan2(M4.y - jy, M4.x - jx) / D2R), F.polar(M4.x, M4.y, W.mr + 8, Math.atan2(jy - M4.y, jx - M4.x) / D2R)];
-      const cg = F.g(front), eg = F.g(front);
-      const cw = wrapG(cg, names, 'joinCar', { fill: tx('cd8') });
-      F.carT(cw, { x: jx, y: jy, r: G.narrow ? 12 : 15 });
-      F.arrow(cg, into(G.narrow ? 20 : 24), { color: INK.lead, w: 1.6, head: 7 });
-      F.text(cg, jx + G.joinTxt[0], jy + G.joinTxt[1], 'joins here', 'fk-gloss', { anchor: 'middle', fill: INK.type2 });
-      const ew = wrapG(eg, names, 'joinEng', { fill: ROLE.drug.text, pad: 6 });
-      F.engagerBridge(ew, { x1: jx - 16, y1: jy + 8, x2: jx + 16, y2: jy - 8, h: 8 });
-      F.arrow(eg, into(22), { color: INK.lead, w: 1.6, head: 7 });
-      F.text(eg, jx + G.joinTxt[0], jy + G.joinTxt[1], 'joins here', 'fk-gloss', { anchor: 'middle', fill: INK.type2 });
-      e.join = { car: cg, eng: eg };
-    }
-    // ---- the centre: running, or stalled at step N
-    {
-      const cx = W.cx, cy = G.centreY ?? W.cy;   // a phone's centre text sits above the names at mid-height
-      e.centre.running = F.g(front);
-      F.text(e.centre.running, cx, cy + 6, 'Cycle running', 'fk-head', { anchor: 'middle', fill: INK.type });
-      for (const s of STEPS) {
-        const grp = F.g(front);
-        F.text(grp, cx, cy - 4, `Stalled at step ${s.n}:`, 'fk-head', { anchor: 'middle', fill: ROLE.brake.text });
-        F.text(grp, cx, cy + 18, s.short, 'fk-head', { anchor: 'middle', fill: ROLE.brake.text });
-        e.centre[`stalled${s.n}`] = grp;
-      }
-      // a ready-made or redirected killer previewed over a break at steps 1–3: the cycle is stalled
-      // there, but the killers join after it (step 4), so the wheel does not say they fail
-      for (const n of [1, 2, 3]) {
-        for (const [j, who] of [['car', 'CAR-T cells'], ['eng', 'T-cell engagers']]) {
-          // the second line names who joins (the medallion already says which step broke), so the block
-          // keeps the two-line height the tablet's centre has room for
-          const grp = F.g(front);
-          const y0 = G.narrow ? cy - 14 : cy - 4;   // a phone's two gloss lines start higher
-          F.text(grp, cx, y0, `Stalled at step ${n}:`, 'fk-head', { anchor: 'middle', fill: ROLE.brake.text });
-          F.lines(grp, cx, y0 + 19, G.narrow ? [who, 'join after it'] : [`${who} join after it`], 'fk-gloss', { anchor: 'middle', fill: INK.type2 });
-          e.centre[`stalled${n}${j}`] = grp;
-        }
-      }
-    }
     // ---- the panels every tour step shows with nothing broken or previewed
     drawPanel(e, 'over', e.panelLayer);
     for (let k = 1; k <= 7; k++) drawPanel(e, `s${k}`, e.panelLayer);
@@ -1161,8 +1224,58 @@ export default async function mount(fig, ctx) {
     return e;
   }
 
-  /** a step's name beside its medallion: on its left (l) or right (r) at its height, or under it (b),
-   *  a gap clear of the rim of the selected (scaled) medallion; [side, dx, dy] per step in G.names */
+  /** a step's button: a tap or Enter jumps the tour to the step */
+  function stepButton(p, s) {
+    const btn = F.g(p, { class: 'cw-node', 'data-step': s.n, role: 'button', tabindex: '0', 'aria-label': `Step ${s.n}, ${s.short}: ${plainText(s.what)}` });
+    ctx.on(btn, 'click', () => stepper?.go(s.n));
+    ctx.on(btn, 'keydown', (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); stepper?.go(s.n); } });
+    return btn;
+  }
+
+  /** the large wheel, as the overview shows it: every step lit, the road and its places, arrows that lead,
+   *  and in the hub the status and one turn of the cycle */
+  function drawBig(e) {
+    const G = e.G, W = G.W, Lp = loop(W);
+    const road = F.g(e.big), arrows = F.g(e.big), meds = F.g(e.big), front = F.g(e.big);
+    // the step names and the hub's lines step back under a place's name card, which would cut them
+    const words = F.g(e.big, { class: 'c7-labels' });
+    // ---- the road, coloured by place (ground)
+    const roadTone = { tumor: F.tone('cancer', 'faint').wash, node: F.tone('lymph', 'faint').wash, blood: F.mix(F.tone('rbc', 'faint').wash, INK.plate, 0.25) };
+    for (const [key, a, b] of [['tumor', 3.5, 8], ['node', 1, 2.5], ['blood', 2.5, 3.5]]) {
+      F.el('path', { d: F.polyD(Lp.pts(a, b, 0, 60)), fill: 'none', stroke: roadTone[key], 'stroke-width': W.road, class: 'fk-ground', 'data-fk-ground': '' }, road);
+    }
+    // ---- place names on the road; the lymph node's and the blood's name their places on a tap
+    const plc = (q, str, fill, key) => {
+      const [x, y] = Lp.at(q[0], q[1]);
+      const grp = F.g(front);
+      if (q[3]) F.lines(grp, x, y - 3, str.split(' '), 'fk-caps', { anchor: q[2], fill, lh: 14 });
+      else F.caps(grp, x, y + 4, str, { anchor: q[2], fill });
+      if (key) add(names, grp, key, { fill, pad: 6 });
+    };
+    plc(G.place.tumor, 'Tumor', F.tone('cancer').text);
+    plc(G.place.node, 'Lymph node', F.tone('lymph').text, 'node');
+    plc(G.place.blood, 'Blood', F.tone('rbc').text, 'vessel');
+    // ---- arrows k → k+1, 7 → 1: the cycle, so they lead
+    for (let k = 1; k <= 7; k++) F.arrow(arrows, Lp.pts(k - 1 + W.half, k - W.half, 0, 16), { color: INK.type2, w: 2.2, head: 9 });
+    // ---- the seven steps: medallion buttons, each named beside it
+    for (const s of STEPS) {
+      const k = s.n, [x, y] = Lp.at(k - 1);
+      const btn = (e.bigNodes[k] = stepButton(meds, s));
+      F.el('circle', { cx: x, cy: y, r: W.mr, fill: INK.paper, stroke: INK.frame, 'stroke-width': 1.8 }, btn);
+      emblem(F.g(btn), k, x, y, W.mr / 50, 'ok');
+      const [bx, by] = F.polar(x, y, W.mr, -135);
+      F.badge(btn, bx, by, k, { fill: INK.type2, r: G.narrow ? 9 : 10 });
+      F.el('circle', { class: 'c7-focus', cx: x, cy: y, r: W.mr + 5, fill: 'none', stroke: INK.type, 'stroke-width': 2 }, btn);
+      const nm = namePos(G, k, x, y);
+      F.text(words, nm.x, nm.y, s.short, 'fk-name', { anchor: nm.anchor, fill: INK.type });
+    }
+    // ---- the hub: the status, then one turn (a phone's lines go under the wheel)
+    F.text(words, W.cx, G.hub.y, 'Cycle running', 'fk-head', { anchor: 'middle', fill: INK.type });
+    F.lines(words, W.cx, G.hub.turn, ['One turn: antigen in, killers out;', 'kills can feed another round'], 'fk-gloss', { anchor: 'middle', fill: INK.type2 });
+  }
+
+  /** a step's name beside its large-wheel medallion: on its left (l) or right (r) at its height, or under
+   *  it (b); [side, dx, dy] per step in G.names */
   function namePos(G, k, x, y) {
     const [side, dx = 0, dy = 0] = G.names[k];
     const off = G.W.mr * 1.08 + (G.narrow ? 7 : 9);
@@ -1171,12 +1284,174 @@ export default async function mount(fig, ctx) {
     return { x: x + dx, y: y + off + 11 + dy, anchor: 'middle' };
   }
 
-  function drawEmblem(e, k, variant) {
-    const M = e.med[k], W = e.G.W;
-    const grp = F.g(M.embG, variant === 'ok' ? {} : { 'data-fk-ids': `${e.ids}-e${k}${variant}` });
-    emblem(grp, k, M.x, M.y, W.mr / 50, variant);
-    M.emb[variant] = grp;
+  // where a locator medallion's number badge sits (deg): off the medallion's side away from both of its
+  // chevrons (4 and 5 below, facing the stretch between them), so a chevron or a ⊣ never runs under it
+  const BADGE = { 1: -135, 2: -45, 3: -45, 4: 110, 5: 70, 6: 135, 7: -135 };
+  /** the locator (ch12-resistance's wheel): the road, a chevron or a ⊣ between steps, a medallion for a lit
+   *  step and a number badge for the rest; the places in its hub, the names and tags, the status and the
+   *  joining killers. Names, tags, status and the veil over idle steps are drawn per state as they are
+   *  needed (drawLab, drawStatus, drawVeil). */
+  function drawLocator(e) {
+    const G = e.G, C = G.loc, P = e.loc, small = !!C.small;
+    const ang = (pos) => -90 + (pos * 360) / 7;
+    const at = (pos, dr = 0) => F.polar(C.cx, C.cy, C.R + dr, ang(pos));
+    const pts = (a, b, n = 40) => Array.from({ length: n + 1 }, (_, i) => at(a + ((b - a) * i) / n));
+    e.locPts = pts;
+    const road = F.g(P);
+    e.veilLayer = F.g(P);
+    const arrows = F.g(P), nodes = F.g(P);
+    e.locTxt = F.g(P);
+    e.statusLayer = F.g(P);
+    // ---- the road: its places' pale tones, firm enough to read as a band at this size
+    const roadTone = { tumor: F.mix(F.ramp('cancer').wash, F.tone('cancer', 'context').lit, 0.8), node: F.mix(F.ramp('lymph').wash, F.ramp('lymph').body, 0.75), blood: F.mix(F.ramp('rbc').wash, F.tone('rbc', 'context').lit, 0.7) };
+    for (const [key, a, b] of [['tumor', 3.5, 8], ['node', 1, 2.5], ['blood', 2.5, 3.5]]) {
+      F.el('path', { d: F.polyD(pts(a, b, 60)), fill: 'none', stroke: roadTone[key], 'stroke-width': C.road, class: 'fk-ground', 'data-fk-ground': '' }, road);
+    }
+    // ---- the places, inside the ring toward their arcs (or where C.zones sets them from its centre, clear
+    // of a lit medallion)
+    e.zones = F.g(P);
+    const zr = C.R * 0.42;
+    const zone = (key, pos, lines, entity) => {
+      const at0 = C.zones?.[key] ? [C.cx + C.zones[key][0], C.cy + C.zones[key][1] - 4 + (lines.length - 1) * 7] : F.polar(C.cx, C.cy, zr, ang(pos));
+      F.lines(e.zones, at0[0], at0[1] + 4 - (lines.length - 1) * 7, lines, 'fk-caps', { anchor: 'middle', fill: F.tone(entity).text, lh: 14 });
+    };
+    zone('tumor', 5.75, ['Tumor'], 'cancer');
+    zone('node', 1.75, ['Lymph', 'node'], 'lymph');
+    zone('blood', 3.05, ['Blood'], 'rbc');
+    for (const s of STEPS) {
+      const k = s.n, pos = k - 1, [x, y] = at(pos);
+      const M = (e.med[k] = { x, y, emb: {}, labs: new Map(), origin: `${fx(x)} ${fx(y)}` });
+      // ---- the chevron to the next step, and the ⊣ that stands in its place after a broken step: a bar
+      // across the whole road, its stem along it
+      const [mx, my] = at(pos + 0.5), dir = ang(pos + 0.5) + 90;
+      const hh = small ? 4 : 5, tip = F.polar(mx, my, hh * 0.6, dir);
+      M.chev = F.el('path', { d: F.polyD([F.polar(tip[0], tip[1], hh * 1.5, dir + 150), tip, F.polar(tip[0], tip[1], hh * 1.5, dir - 150)]), fill: 'none', stroke: INK.lead, 'stroke-width': 1.3, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, arrows);
+      M.block = blockMark(arrows, { x: mx, y: my, dir, len: C.road + 8, stem: small ? 8 : 11, w: small ? 3 : 3.4 });
+      // ---- the button: a hit pad at least 44 px across, the medallion and the badge
+      const btn = (e.locNodes[k] = stepButton(nodes, s));
+      F.el('circle', { cx: x, cy: y, r: Math.max(C.mr + 2, 22), fill: 'transparent' }, btn);
+      M.medG = F.g(btn);
+      M.scaleG = F.g(M.medG);
+      F.el('circle', { cx: x, cy: y, r: C.mr, fill: INK.paper, stroke: INK.frame, 'stroke-width': 1.5 }, M.scaleG);
+      M.selRing = F.el('circle', { cx: x, cy: y, r: C.mr, fill: 'none', stroke: INK.lead, 'stroke-width': 2.2 }, M.scaleG);
+      M.embG = F.g(M.scaleG);
+      drawEmblem(e, k, 'ok');
+      // the number badge: grey; carmine where the step is broken; drug brown where a treatment acts
+      const [bx, by] = F.polar(x, y, C.mr, BADGE[k]);
+      M.badgeN = F.badge(M.scaleG, bx, by, k, { fill: INK.type2, r: C.br - 1 });
+      M.badgeB = F.badge(M.scaleG, bx, by, k, { fill: ROLE.brake.lit, r: C.br - 1 });
+      M.badgeD = F.badge(M.scaleG, bx, by, k, { fill: ROLE.drug.text, r: C.br - 1 });
+      for (const n of [M.selRing, M.badgeN, M.badgeB, M.badgeD]) e.inner.add(n);
+      F.el('circle', { class: 'c7-focus', cx: x, cy: y, r: C.mr * 1.08 + 4, fill: 'none', stroke: INK.type, 'stroke-width': 2 }, M.medG);
+      M.smallG = F.g(btn);
+      M.small3 = F.badge(M.smallG, x, y, k, { fill: INK.type3, r: C.br });
+      M.smallD = F.badge(M.smallG, x, y, k, { fill: ROLE.drug.text, r: C.br });
+      e.inner.add(M.small3).add(M.smallD);
+      F.el('circle', { class: 'c7-focus', cx: x, cy: y, r: C.br + 4, fill: 'none', stroke: INK.type, 'stroke-width': 2 }, M.smallG);
+    }
+    // ---- ready-made killers join at step 4
+    {
+      const M4 = e.med[4], r = small ? 10 : 13;
+      const [jx, jy] = [M4.x + C.join[0], M4.y + C.join[1]];
+      const a = Math.atan2(M4.y - jy, M4.x - jx) / D2R;
+      // the arrow from the killer to the medallion (closer on a phone, where the killer stands nearer)
+      const into = (r0) => [F.polar(jx, jy, small ? r0 - 4 : r0, a), F.polar(M4.x, M4.y, C.mr + (small ? 3 : 6), a + 180)];
+      // its words beside it (on a phone, on two lines: the gap between steps 3 and 4 is narrow)
+      const words = (grp) => F.lines(grp, jx + C.joinTxt[0], jy + C.joinTxt[1], C.joinStack ? ['joins', 'here'] : ['joins here'], 'fk-gloss', { fill: INK.type2, lh: 15 });
+      const cg = F.g(P), eg = F.g(P);
+      const cw = wrapG(cg, names, 'joinCar', { fill: tx('cd8') });
+      F.carT(cw, { x: jx, y: jy, r });
+      F.arrow(cg, into(r + 8), { color: INK.lead, w: 1.4, head: 6 });
+      words(cg);
+      const ew = wrapG(eg, names, 'joinEng', { fill: ROLE.drug.text, pad: 6 });
+      F.engagerBridge(ew, { x1: jx - r, y1: jy + r * 0.5, x2: jx + r, y2: jy - r * 0.5, h: small ? 6 : 7 });
+      F.arrow(eg, into(r + 4), { color: INK.lead, w: 1.4, head: 6 });
+      words(eg);
+      e.join = { car: cg, eng: eg };
+    }
+  }
+
+  /** the veil over the idle steps' stretches of road (the plate's colour, half strength), one per state */
+  function drawVeil(e, Lk, key) {
+    const C = e.G.loc, grp = F.g(e.veilLayer);
+    e.veils.set(key, grp);
+    for (const [a, b] of idleRuns(Lk)) F.el('path', { d: F.polyD(e.locPts(a, b, Math.ceil((b - a) * 12))), fill: 'none', stroke: INK.plate, 'stroke-width': C.road + 1, opacity: 0.6, class: 'fk-ground', 'data-fk-ground': '' }, grp);
     if (stepper) F.setAlpha(grp, 0);
+  }
+
+  // the tags under a step's name
+  const TAGS = { broken: ['broken', ROLE.brake.text], skip: ['not needed', INK.type2], noMHC: ['no MHC needed', INK.type2], acts: ['acts here', ROLE.drug.text], also: ['also acts here', ROLE.drug.text] };
+  const tagText = (t) => TAGS[t.replace(/2$/, '')];
+  // where a locator step's name goes: above (t), left (l), right (r), below and right (br) or left (bl)
+  const SIDE = { 1: 't', 2: 'r', 3: 'r', 4: 'br', 5: 'bl', 6: 'l', 7: 'l' };
+  /** a locator step's name with its tags under it, as one state shows them: a lit step in name type
+   *  (carmine where broken; gloss type on a phone, so each name fits beside its step), the rest in gloss
+   *  type, greyed where the step is idle; kept clear of the selected (scaled) medallion */
+  function drawLab(e, s) {
+    const M = e.med[s.k], C = e.G.loc;
+    const grp = F.g(e.locTxt);
+    M.labs.set(s.key, grp);
+    const r = s.lit ? C.mr * 1.08 : C.br, off = r + (C.small ? 6 : 8), n = s.tags.length, side = SIDE[s.k];
+    let lx = M.x, ly = M.y + 5, anchor = 'middle';
+    if (side === 'l') { lx = M.x - off; anchor = 'end'; ly -= 8 * n; }
+    else if (side === 'r') { lx = M.x + off; anchor = 'start'; ly -= 8 * n; }
+    else if (side === 't') ly = M.y - off - 6 - 16 * n;
+    else if (side === 'br') { lx = M.x + r * 0.35; ly = M.y + off + 12; anchor = 'start'; }
+    else { lx = M.x - r * 0.35; ly = M.y + off + 12; anchor = 'end'; }
+    const fill = s.isB ? ROLE.brake.text : s.lit ? INK.type : s.dim ? INK.type3 : INK.type2;
+    const nm = F.text(grp, lx, ly, STEPS[s.k - 1].short, s.lit && !C.small ? 'fk-name' : 'fk-gloss', { anchor, fill });
+    if (s.alpha < 1) nm.setAttribute('opacity', s.alpha);
+    else if (s.dim) nm.setAttribute('opacity', 0.7);
+    s.tags.forEach((t, i) => { const [str, tf] = tagText(t); F.text(grp, lx, ly + 16 * (i + 1), str, 'fk-gloss', { anchor, fill: tf }); });
+    if (stepper) F.setAlpha(grp, 0);
+  }
+
+  /** the status for a state: a line under the locator (desktop), a column beside it (tablet), or centred
+   *  lines under it (phone), where the tagged steps follow, a line per tag */
+  function drawStatus(e, Lk, key) {
+    const G = e.G, grp = F.g(e.statusLayer);
+    e.status.set(key, grp);
+    const m = /^stalled(\d)(car|eng)?$/.exec(Lk.centre);
+    const n = m ? Number(m[1]) : null;
+    const joins = m?.[2] ? `${m[2] === 'car' ? 'CAR-T cells' : 'T-cell engagers'} join after it` : null;
+    if (G.status?.block) {
+      const { x } = G.status;
+      let y = G.status.y;
+      if (!n) F.text(grp, x, y, 'Cycle running', 'fk-name', { anchor: 'middle', fill: INK.type });
+      else F.text(grp, x, y, `Stalled at step ${n}: ${STEPS[n - 1].short}`, 'fk-name', { anchor: 'middle', fill: ROLE.brake.text });
+      if (joins) F.text(grp, x, (y += 17), joins, 'fk-gloss', { anchor: 'middle', fill: INK.type2 });
+      // a line per tag: "7 Killing: acts here"
+      for (const ln of tagLines(Lk)) {
+        const [str, fill] = TAGS[ln.tag];
+        F.text(grp, x, (y += 17), [[`${ln.who}: `, null, INK.type2], [str, null, fill]], 'fk-gloss', { anchor: 'middle' });
+      }
+    } else if (G.status) {
+      const { x, y } = G.status;
+      if (!n) F.text(grp, x, y, 'Cycle running', 'fk-head', { anchor: 'middle', fill: INK.type });
+      else {
+        F.text(grp, x, y, `Stalled at step ${n}: ${STEPS[n - 1].short}`, 'fk-head', { anchor: 'middle', fill: ROLE.brake.text });
+        if (joins) F.text(grp, x, y + 22, joins, 'fk-gloss', { anchor: 'middle', fill: INK.type2 });
+      }
+    } else {
+      const C = G.side, x = C.x;
+      let y = C.y;
+      if (!n) F.text(grp, x, y + 8, 'Cycle running', 'fk-name', { fill: INK.type });
+      else {
+        F.text(grp, x, y, `Stalled at step ${n}:`, 'fk-gloss', { fill: INK.type2 });
+        F.text(grp, x, (y += 19), STEPS[n - 1].short, 'fk-name', { fill: ROLE.brake.text });
+        if (joins) { const ls = F.wrap(joins, C.chars); F.lines(grp, x, (y += 19), ls, 'fk-gloss', { fill: INK.type2 }); }
+      }
+    }
+    if (stepper) F.setAlpha(grp, 0);
+  }
+
+  function drawEmblem(e, k, variant) {
+    const M = e.med[k], C = e.G.loc;
+    const grp = F.g(M.embG, variant === 'ok' ? {} : { 'data-fk-ids': `${e.ids}-e${k}${variant}` });
+    emblem(grp, k, M.x, M.y, (C.mr / 50) * 0.94, variant);
+    M.emb[variant] = grp;
+    e.inner.add(grp);
+    if (stepper) grp.style.opacity = '0';
   }
 
   function drawPanel(e, key, parent = e.lazy) {
@@ -1184,12 +1459,13 @@ export default async function mount(fig, ctx) {
     const grp = F.g(parent, { class: `c7-panel c7-panel-${key}`, 'data-fk-ids': `${e.ids}-p${key}` });
     e.panels.set(key, grp);
     e.panelSet.add(grp);
-    if (key === 'over') overviewPanel(grp, G);
-    else {
+    // the overview has no panel: the wheel alone leads
+    if (key !== 'over') {
       const spec = PANELS[key];
-      const T = { k: Pn.k, X: (u) => Pn.ox + u * Pn.k, Y: (v) => Pn.oy + v * Pn.k, S: (r) => r * Pn.k };
+      const dy = Pn.dy?.[key] || 0;   // a phone panel under more status lines sits lower
+      const T = { k: Pn.k, X: (u) => Pn.ox + u * Pn.k, Y: (v) => Pn.oy + dy + v * Pn.k, S: (r) => r * Pn.k };
       const sceneG = F.g(grp), labG = F.g(grp, { class: 'c7-labels' });
-      F.caps(labG, Pn.head[0], Pn.head[1], spec.head, { fill: INK.type2 });   // steps back with the labels under a name card
+      F.caps(labG, Pn.head[0], Pn.head[1] + dy, spec.head, { fill: INK.type2 });   // steps back with the labels under a name card
       const res = spec.scene(sceneG, T, names, G.name) || { pts: {} };
       for (const [[x, y], str, fill, anchor] of res.caps || []) F.caps(labG, x, y, str, { anchor: anchor || 'middle', fill });
       if (Pn.mode === 'side') {
@@ -1216,7 +1492,7 @@ export default async function mount(fig, ctx) {
           const f = folds(lb.to);
           return { name: lb.name, gloss: lb.gloss.join(' ') + (f ? `.${f}` : ''), nameFill: lb.fill };
         });
-        let ky = F.key(labG, Pn.key[0], Pn.key[1], items, { chars: Pn.chars, gap: 8 });
+        let ky = F.key(labG, Pn.key[0], Pn.key[1] + dy, items, { chars: Pn.chars, gap: 8 });
         for (const lb of spec.labels.filter((l) => l.note && !l.foot)) {
           F.text(labG, Pn.key[0], ky, lb.name, 'fk-name', { fill: lb.fill });
           const ls = F.wrap(lb.gloss.join(' '), Pn.chars + 4);
@@ -1229,58 +1505,34 @@ export default async function mount(fig, ctx) {
     return grp;
   }
 
-  /** the overview: where each step happens, and one turn of the wheel */
-  function overviewPanel(p, G) {
-    const O = G.overview, narrow = G.name !== 'desktop';
-    F.caps(p, G.panel.head[0], G.panel.head[1], 'Where each step happens', { fill: INK.type2 });
-    const rows = [
-      { sign: (q, x, y) => { const w = wrapG(q, names, 'cancer', { fill: tx('cancer') }); F.cancerCell(w, { x, y, r: narrow ? 17 : 22, seed: 2, emph: 'context' }); }, name: 'Tumor', fill: F.tone('cancer').text, gloss: ['Steps 1, 5, 6 and 7;', 'step 2 starts here'] },
-      { sign: (q, x, y) => { const w = wrapG(q, names, 'node', { fill: tx('lymph') }); F.lymphNodeIcon(w, { x, y, rx: narrow ? 22 : 28, ry: narrow ? 15 : 20, dc: true }); }, name: 'Lymph node', fill: F.tone('lymph').text, gloss: ['Step 2 ends here;', 'step 3'] },
-      { sign: (q, x, y) => { const w = wrapG(q, names, 'vessel', { fill: tx('endothelium') }); F.vessel(w, { x, y, rx: narrow ? 17 : 22, ry: narrow ? 17 : 22, wall: narrow ? 5 : 6, rbc: 2 }); }, name: 'Blood', fill: F.tone('rbc').text, gloss: ['Step 4'] },
-    ];
-    rows.forEach((r, i) => {
-      const y = O.y + i * O.row;
-      r.sign(p, O.x + 26, y);
-      F.label(p, { x: O.x + 64, y: y - 4, name: r.name, gloss: r.gloss, fill: r.fill });
-    });
-    // one turn: antigen in, killers out; kills can feed another round
-    const tx0 = O.turnX ?? O.x, ty = O.turn + (narrow ? 0 : 0);
-    F.caps(p, tx0, ty - (narrow ? 22 : 34), 'One turn', { fill: INK.type2 });
-    const y = ty + (narrow ? 22 : 30), sp = narrow ? 0.78 : 1;
-    const X = (u) => tx0 + u * sp;
-    const dw = wrapG(p, names, 'dying', { fill: tx('cancer') });
-    F.cancerCell(dw, { x: X(26), y, r: 18 * sp, seed: 6, state: 'apoptotic' });
-    F.danger(dw, { x: X(48), y: y - 16 * sp, r: 5 });
-    F.arrow(p, [[X(58), y], [X(104), y]], { w: 1.4, head: 6 });
-    const cw = wrapG(p, names, 'clone', { fill: tx('cd8') });
-    F.tCell(cw, { x: X(134), y, r: 16 * sp, kind: 'cd8', state: 'dividing', ang: -30 });
-    F.arrow(p, [[X(162), y], [X(206), y]], { w: 1.4, head: 6 });
-    const kw = wrapG(p, names, 'killed', { fill: tx('cancer') });
-    F.cancerCell(kw, { x: X(250), y: y + 2, r: 22 * sp, seed: 6, state: 'apoptotic' });
-    const tw = wrapG(p, names, 'tcell', { fill: tx('cd8') });
-    F.tCell(tw, { x: X(222), y: y - 12 * sp, r: 11 * sp, state: 'activated', polarity: 20 });
-    F.lines(p, tx0, y + (narrow ? 42 : 52), narrow ? ['Antigen in, killers out;', 'kills can feed another round'] : ['Antigen in, killers out; kills can feed', 'another round'], 'fk-gloss', { fill: INK.type2 });
-  }
-
   // ---------------------------------------------------------------- break and preview changes
-  function finishTrans() { if (trans) { trans.progress(1); trans.kill(); trans = null; } }
+  // progress(1) runs the timeline's onComplete, which clears `trans`: hold it apart before ending it
+  function finishTrans() { const t = trans; trans = null; if (t) { t.progress(1); t.kill(); } }
   /** apply a change to the break or the preview: rebuild the tour for it and fade from what was shown */
   function change(mut) {
     names.hide();
     finishTrans();
-    // what is on screen now (parts drawn for the new state start hidden)
+    // what is on screen now (parts drawn for the new state start hidden), and where the large wheel stands
     const before = new Map(E ? targets(look(stepper.index)).out.map(([el]) => [el, alphaOf(el)]) : []);
+    const x0 = E ? sceneLed(look(stepper.index)) : null;
     mut();
     ensure();
     stepper.rebuild();
+    syncNodes();
     renderCard();
     if (ctx.reducedMotion || !E) { names.sync(); return; }
     trans = gsap.timeline({ onComplete: () => { trans = null; names.sync(); } });
-    for (const [el] of targets(look(stepper.index)).out) {
+    const now = targets(look(stepper.index));
+    for (const [el] of now.out) {
       const a0 = before.has(el) ? before.get(el) : 0, a1 = alphaOf(el);
       if (Math.abs(a1 - a0) < 1e-3) continue;
-      F.setAlpha(el, a0);
-      F.fade(trans, el, a1, a1 < a0 ? 0 : E.panelSet.has(el) ? 0.2 : 0.08, { dur: a1 < a0 ? 0.3 : 0.5, ease: FADE });
+      setShown(el, a0);
+      fadePart(trans, el, a0, a1, timing(el, a1 < a0));
+    }
+    // the wheels trade places: the large one shrinks onto the locator, or grows back from it
+    if (x0 !== null && x0 !== now.scene) {
+      gsap.set(E.big, bigXform(x0));
+      trans.to(E.big, { ...bigXform(now.scene), duration: 0.8, ease: MOVE }, 0);
     }
     if (!trans.duration()) { trans.kill(); trans = null; names.sync(); }
   }
@@ -1419,7 +1671,7 @@ export default async function mount(fig, ctx) {
     names,
     svg: { interactive: true, label: 'Figure 7.3: the cancer-immunity cycle, where tumors break it and where treatments act' },
     draw: (root, L) => { draw(root, L); },
-    onLayout: () => { names.hide(); finishTrans(); stepper?.rebuild(); names.sync(); },
+    onLayout: () => { names.hide(); finishTrans(); stepper?.rebuild(); syncNodes(); names.sync(); },
   });
 
   const LABELS = ['Overview', ...STEPS.map((s) => `${s.n} · ${s.short}`), 'Your turn'];
@@ -1431,6 +1683,7 @@ export default async function mount(fig, ctx) {
       names.hide();
       finishTrans();
       renderCard();
+      syncNodes(i);
       nameNow.textContent = LABELS[i] || '';
       // the stepper announced "Step i+1 of 9"; say the step's own words instead (last write wins)
       if (!info.initial && ctx.steps[i]) ctx.announce(i === 0 ? `Overview. ${ctx.steps[i].text}` : ctx.steps[i].text);
@@ -1445,6 +1698,7 @@ export default async function mount(fig, ctx) {
   nameNow.textContent = LABELS[stepper.index] || '';
   ctx.controls.append(card, tray);
   renderCard();
+  syncNodes();
   let wasCompact = ctx.compact;
   ctx.onResize(({ compact }) => { if (compact !== wasCompact) { wasCompact = compact; renderCard(); } });
 

@@ -176,11 +176,13 @@ function geom(name) {
     const W = { x: 456, y: 52, w: 672, h: 564 };
     return {
       name, wide: true,
-      anat: { s: 20, H: [300, 318], th: 55, X: 868, sizes: 606, heads: [[300, 40], [868, 40]] },
+      // the chains sit high and wide, so the ring round them leaves no room above it: their name card opens below
+      anat: { s: 24, H: [330, 310], th: 55, X: 914, chainsY: 248, cs: 18, lightY: 92, heavyY: 470, sizes: 606, heads: [[330, 40], [914, 40]] },
       block: {
         cell: { x: 220, y: 650, r: 214, sides: 7, seed: 8 }, contact: -84, vr: 22, leave: [112, 236], recSpan: 50,
         W, s: 14, hx: [W.x + 170, W.x + 400], cellBand: 62, lx: W.x + 528, count: [W.x + 22, W.y + 54],
-        lab: { moves: [32, 150], cant: [292, 330], cellCaps: [24, 452], inside: [330, 316], inV: [300, 548] },
+        // "Can't attach" stands left of the lens's connector, its leader dropping onto the virus's upper side
+        lab: { moves: [32, 150], cant: [226, 322], cantTo: [0.5, -0.85], cellCaps: [24, 452], inside: [330, 316], inV: [300, 548] },
       },
       flag: {
         mac: [236, 148, 90], bact: { x: 222, y: 316, len: 178, w: 64, ang: -10 }, cancer: [226, 352, 86],
@@ -192,12 +194,12 @@ function geom(name) {
         bact: { x: 222, y: 296, len: 334, w: 122, ang: -8 }, cancer: [222, 296, 118],
         W, s: 12, lone: W.x + 92, cluster: [W.x + 236, W.x + 352, W.x + 468], then: W.x + 590, yB: W.y + W.h - 86,
         heads: W.y + 28, thenPic: { at: [104, 540], lab: [184, 520] },
-        lab: { cluster: [32, 112], caps: [222, 430] },
+        lab: { cluster: [32, 112], caps: [222, 430], drug: [24, 414, 145] },
       },
       nk: {
-        tgt: [232, 468, 104], nkR: 60, W, s: 13, hx: [W.x + 110, W.x + 276, W.x + 442], yN: W.y + 86, lx: W.x + 528,
-        count: [W.x + W.w - 172, W.y + 54], then: { dead: [82, 106, 52], nk: [184, 86, 30], lab: [236, 82] },
-        lab: { mhc: [336, 590, 'start', 70], moves: [356, 230, 'start'] },
+        tgt: [232, 330, 104], nkR: 60, W, s: 13, hx: [W.x + 110, W.x + 276, W.x + 442], yN: W.y + 86, lx: W.x + 528,
+        count: [W.x + W.w - 172, W.y + 54], then: { dead: [82, 548, 52], nk: [184, 528, 30], lab: [236, 524] },
+        lab: { mhc: [16, 300, 'start', 200], moves: [304, 72, 'start'] },
       },
     };
   }
@@ -205,7 +207,8 @@ function geom(name) {
     const W = { x: 16, y: 380, w: 568, h: 420 };
     return {
       name, wide: false,
-      anat: { s: 14, H: [300, 296], th: 54, X: 300, chainsY: 640, cs: 11, sizes: 852, heads: [[300, 34], [300, 492]] },
+      // the chains' name card opens above them, between the antibody's stem and the ring: the headings stand at the left
+      anat: { s: 15, H: [300, 284], th: 54, X: 300, chainsY: 646, cs: 10, lightY: 543, heavyY: 769, sizes: 852, heads: [[16, 30], [16, 500]], headAnchor: 'start', dy: -12 },
       block: {
         cell: { x: 300, y: 252, r: 110, sides: 7, seed: 8 }, contact: -90, vr: 20, leave: [130, 76], recSpan: 50,
         W, s: 11, hx: [W.x + 150, W.x + 340], cellBand: 50, lx: W.x + 448, count: [16, 848],
@@ -220,11 +223,11 @@ function geom(name) {
       complement: {
         bact: { x: 250, y: 170, len: 300, w: 110, ang: -8 }, cancer: [250, 176, 100],
         W: { x: 16, y: 350, w: 568, h: 470 }, s: 10, lone: 16 + 70, cluster: [16 + 186, 16 + 284, 16 + 382], then: 16 + 486, yB: 350 + 470 - 72,
-        heads: 350 + 26, thenPic: { at: [86, 852], lab: [160, 842] },
-        lab: { cluster: [16, 40], caps: [250, 300] },
+        heads: 350 + 26, thenPic: { at: [86, 851], lab: [160, 842], r: 25, len: 88, w: 20, sp: [46, 21] },
+        lab: { cluster: [16, 40], caps: [250, 300], drug: [16, 148, -160] },
       },
       nk: {
-        tgt: [210, 262, 78], nkR: 52, W, s: 11, hx: [W.x + 100, W.x + 250, W.x + 400], yN: W.y + 76, lx: W.x + 486,
+        tgt: [210, 262, 78], nkR: 52, W, s: 11, hx: [W.x + 100, W.x + 250, W.x + 400], yN: W.y + 76, lx: W.x + 464,
         count: [16, 848], then: { dead: [440, 150, 46], nk: [538, 128, 26], lab: [400, 232] },
         lab: { mhc: [304, 332, 'start', 30], moves: [400, 92, 'start'] },
       },
@@ -233,7 +236,7 @@ function geom(name) {
   const W = { x: 8, y: 356, w: 312, h: 384 };
   return {
     name, wide: false, compact: true,
-    anat: { s: 11, H: [164, 252], th: 52, X: 164, chainsY: 560, cs: 10.4, sizes: 812, heads: [[16, 30], [16, 438]] },
+    anat: { s: 11, H: [164, 252], th: 52, X: 164, chainsY: 560, cs: 10.4, lightY: 474, heavyY: 708, sizes: 812, heads: [[16, 30], [16, 438]], headAnchor: 'start' },
     block: {
       cell: { x: 164, y: 232, r: 92, sides: 7, seed: 8 }, contact: -90, vr: 16, leave: [64, 92], recSpan: 50,
       W, s: 9, hx: [W.x + 100], cellBand: 46, lx: W.x + 190, count: [16, 790],
@@ -250,12 +253,15 @@ function geom(name) {
       W: { x: 8, y: 284, w: 312, h: 296 }, W2: { x: 8, y: 654, w: 312, h: 150 }, s: 8,
       lone: 8 + 46, cluster: [8 + 136, 8 + 204, 8 + 272], then: null, yB: 284 + 296 - 40,
       heads: null, verdicts: { y: 604, x: [16, 176] }, thenPic: { at: [70, 856], lab: [130, 844] },
-      lab: { cluster: [16, 40], caps: [164, 262] },
+      // with a drug, its name takes the upper left (a lone Y left of the lens's connector) and the cluster's the upper right
+      lab: { cluster: [16, 40], caps: [164, 262], drug: [16, 48, -160], clusterDrug: [312, 48, 'end'] },
     },
     nk: {
       tgt: [164, 236, 72], nkR: 46, W, s: 9, hx: [W.x + 56, W.x + 154], yN: W.y + 56, lx: W.x + 212,
       count: [16, 790], then: { dead: [64, 848, 38], nk: [142, 834, 22], lab: [180, 830] },
-      lab: { mhc: [320, 292, 'end', 30], moves: [320, 64, 'end'] },
+      // MHC class I left of the cell, clear of the lens's connectors; its leader leaves the label's lower left,
+      // so it passes under the viral proteins next to the pin
+      lab: { mhc: [16, 164, 'start', 200, [40, 190]], moves: [320, 64, 'end'] },
     },
   };
 }
@@ -560,6 +566,16 @@ function count(p, x, y, n, gloss, fill) {
 }
 /** a "Then" label: name over glosses, no leader */
 const thenLabel = (p, [x, y], name, gloss, fill) => F.label(p, { x, y, name, gloss, fill }).grp;
+/** the on-stage name of a drug antibody (FIGURE-AUDIT §4 rule 9), its leader ending on the dark hinge or stem */
+const drugLabel = (p, x, y, to, narrow = false, anchor = 'start', via = null, dot = true) => F.label(p, { x, y, anchor, name: 'Drug antibody', gloss: narrow ? ['marked by its', 'dark hinge'] : ['marked by its dark hinge'], fill: ROLE.drug.text, to, via, dot });
+/** a target's surface antigen in a lens: context, its head kept a pale lavender so it still reads as the
+ *  epitope of the Anatomy (the kit's antigen draws its stalk first, its head last) */
+function targetAntigen(p, o) {
+  const a = F.antigen(p, { ...o, labels: false });
+  const parts = [...a.grp.children];
+  parts.forEach((c, i) => c.setAttribute('opacity', i === parts.length - 1 ? 0.62 : F.EMPH.context));
+  return a;
+}
 
 // ------------------------------------------------------------------ CSS
 const CSS = `
@@ -729,8 +745,8 @@ export default async function mount(fig, ctx) {
     const A = G.anat, s = A.s, th = A.th, Hh = A.H;
     // the part labels step back while a name card is open; the headings and the sizes strip stay
     const art = g(root), stay = g(root), labs = g(root, { class: 'abx-labs' });
-    F.caps(stay, ...A.heads[0], 'One antibody (IgG)', { anchor: G.compact ? 'start' : 'middle', fill: AB });
-    F.caps(stay, ...A.heads[1], 'Its four chains', { anchor: G.compact ? 'start' : 'middle', fill: AB });
+    F.caps(stay, ...A.heads[0], 'One antibody (IgG)', { anchor: A.headAnchor || 'middle', fill: AB });
+    F.caps(stay, ...A.heads[1], 'Its four chains', { anchor: A.headAnchor || 'middle', fill: AB });
     const abG = g(art);
     const ab = igg(abG, { at: Hh, s, k: 1, fab1: -th, fab2: th, fc: 180, variant: 'antibody' });
     cdrTips(abG, { at: Hh, s, k: 1, fab1: -th, fab2: th });
@@ -763,28 +779,31 @@ export default async function mount(fig, ctx) {
 
     // labels round the IgG
     const lab = (o) => F.label(labs, o);
+    // the two glosses the caption already gives in full (gene rearrangement; the heavy chains' lower
+    // constant regions) say on the stage only what the part is and does
     if (G.name === 'desktop') {
-      lab({ x: 300, y: 84, anchor: 'middle', name: 'Variable regions', gloss: ['identical tips; shaped by gene', 'rearrangement (and later mutation)'], fill: AB, to: [[t1[0] + 10, t1[1] + 8], [t2[0] - 10, t2[1] + 8]] });
-      lab({ x: 32, y: 104, name: 'Epitope', gloss: ['the shape each tip fits;', 'one copy per tip'], fill: ROLE.antigen.text, to: [ep[0].c[0] - er * 0.6, ep[0].c[1] - er * 0.5] });
-      lab({ x: 32, y: 330, name: 'Fab arm', gloss: ['VH + CH1 beside', 'VL + CL'], fill: AB, to: [ab.at.fab1[0] - 40, ab.at.fab1[1] + 18] });
-      lab({ x: 392, y: 370, name: 'Hinge', gloss: ['flexible; two strands,', 'joined by disulfide bonds'], fill: AB, to: [Hh[0] + 0.4 * s, Hh[1] + 0.1 * s] });
-      lab({ x: 392, y: 456, name: 'Fc region', gloss: ['the heavy chains’ lower', 'constant regions: Fc receptors', 'and complement bind here'], fill: AB, to: [Hh[0] + 50, Hh[1] + 150] });
+      lab({ x: Hh[0], y: 84, anchor: 'middle', name: 'Variable regions', gloss: ['the binding site, at both tips; identical'], fill: AB, to: [[t1[0] + 0.5 * s, t1[1] + 0.4 * s], [t2[0] - 0.5 * s, t2[1] + 0.4 * s]] });
+      lab({ x: 32, y: 56, name: 'Epitope', gloss: ['the shape each tip fits;', 'one copy per tip'], fill: ROLE.antigen.text, to: [ep[0].c[0] - er * 0.6, ep[0].c[1] - er * 0.5] });
+      lab({ x: 32, y: 340, name: 'Fab arm', gloss: ['VH + CH1 beside', 'VL + CL'], fill: AB, to: [ab.at.fab1[0] - 2 * s, ab.at.fab1[1] + 0.9 * s] });
+      lab({ x: 418, y: 352, name: 'Hinge', gloss: ['flexible; two strands,', 'joined by disulfide bonds'], fill: AB, to: [Hh[0] + 0.4 * s, Hh[1] + 0.1 * s] });
+      lab({ x: 418, y: 456, name: 'Fc region', gloss: ['the stem: Fc receptors', 'and complement bind here'], fill: AB, to: [Hh[0] + 2.5 * s, Hh[1] + 7.5 * s] });
     } else if (G.name === 'tablet') {
-      lab({ x: 300, y: 74, anchor: 'middle', name: 'Variable regions', gloss: ['identical tips; shaped by gene', 'rearrangement (and later mutation)'], fill: AB, to: [[t1[0] + 8, t1[1] + 6], [t2[0] - 8, t2[1] + 6]] });
+      lab({ x: 300, y: 74, anchor: 'middle', name: 'Variable regions', gloss: ['the binding site, at both tips; identical'], fill: AB, to: [[t1[0] + 0.5 * s, t1[1] + 0.4 * s], [t2[0] - 0.5 * s, t2[1] + 0.4 * s]] });
       lab({ x: 16, y: 112, name: 'Epitope', gloss: ['the shape each tip fits;', 'one copy per tip'], fill: ROLE.antigen.text, to: [ep[0].c[0] - er * 0.6, ep[0].c[1] - er * 0.5] });
-      lab({ x: 16, y: 300, name: 'Fab arm', gloss: ['VH + CH1 beside', 'VL + CL'], fill: AB, to: [ab.at.fab1[0] - 28, ab.at.fab1[1] + 13] });
-      lab({ x: 380, y: 330, name: 'Hinge', gloss: ['flexible; two strands,', 'joined by disulfide bonds'], fill: AB, to: [Hh[0] + 0.4 * s, Hh[1] + 0.1 * s] });
-      lab({ x: 380, y: 398, name: 'Fc region', gloss: ['the heavy chains’ lower', 'constant regions: Fc receptors', 'and complement bind here'], fill: AB, to: [Hh[0] + 36, Hh[1] + 104] });
+      const dy = A.dy || 0;
+      lab({ x: 16, y: 308 + dy, name: 'Fab arm', gloss: ['VH + CH1 beside', 'VL + CL'], fill: AB, to: [ab.at.fab1[0] - 2 * s, ab.at.fab1[1] + 0.9 * s] });
+      lab({ x: 386, y: 334 + dy, name: 'Hinge', gloss: ['flexible; two strands,', 'joined by disulfide bonds'], fill: AB, to: [Hh[0] + 0.4 * s, Hh[1] + 0.1 * s] });
+      lab({ x: 386, y: 408 + dy, name: 'Fc region', gloss: ['the stem: Fc receptors', 'and complement bind here'], fill: AB, to: [Hh[0] + 2.5 * s, Hh[1] + 7.5 * s] });
     } else {
-      lab({ x: 164, y: 62, anchor: 'middle', name: 'Variable regions', gloss: ['identical tips, shaped by', 'rearrangement (and mutation)'], fill: AB, to: [[t1[0] + 6, t1[1] + 5], [t2[0] - 6, t2[1] + 5]] });
+      lab({ x: 164, y: 62, anchor: 'middle', name: 'Variable regions', gloss: ['the binding site, at', 'both tips; identical'], fill: AB, to: [[t1[0] + 6, t1[1] + 5], [t2[0] - 6, t2[1] + 5]] });
       lab({ x: 16, y: 328, name: 'Fab arm', gloss: ['VH + CH1', 'beside VL + CL'], fill: AB, to: [ab.at.fab1[0] - 18, ab.at.fab1[1] + 10] });
       lab({ x: 206, y: 278, name: 'Hinge', gloss: ['flexible; two', 'bonded strands'], fill: AB, to: [Hh[0] + 0.4 * s, Hh[1] + 0.1 * s] });
-      lab({ x: 206, y: 338, name: 'Fc region', gloss: ['the heavy chains’', 'lower constant', 'regions'], fill: AB, to: [Hh[0] + 26, Hh[1] + 76] });
+      lab({ x: 206, y: 338, name: 'Fc region', gloss: ['the stem: Fc', 'receptors and', 'complement', 'bind here'], fill: AB, to: [Hh[0] + 26, Hh[1] + 76] });
     }
 
     // the four chains, pulled apart: two heavy chains (tip to stem base), a light chain beside each arm
     const cs = A.cs || s;
-    const X = A.X, Y = G.name === 'desktop' ? 318 : A.chainsY, sep = 0.9 * cs, dx = 1.7 * cs;
+    const X = A.X, Y = A.chainsY, sep = 0.9 * cs, dx = 1.7 * cs;
     const chainsG = g(art);
     const hA = heavyChain(chainsG, { H: [X - dx, Y], a: -th, fcX: X - dx, s: cs, side: 1 });
     const hB = heavyChain(chainsG, { H: [X + dx, Y], a: th, fcX: X + dx, s: cs, side: -1 });
@@ -793,16 +812,13 @@ export default async function mount(fig, ctx) {
     const rC = hotRec(chainsG, 'chains'); rC.hot = 'chains';
     const heavyAt = [[hA.at.ch3[0], hA.at.ch3[1] - 6], [hB.at.ch3[0], hB.at.ch3[1] - 6]];
     const lightAt = [[lA.at.tip[0] + 0.3 * cs, lA.at.tip[1] + 1.0 * cs], [lB.at.tip[0] - 0.3 * cs, lB.at.tip[1] + 1.0 * cs]];
-    if (G.name === 'desktop') {
-      lab({ x: X, y: 560, anchor: 'middle', name: 'Heavy chains ×2', gloss: ['each runs from a tip to the stem’s base;', 'the Fc is heavy chain only'], fill: AB, to: heavyAt });
-      lab({ x: X, y: 84, anchor: 'middle', name: 'Light chains ×2', gloss: ['one lines each arm'], fill: AB, to: lightAt });
-    } else if (G.name === 'tablet') {
-      lab({ x: X, y: 530, anchor: 'middle', name: 'Light chains ×2', gloss: ['one lines each arm'], fill: AB, to: lightAt });
-      lab({ x: X, y: 776, anchor: 'middle', name: 'Heavy chains ×2', gloss: ['each runs from a tip to the stem’s', 'base; the Fc is heavy chain only'], fill: AB, to: heavyAt });
-    } else {
-      lab({ x: 164, y: 474, anchor: 'middle', name: 'Light chains ×2', gloss: ['one lines each arm'], fill: AB, to: lightAt });
-      lab({ x: 164, y: 708, anchor: 'middle', name: 'Heavy chains ×2', gloss: ['tip to the stem’s base;', 'the Fc is heavy chain only'], fill: AB, to: heavyAt });
-    }
+    // the light chains' leaders run round the outside of each heavy chain's VH, at every width
+    const vy = Math.max(lA.at.tip[1] - 5.5 * cs, A.lightY - 5);   // never above the leader's start
+    const via = [[[lA.at.tip[0] + 0.8 * cs, vy]], [[lB.at.tip[0] - 0.8 * cs, vy]]];
+    lab({ x: X, y: A.lightY, anchor: 'middle', name: 'Light chains ×2', gloss: ['one lines each arm'], fill: AB, to: lightAt, via });
+    const heavyGloss = G.name === 'desktop' ? ['each runs from a tip to the stem’s base;', 'the Fc is heavy chain only']
+      : G.name === 'tablet' ? ['each runs from a tip to the stem’s base; the Fc is heavy chain only'] : ['tip to the stem’s base;', 'the Fc is heavy chain only'];
+    lab({ x: X, y: A.heavyY, anchor: 'middle', name: 'Heavy chains ×2', gloss: heavyGloss, fill: AB, to: heavyAt });
 
     // real sizes: what "Not to scale" stands for
     const sz = g(art);
@@ -834,7 +850,8 @@ export default async function mount(fig, ctx) {
     const sc = script();
     // cell scale: a body cell (context) with entry receptors on its upper edge
     const cell = F.healthyCell(back, { x: B.cell.x, y: B.cell.y, r: B.cell.r, sides: B.cell.sides, seed: B.cell.seed, emph: 'context' });
-    const recs = g(back);
+    // with antibodies the entry receptors are idle: context, as in the window
+    const recs = g(back, withAb ? { opacity: F.EMPH.context } : {});
     for (let a = B.contact - B.recSpan; a <= B.contact + B.recSpan + 0.01; a += B.recSpan / 5) { const [x, y, n] = cell.edge(a, 0); entryPin(recs, { x, y, ang: n }); }
     nm(cell.grp, 'body', 'body', { fill: T('healthy') });
     nmEach(recs, 'entry', 'entry', { fill: ROLE.ink.text, pad: 6 });
@@ -864,7 +881,8 @@ export default async function mount(fig, ctx) {
       sc.path(away, off(start), [[...off(at), 0.1, 1.2], [0, 0, 2.4, 1.1]]);
       sc.appear(ghost, 2.4, 0.4, 0.3).appear(arr, 2.9, 0.4);
       const lm = F.label(labs, { x: B.lab.moves[0], y: B.lab.moves[1], name: 'Moves on', gloss: ['coated virus'], fill: T('virus'), to: [B.leave[0] - vr * 0.6, B.leave[1] - vr - coat * 0.2] });
-      const lc = F.label(labs, { x: B.lab.cant[0], y: B.lab.cant[1], name: 'Can’t attach', gloss: ['or get in'], fill: HOT, to: [at[0] + vr * 0.9, at[1] + vr * 0.5] });
+      const [ku, kv] = B.lab.cantTo || [0.9, 0.5];
+      const lc = F.label(labs, { x: B.lab.cant[0], y: B.lab.cant[1], name: 'Can’t attach', gloss: ['or get in'], fill: HOT, to: [at[0] + vr * ku, at[1] + vr * kv] });
       sc.appear(lc.grp, 1.6).appear(lm.grp, 3.2);
     } else {
       // the virus docks: its spikes in the receptors' sockets; another is already inside
@@ -883,7 +901,7 @@ export default async function mount(fig, ctx) {
 
     // the window: the virus above, the body cell below, at nm scale
     const mg = F.magnifier(mid, W), I = mg.inner;
-    const th = F.SYN.th * s, cyM = W.y + W.h - B.cellBand, face = band(I, W, { y: cyM, host: 'healthy', side: 'bottom', th });
+    const th = F.SYN.th * s, cyM = W.y + W.h - B.cellBand, face = band(I, W, { y: cyM, host: 'healthy', side: 'bottom', th, emph: 'context' });
     const thA = 40, Lr = L6(s), half = Lr * Math.sin(thA * D2R);
     const sock = face - 6.6 * s;
     const hingeY = sock - 1.6 * s - Lr;
@@ -891,7 +909,7 @@ export default async function mount(fig, ctx) {
     const plug = withAb ? plugWith : plugSeat;
     const spX = B.hx.flatMap((h) => [h - half, h + half]);
     const recG = g(I);
-    const rcs = spX.map((x) => F.receptor(recG, { x, y: face, s, dir: -1, profile: 'notch', labels: false }));
+    const rcs = spX.map((x) => F.receptor(recG, { x, y: face, s, dir: -1, profile: 'notch', labels: false, emph: withAb ? 'context' : 'subject' }));
     nmEach(recG, 'entry', 'entry', { fill: ROLE.ink.text });
     // the virus side: envelope (a large arc), spikes, and the antibodies bound to them; it moves as one
     const vSide = g(I);
@@ -899,7 +917,7 @@ export default async function mount(fig, ctx) {
     const envFaceAtEdge = plug - 7.5 * s, xr = Math.max(...spX.map((x) => Math.abs(x - mx)));
     const cyc = envFaceAtEdge - Math.sqrt((Rv + th2) ** 2 - xr * xr);
     el('circle', { cx: mx, cy: cyc, r: Rv, fill: F.tone('virus').wash, class: 'fk-ground' }, vSide);
-    F.arcMembrane(vSide, mx, cyc, Rv, 50, 130, th, F.membraneTone('virus'));
+    F.arcMembrane(vSide, mx, cyc, Rv, 50, 130, th, F.membraneTone('virus', 'context'));
     const envFace = (x) => cyc + Math.sqrt((Rv + th2) ** 2 - (x - mx) ** 2);
     const spG = g(vSide);
     const sps = spX.map((x) => ({ ...spike(spG, { x, plug, base: envFace(x), s }), x }));
@@ -943,14 +961,16 @@ export default async function mount(fig, ctx) {
     let tgt, top;
     if (cancer) {
       const [x, y, r] = P.cancer;
-      tgt = F.cancerCell(tgtG, { x, y, r, seed: 4 });
-      for (let a = 0; a < 360; a += 30) { const [px, py, n] = tgt.edge(a, 0.4); F.antigenPin(tgtG, { x: px, y: py, ang: n, len: 5, r: 3 }); }
+      tgt = F.cancerCell(tgtG, { x, y, r, seed: 4, emph: 'context' });
+      const pinG = g(tgtG, { opacity: F.EMPH.context });
+      for (let a = 0; a < 360; a += 30) { const [px, py, n] = tgt.edge(a, 0.4); F.antigenPin(pinG, { x: px, y: py, ang: n, len: 5, r: 3 }); }
       nm(tgtG, 'target', 'cancer', { fill: T('cancer') });
       top = tgt.edge(-90, 0);
     } else {
       const b = P.bact;
       capsule(tgtG, { ...b, pad: G.compact ? 6 : 8 });
-      tgt = F.bacterium(tgtG, { x: b.x, y: b.y, len: b.len, w: b.w, ang: b.ang, flagella: 0 });
+      // without antibodies nothing coats it: the bacterium keeps its full colour and holds its half of the stage
+      tgt = F.bacterium(tgtG, { x: b.x, y: b.y, len: b.len, w: b.w, ang: b.ang, flagella: 0, emph: withAb ? 'context' : 'subject' });
       nm(tgtG, 'target', 'bact', { fill: T('bacteria') });
       top = tgt.edge(-90, G.compact ? 6 : 8);
     }
@@ -996,7 +1016,7 @@ export default async function mount(fig, ctx) {
     const bFace = agFace + 8.025 * s;
     const yB = bFace + th / 2;
     const tSide = g(I);
-    band(tSide, W, { y: yB, host, side: 'bottom', th });
+    band(tSide, W, { y: yB, host, side: 'bottom', th, emph: 'context' });
     if (!cancer) {
       // the capsule: a slick layer over the membrane; the antigens' heads stand just above it
       const capH = 4.6 * s, t = F.tone('bacteria'), capG = g(tSide);
@@ -1005,7 +1025,7 @@ export default async function mount(fig, ctx) {
       nm(capG, 'capsule', 'capsule', { fill: T('bacteria') });
     }
     const agG = g(tSide);
-    for (const h of P.hx) for (const x of [h - half, h + half]) F.antigen(agG, { x, y: bFace, s, dir: -1, labels: false });
+    for (const h of P.hx) for (const x of [h - half, h + half]) targetAntigen(agG, { x, y: bFace, s, dir: -1 });
     nmEach(agG, 'antigen', cancer ? 'target' : 'antigenCap', { fill: ROLE.antigen.text });
     const fcrG = g(I);   // above the antibodies, sliding with the macrophage's side
     const wFc = IG.w * 0.6 * s, lat = wFc / 2 + 0.08 * s;
@@ -1013,10 +1033,10 @@ export default async function mount(fig, ctx) {
     const feet = P.hx.map((h) => [h + 4.6 * s, mFace]);
     const rs = P.hx.map((h, i) => fcr(fcrG, { foot: feet[i], grip: withAb ? fcrGrip(feet[i], h + lat + wFc / 2, grips[i][1], s) : [grips[i][0] + 0.8 * s, grips[i][1] - 1.6 * s], s, host: 'macrophage' }));
     nmEach(fcrG, 'fcr', withAb ? 'fcr' : 'fcrEmpty', { fill: T('macrophage') });
-    let abs = null;
+    let abs = null, lastAb = null;
     if (withAb) {
       abs = g(tSide);
-      for (const h of P.hx) igg(abs, { at: [h, hingeY], s, k: 0.6, fab1: 180 - thA, fab2: 180 + thA, fc: 0, variant, labels: false });
+      for (const h of P.hx) lastAb = igg(abs, { at: [h, hingeY], s, k: 0.6, fab1: 180 - thA, fab2: 180 + thA, fc: 0, variant, labels: false });
       nmEach(abs, 'ab', cancer ? 'abDrug' : 'abNat', { fill: abFill });
       sc.appear(abs, 0.9, 0.5);
     }
@@ -1029,7 +1049,9 @@ export default async function mount(fig, ctx) {
     lbl.push(F.label(labs, { x: lx, y: mFace + 2.2 * s, name: 'Fc receptor', gloss: withAb ? ['grips the', 'Fc region'] : ['nothing', 'to grip'], fill: T('macrophage'), to: [R.at.d2[0] + 0.9 * s, R.at.d2[1]] }));
     if (withAb) {
       lbl.push(F.label(labs, { x: lx, y: hingeY - Lr * 0.42, name: 'Fc region', gloss: ['faces out'], fill: abFill, to: [hR + lat, hingeY - Lr * 0.78] }));
-      lbl.push(F.label(labs, { x: lx, y: agFace - 0.6 * s, name: 'Fab arms', gloss: [cancer ? 'on the target' : 'on the capsule'], fill: abFill, to: [hR + half + 0.4 * s, agFace - 0.8 * s] }));
+      if (cancer) lbl.push(drugLabel(labs, lx, hingeY + (G.compact ? 1.6 : G.wide ? 1.2 : 0.7) * s, lastAb.at.hinge, !G.wide));
+      const fabY = agFace + (!cancer ? -0.6 : G.compact ? 2.6 : G.wide ? -0.6 : 0.9) * s;
+      lbl.push(F.label(labs, { x: lx, y: fabY, name: 'Fab arms', gloss: [cancer ? 'on the target' : 'on the capsule'], fill: abFill, to: [hR + half + 0.4 * s, agFace - 0.8 * s] }));
     } else if (!cancer) {
       lbl.push(F.label(labs, { x: lx, y: bFace - 9.6 * s, name: 'Capsule', gloss: ['slick, nothing', 'to grip'], fill: T('bacteria'), to: [lx + 1.2 * s, bFace - 2.4 * s] }));
     } else {
@@ -1080,15 +1102,23 @@ export default async function mount(fig, ctx) {
     // cell scale: the target, with a cluster of antibodies and a few lone ones
     const tgtG = g(back);
     let tgt;
-    if (cancer) { const [x, y, r] = C.cancer; tgt = F.cancerCell(tgtG, { x, y, r, seed: 6 }); nm(tgtG, 'target', 'cancer', { fill: T('cancer') }); }
-    else { const b = C.bact; tgt = F.bacterium(tgtG, { x: b.x, y: b.y, len: b.len, w: b.w, ang: b.ang, flagella: 0 }); nm(tgtG, 'target', ['Bacterium', 'Its membrane is where complement’s pores open.'], { fill: T('bacteria') }); }
+    if (cancer) { const [x, y, r] = C.cancer; tgt = F.cancerCell(tgtG, { x, y, r, seed: 6, emph: 'context' }); nm(tgtG, 'target', 'cancer', { fill: T('cancer') }); }
+    else { const b = C.bact; tgt = F.bacterium(tgtG, { x: b.x, y: b.y, len: b.len, w: b.w, ang: b.ang, flagella: 0, emph: 'context' }); nm(tgtG, 'target', ['Bacterium', 'Its membrane is where complement’s pores open.'], { fill: T('bacteria') }); }
     const clusterDeg = cancer ? [-82, -70, -58] : [-82, -74, -66], loneDeg = cancer ? [-160, 145, 35, -10, -130] : [-130, 112, 70, 150, -20];
     const size = G.compact ? 6.5 : 8, out = cancer ? 5 : 9;
     const coat = g(back);
     if (withAb) {
-      for (const d of [...clusterDeg, ...loneDeg]) { const [x, y, n] = tgt.edge(d, out); F.yPin(coat, { x, y, ang: n, size, variant }); }
+      const pins = {};
+      for (const d of [...clusterDeg, ...loneDeg]) { const [x, y, n] = tgt.edge(d, out); pins[d] = F.yPin(coat, { x, y, ang: n, size, variant }); }
       nmEach(coat, 'ab', cancer ? 'abDrug' : 'abNat', { fill: abFill, pad: 4 });
       sc.appear(coat, 0.1, 0.6);
+      // a drug's name at a lone Y, its leader (no dot) ending just off the dark stem's free end, so the stem shows
+      if (cancer) {
+        const [x, y, d, an = 'start', via = null] = C.lab.drug;
+        const { hinge: h0, tip } = pins[d].at, L = Math.hypot(tip[0] - h0[0], tip[1] - h0[1]) || 1;
+        const end = [tip[0] + ((tip[0] - h0[0]) / L) * 3, tip[1] + ((tip[1] - h0[1]) / L) * 3];
+        sc.appear(drugLabel(labs, x, y, end, true, an, via, false).grp, 1.0);
+      }
     }
     const srcP = tgt.edge(-74, out + size * 1.6);
     const src = { x: srcP[0], y: srcP[1], r: G.compact ? 18 : 26 };
@@ -1111,7 +1141,8 @@ export default async function mount(fig, ctx) {
     }
     F.caps(labs, C.lab.caps[0], C.lab.caps[1] + (cancer && G.compact ? 10 : 0), cancer ? 'Cancer cell' : 'Bacterium', { anchor: 'middle', fill: cancer ? T('cancer') : T('bacteria') });
     if (withAb) {
-      const lc = F.label(labs, { x: C.lab.cluster[0], y: C.lab.cluster[1], name: 'Antibodies cluster', gloss: ['several Fc regions', 'close together'], fill: abFill, to: [src.x - src.r * 0.7, src.y - src.r * 0.7] });
+      const [cx, cy, can = 'start'] = (cancer && C.lab.clusterDrug) || C.lab.cluster;
+      const lc = F.label(labs, { x: cx, y: cy, anchor: can, name: 'Antibodies cluster', gloss: ['several Fc regions', 'close together'], fill: abFill, to: [src.x - src.r * 0.7, src.y - src.r * 0.7] });
       sc.appear(lc.grp, 1.0);
     }
 
@@ -1128,10 +1159,12 @@ export default async function mount(fig, ctx) {
     // then: the target leaks and collapses (or, without, stays whole)
     if (withAb) {
       const thenG = g(front), [tx, ty] = C.thenPic.at;
-      if (cancer) F.cancerCell(thenG, { x: tx, y: ty, r: G.compact ? 30 : 38, seed: 6, emph: 'context' });
-      else F.bacterium(thenG, { x: tx, y: ty, len: G.compact ? 76 : 100, w: G.compact ? 18 : 22, ang: -8, flagella: 0, emph: 'context' });
+      // the tablet's row under the window is shallow: a smaller picture, so it clears the window and the plate's edge
+      const { r = G.compact ? 30 : 38, len = G.compact ? 76 : 100, w = G.compact ? 18 : 22, sp = G.compact ? [40, 24] : [54, 30] } = C.thenPic;
+      if (cancer) F.cancerCell(thenG, { x: tx, y: ty, r, seed: 6, emph: 'context' });
+      else F.bacterium(thenG, { x: tx, y: ty, len, w, ang: -8, flagella: 0, emph: 'context' });
       const nt = cancer ? F.tone('cancer') : F.tone('bacteria');
-      for (const [dx, dy] of [[-0.5, -0.9], [0.1, -1.1], [0.6, -0.8], [0.9, 0.2], [-0.8, 0.7], [0.3, 0.9]]) F.dot(thenG, tx + dx * (G.compact ? 40 : 54), ty + dy * (G.compact ? 24 : 30), G.compact ? 2.4 : 3, { lit: nt.nuc, sh: nt.nucSh });
+      for (const [dx, dy] of [[-0.5, -0.9], [0.1, -1.1], [0.6, -0.8], [0.9, 0.2], [-0.8, 0.7], [0.3, 0.9]]) F.dot(thenG, tx + dx * sp[0], ty + dy * sp[1], G.compact ? 2.4 : 3, { lit: nt.nuc, sh: nt.nucSh });
       nm(thenG, 'target', [cancer ? 'Cancer cell, dying' : 'Bacterium, dying', 'Its contents leak out through the pores.'], { fill: cancer ? T('cancer') : T('bacteria') });
       const tl0 = thenLabel(labs, C.thenPic.lab, cancer ? 'Leaks and dies' : 'Leaks and collapses', ['its contents out', 'through the pores'], cancer ? T('cancer') : T('bacteria'));
       sc.appear([thenG, tl0], 4.1, 0.5);
@@ -1142,7 +1175,7 @@ export default async function mount(fig, ctx) {
   function compRow(p, W, { s, yB, lone, cluster, then, withAb, cancer, variant, sc, labs, heads, verdicts, compact }) {
     const mg = F.magnifier(p, W), I = mg.inner;
     const th = F.SYN.th * s, host = cancer ? 'cancer' : 'bacteria';
-    const bFace = band(I, W, { y: yB, host, side: 'bottom', th });
+    const bFace = band(I, W, { y: yB, host, side: 'bottom', th, emph: 'context' });
     const thA = compact ? 20 : 28, Lr = L6(s), half = Lr * Math.sin(thA * D2R);
     const agFace = bFace - 8.025 * s, hingeY = agFace - Lr * Math.cos(thA * D2R);
     const wFc = IG.w * 0.6 * s, lat = wFc / 2 + 0.08 * s, hr = 1.35 * s;
@@ -1151,7 +1184,7 @@ export default async function mount(fig, ctx) {
     const agG = g(I), abG = g(I);
     const xs = [lone, ...cluster];
     const agX = withAb ? xs.flatMap((h) => [h - half, h + half]) : Array.from({ length: 8 }, (_, i) => lone - half + (i * (cluster[2] + half - lone + half)) / 7);
-    for (const x of agX) F.antigen(agG, { x, y: bFace, s, dir: -1, labels: false });
+    for (const x of agX) targetAntigen(agG, { x, y: bFace, s, dir: -1 });
     nmEach(agG, 'antigen', cancer ? 'target' : 'antigen', { fill: ROLE.antigen.text });
     const vf = cancer ? ROLE.drug.text : AB;
     if (withAb) {
@@ -1187,7 +1220,7 @@ export default async function mount(fig, ctx) {
     } else {
       // no antibodies: complement proteins drift past, finding nothing to hold
       const cs = [[lone + 5 * s, agFace - 9.5 * s, -8], [cluster[1] + 1 * s, agFace - 13 * s, 10]];
-      for (const [x, y, tilt] of cs) c1qFree(qG, { x, y, s, tilt });
+      for (const [x, y, tilt] of cs) c1qFree(qG, { x, y, s, tilt, emph: 'subject' });
       nmEach(qG, 'c1q', 'c1q', { fill: COMP });
       sc.from(qG, [-8 * s, 0], 1.2, 1.8);
       if (!compact) lab.push(F.label(labs, { x: cluster[0] - 1.6 * s, y: W.y + 88, name: 'Complement protein', gloss: ['few bind'], fill: COMP, to: [cs[1][0] - 0.6 * s, cs[1][1] - 0.9 * s] }));
@@ -1247,7 +1280,7 @@ export default async function mount(fig, ctx) {
   function compThen(p, W, { s, withAb, cancer, sc, labs }) {
     const mg = F.magnifier(p, W), I = mg.inner;
     const th = F.SYN.th * s, host = cancer ? 'cancer' : 'bacteria';
-    const yB = W.y + W.h - 44, bFace = band(I, W, { y: yB, host, side: 'bottom', th });
+    const yB = W.y + W.h - 44, bFace = band(I, W, { y: yB, host, side: 'bottom', th, emph: 'context' });
     const colH = (x, name, gl) => { const q = g(labs); F.caps(q, W.x + 14, W.y + 24, name, { fill: INK.type2 }); F.lines(q, W.x + 14, W.y + 42, gl, 'fk-gloss', { fill: INK.type2 }); return q; };
     const parts = compThenParts(I, labs, { x: W.x + 196, bFace, yB, s, th, withAb, cancer, sc, colH, lp: [W.x + 248, W.y + 30] });
     sc.appear(parts.head, 1.0);
@@ -1263,11 +1296,12 @@ export default async function mount(fig, ctx) {
     // cell scale: the target below, the NK cell docked on it from above
     const [tx, ty, tr] = N.tgt;
     const tgtG = g(back);
-    const tgt = cancer ? F.cancerCell(tgtG, { x: tx, y: ty, r: tr, seed: 3 })
-      : F.healthyCell(tgtG, { x: tx, y: ty, r: tr, sides: 6, seed: 12, state: 'infected', mhc: 0 });
+    const tgt = cancer ? F.cancerCell(tgtG, { x: tx, y: ty, r: tr, seed: 3, emph: 'context' })
+      : F.healthyCell(tgtG, { x: tx, y: ty, r: tr, sides: 6, seed: 12, state: 'infected', mhc: 0, emph: 'context' });
     nm(tgtG, 'target', cancer ? 'cancer' : 'infected', { fill: cancer ? T('cancer') : T('healthy') });
     // the infected cell's MHC class I (a few pins; its viral proteins on the upper side)
-    const mhcG = g(back), vpG = g(back);
+    // the target and its viral proteins are context; MHC class I is acting (the brake) only without antibodies
+    const mhcG = g(back, { opacity: withAb ? F.EMPH.context : null }), vpG = g(back, { opacity: F.EMPH.context });
     for (const a of [30, 70, 120, 165, 200]) { const [x, y, n] = tgt.edge(a, 0.4); F.mhcPin(mhcG, { x, y, ang: n, len: 5, r: 3, role: !cancer && a === 120 ? 'hot' : 'pep' }); }
     nmEach(mhcG, 'mhc', withAb ? 'mhcWith' : 'mhc', { fill: INK.type2, pad: 6 });
     const sp = [];
@@ -1317,20 +1351,20 @@ export default async function mount(fig, ctx) {
     const tFace = plug + 7.5 * s;
     const yT = tFace + th / 2;
     const tSide = g(I);
-    band(tSide, W, { y: yT, host: cancer ? 'cancer' : 'healthy', side: 'bottom', th });
+    band(tSide, W, { y: yT, host: cancer ? 'cancer' : 'healthy', side: 'bottom', th, emph: 'context' });
     const vpI = g(tSide);
     for (const h of N.hx) for (const x of [h - half, h + half]) {
-      if (cancer) F.antigen(vpI, { x, y: tFace, s, dir: -1, labels: false });
-      else spike(vpI, { x, plug, base: tFace, s });
+      if (cancer) targetAntigen(vpI, { x, y: tFace, s, dir: -1 });
+      else spike(vpI, { x, plug, base: tFace, s, emph: 'context' });
     }
     nmEach(vpI, 'viral', cancer ? 'target' : 'viral', { fill: cancer ? ROLE.antigen.text : HOT });
     const wFc = IG.w * 0.6 * s, lat = wFc / 2 + 0.08 * s;
     const agTop = cancer ? tFace - 8.025 * s : plug;
     const hY = cancer ? agTop - Lr * Math.cos(thA * D2R) : hingeY;
-    let abs = null;
+    let abs = null, lastAb = null;
     if (withAb) {
       abs = g(tSide);
-      for (const h of N.hx) igg(abs, { at: [h, hY], s, k: 0.6, fab1: 180 - thA, fab2: 180 + thA, fc: 0, variant, labels: false });
+      for (const h of N.hx) lastAb = igg(abs, { at: [h, hY], s, k: 0.6, fab1: 180 - thA, fab2: 180 + thA, fc: 0, variant, labels: false });
       nmEach(abs, 'ab', cancer ? 'abDrug' : 'abNat', { fill: abFill });
       sc.appear(abs, 0.9, 0.5);
     }
@@ -1338,6 +1372,7 @@ export default async function mount(fig, ctx) {
     const rs = N.hx.map((h) => fcr(fG, { foot: [h + 4.8 * s, nFace], grip: withAb ? fcrGrip([h + 4.8 * s, nFace], h + lat + wFc / 2, hY - 1.6 * s, s) :[h + lat + wFc / 2 + 1.9 * s, hY - 3.4 * s], s, host: 'nk' }));
     nmEach(fG, 'fcr', withAb ? 'fcr' : 'fcrEmpty', { fill: T('nk') });
     // kill grammar at lens scale: docked granules, the payload in the cleft, perforin in the target's membrane
+    // the granules waiting further back keep the overview's dark green
     const kill = g(I), grI = g(nkSide);
     const gx = N.hx.slice(0, -1).map((h, i) => (h + N.hx[i + 1]) / 2 + 0.6 * s);
     if (withAb) {
@@ -1359,10 +1394,14 @@ export default async function mount(fig, ctx) {
     const capN = F.caps(labs, W.x + 18, W.y + 28, 'NK cell', { fill: T('nk') });
     const capT = F.caps(labs, W.x + 18, W.y + W.h - 16, cancer ? 'Cancer cell' : 'Infected cell', { fill: cancer ? T('cancer') : T('healthy') });
     const R = rs[rs.length - 1], hR = N.hx[N.hx.length - 1], lx = N.lx, lbl = [];
-    lbl.push(F.label(labs, { x: lx, y: nFace + 1.4 * s, name: 'Fc receptors', gloss: withAb ? ['grip the', 'Fc regions'] : ['nothing', 'to grip'], fill: T('nk'), to: [R.at.d2[0] + 0.9 * s, R.at.d2[1]] }));
+    // with antibodies the column reads Granules, Fc receptors, (Drug antibody,) Fab arms: the granules'
+    // leader runs above the receptor's, so the two never cross, and a drug's name sits at its hinge
+    const fcrY = withAb ? nFace + (G.compact ? 8 : G.wide ? 6.8 : 7) * s : nFace + 1.4 * s;
+    lbl.push(F.label(labs, { x: lx, y: fcrY, name: 'Fc receptors', gloss: withAb ? ['grip the', 'Fc regions'] : ['nothing', 'to grip'], fill: T('nk'), to: [R.at.d2[0] + 0.9 * s, R.at.d2[1]] }));
     if (withAb) {
-      lbl.push(F.label(labs, { x: lx, y: hY + 0.6 * s, name: 'Granules', gloss: ['release perforin', 'and granzymes'], fill: ROLE.pay.text, to: [gx[gx.length - 1] + 1.2 * s, nFace + 4.4 * s] }));
-      lbl.push(F.label(labs, { x: lx, y: tFace - 3.6 * s, name: 'Fab arms bind', gloss: [cancer ? 'the target protein' : 'a viral protein'], fill: abFill, to: [hR + half + 0.4 * s, agTop - 0.4 * s] }));
+      lbl.push(F.label(labs, { x: lx, y: nFace + 1.6 * s, name: 'Granules', gloss: ['release perforin', 'and granzymes'], fill: ROLE.pay.text, to: [gx[gx.length - 1] + 1.2 * s, nFace + 4.4 * s] }));
+      if (cancer) lbl.push(drugLabel(labs, lx, hY + (G.compact ? 3.6 : G.wide ? 1.4 : 2) * s, lastAb.at.hinge, !G.wide));
+      lbl.push(F.label(labs, { x: lx, y: tFace - (cancer && G.compact ? 3.4 : 3.6) * s, name: 'Fab arms bind', gloss: [cancer ? 'the target protein' : 'a viral protein'], fill: abFill, to: [hR + half + 0.4 * s, agTop - 0.4 * s] }));
     } else {
       lbl.push(F.label(labs, { x: lx, y: tFace - 5.8 * s, name: cancer ? 'Target protein' : 'Viral protein', gloss: ['no antibody', 'on it'], fill: cancer ? ROLE.antigen.text : HOT, to: [hR + half + 2.2 * s, (cancer ? tFace - 6 * s : plug + 2 * s)] }));
     }
@@ -1388,7 +1427,7 @@ export default async function mount(fig, ctx) {
       sc.appear(lm.grp, 2.6);
       {
         const [px, py] = tgt.edge(N.lab.mhc[3], 6);
-        const lmhc = F.label(labs, { x: N.lab.mhc[0], y: N.lab.mhc[1], anchor: N.lab.mhc[2], name: 'MHC class I', gloss: ['still shown'], fill: INK.type2, to: [px, py] });
+        const lmhc = F.label(labs, { x: N.lab.mhc[0], y: N.lab.mhc[1], anchor: N.lab.mhc[2], name: 'MHC class I', gloss: ['still shown'], fill: INK.type2, to: [px, py], from: N.lab.mhc[4] || null });
         sc.appear(lmhc.grp, 2.8);
       }
     }

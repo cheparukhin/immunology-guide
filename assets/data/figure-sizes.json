@@ -285,11 +285,11 @@
       "extra": 55
     },
     "mobile": {
-      "aspect": 0.3942,
+      "aspect": 0.3868,
       "extra": 28
     },
     "tablet": {
-      "aspect": 1.2,
+      "aspect": 0.9036,
       "extra": 28
     }
   },
@@ -370,7 +370,7 @@
       "extra": 265
     },
     "mobile": {
-      "aspect": 0.3154,
+      "aspect": 0.4686,
       "extra": 225
     },
     "tablet": {
