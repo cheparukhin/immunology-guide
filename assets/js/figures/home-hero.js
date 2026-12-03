@@ -55,7 +55,7 @@ const SAY = [
 ];
 
 // ================================================================== the ground and its planes
-const night = (() => { const [, a, b] = F.oklab(F.ROLE.ink.lit); return F.fromOklab([0.275, a * 0.78, b * 0.78]); })();
+const night = F.HERO.ground.deep;   // the T cell ink's hue at OKLab lightness 0.275 (home.css paints the plate in it before mount)
 /** every ink in node moved t of the way to the ground (OKLab): a plane of depth, tone on tone at t near 1 */
 function toward(node, ground, t, { keep = 0, hue = 1, skip = null } = {}) {
   const hex = /^#[0-9a-f]{6}$/i, G = F.oklab(ground);
@@ -601,7 +601,7 @@ export default async function mount(fig, ctx) {
 
 // ================================================================== the scene
 function build(root, L, G) {
-  F.el('rect', { x: fx(L.x0), y: 0, width: fx(L.x1 - L.x0), height: L.h, fill: night, 'data-fk-ground': '', class: 'fk-ground' }, root);
+  F.el('rect', { x: fx(L.x0), y: 0, width: fx(L.x1 - L.x0), height: L.h, fill: night, 'data-layer': 'ground', 'data-fk-ground': '', class: 'fk-ground' }, root);
   const layer = { far: F.g(root, { class: 'hh-far' }), mid: F.g(root, { class: 'hh-mid' }), near: F.g(root, { class: 'hh-near' }) };
   const tLayer = { far: F.g(root, { class: 'hh-far-t' }), mid: F.g(root, { class: 'hh-mid-t' }) };
   const cLayer = F.g(root, { class: 'hh-cancer' });

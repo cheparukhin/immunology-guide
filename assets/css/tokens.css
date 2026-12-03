@@ -146,6 +146,11 @@
   --fk-type-2: #4E4941;      /* glosses             7.7:1 */
   --fk-type-3: #645E55;      /* context labels      5.5:1 */
   --fk-lead: #90847A;        /* leaders, rims, ticks */
+  /* A hero's ground (hero.js HERO.ground computes these): its plate is painted in it before the module
+     draws (figures.css, data-ground). check.mjs fails a page whose hero plate and drawn ground differ. */
+  --fk-hero-warm: #ECD8B8;
+  --fk-hero-cool: #B6D1DE;
+  --fk-hero-deep: #00284E;   /* the home page's cover */
   --font-focus: "Jost", "Didact Gothic", "Helvetica Neue", Arial, sans-serif;
 
   /* ---- Cell & molecule palette (PLAN §4) — same in both themes ------ */

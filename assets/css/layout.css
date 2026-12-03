@@ -793,6 +793,8 @@ html:not(.js) [data-menu-toggle] { display: none; }
 }
 /* The next chapter's hero on a Focus plate: a crisp cream disc with its hairline ring. */
 .next-card__lens:has(.fig__stage[data-stage="focus"]) { background: var(--fk-plate); box-shadow: 0 0 0 1px var(--rule); }
+.next-card__lens:has(.fig[data-ground="warm"]) { background: var(--fk-hero-warm); }
+.next-card__lens:has(.fig[data-ground="cool"]) { background: var(--fk-hero-cool); }
 .next-card__lens .fig--lens .fig__stage[data-stage="focus"] { border-radius: 50%; -webkit-mask-image: none; mask-image: none; }
 .next-card__body { display: flex; flex-direction: column; gap: 0.3rem; min-width: 0; }
 .next-card__dir {

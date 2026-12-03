@@ -303,7 +303,7 @@ Built by `ctx.ui.chips`, `ctx.ui.infoCard`, `ctx.ui.badge` / `badgeHTML`, `ctx.b
 The binding rules are FIGURE-AUDIT §4; how each part is drawn is in the kit's `assets/js/focus/README.md`; the builder's workflow is `docs/BUILD.md`. This section is the short version.
 
 ### Stages
-* **The Focus plate** (`stage: focus`) holds every figure, chart and hero: `--fk-plate` cream, square corners, a 1 px hairline frame drawn above the drawing (so art that runs to the edge keeps it), no shadow, no dust. It is identical in both page themes. The kit draws into it with `focusStage`, and a hero with `focusHero`, which fills it with the hero's flat ground (the cover's is the deep one).
+* **The Focus plate** (`stage: focus`) holds every figure, chart and hero: `--fk-plate` cream, square corners, a 1 px hairline frame drawn above the drawing (so art that runs to the edge keeps it), no shadow, no dust. It is identical in both page themes. The kit draws into it with `focusStage`, and a hero with `focusHero`, which fills it with the hero's flat ground (the cover's is the deep one); the page paints that ground before the module loads (`data-ground`, which the build reads from the module), so a hero's plate never shows cream first.
 * One stage per figure: no panels of another stage inside it. Charts inside a scene sit on the same plate.
 * `figures.css` also styles `stage: dark` (deep navy, identical in both themes) and `stage: light` (paper, follows the page theme), which the dev samples and the ten figures not yet redrawn use (PLAN §4, Figure stages).
 

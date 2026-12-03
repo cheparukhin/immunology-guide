@@ -20,7 +20,7 @@
    --------------------------------------------------------------------- */
 .home-hero {
   --hero-inset: clamp(0.5rem, 1vw, 1rem);
-  --hero-ground: #00284E;          /* the plate's ground (home-hero.js: night) */
+  --hero-ground: var(--fk-hero-deep);   /* the plate's ground (HERO.ground.deep, home-hero.js: night) */
   --hero-ink: #F6F0E4;
   --hero-ink-2: #D9D6CC;
   --hero-ink-3: #A9B5C6;

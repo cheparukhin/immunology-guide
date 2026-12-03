@@ -384,11 +384,16 @@ function moduleInfo(id) {
       info.calls = true;   // focusStage calls ctx.setAspect itself
     }
     if (!info.calls) info.aspect = [16 / 9, 16 / 9];   // runtime default when a module never sets one
+    // A Focus hero's ground (focusHero({ ground: 'warm' | 'cool' | 'deep' }), a HERO.ground key): the
+    // page paints the plate in it before the module mounts (figures.css, data-ground).
+    if (/\bfocusHero\s*\(/.test(src)) info.ground = src.match(/\bground\s*:\s*['"](warm|cool|deep)['"]/)?.[1] || null;
   }
   moduleCache.set(id, info);
   return info;
 }
 const ratio = (v) => String(Math.round(v * 10000) / 10000);
+/** a hero figure's data-ground attribute (empty for a hero drawn on the cream plate) */
+const groundAttr = (id) => { const gr = moduleInfo(id)?.ground; return gr ? ` data-ground="${gr}"` : ''; };
 // Measured mounted sizes (tools/measure-figures.mjs): exact aspect + extra height below
 // the stage, at desktop and phone widths. Optional; static reservations apply without it.
 let figureSizes = {};
@@ -482,7 +487,7 @@ function renderFigure(st, node, { hero = false, heroStage: heroDefault = 'dark' 
   const prerendered = usesStepper ? `<div class="fig__steps" data-prerender>
 ${steps.map((x, i) => `  <div class="fig__step${i === 0 ? ' is-active' : ''}"${i ? ' aria-hidden="true"' : ''}><span class="fig__step-num">Step ${i + 1} <span class="of">of ${steps.length}</span>${x.title ? ` <span class="t">· ${esc(x.title)}</span>` : ''}</span><p class="fig__step-text">${x.html}</p></div>`).join('\n')}
 </div>` : '';
-  return `<figure class="${cls}" id="${domId}" data-figure="${esc(id)}" data-stage="${stage}"${kind ? ` data-kind="${esc(kind)}"` : ''}${usesStepper ? ' data-stepper' : ''}${style}${labelled}>
+  return `<figure class="${cls}" id="${domId}" data-figure="${esc(id)}" data-stage="${stage}"${hero ? groundAttr(id) : ''}${kind ? ` data-kind="${esc(kind)}"` : ''}${usesStepper ? ' data-stepper' : ''}${style}${labelled}>
 ${hero ? '' : `  <header class="fig__head">
     <span class="fig__label">Figure ${number}</span>
     <span class="fig__title" id="${titleId}">${st.inline(f.title || '')}</span>
@@ -690,7 +695,7 @@ function nextChapterCard(next) {
   const hs = heroStage(fm);
   const lens = fm.hero ? `
     <div class="next-card__lens" aria-hidden="true">
-      <figure class="fig fig--hero fig--lens" data-figure="${esc(fm.hero)}" data-stage="${hs}" aria-hidden="true">
+      <figure class="fig fig--hero fig--lens" data-figure="${esc(fm.hero)}" data-stage="${hs}"${groundAttr(fm.hero)} aria-hidden="true">
         <div class="fig__stage" data-stage="${hs}"></div>
       </figure>
     </div>` : '';
@@ -768,7 +773,7 @@ function buildPage(draftFile, glossaryAll) {
   let main = prettyBlocks(renderNodes(st, nodes, rctx));
   if (fm.hero && !rctx.heroHtml) {
     // Decorative hero (no :::figure block): an ambient scene, hidden from assistive tech.
-    rctx.heroHtml = `<figure class="fig fig--hero" data-figure="${esc(fm.hero)}" data-stage="${rctx.heroStage}" aria-hidden="true">
+    rctx.heroHtml = `<figure class="fig fig--hero" data-figure="${esc(fm.hero)}" data-stage="${rctx.heroStage}"${groundAttr(fm.hero)} aria-hidden="true">
   <div class="fig__stage" data-stage="${rctx.heroStage}"></div>
 </figure>`;
     st.figures.push({ id: fm.hero, number: '', hero: true, title: '(hero)', kind: 'hero', stage: rctx.heroStage, steps: 0 });

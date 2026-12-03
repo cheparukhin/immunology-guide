@@ -405,7 +405,7 @@
 .stepper.is-playing .stepper__count {
   background: linear-gradient(var(--accent), var(--accent)) left bottom / calc(var(--play-p, 0) * 100%) 2px no-repeat;
 }
-.stepper__speed { min-width: 2.4rem; padding-inline: 0.5rem; font-variant-numeric: tabular-nums; font-weight: 650; }
+.stepper__speed { min-width: max(2.4rem, var(--btn-h)); padding-inline: 0.5rem; font-variant-numeric: tabular-nums; font-weight: 650; }
 .stepper__speed[hidden] { display: none; }
 .stepper.is-crowded .step-dots { display: none; }
 .stepper.is-crowded .step-count { display: inline-block; }
@@ -501,6 +501,12 @@
   -webkit-mask-image: none;
   mask-image: none;
 }
+/* A Focus hero on a ground (data-ground: the build reads the module's focusHero `ground:`; the home
+   page sets it by hand): the plate shows it from the first paint, not cream until the module draws it. */
+.fig[data-ground="warm"] { --hero-plate: var(--fk-hero-warm); }
+.fig[data-ground="cool"] { --hero-plate: var(--fk-hero-cool); }
+.fig[data-ground="deep"] { --hero-plate: var(--fk-hero-deep); }
+.fig[data-ground] .fig__stage { background: var(--hero-plate); }
 @media (min-width: 75rem) {
   /* Light theme: a crisp eyepiece with a soft shadow. Dark theme: feathered into the page. */
   .hero--art .fig--hero .fig__stage {

@@ -3,6 +3,7 @@
 //   • console errors, page errors, failed requests (all figures force-mounted)
 //   • figures that fail to mount, figure ids without a module file,
 //     figures without fallback/alt text
+//   • a hero whose plate (shown until its module draws) is not the colour of the ground it draws
 //   • horizontal overflow at 390px width
 //   • broken internal links and #anchors (links to planned-but-unbuilt pages
 //     from chapters.json are warnings, not errors)
@@ -63,10 +64,16 @@ const domProbe = () => {
     decorative: f.getAttribute('aria-hidden') === 'true',
     fallback: (f.querySelector('.fig__fallback')?.textContent || '').replace(/Interactive figure unavailable · description/, '').trim().length,
   }));
+  // a hero's plate (the stage's CSS background, what shows before the module draws) against the ground
+  // the module drew (hero.js HERO.ground)
+  const grounds = [...document.querySelectorAll('figure.fig[data-figure] .fig__stage')].map((st) => {
+    const r = st.querySelector('svg [data-layer="ground"]');
+    return r && { id: st.closest('figure').dataset.figure, plate: getComputedStyle(st).backgroundColor, ground: getComputedStyle(r).fill };
+  }).filter(Boolean);
   const imgs = [...document.querySelectorAll('img')].filter((i) => !i.hasAttribute('alt')).map((i) => i.getAttribute('src'));
   const statuses = window.__so?.figures?.() || [];
   const sheets = [...document.querySelectorAll('link[rel="stylesheet"]')].map((l) => l.getAttribute('href'));
-  return { ids: [...new Set(ids)], dupIds: [...new Set(dupIds)], links, terms: [...new Set(terms)], localTerms: Object.keys(local), figures, imgs, statuses, sheets };
+  return { ids: [...new Set(ids)], dupIds: [...new Set(dupIds)], links, terms: [...new Set(terms)], localTerms: Object.keys(local), figures, grounds, imgs, statuses, sheets };
 };
 
 const server = await startServer(ROOT);
@@ -122,6 +129,7 @@ async function checkPage(file) {
     for (const s of dom.statuses) {
       if (s.status === 'failed' && fs.existsSync(path.join(ROOT, 'assets/js/figures', `${s.id}.js`))) errors.push(`figure "${s.id}" failed to mount: ${(s.error || '').split('\n')[0]}`);
     }
+    for (const g of dom.grounds) if (g.plate !== g.ground) errors.push(`hero "${g.id}": its plate is ${g.plate} until the module draws its ground ${g.ground} (data-ground, tokens.css --fk-hero-*)`);
 
     // Glossary terms
     const local = new Set(dom.localTerms);
