@@ -697,5 +697,5 @@ export default async function mount(fig, ctx) {
     },
   });
 
-  return { destroy() {} };
+  return { destroy() { settleMove(); } };
 }

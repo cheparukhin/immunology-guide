@@ -892,6 +892,7 @@ export function rows(g, {
   const api = {
     el, rows: recs, byId, select, focus,
     get selected() { return selected; },
+    get pinned() { return pinned; },
     yOf: (id) => targetY.get(id),
     place(fn, anim = {}) {
       let k = 0;

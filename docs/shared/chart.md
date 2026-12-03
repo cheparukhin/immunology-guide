@@ -220,6 +220,7 @@ Returns:
 | `R.byId(id)` | row record |
 | `R.select(id \| null, { silent })` | set the selected row (adds `is-selected`, `aria-pressed`); calls `onSelect` unless `silent` |
 | `R.selected` | selected id or `null` |
+| `R.pinned` | the id chosen by a click, a tap, a key or `select()`, or `null`: with `hoverSelects: 'preview'`, the row a hover preview returns to |
 | `R.focus(id)` | move keyboard focus |
 | `R.place(fn, anim)` | `fn(row) → y` (px top of the row, or `null` to leave it); moves rows (stepper-safe with `anim.tl`; `anim.stagger` seconds per row) |
 | `R.order(ids, { top, rowH, gaps = {} }, anim)` | convenience: stack `ids` in order from `top`; `gaps[id]` adds space *before* that row. Returns the bottom y |

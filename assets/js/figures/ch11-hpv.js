@@ -179,6 +179,8 @@ export default async function mount(fig, ctx) {
 
   // ---------------------------------------------------------------- draw
   function draw(root, L) {
+    // the row the reader pinned (not a hover preview) outlives the redraw, a layout change's or the country switch's
+    if (E) pinned[E.country] = E.R.pinned;
     G = GEO[L.name];
     const d = DATA[country];
     const ax = AXES[d.axis];
@@ -303,7 +305,7 @@ export default async function mount(fig, ctx) {
     const nameN = Math.max(...d.rows.map((it) => textBlock(probe, { x: 0, y: -999, w: nameW, text: it.label, className: 'fk-head', lh: 21 }).lines));
     probe.remove();
 
-    E = { d, ax, x, R, recs, read, readG, grid: null, gridAt: gridPlace(), nameN };
+    E = { country, d, ax, x, R, recs, read, readG, grid: null, gridAt: gridPlace(), nameN };
     // Under the plot, the room the country's tallest readout leaves above the foot is shared in thirds:
     // before the readout, after it and after the note, so a short country has no hole at one place.
     if (!G.side) {
@@ -446,7 +448,6 @@ export default async function mount(fig, ctx) {
 
   function setCountry(v) {
     if (!ready || v === country || !DATA[v]) return;
-    pinned[country] = E.R.selected;
     country = v;
     seg.set(v);
     const d = DATA[v];

@@ -135,7 +135,7 @@ async function runBrowsers() {
   report.results.browsers = {};
   for (const name of browsersWanted) {
     let browser;
-    try { browser = await engines[name].launch(); } catch (e) { warn(`${name} could not be launched here: ${String(e.message || e).split('\n').find((l) => /Could not|error/i.test(l)) || 'launch failed'}`); continue; }
+    try { browser = await (name === 'chromium' ? launchChromium() : engines[name].launch()); } catch (e) { warn(`${name} could not be launched here: ${String(e.message || e).split('\n').find((l) => /Could not|error/i.test(l)) || 'launch failed'}`); continue; }
     const rows = [];
     await pool(PAGES, 3, async (file) => {
       for (const vpName of ['desktop', 'mobile']) {
