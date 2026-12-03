@@ -1,6 +1,6 @@
 # Focus redraw: guide-wide pass
 
-This plan redraws every figure stage in the Focus language (Polychromie palette, Jost type, flat shapes on a cream plate). Each figure keeps its steps, captions, facts and controls.
+This plan redraws every figure stage in the Focus language (Polychromie palette, Jost type, flat shapes on a cream plate). Each figure keeps its steps, captions, facts and controls. The page around the figures is set in the same paper and type (decision 7).
 
 **The bar:** in blind judging, each figure is clearly more legible than the one it replaces, and is ranked ahead of it on looks as a picture on its own.
 
@@ -16,10 +16,10 @@ This is a working plan: it says what is built, what is next and how a batch runs
 4. **Pacing.** No batch starts while the account's weekly usage is above 80%. The Fable limit runs out before the all-models one (the supervisor's own session draws on it too), so above 80% of the Fable limit only Opus work and judges start.
 5. **Supervision.** One supervisor session per batch, started from this file. It manages and verifies; agents build.
 6. **Hands-on figures.** Where a figure's idea is a fit or a force a reader can feel, the reader moves the part directly, with tap and keyboard equivalents (`BUILD.md`, Hands-on figures). `ch01-binding` is built this way; `ch09-bridge` and `ch10-build-a-car` are next. Stills cannot judge handling, so a hands-on figure also gets a Fable review by use (mouse, touch, tap and keyboard).
-7. **Drug sign, dark-theme plate, page accent and control type.**
+7. **Drug sign, dark-theme plate and page style.**
    - **Drug sign.** A drug antibody is the antibody's ochre with an ink outline and a dark hinge, in the deep umber of its label: the hinge strands at molecular scale, the stem of a Y at cell scale, the linker of a format with no hinge (`FIGURE-AUDIT.md` §4 rule 9).
    - **Dark-theme plate.** On the dark page the plate stays cream at full strength. It is never dimmed.
-   - **Accent and control type.** The page accent is Prussian (`#13497E`; `#86AEDC` on the dark theme). A figure's label and controls are set in Jost, the kit's type, so a figure and its controls read as one object (`PLAN.md` §4, `DESIGN.md` §2).
+   - **Page style.** The page is made of the plates' paper and type: a warm paper ground, Jost for every heading and all interface text, Source Serif 4 for the reading text, square panels held by a hairline, and no shadows, glows or gradients. The dark page keeps its navy ground, with type and hairlines in the plates' cream. The accent is Prussian (`#13497E`; `#86AEDC` on the dark theme) and marks links and the current state (`PLAN.md` §4, `DESIGN.md` §1–2). Blind judges chose it over the earlier page (Fraunces headings, Inter interface text, white rounded cards, a glow behind the header) in both themes, clearly on unity with the figures and overall, narrowly on reading and looks; over serif headings on the same paper; and over warm and charcoal dark grounds, which broke at the home cover. A stage keeps the page values it was drawn with (pinned in `tokens.css`), so the ten figures not yet redrawn look as they did.
 
 ## Scope
 
@@ -67,13 +67,15 @@ Three figures per batch, built in parallel; two or three batches may run side by
 **Prose colour pass:** once a chapter's figures are built, one agent corrects every place where the chapter's text names a colour or an effect the redrawn figures no longer show. It is done for every chapter except 10 and 11, and found three places in all; a chapter is passed again only if a later figure changes what its text describes.
 
 **Before the merge.** These checks were run on the 58 built figures; each is run again only for what changes after it:
-- full-site QA: `tools/check.mjs` and `tools/site-audit.mjs` (clean but for the old-style figures of Chapters 10 and 11: two contrast warnings and an animation loop that keeps running off-screen), a look at every page in both themes at desktop and phone widths, and a pass on mount times (on a phone at four times CPU throttle no redrawn figure takes more than about 380 ms). The pages of Chapters 10 and 11 were checked by the tools only. All of it ran on the system Chrome fallback (`tools/README.md`); with Playwright's own Chromium installed, shots stop varying between runs;
+- full-site QA: `tools/check.mjs` and `tools/site-audit.mjs` (clean but for the old-style figures of Chapters 10 and 11: one contrast warning and an animation loop that keeps running off-screen), a look at every page in both themes at desktop and phone widths, and a pass on mount times (on a phone at four times CPU throttle no redrawn figure takes more than about 380 ms). The pages of Chapters 10 and 11 were checked by the tools only. All of it ran on the system Chrome fallback (`tools/README.md`); with Playwright's own Chromium installed, shots stop varying between runs;
 - a blind judge pair on a sample of eight figures across the chapters: every verdict ranked the build first on legibility, clearly, and first on looks;
 - the set sheet of every built figure (`node tools/set-sheet.mjs`), in colour and greyscale;
 - the documents checked against what was built, and a `codex-review` of the branch.
 
+The page style was built after these checks. `tools/check.mjs` and `tools/site-audit.mjs` were run again on it, and every stage was compared with its shots from before: no stage changed, the ten old-style ones included (their default state only).
+
 Left for the merge itself:
-- once no figure is left on the old stage, move the Focus palette from `.fig[data-stage="focus"]` to `:root` in `tokens.css` (its comment says how), and the control type from `.fig[data-stage="focus"]` to `.fig` in `figures.css`; while a figure remains in the old style, both stay scoped as they are;
+- once no figure is left on the old stage, move the Focus palette from `.fig[data-stage="focus"]` to `:root` in `tokens.css` (its comment says how), and delete what only the old stages use: their pins in `tokens.css`, the in-stage control rules in `figures.css`, and the Inter and full Fraunces font files (the one-glyph ampersand subset stays). While a figure remains in the old style, all of it stays as it is;
 - if any figure is still in the old style, the About page's note on the art says so in one sentence (it describes the Focus style only);
 - the open items of the Kit backlog and its faults moved to the kit's `README.md`, and this file deleted.
 
@@ -171,7 +173,7 @@ Within a batch, builds take 40–55% of the spend, accuracy reviews and fixes 15
 
 **Measured on batch 8's day** (one supervisor session; the two limits moved from 12% and 22% to 70% and 83%): eight directions with prototypes, eight builds with their reviews, fixes, one or two polish passes and judges, thirteen heroes and eight charts with their art direction, the drug-sign change, one retrofit, nineteen packets and the colour pass took about 58% of the all-models limit and about 61% of the Fable limit. A direction with its prototype is about 3–4% of the Fable limit; an art-direction pass for a set (heroes, charts, the drug sign) about 5–6%; a judge at high about 0.2%. A hero is about 0.5% of the all-models limit to build, and a chart restyle with its review, fix and judge about 1%.
 
-**Measured on the day after** (one supervisor session; both limits had just reset and ended at 43% and 57%): the home page's four figures and `int-timeline` from build to polish, three recompositions and one dropped retrofit, the kit's faults with a regression over every built figure, and the checks of Before the merge. Of those checks, the mount-time pass (about 840,000 agent tokens) and the page-level fixes that followed the look at every page (about 390,000) were the two large items; the page fixes moved the all-models limit by about 1%. Most of the Fable share on such a day is the supervisor's own context.
+**Measured on the day after** (one supervisor session; both limits had just reset and ended at 43% and 57%): the home page's four figures and `int-timeline` from build to polish, three recompositions and one dropped retrofit, the kit's faults with a regression over every built figure, and the checks of Before the merge. Of those checks, the mount-time pass (about 840,000 agent tokens) and the page-level fixes that followed the look at every page (about 390,000) were the two large items; the page fixes moved the all-models limit by about 1%. Most of the Fable share on such a day is the supervisor's own context. The page style followed in the same session and moved the limits to 53% and 71%: two rounds of prototypes with eight blind judges, the build with a comparison of every stage against its earlier shots, two more judges and a round of small fixes. The one builder took about 870,000 tokens across the prototypes and the build, and a judge of eleven page shots a side about 110,000.
 
 **What remains** (estimates, shares of one weekly all-models limit):
 
