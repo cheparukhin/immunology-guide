@@ -37,9 +37,10 @@ const LAYOUTS = {
 // u, us: the dock unit at the contact and on the cells' displays; row, ry: the healthy cells of step 1;
 // gap: from the last of them to the cancer cell, and from it to the next healthy cell; z, at: from step
 // 2 the camera's scale and where the cancer cell's centre stands on the plate; peak: how high the
-// receptor rises between cells.
+// receptor rises between cells; count: step 1's tally, where the T cell never is (desktop and mid: under
+// the row, on the baseline of the cells' name, since the T cell sets out from the plate's top left).
 const GEO = {
-  desktop: { rt: 56, rh: 96, rc: 124, u: 18, us: 10, row: [176, 480, 784], ry: 432, gap: 160, z: 1.25, at: [598, 462], peak: 76, tag: [1128, 34], count: [40, 84], side: 'wide' },
+  desktop: { rt: 56, rh: 96, rc: 124, u: 18, us: 10, row: [176, 480, 784], ry: 432, gap: 160, z: 1.25, at: [598, 462], peak: 76, tag: [1128, 34], count: [40, 580], side: 'wide' },
   tablet: { rt: 40, rh: 56, rc: 88, u: 12, us: 7, row: [74, 226, 378], ry: 410, gap: 80, z: 1.38, at: [300, 392], peak: 60, tag: [584, 28], count: [16, 62], side: 'narrow' },
   compact: { rt: 40, rh: 80, rc: 94, u: 12, us: 6.6, row: [164], ry: 396, gap: 150, z: 1, at: [164, 368], peak: 0, tag: [316, 22], side: 'compact' },
 };
@@ -52,7 +53,7 @@ function scaled(G, f, dy, extra) {
   out.at = [G.at[0] * f, G.at[1] * f + dy];
   return out;
 }
-GEO.mid = scaled(GEO.desktop, 0.764, 20, { tag: [858, 30], count: [28, 66] });
+GEO.mid = scaled(GEO.desktop, 0.764, 20, { tag: [858, 30], count: [28, 475] });
 
 /** the measures of the contact parts and pins, from the layout's units */
 function sizes(G) {

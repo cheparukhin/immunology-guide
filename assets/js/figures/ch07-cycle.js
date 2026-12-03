@@ -928,13 +928,14 @@ const CSS = `
 [data-figure="${ID}"] .c7-restore .ico { color: var(--ink-3); }
 [data-figure="${ID}"] .c7-broken-note { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem 0.6rem; font-family: var(--font-ui); font-size: var(--text-xs); color: var(--ink-2); }
 [data-figure="${ID}"] .c7-broken-note b { color: var(--c-inhibit); font-weight: 700; }
-[data-figure="${ID}"] .c7-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr)); gap: 0.15rem 0.6rem; }
-[data-figure="${ID}"] .c7-list button { all: unset; box-sizing: border-box; display: flex; align-items: baseline; gap: 0.55rem; width: 100%; min-height: 2.25rem; padding: 0.3rem 0.5rem; border-radius: var(--r-sm); cursor: pointer; font-family: var(--font-ui); font-size: var(--text-xs); color: var(--ink-2); }
+/* the overview's list: four aligned columns; in each unit the number, then the name over its place */
+[data-figure="${ID}"] .c7-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.15rem 0.6rem; }
+[data-figure="${ID}"] .c7-list button { all: unset; box-sizing: border-box; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: baseline; gap: 0.05rem 0.55rem; width: 100%; min-height: 2.25rem; padding: 0.3rem 0.5rem; border-radius: var(--r-sm); cursor: pointer; font-family: var(--font-ui); font-size: var(--text-xs); color: var(--ink-2); }
 [data-figure="${ID}"] .c7-list button:hover { background: var(--paper-2); color: var(--ink); }
 [data-figure="${ID}"] .c7-list button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 [data-figure="${ID}"] .c7-list .n { min-width: 1.1em; font-weight: 700; color: var(--ink-3); font-variant-numeric: tabular-nums; }
 [data-figure="${ID}"] .c7-list .t { font-weight: 600; color: var(--ink); }
-[data-figure="${ID}"] .c7-list .w { margin-left: auto; color: var(--ink-3); font-size: var(--text-2xs); white-space: nowrap; }
+[data-figure="${ID}"] .c7-list .w { grid-column: 2; color: var(--ink-3); font-size: var(--text-2xs); }
 [data-figure="${ID}"] .c7-list .is-broken .t::after { content: " ⊣"; color: var(--c-inhibit); font-weight: 700; }
 @media (pointer: coarse) { [data-figure="${ID}"] .c7-list button { min-height: 2.75rem; } }
 @container fig (max-width: 599.98px) { [data-figure="${ID}"] .c7-list { display: none; } }

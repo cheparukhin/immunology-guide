@@ -121,7 +121,7 @@ const GEO = {
   tablet: { m: 20, headY: 40, headW: 560, headLines: 1, X0: 64, X1: 430, Y0: 104, Y1: 404, xLabels: true, wrapName: true,
     panel: { x: 20, y: 492, w: 236, size: 17, gap: 5 }, list: { x: 284, y: 584, w: 296, rowH: 32 },
     notes: { x: 20, y: 852, w: 560 }, tailNote: { x: 284, y: 742, w: 296 }, noteHome: 'left' },
-  compact: { m: 14, headY: 32, headW: 300, headLines: 2, X0: 44, X1: 228, Y0: 102, Y1: 342, xLabels: [0, 2, 4, 6, 8, 10], wrapName: true,
+  compact: { m: 14, headY: 32, headW: 300, headLines: 2, X0: 56, X1: 228, Y0: 102, Y1: 342, xLabels: [0, 2, 4, 6, 8, 10], wrapName: true,
     panel: { x: 14, y: 548, w: 300, size: 13, gap: 2, cols: 20 }, list: { x: 14, y: 404, w: 300, rowH: 30 },
     notes: { x: 14, y: 772, w: 300 }, tailNote: 'foot', noteHome: 'left' },
 };

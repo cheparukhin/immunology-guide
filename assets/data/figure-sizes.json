@@ -118,7 +118,7 @@
     },
     "mobile": {
       "aspect": 0.3644,
-      "extra": 333
+      "extra": 379
     },
     "tablet": {
       "aspect": 0.6818,
@@ -367,7 +367,7 @@
   "ch07-cycle": {
     "desktop": {
       "aspect": 1.8,
-      "extra": 265
+      "extra": 292
     },
     "mobile": {
       "aspect": 0.4686,
@@ -375,7 +375,7 @@
     },
     "tablet": {
       "aspect": 0.7177,
-      "extra": 326
+      "extra": 290
     }
   },
   "ch07-evidence": {
@@ -441,7 +441,7 @@
     },
     "mobile": {
       "aspect": 0.3527,
-      "extra": 276
+      "extra": 322
     },
     "tablet": {
       "aspect": 0.6757,

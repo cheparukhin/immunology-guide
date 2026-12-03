@@ -15,7 +15,9 @@
 // Stops (a four-stop slider, also four buttons): mouse, chimeric, humanized, fully human. A change
 // recolours the domains in place, stem first, arm ends last; an antibody whose footing turned human backs
 // out along its arm and leaves, and comes back on the way back. The example drug's name (source letters
-// heavy and underlined) and two word meters appear at the first change. Captions are the draft's steps
+// heavy and underlined) and two word meters appear at the first change on the wide stage, where they stand
+// in the plate's lower corners; on the tablet and the phone, where they have a band of their own under the
+// drawing, they show from the start, so that band is never empty. Captions are the draft's steps
 // (content/drafts/09-antibodies.md), one per stop. Hover, tap or keyboard names each part (F.namer).
 // Nothing moves on its own; reduced motion and an off-screen figure land on the end state.
 //
@@ -401,6 +403,8 @@ export default async function mount(fig, ctx) {
   injectCSS();
   const gsap = ctx.gsap;
   let stop = 0, revealed = false, tl = null, V = null;
+  // the name and the meters: on the wide stage from the first change, elsewhere from the start (their own band)
+  const shown = () => revealed || (!!V && V.L.name !== 'desktop');
   if ((ctx.steps?.length || 0) < 4) console.warn(`[figure ${ID}] expects 4 captions in the draft's steps, got ${ctx.steps?.length || 0}`);
 
   // ---------------------------------------------------------------- controls: four stops, a slider and four buttons
@@ -630,7 +634,7 @@ export default async function mount(fig, ctx) {
     for (const l of V.labels) F.setAlpha(l.lb.grp, l.on(stop) ? 1 : 0);
     V.nameBlocks.forEach((n, i) => F.setAlpha(n, i === stop ? 1 : 0));
     V.tiers.forEach((n, i) => F.setAlpha(n, i === stop ? 1 : 0));
-    F.setAlpha(V.panel, revealed ? 1 : 0);
+    F.setAlpha(V.panel, shown() ? 1 : 0);
   }
   // when each part recolours (s): the stem first, the arm ends last
   const WHEN = { c3: 0.05, c2: 0.17, c1: 0.29, v: 0.43, loopsM: 0.57, loopsH: 0.57, specks: 0.62 };
@@ -661,7 +665,7 @@ export default async function mount(fig, ctx) {
 
   function setStop(v) {
     v = clamp(Math.round(v), 0, 3);
-    const reveal = !revealed;
+    const reveal = !shown();
     revealed = true;
     if (v === stop && !reveal) return;
     const from = stop;

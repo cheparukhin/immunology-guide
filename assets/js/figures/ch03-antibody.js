@@ -581,12 +581,6 @@ function targetAntigen(p, o) {
 const CSS = `
 [data-figure="${ID}"] .abx-modes { margin: 0 0 var(--s-3); }
 [data-figure="${ID}"] .abx-modes .chip { font-size: var(--text-xs); }
-@container fig (max-width: 599.98px) {
-  [data-figure="${ID}"] .abx-modes .chips__tray { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none;
-    margin-inline: -2px; padding: 2px; scroll-snap-type: x proximity; }
-  [data-figure="${ID}"] .abx-modes .chips__tray::-webkit-scrollbar { display: none; }
-  [data-figure="${ID}"] .abx-modes .chip { flex: 0 0 auto; scroll-snap-align: start; }
-}
 [data-figure="${ID}"] .fk-svg .abx-labs { transition: opacity 0.2s; }
 [data-figure="${ID}"] .fk-svg .abx-labs.is-off { opacity: 0; }
 [data-figure="${ID}"] .abx-note { font-size: var(--text-xs); font-family: var(--font-ui); color: var(--ink-3); }

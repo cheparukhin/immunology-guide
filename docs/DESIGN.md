@@ -264,6 +264,7 @@ Built by `ctx.ui.*` (see FIGURES.md §6). The markup is also usable on hand-writ
 <ul class="legend" role="list"><li class="legend__item" style="--sw: var(--c-cd8)"><span class="legend__swatch"></span><span>Killer T cell</span></li></ul>
 <div class="stat"><span class="stat__label">At the site</span><span class="stat__value">42<small> / 200</small></span></div>
 ```
+A segmented track whose options do not fit on one line wraps them onto rows, so none is cut off or scrolled out of sight; `ctx.ui.segmented` then marks it `.is-wrapped`, a rounded box whose options share each row's width.
 Step dots: `.step-dots > button.step-dot[aria-current="step"|.is-done][data-tip]`. Tooltips come from `data-tip`.
 
 ### Figure UI kit (chips, info card, badges, stage HUD)

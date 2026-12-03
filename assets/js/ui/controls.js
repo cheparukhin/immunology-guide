@@ -157,6 +157,19 @@ export function createUI(ctx) {
         buttons[j].focus();
       }, { signal: ctx.signal });
       paint();
+      // Options that do not fit on one line wrap onto rows (components.css); mark the track while they do.
+      // Only the shared row layout is marked: a figure that lays its track out as a grid or a column styles it itself.
+      if ('ResizeObserver' in window) {
+        const rows = () => {
+          const cs = getComputedStyle(track);
+          const flow = cs.display.includes('flex') && cs.flexDirection === 'row' && cs.flexWrap === 'wrap';
+          const top = buttons[0]?.offsetTop;
+          track.classList.toggle('is-wrapped', flow && buttons.some((b) => Math.abs(b.offsetTop - top) > 2));
+        };
+        const ro = new ResizeObserver(rows);
+        ro.observe(track);
+        ctx.signal?.addEventListener('abort', () => ro.disconnect(), { once: true });
+      }
       const el = h('div', { class: 'segmented' },
         h('span', { class: ['segmented__label', hideLabel && 'visually-hidden'], id: labelId }, label),
         track);

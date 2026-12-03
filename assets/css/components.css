@@ -573,6 +573,7 @@ a.btn, .prose a.btn { text-decoration: none; }
 .segmented__label { font-size: var(--text-xs); font-weight: 560; color: var(--ink-2); }
 .segmented__track {
   display: inline-flex;
+  flex-wrap: wrap;            /* options that do not fit on one line take more rows: none is cut off or scrolled away */
   max-width: 100%;
   padding: 3px;
   gap: 2px;
@@ -601,6 +602,9 @@ a.btn, .prose a.btn { text-decoration: none; }
 .segmented__opt:focus-visible { outline-offset: 1px; }
 .segmented__swatch { width: 0.6rem; height: 0.6rem; border-radius: 50%; flex-shrink: 0; }
 @media (pointer: coarse) { .segmented__opt { height: 2.75rem; min-width: 2.75rem; justify-content: center; } }   /* a 44 px target on touch */
+/* on more than one row (controls.js sets .is-wrapped): a rounded box, its options sharing each row's width */
+.segmented__track.is-wrapped { border-radius: var(--r-lg); }
+.segmented__track.is-wrapped .segmented__opt { flex: 1 1 auto; justify-content: center; border-radius: calc(var(--r-lg) - 4px); }
 
 /* ---------------------------------------------------------------------
    Legend chips
