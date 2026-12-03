@@ -219,6 +219,76 @@ export async function demoNames(fig, ctx) {
   });
 }
 
+// ================================================================== 4b. naming: what a pad covers, what a card keeps off
+const WHO2 = {
+  cancer: ['Cancer cell', 'its pad lies over its pins; each pin still answers for itself'],
+  mhc: ['MHC class I', 'a pin named inside the cell that carries it'],
+  dc: ['Dendritic cell', 'under a macrophage faded to nothing, which lets the pointer through'],
+  ghost: ['Macrophage', 'faded out: it should never answer'],
+  vessel: ['Lymph vessel', 'a long diagonal shape: its pad gives way to the cells in its box'],
+  cd8: ['Killer T cell', 'inside the vessel’s box, and its own to name'],
+  cytokine: ['Cytokines', 'spread dots under one name: the pad gives way to the cell among them'],
+  cd4: ['Helper T cell', 'in the middle of the cytokines'],
+  bCell: ['B cell', 'its card keeps off the words above it (keepOut)'],
+};
+export async function demoNames2(fig, ctx) {
+  let keep = [];
+  const names = F.namer(ctx, { keepOut: () => keep });
+  await F.focusStage(ctx, {
+    layouts: { desktop: { w: 1152, h: 330 }, tablet: { w: 600, h: 600 }, compact: { w: 328, h: 1010 } },
+    names,
+    draw(root, L) {
+      const Cp = C(L), Tb = T(L);
+      const add = (node, kind, fill, more = {}) => names.add(node, { kind, name: WHO2[kind][0], gloss: WHO2[kind][1], fill, ...more });
+      const at = (i) => (Cp ? [164, 150 + i * 190] : Tb ? [150 + (i % 2) * 300, 160 + Math.floor(i / 2) * 190 + (i === 4 ? 0 : 0)] : [130 + i * 222, 180]);
+      const cap = (i, str) => { const [x, y] = at(i); F.note(root, x, y + 84, str, { anchor: 'middle' }); };
+      F.caps(root, Cp ? 16 : 24, Cp ? 26 : 34, 'What a hit pad covers, and what a card keeps off', { fill: ROLE.ink.text });
+      // 1. a named cell whose pins are named inside it
+      {
+        const [x, y] = at(0), w = F.g(root), c = F.cancerCell(w, { x, y, r: 44, seed: 3, mhc: 8 });
+        for (const pin of [...c.pins.children]) { const pw = F.g(c.pins); pw.append(pin); add(pw, 'mhc', ROLE.self.text, { pad: 3 }); }
+        add(w, 'cancer', F.tone('cancer').text);
+        cap(0, 'Pins named inside a named cell');
+      }
+      // 2. a faded-out entity over a shown one
+      {
+        const [x, y] = at(1), w = F.g(root);
+        F.dendritic(w, { x, y, r: 26, emph: 'subject' });
+        add(w, 'dc', F.tone('dc').text);
+        const gh = F.g(root, { opacity: 0 });
+        F.macrophage(gh, { x: x + 8, y: y - 4, r: 58 });
+        add(gh, 'ghost', F.tone('macrophage').text);
+        cap(1, 'Under an entity at opacity 0');
+      }
+      // 3. a long diagonal shape, with cells in its box
+      {
+        const [x, y] = at(2), w = F.g(root);
+        F.vesselAlong(w, { c: F.spline([[x - 90, y + 62], [x - 30, y + 26], [x + 30, y - 22], [x + 92, y - 62]]), w: 22, kind: 'lymph', valves: [0.5] });
+        add(w, 'vessel', F.tone('lymph').text);
+        for (const [dx, dy] of [[-52, -30], [56, 38]]) { const cw = F.g(root); F.killerT(cw, { x: x + dx, y: y + dy, r: 16 }); add(cw, 'cd8', F.tone('cd8').text); }
+        cap(2, 'A diagonal vessel and its neighbours');
+      }
+      // 4. spread marks under one name, round a named cell
+      {
+        const [x, y] = at(3), w = F.g(root);
+        for (const [dx, dy] of [[-78, -52], [-30, -66], [44, -58], [84, -20], [72, 46], [6, 62], [-60, 50], [-90, 4]]) F.cytokine(w, { x: x + dx, y: y + dy, r: 4, from: 'cd4' });
+        add(w, 'cytokine', F.tone('cd4').text);
+        const cw = F.g(root); F.helperT(cw, { x, y, r: 20 }); add(cw, 'cd4', F.tone('cd4').text);
+        cap(3, 'Spread dots under one name');
+      }
+      // 5. a card that keeps off given boxes
+      {
+        const [x, y] = at(4), w = F.g(root);
+        F.bCell(w, { x, y: y + 14, r: 24 });
+        add(w, 'bCell', F.tone('bCell').text);
+        const lab = F.label(root, { x, y: y - 62, name: 'Words to keep clear', gloss: ['a card would open here'], anchor: 'middle', fill: INK.type });
+        keep = [lab.box];
+        cap(4, 'keepOut: the card opens elsewhere');
+      }
+    },
+  });
+}
+
 // ================================================================== 5. loupe labels
 export async function demoLoupe(fig, ctx) {
   await F.focusStage(ctx, {

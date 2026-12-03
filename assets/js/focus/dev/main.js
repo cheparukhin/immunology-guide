@@ -8,7 +8,7 @@ import { drawSheet } from './kit-sheet.js';
 
 const MOUNT = {
   'd-stage': demos.demoStage, 'd-fallback': demos.demoFallback, 'd-readouts': demos.demoReadouts,
-  'd-labels': demos.demoLabels, 'd-names': demos.demoNames, 'd-loupe': demos.demoLoupe,
+  'd-labels': demos.demoLabels, 'd-names': demos.demoNames, 'd-names2': demos.demoNames2, 'd-loupe': demos.demoLoupe,
   'd-motion': demos.demoMotion, 'd-audit': demos.demoAudit,
 };
 
@@ -31,6 +31,12 @@ function pageAudit() {
 }
 
 async function boot() {
+  // ?pads tints every name hit pad, to see what each entity answers for
+  if (new URLSearchParams(location.search).has('pads')) {
+    const st = document.createElement('style');
+    st.textContent = '.fk-hitpad { fill: rgba(200, 40, 40, 0.16) !important; stroke: rgba(200, 40, 40, 0.6) !important; stroke-width: 0.5px !important; }';
+    document.head.append(st);
+  }
   const figs = [...document.querySelectorAll('figure[data-fk-demo]')];
   await Promise.all(figs.map(async (fig) => {
     const ctx = await devContext(fig);

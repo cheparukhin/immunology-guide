@@ -78,7 +78,7 @@ The report is `tools/out/reports/shot-<figure id, --name or page>-<YYYYMMDD-HHMM
 |---|---|
 | `{ "click": "Excluded" }` | a control by exact accessible name, or exact visible text. If none is visible, collapsed disclosures (`aria-expanded="false"`) are opened (noted in `problems`) and controls whose name contains the text are accepted |
 | `{ "tap": "Excluded" }` | the same control, tapped (touch viewports) |
-| `{ "selector": ".tme-who__toggle" }` | click a CSS selector |
+| `{ "selector": ".tme-who__toggle" }` | click a CSS selector at its centre; `"at": [0.5, 0.15]` clicks at that fraction of its box instead (a part with other named parts over its middle) |
 | `{ "step": 4 }` / `{ "next": 2 }` | go to stepper step 4 (1-based) / press Next twice, with the Next/Previous buttons (they exist at every width) |
 | `{ "key": "ArrowRight", "focus": "svg", "times": 2 }` | press a key, after focusing a selector |
 | `{ "hover": "[data-hit=pd1]" }` | hover a selector (its effects that last; a hover preview card is cleared before the shot: click to pin one) |

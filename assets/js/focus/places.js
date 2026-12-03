@@ -1,7 +1,7 @@
 // Focus kit · places at tissue scale: the lymph node seen whole (capsule), cut open (interior), and
 // as a small sign on a route map; a lymph or blood vessel seen along its length. All fills are ground
 // (`fk-ground`): names and cells may sit on them.
-import { el, g, fx, D2R, circleD, polyD, polar, rng } from './svg.js';
+import { el, g, fx, D2R, circleD, polyD, polar, rng, uid } from './svg.js';
 import { INK, tone, ramp, mix } from './tokens.js';
 import { dot } from './glyphs.js';
 import { dendritic, redBloodCell } from './cells.js';
@@ -28,11 +28,13 @@ function bean(cx, cy, rx, ry, { hilum = 0, depth = 0.16, width = 0.3, n = 120 } 
  * lymphNode(p, { cx, cy, rx, ry, hilum = 0, emph = 'context', lw = 2, core = [0.82, 0.8], follicles = [], fr = 0.2 })
  * The node at cell scale: a bean-shaped capsule in the lymph wash over a paler core (the T-cell zone),
  * with its hilum on the side `hilum` faces (0: right). `follicles` (screen degrees) adds B-cell
- * follicles, pale ochre discs of radius `fr` × the smaller radius just under the capsule. `emph`:
- * 'subject' deepens the capsule line, 'faint' pales the wash. `core`: the core's size as fractions of
- * rx and ry (`null`: none).
+ * follicles, pale ochre discs of radius `fr` × the smaller radius just under the capsule; a disc that
+ * would cross the capsule (`fr` above about 0.2) is cut off along it, pressed against the capsule from
+ * inside. `emph`: 'subject' deepens the capsule line, 'faint' pales the wash. `core`: the core's size
+ * as fractions of rx and ry (`null`: none).
  * → { grp, inside(x, y, m = 0), rim(deg) → [x, y], hilum: [x, y], follicles: [{ x, y, r }] }
- *   inside: the point is at least m px within the capsule's ellipse (for placing a crowd).
+ *   inside: the point is at least m px within the capsule's outline, the bean with its dent at the
+ *   hilum (for placing a crowd). follicles: each disc's centre and full radius, cut or not.
  */
 export function lymphNode(p, { cx, cy, rx, ry, hilum = 0, emph = 'context', lw = 2, core = [0.82, 0.8], follicles = [], fr = 0.2 } = {}) {
   const grp = g(p, { class: 'fk-lymph-node' });
@@ -45,13 +47,41 @@ export function lymphNode(p, { cx, cy, rx, ry, hilum = 0, emph = 'context', lw =
     el('path', { d: polyD(inner, true), fill: mix(wash, INK.paper, 0.45), stroke: 'none', class: 'fk-ground' }, grp);
   }
   const bt = tone('bCell', 'faint'), subj = emph === 'subject';
+  // how far a point is from the capsule's outline
+  const toRim = (x, y) => {
+    let d = Infinity;
+    for (let i = 1; i < b.pts.length; i++) {
+      const [ax, ay] = b.pts[i - 1], ex = b.pts[i][0] - ax, ey = b.pts[i][1] - ay;
+      const t = Math.max(0, Math.min(1, ((x - ax) * ex + (y - ay) * ey) / (ex * ex + ey * ey || 1)));
+      d = Math.min(d, Math.hypot(x - ax - t * ex, y - ay - t * ey));
+    }
+    return d;
+  };
+  // a follicle that would cross the capsule is cut off along it (clipped to the bean), and the capsule's
+  // line is drawn again over the cut
+  let cut = null;
   const fol = follicles.map((deg) => {
     const [x, y] = b.rim(deg), r = Math.min(rx, ry) * fr;
     const fx0 = cx + (x - cx) * 0.8, fy0 = cy + (y - cy) * 0.8;
-    el('path', { d: circleD(fx0, fy0, r), fill: mix(bt.wash, INK.paper, subj ? 0.1 : 0.45), stroke: mix(bt.line, INK.plate, subj ? 0.45 : 0.75), 'stroke-width': 1, class: 'fk-ground' }, grp);
+    let into = grp;
+    if (toRim(fx0, fy0) - r < lw / 2 + 0.5) {
+      if (!cut) { const id = uid(p, 'ln'); el('path', { d: polyD(b.pts, true) }, el('clipPath', { id }, grp)); cut = g(grp, { 'clip-path': `url(#${id})` }); }
+      into = cut;
+    }
+    el('path', { d: circleD(fx0, fy0, r), fill: mix(bt.wash, INK.paper, subj ? 0.1 : 0.45), stroke: mix(bt.line, INK.plate, subj ? 0.45 : 0.75), 'stroke-width': 1, class: 'fk-ground' }, into);
     return { x: fx0, y: fy0, r };
   });
-  const inside = (x, y, m = 0) => ((x - cx) / (rx - m)) ** 2 + ((y - cy) / (ry - m)) ** 2 < 1;
+  if (cut) el('path', { d: polyD(b.pts, true), fill: 'none', stroke: tone('lymph', emph).line, 'stroke-width': lw, class: 'fk-ground' }, grp);
+  const inBean = (x, y) => {   // even-odd ray test on the outline
+    let c = false;
+    for (let i = 0, j = b.pts.length - 1; i < b.pts.length; j = i++) {
+      const [xi, yi] = b.pts[i], [xj, yj] = b.pts[j];
+      if ((yi > y) !== (yj > y) && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) c = !c;
+    }
+    return c;
+  };
+  // m px within the ellipse the bean is pressed from, and m px within the bean itself (its dent)
+  const inside = (x, y, m = 0) => ((x - cx) / (rx - m)) ** 2 + ((y - cy) / (ry - m)) ** 2 < 1 && inBean(x, y) && (m <= 0 || toRim(x, y) >= m);
   return { grp, inside, rim: b.rim, hilum: b.rim(hilum), follicles: fol };
 }
 

@@ -7,7 +7,7 @@ Reference users, both in the Focus chart style (§0a): `assets/js/figures/ch07-e
 ```js
 import {
   C, SERIES, MARK, fmt, scale, chartRoot, axis, line, pathD, bars, marker, markerPath, whisker, hatchFill, band, threshold,
-  axisBreak, directLabel, placeLabels, headline, textBlock, sourceLine, rows, cursor, chartFrame, legendHTML, tweenTo, tweenFromTo,
+  axisBreak, directLabel, placeLabels, headline, textBlock, sourceLine, sup, supHTML, rows, cursor, chartFrame, legendHTML, tweenTo, tweenFromTo,
 } from './shared/chart.js';
 ```
 
@@ -83,8 +83,19 @@ headline(g, { x, y, w, text, unit, lines = 1 }) → { el, finding, unit, bottom,
   // set(text) swaps the finding: call it from the stepper's onChange(i), never from enter().
 textBlock(g, { x, y, w, text, className = 'fk-gloss', fill, lh = 17, anchor, max }) → { el, lines, height, bottom, set(parts) }
   // a paragraph wrapped by measuring in the page (the svg must be attached, as it is inside focusStage's draw()).
-  // text: a string, or an array of strings and { text, href, label } links (a source number), which never break.
+  // text: a string, or an array of parts: strings, { text, bold: true } (a run in bold, class ck-b, which wraps
+  // like a string) and { text, href, label } links (a source number; add bold: true for a bold link), which
+  // never break.
+  // A line breaks at spaces only. Parts set against each other with no space between stay on one line: the
+  // full stop after a link (['Source: ', link, '.']), a source number after a word. A no-break space
+  // (U+00A0, the narrow U+202F, the figure space U+2007) is not a place to break: write '4 × 10⁴' or
+  // '73 kg' with one and the number keeps its unit.
 sourceLine(g, { x, y, w, text }) → textBlock's handle      // ck-src: 12 px, type-3 (rule 19)
+sup(node, str, { rise = 0.36, className }) → node
+  // writes str into an SVG <text> or <tspan>, each run of superscript characters (⁰–⁹, ⁻, ⁺) as ordinary
+  // digits, 0.7 em and raised, in the text's own face. Jost has ¹ ² ³ only, so '10⁴' set as plain text
+  // takes its ⁴ from another face. The text after a raised run comes back to the baseline.
+supHTML(str) → string     // the same for HTML (an info card, a legend): runs as <sup>; the rest escaped
 ```
 Values beside marks take `ck-val` (13 px, tabular; `is-strong` for the subject). Text that crosses a gridline takes `fk-halo`.
 
@@ -98,6 +109,8 @@ Values beside marks take `ck-val` (13 px, tabular; `is-strong` for the subject).
 | `fmt.range(a, b, { unit })` | `51–73×` (either end ≥ 10), `0.75–1.38×` (either end < 1: two decimals), else one decimal: `7.2–7.9×`; adds decimals until the ends differ (`2.06–2.14×`) |
 | | All rounding is half-up and safe for binary fractions (`0.85` → `0.9`, unlike `toFixed`). |
 | `fmt.minus(v)` | true minus sign for negatives |
+| `fmt.pow10(e)` | a power of ten in superscript characters: `fmt.pow10(11)` → `10¹¹`, `fmt.pow10(-3)` → `10⁻³`. Good as it is for an `aria-label`; on the stage set it with `sup()`, in HTML with `supHTML()` |
+| `fmt.sci(v, { digits = 0 })` | a mantissa times a power of ten: `4 × 10¹¹` (with a no-break space either side of ×), `10¹⁰` for an exact power, `2.5 × 10⁴` with `digits: 1` |
 
 ---
 
@@ -248,6 +261,10 @@ const cur = cursor(ctx, g, {
   onMove,                    // (value, { source: 'pointer' | 'key' | 'api', clientPoint }) → void
   interactive = true,        // false: the rule alone, display only (no hit area, role, tab stop or keys),
                              //   a playhead the figure moves with set(v)
+  skip = null,               // text the rule must not strike through: true (every rendered text element of
+                             //   the chart), an array of elements, or a function returning one, read at each
+                             //   move. The rule is broken where it would cross one (it is then a path)
+  skipPad = [4, 3],          // the clearance round each skipped text, [x, y] px
 });
 // → { el, rule, value, set(v, { silent }), show(), hide() }
 ```

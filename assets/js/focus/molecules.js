@@ -41,8 +41,10 @@ const wrap = (parent, opacity, emph = null) => { const o = emphOpacity(emph, opa
  * Peptide in a groove: n beads from x0 to x1 (px) at y. kind 'self' | 'neo' (vermilion, with the
  * mutated residue raised toward the receptor at index `up`) | 'foreign' (all vermilion) | 'none'
  * (an empty groove, dashed). dir: the side the raised residue points to (-1 up).
+ * shape 'circle' | 'square': with 'square' the residues of a peptide that is not the cell's own ('neo',
+ * 'foreign') are squares, 0.82 r to a side's middle; a self peptide stays a string of round beads.
  */
-export function peptide(parent, { x0, x1, y, r, n = 9, kind = 'self', up = null, dir = -1 }) {
+export function peptide(parent, { x0, x1, y, r, n = 9, kind = 'self', up = null, dir = -1, shape = 'circle' }) {
   const grp = g(parent);
   const xs = Array.from({ length: n }, (_, i) => x0 + (i * (x1 - x0)) / (n - 1));
   if (kind === 'none') {
@@ -50,13 +52,14 @@ export function peptide(parent, { x0, x1, y, r, n = 9, kind = 'self', up = null,
     return { grp, beads: xs.map((x) => [x, y]), top: [(x0 + x1) / 2, y + dir * r] };
   }
   const role = kind === 'self' ? 'pep' : 'hot';
+  const bead = shape === 'square' && kind !== 'self' ? (x, yy, rr) => rrect(x, yy, 1.64 * rr, 1.64 * rr, 0) : circleD;
   el('line', { x1: x0, y1: y, x2: x1, y2: y, stroke: roleOf(role).sh, 'stroke-width': r * 0.7 }, grp);
-  let d = xs.map((x) => circleD(x, y, r)).join('');
+  let d = xs.map((x) => bead(x, y, r)).join('');
   let top = [(x0 + x1) / 2, y + dir * r];
   if (kind === 'neo' && up != null) {
     const mx = xs[up];
     el('line', { x1: mx, y1: y, x2: mx, y2: y + dir * r * 2.1, stroke: roleOf('hot').lit, 'stroke-width': r * 0.6, 'stroke-linecap': 'round' }, grp);
-    d += circleD(mx, y + dir * r * 2.3, r * 0.92);
+    d += bead(mx, y + dir * r * 2.3, r * 0.92);
     top = [mx, y + dir * r * 3.2];
   }
   solid(grp, d, role, { size: 2 * r, e: Math.max(1, r * 0.35) });
@@ -70,14 +73,15 @@ function platform(p, F, pep) {
   // side view of the groove: the far helix behind the peptide, the near helix in front of its lower half
   helix(p, X(-3.4), X(3.4), Y(7.15), 1.15 * s, { role: 'self', lw: lw * 0.9 });
   const span = pep.long ? 4.4 : 2.9, n = pep.long ? 13 : 9;
-  const P = peptide(p, { x0: X(-span), x1: X(span), y: Y(7.35), r: 0.45 * s, n, kind: pep.kind, up: pep.up ?? Math.floor(n / 2), dir: F.dir });
+  const P = peptide(p, { x0: X(-span), x1: X(span), y: Y(7.35), r: 0.45 * s, n, kind: pep.kind, up: pep.up ?? Math.floor(n / 2), dir: F.dir, shape: pep.shape });
   helix(p, X(-3.4), X(3.4), Y(6.45), 1.15 * s, { role: 'self', lw: lw * 0.9 });
   return P;
 }
 
 /** MHC class I: alpha3 (anchored) with beta2-microglobulin beside it, the alpha1-alpha2 groove and its peptide.
- *  peptide: 'self' | 'neo' | 'foreign' | 'none'; up: the raised residue's index (neo). */
-export function mhc1(parent, { peptide: kind = 'self', up = null, labels = 'auto', tm = true, opacity, emph, ...o }) {
+ *  peptide: 'self' | 'neo' | 'foreign' | 'none'; up: the raised residue's index (neo); shape: peptide()'s
+ *  ('square': a peptide that is not the cell's own in square residues). */
+export function mhc1(parent, { peptide: kind = 'self', up = null, shape = 'circle', labels = 'auto', tm = true, opacity, emph, ...o }) {
   const F = frame(o), grp = wrap(parent, opacity, emph);
   const R = ROLE.self;
   if (tm) stalk(grp, F, -1.35, -F.th - 0.2, 0.5, R.line);
@@ -85,7 +89,7 @@ export function mhc1(parent, { peptide: kind = 'self', up = null, labels = 'auto
   stalk(grp, F, -1.35, 4.6, 4.95, R.line);
   dom(grp, F, -1.35, 0.5, 4.6, 'self', 'α3', labels);
   dom(grp, F, 1.35, 0.8, 4.3, 'self', 'β2m', labels);
-  const P = platform(grp, F, { kind, up });
+  const P = platform(grp, F, { kind, up, shape });
   const { X, Y, s, dir } = F;
   // contacts: where the receptor's loops meet the peptide (either side of a raised residue)
   const cy = kind === 'neo' ? P.top[1] + dir * 0.15 * s : Y(7.8);
@@ -93,8 +97,9 @@ export function mhc1(parent, { peptide: kind = 'self', up = null, labels = 'auto
   return { grp, at: { foot: [X(-1.35), Y(0)], a3: [X(-1.35), Y(2.55)], a3Side: [X(-2.6), Y(2.55)], b2m: [X(1.35), Y(2.55)], floor: [X(0), Y(5.6)], groove: [X(0), Y(7.35)], peptide: P.beads, top: P.top, contacts } };
 }
 
-/** MHC class II: alpha2 and beta2 (both anchored), the open alpha1-beta1 groove with a longer peptide whose ends hang out. */
-export function mhc2(parent, { peptide: kind = 'self', up = null, labels = 'auto', tm = true, opacity, emph, ...o }) {
+/** MHC class II: alpha2 and beta2 (both anchored), the open alpha1-beta1 groove with a longer peptide whose ends hang out.
+ *  shape: peptide()'s. */
+export function mhc2(parent, { peptide: kind = 'self', up = null, shape = 'circle', labels = 'auto', tm = true, opacity, emph, ...o }) {
   const F = frame(o), grp = wrap(parent, opacity, emph);
   const R = ROLE.self;
   for (const xn of [-1.35, 1.35]) {
@@ -103,7 +108,7 @@ export function mhc2(parent, { peptide: kind = 'self', up = null, labels = 'auto
   }
   dom(grp, F, -1.35, 0.5, 4.6, 'self', 'α2', labels);
   dom(grp, F, 1.35, 0.5, 4.6, 'self', 'β2', labels);
-  const P = platform(grp, F, { kind, up, long: true });
+  const P = platform(grp, F, { kind, up, long: true, shape });
   const { X, Y } = F;
   return { grp, at: { foot: [X(0), Y(0)], a2: [X(-1.35), Y(2.55)], b2: [X(1.35), Y(2.55)], b2Side: [X(2.6), Y(2.55)], floor: [X(0), Y(5.6)], groove: [X(0), Y(7.35)], peptide: P.beads, top: P.top } };
 }
@@ -326,11 +331,20 @@ export function iggMirror({ fab1 = -58, fab2 = 58, fc = 180 } = {}, axis = 'gap'
 
 /**
  * antibody-drug conjugate: a drug IgG (as igg, with its dark hinge) carrying `dar` warheads (the
- * drug-to-antibody ratio; dark umber hexagons) on short grey linkers. Same options as igg.
- * → { grp, at: { ...igg, payloads }, knot }
+ * drug-to-antibody ratio; dark umber hexagons) on short grey linkers. Same options as igg, and:
+ *   sites   where the linkers are attached. Without it, up to six on the Fc and the arms' sides.
+ *           'hinge': up to eight in a collar round the hinge, half in each wedge between an arm and
+ *           the Fc (the interchain cysteines: trastuzumab deruxtecan's eight). 'lysine': up to eight
+ *           scattered over the domains' outer sides, the constant domains first (lysines:
+ *           trastuzumab emtansine's three or four)
+ *   linker  'plain' (default) | 'cleavable': a joint on each linker, an open circle where a protease
+ *           cuts it
+ * → { grp, at: { ...igg, payloads, joints }, knot, links, warheads } (links and warheads: the linkers'
+ *   and the hexagons' groups with `sites`, to fade or name apart; joints: the cleavable joints)
  */
-export function adc(parent, { dar = 4, ...o } = {}) {
+export function adc(parent, { dar = 4, sites = null, linker = 'plain', ...o } = {}) {
   const grp = wrap(parent, o.opacity, o.emph);
+  if (sites) return adcSited(grp, { dar, sites, linker, ...o });
   const ab = igg(grp, { ...o, opacity: null, emph: null, variant: 'drug' });
   const s = o.s ?? 10, k = o.k ?? 0.6, H = ab.at.hinge;
   const w = IG.w * k * s, hr = 0.95 * s * k + 1.2;
@@ -345,9 +359,65 @@ export function adc(parent, { dar = 4, ...o } = {}) {
     chain(grp, A[0], A[1], B[0], B[1], ROLE.linker.line, Math.max(1, 0.18 * s * k));
     const C = [B[0] + n[0] * hr, B[1] + n[1] * hr];
     solid(grp, polyD(Array.from({ length: 6 }, (_, i) => polar(C[0], C[1], hr, i * 60)), true), 'warhead', { size: 2 * hr, e: Math.max(0.8, hr * 0.22) });
+    if (linker === 'cleavable') joint(grp, [(A[0] + B[0]) / 2, (A[1] + B[1]) / 2], Math.max(1, 0.18 * s * k));
     payloads.push(C);
   }
   return { grp, at: { ...ab.at, payloads }, knot: ab.knot };
+}
+// the joint of a cleavable linker: an open circle on it, where a protease cuts
+function joint(p, at, lw) {
+  el('circle', { cx: at[0], cy: at[1], r: Math.max(1.6, lw * 1.05), fill: INK.paper, stroke: ROLE.linker.line, 'stroke-width': Math.max(0.9, lw * 0.6) }, p);
+  return at;
+}
+// adc() with `sites`: the linkers under the antibody, the warheads over it
+function adcSited(grp, { dar, sites, linker, ...o }) {
+  const links = g(grp, { class: 'fk-adc-links' });
+  const ab = igg(grp, { ...o, opacity: null, emph: null, variant: 'drug' });
+  const heads = g(grp, { class: 'fk-adc-warheads' });
+  const s = o.s ?? 10, k = o.k ?? 0.6, H = ab.at.hinge, { fab1 = -58, fab2 = 58, fc = 180 } = o;
+  const hr = 0.8 * s * k + 1.2, lw = Math.max(1.1, 0.2 * s * k), halfW = IG.w * k * s + 0.08 * s;
+  const vec = (a) => [Math.sin(a * D2R), -Math.cos(a * D2R)];
+  const n = Math.max(0, Math.min(8, Math.round(dar))), cut = linker === 'cleavable';
+  const payloads = [], joints = [];
+  const put = (A, C, v) => {
+    const B = [C[0] - v[0] * hr * 0.9, C[1] - v[1] * hr * 0.9];
+    chain(links, A[0], A[1], B[0], B[1], ROLE.linker.line, lw);
+    if (cut) joints.push(joint(links, [A[0] + (B[0] - A[0]) * 0.58, A[1] + (B[1] - A[1]) * 0.58], lw));
+    solid(heads, polyD(Array.from({ length: 6 }, (_, i) => polar(C[0], C[1], hr, i * 60)), true), 'warhead', { size: 2 * hr, e: Math.max(0.8, hr * 0.22) });
+    payloads.push(C);
+  };
+  if (sites === 'hinge') {
+    const norm = (a) => ((a % 360) + 360) % 360, sweep = (a, b) => norm(b - a);
+    const wedge = (a, b, m) => {
+      if (!m) return;
+      if (sweep(a, b) > 180) [a, b] = [b, a];
+      // the collar's radius: 4.15 nm, or as far out as the warheads need to stand clear of each other and of the arms
+      let rho = 4.15 * s, block, span;
+      for (let i = 0; i < 40; i++, rho += 0.15 * s) {
+        block = Math.asin(Math.min(1, (halfW + hr + 0.12 * s) / rho)) / D2R; span = sweep(a, b) - 2 * block;
+        if (m === 1 ? span >= 0 : 2 * rho * Math.sin(((span / (m - 1)) * D2R) / 2) >= 2.1 * hr) break;
+      }
+      for (let j = 0; j < m; j++) {
+        const v = vec(m === 1 ? a + block + span / 2 : a + block + (span * j) / (m - 1));
+        put([H[0] + v[0] * 0.95 * s, H[1] + v[1] * 0.95 * s], [H[0] + v[0] * rho, H[1] + v[1] * rho], v);
+      }
+    };
+    wedge(fab1, fc, Math.ceil(n / 2));
+    wedge(fab2, fc, Math.floor(n / 2));
+  } else if (sites === 'lysine') {
+    // [part, distance along it in domain heights, side]: an arm's outer side is its light chain's
+    const h = IG.h * k * s, gp = IG.gap * s;
+    const spots = [[fab1, 0.5, 0], [fab2, 0.55, 0], [fc, 0.6, -1], [fc, 1.55, 1], [fc, 0.6, 1], [fc, 1.55, -1], [fab1, 1.5, 0], [fab2, 1.5, 0]].slice(0, n);
+    for (const [a, u, side] of spots) {
+      const v = vec(a), other = vec(a === fab1 ? fab2 : fab1);
+      let nrm = [-v[1], v[0]];
+      if (side ? side < 0 : nrm[0] * other[0] + nrm[1] * other[1] > 0) nrm = [-nrm[0], -nrm[1]];
+      const dist = s + h * u + (u > 1 ? gp : 0);
+      const A = [H[0] + v[0] * dist + nrm[0] * (halfW - 0.1 * s), H[1] + v[1] * dist + nrm[1] * (halfW - 0.1 * s)];
+      put(A, [A[0] + nrm[0] * hr * 2.1, A[1] + nrm[1] * hr * 2.1], nrm);
+    }
+  } else throw new Error(`focus adc: no sites "${sites}"`);
+  return { grp, at: { ...ab.at, payloads, joints }, knot: ab.knot, links, warheads: heads };
 }
 
 /**
@@ -469,20 +539,23 @@ export function proteasome(parent, { x, y, s = 4, ang = 0, caps = true, opacity,
  * The shape-fit teaching pair: a receptor (ink, on a stalk, a socket cut in its head) and its ligand
  * (vermilion, what is recognized), whose plug matches the socket. profile 'notch' | 'round' |
  * 'triangle' | 'step'; fit 1 seats the ligand, 0 holds it lifted (it cannot seat: the wrong shape).
- * Same frame as the other molecules (dir -1 grows up). → { grp, at: { foot, socket, ligand } }
+ * Both stand upright. Drawn in a turned frame (a group with a rotate transform), pass rot, the frame's
+ * rotation in degrees, so that the lit face stays toward the upper left (solid()'s rot); light(rot)
+ * sets it again for a frame that turns as it moves.
+ * Same frame as the other molecules (dir -1 grows up). → { grp, at: { foot, socket, ligand }, light(rot) }
  */
-export function receptor(parent, { profile = 'notch', labels = 'auto', tm = true, opacity, emph, ...o } = {}) {
+export function receptor(parent, { profile = 'notch', rot = 0, labels = 'auto', tm = true, opacity, emph, ...o } = {}) {
   const F = frame(o), grp = wrap(parent, opacity, emph);
   const { X, Y } = F;
   stalk(grp, F, 0, tm ? -F.th - 0.6 : 0, 3.2, ROLE.ink.lit, F.cw);
-  solid(grp, socketD(F, profile, 3.1, 6.6, -1), 'ink', { size: 3.5 * F.s, line: true, lw: F.lw });
-  return { grp, at: { foot: [X(0), Y(0)], socket: [X(0), Y(6.6)], head: [X(0), Y(4.85)] } };
+  const head = solid(grp, socketD(F, profile, 3.1, 6.6, -1), 'ink', { size: 3.5 * F.s, line: true, lw: F.lw, rot });
+  return { grp, at: { foot: [X(0), Y(0)], socket: [X(0), Y(6.6)], head: [X(0), Y(4.85)] }, light: head.light };
 }
-export function ligand(parent, { profile = 'notch', fit = 1, opacity, emph, ...o } = {}) {
+export function ligand(parent, { profile = 'notch', fit = 1, rot = 0, opacity, emph, ...o } = {}) {
   const F = frame(o), grp = wrap(parent, opacity, emph);
   const lift = (1 - fit) * 1.6;
-  solid(grp, socketD(F, profile, 6.6 + lift, 9.4 + lift, 1), 'hot', { size: 2.8 * F.s, line: true, lw: F.lw });
-  return { grp, at: { ligand: [F.X(0), F.Y(8 + lift)] } };
+  const body = solid(grp, socketD(F, profile, 6.6 + lift, 9.4 + lift, 1), 'hot', { size: 2.8 * F.s, line: true, lw: F.lw, rot });
+  return { grp, at: { ligand: [F.X(0), F.Y(8 + lift)] }, light: body.light };
 }
 // a block from u0 to u1 (nm) whose face at the receptor's socket height (u = 6.6) carries the profile:
 // cut in (side -1, the receptor's top) or standing out (side +1, the ligand's bottom)

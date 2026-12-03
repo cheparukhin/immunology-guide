@@ -12,22 +12,27 @@ const wrap = (p, opacity, emph, cls) => { const o = emphOpacity(null, opacity); 
  * bacterium, yellow green. shape 'rod' (a capsule-shaped cell) | 'coccus' (round, in a pair).
  * The cell wall is a cased outline (a wall outside the membrane); the nucleoid, its DNA, is a darker
  * loop inside; flagella: the number of whip-like tails (rod only). len, w: the rod's size; ang (deg) its axis.
+ * wall: 'cased' (default) | 'thin' (one line, 9 % of w, at least 1.4 px: a bacterium small in its
+ * scene, or drawn to scale beside larger cells); lw: the envelope as one line of that width.
+ * → also `body`, the wall's cellBody handle, and for a coccus `bodies`, the pair's.
  */
-export function bacterium(p, { x, y, len = 40, w = 16, ang = 0, shape = 'rod', flagella = 1, seed = 2, emph = 'subject', opacity } = {}) {
+export function bacterium(p, { x, y, len = 40, w = 16, ang = 0, shape = 'rod', flagella = 1, seed = 2, wall = 'cased', lw = null, emph = 'subject', opacity } = {}) {
+  const one = lw ?? (wall === 'thin' ? Math.max(1.4, w * 0.09) : null);
+  const edge0 = (def) => (one == null ? { lw: def } : { lw: one, cased: false });
   const t = tone('bacteria', emph), grp = wrap(p, opacity, emph, `fk-bacterium fk-bacterium-${shape}`);
   const ca = Math.cos(ang * D2R), sa = Math.sin(ang * D2R);
   const P2 = (u, v) => [x + u * ca - v * sa, y + u * sa + v * ca];
   const q = rng(seed * 29 + 7);
   const at = { ends: [] };
   if (shape === 'coccus') {
-    const r = w / 2;
+    const r = w / 2, bodies = [];
     for (const sg of [-1, 1]) {
       const [cx, cy] = P2(sg * r * 0.92, 0);
-      cellBody(grp, circleD(cx, cy, r), t, { size: 2 * r, lw: Math.max(3, r * 0.3) });
+      bodies.push(cellBody(grp, circleD(cx, cy, r), t, { size: 2 * r, ...edge0(Math.max(3, r * 0.3)) }));
       el('path', { d: blobLoop(cx, cy, r * 0.42, q), fill: 'none', stroke: t.nucSh, 'stroke-width': Math.max(1, r * 0.12), 'stroke-linecap': 'round' }, grp);
     }
     const edge = (deg, out = 0) => { const [cx, cy] = P2(Math.cos((deg - ang) * D2R) >= 0 ? r * 0.92 : -r * 0.92, 0); return [cx + Math.cos(deg * D2R) * (r + out), cy + Math.sin(deg * D2R) * (r + out), deg]; };
-    return { grp, x, y, r: w, edge, at: { centre: [x, y] } };
+    return { grp, x, y, r: w, edge, at: { centre: [x, y] }, body: bodies[0], bodies };
   }
   const L = len / 2, W = w / 2;
   if (flagella) for (let i = 0; i < flagella; i++) {
@@ -36,7 +41,7 @@ export function bacterium(p, { x, y, len = 40, w = 16, ang = 0, shape = 'rod', f
     el('path', { d: polyD(pts), fill: 'none', stroke: t.line, 'stroke-width': Math.max(1, w * 0.07), 'stroke-linecap': 'round' }, grp);
   }
   const body = (() => { const pts = []; for (let i = 0; i <= 16; i++) { const a = -90 + (i * 180) / 16; pts.push(P2(L - W + Math.cos(a * D2R) * W, Math.sin(a * D2R) * W)); } for (let i = 0; i <= 16; i++) { const a = 90 + (i * 180) / 16; pts.push(P2(-L + W + Math.cos(a * D2R) * W, Math.sin(a * D2R) * W)); } return polyD(pts, true); })();
-  cellBody(grp, body, t, { size: w, lw: Math.max(3, w * 0.2) });
+  const cb = cellBody(grp, body, t, { size: w, ...edge0(Math.max(3, w * 0.2)) });
   // the nucleoid: a loose loop of DNA in the middle
   const pts = [];
   for (let i = 0; i <= 40; i++) { const a = (i / 40) * 2 * Math.PI; pts.push(P2(Math.cos(a) * (L - W) * 0.75 + Math.sin(3 * a) * W * 0.12, Math.sin(a) * W * 0.32 + Math.cos(4 * a) * W * 0.08)); }
@@ -44,7 +49,7 @@ export function bacterium(p, { x, y, len = 40, w = 16, ang = 0, shape = 'rod', f
   at.ends = [P2(L, 0), P2(-L, 0)];
   // edge: the rod taken as an ellipse of semi-axes L and W along its axis
   const edge = (deg, out = 0) => { const a = (deg - ang) * D2R; const n = Math.atan2(Math.sin(a) / W, Math.cos(a) / L) + ang * D2R; const [px, py] = P2(L * Math.cos(a), W * Math.sin(a)); return [px + Math.cos(n) * out, py + Math.sin(n) * out, n / D2R]; };
-  return { grp, x, y, r: L, edge, at };
+  return { grp, x, y, r: L, edge, at, body: cb };
 }
 function blobLoop(cx, cy, r, q) {
   const pts = [];

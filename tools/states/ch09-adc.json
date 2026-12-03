@@ -15,7 +15,7 @@
   {"name": "back-step5-tdm1-to-step4", "actions": [{"step": 5, "wait": 1200}, {"click": "T-DM1", "wait": 800}, {"step": 4}], "wait": 1500},
   {"name": "step5-tdm1-back-and-return", "actions": [{"step": 5, "wait": 1200}, {"click": "T-DM1", "wait": 800}, {"step": 4, "wait": 1200}, {"step": 5}], "wait": 1500},
   {"name": "phone-step5-tap-tdm1", "viewports": ["mobile", "small"], "actions": [{"step": 5, "wait": 1200}, {"tap": "T-DM1"}], "wait": 1500},
-  {"name": "card-adc-step1", "actions": [{"pause": 1500}, {"selector": "[data-adc=adc]"}], "wait": 900},
+  {"name": "card-adc-step1", "actions": [{"pause": 1500}, {"selector": "[data-adc=adc]", "at": [0.25, 0.78]}], "wait": 900},
   {"name": "card-topo-step4", "actions": [{"step": 4, "wait": 1500}, {"key": "Enter", "focus": "[data-adc=topo][tabindex]"}], "wait": 900},
   {"name": "card-zero-step5", "actions": [{"step": 5, "wait": 1500}, {"key": "Enter", "focus": "[data-adc=zero][tabindex]"}], "wait": 900},
   {"name": "key-name-adc", "actions": [{"pause": 1500}, {"key": "Enter", "focus": "[data-adc=adc][tabindex]"}], "wait": 900}

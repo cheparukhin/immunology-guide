@@ -245,6 +245,7 @@ if (LABELS) {
     'Palette separation (dev/palcheck.js, a port of palette-test/tools/palcheck.py):',
     ...Object.entries(pal.scenes).map(([k, v]) => `  scene ${k}: min dE ${v.min} (${v.minPair}); under CVD ${v.minCvd} (${v.minCvdPair})`),
     ...Object.entries(pal.families).map(([k, v]) => `  family ${k}: min dE ${v.min} (${v.minPair})${v.minCvd != null ? `; under CVD ${v.minCvd} (${v.minCvdPair})` : ''}`),
+    ...Object.entries(pal.grounds).flatMap(([k, v]) => [`  hero ground ${k} ${v.ground}: nearest cell ${v.minCell} dE ${v.min}; under CVD ${v.minCvdCell} ${v.minCvd}; text ink ${v.text}:1`, ...(v.flat.length ? [`    body the ground's colour: ${v.flat.join(', ')}`] : [])]),
     `  ${pal.fails.length} fails:`, ...pal.fails.map((f) => `    ${f}`),
   ];
   pre.textContent = lines.join('\n');

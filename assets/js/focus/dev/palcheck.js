@@ -15,8 +15,14 @@
 // DNA (dna.js): C2 and C3 on tile tones { lit, sh, line }. One scene holds the tones that share a row
 // of letters or a gene row, every pair; the other sets the default strand bar, DNA.strand, against
 // segmentTone(k) of every palette anchor at each emphasis.
+// Hero grounds (hero.js): G1, every cell a hero draws, at subject, against each ground, HERO.ground's
+// warm, cool and deep: the better of its body, nucleus and line must stand dE >= 0.10 off the ground
+// (0.05 under CVD), or the cell has no edge there. A ground is chosen for its subject (warm under a cool
+// subject, cool under a warm or pale one), so a cell that fails on one ground is listed for it, not
+// failed: the list says which ground not to put it on. G2, the plain text ink on each ground, >= 7:1.
 import { PALETTE, ROLE, ramp, mix, oklab, hexToRgb, rgbToHex, contrast, tone } from '../tokens.js';
 import { DNA, segmentTone } from '../dna.js';
+import { HERO } from '../hero.js';
 
 const STAGE = '#F8F4EA';
 const lin = (c) => { c /= 255; return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); };
@@ -146,7 +152,31 @@ export function palcheck() {
   const every = { strand: DNA.strand };
   for (const k of Object.keys(PALETTE)) for (const emph of Object.keys(DNA.levels)) every[`${k} ${emph}`] = segmentTone(k, emph);
   tileScene('DNA.strand against every anchor (dna.js)', every, Object.keys(every).slice(1).map((k) => ['strand', k]));
-  return { fails, scenes, families, tones: tonecheck() };
+  return { fails, scenes, families, tones: tonecheck(), grounds: groundcheck(fails) };
+}
+
+// the cells the heroes draw in full colour (hero.js, HERO.R)
+const HERO_CELLS = ['cd8', 'cd4', 'treg', 'bCell', 'nk', 'healthy', 'cancer', 'm1', 'm2', 'dendritic', 'neutrophil', 'mast', 'fibroblast', 'bacteria', 'virus'];
+/** G1 and G2 on HERO.ground: per ground, the cell nearest to it and the cells that do not stand off it */
+export function groundcheck(fails = []) {
+  const out = {};
+  for (const [name, ground] of Object.entries(HERO.ground)) {
+    let mn = Infinity, mc = Infinity, worst = '', worstC = '';
+    const near = [];
+    for (const k of HERO_CELLS) {
+      const t = tone(k, 'subject'), A = [t.lit, t.nuc, t.line], B = [ground, ground, ground];
+      const n = pairDE(A, B), c = Math.min(pairDE(A, B, 'deutan'), pairDE(A, B, 'protan'));
+      if (n < mn) { mn = n; worst = k; }
+      if (c < mc) { mc = c; worstC = k; }
+      if (n < 0.10 || c < 0.05) near.push(`${k} ${n.toFixed(3)} (CVD ${c.toFixed(3)})`);
+    }
+    // the body alone: a cell whose fill is the ground's reads as a hole in it, whatever its line
+    const flat = HERO_CELLS.filter((k) => dE(tone(k, 'subject').lit, ground) < 0.05);
+    const text = contrast(HERO.text[name], ground);
+    if (text < 7) fails.push(`G2 hero ground ${name}: text ink ${text.toFixed(2)}:1`);
+    out[name] = { ground, min: +mn.toFixed(3), minCell: worst, minCvd: +mc.toFixed(3), minCvdCell: worstC, near, flat, text: +text.toFixed(2) };
+  }
+  return out;
 }
 
 // the cells of each scene that are drawn with tone() (molecules and signs are left out), and the cells of
@@ -183,6 +213,11 @@ export function printReport() {
   for (const [k, v] of Object.entries(r.scenes)) lines.push(`scene  ${k}: min dE ${v.min} (${v.minPair}), under CVD ${v.minCvd} (${v.minCvdPair})`);
   for (const [k, v] of Object.entries(r.families)) lines.push(`family ${k}: min dE ${v.min} (${v.minPair})${v.minCvd != null ? `, under CVD ${v.minCvd} (${v.minCvdPair})` : ''}`);
   for (const v of Object.values(r.families)) for (const b of v.byDesign || []) lines.push(`  same by design: ${b}`);
+  for (const [k, v] of Object.entries(r.grounds)) {
+    lines.push(`ground ${k} ${v.ground}: nearest cell ${v.minCell} dE ${v.min}, under CVD ${v.minCvdCell} ${v.minCvd}; text ink ${v.text}:1`);
+    if (v.near.length) lines.push(`  no edge on it: ${v.near.join(', ')}`);
+    if (v.flat.length) lines.push(`  body the ground's colour (lift() it, or take the other ground): ${v.flat.join(', ')}`);
+  }
   lines.push(`${r.fails.length} fails`);
   for (const f of r.fails) lines.push(`  ${f}`);
   const t = r.tones;

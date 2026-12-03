@@ -14,11 +14,11 @@
 // molecule that was on its way. Reduced motion jumps. Decorative (aria-hidden): the chapter's
 // subtitle says what it shows.
 //
-// Drawn locally in the kit's grammar (kit request): the kit's receptor() and ligand() stand upright
-// only, so each is drawn in a rotated frame and relight() turns its lit faces back to the upper left
-// (what solid()'s rot does), on a stalk thickened to carry at hero size; the molecules that do not fit
-// are kit solids on local paths (the ligand's block with another plug), since ligand() draws only the
-// vermilion that fits.
+// The kit's receptor() and ligand() stand upright, so each is drawn in a rotated frame with its `rot`
+// (and, as a ligand turns on its way in, its light(rot)), which keeps the lit faces toward the upper
+// left. Drawn locally in the kit's grammar (kit request): a stalk thickened to carry at hero size, and
+// the molecules that do not fit, kit solids on local paths (the ligand's block with another plug),
+// since ligand() draws only the vermilion that fits.
 import * as F from '../focus/index.js';
 import { focusHero, refine, lift, HERO } from '../focus/hero.js';
 
@@ -108,26 +108,12 @@ const fuller = (hex, k = 1.9, dL = -0.03) => { const [L, a, b] = F.oklab(hex); r
 const lerp = (a, b, t) => a + (b - a) * t;
 const fx = (v) => Math.round(v * 100) / 100;
 
-/** the lit faces of the kit's solids inside grp, with the light offsets they were drawn with (upright) */
-function litFaces(grp) {
-  return [...grp.querySelectorAll('g[clip-path] > path[transform]')].map((p) => {
-    const m = /translate\(\s*([-\d.e]+)[ ,]+([-\d.e]+)\s*\)/.exec(p.getAttribute('transform') || '');
-    return { p, x: m ? +m[1] : 0, y: m ? +m[2] : 0 };
-  });
-}
-/** turn those offsets by -rot, so the faces stay lit from the upper left in a frame rotated by rot (deg) */
-function relight(faces, rot) {
-  const a = -rot * D2R, c = Math.cos(a), s = Math.sin(a);
-  for (const f of faces) f.p.setAttribute('transform', `translate(${fx(f.x * c - f.y * s)},${fx(f.x * s + f.y * c)})`);
-}
-
 /** a receptor standing on the cell's outline at polar angle deg, pointing straight out from the cell's centre */
 function receptorOn(p, cell, deg, s) {
   const [x, y] = cell.edge(deg, -0.4), nd = deg;
   const grp = F.g(p, { transform: `translate(${fx(x)} ${fx(y)}) rotate(${fx(nd + 90)})` });
   F.chain(grp, 0, 0, 0, -3.3 * s, F.ROLE.ink.lit, 0.62 * s);   // the stalk, at a weight that carries
-  F.receptor(grp, { x: 0, y: 0, s, dir: -1, tm: false, labels: false });
-  relight(litFaces(grp), nd + 90);
+  F.receptor(grp, { x: 0, y: 0, s, dir: -1, tm: false, labels: false, rot: nd + 90 });
   // n: the way it points; at(u, v): the point u nm out along it and v nm to its side
   const n = [Math.cos(nd * D2R), Math.sin(nd * D2R)];
   return { x, y, nd, deg, at: (u, v = 0) => [x + (n[0] * u - n[1] * v) * s, y + (n[1] * u + n[0] * v) * s] };
@@ -182,11 +168,11 @@ function compose(h) {
     let off = LIFT;
     while (off > 1 && h.dist(...r.at(SEAT + off)) < half + 3) off -= 0.5;
     const grp = F.g(fitG);
-    F.ligand(F.g(grp, { transform: `translate(0 ${fx(8 * s)})` }), { x: 0, y: 0, s, dir: -1, profile: 'notch', fit: 1 });   // the kit draws a ligand's centre 8 nm from its foot
+    const lig = F.ligand(F.g(grp, { transform: `translate(0 ${fx(8 * s)})` }), { x: 0, y: 0, s, dir: -1, profile: 'notch', fit: 1 });   // the kit draws a ligand's centre 8 nm from its foot
     // free: on its way in (a tilt off its docked pose) or adrift (a turn on the page, taken the short way round to its docked pose)
     const free = L.aim ? { H: r.at(SEAT + L.aim[0], L.aim[1]), rot: seatRot + L.aim[2] }
       : L.home ? { H: L.off ? h.P(...polarU(L.home[1], L.home[0])) : adrift(L.home), rot: seatRot + angDiff(L.home[2], seatRot) } : { H: r.at(SEAT + off), rot: seatRot };
-    return { grp, faces: litFaces(grp), recA: r.deg, S: r.at(SEAT), A: r.at(SEAT + off), H: free.H, seatRot, homeRot: free.rot };
+    return { grp, light: lig.light, recA: r.deg, S: r.at(SEAT), A: r.at(SEAT + off), H: free.H, seatRot, homeRot: free.rot };
   });
   return { fit, cx, cy };
 }
@@ -205,6 +191,6 @@ function render(v, h, d) {
       x = lerp(L.A[0], L.S[0], u); y = lerp(L.A[1], L.S[1], u);
     }
     L.grp.setAttribute('transform', `translate(${fx(x)} ${fx(y)}) rotate(${fx(rot)})`);
-    relight(L.faces, rot);
+    L.light(rot);
   });
 }

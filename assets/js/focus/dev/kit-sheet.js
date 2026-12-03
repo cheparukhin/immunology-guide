@@ -296,6 +296,69 @@ export async function drawSheet(into) {
     cap(svg, 975, 205, "vesselAlong({ c: spline(pts), kind: 'lymph' | 'blood' })");
   }
 
+  // ================================================================== options on the cells, pins and molecules
+  {
+    const svg = panel('Options', 'granules · pins · foreign · lw, nucleus · wall · yPin tip · chip emph · receptor rot · adc sites, linker · peptide shape · lymphNode follicles · HERO.ground', 1152, 470);
+    const y1 = 86, y2 = 300;
+    // lytic granules: at the front of a crawling killer, or behind its nucleus; and on a small cell when asked
+    F.tCell(svg, { x: 52, y: y1, r: 24, state: 'activated', polarity: 0 });
+    F.tCell(svg, { x: 136, y: y1, r: 24, state: 'activated', polarity: 0, granules: 'rear' });
+    F.killerT(svg, { x: 200, y: y1 - 14, r: 12, granules: true });
+    F.killerT(svg, { x: 200, y: y1 + 22, r: 12, state: 'activated', polarity: 0, granules: 'rear' });
+    cap(svg, 122, y1 + 56, "granules 'auto' · 'rear' · at r 12");
+    // a mature dendritic cell's pins: both, B7 alone, MHC class II alone
+    F.dendritic(svg, { x: 290, y: y1, r: 17, pins: true, emph: 'subject' });
+    F.dendritic(svg, { x: 366, y: y1, r: 17, pins: 'b7', emph: 'subject' });
+    F.dendritic(svg, { x: 442, y: y1, r: 17, pins: 'mhc2', emph: 'subject', foreign: 'square' });
+    cap(svg, 366, y1 + 56, "dendritic pins true · 'b7' · 'mhc2'");
+    // a peptide that is not the cell's own as a square
+    F.cancerCell(svg, { x: 548, y: y1, r: 30, seed: 2, mhc: 9, foreign: 'square' });
+    F.mhcPin(svg, { x: 608, y: y1 + 14, ang: -90, len: 12, r: 5 }); F.mhcPin(svg, { x: 632, y: y1 + 14, ang: -90, len: 12, r: 5, role: 'hot', shape: 'square' }); F.mhcPin(svg, { x: 656, y: y1 + 14, ang: -60, len: 12, r: 5, role: 'hot', shape: 'square' });
+    cap(svg, 592, y1 + 56, "foreign 'square' · mhcPin shape");
+    // a fine contour and a dressed nucleus, drawn by the factory
+    F.healthyCell(svg, { x: 742, y: y1, r: 30, seed: 12 });
+    F.healthyCell(svg, { x: 816, y: y1, r: 30, seed: 12, lw: 1.1, nucleus: { at: [-0.18, 0.13], k: 0.92 } });
+    F.tCell(svg, { x: 878, y: y1, r: 18, lw: 1.1, nucleus: { r: 0.8 } });
+    cap(svg, 806, y1 + 56, 'lw, nucleus { at, k } · { r }');
+    // a bacterium's wall
+    F.bacterium(svg, { x: 960, y: y1 - 20, len: 44, w: 16, flagella: 0 }); F.bacterium(svg, { x: 960, y: y1 + 14, len: 44, w: 16, flagella: 0, wall: 'thin' });
+    F.bacterium(svg, { x: 1040, y: y1 - 20, w: 16, shape: 'coccus' }); F.bacterium(svg, { x: 1040, y: y1 + 14, w: 16, shape: 'coccus', lw: 1.2 });
+    cap(svg, 1000, y1 + 56, "bacterium wall 'thin' · lw");
+    // a Y bound by one arm tip
+    const tgt = F.cancerCell(svg, { x: 60, y: y2, r: 30, seed: 5 });
+    for (const [deg, arm] of [[-70, 1], [-10, 2]]) { const [px, py, n] = tgt.edge(deg); const pin = F.antigenPin(svg, { x: px, y: py, ang: n, shape: 'diamond' }); F.yPin(svg, { tip: pin.tip, ang: n, arm, size: 8 }); }
+    cap(svg, 76, y2 + 56, 'yPin({ tip, arm })');
+    // a chip at each emphasis
+    ['subject', 'context', 'faint'].forEach((emph, i) => { F.chip(svg, { x: 170 + i * 30, y: y2 - 14, sign: 1, emph }); F.chip(svg, { x: 170 + i * 30, y: y2 + 16, sign: -1, state: 'silent', emph }); });
+    cap(svg, 200, y2 + 56, 'chip({ emph })');
+    // the shape-fit pair in a turned frame: without rot the lit faces turn with it
+    for (const [x, rot, label] of [[300, 0, null], [390, 0, 'no rot'], [480, 120, 'rot']]) {
+      const turn = label ? 120 : 0, fr = g(svg, { transform: `translate(${x} ${y2 + (label ? -6 : 34)}) rotate(${turn})` });
+      F.receptor(fr, { x: 0, y: 0, s: 7, dir: -1, tm: false, labels: false, rot }); F.ligand(fr, { x: 0, y: 0, s: 7, dir: -1, fit: 0.4, rot });
+    }
+    cap(svg, 390, y2 + 56, 'receptor, ligand · turned · rot: 120');
+    // conjugates: a collar of eight at the hinge on cleavable linkers; four on lysines, plain
+    F.adc(svg, { at: [610, y2 - 6], s: 7, fab1: -40, fab2: 40, labels: false, dar: 8, sites: 'hinge', linker: 'cleavable' });
+    F.adc(svg, { at: [740, y2 - 6], s: 7, fab1: -40, fab2: 40, labels: false, dar: 4, sites: 'lysine' });
+    cap(svg, 675, y2 + 86, "adc sites 'hinge', cleavable · 'lysine'");
+    // peptides in the groove
+    const mb = g(svg);
+    F.mhc1(mb, { x: 850, y: y2 + 40, s: 8, dir: -1, tm: false, peptide: 'foreign', shape: 'square', labels: false });
+    F.mhc1(mb, { x: 930, y: y2 + 40, s: 8, dir: -1, tm: false, peptide: 'self', shape: 'square', labels: false });
+    cap(svg, 890, y2 + 66, "mhc1 shape 'square'");
+    // follicles larger than the cortex has room for are cut off at the capsule
+    F.lymphNode(svg, { cx: 1060, cy: y2 - 4, rx: 76, ry: 52, hilum: 0, follicles: [-150, -105, -60, 150, 105], fr: 0.3 });
+    cap(svg, 1060, y2 + 76, 'lymphNode fr 0.3');
+    // the heroes' grounds and the text ink on each
+    Object.entries(F.HERO.ground).forEach(([k, c], i) => {
+      el('rect', { x: 24 + i * 130, y: 404, width: 118, height: 44, fill: c, 'data-fk-ground': '' }, svg);
+      F.text(svg, 34 + i * 130, 431, `ground: '${k}'`, 'fk-gloss', { fill: F.HERO.text[k] });
+    });
+    F.text(svg, 424, 431, [['inkOn(cd8 tint) ', ''], ['on deep', 'fk-name']], 'fk-gloss', { fill: INK.type2 });
+    el('rect', { x: 560, y: 404, width: 118, height: 44, fill: F.HERO.ground.deep, 'data-fk-ground': '' }, svg);
+    F.text(svg, 570, 431, 'Killer T cell', 'fk-name', { fill: F.inkOn(tone('cd8').lit) });
+  }
+
   // ================================================================== the groove from above, a magnifier
   {
     const W = 1152, H = 360, u = 40;

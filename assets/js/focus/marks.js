@@ -2,16 +2,19 @@
 // killer T cell's payload, cytokines and collagen. ang is the outward direction in screen degrees
 // (0 east, 90 south), as cells' edge() returns it.
 import { el, g, fx, D2R, circleD, rrect, polar, polyD } from './svg.js';
-import { INK, ROLE, roleOf, ramp, mix, tone } from './tokens.js';
+import { INK, ROLE, roleOf, ramp, mix, tone, emphOpacity } from './tokens.js';
 import { solid, dot } from './glyphs.js';
 
-/** MHC pin: a self-line stalk topped by its peptide bead (role 'pep' self, 'hot' recognized) */
-export function mhcPin(p, { x, y, ang, len = 6, r = 3, role = 'pep' }) {
+/** MHC pin: a self-line stalk topped by its peptide bead (role 'pep' self, 'hot' recognized).
+ *  shape 'circle' | 'square': with 'square' a peptide that is not the cell's own (any role but 'pep')
+ *  is a square standing on the stalk, 0.82 r to a side's middle; a self peptide stays a round bead */
+export function mhcPin(p, { x, y, ang, len = 6, r = 3, role = 'pep', shape = 'circle' }) {
   const grp = g(p);
   const [x2, y2] = polar(x, y, len, ang);
   el('line', { x1: x, y1: y, x2, y2, stroke: ROLE.self.line, 'stroke-width': Math.max(1.2, r * 0.42) }, grp);
   const [bx, by] = polar(x, y, len + r - 0.6, ang);
-  dot(grp, bx, by, r, role);
+  if (shape === 'square' && role !== 'pep') solid(grp, polyD([45, 135, 225, 315].map((a) => polar(bx, by, r * 0.82 * Math.SQRT2, ang + a)), true), role, { size: 1.64 * r, e: Math.min(0.22 * 1.64 * r, Math.max(1.4, 1.64 * r * 0.085)) });
+  else dot(grp, bx, by, r, role);
   return { grp, tip: polar(x, y, len + 2 * r, ang), head: [bx, by] };
 }
 
@@ -170,18 +173,25 @@ export function drugKnot(p, { x, y, r }) {
  * cell by 6/7 of size, the stem (Fc) points out along ang. Place the hinge at edge(deg, len + size).
  * variant 'drug' (sand cased in ink, its stem drawn dark, the drug sign: the medicine) | 'antibody'
  * (cased in umber, the stem sand like the arms).
+ * tip: [x, y] places it bound by one arm instead: that arm's end stands on the point and the arm
+ * points out along ang (the target's outward normal there), so the Y leans, its other arm free and its
+ * stem 42.5° off the normal; arm 1 (default) is the arm on the left as the stem points up, 2 the other.
  * → { grp, knot, at } (knot: the dark stem, null on a natural antibody; at: { hinge, stem, tip }, the
- *   hinge, the middle of the stem and its end, for a leader)
+ *   hinge, the middle of the stem and its end, for a leader; bound by one arm, also at.arm, its end)
  */
-export function yPin(p, { x, y, ang, size = 7, variant = 'drug' }) {
+export function yPin(p, { x, y, ang, size = 7, variant = 'drug', tip = null, arm = 1 }) {
   const drug = variant === 'drug', R = roleOf(drug ? 'drug' : 'ab');
+  const s = size / 7, bound = tip;
+  if (tip) {
+    [x, y] = polar(tip[0], tip[1], Math.hypot(5.5, 6) * s, ang);
+    ang += (arm === 2 ? 1 : -1) * (Math.atan2(5.5, 6) / D2R);
+  }
   const grp = g(p, { transform: `translate(${fx(x)},${fx(y)}) rotate(${fx(ang + 90)})` });
-  const s = size / 7;
   const d = `M0,${fx(-7 * s)}V0M0,0L${fx(-5.5 * s)},${fx(6 * s)}M0,0L${fx(5.5 * s)},${fx(6 * s)}`;
   el('path', { d, fill: 'none', stroke: R.line, 'stroke-width': 4.6 * s, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, grp);
   el('path', { d, fill: 'none', stroke: R.lit, 'stroke-width': 2.4 * s, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, grp);
   const knot = drug ? el('path', { d: `M0,${fx(-7 * s)}V0`, fill: 'none', stroke: ROLE.knot.lit, 'stroke-width': 2.4 * s, 'stroke-linecap': 'round', class: 'fk-knot' }, grp) : null;
-  return { grp, knot, at: { hinge: [x, y], stem: polar(x, y, 3.5 * s, ang), tip: polar(x, y, 7 * s, ang) } };
+  return { grp, knot, at: { hinge: [x, y], stem: polar(x, y, 3.5 * s, ang), tip: polar(x, y, 7 * s, ang), ...(bound ? { arm: bound } : {}) } };
 }
 
 /**
@@ -255,10 +265,13 @@ export function verdictMark(p, { x, y, kind = 'yes', s = 10, color = null, w = 1
  *                   (PD-1 bound to PD-L1 when there is no recognition signal to hold back)
  *         'off'     an empty dashed ring: no signal (blocked, or nothing bound)
  *   on: true | false is the older form of 'on' | 'off'.
+ *   emph 'subject' (default) | 'context' | 'faint', or opacity: the value rule as opacity (EMPH), as on
+ *   a molecule, for a chip that belongs to the context of a state
  */
-export function chip(p, { x, y, r = 11, sign = 1, on = true, state = null, color = null }) {
+export function chip(p, { x, y, r = 11, sign = 1, on = true, state = null, color = null, emph = null, opacity = null }) {
   const st = state || (on ? 'on' : 'off');
-  const grp = g(p);
+  const o = emphOpacity(emph, opacity);
+  const grp = g(p, o != null && o < 1 ? { opacity: o } : {});
   const col = color || (sign > 0 ? ROLE.go.lit : sign < 0 ? ROLE.brake.lit : ROLE.ink.lit);
   const a = r * 0.5, w = Math.max(1.6, r * 0.22);
   if (st === 'off') {

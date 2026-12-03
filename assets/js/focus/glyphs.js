@@ -20,12 +20,13 @@ export const LIGHT = Object.freeze({ x: -0.55, y: -0.835 });
 export const facet = (m) => Math.max(1.4, Math.min(8, m * 0.085));
 
 /**
- * solid(parent, d, role, opts) → { grp, set(d), recolor(role) }
+ * solid(parent, d, role, opts) → { grp, set(d), recolor(role), light(rot) }
  *   role   a ROLE name ('ink', 'self', 'hot', ...) or any { lit, sh, line } (e.g. from tone())
  *   size   the shape's smaller dimension in px (sets the facet depth), or e: an explicit depth
  *   line   true (the role's line colour) or a colour: adds a contour of width lw
  *   rot    rotation (deg) of the frame the shape is drawn in, so the light stays fixed on the page
  *   evenodd  fill rule for shapes with holes (a ring)
+ * light(rot) sets the lit face again for a frame turned by rot, for a shape whose frame turns as it moves.
  */
 export function solid(parent, d, role, { size = 40, e = null, line = null, lw = 1.2, rot = 0, evenodd = false, attrs = {} } = {}) {
   const R = roleOf(role);
@@ -36,16 +37,19 @@ export function solid(parent, d, role, { size = 40, e = null, line = null, lw = 
   const cpp = el('path', { d, 'clip-rule': rule }, cp);
   const body = el('path', { d, fill: R.sh, 'fill-rule': rule }, grp);
   const depth = e === null ? facet(size) : e;
-  const a = -rot * D2R;
-  const lx = (LIGHT.x * Math.cos(a) - LIGHT.y * Math.sin(a)) * depth, ly = (LIGHT.x * Math.sin(a) + LIGHT.y * Math.cos(a)) * depth;
+  const toLight = (deg) => {
+    const a = -deg * D2R;
+    return `translate(${fx((LIGHT.x * Math.cos(a) - LIGHT.y * Math.sin(a)) * depth)},${fx((LIGHT.x * Math.sin(a) + LIGHT.y * Math.cos(a)) * depth)})`;
+  };
   // the clip sits on a wrapper, so it stays in the shape's own space while the lit face moves
-  const lit = el('path', { d, fill: R.lit, 'fill-rule': rule, transform: `translate(${fx(lx)},${fx(ly)})` }, el('g', { 'clip-path': `url(#${id})` }, grp));
+  const lit = el('path', { d, fill: R.lit, 'fill-rule': rule, transform: toLight(rot) }, el('g', { 'clip-path': `url(#${id})` }, grp));
   const stroke = line === true ? R.line : line;
   const ln = stroke ? el('path', { d, fill: 'none', stroke, 'stroke-width': lw, 'stroke-linejoin': 'round' }, grp) : null;
   return {
     grp, body, lit, line: ln,
     set(dd) { for (const p of [cpp, body, lit, ln]) p?.setAttribute('d', dd); },
     recolor(r2) { const Q = roleOf(r2); body.setAttribute('fill', Q.sh); lit.setAttribute('fill', Q.lit); if (ln && line === true) ln.setAttribute('stroke', Q.line); },
+    light(deg) { lit.setAttribute('transform', toLight(deg)); },
   };
 }
 
@@ -211,12 +215,18 @@ export function helix(parent, x0, x1, y, d, { role = 'self', line = true, lw = 1
 /**
  * A cell body at cell scale: a solid in the cell's tone bounded by its membrane, the bilayer reduced
  * to a cased line (line colour outside, the body colour inside) when lw >= 3, a single line below.
- * t: tone(entity, emph). Returns { grp, set(d) }.
+ * cased: false keeps one line at any width (a hero's fine contour, a thin wall).
+ * t: tone(entity, emph). Returns { grp, set(d), line(lw) }; line(lw) redraws the contour as one line of
+ * that width (a cased line loses its casing).
  */
-export function cellBody(parent, d, t, { size = 60, lw = 2.4, attrs = {} } = {}) {
+export function cellBody(parent, d, t, { size = 60, lw = 2.4, cased = lw >= 3, attrs = {} } = {}) {
   const grp = g(parent, attrs);
   const body = solid(grp, d, t, { size });
   const outer = el('path', { d, fill: 'none', stroke: t.line, 'stroke-width': lw, 'stroke-linejoin': 'round' }, grp);
-  const inner = lw >= 3 ? el('path', { d, fill: 'none', stroke: t.lit, 'stroke-width': lw * 0.36, 'stroke-linejoin': 'round' }, grp) : null;
-  return { grp, set(dd) { body.set(dd); outer.setAttribute('d', dd); inner?.setAttribute('d', dd); } };
+  let inner = cased ? el('path', { d, fill: 'none', stroke: t.lit, 'stroke-width': lw * 0.36, 'stroke-linejoin': 'round' }, grp) : null;
+  return {
+    grp,
+    set(dd) { body.set(dd); outer.setAttribute('d', dd); inner?.setAttribute('d', dd); },
+    line(w) { outer.setAttribute('stroke-width', String(fx(w))); inner?.remove(); inner = null; },
+  };
 }

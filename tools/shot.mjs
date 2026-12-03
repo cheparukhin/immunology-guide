@@ -409,7 +409,9 @@ async function runOne(T, vp, theme, subset = states) {
       if (!el) throw new Error(`no visible control "${a.tap}"`);
       await el.tap({ timeout: 5000 });
     } else if (a.selector != null) {
-      await fig.locator(a.selector).first().click({ timeout: 5000 });
+      const target = fig.locator(a.selector).first();
+      const box = a.at ? await target.boundingBox() : null;
+      await target.click({ timeout: 5000, ...(box ? { position: { x: box.width * a.at[0], y: box.height * a.at[1] } } : {}) });
     } else if (a.step != null) {
       const now = (await currentStep()) ?? 1;
       const d = a.step - now;

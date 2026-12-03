@@ -124,6 +124,7 @@ const CSS = `
 .fig svg .ck-cursor { outline: none; }
 .fig svg .ck-cursor:focus-visible .ck-cursor__rule { stroke: var(--stage-focus); stroke-width: 2; }
 .fig svg .ck-cursor__rule { stroke: var(--ck-ink-2); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.fig svg .ck-b { font-weight: 650; }
 .fig svg .ck-label .t-label, .fig svg .ck-label .t-small { paint-order: stroke fill; stroke-linejoin: round; }
 .ck-frame { position: relative; z-index: 1; display: flex; flex-direction: column; gap: 14px;
   padding: clamp(14px, 2.4cqi, 26px) clamp(12px, 2.6cqi, 30px) clamp(14px, 2cqi, 22px); container-type: inline-size; }
@@ -216,7 +217,46 @@ export const fmt = Object.freeze({
     return `${A}–${B}${unit}`;
   },
   minus(v) { return String(v).replace(/^-/, '−'); },
+  /** A power of ten in superscript characters: pow10(11) → '10¹¹', pow10(-3) → '10⁻³'. Set it with sup() or supHTML(). */
+  pow10(e) { return `10${[...String(Math.round(e))].map((ch) => (ch === '-' ? '⁻' : SUP[+ch])).join('')}`; },
+  /** A number as a mantissa times a power of ten, a no-break space either side of the ×: sci(4e11) → '4 × 10¹¹', sci(1e10) → '10¹⁰', sci(2.5e4, { digits: 1 }) → '2.5 × 10⁴'. */
+  sci(v, { digits = 0 } = {}) {
+    if (!v) return '0';
+    let e = Math.floor(Math.log10(Math.abs(v))), m = fixed(v / 10 ** e, digits);
+    if (Math.abs(Number(m)) >= 10) { e += 1; m = fixed(v / 10 ** e, digits); }
+    return `${Number(m) === 1 ? '' : Number(m) === -1 ? '−' : `${fmt.minus(m)}\u00A0×\u00A0`}${fmt.pow10(e)}`;
+  },
 });
+
+// ------------------------------------------------------------------ superscripts
+// Jost has ¹ ² ³ and none of the other superscript characters, so a power of ten written with them
+// falls back to another face for ⁰ and ⁴–⁹. sup() and supHTML() set every run of superscript characters
+// as ordinary digits, raised and smaller, in the text's own face.
+const SUP = '⁰¹²³⁴⁵⁶⁷⁸⁹';
+const SUP_RUN = /([⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺]+)/;
+const unSup = (s) => [...s].map((ch) => (ch === '⁻' ? '−' : ch === '⁺' ? '+' : String(SUP.indexOf(ch)))).join('');
+/**
+ * sup(node, str, { rise = 0.36, className }) → node. Writes str into an SVG <text> or <tspan> (added to
+ * what it holds), each run of superscript characters as a tspan.ck-sup of ordinary digits, 0.7 em, raised
+ * by `rise` em of the text's size; `className` goes on every tspan. The text after a raised run comes
+ * back down; a string that ends raised leaves the baseline raised for whatever is appended next.
+ */
+export function sup(node, str, { rise = 0.36, className = null } = {}) {
+  ensureStyles();
+  let up = false;
+  for (const part of String(str).split(SUP_RUN)) {
+    if (!part) continue;
+    const raised = SUP_RUN.test(part);
+    // the size is set on the tspan itself, so that no class rule outranks it: its em is then 0.7 of the text's
+    S('tspan', { class: [className, raised ? 'ck-sup' : null].filter(Boolean).join(' ') || null, style: raised ? 'font-size:0.7em' : null, dy: raised ? `${-rise / 0.7}em` : up ? `${rise}em` : null, text: raised ? unSup(part) : part }, node);
+    up = raised;
+  }
+  return node;
+}
+/** The same for HTML: runs of superscript characters as <sup> of ordinary digits. The rest is escaped. */
+export function supHTML(str) {
+  return String(str).split(SUP_RUN).map((part) => (SUP_RUN.test(part) ? `<sup>${unSup(part)}</sup>` : part.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])))).join('');
+}
 
 // ------------------------------------------------------------------ scales
 /** scale({ type: 'linear' | 'log', domain: [a, b], range: [r0, r1], clamp }) → s(v) */
@@ -684,32 +724,55 @@ export function placeLabels(list, { minGap = 18, min = -Infinity, max = Infinity
 
 // ------------------------------------------------------------------ text on the plate
 // Wrapped text measured in the page: the svg must be attached and its font loaded (focusStage waits
-// for Jost). A part is a string, or { text, href, label } for a link (a source number); a link never
-// breaks across lines.
+// for Jost). A part is a string, { text, bold: true } for a run in bold (it wraps like a string), or
+// { text, href, label } for a link (a source number; it may be bold too); a link never breaks across
+// lines. A line breaks at spaces only: parts set against each other with no space between (the full
+// stop after a link, a source number after a word) stay together, and a no-break space (U+00A0, the
+// narrow U+202F, the figure space U+2007) is not a place to break.
+const BREAKS = /([^\S\u00A0\u202F\u2007\uFEFF]+)/;
+/** a line's tokens as runs of one kind: { text, bold, href, label } */
+function runsOf(line) {
+  const runs = [];
+  for (const t of line) {
+    const last = runs[runs.length - 1];
+    if (t.href) runs.push({ text: t.text, bold: !!t.bold, href: t.href, label: t.label });
+    else if (t.space) { if (last && !last.href) last.text += ' '; else runs.push({ text: ' ', bold: false }); }
+    else if (last && !last.href && last.bold === !!t.bold) last.text += t.text;
+    else runs.push({ text: t.text, bold: !!t.bold });
+  }
+  return runs;
+}
 function fitLines(probe, parts, w) {
   const tokens = [];
+  const words = (str, more) => { for (const word of str.split(BREAKS)) if (word) tokens.push({ ...more, text: word, space: BREAKS.test(word) }); };
   for (const p of [].concat(parts)) {
     if (p == null || p === '') continue;
-    if (typeof p === 'string') { for (const word of p.split(/(\s+)/)) if (word) tokens.push({ text: word, space: /^\s+$/.test(word) }); }
+    if (typeof p === 'string') words(p, {});
+    else if (p.bold && !p.href) words(String(p.text), { bold: true });
     else tokens.push({ ...p, text: String(p.text), space: false });
   }
-  const width = (str) => {
-    probe.textContent = str;
+  const width = (line) => {
+    const str = line.map((t) => (t.space ? ' ' : t.text)).join('');
+    probe.replaceChildren();
+    if (line.some((t) => t.bold)) for (const r of runsOf(line)) S('tspan', { class: r.bold ? 'ck-b' : null, text: r.text }, probe);
+    else probe.textContent = str;
     let v = 0;
     try { v = probe.getComputedTextLength(); } catch { /* not rendered */ }
     return v || str.length * 6.6;
   };
   const out = [[]];
-  let cur = '';
-  for (const t of tokens) {
+  for (let i = 0; i < tokens.length;) {
     const line = out[out.length - 1];
-    if (t.space) { if (line.length) { line.push(t); cur += ' '; } continue; }
-    if (line.length && width(cur + t.text) > w) {
+    if (tokens[i].space) { if (line.length) line.push(tokens[i]); i++; continue; }
+    // a unit: the tokens up to the next space, which no line break may part
+    const unit = [];
+    while (i < tokens.length && !tokens[i].space) unit.push(tokens[i++]);
+    if (line.length && width([...line, ...unit]) > w) {
       while (line.length && line[line.length - 1].space) line.pop();
-      out.push([t]); cur = t.text;
-    } else { line.push(t); cur += t.text; }
+      out.push(unit);
+    } else line.push(...unit);
   }
-  probe.textContent = '';
+  probe.replaceChildren();
   return out.filter((l) => l.length);
 }
 /**
@@ -729,15 +792,10 @@ export function textBlock(g, { x = 0, y = 0, w = 300, text = '', className = 'fk
       if (ls.length > max) { console.warn(`[chart] textBlock: ${ls.length} lines, room for ${max}`); ls = ls.slice(0, max); }
       ls.forEach((line, i) => {
         const row = S('tspan', { x, y: y + i * lh }, el);
-        let run = '';
-        const flush = () => { if (run) { S('tspan', { text: run }, row); run = ''; } };
-        for (const t of line) {
-          if (!t.href) { run += t.space ? ' ' : t.text; continue; }
-          flush();
-          const a = S('a', { href: t.href, class: 'ck-link', 'aria-label': t.label || null }, row);
-          S('tspan', { text: t.text }, a);
+        for (const r of runsOf(line)) {
+          const into = r.href ? S('a', { href: r.href, class: 'ck-link', 'aria-label': r.label || null }, row) : row;
+          S('tspan', { class: r.bold ? 'ck-b' : null, text: r.text }, into);
         }
-        flush();
       });
       api.lines = ls.length;
       api.height = ls.length * lh;
@@ -923,8 +981,12 @@ export function rows(g, {
 // interactive (default true): an ARIA slider the reader drags or steps. interactive: false draws the
 // rule alone, display only (no hit area, role, tab stop or handlers): a playhead the figure moves with
 // set(v), e.g. one that follows a stepper's or a simulation's time.
+// skip: the rule is broken where it would pass through text, so it never strikes a word out: true (every
+// text element of the chart that is rendered), an array of elements, or a function returning one, read at
+// each move. The rule is then a path, not a line; skipPad is the clearance [x, y] round each text.
 export function cursor(ctx, g, {
   scale: sc, domain, step = 1, value = null, y0 = 0, y1 = 100, label = 'Cursor', format = String, onMove, interactive = true,
+  skip = null, skipPad = [4, 3],
 } = {}) {
   ensureStyles();
   const [d0, d1] = domain || sc.domain;
@@ -935,9 +997,32 @@ export function cursor(ctx, g, {
     ? S('g', { class: 'ck-cursor', role: 'slider', tabindex: 0, 'aria-label': label, 'aria-valuemin': lo, 'aria-valuemax': hi, 'aria-orientation': 'horizontal' }, g)
     : S('g', { class: 'ck-cursor ck-cursor--static', 'aria-hidden': 'true' }, g);
   const hit = interactive ? S('rect', { x: Math.min(r0, r1), y: Math.min(y0, y1), width: Math.abs(r1 - r0), height: Math.abs(y1 - y0), fill: 'transparent', 'data-hit': '', style: 'touch-action: pan-y' }, el) : null;
-  const rule = S('line', { class: 'ck-cursor__rule', y1: y0, y2: y1, opacity: 0 }, el);
+  const rule = skip
+    ? S('path', { class: 'ck-cursor__rule', d: '', style: 'fill:none', opacity: 0 }, el)
+    : S('line', { class: 'ck-cursor__rule', y1: y0, y2: y1, opacity: 0 }, el);
   let cur = value;
   const root = g.ownerSVGElement;
+  /** the rule at x as a path from y0 to y1, without the stretches where it would cross a skipped text */
+  const broken = (x) => {
+    const top = Math.min(y0, y1), bottom = Math.max(y0, y1), m = el.getScreenCTM();
+    const nodes = skip === true ? [...(root || g).querySelectorAll('text')] : (typeof skip === 'function' ? skip() : skip) || [];
+    const cuts = [];
+    for (const n of nodes) {
+      if (!n || el.contains(n) || (n.checkVisibility && !n.checkVisibility({ opacityProperty: true, visibilityProperty: true }))) continue;
+      let b, s;
+      try { b = n.getBBox(); s = n.getScreenCTM(); } catch { continue; }
+      if (!m || !s || !b || !(b.width && b.height)) continue;
+      const k = m.inverse().multiply(s);
+      const pts = [[b.x, b.y], [b.x + b.width, b.y], [b.x, b.y + b.height], [b.x + b.width, b.y + b.height]].map(([px, py]) => [k.a * px + k.c * py + k.e, k.b * px + k.d * py + k.f]);
+      const bx0 = Math.min(...pts.map((p) => p[0])) - skipPad[0], bx1 = Math.max(...pts.map((p) => p[0])) + skipPad[0];
+      if (x >= bx0 && x <= bx1) cuts.push([Math.min(...pts.map((p) => p[1])) - skipPad[1], Math.max(...pts.map((p) => p[1])) + skipPad[1]]);
+    }
+    cuts.sort((a, b) => a[0] - b[0]);
+    let d = '', at = top;
+    for (const [a, b] of cuts) { if (a > at) d += `M${x} ${at}V${Math.min(a, bottom)}`; at = Math.max(at, b); if (at >= bottom) break; }
+    if (at < bottom) d += `M${x} ${at}V${bottom}`;
+    return d;
+  };
   const toLocal = (clientX, clientY) => {
     const m = el.getScreenCTM();
     if (!m) return { x: 0, y: 0 };
@@ -953,7 +1038,8 @@ export function cursor(ctx, g, {
   const render = () => {
     if (cur == null) return;
     const x = sc(cur);
-    rule.setAttribute('x1', x); rule.setAttribute('x2', x);
+    if (skip) rule.setAttribute('d', broken(x));
+    else { rule.setAttribute('x1', x); rule.setAttribute('x2', x); }
     rule.setAttribute('opacity', 1);
     if (!interactive) return;
     el.setAttribute('aria-valuenow', cur);
