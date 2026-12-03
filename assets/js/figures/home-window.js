@@ -2,9 +2,9 @@
 // layer 2), on the Focus kit (assets/js/focus/).
 //
 // One body cell, large, with what it is making drawn inside it as chains of beads: a protein, each
-// bead one piece of it (a peptide). Each chain's cut end breaks into single pieces on their way to an
-// MHC class I pin, which holds one such piece outside. A loupe on one pin shows the molecule and the
-// piece in its groove. The cell, its ten pins, the two routes and the loupe keep their places in all
+// bead one fragment of it (a peptide). Each chain's cut end breaks into single peptides on their way to
+// an MHC class I pin, which holds one outside. A loupe on one pin shows the molecule and the peptide
+// in its groove. The cell, its ten pins, the two routes and the loupe keep their places in all
 // three states; only what chain A is made of changes, and so what the pins hold:
 //   healthy   both chains are the cell's own: all ten pins hold a self piece
 //   infected  three capsids and a viral chain inside; its pieces take 4 of the 10 pins
@@ -35,22 +35,22 @@ const STATES = {
   healthy: {
     label: 'Healthy',
     caption: 'A healthy cell displays peptides from its own proteins only: “self”. Killer T cells check the display and move on.',
-    caps: 'Healthy cell', count: 'All 10 show a self piece', entity: 'healthy',
-    aName: 'Own protein', aGloss: 'made here, cut into pieces',
-    pName: 'Self peptide', pGloss: 'a piece of its own protein',
+    caps: 'Healthy cell', count: 'All 10 show a self peptide', entity: 'healthy',
+    aName: 'Own protein', aGloss: 'made here, cut into peptides',
+    pName: 'Self peptide', pGloss: 'a fragment of its own protein',
   },
   infected: {
     label: 'Infected',
     caption: 'A virus-infected cell also displays peptides from viral proteins. To a killer T cell with a matching receptor, they are foreign.',
-    caps: 'Infected cell', count: '4 of 10 show a viral piece', entity: 'healthy',
+    caps: 'Infected cell', count: '4 of 10 show a viral peptide', entity: 'healthy',
     aName: 'Viral protein', aGloss: 'made here, cut up too',
-    pName: 'Viral peptide', pGloss: 'a piece of a viral protein',
+    pName: 'Viral peptide', pGloss: 'a fragment of a viral protein',
   },
   cancer: {
     label: 'Cancer',
     caption: 'A cancer cell displays mostly self, plus a few peptides from mutated proteins. Those few are among the clearest targets T cells can find.',
-    caps: 'Cancer cell', count: '2 of 10 show a mutated piece', entity: 'cancer',
-    aName: 'Mutated protein', aGloss: 'one piece carries the change',
+    caps: 'Cancer cell', count: '2 of 10 show a mutated peptide', entity: 'cancer',
+    aName: 'Mutated protein', aGloss: 'one peptide carries the change',
     pName: 'Mutated peptide', pGloss: 'one amino acid changed',
   },
 };
@@ -80,7 +80,7 @@ const GEO = {
     bLabel: { x: 200, y: 386, anchor: 'start', bead: 4 },
     vLabel: { x: 22, y: 108, anchor: 'start', virion: 2 },
     pLabel: { x: 492, y: 104, anchor: 'middle' },
-    mLabel: { x: 492, y: 336, anchor: 'middle', gloss: ['holds one piece, facing out'] },
+    mLabel: { x: 492, y: 336, anchor: 'middle', gloss: ['holds one peptide, facing out'] },
     arrow: 7.5,
   },
   tablet: {
@@ -95,7 +95,7 @@ const GEO = {
     bLabel: { x: 156, y: 382, anchor: 'start', bead: 4 },
     vLabel: { x: 14, y: 112, anchor: 'start', virion: 2 },
     pLabel: { x: 412, y: 138, anchor: 'end' },
-    mLabel: { x: 412, y: 336, anchor: 'end', gloss: ['holds one piece, facing out'] },
+    mLabel: { x: 412, y: 336, anchor: 'end', gloss: ['holds one peptide, facing out'] },
     arrow: 7,
   },
   compact: {
@@ -110,7 +110,7 @@ const GEO = {
     bLabel: null,
     vLabel: { x: 14, y: 106, anchor: 'start', virion: 0 },
     pLabel: { x: 14, y: 408, anchor: 'start', wrap: 15 },
-    mLabel: { x: 14, y: 480, anchor: 'start', gloss: ['holds one piece,', 'facing out'] },
+    mLabel: { x: 14, y: 480, anchor: 'start', gloss: ['holds one peptide,', 'facing out'] },
     arrow: 7,
   },
 };
@@ -127,13 +127,13 @@ const NAMES = {
   cell: () => [cur === 'cancer' ? 'Cancer cell' : cur === 'infected' ? 'Infected body cell' : 'Healthy body cell',
     ['Its ten pins stand for about 100,000', 'or more, carrying a few thousand', 'different peptides.'], F.tone(STATES[cur].entity).text],
   virus: () => ['Virus', ['Inside the cell, it has the cell', 'make viral proteins.'], ROLE.hot.text],
-  chainA: () => [STATES[cur].aName, cur === 'cancer' ? ['A protein the cell is making, cut into', 'pieces; one piece carries the change.']
-    : cur === 'infected' ? ['Made by the cell from the virus’s', 'genes, then cut into pieces.'] : ['A protein the cell is making,', 'cut into pieces.'], hotText()],
-  chainB: () => ['Own protein', ['One of the cell’s own proteins,', 'cut into pieces too.'], ROLE.pep.text],
-  pieces: () => ['Pieces (peptides)', ['A few are loaded onto MHC class I', 'inside, then carried out; most are', 'recycled.'], INK.type],
-  pin: () => ['MHC class I', ['Holds one piece at the surface,', 'facing out.'], ROLE.self.text],
-  peptide: () => [STATES[cur].pName, cur === 'cancer' ? ['A piece of a mutated protein:', 'one amino acid differs from self.']
-    : cur === 'infected' ? ['A piece of a viral protein,', 'made and cut up in the cell.'] : ['A piece of one of the cell’s', 'own proteins.'], hotText()],
+  chainA: () => [STATES[cur].aName, cur === 'cancer' ? ['A protein the cell is making, cut into', 'peptides; one carries the change.']
+    : cur === 'infected' ? ['Made by the cell from the virus’s', 'genes, then cut into peptides.'] : ['A protein the cell is making,', 'cut into peptides.'], hotText()],
+  chainB: () => ['Own protein', ['One of the cell’s own proteins,', 'cut into peptides too.'], ROLE.pep.text],
+  pieces: () => ['Peptides', ['Fragments of the protein. A few are', 'loaded onto MHC class I inside, then', 'carried out; most are recycled.'], INK.type],
+  pin: () => ['MHC class I', ['Holds one peptide at the surface,', 'facing out.'], ROLE.self.text],
+  peptide: () => [STATES[cur].pName, cur === 'cancer' ? ['A fragment of a mutated protein:', 'one amino acid differs from self.']
+    : cur === 'infected' ? ['A fragment of a viral protein,', 'made and cut up in the cell.'] : ['A fragment of one of the cell’s', 'own proteins.'], hotText()],
   mhc: () => ['MHC class I', ['Its groove holds one peptide of', '8 to 10 amino acids.'], ROLE.self.text],
 };
 let cur = 'healthy', prev = 'healthy';
@@ -483,7 +483,7 @@ export default async function mount(fig, ctx) {
     springs.p.snap(0);
     if (ctx.reducedMotion || !ctx.visible || document.hidden) { springs.p.snap(1); S.snap(); }
     else S.to('p', 1);
-    const n = { healthy: 'all ten MHC class I molecules show a self piece', infected: 'four of ten MHC class I molecules show a viral piece', cancer: 'two of ten MHC class I molecules show a mutated piece' }[cur];
+    const n = { healthy: 'all ten MHC class I molecules show a self peptide', infected: 'four of ten MHC class I molecules show a viral peptide', cancer: 'two of ten MHC class I molecules show a mutated peptide' }[cur];
     ctx.announce(`${STATES[cur].label}: ${n}. ${STATES[cur].caption}`);
   }
 

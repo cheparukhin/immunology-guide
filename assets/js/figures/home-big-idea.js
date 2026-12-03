@@ -1,11 +1,12 @@
 // home-big-idea · "The big idea in 30 seconds" (index.html): self, altered self and immunotherapy.
 //
 // One killer T cell and the cell it touches, large, mid-plate. What decides the outcome happens in the
-// gap between them, drawn at contact scale. The T-cell receptor's ochre head has a square-cornered
-// notch; the MHC class I holder under it carries a peptide in a round groove, and the receptor's rims
-// rest on the holder's rims either side of the peptide ("this peptide, in this groove"). A round self
-// peptide half-fills the notch: a loose fit, and the T cell moves on. The unfamiliar peptide, a
-// vermilion diamond, fills it flush: recognition, the ring and "+". Beside it PD-1 meets PD-L1: "−",
+// gap between them, drawn at contact scale. The T-cell receptor's ochre head is a square-cornered cup
+// (the kit's tcrPin and the cover's cup, drawn solid at this scale); the MHC class I holder under it
+// carries a peptide in a square groove, and the cup's rims rest on the holder's rims either side of the
+// peptide ("this peptide, in this groove"). A round self peptide half-fills the cup: a loose fit, and
+// the T cell moves on. The unfamiliar peptide, a vermilion square as on the cover, fills it flush:
+// recognition, the ring and "+". Beside it PD-1 meets PD-L1: "−",
 // the brake. A drug antibody covers PD-1, the granules reach the contact, the cancer cell dies and the
 // T cell lets go (FIGURE-AUDIT §4 rules 3, 5, 6, 7, 9, 10).
 //   step 1  the patrol: three healthy cells, every peptide self; the T cell checks each and moves on
@@ -108,8 +109,8 @@ function drugY(p, o) {
 // ------------------------------------------------------------------ local parts (kit requests)
 /**
  * The T-cell receptor at contact scale: an ink stalk and an ochre head whose outer face is cut by a
- * square-cornered notch, mouth half-width m and as deep, flat rims either side. The unfamiliar peptide
- * (a diamond of half-diagonal m) fills the notch flush; a round self peptide cannot. (x, y) the foot,
+ * square-cornered notch, mouth half-width m and as deep, flat rims either side: a cup. The unfamiliar
+ * peptide (a square of half-side m) fills the cup flush; a round self peptide cannot. (x, y) the foot,
  * ang outward, len the stalk, w the head's half-width, b its depth under the notch.
  * → { grp, rim (the mouth's centre), right (the rim's outer corner on the −t side: the right, for ang 90) }
  */
@@ -119,14 +120,14 @@ function receptorPin(p, { x, y, ang, len, w, m, b }) {
   const e = P(len + 0.5, 0);
   F.el('line', { x1: x, y1: y, x2: e[0], y2: e[1], stroke: ROLE.ink.lit, 'stroke-width': Math.max(1.6, w * 0.24), 'stroke-linecap': 'round' }, grp);
   const r = len + b + m;
-  F.solid(grp, F.polyD([P(len, -w), P(r, -w), P(r, -m), P(len + b, 0), P(r, m), P(r, w), P(len, w)], true), 'gold', { size: 2 * w, line: ROLE.ink.lit, lw: Math.max(1, w * 0.07) });
+  F.solid(grp, F.polyD([P(len, -w), P(r, -w), P(r, -m), P(len + b, -m), P(len + b, m), P(r, m), P(r, w), P(len, w)], true), 'gold', { size: 2 * w, line: ROLE.ink.lit, lw: Math.max(1, w * 0.07) });
   return { grp, rim: P(r, 0), right: P(r, -w) };
 }
 /**
- * MHC class I at contact scale: a pale-stone holder on a stalk, its outer face cut by a round groove
- * of radius m. A self peptide is a bead of radius 0.7 m resting on the groove's floor, standing less than
- * half a notch proud of the rims; the unfamiliar peptide is a vermilion diamond of half-diagonal m, its lower
- * half in the groove and its upper half a notch proud. (x, y) the foot, ang outward.
+ * MHC class I at contact scale: a pale-stone holder on a stalk, its outer face cut by a square groove
+ * of half-width m, as deep. A self peptide is a bead of radius 0.7 m resting on the groove's floor,
+ * standing less than half a notch proud of the rims; the unfamiliar peptide is a vermilion square of
+ * half-side m, its lower half in the groove and its upper half a notch proud. (x, y) the foot, ang outward.
  * → { grp, rim (the groove's centre on the rim line), head (the peptide's centre), side (its outer corner, −t) }
  */
 function mhcHolder(p, { x, y, ang, len, w, m, hb, kind = 'self' }) {
@@ -135,12 +136,12 @@ function mhcHolder(p, { x, y, ang, len, w, m, hb, kind = 'self' }) {
   const e = P(len + 0.5, 0);
   F.el('line', { x1: x, y1: y, x2: e[0], y2: e[1], stroke: ROLE.self.line, 'stroke-width': Math.max(1.3, w * 0.17), 'stroke-linecap': 'round' }, grp);
   const r = len + hb;
-  const d = `M${P2(P(len, -w))}L${P2(P(r, -w))}L${P2(P(r, -m))}A${F.fx(m)},${F.fx(m)} 0 0 0 ${P2(P(r, m))}L${P2(P(r, w))}L${P2(P(len, w))}Z`;
+  const d = F.polyD([P(len, -w), P(r, -w), P(r, -m), P(r - m, -m), P(r - m, m), P(r, m), P(r, w), P(len, w)], true);
   F.solid(grp, d, 'self', { size: 2 * w, line: true, lw: Math.max(0.9, w * 0.06) });
   let head;
   if (kind === 'hot') {
     head = P(r, 0);
-    F.cloneKey(grp, { x: head[0], y: head[1], r: m / 1.22, shape: 'diamond', role: 'hot', ang });
+    F.cloneKey(grp, { x: head[0], y: head[1], r: (m * Math.SQRT2) / 1.18, shape: 'square', role: 'hot', ang });
   } else {
     head = P(r - 0.3 * m, 0);
     F.dot(grp, head[0], head[1], 0.7 * m, 'pep');
@@ -310,7 +311,9 @@ export default async function mount(fig, ctx) {
     const pathG = F.g(ly.back);
     const hopPaths = hops.map((pts) => {
       const sp = F.spline(pts, 60);
-      F.el('path', { d: F.polyD(sp.pts), fill: 'none', stroke: INK.type3, 'stroke-width': 2.4, 'stroke-dasharray': '0.1 8', 'stroke-linecap': 'round' }, pathG);
+      // the dotted route stops at the top of the receptor's head, so no dot shows inside the open cup
+      const end = pts[pts.length - 1], drawn = sp.pts.filter((q) => Math.hypot(q[0] - end[0], q[1] - end[1]) > S.m + S.b + 3);
+      F.el('path', { d: F.polyD(drawn), fill: 'none', stroke: INK.type3, 'stroke-width': 2.4, 'stroke-dasharray': '0.1 8', 'stroke-linecap': 'round' }, pathG);
       return { sp, el: pathG.lastElementChild };
     });
     // where it goes next: an arrow from its body
@@ -451,8 +454,9 @@ export default async function mount(fig, ctx) {
           t += dur;
           // it touches: the count goes up (the phone has no count)
           if (L.count.length) {
-            F.fade(tl, L.count[k], 0, t, 0.25);
-            F.fade(tl, L.count[k + 1], 1, t, 0.25);
+            // one count leaves before the next arrives, so the two never show at once
+            F.fade(tl, L.count[k], 0, t, 0.12);
+            F.fade(tl, L.count[k + 1], 1, t + 0.12, 0.13);
           }
           t += 0.45;
         });
@@ -469,7 +473,7 @@ export default async function mount(fig, ctx) {
         F.fade(tl, E.cWrap, 1, 0.45, 0.2);
         tl.to(E.cWrap, { x: 0, duration: 1.5, ease: MV }, 0.45);
         tTo(tl, E.tAppr, 0.55, 1.4);
-        // it docks: the diamond fills the notch; the ring and "+"
+        // it docks: the square fills the cup; the ring and "+"
         tTo(tl, E.tDock, 2.1, 0.6, 'sine.out');
         F.fade(tl, E.ringG, 1, 2.65, 0.4);
         F.fade(tl, L.s2[1], 1, 2.8, 0.45);

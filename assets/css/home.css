@@ -14,7 +14,7 @@
    HTML. The plate is flat and square-cornered, the same in both themes.
    Its shape follows the figure's layouts (the LAYOUTS literal there):
    desktop 1152 × 680 from a 940 px stage, grown up to 1.2×; tablet
-   600 × 760 up to 1.25×; compact 328 × 696 up to 1.5×, centred on a
+   600 × 760 up to 1.25×; compact 328 × 760 up to 1.5×, centred on a
    wider plate beyond that. --hh-u is one unit of the drawing in px, so
    the words stand where the drawing leaves them room at every width.
    --------------------------------------------------------------------- */
@@ -51,7 +51,7 @@
   --hh-ox: calc((100cqw - var(--hh-dw)) / 2);
 }
 @container hh (max-width: 939.98px) { .home-hero__frame > * { --hh-w: 600; --hh-h: 760; --hh-max: 1.25; } }
-@container hh (max-width: 599.98px) { .home-hero__frame > * { --hh-w: 328; --hh-h: 696; --hh-max: 1.5; } }
+@container hh (max-width: 599.98px) { .home-hero__frame > * { --hh-w: 328; --hh-h: 760; --hh-max: 1.5; } }
 .home-hero__fig { margin: 0; }
 .home-hero__fig .fig__stage {
   aspect-ratio: auto;
@@ -189,7 +189,10 @@
   .home-hero__title { font-size: calc(52 * var(--hh-u)); }
   .home-hero__sub { margin-top: calc(14 * var(--hh-u)); max-width: none; font-size: max(1.02rem, calc(17.3 * var(--hh-u))); }
   .home-hero__actions { gap: 0.9rem 1.25rem; margin-top: calc(20 * var(--hh-u)); }
-  .home-hero__meta { display: none; }
+  /* two short lines, one fact each, clear of the play button that stands beside them */
+  .home-hero__meta { display: flex; flex-direction: column; gap: 0.1rem; margin-top: calc(20 * var(--hh-u)); }
+  .home-hero__meta-dot { display: none; }
+  .home-hero__meta, .home-hero__resume { max-width: calc(100% - 3.75rem); }
 }
 
 /* Play / Pause / Replay (WCAG 2.2.2): a quiet round button on the plate, in the scene's free corner. */
@@ -884,8 +887,8 @@ html:not(.js) .part__head { grid-template-columns: minmax(0, 1fr); }
   gap: 0.2rem 0.5rem;
   padding: 0.5rem 0.95rem 0.5rem 0.75rem;
   border-radius: var(--r-xl);
-  background: rgb(163 178 255 / 0.1);
-  border: 1px solid rgb(163 178 255 / 0.3);
+  background: color-mix(in srgb, var(--hero-accent) 12%, transparent);
+  border: 1px solid color-mix(in srgb, var(--hero-accent) 34%, transparent);
   font-family: var(--font-ui);
   font-size: var(--text-xs);
   line-height: 1.35;
@@ -893,7 +896,7 @@ html:not(.js) .part__head { grid-template-columns: minmax(0, 1fr); }
   text-decoration: none;
   transition: background-color var(--dur-2), border-color var(--dur-2);
 }
-.home-hero__resume a:hover { background: rgb(163 178 255 / 0.18); border-color: rgb(163 178 255 / 0.55); }
+.home-hero__resume a:hover { background: color-mix(in srgb, var(--hero-accent) 20%, transparent); border-color: color-mix(in srgb, var(--hero-accent) 58%, transparent); }
 .home-hero__resume a:focus-visible { outline-color: var(--hero-accent); }
 .home-hero__resume svg { width: 1rem; height: 1rem; color: var(--hero-accent); flex-shrink: 0; }
 .home-hero__resume-label { font-weight: 650; color: var(--hero-accent); }
