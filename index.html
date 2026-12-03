@@ -56,20 +56,14 @@
     <!-- ============================================================ Hero -->
     <section class="home-hero" aria-labelledby="home-title">
       <div class="home-hero__frame">
-        <figure class="fig home-hero__fig" data-figure="home-hero" data-stage="dark" aria-label="Animated scene: killer T cells on patrol" aria-describedby="home-hero-desc">
-          <div class="fig__stage" data-stage="dark">
+        <figure class="fig home-hero__fig" data-figure="home-hero" data-stage="focus" aria-label="Animated scene: killer T cells on patrol" aria-describedby="home-hero-desc">
+          <div class="fig__stage" data-stage="focus">
             <div class="fig__fallback" id="home-hero-desc">
-              <p><span class="fig__fallback-note">Animated scene · description</span>A slow, glowing microscope view of body tissue. Blue killer T cells crawl between sand-colored healthy cells, pausing to inspect each one and moving on. One violet cancer cell displays a few hot-pink, unfamiliar fragments. A T cell recognizes it, a glow appears where the two touch, and the cancer cell shrinks and breaks apart as it dies by apoptosis, an orderly form of cell death. The other T cells keep patrolling.</p>
+              <p><span class="fig__fallback-note">Animated scene · description</span>An illustrated scene of body tissue. Killer T cells crawl among healthy cells, touching each one, finding only the cell’s own fragments and moving on. One cancer cell displays mostly its own fragments and a few unfamiliar ones. A T cell’s receptor fits one of them; the T cell releases the contents of its granules at the contact and moves away unharmed, and the cancer cell dies by apoptosis, an orderly form of cell death, shrinking and breaking into remains that are later cleared away. The other T cells keep patrolling.</p>
             </div>
           </div>
         </figure>
-        <div class="home-hero__scrim" aria-hidden="true"></div>
         <div class="home-hero__text">
-          <ul class="home-hero__legend home-hero__legend--inline" aria-hidden="true">
-            <li style="--sw: var(--c-cd8)">Killer T cell</li>
-            <li style="--sw: var(--c-cancer)">Cancer cell</li>
-            <li class="is-frag" style="--sw: var(--c-neo-peptide)">Unfamiliar fragment</li>
-          </ul>
           <p class="home-hero__kicker">An illustrated, interactive guide</p>
           <h1 class="home-hero__title" id="home-title">Self <span class="amp">&amp;</span> Other</h1>
           <p class="home-hero__sub">How your immune system tells your own cells from everything else, and how medicine turns it against cancer.</p>
@@ -80,12 +74,6 @@
           <p class="home-hero__resume" data-resume hidden><a href="01-cells.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4h4"/></svg><span class="home-hero__resume-label">Continue where you left off</span><span class="home-hero__resume-where"></span></a></p>
           <p class="home-hero__meta">No biology background needed · About 5½ hours in all</p>
         </div>
-        <ul class="home-hero__legend home-hero__legend--corner" aria-hidden="true">
-          <li style="--sw: var(--c-cd8)">Killer T cell</li>
-          <li style="--sw: var(--c-healthy)">Healthy cell</li>
-          <li style="--sw: var(--c-cancer)">Cancer cell</li>
-          <li class="is-frag" style="--sw: var(--c-neo-peptide)">Unfamiliar fragment</li>
-        </ul>
       </div>
     </section>
 
@@ -97,14 +85,14 @@
           <h2 class="home-head__title" id="big-idea-title">The big idea in 30 seconds</h2>
           <p class="home-head__lede">Immune cells have no eyes. They recognize what to attack by contact, checking the protein fragments that nearly every cell displays on its surface. That explains how the immune system can protect you from cancer, why it sometimes fails, and how the newest cancer treatments work.</p>
         </header>
-        <figure class="fig fig--wide home-idea__fig" id="fig-big-idea" data-figure="home-big-idea" data-stage="dark" data-kind="stepper" aria-labelledby="fig-big-idea-title" aria-describedby="fig-big-idea-desc">
+        <figure class="fig fig--wide home-idea__fig" id="fig-big-idea" data-figure="home-big-idea" data-stage="focus" data-kind="stepper" data-stepper aria-labelledby="fig-big-idea-title" aria-describedby="fig-big-idea-desc">
           <header class="fig__head">
             <span class="fig__label">Three steps</span>
             <span class="fig__title" id="fig-big-idea-title">Self, altered self and immunotherapy</span>
           </header>
-          <div class="fig__stage" data-stage="dark">
+          <div class="fig__stage" data-stage="focus">
             <div class="fig__fallback" id="fig-big-idea-desc">
-              <p><span class="fig__fallback-note">Interactive figure unavailable · description</span>Three healthy cells sit in a row, each displaying peptides from its own proteins on MHC class I molecules at its surface. A blue killer T cell crawls past, touches each one and moves on. Then the middle cell turns into a lumpy violet cancer cell that displays a few hot-pink, unfamiliar peptides; the T cell recognizes one, but PD-L1 on the cancer cell binds the inhibitory receptor PD-1 on the T cell, and the T cell stalls. Finally a gold therapeutic antibody binds PD-1, the brake is released, and the T cell kills the cancer cell, which shrinks and breaks apart.</p>
+              <p><span class="fig__fallback-note">Interactive figure unavailable · description</span>Three healthy cells sit in a row, each displaying peptides from its own proteins on MHC class I molecules at its surface. A killer T cell crawls past, touches each one and moves on: a self peptide only loosely fits its receptor. Next it reaches a cancer cell displaying mostly self peptides and a few unfamiliar ones; its receptor binds one, but PD-L1 on the cancer cell binds PD-1 on the T cell and holds the attack back. Then a therapeutic antibody covers PD-1, PD-L1 can no longer bind, and the T cell kills the cancer cell and lets go of it; the cancer cell shrinks and breaks apart.</p>
             </div>
           </div>
           <div class="fig__controls"></div>
@@ -115,7 +103,7 @@
               "number": "",
               "title": "Self, altered self and immunotherapy",
               "kind": "stepper",
-              "stage": "dark",
+              "stage": "focus",
               "steps": [
                 {
                   "title": "Checking the display",
@@ -124,13 +112,13 @@
                 },
                 {
                   "title": "Altered self",
-                  "html": "A cancer cell is still mostly you, so most of the peptides it presents are normal, but its mutations can add a few unfamiliar ones (pink). Many tumors also trigger no danger signals, so few T cells are activated against them. Others express <a class=\"term\" data-term=\"pd-l1\" href=\"glossary.html#pd-l1\"><span class=\"nowrap\">PD-L1</span></a>, which binds the T cell’s inhibitory receptor <a class=\"term\" data-term=\"pd-1\" href=\"glossary.html#pd-1\"><span class=\"nowrap\">PD-1</span></a> (a brake) and halts the attack.",
-                  "text": "A cancer cell is still mostly you, so most of the peptides it presents are normal, but its mutations can add a few unfamiliar ones (pink). Many tumors also trigger no danger signals, so few T cells are activated against them. Others express PD-L1, which binds the T cell’s inhibitory receptor PD-1 (a brake) and halts the attack."
+                  "html": "A cancer cell is still mostly you, so most of the peptides it presents are normal, but its mutations can add a few unfamiliar ones. Many tumors also trigger no danger signals, so few T cells are activated against them. Others express <a class=\"term\" data-term=\"pd-l1\" href=\"glossary.html#pd-l1\"><span class=\"nowrap\">PD-L1</span></a>, which binds the T cell’s inhibitory receptor <a class=\"term\" data-term=\"pd-1\" href=\"glossary.html#pd-1\"><span class=\"nowrap\">PD-1</span></a> (a brake) and holds back the attack.",
+                  "text": "A cancer cell is still mostly you, so most of the peptides it presents are normal, but its mutations can add a few unfamiliar ones. Many tumors also trigger no danger signals, so few T cells are activated against them. Others express PD-L1, which binds the T cell’s inhibitory receptor PD-1 (a brake) and holds back the attack."
                 },
                 {
                   "title": "Releasing the brake",
-                  "html": "<a class=\"term\" data-term=\"immunotherapy\" href=\"glossary.html#immunotherapy\">Immunotherapy</a> works through the immune system rather than attacking the tumor directly. Here a <a class=\"term\" data-term=\"checkpoint-inhibitor\" href=\"glossary.html#checkpoint-inhibitor\">checkpoint inhibitor</a>, an antibody that binds PD-1, stops PD-L1 from binding it; the brake is released and the T cell kills the cancer cell. Other treatments direct T cells at chosen targets, with engineered receptors (CAR-T) or cancer vaccines. None of them works for every patient yet.",
-                  "text": "Immunotherapy works through the immune system rather than attacking the tumor directly. Here a checkpoint inhibitor, an antibody that binds PD-1, stops PD-L1 from binding it; the brake is released and the T cell kills the cancer cell. Other treatments direct T cells at chosen targets, with engineered receptors (CAR-T) or cancer vaccines. None of them works for every patient yet."
+                  "html": "<a class=\"term\" data-term=\"immunotherapy\" href=\"glossary.html#immunotherapy\">Immunotherapy</a> works through the immune system rather than attacking the tumor directly. Here a <a class=\"term\" data-term=\"checkpoint-inhibitor\" href=\"glossary.html#checkpoint-inhibitor\">checkpoint inhibitor</a>, an antibody that binds PD-1, stops PD-L1 from binding it. Over the following weeks, T cells freed from this brake, many newly made from a reserve of stem-like cells, kill cancer cells. Other treatments direct T cells at chosen targets, with engineered receptors (CAR-T) or cancer vaccines. None of them works for every patient yet.",
+                  "text": "Immunotherapy works through the immune system rather than attacking the tumor directly. Here a checkpoint inhibitor, an antibody that binds PD-1, stops PD-L1 from binding it. Over the following weeks, T cells freed from this brake, many newly made from a reserve of stem-like cells, kill cancer cells. Other treatments direct T cells at chosen targets, with engineered receptors (CAR-T) or cancer vaccines. None of them works for every patient yet."
                 }
               ]
             }
@@ -150,8 +138,8 @@
 
         <section class="part part--i" aria-labelledby="part-i-title">
           <header class="part__head">
-            <figure class="fig part__art" data-figure="home-vignette" data-stage="dark" aria-hidden="true">
-              <div class="fig__stage" data-stage="dark"></div>
+            <figure class="fig part__art" data-figure="home-vignette" data-stage="focus" aria-hidden="true">
+              <div class="fig__stage" data-stage="focus"></div>
               <script type="application/json" class="fig-data">{ "id": "home-vignette", "variant": "defenders" }</script>
             </figure>
             <div class="part__text">
@@ -212,8 +200,8 @@
 
         <section class="part part--ii" aria-labelledby="part-ii-title">
           <header class="part__head">
-            <figure class="fig part__art" data-figure="home-vignette" data-stage="dark" aria-hidden="true">
-              <div class="fig__stage" data-stage="dark"></div>
+            <figure class="fig part__art" data-figure="home-vignette" data-stage="focus" aria-hidden="true">
+              <div class="fig__stage" data-stage="focus"></div>
               <script type="application/json" class="fig-data">{ "id": "home-vignette", "variant": "enemy" }</script>
             </figure>
             <div class="part__text">
@@ -264,8 +252,8 @@
 
         <section class="part part--iii" aria-labelledby="part-iii-title">
           <header class="part__head">
-            <figure class="fig part__art" data-figure="home-vignette" data-stage="dark" aria-hidden="true">
-              <div class="fig__stage" data-stage="dark"></div>
+            <figure class="fig part__art" data-figure="home-vignette" data-stage="focus" aria-hidden="true">
+              <div class="fig__stage" data-stage="focus"></div>
               <script type="application/json" class="fig-data">{ "id": "home-vignette", "variant": "tide" }</script>
             </figure>
             <div class="part__text">
@@ -357,14 +345,14 @@
               <p class="layer__desc">Each figure shows one idea that is easier to see than to read; you can step through it, drag it or switch between views. This one shows what three kinds of cell display on their surface.</p>
             </div>
             <div class="layer__demo">
-              <figure class="fig demo-window" id="fig-window" data-figure="home-window" data-stage="dark" aria-labelledby="fig-window-title" aria-describedby="fig-window-desc">
+              <figure class="fig demo-window" id="fig-window" data-figure="home-window" data-stage="focus" style="--fig-aspect: 1.5; --fig-aspect-compact: 0.6074;" aria-labelledby="fig-window-title" aria-describedby="fig-window-desc">
                 <header class="fig__head">
                   <span class="fig__label">Try it</span>
                   <span class="fig__title" id="fig-window-title">What’s in the window?</span>
                 </header>
-                <div class="fig__stage" data-stage="dark">
+                <div class="fig__stage" data-stage="focus">
                   <div class="fig__fallback" id="fig-window-desc">
-                    <p><span class="fig__fallback-note">Interactive figure unavailable · description</span>One cell with MHC class I molecules around its surface. A healthy cell displays only sand-colored peptides from its own proteins. A virus-infected cell also displays some hot-pink viral peptides. A cancer cell displays mostly its own peptides plus a few hot-pink, mutated ones.</p>
+                    <p><span class="fig__fallback-note">Interactive figure unavailable · description</span>One cell with MHC class I molecules around its surface. A healthy cell displays only peptides from its own proteins. A virus-infected cell also displays some vermilion viral peptides. A cancer cell displays mostly its own peptides plus a few vermilion, mutated ones.</p>
                   </div>
                 </div>
                 <div class="fig__controls"></div>
