@@ -3,27 +3,38 @@
    Every color, size, duration used by the site lives here.
    Light theme on :root; dark theme redefined (1) under prefers-color-scheme
    unless the reader forced light, and (2) when the reader forced dark.
-   Documented in docs/DESIGN.md.
+   A figure's stage keeps the page values it was drawn with: the last blocks
+   of this file pin them on .fig__stage. Documented in docs/DESIGN.md.
    ===================================================================== */
 
 :root {
   color-scheme: light;
 
   /* ---- Page palette ------------------------------------------------ */
-  --paper: #FAF7F2;          /* page background: warm paper */
-  --paper-2: #F3EEE5;        /* sunken panels: deep dives, code, quiz */
-  --paper-3: #ECE5DA;        /* hover on sunken panels */
-  --surface: #FFFFFF;        /* raised cards, popovers, light stage */
-  --ink: #1B1F2A;            /* primary text            15.4:1 on paper */
-  --ink-2: #4A5163;          /* secondary text           7.4:1 */
-  --ink-3: #666C80;          /* muted text / meta        4.9:1 */
-  --rule: #E6E0D6;           /* hairlines */
-  --rule-strong: #D3CBBE;    /* control borders */
+  /* The page is the figures' paper: a ground two steps lighter than the plate (#F4EDE2) in its
+     hue, so a plate reads as a panel at a glance; panels a step toward the plate, square, with
+     the plate frame's hairline; the inks of the figures' type. No white. */
+  --paper: #FCF7EE;          /* page ground (L* 97.4; the plate is 94.0) */
+  --paper-2: #F4EEE3;        /* sunken: segmented tracks, code, hovers */
+  --paper-3: #ECE5D9;        /* hover on sunken */
+  --panel: #F7F1E6;          /* panels and cards: takeaways, Go deeper, quiz, chapter cards */
+  --panel-line: #D5CCC1;     /* a panel's hairline: the plate frame's tone */
+  --fig-rule: #D5CCC1;       /* the hairline over a figure's head */
+  --surface: #FDF9F2;        /* raised: popovers, quiz options, a selected segment */
+  --ink: #1D1C1A;            /* primary text (the figures' type)   16.0:1 on paper */
+  --ink-2: #4E4941;          /* secondary text                     8.4:1 */
+  --ink-3: #5F5950;          /* muted text                          6.5:1 (6.0 on sunken) */
+  --ink-ui: #5F5950;         /* small interface text: contents rail, disabled controls */
+  --ink-meta: #4E4941;       /* meta rows: reading time, "5 chapters · about 2 hours" */
+  --rule: #E6DED2;           /* hairlines */
+  --rule-strong: #BFB4A6;    /* control borders, an unfilled slider track   1.9:1 */
+  --cover-line: transparent; /* the frame round the home page's cover (dark theme only) */
+  --section-rule: var(--ink); /* the 2px rule a home section opens under */
 
   --accent: #13497E;         /* links, UI, focus: Prussian, the Focus kit's ink   8.6:1 on paper */
   --accent-strong: #003167;  /* hover/pressed */
-  --accent-ink: #FFFFFF;     /* text on accent fill      9.2:1 */
-  --accent-soft: rgb(19 73 126 / 0.09);
+  --accent-ink: #FCF7EE;     /* text on accent fill      8.6:1 */
+  --accent-soft: rgb(19 73 126 / 0.08);
   --accent-line: rgb(19 73 126 / 0.32);
 
   --focus-ring: 0 0 0 2px var(--paper), 0 0 0 4px var(--accent);
@@ -37,44 +48,50 @@
   --yes: #1D7A52;
   --partial: #A35F12;
   --no: #C2373D;
-  --varies: #666C80;
-  --hero-glow-1: rgb(76 141 255 / 0.09);   /* the "microscope lamp" behind chapter titles */
-  --hero-glow-2: rgb(182 95 216 / 0.07);
-  --hero-glow-3: rgb(233 201 161 / 0.15);
-  --lens-feather: 94%;                       /* hero lens: where its edge starts to fade */
+  --varies: #5F5950;
+  /* A hero lens on the old dark stage (only _sample.html's demo still has one) */
+  --lens-feather: 94%;                       /* where its edge starts to fade */
   --lens-shadow: 0 34px 70px -34px rgb(11 16 36 / 0.55), 0 0 0 1px rgb(11 16 36 / 0.06);
 
-  /* Callout identities (tints are backgrounds, *-ink for labels/rules) */
+  /* Callout identities: the colour of a callout's rule (*-ink for its label; tints for marks) */
   --key: #13497E;   --key-ink: #003167;   --key-tint: rgb(19 73 126 / 0.06);
   --clinic: #18807A; --clinic-ink: #0F6A65; --clinic-tint: rgb(24 128 122 / 0.07);
   --note: #9A7B4F;  --note-ink: #7A5F38;  --note-tint: rgb(154 123 79 / 0.08);
 
   /* ---- Typography ---------------------------------------------------- */
-  --font-display: "Fraunces", "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  /* Jost, the figures' type, sets every heading and all interface text; Source Serif 4 the
+     reading text. Fraunces survives as one accent: the italic swash ampersand of the wordmark
+     and the cover title (a 5 KB subset). The old faces, Fraunces and Inter, are kept only for
+     the stages not yet redrawn (--font-legacy-*, pinned on those stages below). */
+  --font-display: var(--font-focus);
   --font-body: "Source Serif 4", "Iowan Old Style", "Charter", Georgia, serif;
-  --font-ui: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  --font-ui: var(--font-focus);
+  --font-amp: "Fraunces", "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
   --font-mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+  --font-legacy-display: "Fraunces", "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  --font-legacy-ui: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
 
-  /* Fluid type scale (phone → desktop) */
-  --text-2xs: 0.75rem;                                       /* 12  UI micro labels (caps) */
-  --text-xs: 0.8125rem;                                      /* 13  UI small, figure labels */
-  --text-ui: 0.9375rem;                                      /* 15  buttons, controls */
+  /* Fluid type scale (phone → desktop). Jost's x-height is 0.46 em (Inter's was 0.55) and it
+     sets 8% narrower, so interface sizes sit about 11% above the old ones; lowercase never
+     goes under 13.5 px (--text-2xs is for caps). */
+  --text-2xs: 0.8rem;                                        /* 12.8  caps labels */
+  --text-2xs-lc: 0.84375rem;                                 /* 13.5  the smallest lowercase */
+  --text-xs: 0.90625rem;                                     /* 14.5  small UI, figure hints */
+  --text-ui: 1.03125rem;                                     /* 16.5  buttons, controls */
   --text-sm: clamp(1rem, 0.97rem + 0.15vw, 1.0625rem);       /* 16–17  captions, notes */
   --text-body: clamp(1.125rem, 1.06rem + 0.32vw, 1.25rem);   /* 18–20  reading text */
   --text-lead: clamp(1.25rem, 1.12rem + 0.6vw, 1.5rem);      /* 20–24  first paragraph */
   --text-h3: clamp(1.3rem, 1.2rem + 0.45vw, 1.5rem);
-  --text-h2: clamp(1.75rem, 1.4rem + 1.55vw, 2.5rem);
-  --text-h1: clamp(2.6rem, 1.7rem + 4.4vw, 5.25rem);
-  --text-display-num: clamp(5rem, 3rem + 10vw, 11rem);       /* big chapter numeral */
+  --text-h2: clamp(1.7rem, 1.35rem + 1.5vw, 2.35rem);        /* 27–38  section headings */
+  --text-h1: clamp(2.1rem, 0.75rem + 6.6vw, 5.25rem);        /* 37–84  chapter title: one line at 390 where it can */
 
   --leading-body: 1.65;
   --leading-snug: 1.35;
   --leading-tight: 1.08;
-  --tracking-caps: 0.08em;   /* letter-spacing for uppercase UI labels */
+  --tracking-caps: 0.1em;    /* letter-spacing for uppercase UI labels */
 
-  /* Fraunces character (applied with font-variation-settings) */
+  /* Fraunces character (font-variation-settings): the old stages' serif labels */
   --fraunces-soft: "SOFT" 50, "WONK" 0;
-  --fraunces-display: "SOFT" 100, "WONK" 0;
 
   /* ---- Layout ------------------------------------------------------ */
   --measure: 42rem;          /* ≈ 68 characters of body text */
@@ -98,6 +115,9 @@
   --flow-lg: 2.75rem;        /* around figures, callouts */
 
   /* ---- Shape & depth ----------------------------------------------- */
+  /* The page is flat and square, like a plate: panels, cards and popovers have square corners
+     and no shadow. The radii below shape controls (pills, a wrapped segmented control, card
+     chips) and the old stages. */
   --r-xs: 4px;
   --r-sm: 6px;
   --r-md: 10px;
@@ -105,10 +125,7 @@
   --r-xl: 22px;
   --r-pill: 999px;
 
-  --shadow-1: 0 1px 2px rgb(27 31 42 / 0.05), 0 1px 1px rgb(27 31 42 / 0.03);
-  --shadow-2: 0 1px 2px rgb(27 31 42 / 0.05), 0 6px 18px -6px rgb(27 31 42 / 0.14);
-  --shadow-3: 0 2px 4px rgb(27 31 42 / 0.05), 0 18px 48px -12px rgb(27 31 42 / 0.24);
-  --shadow-stage: 0 1px 1px rgb(11 16 36 / 0.10), 0 20px 50px -24px rgb(11 16 36 / 0.45);
+  --shadow-stage: 0 1px 1px rgb(11 16 36 / 0.10), 0 20px 50px -24px rgb(11 16 36 / 0.45);   /* the old dark stage */
 
   /* ---- Motion ------------------------------------------------------ */
   --dur-1: 120ms;            /* hovers, presses */
@@ -245,12 +262,19 @@
     --paper: #0E121B;
     --paper-2: #151A26;
     --paper-3: #1B2131;
-    --surface: #171D2A;
-    --ink: #E8E5DF;
-    --ink-2: #B4B8C5;
-    --ink-3: #9097A9;
-    --rule: #242B3A;
-    --rule-strong: #343C4F;
+    --panel: #171D2A;         /* panels and cards: a step above the ground */
+    --panel-line: #403C36;
+    --fig-rule: #48443E;
+    --surface: #1C2331;
+    --ink: #F4EDE2;           /* the plates' cream: page type echoes the plates   16.1:1 */
+    --ink-2: #CFC6B8;         /* 11.1:1 */
+    --ink-3: #ABA294;         /*  7.4:1 */
+    --ink-ui: #B5B5B2;        /* small interface text: a neutral grey, a step brighter   9.1:1 */
+    --ink-meta: #B5B5B2;
+    --rule: #2A2928;          /* hairlines in the cream family, not blue-grey */
+    --rule-strong: #5A554D;   /* 2.5:1 */
+    --cover-line: #5A554D;    /* lifts the deep cover off the navy ground */
+    --section-rule: #8F887C;  /* full cream at this width would be the loudest mark on the page */
     --accent: #86AEDC;         /* Prussian's lighter partner   8.1:1 on the dark paper */
     --accent-strong: #A9C6E8;
     --accent-ink: #0E121B;
@@ -265,18 +289,12 @@
     --yes: #4FCF95;
     --partial: #E8A65A;
     --no: #FF7C80;
-    --varies: #9097A9;
-    --hero-glow-1: rgb(76 141 255 / 0.10);
-    --hero-glow-2: rgb(182 95 216 / 0.08);
-    --hero-glow-3: rgb(46 196 201 / 0.04);
+    --varies: #ABA294;
     --lens-feather: 66%;
     --lens-shadow: none;
-    --key: #86AEDC;   --key-ink: #A9C6E8;   --key-tint: rgb(134 174 220 / 0.07);
+    --key: #E2BD84;   --key-ink: #EED3A6;   --key-tint: rgb(226 189 132 / 0.07);   /* sand: apart from the teal clinic and the blue accent */
     --clinic: #4CC9C0; --clinic-ink: #7AD9D2; --clinic-tint: rgb(76 201 192 / 0.07);
     --note: #CDAE7E;  --note-ink: #DDC296;  --note-tint: rgb(205 174 126 / 0.07);
-    --shadow-1: 0 1px 2px rgb(0 0 0 / 0.3);
-    --shadow-2: 0 1px 2px rgb(0 0 0 / 0.35), 0 8px 22px -8px rgb(0 0 0 / 0.55);
-    --shadow-3: 0 2px 4px rgb(0 0 0 / 0.35), 0 22px 56px -14px rgb(0 0 0 / 0.7);
     --shadow-stage: 0 1px 1px rgb(0 0 0 / 0.3), 0 22px 54px -26px rgb(0 0 0 / 0.8);
     --chart-1: #8EA2FF;
     --chart-2: #4CC9C0;
@@ -294,12 +312,19 @@
   --paper: #0E121B;
   --paper-2: #151A26;
   --paper-3: #1B2131;
-  --surface: #171D2A;
-  --ink: #E8E5DF;
-  --ink-2: #B4B8C5;
-  --ink-3: #9097A9;
-  --rule: #242B3A;
-  --rule-strong: #343C4F;
+  --panel: #171D2A;         /* panels and cards: a step above the ground */
+  --panel-line: #403C36;
+  --fig-rule: #48443E;
+  --surface: #1C2331;
+  --ink: #F4EDE2;           /* the plates' cream: page type echoes the plates   16.1:1 */
+  --ink-2: #CFC6B8;         /* 11.1:1 */
+  --ink-3: #ABA294;         /*  7.4:1 */
+  --ink-ui: #B5B5B2;        /* small interface text: a neutral grey, a step brighter   9.1:1 */
+  --ink-meta: #B5B5B2;
+  --rule: #2A2928;          /* hairlines in the cream family, not blue-grey */
+  --rule-strong: #5A554D;   /* 2.5:1 */
+  --cover-line: #5A554D;    /* lifts the deep cover off the navy ground */
+  --section-rule: #8F887C;  /* full cream at this width would be the loudest mark on the page */
   --accent: #86AEDC;
   --accent-strong: #A9C6E8;
   --accent-ink: #0E121B;
@@ -314,18 +339,12 @@
   --yes: #4FCF95;
   --partial: #E8A65A;
   --no: #FF7C80;
-  --varies: #9097A9;
-  --hero-glow-1: rgb(76 141 255 / 0.10);
-  --hero-glow-2: rgb(182 95 216 / 0.08);
-  --hero-glow-3: rgb(46 196 201 / 0.04);
+  --varies: #ABA294;
   --lens-feather: 66%;
   --lens-shadow: none;
-  --key: #86AEDC;   --key-ink: #A9C6E8;   --key-tint: rgb(134 174 220 / 0.07);
+  --key: #E2BD84;   --key-ink: #EED3A6;   --key-tint: rgb(226 189 132 / 0.07);   /* sand: apart from the teal clinic and the blue accent */
   --clinic: #4CC9C0; --clinic-ink: #7AD9D2; --clinic-tint: rgb(76 201 192 / 0.07);
   --note: #CDAE7E;  --note-ink: #DDC296;  --note-tint: rgb(205 174 126 / 0.07);
-  --shadow-1: 0 1px 2px rgb(0 0 0 / 0.3);
-  --shadow-2: 0 1px 2px rgb(0 0 0 / 0.35), 0 8px 22px -8px rgb(0 0 0 / 0.55);
-  --shadow-3: 0 2px 4px rgb(0 0 0 / 0.35), 0 22px 56px -14px rgb(0 0 0 / 0.7);
   --shadow-stage: 0 1px 1px rgb(0 0 0 / 0.3), 0 22px 54px -26px rgb(0 0 0 / 0.8);
   --chart-1: #8EA2FF;
   --chart-2: #4CC9C0;
@@ -336,6 +355,69 @@
   --chart-grid: rgb(232 229 223 / 0.08);
   --chart-axis: rgb(232 229 223 / 0.45);
 }
+
+/* ---------------------------------------------------------------------
+   A stage keeps the page values it was drawn with. A Focus plate pins its own palette
+   (figures.css); what the page changed around it is put back here on every stage: the
+   interface sizes, the display face, the shadows, the focus ring and the key colour.
+   The ten stages not yet redrawn (data-stage "dark" or "light") also keep the old page
+   palette and Inter, so they look exactly as they did until they are redrawn.
+   --------------------------------------------------------------------- */
+.fig__stage {
+  --font-display: var(--font-legacy-display);
+  --text-2xs: 0.75rem;
+  --text-xs: 0.8125rem;
+  --text-ui: 0.9375rem;
+  --text-h2: clamp(1.75rem, 1.4rem + 1.55vw, 2.5rem);
+  --text-h1: clamp(2.6rem, 1.7rem + 4.4vw, 5.25rem);
+  --tracking-caps: 0.08em;
+  --paper-3: #ECE5DA;
+  --shadow-1: 0 1px 2px rgb(27 31 42 / 0.05), 0 1px 1px rgb(27 31 42 / 0.03);
+  --shadow-2: 0 1px 2px rgb(27 31 42 / 0.05), 0 6px 18px -6px rgb(27 31 42 / 0.14);
+  --shadow-3: 0 2px 4px rgb(27 31 42 / 0.05), 0 18px 48px -12px rgb(27 31 42 / 0.24);
+  --focus-ring: 0 0 0 2px #FAF7F2, 0 0 0 4px #13497E;
+  --key: #13497E; --key-ink: #003167; --key-tint: rgb(19 73 126 / 0.06);
+}
+.fig__stage:not([data-stage="focus"]) {
+  --font-ui: var(--font-legacy-ui);
+  --paper: #FAF7F2; --paper-2: #F3EEE5; --surface: #FFFFFF;
+  --ink: #1B1F2A; --ink-2: #4A5163; --ink-3: #666C80;
+  --rule: #E6E0D6; --rule-strong: #D3CBBE;
+  --accent-ink: #FFFFFF; --accent-soft: rgb(19 73 126 / 0.09);
+}
+.fig__stage[data-stage="light"] { --varies: #666C80; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .fig__stage {
+    --paper-3: #1B2131;
+    --shadow-1: 0 1px 2px rgb(0 0 0 / 0.3);
+    --shadow-2: 0 1px 2px rgb(0 0 0 / 0.35), 0 8px 22px -8px rgb(0 0 0 / 0.55);
+    --shadow-3: 0 2px 4px rgb(0 0 0 / 0.35), 0 22px 56px -14px rgb(0 0 0 / 0.7);
+    --focus-ring: 0 0 0 2px #0E121B, 0 0 0 4px #86AEDC;
+    --key: #86AEDC; --key-ink: #A9C6E8; --key-tint: rgb(134 174 220 / 0.07);
+  }
+  :root:not([data-theme="light"]) .fig__stage:not([data-stage="focus"]) {
+    --paper: #0E121B; --paper-2: #151A26; --surface: #171D2A;
+    --ink: #E8E5DF; --ink-2: #B4B8C5; --ink-3: #9097A9;
+    --rule: #242B3A; --rule-strong: #343C4F;
+    --accent-ink: #0E121B; --accent-soft: rgb(134 174 220 / 0.12);
+  }
+  :root:not([data-theme="light"]) .fig__stage[data-stage="light"] { --varies: #9097A9; }
+}
+:root[data-theme="dark"] .fig__stage {
+  --paper-3: #1B2131;
+  --shadow-1: 0 1px 2px rgb(0 0 0 / 0.3);
+  --shadow-2: 0 1px 2px rgb(0 0 0 / 0.35), 0 8px 22px -8px rgb(0 0 0 / 0.55);
+  --shadow-3: 0 2px 4px rgb(0 0 0 / 0.35), 0 22px 56px -14px rgb(0 0 0 / 0.7);
+  --focus-ring: 0 0 0 2px #0E121B, 0 0 0 4px #86AEDC;
+  --key: #86AEDC; --key-ink: #A9C6E8; --key-tint: rgb(134 174 220 / 0.07);
+}
+:root[data-theme="dark"] .fig__stage:not([data-stage="focus"]) {
+  --paper: #0E121B; --paper-2: #151A26; --surface: #171D2A;
+  --ink: #E8E5DF; --ink-2: #B4B8C5; --ink-3: #9097A9;
+  --rule: #242B3A; --rule-strong: #343C4F;
+  --accent-ink: #0E121B; --accent-soft: rgb(134 174 220 / 0.12);
+}
+:root[data-theme="dark"] .fig__stage[data-stage="light"] { --varies: #9097A9; }
 
 @media (prefers-reduced-motion: reduce) {
   :root {

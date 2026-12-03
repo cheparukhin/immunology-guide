@@ -145,10 +145,9 @@ Colorblind safety: every distinction carried by color must also be carried by sh
 Motion is the reader's: nothing moves on its own, and nothing flashes. The rule, with its two exceptions, is `FIGURE-AUDIT.md` §4 F; reduced motion, off-screen figures and hidden tabs are handled as `docs/FIGURES.md` §8 says.
 
 ### Typography
-- Display: **Fraunces** (soft optical serif) for titles.
+- Headings, interface text and the figures (inside the stage, and in their heads, labels and controls): **Jost**, with **Didact Gothic** for Greek letters. The page and its figures read as one piece.
 - Body: **Source Serif 4** at 18–20 px, line-height 1.65, measure about 68ch.
-- Page UI: **Inter**.
-- Figures, inside the stage and in their labels and controls: **Jost**, with **Didact Gothic** for Greek letters. A figure and its controls read as one object.
+- One serif accent: the italic swash ampersand of **Fraunces** in the wordmark and the cover title. Fraunces and **Inter** otherwise serve only the stages not yet redrawn, until they are.
 - Self-host fonts (woff2) under `assets/fonts/` so the site works offline.
 
 ---

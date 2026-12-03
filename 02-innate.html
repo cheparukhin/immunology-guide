@@ -6,7 +6,7 @@
   <title>Innate Immunity · Self &amp; Other</title>
   <meta name="description" content="Within minutes of a splinter, your body mounts a defense against bacteria it has never encountered and never needs to identify.">
   <meta name="color-scheme" content="light dark">
-  <meta name="theme-color" content="#FAF7F2" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#FCF7EE" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#0E121B" media="(prefers-color-scheme: dark)">
   <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
   <link rel="icon" href="assets/img/favicon-32.png" type="image/png" sizes="32x32">
@@ -24,7 +24,8 @@
   <meta name="twitter:card" content="summary_large_image">
   <script>(function(){var d=document.documentElement;if(location.protocol!=='file:')d.classList.add('js');try{var t=localStorage.getItem('so-theme');if(t==='light'||t==='dark')d.setAttribute('data-theme',t);}catch(e){}})();</script>
   <link rel="preload" href="assets/fonts/source-serif-4-latin-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="assets/fonts/fraunces-latin-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/source-serif-4-latin-italic.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/jost-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="assets/css/fonts.css">
   <link rel="stylesheet" href="assets/css/tokens.css">
   <link rel="stylesheet" href="assets/css/base.css">
@@ -55,12 +56,8 @@
     <article class="chapter">
       <header class="hero hero--art">
         <div class="hero__inner">
-          <p class="hero__kicker"><span class="part">Part I · The Immune System</span></p>
-          <div class="hero__heading">
-            <span class="hero__num" aria-hidden="true">2</span>
-            <p class="hero__label">Chapter 2</p>
-            <h1 class="hero__title" style="--title-longest: 8;">Innate Immunity</h1>
-          </div>
+          <p class="hero__kicker"><span class="part">Part I · The Immune System</span><span class="dot" aria-hidden="true"></span><span class="chapter">Chapter 2</span></p>
+          <h1 class="hero__title" style="--title-longest: 8;">Innate Immunity</h1>
           <p class="hero__dek">Within minutes of a splinter, your body mounts a defense against bacteria it has never encountered and never needs to identify.</p>
           <p class="hero__meta">
             <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>23 min read</span>
@@ -108,7 +105,7 @@
         <p>Location matters too. Our cells are full of our own DNA and RNA, so the sensors for genetic material sit where ours should not be: inside endosomes, the membrane-enclosed compartments in which a cell breaks down material it has taken up from outside, or in the cytoplasm (the cell’s interior outside the nucleus and other membrane-enclosed compartments), where they detect viral RNA and stray DNA, such as DNA that has escaped the nucleus.</p>
         <p>Danger can also come from within. Crushed, burned or oxygen-starved cells burst and spill molecules that belong inside them: the energy molecule ATP, DNA, and uric acid, which forms tiny needle-like crystals once it is outside. Sensors for these <a class="term" id="term-damp" data-term="damp" href="glossary.html#damp">DAMPs</a> (<em>damage-associated molecular patterns</em>) let the body respond to injury itself, which is why a sprained ankle swells with no microbe in sight. An intact cancer cell, by contrast, is built from the body’s own molecules and spills nothing, so it triggers neither kind of sensor.</p>
         <p>Within minutes of a sensor being triggered, the cell starts expressing the genes for <a class="term" id="term-cytokine" data-term="cytokine" href="glossary.html#cytokine">cytokines</a>, small signaling proteins that cells secrete to communicate with one another. The sensors trigger two main groups: inflammatory cytokines, which recruit other immune cells, and <a class="term" id="term-interferon" data-term="interferon" href="glossary.html#interferon">interferons</a>, which put neighboring cells into an antiviral state. The figure below shows which sensors respond to which signatures, and which kind of cytokine each one triggers.</p>
-        <figure class="fig fig--wide" id="fig-2-1" data-figure="ch02-pattern-recognition" data-stage="focus" data-kind="explorer" style="--fig-aspect: 1.6; --fig-aspect-compact: 0.3313; --rsv-aspect-t: 0.7059; --rsv-hmax-t: 1275px; --rsv-hmax-c: 1485px; --rsv-extra: 356px; --rsv-extra-c: 725px; --rsv-extra-t: 578px;" aria-labelledby="fig-2-1-title" aria-describedby="fig-2-1-desc">
+        <figure class="fig fig--wide" id="fig-2-1" data-figure="ch02-pattern-recognition" data-stage="focus" data-kind="explorer" style="--fig-aspect: 1.6; --fig-aspect-compact: 0.3313; --rsv-aspect-t: 0.7059; --rsv-hmax-t: 1275px; --rsv-hmax-c: 1485px; --rsv-extra: 367px; --rsv-extra-c: 770px; --rsv-extra-t: 595px;" aria-labelledby="fig-2-1-title" aria-describedby="fig-2-1-desc">
           <header class="fig__head">
             <span class="fig__label">Figure 2.1</span>
             <span class="fig__title" id="fig-2-1-title">Innate sensors and the cytokines they trigger</span>
@@ -192,7 +189,7 @@
         <p>The capture takes three steps.⁠<sup class="cite"><a href="#src-12" id="ref-12-2" aria-label="Source 12">12</a></sup> <a class="term" id="term-selectin" data-term="selectin" href="glossary.html#selectin">Selectins</a>, adhesion molecules on the vessel lining, bind passing neutrophils and quickly let go again, so the cells slow down and <em>roll</em> along the wall. Chemokines on the wall then activate the neutrophil’s own adhesion molecules, the <a class="term" id="term-integrin" data-term="integrin" href="glossary.html#integrin">integrins</a>, which bind the lining much more strongly, and the neutrophil <em>sticks</em>. Finally it <em>squeezes</em> out between the lining cells and crawls up the chemokine gradient toward the bacteria. Within hours, neutrophils are pouring in.</p>
         <p>The number that arrive depends on the threat. A larger invasion triggers more sensors and a stronger cytokine response, while a single cell that bursts from injury may attract none: in mice, a resident macrophage covers it before the damage signals it spills can spread.⁠<sup class="cite"><a href="#src-25" id="ref-25" aria-label="Source 25">25</a></sup> Because each step needs its own signal, neutrophils leave the blood only where the vessel lining and the chemokines agree, so one faulty patch of vessel can’t easily release them into healthy tissue. T-cell activation relies on the same principle of several confirmations (<a href="04-presentation.html">Chapter 4</a>).</p>
         <p>Neutrophils engulf bacteria and die quickly; their remains, mixed with dead bacteria, form pus. Macrophages then engulf the dead neutrophils, the signals change, the vessels tighten and repair begins. Healthy inflammation is brief, and it is actively shut down.</p>
-        <figure class="fig fig--wide" id="fig-2-2" data-figure="ch02-inflammation" data-stage="focus" data-kind="stepper" data-stepper style="--fig-aspect: 1.7455; --fig-aspect-compact: 0.4039; --rsv-aspect-t: 0.6977; --rsv-hmax-t: 1290px; --rsv-hmax-c: 1218px; --rsv-extra: 64px; --rsv-extra-c: 81px; --rsv-extra-t: 60px;" aria-labelledby="fig-2-2-title" aria-describedby="fig-2-2-desc">
+        <figure class="fig fig--wide" id="fig-2-2" data-figure="ch02-inflammation" data-stage="focus" data-kind="stepper" data-stepper style="--fig-aspect: 1.7455; --fig-aspect-compact: 0.4039; --rsv-aspect-t: 0.6977; --rsv-hmax-t: 1290px; --rsv-hmax-c: 1218px; --rsv-extra: 67px; --rsv-extra-c: 82px; --rsv-extra-t: 110px;" aria-labelledby="fig-2-2-title" aria-describedby="fig-2-2-desc">
           <header class="fig__head">
             <span class="fig__label">Figure 2.2</span>
             <span class="fig__title" id="fig-2-2-title">Anatomy of an inflammation</span>
@@ -330,7 +327,7 @@
         <p>Almost every cell with a nucleus displays MHC class I molecules on its surface, and these continuously present fragments of the proteins the cell is making inside. This guide calls the class I display the cell’s <strong>shop window</strong>, though it shows short fragments of proteins, not whole ones (<a href="04-presentation.html">Chapter 4</a>). Killer T cells inspect <em>what</em> class I displays (Chapters 4 and 5); NK cells detect when the display is <em>missing</em>.</p>
         <p>Viruses and tumors both benefit from removing this display. Many viruses make infected cells remove MHC class I from their surface, so killer T cells can’t detect the viral fragments. Many cancers end up the same way: T cells kill the tumor cells whose class I molecules display abnormal fragments, while cells that happen to have lost class I survive and multiply, so over time the tumor fills with cells T cells cannot detect.⁠<sup class="cite"><a href="#src-17" id="ref-17" aria-label="Source 17">17</a></sup> (<a href="07-escape.html">Chapter 7</a> returns to this.) Kärre’s team found that losing class I has a cost. In mice, lymphoma cells (a cancer of lymphocytes) that had lost their MHC molecules were rejected more readily than ordinary ones, by a defense that needed no prior immunization.⁠<sup class="cite"><a href="#src-16" id="ref-16-2" aria-label="Source 16">16</a></sup> Kärre called the principle <a class="term" id="term-missing-self" data-term="missing-self" href="glossary.html#missing-self">missing self</a>.</p>
         <p>An NK cell decides by adding up two kinds of signal. Its receptors for MHC class I send an <strong>inhibitory</strong> signal. Its receptors for <a class="term" id="term-stress-ligand" data-term="stress-ligand" href="glossary.html#stress-ligand">stress ligands</a>, molecules that cells display when they are infected, damaged or turning cancerous, send an <strong>activating</strong> signal.⁠<sup class="cite"><a href="#src-18" id="ref-18" aria-label="Source 18">18</a></sup> Healthy cells with a nucleus provide strong inhibitory signals and only weak, constant activating ones, so they are spared. Remove the inhibitory signal and activation wins, by a wider margin if the cell is also stressed. Red blood cells, which have no nucleus and carry little or no MHC class I, are spared because they also carry almost no activating ligands.</p>
-        <figure class="fig fig--wide" id="fig-2-3" data-figure="ch02-nk-missing-self" data-stage="focus" data-kind="explorer" style="--fig-aspect: 1.6457; --fig-aspect-compact: 0.3094; --rsv-aspect-t: 0.7246; --rsv-hmax-t: 1242px; --rsv-hmax-c: 1590px; --rsv-extra: 182px; --rsv-extra-c: 371px; --rsv-extra-t: 216px;" aria-labelledby="fig-2-3-title" aria-describedby="fig-2-3-desc">
+        <figure class="fig fig--wide" id="fig-2-3" data-figure="ch02-nk-missing-self" data-stage="focus" data-kind="explorer" style="--fig-aspect: 1.6457; --fig-aspect-compact: 0.3094; --rsv-aspect-t: 0.7246; --rsv-hmax-t: 1242px; --rsv-hmax-c: 1590px; --rsv-extra: 187px; --rsv-extra-c: 389px; --rsv-extra-t: 224px;" aria-labelledby="fig-2-3-title" aria-describedby="fig-2-3-desc">
           <header class="fig__head">
             <span class="fig__label">Figure 2.3</span>
             <span class="fig__title" id="fig-2-3-title">The missing-self balance</span>
@@ -377,7 +374,7 @@
         <p>Immunologists label the two ends “M1” and “M2”. The labels are a simplification: macrophages show a spectrum of mixed states, and one cell can shift between them as conditions change.⁠<sup class="cite"><a href="#src-20" id="ref-20" aria-label="Source 20">20</a></sup> In healthy inflammation, macrophages move from fighting to repair; problems arise when they get stuck in one mode.</p>
         <p>In 1986, the pathologist Harold Dvorak pointed out that tumors closely resemble wounds, full of leaky, newly formed blood vessels, clotting proteins and scar-forming cells, and called them “wounds that do not heal”.⁠<sup class="cite"><a href="#src-21" id="ref-21" aria-label="Source 21">21</a></sup> Tumors exploit the repair program. Many are packed with <a class="term" id="term-tumor-associated-macrophage" data-term="tumor-associated-macrophage" href="glossary.html#tumor-associated-macrophage">tumor-associated macrophages</a> that sit toward the repair end of the spectrum, helping build the tumor’s blood supply and suppressing the T cells that might attack it. A tumor can be heavily inflamed and still protected, because its inflammation is of the repair kind. <a href="07-escape.html">Chapter 7</a> returns to these macrophages as one of the suppressor cell types that tumors recruit.</p>
         <p>The reverse is also true: inflammation that never resolves can help <em>start</em> cancer. Many cancers arise at sites of long-term infection, irritation and inflammation.⁠<sup class="cite"><a href="#src-22" id="ref-22" aria-label="Source 22">22</a></sup> Chronic infection with the stomach bacterium <em>Helicobacter pylori</em> raises the risk of stomach cancer; years of hepatitis B or C raise the risk of liver cancer; long-standing inflammatory bowel disease raises the risk of colon cancer. Constant damage, repair and cell division create more opportunities for the <a class="term" id="term-mutation" data-term="mutation" href="glossary.html#mutation">mutations</a> that drive cancer (<a href="06-cancer.html">Chapter 6</a>).</p>
-        <figure class="fig fig--wide" id="fig-2-4" data-figure="ch02-macrophage-spectrum" data-stage="focus" data-kind="explorer" style="--fig-aspect: 1.7455; --fig-aspect-compact: 0.5857; --rsv-aspect-t: 0.9091; --rsv-hmax-t: 990px; --rsv-hmax-c: 840px; --rsv-extra: 275px; --rsv-extra-c: 377px; --rsv-extra-t: 294px;" aria-labelledby="fig-2-4-title" aria-describedby="fig-2-4-desc">
+        <figure class="fig fig--wide" id="fig-2-4" data-figure="ch02-macrophage-spectrum" data-stage="focus" data-kind="explorer" style="--fig-aspect: 1.7455; --fig-aspect-compact: 0.5857; --rsv-aspect-t: 0.9091; --rsv-hmax-t: 990px; --rsv-hmax-c: 840px; --rsv-extra: 284px; --rsv-extra-c: 390px; --rsv-extra-t: 323px;" aria-labelledby="fig-2-4-title" aria-describedby="fig-2-4-desc">
           <header class="fig__head">
             <span class="fig__label">Figure 2.4</span>
             <span class="fig__title" id="fig-2-4-title">Fight mode, repair mode</span>
@@ -635,7 +632,7 @@
             <li id="src-38"><span class="src-num">38</span>Krieg AM, Yi AK, Matson S, et al. CpG motifs in bacterial DNA trigger direct B-cell activation. <em>Nature</em> 1995;374(6522):546-549. <a href="https://doi.org/10.1038/374546a0">doi:10.1038/374546a0</a> (<a href="https://pubmed.ncbi.nlm.nih.gov/7700380/">PMID 7700380</a>) <a class="src-up" href="#ref-38" aria-label="Back to where source 38 is first cited">↩</a></li>
           </ol>
         </details>
-        <nav class="pager is-wide" aria-label="Chapters">
+        <nav class="pager" aria-label="Chapters">
           <a class="pager__card pager__card--prev" href="01-cells.html" rel="prev">
             <span class="pager__dir"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Previous</span>
             <span class="pager__num">Chapter 1</span>

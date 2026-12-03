@@ -6,7 +6,7 @@
   <title>Antigen Presentation · Self &amp; Other</title>
   <meta name="description" content="Nearly every cell in your body displays a continuous sample of the proteins it is making inside, and this display is the main way T cells tell a healthy cell from an infected or mutated one.">
   <meta name="color-scheme" content="light dark">
-  <meta name="theme-color" content="#FAF7F2" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#FCF7EE" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#0E121B" media="(prefers-color-scheme: dark)">
   <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
   <link rel="icon" href="assets/img/favicon-32.png" type="image/png" sizes="32x32">
@@ -24,7 +24,8 @@
   <meta name="twitter:card" content="summary_large_image">
   <script>(function(){var d=document.documentElement;if(location.protocol!=='file:')d.classList.add('js');try{var t=localStorage.getItem('so-theme');if(t==='light'||t==='dark')d.setAttribute('data-theme',t);}catch(e){}})();</script>
   <link rel="preload" href="assets/fonts/source-serif-4-latin-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="assets/fonts/fraunces-latin-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/source-serif-4-latin-italic.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/jost-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="assets/css/fonts.css">
   <link rel="stylesheet" href="assets/css/tokens.css">
   <link rel="stylesheet" href="assets/css/base.css">
@@ -55,12 +56,8 @@
     <article class="chapter">
       <header class="hero hero--art">
         <div class="hero__inner">
-          <p class="hero__kicker"><span class="part">Part I · The Immune System</span></p>
-          <div class="hero__heading">
-            <span class="hero__num" aria-hidden="true">4</span>
-            <p class="hero__label">Chapter 4</p>
-            <h1 class="hero__title" style="--title-longest: 12;">Antigen Presentation</h1>
-          </div>
+          <p class="hero__kicker"><span class="part">Part I · The Immune System</span><span class="dot" aria-hidden="true"></span><span class="chapter">Chapter 4</span></p>
+          <h1 class="hero__title" style="--title-longest: 12;">Antigen Presentation</h1>
           <p class="hero__dek">Nearly every cell in your body displays a continuous sample of the proteins it is making inside, and this display is the main way T cells tell a healthy cell from an infected or mutated one.</p>
           <p class="hero__meta">
             <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>26 min read</span>
@@ -227,7 +224,7 @@
         <p><strong>Two people infected with the same virus display different fragments of it.</strong> If a virus changes an anchor in one of its peptides, the peptide may disappear from one person’s display and remain in another’s.⁠<sup class="cite"><a href="#src-6" id="ref-6-12" aria-label="Source 6">6</a></sup> As a result, no single viral variant can escape everyone’s T cells at once, even if it escapes some people’s.</p>
         <p><strong>HLA variation also makes transplantation difficult.</strong> A donated organ carries its donor’s HLA. Across their many copies, the donor’s HLA molecules hold thousands of different ordinary donor peptides, forming thousands of combined targets the recipient’s T cells have never encountered, and T-cell receptors bind these much as they bind a foreign peptide in a self groove.⁠<sup class="cite"><a href="#src-43" id="ref-43" aria-label="Source 43">43</a></sup> Any single T cell is unlikely to fit any of them, but across millions of different receptors many do: around 7% of all T cells reacted in one mouse study, against roughly one in a hundred thousand for a typical viral peptide.⁠<sup class="cite"><a href="#src-12" id="ref-12" aria-label="Source 12">12</a></sup> That is why donors are matched as closely as possible, and why transplant recipients take drugs that suppress T cells.</p>
         <p><strong>The same variation is why personalized cancer vaccines must be matched to each patient’s HLA.</strong> Predicting which fragment of a patient’s mutated protein will be displayed requires knowing their HLA type (<a href="11-vaccines.html">Chapter 11</a>).</p>
-        <figure class="fig fig--wide" id="fig-4-2" data-figure="ch04-peptide-plus-groove" data-stage="focus" data-kind="explorer" data-stepper style="--fig-aspect: 1.8; --fig-aspect-compact: 0.3527; --rsv-aspect-t: 0.6652; --rsv-hmax-t: 1353px; --rsv-hmax-c: 1395px; --rsv-extra: 70px; --rsv-extra-c: 80px; --rsv-extra-t: 80px;" aria-labelledby="fig-4-2-title" aria-describedby="fig-4-2-desc">
+        <figure class="fig fig--wide" id="fig-4-2" data-figure="ch04-peptide-plus-groove" data-stage="focus" data-kind="explorer" data-stepper style="--fig-aspect: 1.8; --fig-aspect-compact: 0.3527; --rsv-aspect-t: 0.6652; --rsv-hmax-t: 1353px; --rsv-hmax-c: 1395px; --rsv-extra: 69px; --rsv-extra-c: 80px; --rsv-extra-t: 80px;" aria-labelledby="fig-4-2-title" aria-describedby="fig-4-2-desc">
           <header class="fig__head">
             <span class="fig__label">Figure 4.2</span>
             <span class="fig__title" id="fig-4-2-title">Peptide plus groove</span>
@@ -434,7 +431,7 @@
         <p><a href="03-adaptive.html">Chapter 3</a> gave one example of how rare the matching T cell is: about 1 in 200,000. Across many peptides, the frequency runs from roughly <strong>1 in 10,000 to 1 in a million</strong> <a class="term" id="term-naive-t-cell" data-term="naive-t-cell" href="glossary.html#naive-t-cell">naive T cells</a> (those that have never met their target), with most targets toward the rare end. In a mouse that can mean as few as 15 to about 1,100 matching cells in the entire animal, and frequencies measured in people are similar.⁠<sup class="cite"><a href="#src-24" id="ref-24" aria-label="Source 24">24</a><span class="sep">,</span><a href="#src-25" id="ref-25" aria-label="Source 25">25</a></sup> Some targets have a hundred times more matching T cells than others, which partly explains why some fragments of a virus provoke large responses and others are ignored.⁠<sup class="cite"><a href="#src-24" id="ref-24-2" aria-label="Source 24">24</a><span class="sep">,</span><a href="#src-25" id="ref-25-2" aria-label="Source 25">25</a></sup></p>
         <p>The lymph node solves this by brute force. Naive T cells enter from the blood through <a class="term" id="term-high-endothelial-venule" data-term="high-endothelial-venule" href="glossary.html#high-endothelial-venule">high endothelial venules</a> (specialized small vessels in the node), wander through the node’s dense mesh, and leave hours later for the next node, a circuit one cell can keep up for years without meeting its target.⁠<sup class="cite"><a href="#src-32" id="ref-32" aria-label="Source 32">32</a></sup> Dendritic cells stay in place and extend their branches among the passing T cells. Under the microscope, contacts last about three minutes, and at this stage the T cells are not attracted to the dendritic cells: they approach no faster than they leave. Even so, one dendritic cell contacts a few thousand T cells an hour.⁠<sup class="cite"><a href="#src-26" id="ref-26" aria-label="Source 26">26</a></sup></p>
         <p>An infection also sends a stream of dendritic cells, all carrying fragments of the same invader, while new T cells keep arriving. Over hours and days, this random search finds the matching T cell. Then its behavior changes: in mice, the matching T cell slows, stays attached to dendritic cells for about half a day, and on the second day detaches and starts to divide.⁠<sup class="cite"><a href="#src-33" id="ref-33" aria-label="Source 33">33</a></sup></p>
-        <figure class="fig fig--wide" id="fig-4-4" data-figure="ch04-lymph-node-search" data-stage="focus" data-kind="simulation" style="--fig-aspect: 1.44; --fig-aspect-compact: 0.4672; --rsv-aspect-t: 0.5714; --rsv-hmax-t: 1575px; --rsv-hmax-c: 1053px; --rsv-extra: 441px; --rsv-extra-c: 795px; --rsv-extra-t: 450px;" aria-labelledby="fig-4-4-title" aria-describedby="fig-4-4-desc">
+        <figure class="fig fig--wide" id="fig-4-4" data-figure="ch04-lymph-node-search" data-stage="focus" data-kind="simulation" style="--fig-aspect: 1.44; --fig-aspect-compact: 0.4672; --rsv-aspect-t: 0.5714; --rsv-hmax-t: 1575px; --rsv-hmax-c: 1053px; --rsv-extra: 443px; --rsv-extra-c: 795px; --rsv-extra-t: 452px;" aria-labelledby="fig-4-4-title" aria-describedby="fig-4-4-desc">
           <header class="fig__head">
             <span class="fig__label">Figure 4.4</span>
             <span class="fig__title" id="fig-4-4-title">Finding the matching T cell</span>
@@ -498,7 +495,7 @@
         <p>In cancer, the requirement for signal 2 can work against the patient. Tumors are often inflamed, but mostly in a wound-healing way that does little to alarm dendritic cells (<a href="02-innate.html">Chapter 2</a>). The steady trickle of unalarmed dendritic cells still carries cross-presented tumor fragments to the lymph node, offering signal 1 with little signal 2, so the T cells that recognize them can become anergic or die instead of being activated. Cross-presentation makes anti-tumor immunity possible, but the right kind of alarm decides whether it produces killer T cells. As <a href="07-escape.html">Chapter 7</a> shows, enough alarm gets through that many tumors do provoke T-cell responses.</p>
         <p>After activation, a T cell also starts expressing <a class="term" id="term-ctla-4" data-term="ctla-4" href="glossary.html#ctla-4">CTLA-4</a>, a close relative of CD28 that binds the same B7 molecules more tightly and has the opposite effect: a brake competing with CD28 for the same ligands. Chapter 5 describes it in detail, and <a href="08-checkpoints.html">Chapter 8</a> covers a drug that blocks it.</p>
         <p><strong>Signal 3 is instruction.</strong> Unlike the two factors, it is not a check but information about what kind of response to mount. It arrives as <a class="term" id="term-cytokine" data-term="cytokine" href="glossary.html#cytokine">cytokines</a>, signaling proteins secreted by the dendritic cell and its neighbors, among them the type I <a class="term" id="term-interferon" data-term="interferon" href="glossary.html#interferon">interferons</a> of Chapter 2. Without them, even killer T cells that have received signals 1 and 2 multiply poorly and can drift toward tolerance.⁠<sup class="cite"><a href="#src-28" id="ref-28" aria-label="Source 28">28</a></sup> Because those cytokines depend on what the pattern-recognition receptors detected, the original threat shapes the response.</p>
-        <figure class="fig fig--wide" id="fig-4-5" data-figure="ch04-three-signals" data-stage="focus" data-kind="explorer" data-stepper style="--fig-aspect: 1.6364; --fig-aspect-compact: 0.3388; --rsv-aspect-t: 0.7229; --rsv-hmax-t: 1245px; --rsv-hmax-c: 1452px; --rsv-extra: 321px; --rsv-extra-c: 684px; --rsv-extra-t: 334px;" aria-labelledby="fig-4-5-title" aria-describedby="fig-4-5-desc">
+        <figure class="fig fig--wide" id="fig-4-5" data-figure="ch04-three-signals" data-stage="focus" data-kind="explorer" data-stepper style="--fig-aspect: 1.6364; --fig-aspect-compact: 0.3388; --rsv-aspect-t: 0.7229; --rsv-hmax-t: 1245px; --rsv-hmax-c: 1452px; --rsv-extra: 357px; --rsv-extra-c: 720px; --rsv-extra-t: 389px;" aria-labelledby="fig-4-5-title" aria-describedby="fig-4-5-desc">
           <header class="fig__head">
             <span class="fig__label">Figure 4.5</span>
             <span class="fig__title" id="fig-4-5-title">Two-factor authentication, plus signal 3</span>
@@ -774,7 +771,7 @@
             <li id="src-43"><span class="src-num">43</span>Felix NJ, Allen PM. Specificity of T-cell alloreactivity. <em>Nature Reviews Immunology</em> 2007;7:942–953. <a href="https://doi.org/10.1038/nri2200">doi:10.1038/nri2200</a> <a class="src-up" href="#ref-43" aria-label="Back to where source 43 is first cited">↩</a></li>
           </ol>
         </details>
-        <nav class="pager is-wide" aria-label="Chapters">
+        <nav class="pager" aria-label="Chapters">
           <a class="pager__card pager__card--prev" href="03-adaptive.html" rel="prev">
             <span class="pager__dir"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Previous</span>
             <span class="pager__num">Chapter 3</span>

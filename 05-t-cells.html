@@ -6,7 +6,7 @@
   <title>T Cells: Selection, Killing and Regulation · Self &amp; Other</title>
   <meta name="description" content="How the body builds T cells that can recognize almost anything, and keeps them from attacking its own tissues.">
   <meta name="color-scheme" content="light dark">
-  <meta name="theme-color" content="#FAF7F2" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#FCF7EE" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#0E121B" media="(prefers-color-scheme: dark)">
   <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
   <link rel="icon" href="assets/img/favicon-32.png" type="image/png" sizes="32x32">
@@ -24,7 +24,8 @@
   <meta name="twitter:card" content="summary_large_image">
   <script>(function(){var d=document.documentElement;if(location.protocol!=='file:')d.classList.add('js');try{var t=localStorage.getItem('so-theme');if(t==='light'||t==='dark')d.setAttribute('data-theme',t);}catch(e){}})();</script>
   <link rel="preload" href="assets/fonts/source-serif-4-latin-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="assets/fonts/fraunces-latin-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/source-serif-4-latin-italic.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/jost-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="assets/css/fonts.css">
   <link rel="stylesheet" href="assets/css/tokens.css">
   <link rel="stylesheet" href="assets/css/base.css">
@@ -55,12 +56,8 @@
     <article class="chapter">
       <header class="hero hero--art">
         <div class="hero__inner">
-          <p class="hero__kicker"><span class="part">Part I · The Immune System</span></p>
-          <div class="hero__heading">
-            <span class="hero__num" aria-hidden="true">5</span>
-            <p class="hero__label">Chapter 5</p>
-            <h1 class="hero__title" style="--title-longest: 10;">T Cells: Selection, Killing and Regulation</h1>
-          </div>
+          <p class="hero__kicker"><span class="part">Part I · The Immune System</span><span class="dot" aria-hidden="true"></span><span class="chapter">Chapter 5</span></p>
+          <h1 class="hero__title" style="--title-longest: 10;">T Cells: Selection, Killing and Regulation</h1>
           <p class="hero__dek">How the body builds T cells that can recognize almost anything, and keeps them from attacking its own tissues.</p>
           <p class="hero__meta">
             <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>29 min read</span>
@@ -103,7 +100,7 @@
         <p><strong>Proteins from other organs.</strong> Many proteins are made in only one place, such as insulin in the pancreas or light-sensing proteins in the eye. T cells are tested against these too, because of a protein called <a class="term" id="term-aire" data-term="aire" href="glossary.html#aire">AIRE</a> (autoimmune regulator). In specialized epithelial cells of the medulla, AIRE activates genes that are otherwise expressed only in other organs, so these cells display fragments of insulin and many other organ-specific proteins.⁠<sup class="cite"><a href="#src-2" id="ref-2" aria-label="Source 2">2</a></sup> Together, the thymic epithelial cells of mice express about 19,000 protein-coding genes, the large majority of the mouse’s total; AIRE alone is needed to express about one in five of those genes.⁠<sup class="cite"><a href="#src-3" id="ref-3" aria-label="Source 3">3</a></sup></p>
         <p>Each cell displays only a small, random selection at a time, but thymocytes spend days moving from cell to cell, so together the displays cover proteins from across the body.</p>
         <p>Without working AIRE, whole organs go untested: mice lacking it develop autoimmune attacks on tissues such as the eye and stomach, and people born with faulty AIRE develop autoimmunity against several organs at once.⁠<sup class="cite"><a href="#src-2" id="ref-2-2" aria-label="Source 2">2</a></sup></p>
-        <figure class="fig fig--wide" id="fig-5-1" data-figure="ch05-thymus" data-stage="focus" data-kind="simulation" data-stepper style="--fig-aspect: 1.5484; --fig-aspect-compact: 0.3868; --rsv-aspect-t: 0.9036; --rsv-hmax-t: 996px; --rsv-hmax-c: 1272px; --rsv-extra: 55px; --rsv-extra-c: 28px; --rsv-extra-t: 28px;" aria-labelledby="fig-5-1-title" aria-describedby="fig-5-1-desc">
+        <figure class="fig fig--wide" id="fig-5-1" data-figure="ch05-thymus" data-stage="focus" data-kind="simulation" data-stepper style="--fig-aspect: 1.5484; --fig-aspect-compact: 0.3868; --rsv-aspect-t: 0.9036; --rsv-hmax-t: 996px; --rsv-hmax-c: 1272px; --rsv-extra: 54px; --rsv-extra-c: 28px; --rsv-extra-t: 28px;" aria-labelledby="fig-5-1-title" aria-describedby="fig-5-1-desc">
           <header class="fig__head">
             <span class="fig__label">Figure 5.1</span>
             <span class="fig__title" id="fig-5-1-title">Selection in the thymus</span>
@@ -215,7 +212,7 @@
         <p>Killer T cells have a second route: a surface protein called <a class="term" id="term-fas" data-term="fas" href="glossary.html#fas">Fas ligand</a>, which binds a “death receptor” called Fas on the target and triggers the same apoptosis program.</p>
         <p>The T cell then detaches, unharmed, and moves on. In virus-infected mice, single killer T cells eliminated roughly 2 to 16 infected cells per day, slower than in a dish and often in brief contacts while moving, and cells hit by more than two T cells were more likely to die, which suggests that damage adds up across hits from different cells.⁠<sup class="cite"><a href="#src-13" id="ref-13" aria-label="Source 13">13</a></sup> When a virus made its host cells hide their MHC class I, the T cells failed;⁠<sup class="cite"><a href="#src-13" id="ref-13-2" aria-label="Source 13">13</a></sup> <a class="term" id="term-tumor" data-term="tumor" href="glossary.html#tumor">tumors</a> use the same trick (<a href="07-escape.html">Chapter 7</a>).</p>
         <p>Killer T cells also secrete <a class="term" id="term-ifn-gamma" data-term="ifn-gamma" href="glossary.html#ifn-gamma">interferon-gamma</a> (IFN-γ) and <a class="term" id="term-tnf" data-term="tnf" href="glossary.html#tnf">tumor necrosis factor</a> (TNF), an inflammatory cytokine that can kill some tumor cells directly. IFN-γ diffuses into the surrounding tissue, where it makes nearby cells display more MHC, activates macrophages to kill the microbes they engulf (Chapter 2) and slows the growth of some tumor cells. It also makes nearby cells display <a class="term" id="term-pd-l1" data-term="pd-l1" href="glossary.html#pd-l1">PD-L1</a>, which engages <a class="term" id="term-pd-1" data-term="pd-1" href="glossary.html#pd-1">PD-1</a>, one of the T cell’s brakes.</p>
-        <figure class="fig fig--wide" id="fig-5-2" data-figure="ch05-kill" data-stage="focus" data-kind="stepper" data-stepper style="--fig-aspect: 1.7455; --fig-aspect-compact: 0.41; --rsv-aspect-t: 0.7317; --rsv-hmax-t: 1230px; --rsv-hmax-c: 1200px; --rsv-extra: 96px; --rsv-extra-c: 136px; --rsv-extra-t: 105px;" aria-labelledby="fig-5-2-title" aria-describedby="fig-5-2-desc">
+        <figure class="fig fig--wide" id="fig-5-2" data-figure="ch05-kill" data-stage="focus" data-kind="stepper" data-stepper style="--fig-aspect: 1.7455; --fig-aspect-compact: 0.41; --rsv-aspect-t: 0.7317; --rsv-hmax-t: 1230px; --rsv-hmax-c: 1200px; --rsv-extra: 96px; --rsv-extra-c: 136px; --rsv-extra-t: 106px;" aria-labelledby="fig-5-2-title" aria-describedby="fig-5-2-desc">
           <header class="fig__head">
             <span class="fig__label">Figure 5.2</span>
             <span class="fig__title" id="fig-5-2-title">How a killer T cell kills</span>
@@ -349,7 +346,7 @@
         <p>B7 sits mainly on dendritic cells, but PD-1’s main <a class="term" id="term-ligand" data-term="ligand" href="glossary.html#ligand">ligand</a>, PD-L1, can be expressed by many kinds of cells, from organ linings to tumor cells, whenever they sense IFN-γ.⁠<sup class="cite"><a href="#src-16" id="ref-16-6" aria-label="Source 16">16</a></sup></p>
         <p>That creates a negative feedback loop. A T cell attacks and secretes IFN-γ, the surrounding tissue expresses more PD-L1, PD-1 on the T cell binds it, and the T cell’s activity falls. Because the attack itself triggers the loop, PD-1 acts mainly in tissues, during the attack (the effector phase).⁠<sup class="cite"><a href="#src-16" id="ref-16-7" aria-label="Source 16">16</a></sup></p>
         <p>Mice without PD-1 develop autoimmunity too, but milder;⁠<sup class="cite"><a href="#src-16" id="ref-16-8" aria-label="Source 16">16</a></sup> in one strain, an autoimmune disease of the heart muscle can kill them through heart failure.⁠<sup class="cite"><a href="#src-19" id="ref-19" aria-label="Source 19">19</a></sup></p>
-        <figure class="fig fig--wide" id="fig-5-3" data-figure="ch05-brakes" data-stage="focus" data-kind="stepper" data-stepper style="--fig-aspect: 1.8; --fig-aspect-compact: 0.3388; --rsv-aspect-t: 0.8523; --rsv-hmax-t: 1056px; --rsv-hmax-c: 1452px; --rsv-extra: 35px; --rsv-extra-c: 28px; --rsv-extra-t: 56px;" aria-labelledby="fig-5-3-title" aria-describedby="fig-5-3-desc">
+        <figure class="fig fig--wide" id="fig-5-3" data-figure="ch05-brakes" data-stage="focus" data-kind="stepper" data-stepper style="--fig-aspect: 1.8; --fig-aspect-compact: 0.3388; --rsv-aspect-t: 0.8523; --rsv-hmax-t: 1056px; --rsv-hmax-c: 1452px; --rsv-extra: 37px; --rsv-extra-c: 29px; --rsv-extra-t: 59px;" aria-labelledby="fig-5-3-title" aria-describedby="fig-5-3-desc">
           <header class="fig__head">
             <span class="fig__label">Figure 5.3</span>
             <span class="fig__title" id="fig-5-3-title">Accelerators and brakes</span>
@@ -444,7 +441,7 @@
         <p>For this reason many immunologists see exhaustion as an adaptation rather than a failure: it keeps T cells alive and still exerting some pressure, without destroying the surrounding tissue in a response that cannot clear the antigen. Against a chronic virus, that compromise may be the best available outcome; against a tumor, it is the stalemate that treatments try to break.</p>
         <p>Exhausted T cells are not all alike. A small reserve of <a class="term" id="term-stem-like-t-cell" data-term="stem-like-t-cell" href="glossary.html#stem-like-t-cell">stem-like T cells</a>, marked by the transcription factor TCF1, keeps renewing itself and producing new cells, which then lose TCF1 and differentiate into terminally exhausted cells. These stem-like cells express TOX too: they belong to the exhausted family, but they can still divide.⁠<sup class="cite"><a href="#src-21" id="ref-21-3" aria-label="Source 21">21</a></sup> The reserve sits mainly in lymphoid tissue, though in cancer it is also found inside the tumor itself.⁠<sup class="cite"><a href="#src-23" id="ref-23" aria-label="Source 23">23</a><span class="sep">,</span><a href="#src-24" id="ref-24" aria-label="Source 24">24</a></sup></p>
         <p>In mice with chronic viral infections, when the PD-1 brake was blocked, the burst of new T cells came almost entirely from this reserve.⁠<sup class="cite"><a href="#src-23" id="ref-23-2" aria-label="Source 23">23</a></sup> In mouse tumors, too, only these stem-like (or “progenitor”) cells responded; the terminally exhausted cells could not. And in a small study of patients with <a class="term" id="term-melanoma" data-term="melanoma" href="glossary.html#melanoma">melanoma</a>, responders whose tumors held more progenitor cells had longer-lasting responses;⁠<sup class="cite"><a href="#src-24" id="ref-24-2" aria-label="Source 24">24</a></sup> <a href="08-checkpoints.html">Chapter 8</a> returns to this in patients.</p>
-        <figure class="fig fig--wide" id="fig-5-4" data-figure="ch05-exhaustion" data-stage="focus" data-kind="simulation" data-stepper style="--fig-aspect: 1.5652; --fig-aspect-compact: 0.3089; --rsv-aspect-t: 0.625; --rsv-hmax-t: 1440px; --rsv-hmax-c: 1593px; --rsv-extra: 18px; --rsv-extra-c: 19px;" aria-labelledby="fig-5-4-title" aria-describedby="fig-5-4-desc">
+        <figure class="fig fig--wide" id="fig-5-4" data-figure="ch05-exhaustion" data-stage="focus" data-kind="simulation" data-stepper style="--fig-aspect: 1.5652; --fig-aspect-compact: 0.3089; --rsv-aspect-t: 0.625; --rsv-hmax-t: 1440px; --rsv-hmax-c: 1593px; --rsv-extra: 18px; --rsv-extra-c: 18px;" aria-labelledby="fig-5-4-title" aria-describedby="fig-5-4-desc">
           <header class="fig__head">
             <span class="fig__label">Figure 5.4</span>
             <span class="fig__title" id="fig-5-4-title">Exhaustion and the stem-like reserve</span>
@@ -523,7 +520,7 @@
         </details>
         <h2 id="part-i-in-one-infection">Part I in one infection<a class="heading-anchor" href="#part-i-in-one-infection" aria-label="Link to this section">#</a></h2>
         <p>The figure below follows one virus infection from its first hour to the years afterward, drawing on all of Part I: the innate alarm and the cells that respond within hours (<a href="02-innate.html">Chapter 2</a>); dendritic cells carrying viral proteins to a lymph node, where the rare matching T and B cells are found and multiply (Chapters 3 and 4); killer T cells and antibodies about a week later; and the contraction that ends the response, leaving memory cells (Chapters 3 and 5). The adaptive response starts only after the innate alarm and takes about a week, so for the first days the innate defenses act alone.</p>
-        <figure class="fig fig--wide" id="fig-5-5" data-figure="ch05-whole-team" data-stage="focus" data-kind="stepper" data-stepper style="--fig-aspect: 1.5238; --fig-aspect-compact: 0.3914; --rsv-aspect-t: 0.6787; --rsv-hmax-t: 1326px; --rsv-hmax-c: 1257px; --rsv-extra: 126px; --rsv-extra-c: 153px; --rsv-extra-t: 128px;" aria-labelledby="fig-5-5-title" aria-describedby="fig-5-5-desc">
+        <figure class="fig fig--wide" id="fig-5-5" data-figure="ch05-whole-team" data-stage="focus" data-kind="stepper" data-stepper style="--fig-aspect: 1.5238; --fig-aspect-compact: 0.3914; --rsv-aspect-t: 0.6787; --rsv-hmax-t: 1326px; --rsv-hmax-c: 1257px; --rsv-extra: 128px; --rsv-extra-c: 155px; --rsv-extra-t: 131px;" aria-labelledby="fig-5-5-title" aria-describedby="fig-5-5-desc">
           <header class="fig__head">
             <span class="fig__label">Figure 5.5</span>
             <span class="fig__title" id="fig-5-5-title">One infection, start to finish</span>
@@ -789,7 +786,7 @@
             <li id="src-36"><span class="src-num">36</span>Singer A, Adoro S, Park JH. Lineage fate and intense debate: myths, models and mechanisms of CD4- versus CD8-lineage choice. <em>Nat Rev Immunol</em> 2008;8(10):788–801. <a href="https://doi.org/10.1038/nri2416">doi:10.1038/nri2416</a> <a class="src-up" href="#ref-36" aria-label="Back to where source 36 is first cited">↩</a></li>
           </ol>
         </details>
-        <nav class="pager is-wide" aria-label="Chapters">
+        <nav class="pager" aria-label="Chapters">
           <a class="pager__card pager__card--prev" href="04-presentation.html" rel="prev">
             <span class="pager__dir"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Previous</span>
             <span class="pager__num">Chapter 4</span>

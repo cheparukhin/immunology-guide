@@ -2,15 +2,15 @@
   "ch01-binding": {
     "desktop": {
       "aspect": 1.4769,
-      "extra": 81
+      "extra": 83
     },
     "mobile": {
       "aspect": 0.3942,
-      "extra": 326
+      "extra": 377
     },
     "tablet": {
       "aspect": 0.7353,
-      "extra": 160
+      "extra": 163
     }
   },
   "ch01-census": {
@@ -30,7 +30,7 @@
   "ch01-gene-to-protein": {
     "desktop": {
       "aspect": 1.5158,
-      "extra": 57
+      "extra": 56
     },
     "mobile": {
       "aspect": 0.3761,
@@ -44,99 +44,99 @@
   "ch01-scale": {
     "desktop": {
       "aspect": 1.5956,
-      "extra": 342
+      "extra": 344
     },
     "mobile": {
       "aspect": 0.7322,
-      "extra": 511
+      "extra": 513
     },
     "tablet": {
       "aspect": 1.2295,
-      "extra": 357
+      "extra": 359
     }
   },
   "ch02-inflammation": {
     "desktop": {
       "aspect": 1.7455,
-      "extra": 64
+      "extra": 67
     },
     "mobile": {
       "aspect": 0.4039,
-      "extra": 81
+      "extra": 82
     },
     "tablet": {
       "aspect": 0.6977,
-      "extra": 60
+      "extra": 110
     }
   },
   "ch02-macrophage-spectrum": {
     "desktop": {
       "aspect": 1.7455,
-      "extra": 275
+      "extra": 284
     },
     "mobile": {
       "aspect": 0.5857,
-      "extra": 377
+      "extra": 390
     },
     "tablet": {
       "aspect": 0.9091,
-      "extra": 294
+      "extra": 323
     }
   },
   "ch02-nk-missing-self": {
     "desktop": {
       "aspect": 1.6457,
-      "extra": 182
+      "extra": 187
     },
     "mobile": {
       "aspect": 0.3094,
-      "extra": 371
+      "extra": 389
     },
     "tablet": {
       "aspect": 0.7246,
-      "extra": 216
+      "extra": 224
     }
   },
   "ch02-pattern-recognition": {
     "desktop": {
       "aspect": 1.6,
-      "extra": 356
+      "extra": 367
     },
     "mobile": {
       "aspect": 0.3313,
-      "extra": 725
+      "extra": 770
     },
     "tablet": {
       "aspect": 0.7059,
-      "extra": 578
+      "extra": 595
     }
   },
   "ch03-antibody": {
     "desktop": {
       "aspect": 1.8,
-      "extra": 253
+      "extra": 255
     },
     "mobile": {
       "aspect": 0.3644,
-      "extra": 379
+      "extra": 402
     },
     "tablet": {
       "aspect": 0.6818,
-      "extra": 258
+      "extra": 260
     }
   },
   "ch03-clonal-selection": {
     "desktop": {
       "aspect": 1.44,
-      "extra": 45
+      "extra": 47
     },
     "mobile": {
       "aspect": 0.313,
-      "extra": 37
+      "extra": 38
     },
     "tablet": {
       "aspect": 0.5217,
-      "extra": 40
+      "extra": 43
     }
   },
   "ch03-numbers": {
@@ -156,7 +156,7 @@
   "ch03-vdj": {
     "desktop": {
       "aspect": 1.6941,
-      "extra": 95
+      "extra": 94
     },
     "mobile": {
       "aspect": 0.3203,
@@ -164,7 +164,7 @@
     },
     "tablet": {
       "aspect": 0.5556,
-      "extra": 97
+      "extra": 98
     }
   },
   "ch04-cross-presentation": {
@@ -184,7 +184,7 @@
   "ch04-lymph-node-search": {
     "desktop": {
       "aspect": 1.44,
-      "extra": 441
+      "extra": 443
     },
     "mobile": {
       "aspect": 0.4672,
@@ -192,7 +192,7 @@
     },
     "tablet": {
       "aspect": 0.5714,
-      "extra": 450
+      "extra": 452
     }
   },
   "ch04-mhc1-pathway": {
@@ -212,7 +212,7 @@
   "ch04-peptide-plus-groove": {
     "desktop": {
       "aspect": 1.8,
-      "extra": 70
+      "extra": 69
     },
     "mobile": {
       "aspect": 0.3527,
@@ -226,29 +226,29 @@
   "ch04-three-signals": {
     "desktop": {
       "aspect": 1.6364,
-      "extra": 321
+      "extra": 357
     },
     "mobile": {
       "aspect": 0.3388,
-      "extra": 684
+      "extra": 720
     },
     "tablet": {
       "aspect": 0.7229,
-      "extra": 334
+      "extra": 389
     }
   },
   "ch05-brakes": {
     "desktop": {
       "aspect": 1.8,
-      "extra": 35
+      "extra": 37
     },
     "mobile": {
       "aspect": 0.3388,
-      "extra": 28
+      "extra": 29
     },
     "tablet": {
       "aspect": 0.8523,
-      "extra": 56
+      "extra": 59
     }
   },
   "ch05-exhaustion": {
@@ -258,7 +258,7 @@
     },
     "mobile": {
       "aspect": 0.3089,
-      "extra": 19
+      "extra": 18
     },
     "tablet": {
       "aspect": 0.625,
@@ -276,13 +276,13 @@
     },
     "tablet": {
       "aspect": 0.7317,
-      "extra": 105
+      "extra": 106
     }
   },
   "ch05-thymus": {
     "desktop": {
       "aspect": 1.5484,
-      "extra": 55
+      "extra": 54
     },
     "mobile": {
       "aspect": 0.3868,
@@ -296,15 +296,15 @@
   "ch05-whole-team": {
     "desktop": {
       "aspect": 1.5238,
-      "extra": 126
+      "extra": 128
     },
     "mobile": {
       "aspect": 0.3914,
-      "extra": 153
+      "extra": 155
     },
     "tablet": {
       "aspect": 0.6787,
-      "extra": 128
+      "extra": 131
     }
   },
   "ch06-antigen-kinds": {
@@ -315,11 +315,11 @@
     },
     "mobile": {
       "aspect": 0.4562,
-      "extra": 110
+      "extra": 112
     },
     "tablet": {
       "aspect": 1.1865,
-      "extra": 109
+      "extra": 112
     }
   },
   "ch06-clonal-evolution": {
@@ -353,7 +353,7 @@
   "ch06-typo-to-target": {
     "desktop": {
       "aspect": 1.7778,
-      "extra": 95
+      "extra": 94
     },
     "mobile": {
       "aspect": 0.4878,
@@ -361,21 +361,21 @@
     },
     "tablet": {
       "aspect": 1.7778,
-      "extra": 97
+      "extra": 98
     }
   },
   "ch07-cycle": {
     "desktop": {
       "aspect": 1.8,
-      "extra": 292
+      "extra": 299
     },
     "mobile": {
       "aspect": 0.4686,
-      "extra": 225
+      "extra": 226
     },
     "tablet": {
       "aspect": 0.7177,
-      "extra": 290
+      "extra": 318
     }
   },
   "ch07-evidence": {
@@ -409,15 +409,15 @@
   "ch07-tme": {
     "desktop": {
       "aspect": 1.6941,
-      "extra": 286
+      "extra": 287
     },
     "mobile": {
       "aspect": 0.4481,
-      "extra": 336
+      "extra": 337
     },
     "tablet": {
       "aspect": 1.1539,
-      "extra": 288
+      "extra": 290
     }
   },
   "ch08-blockade": {
@@ -427,7 +427,7 @@
     },
     "mobile": {
       "aspect": 0.5617,
-      "extra": 264
+      "extra": 266
     },
     "tablet": {
       "aspect": 0.9836,
@@ -441,25 +441,25 @@
     },
     "mobile": {
       "aspect": 0.3527,
-      "extra": 322
+      "extra": 329
     },
     "tablet": {
       "aspect": 0.6757,
-      "extra": 174
+      "extra": 176
     }
   },
   "ch08-tail": {
     "desktop": {
       "aspect": 1.8344,
-      "extra": 81
+      "extra": 83
     },
     "mobile": {
       "aspect": 0.3438,
-      "extra": 153
+      "extra": 155
     },
     "tablet": {
       "aspect": 0.6565,
-      "extra": 96
+      "extra": 99
     }
   },
   "ch08-two-brakes": {
@@ -479,43 +479,43 @@
   "ch09-adc": {
     "desktop": {
       "aspect": 1.6941,
-      "extra": 48
+      "extra": 50
     },
     "mobile": {
       "aspect": 0.4686,
-      "extra": 69
+      "extra": 73
     },
     "tablet": {
       "aspect": 0.9375,
-      "extra": 48
+      "extra": 50
     }
   },
   "ch09-bridge": {
     "desktop": {
       "aspect": 1.7778,
-      "extra": 280
+      "extra": 289
     },
     "mobile": {
       "aspect": 0.8572,
-      "extra": 640
+      "extra": 658
     },
     "tablet": {
       "aspect": 1.7778,
-      "extra": 346
+      "extra": 354
     }
   },
   "ch09-humanization": {
     "desktop": {
       "aspect": 1.5568,
-      "extra": 292
+      "extra": 296
     },
     "mobile": {
       "aspect": 0.377,
-      "extra": 458
+      "extra": 472
     },
     "tablet": {
       "aspect": 0.6667,
-      "extra": 340
+      "extra": 347
     }
   },
   "ch09-wiring": {
@@ -539,67 +539,67 @@
     },
     "mobile": {
       "aspect": 0.625,
-      "extra": 148
+      "extra": 150
     },
     "tablet": {
       "aspect": 1.7778,
-      "extra": 64
+      "extra": 120
     }
   },
   "ch10-crs": {
     "desktop": {
       "aspect": 1.7778,
-      "extra": 139
+      "extra": 141
     },
     "mobile": {
       "aspect": 0.5797,
-      "extra": 342
+      "extra": 349
     },
     "tablet": {
       "aspect": 1.7778,
-      "extra": 235
+      "extra": 239
     }
   },
   "ch10-journey": {
     "desktop": {
       "aspect": 1.7518,
-      "extra": 164
+      "extra": 166
     },
     "mobile": {
       "aspect": 0.5333,
-      "extra": 182
+      "extra": 162
     },
     "tablet": {
       "aspect": 1.7518,
-      "extra": 163
+      "extra": 213
     }
   },
   "ch10-logic-gates": {
     "desktop": {
       "aspect": 1.7778,
-      "extra": 142
+      "extra": 149
     },
     "mobile": {
       "aspect": 0.5181,
-      "extra": 331
+      "extra": 344
     },
     "tablet": {
       "aspect": 1.7778,
-      "extra": 188
+      "extra": 212
     }
   },
   "ch11-four-fixes": {
     "desktop": {
       "aspect": 1.8653,
-      "extra": 377
+      "extra": 384
     },
     "mobile": {
       "aspect": 0.5593,
-      "extra": 666
+      "extra": 694
     },
     "tablet": {
       "aspect": 1.6922,
-      "extra": 540
+      "extra": 549
     }
   },
   "ch11-hpv": {
@@ -619,15 +619,15 @@
   "ch11-oncolytic": {
     "desktop": {
       "aspect": 1.7778,
-      "extra": 57
+      "extra": 59
     },
     "mobile": {
       "aspect": 0.6061,
-      "extra": 280
+      "extra": 287
     },
     "tablet": {
       "aspect": 1.7778,
-      "extra": 119
+      "extra": 121
     }
   },
   "ch11-personal-vaccine": {
@@ -647,29 +647,29 @@
   "ch12-combinations": {
     "desktop": {
       "aspect": 1.7143,
-      "extra": 547
+      "extra": 592
     },
     "mobile": {
       "aspect": 0.3306,
-      "extra": 853
+      "extra": 882
     },
     "tablet": {
       "aspect": 0.7177,
-      "extra": 750
+      "extra": 800
     }
   },
   "ch12-ctdna": {
     "desktop": {
       "aspect": 1.3458,
-      "extra": 359
+      "extra": 362
     },
     "mobile": {
       "aspect": 0.2504,
-      "extra": 677
+      "extra": 680
     },
     "tablet": {
       "aspect": 0.531,
-      "extra": 439
+      "extra": 441
     }
   },
   "ch12-neoadjuvant": {
@@ -689,15 +689,15 @@
   "ch12-resistance": {
     "desktop": {
       "aspect": 1.8,
-      "extra": 285
+      "extra": 327
     },
     "mobile": {
       "aspect": 0.4271,
-      "extra": 279
+      "extra": 282
     },
     "tablet": {
       "aspect": 0.7895,
-      "extra": 417
+      "extra": 432
     }
   },
   "demo-chart": {
@@ -707,52 +707,68 @@
     },
     "mobile": {
       "aspect": 0.9524,
-      "extra": 88
+      "extra": 94
+    },
+    "tablet": {
+      "aspect": 2.1819,
+      "extra": 64
     }
   },
   "demo-kit": {
     "desktop": {
       "aspect": 1.7778,
-      "extra": 193,
+      "extra": 205,
       "side": 304
     },
     "mobile": {
       "aspect": 0.8,
-      "extra": 316
+      "extra": 332
+    },
+    "tablet": {
+      "aspect": 1.7778,
+      "extra": 332
     }
   },
   "demo-sim": {
     "desktop": {
       "aspect": 1.7778,
-      "extra": 94
+      "extra": 98
     },
     "mobile": {
       "aspect": 0.8,
-      "extra": 227
+      "extra": 251
+    },
+    "tablet": {
+      "aspect": 1.7778,
+      "extra": 114
     }
   },
   "demo-stepper": {
     "desktop": {
       "aspect": 1.7778,
-      "extra": 18
+      "extra": 20
     },
     "mobile": {
       "aspect": 0.7143,
       "extra": 12
+    },
+    "tablet": {
+      "aspect": 1.7778,
+      "extra": 16
     }
   },
   "home-big-idea": {
     "desktop": {
       "aspect": 1.6941,
-      "extra": 174
+      "extra": 176
     },
     "mobile": {
       "aspect": 0.5655,
-      "extra": 267
+      "extra": 269
     },
     "tablet": {
       "aspect": 1,
-      "extra": 171
+      "extra": 174
     }
   },
   "home-hero": {
@@ -789,7 +805,7 @@
       "extra": 122
     },
     "mobile": {
-      "aspect": 0.6074,
+      "aspect": 0.6521,
       "extra": 155
     },
     "tablet": {
@@ -799,13 +815,16 @@
   },
   "int-timeline": {
     "desktop": {
-      "aspect": 1.1535,
-      "extra": 0,
-      "side": 328
+      "aspect": 1.7402,
+      "extra": 79
     },
     "mobile": {
-      "aspect": 0.1651,
-      "extra": 0
+      "aspect": 0.2895,
+      "extra": 300
+    },
+    "tablet": {
+      "aspect": 0.8152,
+      "extra": 200
     }
   }
 }

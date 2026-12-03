@@ -1,9 +1,12 @@
 /* Self & Other — self-hosted variable fonts (OFL-1.1; licenses in assets/fonts/).
-   Fraunces: display (axes opsz 9–144, wght 100–900, SOFT 0–100, WONK 0–1)
-   Source Serif 4: body (opsz 8–60, wght 200–900)
-   Inter: UI, labels, figures (wght 100–900)
-   Jost: type inside Focus stages and of a Focus figure's label and controls (wght 100–900, latin),
-   with Didact Gothic for Greek only
+   Jost: every heading and all interface text, and the type inside Focus stages
+     (wght 100–900, latin), with Didact Gothic for Greek only
+   Source Serif 4: reading text (opsz 8–60, wght 200–900)
+   Fraunces: the italic ampersand of the wordmark and the cover title (a one-glyph subset),
+     and the serif labels of the stages not yet redrawn (opsz 9–144, wght 100–900, SOFT, WONK)
+   Inter: only the stages not yet redrawn (data-stage "dark" or "light"), until they are;
+     then it can go (wght 100–900)
+   A face downloads only when a page sets text in it.
    Fraunces, Source Serif 4 and Inter: regenerate with `node tools/vendor.mjs`.
    Jost and Didact Gothic were copied by hand (tools/README.md → Fonts). */
 
@@ -41,10 +44,10 @@
   unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
 
-/* The italic ampersand of "Self & Other" is in the header of every page. This ~5 KB
-   subset (all axes, U+0026 only) serves it, so the full italic face (146 KB) downloads
-   only on pages that set other text in Fraunces italic. It must stay AFTER the full
-   italic faces: for overlapping unicode-ranges the last-declared face wins.
+/* The italic ampersand of "Self & Other" is in the header of every page and in the cover
+   title. This ~5 KB subset (all axes, U+0026 only) serves it, so the full italic face
+   (146 KB) never downloads for it. It must stay AFTER the full italic faces: for
+   overlapping unicode-ranges the last-declared face wins.
    Regenerate after a font upgrade (tools/README.md → fonts). */
 @font-face {
   font-family: "Fraunces";
@@ -89,7 +92,7 @@
   unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
 
-/* ---------- Inter ---------- */
+/* ---------- Inter (only the stages not yet redrawn: --font-legacy-ui) ---------- */
 @font-face {
   font-family: "Inter";
   font-style: normal;
@@ -123,11 +126,11 @@
   unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
 
-/* ---------- Jost + Didact Gothic (Focus figures, var(--font-focus)) ----------
-   Only Focus figures use them (the stage, and the figure's label and controls: figures.css),
-   so pages without one never download them. The Focus kit
-   waits for Jost before its first draw (assets/js/focus/stage.js), so labels are measured
-   in the right face. Didact Gothic supplies the Greek letters Jost lacks (α, β, γ, …). */
+/* ---------- Jost + Didact Gothic (var(--font-focus): the page's interface and headings,
+   and the type inside Focus stages) ----------
+   Every page preloads Jost. The Focus kit waits for it before its first draw
+   (assets/js/focus/stage.js), so labels are measured in the right face. Didact Gothic
+   supplies the Greek letters Jost lacks (α, β, γ, …). */
 @font-face {
   font-family: "Jost";
   font-style: normal;

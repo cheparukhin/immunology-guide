@@ -1,11 +1,11 @@
 # Design system
 
-The site is a calm, editorial reading experience: warm paper, impeccable long-form type, generous whitespace. Its figures are plates: exact, flat drawings on cream, in the Focus language. This document lists the tokens and every component with copy-paste markup, says when to use which, and gives visual rules for figure authors. The CSS lives in `assets/css/`:
+The site is a calm, editorial reading experience: warm paper, impeccable long-form type, generous whitespace. Its figures are plates: exact, flat drawings on cream, in the Focus language, and the page around them is made of the same paper and type, so a figure and its page read as one piece. This document lists the tokens and every component with copy-paste markup, says when to use which, and gives visual rules for figure authors. The CSS lives in `assets/css/`:
 
 | File | Contents |
 |---|---|
-| `fonts.css` | `@font-face` for Fraunces, Source Serif 4, Inter (self-hosted variable woff2, latin + latin-ext), and Jost with Didact Gothic (Greek only) for Focus figures |
-| `tokens.css` | every color, size, duration; dark theme; the Focus plate and palette |
+| `fonts.css` | `@font-face` for Jost with Didact Gothic (Greek only), Source Serif 4, Fraunces (the wordmark's ampersand, a one-glyph subset) and Inter, all self-hosted variable woff2. Fraunces and Inter otherwise serve only the stages not yet redrawn |
+| `tokens.css` | every color, size, duration; dark theme; the Focus plate and palette; the values a stage keeps (pinned on `.fig__stage`) |
 | `base.css` | reset, body, long-form typography (`.prose`) |
 | `layout.css` | header, progress bar, chapter menu, hero, content grid, TOC, sources, pager, footer |
 | `components.css` | callouts, Go deeper, takeaways, quiz, glossary terms, citations, popover, buttons, slider, switch, segmented, legend, stat, step dots |
@@ -20,7 +20,7 @@ Rule of thumb: **use tokens, never raw values.** If you need a value that doesn'
 
 1. **Reading first.** The text column is sacred: about 68 characters per line, 18–20px serif, nothing animated next to it.
 2. **Figures are plates.** Every figure and chart is drawn in Focus on a cream plate with a hairline frame: flat shapes with one step of form shading, the Polychromie palette, Jost type. In each state the subject is deep and saturated and the context pale. A hero's plate is filled with a flat ground colour, and the home page's cover is the one deep plate (FIGURE-AUDIT §6). The ten figures not yet redrawn keep the dark or light stage (PLAN §4, Figure stages).
-3. **Quiet chrome.** Page UI is Inter, small, gray, and gets out of the way. A figure's label and controls are Jost, the type of its stage, so the figure and its controls read as one object. The accent, Prussian, marks only links, labels and the current state.
+3. **One paper, one type.** The page speaks the plates' language: a ground two steps lighter than the plate in its hue, so a plate reads as a panel at a glance; panels a step toward the plate, square, held by the plate frame's hairline; no shadows, gradients, glows or blur. Jost, the figures' type, sets every heading and all interface text; Source Serif 4 sets the reading text. The one serif accent is the italic swash ampersand of the wordmark. Rules mark structure: a hairline over each figure, a short ink mark over each section. Colour lives on the plates; the accent, Prussian, marks only links, focus and the current state.
 4. **Calm motion.** Figures move when the reader acts (FIGURE-AUDIT §4 F; the mechanics are FIGURES.md §8).
 5. **Two themes, equal care.** Every component is designed for both. The Focus plate is identical in both themes.
 
@@ -29,20 +29,27 @@ Rule of thumb: **use tokens, never raw values.** If you need a value that doesn'
 ## 2. Tokens (`tokens.css`)
 
 ### Page colors
+The light page is the plates' paper and type. The dark page keeps its navy ground, and its type, muted text and hairlines are the plates' warm cream family, so the page type echoes the cream plates.
+
 | Token | Light | Dark | Use |
 |---|---|---|---|
-| `--paper` | `#FAF7F2` | `#0E121B` | page background |
-| `--paper-2` / `--paper-3` | `#F3EEE5` / `#ECE5DA` | `#151A26` / `#1B2131` | sunken panels (Go deeper, quiz, code) / hover |
-| `--surface` | `#FFFFFF` | `#171D2A` | cards, popovers, light stage |
-| `--ink` | `#1B1F2A` | `#E8E5DF` | text (15:1) |
-| `--ink-2` | `#4A5163` | `#B4B8C5` | secondary text (7:1) |
-| `--ink-3` | `#666C80` | `#9097A9` | meta, captions labels (≥ 4.8:1) |
-| `--rule` / `--rule-strong` | `#E6E0D6` / `#D3CBBE` | `#242B3A` / `#343C4F` | hairlines / control borders |
-| `--accent` | `#13497E` | `#86AEDC` | links, labels, focus, current state: Prussian, the Focus kit's ink, and its lighter partner (8.6:1 / 8.1:1 on the paper; `--accent-ink` on an accent fill 9.2:1 / 8.1:1) |
+| `--paper` | `#FCF7EE` | `#0E121B` | page ground (light: L* 97.4 against the plate's 94.0, the plate's hue) |
+| `--panel` / `--panel-line` | `#F7F1E6` / `#D5CCC1` | `#171D2A` / `#403C36` | panels and cards (takeaways, Go deeper, quiz, the Next card, Sources, home cards) / their hairline (light: the plate frame's tone) |
+| `--fig-rule` | `#D5CCC1` | `#48443E` | the hairline over a figure's head |
+| `--paper-2` / `--paper-3` | `#F4EEE3` / `#ECE5D9` | `#151A26` / `#1B2131` | sunken (segmented tracks, code) / hover |
+| `--surface` | `#FDF9F2` | `#1C2331` | raised: popovers, quiz options, a selected segment, the info card. Never white |
+| `--ink` | `#1D1C1A` | `#F4EDE2` | text: the figures' type / the plates' cream (16:1) |
+| `--ink-2` | `#4E4941` | `#CFC6B8` | secondary text, labels (8.4:1 / 11.1:1) |
+| `--ink-3` | `#5F5950` | `#ABA294` | muted text (6.5:1 / 7.4:1) |
+| `--ink-ui` / `--ink-meta` | `#5F5950` / `#4E4941` | `#B5B5B2` | small interface text (contents rail, disabled controls) / meta rows (reading time); dark: a neutral grey a step brighter (9:1) |
+| `--rule` / `--rule-strong` | `#E6DED2` / `#BFB4A6` | `#2A2928` / `#5A554D` | hairlines / control borders and an unfilled slider track (1.9:1 / 2.5:1, visible on every ground) |
+| `--cover-line` | none | `#5A554D` | the frame that lifts the home page's deep cover off the navy ground |
+| `--section-rule` | `--ink` | `#8F887C` | the 2px rule a home section opens under (dark: muted, because full cream at that width would be the loudest mark on the page) |
+| `--accent` | `#13497E` | `#86AEDC` | links, focus, current state: Prussian, the Focus kit's ink, and its lighter partner (8.6:1 / 8.1:1 on the paper; `--accent-ink` on an accent fill 8.6:1 / 8.1:1) |
 | `--accent-strong` | `#003167` | `#A9C6E8` | hover, pressed |
 | `--accent-soft`, `--accent-line` | translucent accent | | hover fills, underlines |
 | `--success`, `--danger` (+ `-soft`) | | | quiz feedback only |
-| `--key`, `--clinic`, `--note` (+ `-ink`, `-tint`) | Prussian (the accent), teal, bronze | | callout identities |
+| `--key`, `--clinic`, `--note` (+ `-ink`, `-tint`) | Prussian, teal, bronze | sand `#E2BD84`, teal, bronze | callout identities: the colour of a callout's rule and label |
 | `--chart-1…5`, `--chart-muted`, `--chart-grid`, `--chart-axis` | | | data series. On a Focus plate `figures.css` sets them to print inks for the cream, the same in both themes, and adds `--chart-context` (data marks that are not the subject) and `--chart-band` (FIGURE-AUDIT §4 rule 20) |
 
 ### Cell & molecule palette (both themes, PLAN §4)
@@ -55,29 +62,33 @@ Each has a `-deep` twin (e.g. `--c-cd4-deep #3D7281`): the identity tone darkene
 ### Stage tokens
 **The Focus plate** (the same in both themes; the kit's `INK` holds the same values): `--fk-plate #F4EDE2` (the plate), `--fk-paper #F8F4EA` (cream stock: loupe interiors, the gaps between cells), `--fk-frame #D5CCC1` (the hairline frame), `--fk-type #1D1C1A` (type, 14.6:1), `--fk-type-2 #4E4941` (glosses, 7.7:1), `--fk-type-3 #645E55` (context labels, 5.5:1), `--fk-lead #90847A` (leaders, rims, ticks).
 Inside any `.fig__stage` use the **stage-aware** variables: `--fg`, `--fg-2`, `--fg-3`, `--line`, `--grid`, `--halo` (a background-coloured outline for text), `--stage-focus`. On a Focus stage they are the `--fk-*` inks, and the page tokens a stage can read (ink, paper, surface, rule, accent, the outcome colours and the chart colours) are fixed to their light values, so nothing from the dark page theme lands on the cream.
+**A stage keeps the page values it was drawn with.** The last blocks of `tokens.css` pin on every `.fig__stage` what the page has since changed: the interface sizes (`--text-2xs` 12, `--text-xs` 13, `--text-ui` 15 px), `--tracking-caps`, `--font-display` (Fraunces), the shadows, the focus ring and the key colour. The stages not yet redrawn (`dark`, `light`) also keep the old page palette and Inter (`--font-legacy-ui`). Controls and prose details drawn inside a stage (a button, a chip, a segmented control, a slider, a list bullet) keep their old look too: `figures.css` stops the page's flat restyling of them at the stage's edge. Change a page token or component, and if a stage could read it, pin its old value there.
 The dark stage's tokens (`--stage-dark-a`, `-b`, `-ink`, `-ink-2`, `-ink-3`, `-line`, `-grid`, `-border`) serve `stage: dark`.
 
 ### Type
 | Token | Value | Use |
 |---|---|---|
-| `--font-display` | Fraunces | titles, headings, key ideas, pull quotes |
-| `--font-body` | Source Serif 4 | reading text, captions |
-| `--font-ui` | Inter | page UI, labels, controls. Inside a Focus figure it is set to `--font-focus` |
-| `--font-focus` | Jost, with Didact Gothic for Greek | all type inside a Focus stage, and a Focus figure's label, step counter, controls and info card |
+| `--font-display` | Jost (`--font-focus`) | titles, headings, key ideas, card titles |
+| `--font-body` | Source Serif 4 | reading text, captions, the dek |
+| `--font-ui` | Jost (`--font-focus`) | interface text, labels, controls, figure heads |
+| `--font-focus` | Jost, with Didact Gothic for Greek | everything above, and all type inside a Focus stage |
+| `--font-amp` | Fraunces (italic, a one-glyph subset) | the swash ampersand of the wordmark and the cover title |
+| `--font-legacy-display` / `--font-legacy-ui` | Fraunces / Inter | only inside the stages not yet redrawn (pinned there) |
 | `--text-body` | 18 → 20px | body |
 | `--text-lead` | 20 → 24px | first paragraph |
 | `--text-sm` | 16–17px | captions, notes, sources |
-| `--text-ui` / `--text-xs` / `--text-2xs` | 15 / 13 / 12px | buttons / UI / uppercase micro labels |
-| `--text-h1` / `--text-h2` / `--text-h3` | 42→84 / 28→40 / 21→24px | |
+| `--text-ui` / `--text-xs` / `--text-2xs` | 16.5 / 14.5 / 12.8px | buttons / UI / uppercase labels. Jost's x-height is 0.46 em (Inter's was 0.55), so these sit about 11% above the old Inter sizes |
+| `--text-2xs-lc` | 13.5px | the smallest lowercase interface text |
+| `--text-h1` / `--text-h2` / `--text-h3` | 37→84 / 27→38 / 21→24px | the chapter title fits one line at 390 px where its words allow |
 | `--leading-body` | 1.65 | |
-| `--tracking-caps` | 0.08em | uppercase labels |
-| `--fraunces-soft` / `--fraunces-display` | `"SOFT" 50` / `"SOFT" 100` | Fraunces character (via `font-variation-settings`); optical size is automatic |
+| `--tracking-caps` | 0.1em | uppercase labels |
+| `--fraunces-soft` | `"SOFT" 50, "WONK" 0` | Fraunces character for the old stages' serif labels |
 
 ### Space, shape, depth, motion
 * Spacing: `--s-1 … --s-10` = 4, 8, 12, 16, 24, 32, 48, 64, 96, 128px. Prose rhythm: `--flow` (1.15em between paragraphs), `--flow-lg` (2.75rem around figures and callouts).
 * Layout: `--measure 42rem` (text column), `--wide 72rem` (wide figures), `--gutter` (16px on phones → 48px), `--header-h 3.5rem`.
-* Radii: `--r-xs 4` · `--r-sm 6` · `--r-md 10` · `--r-lg 16` · `--r-xl 22` · `--r-pill`.
-* Shadows: `--shadow-1` (resting card), `--shadow-2` (hover), `--shadow-3` (popover, drawer), `--shadow-stage`.
+* Shape: panels, cards, popovers, menus and the info card are square, like a plate. The radii `--r-xs 4` · `--r-sm 6` · `--r-md 10` · `--r-lg 16` · `--r-xl 22` · `--r-pill` shape controls (pill buttons and chips, card chips, a wrapped segmented control) and the old stages.
+* Depth: none. The page has no shadows; a panel is held by its fill and hairline. `--shadow-stage` belongs to the old dark stage.
 * Motion: `--dur-1 120ms` (hover) · `--dur-2 220ms` (small UI) · `--dur-3 420ms` (panels) · `--dur-4 800ms` (figure level). Eases `--ease-out`, `--ease-in-out`, `--ease-in`, `--ease-spring` (gentle). All durations become 0 under reduced motion. The GSAP equivalents are `'so.out'`, `'so.inOut'`, `'so.in'`.
 
 ### Theming
@@ -87,10 +98,12 @@ Light tokens live on `:root`. Dark tokens are redefined under `@media (prefers-c
 
 ## 3. Typography in practice
 
-* **Chapter title** (`.hero__title`): Fraunces, optical size auto, SOFT 70, weight 420, tight tracking. The big outlined numeral (`.hero__num`) hangs in the left margin on wide screens and sits above the title on narrow ones.
+* **Wordmark** (`.brand`): Jost 600, with Fraunces's italic swash ampersand in the accent (`.brand__amp`), the site's one serif accent. The cover title uses the same ampersand, clear of both words.
+* **Chapter line and title**: one caps line over the title, "PART I · THE IMMUNE SYSTEM · CHAPTER 3" (`.hero__kicker`, the chapter in ink), then the title (`.hero__title`): Jost 560, tracking just under normal (letters never touch).
 * **Dek** (`.hero__dek`): Source Serif italic, `--text-lead`, `--ink-2`.
-* **Lead paragraph**: the first paragraph gets `.lead` (larger) and a Fraunces drop cap in accent.
-* **h2**: Fraunces 460, preceded by a short accent rule. **h3**: Fraunces 560. **h4**: Inter uppercase micro label.
+* **Lead paragraph**: the first paragraph gets `.lead` (larger) and starts plainly.
+* **h2**: Jost 600 at `--text-h2`, under a short ink mark (2rem × 2px). **h3**: Jost 600. **h4**: uppercase micro label.
+* **Small text**: at least 5.5:1 on its ground in both themes.
 * **Body**: oldstyle proportional numerals; headings and UI use lining numerals; tables and stats use tabular figures.
 * **Small caps** for acronyms in running text if desired: `<span class="sc">DNA</span>`. **UI caps**: `.caps` / `.label-caps`.
 * Links: accent with an underline at 55% of the accent, full strength on hover. Prussian sits close to the ink, so the underline does most of the work of marking a link. External links get a small ↗.
@@ -139,13 +152,14 @@ The easiest way to get the exact header and footer is to copy them from `_sample
 * Every direct child sits in `content` by default.
 * `.is-wide` / `.fig--wide` → up to `--wide` (72rem). `.is-full` / `.fig--full` → edge to edge.
 * On phones every column collapses to the screen minus 16px gutters. Nothing may overflow horizontally (`tools/check.mjs` tests 390px).
-* **Hero** (`.hero`): kicker (Part), numeral, label ("Chapter 4"), title, dek, meta (reading time, figure count). Optional hero figure (frontmatter `hero: <figure-id>` and `hero_stage: focus` → `.hero--art .hero__art > .fig.fig--hero`): a round lens beside the title on wide screens (≥ 75rem), a crisp disc with the hairline ring, and a square 2:1 band with the hairline frame under the dek on narrower screens; both are filled with the hero's flat ground (FIGURE-AUDIT §6) and look the same in either theme. With a lens, the title and dek share a 28.5rem column (`--hero-text-w`) and the title's size is capped by its longest word (`--title-longest`, emitted by the build), so a title of any length wraps beside the lens and never runs under it (checked for every chapter from 360 to 2560 px wide). Minimal frame: no number, title, controls or caption. Reference pages (glossary, sources) use the quieter `.hero--page`.
+* **Hero** (`.hero`): one caps line (Part · Chapter), title, dek, meta (reading time, figure count). Optional hero figure (frontmatter `hero: <figure-id>` and `hero_stage: focus` → `.hero--art .hero__art > .fig.fig--hero`): a round lens beside the title on wide screens (≥ 75rem), a crisp disc with the hairline ring, and a square 2:1 band with the hairline frame under the dek on narrower screens; both are filled with the hero's flat ground (FIGURE-AUDIT §6) and look the same in either theme. With a lens, the title and dek share a 28.5rem column (`--hero-text-w`) and the title's size is capped by its longest word (`--title-longest`, emitted by the build), so a title of any length wraps beside the lens and never runs under it (checked for every chapter from 360 to 2560 px wide). Minimal frame: no number, title, controls or caption. Reference pages (glossary, sources) use the quieter `.hero--page`.
 * **TOC** (`details.toc`): the build lists every `h2` (+ Takeaways, Sources). Below 75rem it's a collapsed "In this chapter" disclosure at the top of the article. From 75rem up it becomes a fixed rail in the left margin that appears after the hero and fades away whenever a wide figure passes behind it. Scroll-spy marks the current section (`aria-current`).
-* **Chapter end**: after the takeaways comes a **Next card** (`nav.next-chapter > a.next-card`). It shows the next chapter's label, title, the first sentence of its subtitle, its reading time and a small round lens with that chapter's live hero figure (`.fig--hero.fig--lens`, lazy-loaded like any figure). Then **Sources**, collapsed (`details.sources-block` with the "Sources (N)" heading in its summary). `site.js` opens it before any jump to `#src-n` or `#sources`, and each cited source ends with a ↩ link to its first citation (`a.src-up`). Last comes the **pager** (`nav.pager`), which keeps only "Previous" on chapters, because Next is the card above. The last chapter shows an **end-of-book panel** (`section.book-end`) instead of a Next card: the frontmatter `coda:` text plus Glossary, All sources, About and Start again (Chapter 1).
-* **Pull quote** (`blockquote.pullquote`, written as HTML in a draft, `aria-hidden` because it repeats the text): a quiet epigraph, not a heading. It is centered in a 28rem column under a short accent rule, in light Fraunces at about 1.25–1.5rem in `--ink-2`, with less space below than above.
+* **Chapter end**: after the takeaways comes a **Next card** (`nav.next-chapter > a.next-card`). It shows the next chapter's label, title, the first sentence of its subtitle, its reading time and a small round lens with that chapter's live hero figure (`.fig--hero.fig--lens`, lazy-loaded like any figure). Then **Sources**, collapsed (`details.sources-block`, a panel whose summary is the "Sources (N)" heading, set as a title). `site.js` opens it before any jump to `#src-n` or `#sources`, and each cited source ends with a ↩ link to its first citation (`a.src-up`). Last comes the **pager** (`nav.pager`, on the text column), which keeps only "Previous" on chapters, because Next is the card above; a card alone in the pager is a quiet link, with no panel. Card titles at the chapter's end are Jost 600, like "Takeaways". The last chapter shows an **end-of-book panel** (`section.book-end`) instead of a Next card: the frontmatter `coda:` text plus Glossary, All sources, About and Start again (Chapter 1).
+* **Pull quote** (`blockquote.pullquote`, written as HTML in a draft, `aria-hidden` because it repeats the text): a quiet epigraph, not a heading. It is centered in a 28rem column, in Jost 400 at about 1.25–1.5rem in `--ink-2`, with less space below than above.
 * **Sources page** (`sources.html`): a sticky filter box like the glossary's search ("/" focuses it, `?q=` prefills it). Each cited source has a ↩ link to its first citation in the chapter.
-* **Header**: brand, chapter context (after the hero), theme menu (Light / Dark / Auto), "Chapters" drawer (built from `assets/data/chapters.json`, current page marked and expanded with its sections). It tucks away while reading down and returns on any upward scroll.
-* **Progress**: a 2px accent bar at the top of the viewport tracks the article.
+* **Header**: brand, chapter context (after the hero), theme menu (Light / Dark / Auto), "Chapters" drawer (built from `assets/data/chapters.json`, current page marked and expanded with its sections). It sits on a plain ground (no blur), tucks away while reading down and returns on any upward scroll.
+* **Progress**: a 2px ink bar at the top of the viewport tracks the article.
+* **Home page**: each section opens under a 2px rule (`--section-rule`) across what it heads (the big idea: its 72rem figure); chapter cards are panels with plain numerals; colour stays on the cover and the Part emblems. In the dark theme the cover is framed by `--cover-line`.
 
 ---
 
@@ -154,12 +168,14 @@ The easiest way to get the exact header and footer is to copy them from `_sample
 ### Callouts. When to use which
 | Component | Draft directive | Use for | Avoid |
 |---|---|---|---|
-| **Key idea** | `:::key-idea` | The one or two sentences the reader must not miss (≈ 1–3 per chapter). Set in the display face between hairlines. | Long text, lists, citations-heavy content |
-| **In the clinic** | `:::clinic` | A short real-world or clinical connection: a drug, a trial, a patient story. Teal, left rule. | Medical advice |
-| **Note** | `:::note Optional title` | A small aside: naming, history, a caveat. Bronze, left rule. | Anything essential (put it in the text) |
-| **Go deeper** | `:::deep-dive Title` | Collapsible depth: molecular names, numbers, controversies. Can contain anything, even figures. | Content the main story depends on |
-| **Takeaways** | `:::takeaways` | 4–6 bullets at the end of a chapter. Numbered, card. | Mid-chapter summaries |
-| **Quiz** | `:::quiz` | 3–4 multiple-choice questions with a one-sentence explanation per option. | Trick questions |
+| **Key idea** | `:::key-idea` | The one or two sentences the reader must not miss (≈ 1–3 per chapter). Set in the display face, with a left rule in the key colour (Prussian; sand in the dark theme). | Long text, lists, citations-heavy content |
+| **In the clinic** | `:::clinic` | A short real-world or clinical connection: a drug, a trial, a patient story. Teal left rule. | Medical advice |
+| **Note** | `:::note Optional title` | A small aside: naming, history, a caveat. Bronze left rule. | Anything essential (put it in the text) |
+| **Go deeper** | `:::deep-dive Title` | Collapsible depth: molecular names, numbers, controversies. Can contain anything, even figures. A panel. | Content the main story depends on |
+| **Takeaways** | `:::takeaways` | 4–6 bullets at the end of a chapter. A panel; plain numerals. | Mid-chapter summaries |
+| **Quiz** | `:::quiz` | 3–4 multiple-choice questions with a one-sentence explanation per option. A panel. | Trick questions |
+
+Callouts are a flat 2px rule down the left in the callout's own colour: no fill, no corners. Go deeper, takeaways and the quiz are panels (`--panel`, `--panel-line`, square).
 
 ```html
 <div class="callout callout--key" role="note">
@@ -236,7 +252,7 @@ Hovering or focusing a citation previews the source. Clicking jumps to it, highl
 ### Figure frame
 See `docs/FIGURES.md` §2 for the full markup. Classes: `.fig` (`--wide`, `--full`, `--hero`), `.fig__head`, `.fig__label`, `.fig__title`, `.fig__stage[data-stage="focus|dark|light"]`, `.fig__fallback`, `.fig__controls`, `.fig__caption`, `.fig__steps > .fig__step(.is-active)`. States: `.is-loading`, `.is-mounted`, `.is-failed`, `.is-compact`, `.is-offscreen`.
 
-Type: on a Focus figure, `figures.css` points `--font-ui` at `--font-focus`, so the label, the step counter, every control and the info card are Jost, like the stage. The title stays Fraunces and the captions Source Serif 4. CSS written for a figure's own controls asks for `var(--font-ui)`.
+The head sits under a hairline in the plate frame's tone (`--fig-rule`): the label in small caps ("FIGURE 3.4", `--ink-2`) and the title beside it in Jost 560 at 19 px, a step above a chart's own headline inside the plate (17 px), so the figure's title leads. The label, title, step counter, every control and the info card are Jost, like the stage; captions are Source Serif 4. CSS written for a figure's own controls asks for `var(--font-ui)`. A disabled button drops to a faint hairline (`--rule`) and a dimmed label, so it never passes for the live button beside it; an unfilled slider track is `--rule-strong`, visible on every ground.
 
 ### Controls
 Built by `ctx.ui.*` (see FIGURES.md §6). The markup is also usable on hand-written pages:
@@ -287,7 +303,7 @@ Built by `ctx.ui.chips`, `ctx.ui.infoCard`, `ctx.ui.badge` / `badgeHTML`, `ctx.b
 | Draft | Page |
 |---|---|
 | frontmatter `title`, `subtitle`, `part`, `reading_time`, `hero`, `hero_stage` | hero |
-| first paragraph | `.lead` with drop cap |
+| first paragraph | `.lead` |
 | `## Heading` / `### Sub` | `h2`/`h3` with ids and anchor links; h2s feed the TOC |
 | `{{id|text}}`, `{{id}}` | glossary term link |
 | `[^3]`, `[^1][^4]`, `[^1, 4]` | citation superscripts |
@@ -306,7 +322,7 @@ The binding rules are FIGURE-AUDIT §4; how each part is drawn is in the kit's `
 ### Stages
 * **The Focus plate** (`stage: focus`) holds every figure, chart and hero: `--fk-plate` cream, square corners, a 1 px hairline frame drawn above the drawing (so art that runs to the edge keeps it), no shadow, no dust. It is identical in both page themes. The kit draws into it with `focusStage`, and a hero with `focusHero`, which fills it with the hero's flat ground (the cover's is the deep one); the page paints that ground before the module loads (`data-ground`, which the build reads from the module), so a hero's plate never shows cream first.
 * One stage per figure: no panels of another stage inside it. Charts inside a scene sit on the same plate.
-* `figures.css` also styles `stage: dark` (deep navy, identical in both themes) and `stage: light` (paper, follows the page theme), which the dev samples and the ten figures not yet redrawn use (PLAN §4, Figure stages).
+* `figures.css` also styles `stage: dark` (deep navy, identical in both themes) and `stage: light` (white, follows the page theme), which the dev samples and the ten figures not yet redrawn use (PLAN §4, Figure stages). Those stages keep the old page palette, Fraunces and Inter (pinned in `tokens.css`), so they look as they did until they are redrawn.
 
 ### Composition
 * One idea per figure. One subject per state, deep and saturated (`emph: 'subject'`); context pale (`'context'`); background faint (`'faint'`). To point at something, make it the subject: never a new hue, a glow or a flash.
@@ -354,7 +370,7 @@ The rule is FIGURE-AUDIT §4 F, the mechanics FIGURES.md §8, the eases and dura
 
 * Semantic HTML: one `h1`, ordered headings, lists for lists, `button` for actions, `a` for navigation.
 * Visible focus everywhere (`:focus-visible` ring in accent; inside stages `--stage-focus`).
-* Text contrast ≥ 4.5:1 (tokens are tuned for it; check new combinations).
+* Text contrast ≥ 4.5:1, and small interface text ≥ 5.5:1, on every ground it sits on (tokens are tuned for it; check new combinations).
 * Figures: description via alt text, keyboard-operable controls, announcements via `aria-live`.
 * `prefers-reduced-motion` honored by CSS (durations → 0, smooth scrolling off) and JS (`ctx.reducedMotion`).
 * Never rely on color alone. Never trap focus except in the modal menu (a native `<dialog>`).

@@ -25,7 +25,8 @@ node tools/build-content.mjs --glossary-report     # + docs/reviews/glossary-con
 * Writes are atomic and skipped when unchanged; re-running is idempotent.
 * Warnings to act on: undefined glossary terms, citations without a source, figures without alt text, quiz options without explanations, unknown directives. Duplicate glossary ids are listed once per chapter.
 * House style applied by the build: a citation marker always follows `. , ; :` ("you.¹", even if the draft wrote "you¹."). Quiz options are shuffled with a fixed seed (page id + question text), so the drafted order doesn't matter and the order never changes between builds. A warning appears when the key is the longest option in more than half of a page's questions.
-* Chapter end: Next card (from the next draft's frontmatter: title, first sentence of `subtitle`, `reading_time`, `hero`), then the collapsed Sources, then the pager (Previous only). The last chapter gets the end-of-book panel, with text from its frontmatter `coda:`.
+* Chapter hero: one caps line over the title from `assets/data/chapters.json` (the Part, then the chapter's label: "Part I · The Immune System · Chapter 3"), the title, the subtitle as the dek, and the reading time and figure count.
+* Chapter end: Next card (from the next draft's frontmatter: title, first sentence of `subtitle`, `reading_time`, `hero`), then the collapsed Sources, then the pager (Previous only, on the text column). The last chapter gets the end-of-book panel, with text from its frontmatter `coda:`.
 * Per-chapter CSS for prose: create `assets/css/chapters/chNN.css`, then re-run the build so the page links it. Figure CSS goes in the figure's module.
 * Stages: a `:::figure` block's `stage:` is `dark` (default), `light` or `focus` (the Focus plate). Chapter heroes take theirs from the frontmatter `hero_stage:` (default `dark`), in the chapter hero and in the previous chapter's Next card; a hero `:::figure` block's own `stage:` wins.
 * Reserved shape before mount (no layout shift): the build reads it from the measurements, the module or the draft, in the order given in `docs/FIGURES.md` §9.
@@ -166,9 +167,9 @@ The share card is the live home hero (its reduced-motion still: a killer T cell 
 
 ## Fonts
 
-Jost (`jost-latin-wght-normal.woff2`, variable weight, latin) and Didact Gothic (`didact-gothic-greek-400-normal.woff2`, Greek only, through `unicode-range`) set the type inside Focus stages (`--font-focus`, `fonts.css`). Their OFL texts are beside them (`OFL-jost.txt`, `OFL-didact-gothic.txt`); `vendor.mjs` doesn't manage them.
+Jost (`jost-latin-wght-normal.woff2`, variable weight, latin) and Didact Gothic (`didact-gothic-greek-400-normal.woff2`, Greek only, through `unicode-range`) set the site's headings and interface text and the type inside Focus stages (`--font-focus`, `fonts.css`); every page preloads Jost, with Source Serif 4 roman and italic (the dek under each page's title is italic, and a late italic would reflow the hero): `page()` in `lib/template.mjs`; `index.html` and `about.html` by hand. Their OFL texts are beside them (`OFL-jost.txt`, `OFL-didact-gothic.txt`); `vendor.mjs` doesn't manage them.
 
-`assets/fonts/` holds the variable woff2 files from `vendor.mjs` plus one hand-made subset, `fraunces-amp-italic.woff2`: the italic ampersand of the header brand, so pages that use no other Fraunces italic skip the 146 KB face. After upgrading Fraunces, regenerate it (fontTools: `pip install fonttools brotli`):
+`assets/fonts/` holds the variable woff2 files from `vendor.mjs` plus one hand-made subset, `fraunces-amp-italic.woff2`: the italic swash ampersand of the wordmark and the cover title, so no page downloads the 146 KB italic face for it. Fraunces and Inter otherwise serve only the figures still on the old dark and light stages. After upgrading Fraunces, regenerate the subset (fontTools: `pip install fonttools brotli`):
 ```bash
 pyftsubset assets/fonts/fraunces-latin-italic.woff2 --unicodes=U+0026 --layout-features='*' --flavor=woff2 --output-file=assets/fonts/fraunces-amp-italic.woff2
 ```

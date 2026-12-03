@@ -835,15 +835,15 @@ ${items.map((s) => `    <li id="src-${s.n}"><span class="src-num">${s.n}</span>$
 ${[...main.matchAll(/<h2 id="([^"]+)"(?: data-toc-title="([^"]+)")?[^>]*>(.*?)<\/h2>/g)].map((m) => `    <li><a href="#${m[1]}">${esc(m[2] || stripTags(m[3]).replace(/#$/, ''))}</a></li>`).join('\n')}${sourcesHtml ? `\n    <li><a href="#sources">Sources</a></li>` : ''}
   </ol>
 </details>`;
-  const kicker = [partLabel(info) && `<span class="part">${esc(partLabel(info))}</span>`].filter(Boolean);
+  // One line over the title: the Part, then the chapter ("Part I · The Immune System · Chapter 3").
+  const kicker = [
+    partLabel(info) && `<span class="part">${esc(partLabel(info))}</span>`,
+    info.label && `<span class="chapter">${esc(info.label)}</span>`,
+  ].filter(Boolean);
   const hero = `<header class="hero${rctx.heroHtml ? ' hero--art' : ''}">
   <div class="hero__inner">
     ${kicker.length ? `<p class="hero__kicker">${kicker.join('<span class="dot" aria-hidden="true"></span>')}</p>` : ''}
-    <div class="hero__heading">
-      ${info.number !== '' && info.number != null ? `<span class="hero__num" aria-hidden="true">${esc(info.number)}</span>` : ''}
-      ${info.label ? `<p class="hero__label">${esc(info.label)}</p>` : ''}
-      <h1 class="hero__title" style="--title-longest: ${Math.max(...info.title.split(/\s+/).map((w) => w.replace(/[^\p{L}\p{N}]/gu, '').length), 6)};">${esc(info.title)}</h1>
-    </div>
+    <h1 class="hero__title" style="--title-longest: ${Math.max(...info.title.split(/\s+/).map((w) => w.replace(/[^\p{L}\p{N}]/gu, '').length), 6)};">${esc(info.title)}</h1>
     ${info.subtitle ? `<p class="hero__dek">${st.inline(info.subtitle)}</p>` : ''}
     <p class="hero__meta">
       <span>${ICON.clock}${minutes} min read</span>${nFig ? `
@@ -858,7 +858,7 @@ ${indent(rctx.heroHtml.trim(), 6)}
   const isChapter = !!listed && !isDev;
   // The Next card sits after the takeaways; the bottom pager then only needs "Previous".
   const pagerNext = isChapter ? null : next;
-  const pager = prev || pagerNext ? `<nav class="pager is-wide" aria-label="Chapters">
+  const pager = prev || pagerNext ? `<nav class="pager" aria-label="Chapters">
 ${indent([pagerCard(prev, 'prev'), pagerCard(pagerNext, 'next')].filter(Boolean).join('\n'), 2)}
 </nav>` : '';
   const totalSources = [...metaById.values()].reduce((k, d) => k + (d.isDev ? 0 : d.sourceCount || 0), 0);
