@@ -322,7 +322,7 @@ The binding rules are FIGURE-AUDIT §4; how each part is drawn is in the kit's `
 ### Stages
 * **The Focus plate** (`stage: focus`) holds every figure, chart and hero: `--fk-plate` cream, square corners, a 1 px hairline frame drawn above the drawing (so art that runs to the edge keeps it), no shadow, no dust. It is identical in both page themes. The kit draws into it with `focusStage`, and a hero with `focusHero`, which fills it with the hero's flat ground (the cover's is the deep one); the page paints that ground before the module loads (`data-ground`, which the build reads from the module), so a hero's plate never shows cream first.
 * One stage per figure: no panels of another stage inside it. Charts inside a scene sit on the same plate.
-* `figures.css` also styles `stage: dark` (deep navy, identical in both themes) and `stage: light` (white, follows the page theme), which the dev samples and the ten figures not yet redrawn use (PLAN §4, Figure stages). Those stages keep the old page palette, Fraunces and Inter (pinned in `tokens.css`), so they look as they did until they are redrawn.
+* `figures.css` also styles `stage: dark` (deep navy, identical in both themes) and `stage: light` (white, follows the page theme), which the dev samples and the figures not yet redrawn use (PLAN §4, Figure stages). Those stages keep the old page palette, Fraunces and Inter (pinned in `tokens.css`), so they look as they did until they are redrawn.
 
 ### Composition
 * One idea per figure. One subject per state, deep and saturated (`emph: 'subject'`); context pale (`'context'`); background faint (`'faint'`). To point at something, make it the subject: never a new hue, a glow or a flash.

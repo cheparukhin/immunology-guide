@@ -4,14 +4,14 @@ This plan redraws every figure stage in the Focus language (Polychromie palette,
 
 **The bar:** in blind judging, each figure is clearly more legible than the one it replaces, and is ranked ahead of it on looks as a picture on its own.
 
-The work is on the `focus-redraw` branch, merged once every figure passes; whether it merges before the ten set-aside figures are built is the user's decision (Scope). The kit is `assets/js/focus/` (API in its `README.md`; dev pages `_focus-kit.html`, `_focus-roster.html`, `_focus-sprites.html`). The builder brief is `docs/BUILD.md`. Working files are under `explorations/redraw/`, which is untracked.
+The work is on the `focus-redraw` branch, merged once every figure passes; whether it merges before the nine figures left are built is the user's decision (Scope). The kit is `assets/js/focus/` (API in its `README.md`; dev pages `_focus-kit.html`, `_focus-roster.html`, `_focus-sprites.html`). The builder brief is `docs/BUILD.md`. Working files are under `explorations/redraw/`, which is untracked.
 
 This is a working plan: it says what is built, what is next and how a batch runs. Its lasting rules are in `PLAN.md` §4, `DESIGN.md`, `ART.md`, `FIGURES.md`, `BUILD.md` and `FIGURE-AUDIT.md` §4. When the pass merges, this file is deleted.
 
 ## Decisions
 
 1. **Dark theme.** The cream plate looks the same in both themes.
-2. **Models.** Fable does what the whole set depends on: the kit and its colour tokens, kit curation, each figure's direction and prototype, the art direction of a set (heroes, charts), every judgement and every review of a change to a built figure. It works at xhigh, except judges, who work at high: a judge costs little there and was as reliable. Opus builds and fixes figures: xhigh for illustrated figures and heroes, high for charts and the small home figures. Content packets and accuracy reviews are Opus's, at high.
+2. **Models.** Fable does what the whole set depends on: the kit and its colour tokens, kit curation, each figure's direction and prototype, the art direction of a set (heroes, charts), every judgement and every review of a change to a built figure. It works at xhigh, except judges, who work at high: a judge costs little there and was as reliable. Opus builds and fixes figures: xhigh for illustrated figures and heroes, high for charts and the small home figures. Content packets and accuracy reviews are Opus's, at high. The figures whose content Claude's safeguards stop it from reading are built by Gemini (The figures Gemini builds, below); Fable still judges their shots.
 3. **Judging.** One independent Fable judge per figure compares it with the live one, A and B in random order, on three rankings: legibility, looks on its own, and fit in a guide of about 50 figures. A figure passes when it is first on legibility, clearly, and first on looks on its own; fitting the guide better does not make up for losing as a picture. A change to a built figure is judged against the built figure (Changes to built figures).
 4. **Pacing.** No batch starts while the account's weekly usage is above 80%. The Fable limit runs out before the all-models one (the supervisor's own session draws on it too), so above 80% of the Fable limit only Opus work and judges start.
 5. **Supervision.** One supervisor session per batch, started from this file. It manages and verifies; agents build.
@@ -19,29 +19,40 @@ This is a working plan: it says what is built, what is next and how a batch runs
 7. **Drug sign, dark-theme plate and page style.**
    - **Drug sign.** A drug antibody is the antibody's ochre with an ink outline and a dark hinge, in the deep umber of its label: the hinge strands at molecular scale, the stem of a Y at cell scale, the linker of a format with no hinge (`FIGURE-AUDIT.md` §4 rule 9).
    - **Dark-theme plate.** On the dark page the plate stays cream at full strength. It is never dimmed.
-   - **Page style.** The page is made of the plates' paper and type: a warm paper ground, Jost for every heading and all interface text, Source Serif 4 for the reading text, square panels held by a hairline, and no shadows, glows or gradients. The dark page keeps its navy ground, with type and hairlines in the plates' cream. The accent is Prussian (`#13497E`; `#86AEDC` on the dark theme) and marks links and the current state (`PLAN.md` §4, `DESIGN.md` §1–2). Blind judges chose it over the earlier page (Fraunces headings, Inter interface text, white rounded cards, a glow behind the header) in both themes, clearly on unity with the figures and overall, narrowly on reading and looks; over serif headings on the same paper; and over warm and charcoal dark grounds, which broke at the home cover. A stage keeps the page values it was drawn with (pinned in `tokens.css`), so the ten figures not yet redrawn look as they did.
+   - **Page style.** The page is made of the plates' paper and type: a warm paper ground, Jost for every heading and all interface text, Source Serif 4 for the reading text, square panels held by a hairline, and no shadows, glows or gradients. The dark page keeps its navy ground, with type and hairlines in the plates' cream. The accent is Prussian (`#13497E`; `#86AEDC` on the dark theme) and marks links and the current state (`PLAN.md` §4, `DESIGN.md` §1–2). Blind judges chose it over the earlier page (Fraunces headings, Inter interface text, white rounded cards, a glow behind the header) in both themes, clearly on unity with the figures and overall, narrowly on reading and looks; over serif headings on the same paper; and over warm and charcoal dark grounds, which broke at the home cover. A stage keeps the page values it was drawn with (pinned in `tokens.css`), so the figures not yet redrawn look as they did.
 
 ## Scope
 
 | Kind | Count | Built | Left |
 |---|---|---|---|
-| Illustrated figures | 41 | 32 | `ch06-typo-to-target`, `ch09-bridge`, `ch10-build-a-car`, `ch10-logic-gates`, `ch10-journey`, `ch10-crs`, `ch11-four-fixes`, `ch11-personal-vaccine`, `ch11-oncolytic` |
+| Illustrated figures | 41 | 33 | `ch06-typo-to-target`, `ch09-bridge`, `ch10-build-a-car`, `ch10-logic-gates`, `ch10-journey`, `ch10-crs`, `ch11-personal-vaccine`, `ch11-oncolytic` |
 | Charts | 10 | 9 | `ch06-antigen-kinds` (it draws cells: a full redraw) |
 | Heroes | 13 | 13 | none |
 | Home page | 4 | 4 | none |
 
-Every built figure, hero and chart (58 of 68) passed its blind comparison with the live one (decision 3) after its last change. Charts are restyled to the Charts passage of `FIGURE-AUDIT.md` §4, with `ch07-evidence` and `ch08-tail` as references; heroes are built to §6, with `ch01-hero` and `ch05-hero` as references; the home page's cover and vignettes follow the two passages after §6's table. The home page is hand-written (`index.html`): its figures' markup and reserved heights are edited there.
+Every built figure, hero and chart (59 of 68) passed its blind comparison with the live one (decision 3) after its last change. Charts are restyled to the Charts passage of `FIGURE-AUDIT.md` §4, with `ch07-evidence` and `ch08-tail` as references; heroes are built to §6, with `ch01-hero` and `ch05-hero` as references; the home page's cover and vignettes follow the two passages after §6's table. The home page is hand-written (`index.html`): its figures' markup and reserved heights are edited there.
 
-**Set aside for the user: ten figures the model's safety filter stops.** Agents on Opus 5.5 that read these figures' content are stopped by its safeguards ("biology-research-adjacent work"), and automatic model switching is off: the nine illustrated figures left, and `ch06-antigen-kinds`. Their work is not retried or done another way until the user says how to proceed. `ch06-typo-to-target`, `ch09-bridge` and `ch11-four-fixes` have a states file and live shots but no packet; Chapter 10's four were not attempted (the chapter has tripped the filter before). The prose colour pass of Chapters 10 and 11 waits for the same reason. Builders, reviewers and judges were not stopped on any other figure, hero or chart of Chapters 6, 9, 10, 11 and 12.
+**The nine figures left are Gemini's to build.** Claude agents that read these figures' content are stopped by the model's safeguards ("biology-research-adjacent work"): the eight illustrated figures left, and `ch06-antigen-kinds`. By the user's decision they are built by Gemini 4 Neon through the Antigravity CLI (The figures Gemini builds, below); `ch11-four-fixes` was the pilot and passed. Chapter 10's four have no packet, states file or live shots yet. The prose colour pass of Chapters 10 and 11 goes the same way once their figures are built. Builders, reviewers and judges were not stopped on any other figure, hero or chart of Chapters 6, 9, 10, 11 and 12.
 
 Two kinds of figure cost about half again as much to build: canvas figures, which draw their crowds with the kit's `crowd()` (of those left: `ch10-crs`, `ch11-oncolytic`, `ch06-antigen-kinds`), and the largest modules.
 
 ## What is next
 
-1. **The ten set-aside figures,** once the user has decided how to proceed (Scope). They run as batches (below), after a kit curation of the parts they want (Kit backlog).
-2. **Before the merge** (below), once the user has decided whether the branch merges with those ten in the old style.
+1. **The nine figures left** (The figures Gemini builds, below), in this order: `ch06-typo-to-target`, `ch09-bridge` and `ch06-antigen-kinds`, which complete Chapters 6 and 9; `ch11-personal-vaccine` and `ch11-oncolytic`; then Chapter 10's four. The Gemini quota sets the pace: about four figures a week.
+2. **The prose colour pass of Chapters 10 and 11,** by Gemini, once their figures are built.
+3. **Before the merge** (below), once the user has decided whether the branch merges with some figures still in the old style.
 
 The faults listed under the Kit backlog are improvements to built figures, not conditions of the merge.
+
+## The figures Gemini builds
+
+The per-figure pipeline (below) holds for these figures, with other hands. Every step that reads the figure's content is Gemini 4 Neon's, at xhigh: the packet, the direction and prototype, the early accuracy read, the build, the accuracy review, the fix, and a copy-editor's pass on the captions and stage words against `STYLE.md`. The two blind judges are Fable's, from the shots alone. A judge the safeguards stop is not retried.
+
+The supervisor does not read these figures' content, so its part is mechanical: `tools/check.mjs`, the label audit on every state at four widths, that the draft changed only inside the figure's own block, that the module imports nothing but the kit and calls no network or storage, the reserved sizes, the set sheet entry. Its rulings after the early read are fixed: every item of the read is applied, and the prototype judge's flaws are part of the direction. Its own look at each state is replaced by the judges and Gemini's reviews. A polish pass is run only where the final judge reports a defect.
+
+**Running it.** `explorations/redraw/_scripts/agy/pipeline.py <segment> <ids>` holds the briefs and drives the agents: `plan` (packet, direction and prototype, early read), then the supervisor's prototype judge and rulings, then `build` (build, review, fix), `style`, and the final judge. Each agent runs as `agy --model gemini-4-neon-xhigh --dangerously-skip-permissions` from the repository root (the CLI's sandbox blocks the local server the shot tools need; the open permissions are the user's decision), writes its report to `explorations/redraw/<id>/reports/` and answers with status lines only, which are all the driver prints. The driver resumes a conversation that was cut off, waits through a used-up five-hour limit, and stops when the weekly limit falls to its floor (`AGY_WEEKLY_FLOOR`, 20%). Two figures of one chapter are never built at the same time: both edit the chapter's draft.
+
+**Measured on the pilot:** 97 minutes of agent time for the whole figure (packet 11, direction and prototype 22, early read 9, build 29, review 9, fix 17), about a fifth of the Antigravity account's weekly Gemini limit, and more than half of a five-hour limit. Both judges ranked it first on legibility, clearly, on looks, narrowly, and on fit, clearly.
 
 ## Batches
 
@@ -72,7 +83,7 @@ Three figures per batch, built in parallel; two or three batches may run side by
 - the set sheet of every built figure (`node tools/set-sheet.mjs`), in colour and greyscale;
 - the documents checked against what was built, and a `codex-review` of the branch.
 
-The page style was built after these checks. `tools/check.mjs` and `tools/site-audit.mjs` were run again on it, and every stage was compared with its shots from before: no stage changed, the ten old-style ones included (their default state only).
+The page style was built after these checks. `tools/check.mjs` and `tools/site-audit.mjs` were run again on it, and every stage was compared with its shots from before: no stage changed, the old-style ones included (their default state only).
 
 Left for the merge itself:
 - once no figure is left on the old stage, move the Focus palette from `.fig[data-stage="focus"]` to `:root` in `tokens.css` (its comment says how), and delete what only the old stages use: their pins in `tokens.css`, the in-stage control rules in `figures.css`, and the Inter and full Fraunces font files (the one-glyph ampersand subset stays). While a figure remains in the old style, all of it stays as it is;
@@ -131,7 +142,7 @@ Faults to fix in the kit or the built figures:
 - **Cells:** the built figures that draw a crawling killer T cell still mass its lytic granules at the leading edge (the default; `granules: 'rear'` puts them behind the nucleus), and those that pass `dendritic({ pins: true })` still show MHC class II, which reads as class I (`pins: 'b7'` leaves it out): both are changes to built figures. `macrophage()`'s row of vacuoles over the nucleus reads as a face; a coccus's three-lobed nucleoid reads as a triangle when small. The heroes dress their cells with `refine` and `ch01-hero` relights its ligands itself; the factories' `lw` and `nucleus` options and `ligand()`'s `light(rot)` now do both.
 - **Tones:** the `tam` tone sits close to the neutrophils', and a judge read the tumour-associated macrophage of `ch02-macrophage-spectrum` as another kind of cell. It is a kit-wide colour change (Changes to built figures).
 - **Controls:** the shared controls are 44 px on touch; a few figures' own are smaller: `ch07-tme`'s top tabs (38 px), `ch01-scale`'s ticks, `ch01-gene-to-protein`'s skip, and the inline links of `ch12-resistance`.
-- **Phone and tablet layouts:** `ch07-immunoediting` moves the page by about 50 px as it mounts at desktop and phone widths, and `ch03-antibody`, `ch08-side-effects` and `ch08-tail` by 8–16 px at 768 px (the reserved heights in `figure-sizes.json` do not match what they draw there; each page's layout-shift score stays under 0.02). On a phone, `ch08-tail` keeps two blank bands for rows that later steps fill, and `ch04-cross-presentation`'s magnified panel arrives four seconds into step 1, so the lower half of its stage is empty until then.
+- **Phone and tablet layouts:** `ch07-immunoediting` moves the page by about 50 px as it mounts at desktop and phone widths, and `ch03-antibody`, `ch08-side-effects` and `ch08-tail` by 8–16 px at 768 px (the reserved heights in `figure-sizes.json` do not match what they draw there; each page's layout-shift score stays under 0.02). On a phone, `ch08-tail` keeps two blank bands for rows that later steps fill, and `ch04-cross-presentation`'s magnified panel arrives four seconds into step 1, so the lower half of its stage is empty until then. `ch11-four-fixes` at phone width crowds the junction between its two panels in its start state and leaves a blank band at the foot (its final judge's note).
 - **Square fragments:** `peptide({ shape: 'square' })` merges into a solid bar at the groove's pitch, so `home-window` draws its own narrower squares; `dot()` has no shape option.
 
 ## Changes to built figures
@@ -179,7 +190,7 @@ Within a batch, builds take 40–55% of the spend, accuracy reviews and fixes 15
 
 | Item | Share |
 |---|---|
-| The ten set-aside figures, if they can be built, with the kit curation they want | 40–55% |
+| The nine figures left: two judges and the supervisor's checks each (the building is on the Gemini quota, about a fifth of its weekly limit a figure) | about 1% each |
 | What is left for the merge itself | under 1% |
 | The `tam` tone, if it is changed | about 7% |
 
