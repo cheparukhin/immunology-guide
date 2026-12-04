@@ -4,7 +4,7 @@ This plan redraws every figure stage in the Focus language (Polychromie palette,
 
 **The bar:** in blind judging, each figure is clearly more legible than the one it replaces, and is ranked ahead of it on looks as a picture on its own.
 
-The work is on the `focus-redraw` branch, merged once every figure passes; whether it merges before the nine figures left are built is the user's decision (Scope). The kit is `assets/js/focus/` (API in its `README.md`; dev pages `_focus-kit.html`, `_focus-roster.html`, `_focus-sprites.html`). The builder brief is `docs/BUILD.md`. Working files are under `explorations/redraw/`, which is untracked.
+The work is on the `focus-redraw` branch, merged once every figure passes; whether it merges before the seven figures left are built is the user's decision (Scope). The kit is `assets/js/focus/` (API in its `README.md`; dev pages `_focus-kit.html`, `_focus-roster.html`, `_focus-sprites.html`). The builder brief is `docs/BUILD.md`. Working files are under `explorations/redraw/`, which is untracked.
 
 This is a working plan: it says what is built, what is next and how a batch runs. Its lasting rules are in `PLAN.md` §4, `DESIGN.md`, `ART.md`, `FIGURES.md`, `BUILD.md` and `FIGURE-AUDIT.md` §4. When the pass merges, this file is deleted.
 
@@ -25,22 +25,26 @@ This is a working plan: it says what is built, what is next and how a batch runs
 
 | Kind | Count | Built | Left |
 |---|---|---|---|
-| Illustrated figures | 41 | 33 | `ch06-typo-to-target`, `ch09-bridge`, `ch10-build-a-car`, `ch10-logic-gates`, `ch10-journey`, `ch10-crs`, `ch11-personal-vaccine`, `ch11-oncolytic` |
-| Charts | 10 | 9 | `ch06-antigen-kinds` (it draws cells: a full redraw) |
+| Illustrated figures | 41 | 34 | `ch06-typo-to-target`, `ch10-build-a-car`, `ch10-logic-gates`, `ch10-journey`, `ch10-crs`, `ch11-personal-vaccine`, `ch11-oncolytic` |
+| Charts | 10 | 10 | none |
 | Heroes | 13 | 13 | none |
 | Home page | 4 | 4 | none |
 
-Every built figure, hero and chart (59 of 68) passed its blind comparison with the live one (decision 3) after its last change. Charts are restyled to the Charts passage of `FIGURE-AUDIT.md` §4, with `ch07-evidence` and `ch08-tail` as references; heroes are built to §6, with `ch01-hero` and `ch05-hero` as references; the home page's cover and vignettes follow the two passages after §6's table. The home page is hand-written (`index.html`): its figures' markup and reserved heights are edited there.
+Every built figure, hero and chart (61 of 68) passed its blind comparison with the live one (decision 3) after its last change. Charts are restyled to the Charts passage of `FIGURE-AUDIT.md` §4, with `ch07-evidence` and `ch08-tail` as references; heroes are built to §6, with `ch01-hero` and `ch05-hero` as references; the home page's cover and vignettes follow the two passages after §6's table. The home page is hand-written (`index.html`): its figures' markup and reserved heights are edited there.
 
-**The nine figures left are Gemini's to build.** Claude agents that read these figures' content are stopped by the model's safeguards ("biology-research-adjacent work"): the eight illustrated figures left, and `ch06-antigen-kinds`. By the user's decision they are built by Gemini 4 Neon through the Antigravity CLI (The figures Gemini builds, below); `ch11-four-fixes` was the pilot and passed. Chapter 10's four have no packet, states file or live shots yet. The prose colour pass of Chapters 10 and 11 goes the same way once their figures are built. Builders, reviewers and judges were not stopped on any other figure, hero or chart of Chapters 6, 9, 10, 11 and 12.
+**The seven figures left are Gemini's to build.** Claude agents that read these figures' content are stopped by the model's safeguards ("biology-research-adjacent work"). By the user's decision they are built by Gemini 4 Neon through the Antigravity CLI (The figures Gemini builds, below); `ch11-four-fixes`, `ch09-bridge` and `ch06-antigen-kinds` were built this way and passed. `ch06-typo-to-target` is planned: its packet, direction, prototype and early read are done, and its prototype passed its judge. Chapter 10's four have no packet, states file or live shots yet. Builders, reviewers and judges were not stopped on any other figure, hero or chart of Chapters 6, 9, 10, 11 and 12.
 
-Two kinds of figure cost about half again as much to build: canvas figures, which draw their crowds with the kit's `crowd()` (of those left: `ch10-crs`, `ch11-oncolytic`, `ch06-antigen-kinds`), and the largest modules.
+Two kinds of figure cost about half again as much to build: canvas figures, which draw their crowds with the kit's `crowd()` (of those left: `ch10-crs`, `ch11-oncolytic`), and the largest modules (`ch06-typo-to-target`, `ch10-journey`, `ch11-oncolytic`).
 
 ## What is next
 
-1. **The nine figures left** (The figures Gemini builds, below), in this order: `ch06-typo-to-target`, `ch09-bridge` and `ch06-antigen-kinds`, which complete Chapters 6 and 9; `ch11-personal-vaccine` and `ch11-oncolytic`; then Chapter 10's four. The Gemini quota sets the pace: about four figures a week.
-2. **The prose colour pass of Chapters 10 and 11,** by Gemini, once their figures are built.
-3. **Before the merge** (below), once the user has decided whether the branch merges with some figures still in the old style.
+All of it is Gemini's work and waits on the Antigravity account's weekly Gemini limit, which the user keeps a fifth of in reserve (it resets on Thursdays at 22:08 UTC; about four figures fit in a week).
+
+1. **Fixes owed on built figures.** `ch09-bridge`: its review by use (`explorations/redraw/ch09-bridge/HANDLING.md`: two must-fix and nine should-fix items) with `pipeline.py handling ch09-bridge`, then the same inputs tested again. `ch06-antigen-kinds`: one polish pass on the four layout faults its final judge listed (Kit backlog, Phone and tablet layouts), with `JFROM=j2 JLETTER=B JTO=j3 pipeline.py polish ch06-antigen-kinds`, and a fresh judge.
+2. **The build of `ch06-typo-to-target`** (`pipeline.py make ch06-typo-to-target`), which completes Chapter 6.
+3. **The six figures not yet planned:** `ch11-personal-vaccine` and `ch11-oncolytic`, then Chapter 10's four.
+4. **The prose colour pass** of the text round the figures Gemini built in Chapters 6, 9 and 11, and of Chapter 10 once its figures are built.
+5. **Before the merge** (below), once the user has decided whether the branch merges with some figures still in the old style.
 
 The faults listed under the Kit backlog are improvements to built figures, not conditions of the merge.
 
@@ -52,7 +56,7 @@ The supervisor does not read these figures' content, so its part is mechanical: 
 
 **Running it.** `explorations/redraw/_scripts/agy/pipeline.py <segment> <ids>` holds the briefs and drives the agents: `plan` (packet, direction and prototype, early read), then the supervisor's prototype judge and rulings, then `build` (build, review, fix), `style`, and the final judge. Each agent runs as `agy --model gemini-4-neon-xhigh --dangerously-skip-permissions` from the repository root (the CLI's sandbox blocks the local server the shot tools need; the open permissions are the user's decision), writes its report to `explorations/redraw/<id>/reports/` and answers with status lines only, which are all the driver prints. The driver resumes a conversation that was cut off, waits through a used-up five-hour limit, and stops when the weekly limit falls to its floor (`AGY_WEEKLY_FLOOR`, 20%). Two figures of one chapter are never built at the same time: both edit the chapter's draft.
 
-**Measured on the pilot:** 97 minutes of agent time for the whole figure (packet 11, direction and prototype 22, early read 9, build 29, review 9, fix 17), about a fifth of the Antigravity account's weekly Gemini limit, and more than half of a five-hour limit. Both judges ranked it first on legibility, clearly, on looks, narrowly, and on fit, clearly.
+**Measured on the first three figures:** 97 to 105 minutes of agent time for a whole figure (packet 8 to 17, direction and prototype 20 to 27, early read 9 to 11, build 29 to 36, review 8 to 12, fix 9 to 17, copy-edit 9 to 12). Of the Antigravity account's weekly Gemini limit, a plan takes about 8% and the build with its review, fix and copy-edit about 13%; a five-hour limit carries about one figure and a half. Every prototype and every build was ranked first on legibility, clearly, and first on looks (narrowly for two of the three). A hands-on figure also needs its review by use and a fix pass after it: budget another 4%.
 
 ## Batches
 
@@ -142,7 +146,7 @@ Faults to fix in the kit or the built figures:
 - **Cells:** the built figures that draw a crawling killer T cell still mass its lytic granules at the leading edge (the default; `granules: 'rear'` puts them behind the nucleus), and those that pass `dendritic({ pins: true })` still show MHC class II, which reads as class I (`pins: 'b7'` leaves it out): both are changes to built figures. `macrophage()`'s row of vacuoles over the nucleus reads as a face; a coccus's three-lobed nucleoid reads as a triangle when small. The heroes dress their cells with `refine` and `ch01-hero` relights its ligands itself; the factories' `lw` and `nucleus` options and `ligand()`'s `light(rot)` now do both.
 - **Tones:** the `tam` tone sits close to the neutrophils', and a judge read the tumour-associated macrophage of `ch02-macrophage-spectrum` as another kind of cell. It is a kit-wide colour change (Changes to built figures).
 - **Controls:** the shared controls are 44 px on touch; a few figures' own are smaller: `ch07-tme`'s top tabs (38 px), `ch01-scale`'s ticks, `ch01-gene-to-protein`'s skip, and the inline links of `ch12-resistance`.
-- **Phone and tablet layouts:** `ch07-immunoediting` moves the page by about 50 px as it mounts at desktop and phone widths, and `ch03-antibody`, `ch08-side-effects` and `ch08-tail` by 8–16 px at 768 px (the reserved heights in `figure-sizes.json` do not match what they draw there; each page's layout-shift score stays under 0.02). On a phone, `ch08-tail` keeps two blank bands for rows that later steps fill, and `ch04-cross-presentation`'s magnified panel arrives four seconds into step 1, so the lower half of its stage is empty until then. `ch11-four-fixes` at phone width crowds the junction between its two panels in its start state and leaves a blank band at the foot (its final judge's note).
+- **Phone and tablet layouts:** `ch07-immunoediting` moves the page by about 50 px as it mounts at desktop and phone widths, and `ch03-antibody`, `ch08-side-effects` and `ch08-tail` by 8–16 px at 768 px (the reserved heights in `figure-sizes.json` do not match what they draw there; each page's layout-shift score stays under 0.02). On a phone, `ch08-tail` keeps two blank bands for rows that later steps fill, and `ch04-cross-presentation`'s magnified panel arrives four seconds into step 1, so the lower half of its stage is empty until then. `ch11-four-fixes` at phone width crowds the junction between its two panels in its start state and leaves a blank band at the foot (its final judge's note). `ch06-antigen-kinds`: at phone width the feedback sub-line sits on the y-axis title, a marker label touches the edge of the highlighted box and a blank band of about 130 px sits above the footnote; at desktop the last note line of the side panel is jammed under the two labels above it in the third step. `ch09-bridge`: the filled squares of its counter read as the opposite of the counter's heading.
 - **Square fragments:** `peptide({ shape: 'square' })` merges into a solid bar at the groove's pitch, so `home-window` draws its own narrower squares; `dot()` has no shape option.
 
 ## Changes to built figures
@@ -190,7 +194,7 @@ Within a batch, builds take 40–55% of the spend, accuracy reviews and fixes 15
 
 | Item | Share |
 |---|---|
-| The nine figures left: two judges and the supervisor's checks each (the building is on the Gemini quota, about a fifth of its weekly limit a figure) | about 1% each |
+| The seven figures left: two judges and the supervisor's checks each (the building is on the Gemini quota, about a fifth of its weekly limit a figure) | about 1% each |
 | What is left for the merge itself | under 1% |
 | The `tam` tone, if it is changed | about 7% |
 
