@@ -1,6 +1,6 @@
 # Building figures: the module contract
 
-Every interactive figure on the site is one ES module, `assets/js/figures/<figure-id>.js`, loaded only when the reader scrolls near it. This document is the contract between those modules and the page. Every figure in the guide is drawn in Focus on the kit in `assets/js/focus/` (API and conventions: its `README.md`), except the ten not yet redrawn (PLAN §4, Figure stages); the builder's workflow is `docs/BUILD.md`, and the reference Focus figures are named there. The demo modules below show the rest of the contract (stepper, canvas, charts, the UI kit) on the dark and light stages of the sample page:
+Every interactive figure on the site is one ES module, `assets/js/figures/<figure-id>.js`, loaded only when the reader scrolls near it. This document is the contract between those modules and the page. Every figure in the guide is drawn in Focus on the kit in `assets/js/focus/` (API and conventions: its `README.md`), except those not yet redrawn (PLAN §4, Figure stages); the builder's workflow is `docs/BUILD.md`, and the reference Focus figures are named there. The demo modules below show the rest of the contract (stepper, canvas, charts, the UI kit) on the dark and light stages of the sample page:
 
 | File | Shows |
 |---|---|
