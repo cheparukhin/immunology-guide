@@ -590,15 +590,15 @@
   },
   "ch11-four-fixes": {
     "desktop": {
-      "aspect": 1.8653,
+      "aspect": 1.7669,
       "extra": 384
     },
     "mobile": {
-      "aspect": 0.5593,
+      "aspect": 0.4633,
       "extra": 694
     },
     "tablet": {
-      "aspect": 1.6922,
+      "aspect": 0.7979,
       "extra": 549
     }
   },

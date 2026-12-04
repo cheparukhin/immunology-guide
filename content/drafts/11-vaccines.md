@@ -141,65 +141,65 @@ Researchers have tried for more than a century to vaccinate people who already h
 title: Four weak links
 goal: After using this, the reader understands a useful framework (not a settled verdict) for why most early therapeutic vaccines failed: success seems to need four things at once (a target the immune system is not tolerant to, a strong enough alarm, a small enough tumor, and released brakes), and early vaccines often broke several of these links simultaneously.
 kind: explorer
-stage: dark
+stage: focus
 spec: |
   PURPOSE. A "switchboard" that makes the framework tangible: the reader flips four switches and watches two linked scenes change. The outcome is a cartoon of the logic, not a quantitative model, and not an explanation of any specific trial; say so on screen.
 
-  LAYOUT (desktop). Two scene panels side by side, each ~half width, on the dark stage:
-  - LEFT, titled "Lymph node: training". A dendritic cell (green, star-shaped, long dendrites) at center-left holds up MHC molecules (pale silver cups) loaded with a peptide bead. To its right, a loose crowd of ~12 small, round, naive CD8 T cells (blue, with TCR glyphs). A thin "fit" indicator appears where the matching T cells touch the dendritic cell.
-  - RIGHT, titled "Tumor: the fight". A tumor of violet-magenta cancer cells (irregular, lumpy). Each cancer cell carries 1–2 small PD-L1 glyphs (crimson bar with a minus icon). Trained T cells enter from the left edge of this panel. No other cell types: keep the scene simple.
-  Below the scenes: four labeled two-position switches in a row, then a three-part outcome strip, then two preset buttons, then the disclaimer.
-  MOBILE (< 600px): scenes stack vertically (lymph node above tumor), each ~16:10; switches become a 2 × 2 grid; outcome strip and presets below. Text ≥ 14px.
+  LAYOUT (desktop). Two scene panels side by side on the Focus cream plate:
+  - LEFT, titled "Lymph node: priming". A dendritic cell (green, star-shaped, long dendrites) holds MHC class I molecules loaded with a peptide. Matching naive CD8 T cells dock TCR to MHC-I, receive signal 2 ("+" discs when the alarm is strong; sparse B7 or anergy when weak), divide when strongly primed, and leave for the tumor.
+  - RIGHT, titled "Tumor: the attack". A tumor of plum cancer cells (large growing mass with MHC-less hiding cells, or 6 scattered cells after surgery). Visible cancer cells carry MHC class I and PD-L1 on their flanks; hiding cells lack MHC class I. Primed T cells enter from the left edge of this panel. No other cell types: keep the scene simple.
+  Below the scenes: a hairline-separated readout band inside the plate, then four labeled two-position switches in a row, micro-captions, two preset buttons, and the disclaimer.
+  MOBILE (< 600px): scenes stack vertically (lymph node above tumor); switches become a 2 × 2 grid; readouts, presets and disclaimer below. Text ≥ 12px rendered.
 
   THE FOUR SWITCHES (labels verbatim; default state = left option, i.e., the "old vaccine" configuration):
-  1. "Target": "Shared tumor protein" | "Tumor mutations (neoantigens)"
+  1. "Target": "Tumor-associated antigen" | "Tumor mutations (neoantigens)"
   2. "Alarm": "Weak" | "Strong"
   3. "Tumor at vaccination": "Large, spread" | "Microscopic, after surgery"
   4. "Brakes": "On" | "Released (anti-PD-1)"
 
-  WHAT EACH SWITCH CHANGES (animate transitions ~600–900 ms; keep motion calm):
-  1. Target. Shared tumor protein: the peptide bead is sand-colored (self). Only 2 of the naive T cells approach; their TCR–peptide contact shows a loose fit (a visible gap in the glyph) and a dim glow. Neoantigens: the bead is hot pink (neo-peptide). 4 T cells approach with a snug, glowing fit.
-  2. Alarm. Weak: the dendritic cell is dim; no costimulation icons. Matching T cells barely multiply (each matched cell yields at most one copy). Strong: the dendritic cell brightens; small green-cyan "+" icons (signal 2) appear at each contact; matched T cells multiply by "photocopying" (each splits into several copies over ~1.5 s).
-  The number of trained T cells that then travel to the tumor panel is set by switches 1 and 2 together: shared + weak → 1; shared + strong → 3; neo + weak → 3; neo + strong → 8. T cells trained on the shared protein keep their dim, loose-fit look in the tumor too.
-  3. Tumor at vaccination. Large: ~50 cancer cells packed into a mass. Microscopic: ~6 scattered cancer cells. (Fade between states.)
-  4. Brakes. On: when a T cell touches a cancer cell, a PD-L1 glyph engages it (crimson bar), the T cell dims and stops (a small pause icon). Released: gold Y-shaped antibodies (white-outlined) sit on the T cells' PD-1, the PD-L1 contacts are blocked, and the T cells kill: the touched cancer cell shrinks and fragments (apoptosis), then the T cell moves on to the next.
+  WHAT EACH SWITCH CHANGES (animate transitions calmly on springs; snap under reduced motion):
+  1. Target. Tumor-associated antigen: the peptide is a round sand self peptide. Only 2 naive T cells dock with low TCR affinity (loose, muted binding). Neoantigens: the peptide is a vermilion square neoantigen. 4 T cells dock with high TCR affinity (snug fit, crisp recognition ring).
+  2. Alarm. Weak: the dendritic cell is immature with sparse B7 on weakly primed contacts and no division; uncostimulated docked cells receive signal 1 without signal 2 (anergic). Strong: the dendritic cell matures; B7/CD28 and "+" (signal 2) chips appear at contacts; matched T cells divide.
+  The number of primed T cells that then travel to the tumor panel is set by switches 1 and 2 together: TAA + weak → 1; TAA + strong → 3; neo + weak → 3; neo + strong → 8. T cells primed on a tumor-associated antigen keep their muted, low-affinity look in the tumor too.
+  3. Tumor at vaccination. Large: a solid mass of cancer cells (including bare MHC-less hiding cells). Microscopic: 6 scattered cancer cells. (Cross-fade between states.)
+  4. Brakes. On: when a T cell docks onto an MHC-I+ cancer cell carrying PD-L1, PD-1/PD-L1 engages (carmine "−" chip) and halts the T cell. In microscopic tier 1 with brakes on, the 2 killed cells lack PD-L1 (and their killers have no "−" brake) while the remaining T cells are halted on the 4 PD-L1+ survivors. Released: ochre anti-PD-1 antibodies with dark drug hinges cap PD-1 on T cells, PD-L1 is blocked, and T cells kill MHC-I+ targets by apoptosis (while stalling unpolarized at bare MHC-less hiding cells).
 
   OUTCOME STRIP. Three qualitative indicators, no numbers:
-  - "T cells trained": a unit-grid row of 8 small blue dots (shared unit-grid.js), filled to the count above.
-  - "Fit to target": "Loose" or "Snug" (text plus icon).
-  - "Outcome (cartoon)": one of three tiers, shown with the foundation outcome badge and text (verbatim):
+  - "T cells primed": a tally row of 8 dots, filled to the count above.
+  - "Affinity": "Low" or "High" (text plus molecular MHC-I/TCR icon).
+  - "Vaccine effect (cartoon)": one of three tiers, shown with the foundation outcome badge and text (verbatim):
     Tier 0 (badge ✕): "Little or no effect"
     Tier 1 (badge ≈): "A response, no clear benefit"
     Tier 2 (badge ✓): "The combination now in trials: early results suggest fewer relapses than anti-PD-1 alone, but this is not yet proven."
   OUTCOME RULE (implement exactly; it encodes the framework):
-    Priming score P: Shared + Weak = 0; Shared + Strong = 1; Neoantigens + Weak = 1; Neoantigens + Strong = 2.
+    Priming score P: TAA + Weak = 0; TAA + Strong = 1; Neoantigens + Weak = 1; Neoantigens + Strong = 2.
     Killing score K: Large + Brakes on = 0; Large + Released = 1; Microscopic + Brakes on = 1; Microscopic + Released = 2.
     Tier = min(P, K).
-  In the tumor scene, mirror the tier: tier 0, the trained T cells stall and the tumor visibly keeps growing (add a few cancer cells by budding); tier 1, the T cells kill one or two cancer cells and the rest persist; tier 2, the T cells clear most of the scattered cells (microscopic case; leave one survivor) or a part of the mass.
+  In the tumor scene, mirror the tier: tier 0, the primed T cells stall and the tumor visibly keeps growing (dividing rim cells; except [0,0,1,1] where anti-PD-1 is active after surgery and all 6 cells stay intact without budding); tier 1, the T cells kill 2 cancer cells and the rest persist; tier 2, the T cells clear 5 of the 6 scattered cells (leaving 1 survivor).
 
   MICRO-CAPTIONS (reader-facing, verbatim). When a switch changes, show its caption under the scenes for its new state:
-  - Shared tumor protein: "T cells that fit proteins the body already makes are rarer and usually bind more loosely; many of the best-fitting ones were deleted in the thymus."
-  - Tumor mutations: "The mutation is new to the body, so T cells that fit it snugly were never deleted."
+  - Tumor-associated antigen: "T cells that recognize proteins the body already makes are rarer and usually bind with lower affinity; many of the highest-affinity ones were removed by negative selection in the thymus."
+  - Tumor mutations (neoantigens): "The mutation is new to the body, so T cells that bind it with high affinity were never deleted."
   - Weak: "Without a strong danger signal, dendritic cells give T cells signal 1 but not signal 2. Few T cells multiply."
   - Strong: "A strong adjuvant fully activates the dendritic cells, and matching T cells multiply."
-  - Large, spread: "Billions of cancer cells, skilled at hiding: the newly trained T cells are outnumbered."
+  - Large, spread: "Billions of cancer cells, many of them able to hide: the newly primed T cells are outnumbered."
   - Microscopic, after surgery: "After surgery, only scattered cancer cells remain, and the T cells can outnumber them."
-  - Brakes on: "Cancer cells display PD-L1, which engages the PD-1 brake on T cells and stops them."
+  - Brakes on: "Cancer cells express PD-L1, which binds the PD-1 brake on T cells and inhibits them."
   - Released: "Anti-PD-1 antibodies block the brake, and the T cells keep killing."
 
   PRESETS (two buttons; each sets all four switches, then shows its caption verbatim in a caption box):
-  A. "A typical 1990s vaccine" → Shared, Weak, Large, On (tier 0). Caption: "Peptides from normal proteins, a mild adjuvant, and patients with advanced disease. In one large tally of such trials, fewer than 3 in 100 patients saw their tumors shrink."
-  B. "Personal mRNA vaccine + anti-PD-1 after surgery" → Neoantigens, Strong, Microscopic, Released (tier 2). Caption: "Neoantigens, mRNA, early disease and released brakes. In a 157-patient melanoma trial, relapses were less common with the vaccine than with anti-PD-1 alone, a borderline result. A personalized mRNA vaccine met its main goal in a phase 3 melanoma trial (company-reported, 2026); not yet approved." (The last sentence is STATUS['mrna-vaccine'].text from shared/cycle-data.js; import it rather than retyping it.)
+  A. "A typical 1990s vaccine" → TAA, Weak, Large, On (tier 0). Caption: "Peptides from normal proteins, a mild adjuvant, and patients with advanced disease. In one large tally of such trials, fewer than 3 in 100 patients saw their tumors shrink."
+  B. "Personal mRNA vaccine + anti-PD-1 after surgery" → Neoantigens, Strong, Microscopic, Released (tier 2). Caption: "Neoantigens, mRNA, microscopic disease after surgery and released brakes. In a 157-patient melanoma trial, relapses were less common with the vaccine than with anti-PD-1 alone, a borderline result. A personalized mRNA vaccine given with pembrolizumab met its main goal in a phase 3 melanoma trial (company-reported, 2026); not yet approved." (The last sentence is STATUS['mrna-vaccine'].text from shared/cycle-data.js; import it rather than retyping it.)
 
   DISCLAIMER (always visible, small, ink-3, verbatim): "A cartoon of a framework, not a simulation of any real trial. Anti-PD-1 after surgery lowers the risk of relapse on its own; trials measure what a vaccine adds. Real outcomes depend on many more factors."
 
-  ACCESSIBILITY & MOTION. Switches are native toggle buttons (aria-pressed) with visible focus; captions go to an ARIA live region. Under prefers-reduced-motion, jump directly to each end state with a quick cross-fade and no budding/killing animation. Pause all motion when the figure is off-screen.
+  ACCESSIBILITY & MOTION. Switches are native toggle buttons (aria-pressed) with visible focus; captions go to an ARIA live region; every entity on the stage is named on hover, tap or keyboard via namer(). Under prefers-reduced-motion, jump directly to each end state with no animation. Pause all motion when the figure is off-screen.
 
-  STAGE TAG. "Illustrative" (top right, t-caps), since the tiers and dot counts are a teaching model, not data.
+  STAGE TAG. "Illustrative" (top right, fk-caps), since the tiers and dot counts are a teaching model, not data.
 
-  VISUAL VOCABULARY (FIGURE-AUDIT §4). Dendritic cell: dendriticCell({ state: 'immature' }) for Weak, 'mature' for Strong. Lymph-node panel interior: lymphNodeField. Photocopying: cell-actions.divide(). Recognition: TCR meets mhc1 head to head, then a recognition ring plus a green-cyan "+" disc. PD-1/PD-L1: library pd1 on T cells, pdl1 on cancer cells; an engaged pair shows interlocked heads plus one crimson "−" disc on the T-cell side. Anti-PD-1: antibody({ variant: 'therapeutic' }) capping PD-1, Fc pointing away. Kills: cell-actions.kill grammar (dock, granules, setDying; the killer detaches intact); nothing flashes. Unit grid for the dot row; outcome badges from the foundation (✕ / ≈ / ✓).
+  VISUAL VOCABULARY (FIGURE-AUDIT §4). Focus kit parts throughout: dendritic({ state: 'immature' | 'mature' }), lymphNode, tCell, cancerCell, mhcPin, tcrPin, b7Pin, pd1Pin, pdl1Pin, yPin({ variant: 'drug' }), recognition, chip, tally, namer.
 
-  SCIENTIFIC GUARDRAILS. Dendritic cells present peptides on MHC; they do not kill. T cells recognize a peptide held in an MHC cup, never a free-floating protein. Antibodies (gold Ys) bind PD-1 on the T cell (anti-PD-1); do not draw them on cancer cells. Signal 2 matters only for the naive T cells being primed in the lymph node; armed killers in the tumor panel need no "+" disc to kill.
+  SCIENTIFIC GUARDRAILS. Dendritic cells present peptides on MHC; they do not kill. T cells recognize a peptide held in an MHC groove, never a free-floating protein. Antibodies (ochre Ys with dark drug stems) bind PD-1 on the T cell (anti-PD-1); never draw them on cancer cells. Signal 2 matters only for naive T cells being primed in the lymph node; armed killers in the tumor need no "+" disc to kill. PD-1/PD-L1 inhibits TCR signaling only when TCR engages MHC-I–peptide; MHC-less cells are invisible (stalled unpolarized standoff), never braked.
 alt: Two scenes: a lymph node, where a dendritic cell primes T cells, and a tumor, where those T cells attack cancer cells. Four switches set the vaccine's target (a tumor-associated antigen that normal cells also make, or neoantigens from tumor mutations), the strength of its adjuvant's alarm, the tumor's size at vaccination, and whether PD-1 brakes are released. In this simplified model, many high-affinity T cells reach a small tumor and keep killing only when all four are favorable. Two presets compare a 1990s peptide vaccine with today's personalized mRNA approach.
 :::
 

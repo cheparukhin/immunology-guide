@@ -1,0 +1,364 @@
+[
+ {
+  "name": "start",
+  "actions": [],
+  "wait": 1200
+ },
+ {
+  "name": "shared-weak-large-released",
+  "actions": [
+   {
+    "click": "Released (anti-PD-1)"
+   }
+  ],
+  "wait": 1200
+ },
+ {
+  "name": "shared-weak-micro-braked",
+  "actions": [
+   {
+    "click": "Microscopic, after surgery"
+   }
+  ],
+  "wait": 1200
+ },
+ {
+  "name": "shared-weak-micro-released",
+  "actions": [
+   {
+    "click": "Microscopic, after surgery"
+   },
+   {
+    "click": "Released (anti-PD-1)"
+   }
+  ],
+  "wait": 1200
+ },
+ {
+  "name": "shared-strong-large-braked",
+  "actions": [
+   {
+    "click": "Strong"
+   }
+  ],
+  "wait": 1200
+ },
+ {
+  "name": "shared-strong-large-released",
+  "actions": [
+   {
+    "click": "Strong"
+   },
+   {
+    "click": "Released (anti-PD-1)"
+   }
+  ],
+  "wait": 1200
+ },
+ {
+  "name": "shared-strong-micro-braked",
+  "actions": [
+   {
+    "click": "Strong"
+   },
+   {
+    "click": "Microscopic, after surgery"
+   }
+  ],
+  "wait": 1200
+ },
+ {
+  "name": "shared-strong-micro-released",
+  "actions": [
+   {
+    "click": "Strong"
+   },
+   {
+    "click": "Microscopic, after surgery"
+   },
+   {
+    "click": "Released (anti-PD-1)"
+   }
+  ],
+  "wait": 1200
+ },
+ {
+  "name": "neo-weak-large-braked",
+  "actions": [
+   {
+    "click": "Tumor mutations (neoantigens)"
+   }
+  ],
+  "wait": 1200
+ },
+ {
+  "name": "neo-weak-large-released",
+  "actions": [
+   {
+    "click": "Tumor mutations (neoantigens)"
+   },
+   {
+    "click": "Released (anti-PD-1)"
+   }
+  ],
+  "wait": 1200
+ },
+ {
+  "name": "neo-weak-micro-braked",
+  "actions": [
+   {
+    "click": "Tumor mutations (neoantigens)"
+   },
+   {
+    "click": "Microscopic, after surgery"
+   }
+  ],
+  "wait": 1200
+ },
+ {
+  "name": "neo-weak-micro-released",
+  "actions": [
+   {
+    "click": "Tumor mutations (neoantigens)"
+   },
+   {
+    "click": "Microscopic, after surgery"
+   },
+   {
+    "click": "Released (anti-PD-1)"
+   }
+  ],
+  "wait": 1200
+ },
+ {
+  "name": "neo-strong-large-braked",
+  "actions": [
+   {
+    "click": "Tumor mutations (neoantigens)"
+   },
+   {
+    "click": "Strong"
+   }
+  ],
+  "wait": 1200
+ },
+ {
+  "name": "neo-strong-large-released",
+  "actions": [
+   {
+    "click": "Tumor mutations (neoantigens)"
+   },
+   {
+    "click": "Strong"
+   },
+   {
+    "click": "Released (anti-PD-1)"
+   }
+  ],
+  "wait": 1200
+ },
+ {
+  "name": "neo-strong-micro-braked",
+  "actions": [
+   {
+    "click": "Tumor mutations (neoantigens)"
+   },
+   {
+    "click": "Strong"
+   },
+   {
+    "click": "Microscopic, after surgery"
+   }
+  ],
+  "wait": 1200
+ },
+ {
+  "name": "neo-strong-micro-released",
+  "actions": [
+   {
+    "click": "Tumor mutations (neoantigens)"
+   },
+   {
+    "click": "Strong"
+   },
+   {
+    "click": "Microscopic, after surgery"
+   },
+   {
+    "click": "Released (anti-PD-1)"
+   }
+  ],
+  "wait": 1200
+ },
+ {
+  "name": "preset-a-1990s",
+  "actions": [
+   {
+    "click": "A typical 1990s vaccine"
+   }
+  ],
+  "wait": 1200
+ },
+ {
+  "name": "preset-b-mrna-pd1",
+  "actions": [
+   {
+    "click": "Personal mRNA vaccine + anti-PD-1 after surgery"
+   }
+  ],
+  "wait": 1200
+ },
+ {
+  "name": "preset-b-then-a",
+  "actions": [
+   {
+    "click": "Personal mRNA vaccine + anti-PD-1 after surgery"
+   },
+   {
+    "click": "A typical 1990s vaccine"
+   }
+  ],
+  "wait": 1200
+ },
+ {
+  "name": "preset-b-break-target-shared",
+  "actions": [
+   {
+    "click": "Personal mRNA vaccine + anti-PD-1 after surgery"
+   },
+   {
+    "click": "Tumor-associated antigen"
+   }
+  ],
+  "wait": 1200
+ },
+ {
+  "name": "preset-b-break-alarm-weak",
+  "actions": [
+   {
+    "click": "Personal mRNA vaccine + anti-PD-1 after surgery"
+   },
+   {
+    "click": "Weak"
+   }
+  ],
+  "wait": 1200
+ },
+ {
+  "name": "preset-b-break-tumor-large",
+  "actions": [
+   {
+    "click": "Personal mRNA vaccine + anti-PD-1 after surgery"
+   },
+   {
+    "click": "Large, spread"
+   }
+  ],
+  "wait": 1200
+ },
+ {
+  "name": "preset-b-break-brakes-on",
+  "actions": [
+   {
+    "click": "Personal mRNA vaccine + anti-PD-1 after surgery"
+   },
+   {
+    "click": "On"
+   }
+  ],
+  "wait": 1200
+ },
+ {
+  "name": "back-target-shared",
+  "actions": [
+   {
+    "click": "Tumor mutations (neoantigens)"
+   },
+   {
+    "click": "Tumor-associated antigen"
+   }
+  ],
+  "wait": 1200
+ },
+ {
+  "name": "back-alarm-weak",
+  "actions": [
+   {
+    "click": "Strong"
+   },
+   {
+    "click": "Weak"
+   }
+  ],
+  "wait": 1200
+ },
+ {
+  "name": "back-tumor-large",
+  "actions": [
+   {
+    "click": "Microscopic, after surgery"
+   },
+   {
+    "click": "Large, spread"
+   }
+  ],
+  "wait": 1200
+ },
+ {
+  "name": "back-brakes-on",
+  "actions": [
+   {
+    "click": "Released (anti-PD-1)"
+   },
+   {
+    "click": "On"
+   }
+  ],
+  "wait": 1200
+ },
+ {
+  "name": "name-dc",
+  "actions": [
+   {
+    "eval": "fig.querySelector(\"[aria-label='Immature dendritic cell'][tabindex]\")?.dispatchEvent(new MouseEvent('click', { bubbles: true }))"
+   }
+  ],
+  "wait": 900
+ },
+ {
+  "name": "name-hiding",
+  "actions": [
+   {
+    "click": "Tumor mutations (neoantigens)"
+   },
+   {
+    "click": "Strong"
+   },
+   {
+    "click": "Released (anti-PD-1)"
+   },
+   {
+    "pause": 700
+   },
+   {
+    "eval": "fig.querySelector(\"[aria-label='Hiding cancer cell (no MHC class I)'][tabindex]\")?.dispatchEvent(new MouseEvent('click', { bubbles: true }))"
+   }
+  ],
+  "wait": 900
+ },
+ {
+  "name": "name-drug",
+  "actions": [
+   {
+    "click": "Personal mRNA vaccine + anti-PD-1 after surgery"
+   },
+   {
+    "pause": 700
+   },
+   {
+    "eval": "fig.querySelector(\"[aria-label='Anti-PD-1 antibody'][tabindex]\")?.dispatchEvent(new MouseEvent('click', { bubbles: true }))"
+   }
+  ],
+  "wait": 900
+ }
+]
