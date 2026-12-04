@@ -264,7 +264,7 @@ The ideal target would be **specific** (only on cancer cells), **shared** (the s
 title: The target map
 goal: After using this, the reader can name the kinds of tumor antigen, and understands the three-way trade-off between targets that are tumor-specific, targets shared between patients, and targets present in most cancers — and why nothing scores well on all three.
 kind: explorer
-stage: light
+stage: focus
 spec: |
   PURPOSE. One idea, one picture: every tumor antigen is a compromise. The reader reveals five example antigens on a
   two-axis map and reads, for each, where it is found in healthy tissue and what the catch is.
@@ -342,25 +342,19 @@ spec: |
   - Reduced motion: chips jump to their places without gliding.
 steps:
   1. Every tumor target is a compromise. The horizontal axis shows how tumor-specific a target is, the vertical axis how many patients share the same target, and marker size how many cancers carry a target of that kind.
-  2. Neoantigens sit far to the right, since only the tumor has them, but most are unique to one patient and sit near the bottom. A recurring mutation such as KRAS G12D sits higher, though only for patients whose HLA molecules can display it.
+  2. Neoantigens sit far to the right, since only the tumor has them, but most are unique to one patient and sit near the bottom. A recurring mutation such as KRAS G12D sits higher, though only some cancers carry it and only matching HLA types can display it.
   3. Viral and cancer-testis antigens come closest to the ideal corner: foreign, or normally unseen by T cells, and shared by many patients. Their markers are small because only some cancers carry them.
-  4. Tumor-associated antigens, self proteins such as HER2, are shared and easy to find, but healthy cells carry them too. Tolerance weakens the T cells that could attack them, and an attack risks damaging healthy tissue.
+  4. Tumor-associated antigens, self proteins such as HER2, are shared and easy to find, but healthy cells carry them too. Tolerance weakens natural T cells, and therapies that bypass it still risk damaging healthy tissue.
 data: |
   Sources for the card facts (the chapter's numbered list carries the main ones):
-  - KRAS G12D in ~45% of pancreatic and ~13% of colorectal cancers; HLA-C*08:02 in ~8% of white and ~11% of Black
-    Americans; the fragments GADGVGKSA / GADGVGKSAL displayed by HLA-C*08:02: Tran E, et al. N Engl J Med
-    2016;375:2255–2262.
-  - Male germ cells lack HLA class I; a minority of cancer-testis antigens are also expressed in brain or placenta,
-    and some in thymic epithelium: Gjerstorff MF, et al. Oncotarget 2015;6:15772–15787.
-  - HER2 (ERBB2) at low levels in normal tissues including heart muscle, the basis of trastuzumab's cardiac
-    monitoring: Loibl S, Gianni L. Lancet 2017;389:2415–2429.
-  - The 2010 death after HER2-directed engineered T cells, attributed to low ERBB2 on lung epithelial cells:
-    Morgan RA, et al. Mol Ther 2010;18:843–851. doi:10.1038/mt.2010.24
-  - Afamitresgene autoleucel (Tecelra), MAGE-A4-directed TCR T cells: FDA accelerated approval, early August 2024,
-    for synovial sarcoma in patients with particular HLA-A*02 types.
-  - HPV E6/E7 disable p53 and RB: zur Hausen H. Nat Rev Cancer 2002;2:342–350. Preventive HPV vaccines are built
-    from the virus's L1 shell protein, not E6/E7 (Chapter 11).
-alt: An interactive map that places five example tumor antigens by how tumor-specific they are and how widely they are shared between patients, with marker size showing how many cancers carry that kind of target. Personal neoantigens are highly specific but unique to each patient; the recurring mutation KRAS G12D is specific and shared, but displayed only by some HLA types; viral antigens such as HPV E6/E7 and cancer-testis antigens such as NY-ESO-1 are both specific and shared, but only some cancers carry them; self proteins such as HER2 are shared and common but are also found on healthy cells, including heart muscle.
+  - KRAS G12D in roughly 35–40% of pancreatic ductal adenocarcinomas in large sequencing cohorts (AACR Project GENIE / TCGA) and ~45% of pancreatic and ~13% of colorectal cancers cited in Tran E, et al. N Engl J Med 2016;375:2255–2262; HLA-C*08:02 in ~8% of white and ~11% of Black Americans; fragments GADGVGKSA / GADGVGKSAL displayed by HLA-C*08:02 (Tran 2016); overlapping KRAS G12D peptide displayed by HLA-A*11:01 (Wang QJ, et al. Cancer Immunol Res 2016;4:204–214).
+  - ~99% of recognized gastrointestinal tumor neoantigens are unique to one patient: Parkhurst MR, et al. Cancer Discov 2019;9:1022–1035.
+  - Male germ cells lack HLA class I; a minority of cancer-testis antigens are also expressed in brain or placenta, and some in thymic epithelium: Gjerstorff MF, et al. Oncotarget 2015;6:15772–15787.
+  - HER2 (ERBB2) amplified in ~15–20% of breast cancers and expressed at low levels in normal tissues including heart muscle, the basis of trastuzumab's cardiac monitoring: Loibl S, Gianni L. Lancet 2017;389:2415–2429.
+  - The 2010 death after HER2-directed engineered T cells, attributed to low ERBB2 on lung epithelial cells: Morgan RA, et al. Mol Ther 2010;18:843–851. doi:10.1038/mt.2010.24
+  - Afamitresgene autoleucel (Tecelra), MAGE-A4-directed TCR T cells: FDA accelerated approval, August 2024, and full approval confirmed June 2026 (extended to patients aged 12+), for synovial sarcoma in patients with particular HLA-A*02 types (Chapter 10).
+  - HPV E6/E7 disable p53 and RB: zur Hausen H. Nat Rev Cancer 2002;2:342–350. Preventive HPV vaccines are built from the virus's L1 shell protein, not E6/E7 (Chapter 11).
+alt: An interactive map that places five example tumor antigens by how tumor-specific they are and how widely they are shared between patients, with marker size showing how many cancers carry that kind of target. Personal neoantigens are highly specific but unique to each patient; the recurring mutation KRAS G12D is specific and shared, but only some cancers carry it and only some HLA types can display it; viral antigens such as HPV E6/E7 and cancer-testis antigens such as NY-ESO-1 and MAGE-A4 are specific and shared, but only some cancers carry them; self proteins such as HER2 are shared and belong to a common class of targets, but are also found on healthy cells, including lung and heart muscle.
 :::
 
 :::deep-dive Finding tumor antigens

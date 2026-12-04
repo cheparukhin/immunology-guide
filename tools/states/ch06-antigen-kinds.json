@@ -1,0 +1,26 @@
+[
+ { "name": "s1-axes-empty-map", "actions": [], "wait": 1600 },
+ { "name": "s2-neoantigens", "actions": [ { "step": 2, "wait": 1400 } ], "wait": 1000 },
+ { "name": "s3-viral-cancer-testis", "actions": [ { "step": 3, "wait": 1400 } ], "wait": 1000 },
+ { "name": "s4-self-her2", "actions": [ { "step": 4, "wait": 1400 } ], "wait": 1000 },
+ { "name": "back-s4-to-s3", "actions": [ { "step": 4, "wait": 1400 }, { "eval": "[...fig.querySelectorAll('button')].find(b => /^(Back|Previous)/i.test((b.getAttribute('aria-label') || b.textContent).trim())).click()", "wait": 1400 } ], "wait": 1000 },
+ { "name": "back-s3-to-s2", "actions": [ { "step": 3, "wait": 1400 }, { "eval": "[...fig.querySelectorAll('button')].find(b => /^(Back|Previous)/i.test((b.getAttribute('aria-label') || b.textContent).trim())).click()", "wait": 1400 } ], "wait": 1000 },
+ { "name": "back-s2-to-s1", "actions": [ { "step": 2, "wait": 1400 }, { "eval": "[...fig.querySelectorAll('button')].find(b => /^(Back|Previous)/i.test((b.getAttribute('aria-label') || b.textContent).trim())).click()", "wait": 1400 } ], "wait": 1000 },
+ { "name": "free-tap-her2-first", "actions": [ { "click": "HER2, Tumor-associated antigen", "wait": 1000 } ], "wait": 1000 },
+ { "name": "free-tap-viral-then-kras", "actions": [ { "click": "HPV E6/E7, Viral antigen", "wait": 900 }, { "click": "KRAS G12D, Shared neoantigen", "wait": 900 } ], "wait": 1000 },
+ { "name": "free-show-all", "actions": [ { "click": "Show all", "wait": 1800 } ], "wait": 1000 },
+ { "name": "free-show-all-select-cancer-testis", "actions": [ { "click": "Show all", "wait": 1800 }, { "selector": ".ak-marker[data-chip=ct]", "wait": 800 } ], "wait": 1000 },
+ { "name": "free-show-all-then-reset", "actions": [ { "click": "Show all", "wait": 1800 }, { "click": "Reset", "wait": 1000 } ], "wait": 1000 },
+ { "name": "guess-mode-on", "actions": [ { "click": "Let me guess first", "wait": 600 } ], "wait": 800 },
+ { "name": "guess-her2-dropped-far", "actions": [
+   { "click": "Let me guess first", "wait": 600 },
+   { "eval": "(() => { const b = fig.querySelector('.ak-tray button[aria-label^=\"HER2\"]'); const pr = fig.querySelector('.ak-axes rect').getBoundingClientRect(); const br = b.getBoundingClientRect(); const o = { pointerId: 7, button: 0, bubbles: true, isPrimary: true, pointerType: 'mouse' }; const ev = (t, x, y) => b.dispatchEvent(new PointerEvent(t, { ...o, clientX: x, clientY: y })); const sx = br.left + 20, sy = br.top + br.height / 2; ev('pointerdown', sx, sy); ev('pointermove', sx + 10, sy + 10); const tx = pr.left + pr.width * 0.9, ty = pr.top + pr.height * 0.88; ev('pointermove', tx, ty); ev('pointerup', tx, ty); })()", "wait": 1800 }
+ ], "wait": 1000 },
+ { "name": "guess-her2-dropped-close", "actions": [
+   { "click": "Let me guess first", "wait": 600 },
+   { "eval": "(() => { const b = fig.querySelector('.ak-tray button[aria-label^=\"HER2\"]'); const pr = fig.querySelector('.ak-axes rect').getBoundingClientRect(); const br = b.getBoundingClientRect(); const o = { pointerId: 7, button: 0, bubbles: true, isPrimary: true, pointerType: 'mouse' }; const ev = (t, x, y) => b.dispatchEvent(new PointerEvent(t, { ...o, clientX: x, clientY: y })); const sx = br.left + 20, sy = br.top + br.height / 2; ev('pointerdown', sx, sy); ev('pointermove', sx + 10, sy + 10); const tx = pr.left + pr.width * 0.34, ty = pr.top + pr.height * 0.26; ev('pointermove', tx, ty); ev('pointerup', tx, ty); })()", "wait": 1800 }
+ ], "wait": 1000 },
+ { "name": "guess-mode-off-again", "actions": [ { "click": "Let me guess first", "wait": 600 }, { "click": "Place them for me", "wait": 600 } ], "wait": 800 },
+ { "name": "s2-name-groove", "actions": [ { "step": 2, "wait": 1000 }, { "eval": "fig.querySelector('.ak-groove-fit')?.dispatchEvent(new MouseEvent('click', { bubbles: true }))", "wait": 600 } ], "wait": 800 },
+ { "name": "s4-name-healthy", "actions": [ { "step": 4, "wait": 1000 }, { "eval": "fig.querySelector('.ak-her2-healthy')?.dispatchEvent(new MouseEvent('click', { bubbles: true }))", "wait": 600 } ], "wait": 800 }
+]

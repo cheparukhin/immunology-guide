@@ -362,14 +362,14 @@
         <p>Tebentafusp (Kimmtrak) is a TCR-based engager: it replaces the tumor-binding antibody arm with an engineered <em>T-cell receptor</em>, fused to an antibody fragment that binds CD3.⁠<sup class="cite"><a href="#src-27" id="ref-27" aria-label="Source 27">27</a></sup> A natural TCR binds its target too weakly to hold on as a free-floating drug, so tebentafusp’s was engineered to bind as tightly as a strong antibody.⁠<sup class="cite"><a href="#src-36" id="ref-36" aria-label="Source 36">36</a></sup> Unlike an antibody, it reads the class I display: it recognizes a peptide from gp100, a protein made by pigment cells and melanomas, displayed in one particular human class I type, <a class="term" id="term-hla" data-term="hla" href="glossary.html#hla">HLA</a>-A*02:01. Because peptides in class I come from <em>inside</em> the cell, this reaches targets that antibodies, which see only surface proteins, cannot.</p>
         <p>The limits follow from Chapter 4. HLA types differ from person to person, so tebentafusp works only for patients who carry HLA-A*02:01, a type common in people of European ancestry but far from universal. Every patient is tested first, and a tumor that stops displaying class I is invisible to the drug.</p>
         <p>It was tested in metastatic uveal melanoma, an eye cancer with few mutations (partly why checkpoint inhibitors do little against it), in which no drug had ever been shown to extend survival. Tebentafusp raised one-year survival from 59% to 73%.⁠<sup class="cite"><a href="#src-27" id="ref-27-2" aria-label="Source 27">27</a></sup> Its common side effects reflect its design: fever (in 76% of patients), a sign of cytokine release, and rash (83%), because healthy pigment cells in the skin carry gp100 too.</p>
-        <figure class="fig fig--wide" id="fig-9-4" data-figure="ch09-bridge" data-stage="dark" data-kind="simulation" style="--fig-aspect: 1.7778; --fig-aspect-compact: 0.8572; --rsv-extra: 289px; --rsv-extra-c: 658px;" aria-labelledby="fig-9-4-title" aria-describedby="fig-9-4-desc">
+        <figure class="fig fig--wide" id="fig-9-4" data-figure="ch09-bridge" data-stage="focus" data-kind="simulation" style="--fig-aspect: 1.6941; --fig-aspect-compact: 0.4271; --rsv-aspect-t: 0.7895; --rsv-hmax-t: 1140px; --rsv-hmax-c: 1152px; --rsv-extra: 238px; --rsv-extra-c: 587px; --rsv-extra-t: 359px;" aria-labelledby="fig-9-4-title" aria-describedby="fig-9-4-desc">
           <header class="fig__head">
             <span class="fig__label">Figure 9.4</span>
             <span class="fig__title" id="fig-9-4-title">Bridging T cells to a tumor</span>
           </header>
-          <div class="fig__stage" data-stage="dark">
+          <div class="fig__stage" data-stage="focus">
             <div class="fig__fallback" id="fig-9-4-desc">
-              <p><span class="fig__fallback-note">Interactive figure unavailable · description</span>A field of wandering T cells and a cluster of cancer cells. Without an engager, only one rare T cell with a matching receptor can recognize the tumor, and none can once the tumor hides its class I molecules. With an antibody-based engager, any T cell that touches a cancer cell is bridged to it and kills, even when class I is hidden. With the TCR-based engager tebentafusp, killing happens only if the tumor displays its peptide in class I and the patient has HLA-A*02:01.</p>
+              <p><span class="fig__fallback-note">Interactive figure unavailable · description</span>A tissue field of patrolling T cells around eight cancer cells paired with a molecular close-up of one contact. Without an engager, only one rare killer T cell whose receptor matches the tumor peptide in MHC class I can kill, and losing MHC class I prevents recognition. An antibody-based engager bridges a surface protein on the cancer cell to CD3 on ordinary antigen-experienced T cells, bypassing receptor matching and MHC class I loss. The TCR-based engager tebentafusp bridges gp100 presented on HLA-A*02:01 to CD3, so losing MHC class I or carrying another HLA type prevents binding.</p>
             </div>
           </div>
           <div class="fig__controls"></div>
@@ -380,7 +380,39 @@
               "number": "9.4",
               "title": "Bridging T cells to a tumor",
               "kind": "simulation",
-              "stage": "dark"
+              "stage": "focus",
+              "steps": [
+                {
+                  "title": "",
+                  "html": "Without help, only a T cell whose receptor matches the tumor’s displayed peptide can recognize it. Here that is one cell in the crowd.",
+                  "text": "Without help, only a T cell whose receptor matches the tumor’s displayed peptide can recognize it. Here that is one cell in the crowd."
+                },
+                {
+                  "title": "",
+                  "html": "The tumor has stopped displaying MHC class I. Even the one matching T cell now finds nothing to recognize.",
+                  "text": "The tumor has stopped displaying MHC class I. Even the one matching T cell now finds nothing to recognize."
+                },
+                {
+                  "title": "",
+                  "html": "The engager binds a protein on the cancer cell’s surface and CD3 on any T cell it meets. Ordinary antigen-experienced T cells become killers, and losing class I does not help the tumor.",
+                  "text": "The engager binds a protein on the cancer cell’s surface and CD3 on any T cell it meets. Ordinary antigen-experienced T cells become killers, and losing class I does not help the tumor."
+                },
+                {
+                  "title": "",
+                  "html": "Tebentafusp reads class I. It binds only the gp100 peptide presented on HLA-A*02:01, then binds CD3 on passing T cells.",
+                  "text": "Tebentafusp reads class I. It binds only the gp100 peptide presented on HLA-A*02:01, then binds CD3 on passing T cells."
+                },
+                {
+                  "title": "",
+                  "html": "With no class I on the surface, tebentafusp has nothing to read, so a TCR-based engager cannot recognize this tumor.",
+                  "text": "With no class I on the surface, tebentafusp has nothing to read, so a TCR-based engager cannot recognize this tumor."
+                },
+                {
+                  "title": "",
+                  "html": "This patient’s HLA molecules display different peptides, or display them differently, so tebentafusp finds nothing it recognizes. That is why patients are tested for HLA-A*02:01 first.",
+                  "text": "This patient’s HLA molecules display different peptides, or display them differently, so tebentafusp finds nothing it recognizes. That is why patients are tested for HLA-A*02:01 first."
+                }
+              ]
             }
           </script>
         </figure>

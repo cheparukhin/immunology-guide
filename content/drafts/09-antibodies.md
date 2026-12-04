@@ -275,7 +275,7 @@ It was tested in metastatic uveal melanoma, an eye cancer with few mutations (pa
 title: Bridging T cells to a tumor
 goal: After using this, the reader understands that an antibody-based T-cell engager lets ordinary T cells kill a cancer cell without a matching receptor and even when the tumor hides its class I shop window, whereas a TCR-based engager (tebentafusp) needs that shop window and the right HLA type.
 kind: simulation
-stage: dark
+stage: focus
 spec: |
   ONE IDEA: who can recognize the tumor. Two controls only (plus one revealed button). No dosing control
   and no cytokine chart (Chapter 10 owns the CRS curve). Built on the shared canvas kit (agents.js) with
@@ -339,7 +339,14 @@ spec: |
   ACCURACY NOTES: CD3 is on all T cells, helpers included; engagers do not need the T cell's own receptor
   to match; kills use the T cell's own granules; engagers bind and let go rather than locking; they bridge
   cells that touch and never drag T cells across distances.
-alt: A field of wandering T cells and a cluster of cancer cells. Without an engager, only one rare T cell with a matching receptor can recognize the tumor, and none can once the tumor hides its class I molecules. With an antibody-based engager, any T cell that touches a cancer cell is bridged to it and kills, even when class I is hidden. With the TCR-based engager tebentafusp, killing happens only if the tumor displays its peptide in class I and the patient has HLA-A*02:01.
+steps:
+  1. Without help, only a T cell whose receptor matches the tumor’s displayed peptide can recognize it. Here that is one cell in the crowd.
+  2. The tumor has stopped displaying MHC class I. Even the one matching T cell now finds nothing to recognize.
+  3. The engager binds a protein on the cancer cell’s surface and CD3 on any T cell it meets. Ordinary antigen-experienced T cells become killers, and losing class I does not help the tumor.
+  4. Tebentafusp reads class I. It binds only the gp100 peptide presented on HLA-A*02:01, then binds CD3 on passing T cells.
+  5. With no class I on the surface, tebentafusp has nothing to read, so a TCR-based engager cannot recognize this tumor.
+  6. This patient’s HLA molecules display different peptides, or display them differently, so tebentafusp finds nothing it recognizes. That is why patients are tested for HLA-A*02:01 first.
+alt: A tissue field of patrolling T cells around eight cancer cells paired with a molecular close-up of one contact. Without an engager, only one rare killer T cell whose receptor matches the tumor peptide in MHC class I can kill, and losing MHC class I prevents recognition. An antibody-based engager bridges a surface protein on the cancer cell to CD3 on ordinary antigen-experienced T cells, bypassing receptor matching and MHC class I loss. The TCR-based engager tebentafusp bridges gp100 presented on HLA-A*02:01 to CD3, so losing MHC class I or carrying another HLA type prevents binding.
 :::
 
 :::deep-dive Field guide: the antibody drugs in this chapter, and some relatives

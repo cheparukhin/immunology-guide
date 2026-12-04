@@ -309,17 +309,16 @@
   },
   "ch06-antigen-kinds": {
     "desktop": {
-      "aspect": 1.1915,
-      "extra": 62,
-      "side": 384
+      "aspect": 1.7143,
+      "extra": 158
     },
     "mobile": {
-      "aspect": 0.4562,
-      "extra": 112
+      "aspect": 0.3661,
+      "extra": 294
     },
     "tablet": {
-      "aspect": 1.1865,
-      "extra": 112
+      "aspect": 0.7177,
+      "extra": 222
     }
   },
   "ch06-clonal-evolution": {
@@ -492,16 +491,16 @@
   },
   "ch09-bridge": {
     "desktop": {
-      "aspect": 1.7778,
-      "extra": 289
+      "aspect": 1.6941,
+      "extra": 238
     },
     "mobile": {
-      "aspect": 0.8572,
-      "extra": 658
+      "aspect": 0.4271,
+      "extra": 587
     },
     "tablet": {
-      "aspect": 1.7778,
-      "extra": 354
+      "aspect": 0.7895,
+      "extra": 359
     }
   },
   "ch09-humanization": {
