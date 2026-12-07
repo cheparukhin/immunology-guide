@@ -511,6 +511,94 @@ const GEO = {
   },
 };
 
+
+// ================================================================== mood (prototype switch: ?mood=a|b|c)
+const MOODS = {
+  a: { field: true, dark: 0.05, quiet: 0.34 },
+  b: { field: true, grade: true, halo: true, quiet: 0.34 },
+  c: { field: true, grade: true, halo: true, blur: true, bokeh: true, quiet: 0.4, fewNames: true },
+  d: { field: 'navy', grade: true, halo: true, quiet: 0.3 },
+  e: { field: 'lit', grade: 'contact', halo: { r: 1.2, blur: 0.4, a: 0.6, shift: 0.14 }, quiet: 0.25 },
+};
+const MOOD = MOODS[new URLSearchParams(globalThis.location?.search || '').get('mood')] || null;
+const shade = (hex, dL, k = 1) => { const [L, a, b] = F.oklab(hex); return F.fromOklab([L + dL, a * k, b * k]); };
+/**
+ * the far field: many small body cells and a few T cells, tone on tone, in two planes behind the scene.
+ * Placed by rejection: clear of the near cells' middles and of one another; sparser and dimmer under the words.
+ */
+function field(layers, L, G, navy = false, seed = 7) {
+  const rnd = F.rng(seed), k = G.near.rt / 40, placed = [];
+  const near = [[G.C.x, G.C.y, G.C.r], ...Object.values(G.cells).map(([, x, y, r]) => [x, y, r])];
+  const compact = L.name !== 'desktop';
+  const words = compact ? (x, y) => y > L.h * (navy ? 0.47 : 0.5) : (x, y) => x < (navy ? 620 : 560) && y > (navy ? 100 : 130) && y < (navy ? 590 : 560);
+  const CLEAR = compact ? { far: [1.7, 1.25], deep: [1.2, 1.05], dust: [1.1, 1.0] } : { far: [2.3, 1.5], deep: [2.1, 1.3], dust: [1.25, 1.05] };   // × r round the cancer cell, round a near cell
+  const put = (plane, n, [r0, r1], gap, [t0, t1]) => {
+    for (let i = 0, tries = 0; i < n && tries < 1500; tries++) {
+      const r = lerp(r0, r1, rnd()) * k, x = lerp(L.x0 - r * 0.4, L.x1 + r * 0.4, rnd()), y = compact && rnd() < 0.7 ? lerp(-r * 0.4, L.h * 0.52, rnd()) : lerp(-r * 0.4, L.h + r * 0.4, rnd());
+      const w = words(x, y);
+      if (w && (navy || plane === 'far' || rnd() < 0.5)) continue;
+      if (near.some(([nx, ny, nr], j) => Math.hypot(x - nx, y - ny) < nr * CLEAR[plane][j ? 1 : 0] + r)) continue;
+      if (placed.some(([px, py, pr]) => Math.hypot(x - px, y - py) < pr + r + gap * k)) continue;
+      placed.push([x, y, r]);
+      const g = F.g(layers[plane === 'dust' ? 'deep' : plane]);
+      const blue = !navy && rnd() < 0.2;
+      if (blue) F.killerT(g, { x, y, r: r * 0.62, state: 'activated', polarity: rnd() * 360, seed: 2 + i, granules: false });
+      else { const sh = Math.floor(rnd() * 4); bodyCell(g, { x, y, r, shape: SHAPES[sh], nuc: NUCS[sh], lw: 1, buff: true }); }
+      const t = lerp(t0, t1, rnd());
+      if (navy) toward(g, night, lerp(0.86, 0.93, (t - t0) / (t1 - t0 || 1)) + (plane === 'far' ? -0.03 : 0), { hue: 1.12 });
+      else toward(g, night, (blue ? t - 0.2 : t) + (w ? 0.07 : 0), { keep: 0.1, hue: blue ? 0.4 : 0.5 });
+      g.classList.add('hh-fieldcell');
+      i++;
+    }
+  };
+  if (navy) { put('far', compact ? 4 : 9, [26, 38], compact ? 12 : 26, [0, 1]); put('deep', compact ? 9 : 18, [13, 21], compact ? 8 : 18, [0, 1]); return; }
+  put('far', compact ? 3 : 8, [24, 32], compact ? 14 : 30, [0.68, 0.76]);
+  put('deep', compact ? 16 : 28, [12, 19], compact ? 8 : 16, [0.78, 0.85]);
+  put('dust', compact ? 24 : 44, [6, 9.5], compact ? 6 : 10, [0.87, 0.92]);
+}
+
+// the ground's light: a pool round the contact, falling to a darker edge. [offset, OKLab lightness step, chroma ×]
+const POOL = [[0, 0.09, 1.2], [0.2, 0.04, 1.1], [0.5, -0.03, 1], [1, -0.12, 0.85]];
+function groundAt(pool, x, y) {
+  const d = F.clamp(Math.hypot(x - pool.x, y - pool.y) / pool.r, 0, 1);
+  let i = 0;
+  while (i < POOL.length - 2 && POOL[i + 1][0] < d) i++;
+  const [o0, l0, k0] = POOL[i], [o1, l1, k1] = POOL[i + 1], u = (d - o0) / (o1 - o0);
+  return shade(night, lerp(l0, l1, u), lerp(k0, k1, u));
+}
+/**
+ * the far field, lit by the pool: three planes of body cells behind the scene, each a tint of the ground
+ * where it stands, a step lighter near the contact and nearly gone at the plate's edges. Smaller is
+ * farther and dimmer; a nearer plane may overlap a farther one. None stands under the words.
+ */
+function litField(layers, L, G, pool, seed = 7) {
+  const rnd = F.rng(seed), k = G.near.rt / 40, placed = [];
+  const near = [[G.C.x, G.C.y, G.C.r], ...Object.values(G.cells).map(([, x, y, r]) => [x, y, r])];
+  const compact = L.name !== 'desktop';
+  const words = compact ? (x, y) => y > L.h * 0.47 : (x, y) => x < 620 && y > 100 && y < 590;
+  //            n (desktop, compact)  r        gap   clear × r (cancer, near)  t (dark, lit)
+  const PLANES = [
+    ['deepest', compact ? 14 : 22, [9, 13], 12, [1.9, 1.2], [0.965, 0.91]],
+    ['deep', compact ? 10 : 16, [15, 22], 16, [2.1, 1.3], [0.95, 0.86]],
+    ['far', compact ? 4 : 9, [27, 39], 24, [2.3, 1.5], [0.93, 0.8]],
+  ];
+  PLANES.forEach(([plane, n, [r0, r1], gap, clear, [tDark, tLit]], pi) => {
+    for (let i = 0, tries = 0; i < n && tries < 1500; tries++) {
+      const r = lerp(r0, r1, rnd()) * k, x = lerp(L.x0 - r * 0.4, L.x1 + r * 0.4, rnd());
+      const y = compact && rnd() < 0.7 ? lerp(-r * 0.4, L.h * 0.5, rnd()) : lerp(-r * 0.4, L.h + r * 0.4, rnd());
+      if (words(x, y)) continue;
+      if (near.some(([nx, ny, nr], j) => Math.hypot(x - nx, y - ny) < nr * clear[j ? 1 : 0] * (compact ? 0.82 : 1) + r)) continue;
+      if (placed.some(([px, py, pr, pp]) => Math.hypot(x - px, y - py) < (pp === pi ? pr + r + gap * (compact ? 0.5 : 1) * k : 0.9 * (pr + r)))) continue;
+      placed.push([x, y, r, pi]);
+      const g = F.g(layers[plane], { class: 'hh-fieldcell' }), sh = Math.floor(rnd() * 4);
+      bodyCell(g, { x, y, r, shape: SHAPES[sh], nuc: NUCS[sh], lw: 1, buff: true });
+      const lit = 1 - F.clamp(Math.hypot(x - pool.x, y - pool.y) / (pool.r * 0.6), 0, 1);
+      toward(g, groundAt(pool, x, y), lerp(tDark, tLit, lit), { hue: 0.94 });
+      i++;
+    }
+  });
+}
+
 // ================================================================== the figure
 export default async function mount(fig, ctx) {
   let S = null;           // the scene drawn for the current layout
@@ -601,8 +689,31 @@ export default async function mount(fig, ctx) {
 
 // ================================================================== the scene
 function build(root, L, G) {
-  F.el('rect', { x: fx(L.x0), y: 0, width: fx(L.x1 - L.x0), height: L.h, fill: night, 'data-layer': 'ground', 'data-fk-ground': '', class: 'fk-ground' }, root);
-  const layer = { far: F.g(root, { class: 'hh-far' }), mid: F.g(root, { class: 'hh-mid' }), near: F.g(root, { class: 'hh-near' }) };
+  const M = MOOD || {};
+  F.el('rect', { x: fx(L.x0), y: 0, width: fx(L.x1 - L.x0), height: L.h, fill: M.dark ? shade(night, -M.dark) : night, 'data-layer': 'ground', 'data-fk-ground': '', class: 'fk-ground' }, root);
+  const defs = F.el('defs', {}, root), idp = 'hh' + Math.round(L.w) + '-';
+  const pc = M.grade === 'contact' ? F.polar(G.C.x, G.C.y, G.C.r * 1.08, G.dock) : [G.C.x, G.C.y];
+  const pool = { x: pc[0], y: pc[1], r: Math.max(L.x1 - L.x0, L.h) * 0.72 };
+  if (M.grade) {
+    const gr = F.el('radialGradient', { id: idp + 'pool', gradientUnits: 'userSpaceOnUse', cx: fx(pool.x), cy: fx(pool.y), r: fx(pool.r) }, defs);
+    for (const [o, dL, k] of POOL) F.el('stop', { offset: o, 'stop-color': shade(night, dL, k) }, gr);
+    F.el('rect', { x: fx(L.x0), y: 0, width: fx(L.x1 - L.x0), height: L.h, fill: `url(#${idp}pool)` }, root);
+  }
+  if (M.blur || M.halo) {
+    for (const [id, sd] of [['b1', 0.9], ['b2', 2.2], ['b3', 16], ['halo', G.C.r * (M.halo.blur ?? 0.3)]]) {
+      const f = F.el('filter', { id: idp + id, x: '-60%', y: '-60%', width: '220%', height: '220%' }, defs);
+      F.el('feGaussianBlur', { stdDeviation: fx(sd * (id === 'halo' ? 1 : G.near.rt / 40)) }, f);
+    }
+  }
+  const back = { deepest: F.g(root, { class: 'hh-deepest' }), deep: F.g(root, { class: 'hh-deep' }), far: F.g(root, { class: 'hh-far' }) };
+  if (M.bokeh) {
+    const rnd = F.rng(11), bk = F.g(root, { class: 'hh-bokeh', filter: `url(#${idp}b3)`, opacity: 0.07 });
+    for (let i = 0; i < (L.name === 'desktop' ? 5 : 3); i++) F.el('circle', { cx: fx(lerp(L.x0, L.x1, rnd())), cy: fx(lerp(0, L.h, rnd())), r: fx(lerp(50, 105, rnd()) * G.near.rt / 40), fill: F.tone('healthy').lit }, bk);
+  }
+  if (M.field === 'lit') litField(back, L, G, pool);
+  else if (M.field) field(back, L, G, M.field === 'navy');
+  if (M.blur) { back.deep.setAttribute('filter', `url(#${idp}b2)`); back.far.setAttribute('filter', `url(#${idp}b1)`); }
+  const layer = { far: F.g(back.far), mid: F.g(root, { class: 'hh-mid' }), near: F.g(root, { class: 'hh-near' }) };
   const tLayer = { far: F.g(root, { class: 'hh-far-t' }), mid: F.g(root, { class: 'hh-mid-t' }) };
   const cLayer = F.g(root, { class: 'hh-cancer' });
   const tNear = F.g(root, { class: 'hh-near-t' });
@@ -620,6 +731,10 @@ function build(root, L, G) {
   // ---- the cancer cell: alive (mostly its own round fragments, three squares), dying, remains
   const C = G.C, DN = D.near;
   const aliveG = F.g(cLayer, { class: 'hh-alive' });
+  if (M.halo) {
+    const hs = M.halo.shift ?? 0, [hx, hy] = F.polar(C.x, C.y, C.r * hs, G.dock);
+    F.el('circle', { cx: fx(hx), cy: fx(hy), r: fx(C.r * (M.halo.r ?? 1.3)), fill: shade(F.tone('cancer').lit, 0.06, 1.25), opacity: M.halo.a ?? 0.6, filter: `url(#${idp}halo)`, class: 'hh-halo' }, aliveG);
+  }
   // the subject a step lighter than a platform cell, so that on the deep ground it leads the sand cells
   const cc = lift(cancer(aliveG, C.x, C.y, C.r, C.seed, C.nuc), 0.11, 1);
   const cPins = G.cPins.map(([a, kind]) => { const [px, py, nd] = cc.edge(a, 0.4); return holder(aliveG, { x: px, y: py, ang: nd, D: DN, kind }); });
@@ -666,11 +781,24 @@ function build(root, L, G) {
   toward(layer.mid, night, PLANE_T.mid, { hue: 0.45 });
   toward(tLayer.mid, night, PLANE_T.mid, { hue: 0.45 });
   toward(layer.near, night, 0.08, { hue: 0 });
-  for (const c of Object.values(cells)) if (c.plane === 'near' && c !== cells.C) toward(c.grp, night, QUIET.cell, { hue: 0 });
-  for (const [id, t] of Object.entries(T)) if (id !== 'T1' && t.spec.plane === 'near') toward(t.rig.grp, night, QUIET.t, { hue: 0.3, skip: '.hh-tcr' });
+  for (const c of Object.values(cells)) if (c.plane === 'near' && c !== cells.C) toward(c.grp, night, M.quiet ?? QUIET.cell, { hue: 0 });
+  for (const [id, t] of Object.entries(T)) if (id !== 'T1' && t.spec.plane === 'near') toward(t.rig.grp, night, M.quiet ? M.quiet * 0.8 : QUIET.t, { hue: 0.3, skip: '.hh-tcr' });
 
   const scene = { L, G, cells, pins, C, cc, cPins, deadPins, dead, aliveG, dyingG, remG, T, ring, ringAt, D, words };
   scene.names = names(scene);
+  // a far cell never stands under a name: drop the ones a name crosses at any of the five moments
+  if (M.field) {
+    const fieldCells = [...root.querySelectorAll('.hh-fieldcell')];
+    for (let t = 0; t <= 4.001; t += 0.125) {
+      render(scene, t);
+      const boxes = [...words.querySelectorAll('text, path')].filter((n) => n.getClientRects().length).map((n) => n.getBoundingClientRect());
+      for (const c of fieldCells) {
+        if (!c.isConnected) continue;
+        const b = c.getBoundingClientRect(), m = 8;
+        if (boxes.some((q) => b.left < q.right + m && b.right > q.left - m && b.top < q.bottom + m && b.bottom > q.top - m)) c.remove();
+      }
+    }
+  }
   return scene;
 }
 
@@ -763,7 +891,7 @@ function names(S) {
   if (H.own) {
     const pin = S.pins[H.own.pin[0]].find((q, i) => G.cells[H.own.pin[0]][5][i] === H.own.pin[1]);
     const [bx, by] = pin.head, D = S.D.near, [tu, tv] = H.own.to ?? [-0.72, -0.72];
-    mk(words, bx + H.own.at[0], by + H.own.at[1], 'Own fragment', 'healthy', { ...frag, anchor: H.own.anchor, to: [bx + D.rb * tu, by + D.rb * tv] });
+    if (!MOOD?.fewNames) mk(words, bx + H.own.at[0], by + H.own.at[1], 'Own fragment', 'healthy', { ...frag, anchor: H.own.anchor, to: [bx + D.rb * tu, by + D.rb * tv] });
   }
   // the cancer cell, alive and dying
   out.cancer = F.g(words);
@@ -772,6 +900,7 @@ function names(S) {
   const sqA = S.cPins[li].head, sqD = S.deadPins[li].head, D = S.D.near;
   out.otherA = two(words, sqA[0] + N.other.at[0], sqA[1] + N.other.at[1], 'Unfamiliar', 'fragment', 'virus', { ...frag, anchor: N.other.anchor, to: [sqA[0] + D.sq * 0.7, sqA[1] + D.sq * 0.9] });
   out.otherD = two(words, sqA[0] + N.other.at[0], sqA[1] + N.other.at[1], 'Unfamiliar', 'fragment', 'virus', { ...frag, anchor: N.other.anchor, to: [sqD[0] + D.sq * 0.7, sqD[1] + D.sq * 0.9] });
+  if (MOOD?.fewNames) { out.otherA.style.display = 'none'; out.otherD.style.display = 'none'; }
   out.remains = F.g(words);
   mk(out.remains, S.C.x + N.remains.at[0], S.C.y + N.remains.at[1], 'Remains of the cancer cell', 'cancer', { anchor: N.remains.anchor });
   return out;
