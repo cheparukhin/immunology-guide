@@ -45,6 +45,11 @@ const lerp = (a, b, k) => a + (b - a) * k;
 const angDiffDeg = (a, b) => ((((a - b) % 360) + 540) % 360) - 180;
 const lerpAng = (a, b, k) => a + angDiffDeg(b, a) * k;
 
+// prototype switch: ?x=1 larger docks and the own-fragment leader on the touched bead; 2 adds the perched cup; 3 adds a dashed ring
+const X = +new URLSearchParams(globalThis.location?.search || '').get('x') || 0;
+const XO = { 1: { k: 1.2 }, 2: { k: 1.2, perch: 1 }, 3: { k: 1.2, perch: 1, ring: 1 }, 4: { perch: 1, rb: 1.25 }, 5: { perch: 1, rb: 1.15 }, 6: { perch: 1, rb: 1.25, open: 10 }, 7: { perch: 1 }, 8: { k: 1.15, perch: 1, rb: 1.2, ring: 0, ringK: 2.8 }, 9: { k: 1.15, perch: 1, rb: 1.2, ringK: 2.8, ringLw: 0.2 } }[X] || {};
+const XK = XO.k || 1;
+
 const LAYOUTS = {
   desktop: { w: 1152, h: 680, from: 940, max: 1.2 },
   tablet: { w: 600, h: 760, max: 1.25 },
@@ -217,14 +222,16 @@ function dockedKiller(p, { x, y, r, on, pol, gap = GAP, emph = 'subject' }) {
  *                still open, clear of the bead, far from the rim (touching, unable to close)
  *   ring         the recognition ring's radius round the square
  */
-function dock(u) {
+function dock(u, perched = false, o = {}) {
   const sq = 0.8 * u, wi = sq + 0.07 * u, wo = wi + 0.3 * u, wf = 0.6 * u;
   const top = 1.05 * u, floor = top - 0.5 * u, headS = floor + sq;
-  const rb = 1.0 * u, h = Math.sqrt(rb * rb - wi * wi), headR = top + h;
+  const rb = (o.rb ?? 1.0) * u, h = Math.sqrt(rb * rb - wi * wi), headR = top + h;
   const cw = 0.3 * u, half = wi + cw / 2;
   const cupFit = headS + sq + 0.07 * u + cw / 2, arm = cupFit - top;
-  const cupOff = headR + rb + cw / 2 - 0.03 * u;
-  return { u, sq, wi, wo, wf, top, floor, headS, rb, headR, cw, half, arm, open: 40, openOff: 68, cupFit, cupOff, lw: Math.max(0.7, Math.min(1, u * 0.09)), ring: 3.2 * u };
+  // perched: the square cup, its arms parallel, stands on the bead's shoulders (the bead is wider than its mouth), daylight inside it
+  const pOpen = o.open ?? 0, tipX = wi + (arm - cw / 2) * Math.sin(pOpen * D2R), tipH = Math.sqrt(Math.max(0, rb * rb - tipX * tipX));
+  const cupOff = perched ? headR + tipH + arm * Math.cos(pOpen * D2R) : headR + rb + cw / 2 - 0.03 * u;
+  return { u, sq, wi, wo, wf, top, floor, headS, rb, headR, cw, half, arm, open: 40, openOff: perched ? pOpen : 68, cupFit, cupOff, lw: Math.max(0.7, Math.min(1, u * 0.09)), ring: (o.ringK ?? 3.2) * u };
 }
 
 /** an MHC class I holder at the membrane point (x, y), facing ang, holding a round bead ('r') or a square ('s') → { grp, head } */
@@ -468,7 +475,7 @@ const GEO = {
     names: {
       cls: 'fk-name', lh: 18,
       T1: { dx: -4, dy: -12, anchor: 'middle' },
-      healthy: { at: [1050, 226], anchor: 'middle', own: { pin: ['H1', -128], at: [-38, -24], anchor: 'end' } },
+      healthy: { at: [1050, 226], anchor: 'middle', own: { pin: ['H1', -128], at: [-38, -24], anchor: 'end' }, ownX: { pin: ['H1', 170], at: [8, -82], anchor: 'end', to: [0.25, -0.97] } },
       cancer: { dy: 30, anchor: 'middle' },
       other: { at: [32, 46], anchor: 'start' },
       remains: { at: [0, -80], anchor: 'middle' },
@@ -514,7 +521,7 @@ const GEO = {
     names: {
       cls: 'fk-name', lh: 18,
       T1: { dx: -4, dy: -8, anchor: 'middle' },
-      healthy: { at: [488, 136], anchor: 'middle', own: { pin: ['H1', -128], at: [-30, -14], anchor: 'end' } },
+      healthy: { at: [488, 136], anchor: 'middle', own: { pin: ['H1', -128], at: [-30, -14], anchor: 'end' }, ownX: { pin: ['H1', 170], at: [6, -56], anchor: 'end', to: [0.25, -0.97] } },
       cancer: { dy: 22, anchor: 'middle' },
       other: { at: [26, 36], anchor: 'start' },
       remains: { at: [0, -58], anchor: 'middle' },
@@ -667,7 +674,7 @@ function build(root, L, G) {
   const cLayer = F.g(root, { class: 'hh-cancer' });
   const tNear = F.g(root, { class: 'hh-near-t' });
   const front = F.g(root), words = F.g(root, { class: 'hh-names' });
-  const D = { near: dock(G.near.u), mid: dock(G.mid.u), far: dock(G.far.u) };
+  const D = { near: dock(G.near.u * XK, !!XO.perch, XO), mid: dock(G.mid.u, !!XO.perch, XO), far: dock(G.far.u, !!XO.perch, XO) };
 
   // ---- body cells, three planes; each near or mid one displays its own round fragments
   const cells = {}, pins = {};
@@ -720,7 +727,12 @@ function build(root, L, G) {
 
   // ---- the ring round the contact (cream: on this ground the T cell's own line would vanish)
   const ringAt = cPins[G.cPins.findIndex(([a]) => a === G.dock)].head;
-  const ring = F.recognition(front, { x: ringAt[0], y: ringAt[1], r: DN.ring, line: RING_INK, lw: Math.max(1.8, G.near.u * 0.27), chip: false });
+  const ring = F.recognition(front, { x: ringAt[0], y: ringAt[1], r: DN.ring, line: RING_INK, lw: Math.max(1.8, G.near.u * (XO.ringLw ?? (XO.ringK ? 0.27 : XK * 0.27))), chip: false });
+  // x=3: a dashed ring where the counter-case's cup is stopped on the healthy cell's own fragment
+  if (XO.ring) {
+    const hq = pins[G.pair[0]][0], hp = F.polar(hq.head[0], hq.head[1], DN.u * 0.75, hq.ang), r = DN.ring, n = 16, c = (2 * Math.PI * r) / n;
+    F.el('circle', { cx: fx(hp[0]), cy: fx(hp[1]), r: fx(r), fill: 'none', stroke: RING_INK, 'stroke-opacity': 0.62, 'stroke-width': fx(Math.max(1.5, G.near.u * XK * 0.2)), 'stroke-dasharray': `${fx(c * 0.55)} ${fx(c * 0.45)}`, class: 'hh-noring' }, front);
+  }
 
   // planes
   toward(layer.far, night, PLANE_T.far, { keep: 0.12 });
@@ -824,9 +836,10 @@ function names(S) {
   out.healthy = F.g(words);
   mk(out.healthy, H.at[0], H.at[1], 'Healthy cell', 'healthy', { anchor: H.anchor });
   if (H.own) {
-    const pin = S.pins[H.own.pin[0]].find((q, i) => G.cells[H.own.pin[0]][5][i] === H.own.pin[1]);
-    const [bx, by] = pin.head, D = S.D.near, [tu, tv] = H.own.to ?? [-0.72, -0.72];
-    mk(words, bx + H.own.at[0], by + H.own.at[1], 'Own fragment', 'healthy', { ...frag, anchor: H.own.anchor, to: [bx + D.rb * tu, by + D.rb * tv] });
+    const O = X && H.ownX ? H.ownX : H.own;
+    const pin = S.pins[O.pin[0]].find((q, i) => G.cells[O.pin[0]][5][i] === O.pin[1]);
+    const [bx, by] = pin.head, D = S.D.near, [tu, tv] = O.to ?? [-0.72, -0.72];
+    mk(words, bx + O.at[0], by + O.at[1], 'Own fragment', 'healthy', { ...frag, anchor: O.anchor, to: [bx + D.rb * tu, by + D.rb * tv] });
   }
   // the cancer cell, alive and dying
   out.cancer = F.g(words);
