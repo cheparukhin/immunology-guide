@@ -53,8 +53,8 @@ const LAYOUTS = {
 const STATES = ['patrol-hunter-approaches', 'still-recognition', 'recognition-ring', 'kill-apoptosis', 'clearance-fade'];
 const SEG = [3, 3.3, 3.3, 3.4];          // seconds from each moment to the next
 const SAY = [
-  'A killer T cell crawls on to the next cell it will touch, a cancer cell; another presses on a healthy cell’s own fragment and cannot close on it.',
-  'The T cell’s receptor has closed on an unfamiliar fragment displayed by the cancer cell.',
+  'A killer T cell crawls on to the next cell it will touch, a cancer cell; another presses on a healthy cell’s own fragment, which does not fit its receptor.',
+  'The T cell’s receptor fits an unfamiliar fragment displayed by the cancer cell.',
   'The T cell presses flat on the cancer cell and releases the contents of its granules into the gap at the contact.',
   'The T cell lets go unharmed. The cancer cell shrinks and dies by apoptosis.',
   'The cancer cell has broken into remains. The T cell checks the next cell and moves on.',
@@ -407,7 +407,7 @@ function field(p, cells) {
 /*
  * Per layout:
  *   near, mid, far  each plane's dock unit u, T-cell radius rt and receptor stalk tLen
- *   C               the cancer cell; cPins its holders [deg, 's' square | 'r' round]; dock the one T1 closes on
+ *   C               the cancer cell; cPins its holders [deg, 's' square | 'r' round]; dock the one T1's cup seats on
  *   cells           body cells: [plane, x, y, r, shape, holder angles]
  *   T               each T cell's plane and its poses at the five moments (and between them, keys at
  *                   t), each { on, ang, mode: 'off' | 'fit' | 'flat' } against a cell, { at: [x, y], pol }
@@ -634,7 +634,7 @@ export default async function mount(fig, ctx) {
   });
   const mq = matchMedia('(prefers-reduced-motion: reduce)');
   ctx.on(mq, 'change', () => { if (mq.matches && tl) cut(Math.min(4, Math.ceil(T - 1e-6))); });
-  // on arrival, once: the patrol comes upon the cancer cell and the cup closes
+  // on arrival, once: the patrol comes upon the cancer cell and the cup seats over the square
   if (!ctx.reducedMotion) ctx.onceVisible(() => { if (!tl && T < 1) run(T, 1); });
   else paintButton();
 
