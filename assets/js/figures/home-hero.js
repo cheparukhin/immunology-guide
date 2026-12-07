@@ -7,13 +7,13 @@
 //
 // Sand body cells recede in three planes (the near cells, one mid cell with a T cell of its own, one
 // far cell cut by a corner); each near or mid cell displays its own fragments on MHC class I holders:
-// small round beads. Killer T cells check them
-// by contact, pressing a square cup (the T-cell receptor) on each bead; a cup closes only on a fragment
-// that fits it, so on a bead it stops on the crown with its arms pushed wide open, nearly flat, far
-// from the holder, and the T cell moves on. One plum cancer cell, the subject, a step lighter than the
-// quieted sand cells, displays mostly its own round beads and three square, unfamiliar fragments:
-// there a cup closes all the way down onto the holder, and the recognition ring (cream, heavy: the T
-// cell's own line vanishes on this ground) marks the contact. Then the killer flattens on its target,
+// small round beads. Killer T cells check them by contact, pressing a square cup (the T-cell receptor)
+// on each bead; a cup seats only over a fragment that fits it. A bead is wider than a cup's mouth, so
+// the cup stands on the bead's shoulders, empty, daylight between its base and the bead, far from the
+// holder, and the T cell moves on. One plum cancer cell, the subject, a step lighter than the quieted
+// sand cells, displays mostly its own round beads and three square, unfamiliar fragments: there the
+// same cup goes down over the square onto the holder, and the recognition ring (cream: the T cell's
+// own line vanishes on this ground) marks the contact. Then the killer flattens on its target,
 // its granules gather at the contact and two fuse with the membrane, releasing their contents as a
 // few dots that cross the gap inside the ring; it lets go whole, with four granules of six, and the
 // cancer cell shrinks, blebs and breaks into membrane-wrapped remains while the patrol goes on. Only
@@ -44,11 +44,6 @@ const fx = (v) => Math.round(v * 100) / 100;
 const lerp = (a, b, k) => a + (b - a) * k;
 const angDiffDeg = (a, b) => ((((a - b) % 360) + 540) % 360) - 180;
 const lerpAng = (a, b, k) => a + angDiffDeg(b, a) * k;
-
-// prototype switch: ?x=1 larger docks and the own-fragment leader on the touched bead; 2 adds the perched cup; 3 adds a dashed ring
-const X = +new URLSearchParams(globalThis.location?.search || '').get('x') || 0;
-const XO = { 1: { k: 1.2 }, 2: { k: 1.2, perch: 1 }, 3: { k: 1.2, perch: 1, ring: 1 }, 4: { perch: 1, rb: 1.25 }, 5: { perch: 1, rb: 1.15 }, 6: { perch: 1, rb: 1.25, open: 10 }, 7: { perch: 1 }, 8: { k: 1.15, perch: 1, rb: 1.2, ring: 0, ringK: 2.8 }, 9: { k: 1.15, perch: 1, rb: 1.2, ringK: 2.8, ringLw: 0.2 } }[X] || {};
-const XK = XO.k || 1;
 
 const LAYOUTS = {
   desktop: { w: 1152, h: 680, from: 940, max: 1.2 },
@@ -208,30 +203,27 @@ function dockedKiller(p, { x, y, r, on, pol, gap = GAP, emph = 'subject' }) {
  *   wf, wo       the block's half-width at its foot and at its top; top its height; wi the socket's
  *                inner half-width, floor its floor
  *   sq, headS    the square's half-side and its centre (it stands on the socket's floor)
- *   rb, headR    the round bead's radius (wider than the whole cup) and its centre: it rests on the
- *                socket's rim
+ *   rb, headR    the round bead's radius (1.2 u against the 0.87 u half-width of a cup's mouth, so that
+ *                it is plainly too wide to go into one) and its centre: it rests on the socket's rim
  *   cw, half     the cup's stroke and centre-line half-width; its inner edges line up with the socket's
  *   arm          the cup's depth from its base's centre line to the arms' tips
- *   open         how far (deg) each arm leans out on a receptor that is touching nothing
- *   openOff      how far each arm is pushed out while the cup presses on a bead: wide, nearly flat, so
- *                that a cup that has not closed cannot be taken for one that has (a cup closes only on
- *                a fragment that fits it)
- *   cupFit       where the cup's base stands when it has closed over a square: its arms' tips on the
+ *   open         how far (deg) each arm leans out on a receptor that is touching nothing; pressed on a
+ *                fragment the arms stand parallel, so the cup is the same square cup at every contact
+ *   cupFit       where the cup's base stands when it has seated over a square: its arms' tips on the
  *                socket's rim, so cup and holder enclose the square
- *   cupOff       where it stands when it presses on a bead: its base on the bead's crown, its arms
- *                still open, clear of the bead, far from the rim (touching, unable to close)
+ *   cupOff       where it stands when it presses on a bead: its arms' tips on the bead's shoulders (the
+ *                bead goes as far into the cup's mouth as into the holder's socket), the cup empty, far
+ *                from the holder (touching, unable to seat)
  *   ring         the recognition ring's radius round the square
  */
-function dock(u, perched = false, o = {}) {
+function dock(u) {
   const sq = 0.8 * u, wi = sq + 0.07 * u, wo = wi + 0.3 * u, wf = 0.6 * u;
   const top = 1.05 * u, floor = top - 0.5 * u, headS = floor + sq;
-  const rb = (o.rb ?? 1.0) * u, h = Math.sqrt(rb * rb - wi * wi), headR = top + h;
+  const rb = 1.2 * u, h = Math.sqrt(rb * rb - wi * wi), headR = top + h;
   const cw = 0.3 * u, half = wi + cw / 2;
   const cupFit = headS + sq + 0.07 * u + cw / 2, arm = cupFit - top;
-  // perched: the square cup, its arms parallel, stands on the bead's shoulders (the bead is wider than its mouth), daylight inside it
-  const pOpen = o.open ?? 0, tipX = wi + (arm - cw / 2) * Math.sin(pOpen * D2R), tipH = Math.sqrt(Math.max(0, rb * rb - tipX * tipX));
-  const cupOff = perched ? headR + tipH + arm * Math.cos(pOpen * D2R) : headR + rb + cw / 2 - 0.03 * u;
-  return { u, sq, wi, wo, wf, top, floor, headS, rb, headR, cw, half, arm, open: 40, openOff: perched ? pOpen : 68, cupFit, cupOff, lw: Math.max(0.7, Math.min(1, u * 0.09)), ring: (o.ringK ?? 3.2) * u };
+  const cupOff = headR + h + arm;
+  return { u, sq, wi, wo, wf, top, floor, headS, rb, headR, cw, half, arm, open: 40, cupFit, cupOff, lw: Math.max(0.7, Math.min(1, u * 0.09)), ring: 2.8 * u };
 }
 
 /** an MHC class I holder at the membrane point (x, y), facing ang, holding a round bead ('r') or a square ('s') → { grp, head } */
@@ -259,7 +251,6 @@ function holder(p, { x, y, ang, D, kind = 'r' }) {
  * moves and reshapes it in place (the kit's grammar: cellBody, solid; the light stays upper left):
  *   x, y, pol   its centre and the way it faces (deg: its front, or the cell it presses on)
  *   dk          0 crawling (receptors spread round it), 1 docked (one receptor along pol, full size)
- *   close       the docked receptor's cup: 0 open (on a bead, or crawling), 1 closed over a square
  *   flat, Rf    0 round (the kit's crawling outline), 1 the outline Rf (pressed flat on a target)
  *   g           its granules: 0 clustered behind the nucleus (not aimed at anything), 1 gathered at the face
  *   fuse, gone  two granules fused with the membrane as domes open to the gap, their contents dots
@@ -311,7 +302,7 @@ function tRig(p, { r, D, tLen, rec = true }) {
     const m = Math.hypot(tx, ty) || 1, nx = ty / m, ny = -tx / m;
     return [rr * Math.cos(a) + nx * out, rr * Math.sin(a) + ny * out, Math.atan2(ny, nx) / D2R];
   }
-  // the cup: its base across the stalk's end, its arms leaning out by `open` degrees (0: closed, parallel)
+  // the cup: its base across the stalk's end, its arms leaning out by `open` degrees (0: parallel, the square cup)
   function cup(rc, x, y, ang, len, k, open) {
     const [x2, y2] = F.polar(x, y, len, ang), half = D.half * k, arm = D.arm * k;
     const a1 = F.polar(x2, y2, half, ang - 90), a2 = F.polar(x2, y2, half, ang + 90);
@@ -364,7 +355,7 @@ function tRig(p, { r, D, tLen, rec = true }) {
         const [qx, qy, qn] = edgeAt(R, pol + o, -0.6);
         if (i === 0) {
           const ang = lerpAng(qn, pol, dk), k = lerp(0.74, 1, dk), len = lerp(tLen * 0.8, len0, dk);
-          cup(rc, qx, qy, ang, len, k, lerp(D.open, D.openOff, dk) * (1 - (pose.close ?? 0)));
+          cup(rc, qx, qy, ang, len, k, D.open * (1 - dk));
         } else cup(rc, qx, qy, qn, tLen * lerp(0.8, 1.2, f), 0.74, D.open);
       });
     }
@@ -429,7 +420,7 @@ function field(p, cells) {
  */
 const GEO = {
   desktop: {
-    near: { u: 10.5, rt: 40, tLen: 12 }, mid: { u: 6.4, rt: 24, tLen: 7 }, far: { u: 4, rt: 15, tLen: 4.5 },
+    near: { u: 12.1, rt: 40, tLen: 12 }, mid: { u: 6.4, rt: 24, tLen: 7 }, far: { u: 4, rt: 15, tLen: 4.5 },
     C: { x: 850, y: 372, r: 100, seed: 5, nuc: [0.2, 0.16] },
     cPins: [[-152, 's'], [-114, 'r'], [-62, 'r'], [-8, 'r'], [30, 's'], [84, 'r'], [138, 's'], [174, 'r']],
     dock: -152, label: 30,
@@ -460,7 +451,7 @@ const GEO = {
         [2.08, { on: 'C', ang: -152, mode: 'flat' }], [2.55, { off: 'C', ang: -152, back: 0.5, side: [-24, 44], pol: 100 }],
         [3.1, { off: 'C', ang: -152, back: 0.5, side: [-24, 44], pol: 100 }], [3.85, { on: 'H3', ang: -100, mode: 'off' }],
       ] },
-      // it stays pressed on H1's own fragment, its cup open, from first to last: the counter-case stands
+      // it stays pressed on H1's own fragment, its cup stopped on the bead, from first to last: the counter-case stands
       // beside the event throughout, and no T cell crosses a name on its way elsewhere
       T2: { plane: 'near', keys: [
         [0, { on: 'H1', ang: 170, mode: 'off' }], [4, { on: 'H1', ang: 170, mode: 'off' }],
@@ -475,7 +466,7 @@ const GEO = {
     names: {
       cls: 'fk-name', lh: 18,
       T1: { dx: -4, dy: -12, anchor: 'middle' },
-      healthy: { at: [1050, 226], anchor: 'middle', own: { pin: ['H1', -128], at: [-38, -24], anchor: 'end' }, ownX: { pin: ['H1', 170], at: [8, -82], anchor: 'end', to: [0.25, -0.97] } },
+      healthy: { at: [1050, 226], anchor: 'middle', own: { pin: ['H1', 170], at: [8, -82], anchor: 'end', to: [0.25, -0.97] } },
       cancer: { dy: 30, anchor: 'middle' },
       other: { at: [32, 46], anchor: 'start' },
       remains: { at: [0, -80], anchor: 'middle' },
@@ -483,7 +474,7 @@ const GEO = {
   },
   // the scene in a band 600 × 400 over the words (from y 424)
   tablet: {
-    near: { u: 7, rt: 26, tLen: 8 }, mid: { u: 4.6, rt: 17, tLen: 5 }, far: { u: 3, rt: 11, tLen: 3.5 },
+    near: { u: 8, rt: 26, tLen: 8 }, mid: { u: 4.6, rt: 17, tLen: 5 }, far: { u: 3, rt: 11, tLen: 3.5 },
     C: { x: 336, y: 226, r: 66, seed: 5, nuc: [0.2, 0.16] },
     cPins: [[-152, 's'], [-114, 'r'], [-62, 'r'], [-8, 'r'], [30, 's'], [84, 'r'], [138, 's'], [174, 'r']],
     dock: -152, label: 30,
@@ -521,7 +512,7 @@ const GEO = {
     names: {
       cls: 'fk-name', lh: 18,
       T1: { dx: -4, dy: -8, anchor: 'middle' },
-      healthy: { at: [488, 136], anchor: 'middle', own: { pin: ['H1', -128], at: [-30, -14], anchor: 'end' }, ownX: { pin: ['H1', 170], at: [6, -56], anchor: 'end', to: [0.25, -0.97] } },
+      healthy: { at: [488, 136], anchor: 'middle', own: { pin: ['H1', 170], at: [6, -56], anchor: 'end', to: [0.25, -0.97] } },
       cancer: { dy: 22, anchor: 'middle' },
       other: { at: [26, 36], anchor: 'start' },
       remains: { at: [0, -58], anchor: 'middle' },
@@ -532,7 +523,7 @@ const GEO = {
   // left of the cancer cell, a healthy cell cut by the left edge for T1's next check, a mid and a far
   // cell for depth, nothing piled at the top left
   compact: {
-    near: { u: 6.4, rt: 24, tLen: 7 }, mid: { u: 4.2, rt: 16, tLen: 5 }, far: { u: 3, rt: 11, tLen: 3.5 },
+    near: { u: 7.4, rt: 24, tLen: 7 }, mid: { u: 4.2, rt: 16, tLen: 5 }, far: { u: 3, rt: 11, tLen: 3.5 },
     C: { x: 214, y: 250, r: 58, seed: 5, nuc: [0.2, 0.16] },
     cPins: [[-152, 's'], [-114, 'r'], [-62, 'r'], [-8, 'r'], [30, 's'], [84, 'r'], [138, 's'], [174, 'r']],
     dock: -152, label: 30,
@@ -674,7 +665,7 @@ function build(root, L, G) {
   const cLayer = F.g(root, { class: 'hh-cancer' });
   const tNear = F.g(root, { class: 'hh-near-t' });
   const front = F.g(root), words = F.g(root, { class: 'hh-names' });
-  const D = { near: dock(G.near.u * XK, !!XO.perch, XO), mid: dock(G.mid.u, !!XO.perch, XO), far: dock(G.far.u, !!XO.perch, XO) };
+  const D = { near: dock(G.near.u), mid: dock(G.mid.u), far: dock(G.far.u) };
 
   // ---- body cells, three planes; each near or mid one displays its own round fragments
   const cells = {}, pins = {};
@@ -727,12 +718,7 @@ function build(root, L, G) {
 
   // ---- the ring round the contact (cream: on this ground the T cell's own line would vanish)
   const ringAt = cPins[G.cPins.findIndex(([a]) => a === G.dock)].head;
-  const ring = F.recognition(front, { x: ringAt[0], y: ringAt[1], r: DN.ring, line: RING_INK, lw: Math.max(1.8, G.near.u * (XO.ringLw ?? (XO.ringK ? 0.27 : XK * 0.27))), chip: false });
-  // x=3: a dashed ring where the counter-case's cup is stopped on the healthy cell's own fragment
-  if (XO.ring) {
-    const hq = pins[G.pair[0]][0], hp = F.polar(hq.head[0], hq.head[1], DN.u * 0.75, hq.ang), r = DN.ring, n = 16, c = (2 * Math.PI * r) / n;
-    F.el('circle', { cx: fx(hp[0]), cy: fx(hp[1]), r: fx(r), fill: 'none', stroke: RING_INK, 'stroke-opacity': 0.62, 'stroke-width': fx(Math.max(1.5, G.near.u * XK * 0.2)), 'stroke-dasharray': `${fx(c * 0.55)} ${fx(c * 0.45)}`, class: 'hh-noring' }, front);
-  }
+  const ring = F.recognition(front, { x: ringAt[0], y: ringAt[1], r: DN.ring, line: RING_INK, lw: Math.max(1.8, G.near.u * 0.17), chip: false });
 
   // planes
   toward(layer.far, night, PLANE_T.far, { keep: 0.12 });
@@ -756,18 +742,18 @@ function plum(node) {
 }
 
 // ---------------------------------------------------------------- poses
-/** a pose spec resolved to { x, y, pol, dk, flat, on, ang, reach } for T cell `id` */
+/** a pose spec resolved to { x, y, pol, dk, flat, on, ang, reach } for T cell `id` (reach: where its cup's base stands, seated or on a bead) */
 function resolve(S, id, spec) {
   const t = S.T[id], D = t.D, rt = t.pl.rt, front = t.rig.front;
-  if (spec.at) return { x: spec.at[0], y: spec.at[1], pol: spec.pol, dk: 0, flat: 0, close: 0 };
+  if (spec.at) return { x: spec.at[0], y: spec.at[1], pol: spec.pol, dk: 0, flat: 0 };
   if (spec.off) {
     const base = resolve(S, id, { on: spec.off, ang: spec.ang, mode: 'fit' });
     const n = (base.pol + 180) * D2R, b = rt * spec.back, [sx, sy] = spec.side ?? [0, 0];
-    return { x: base.x + Math.cos(n) * b + sx, y: base.y + Math.sin(n) * b + sy, pol: spec.pol, dk: 0, flat: 0, close: 0 };
+    return { x: base.x + Math.cos(n) * b + sx, y: base.y + Math.sin(n) * b + sy, pol: spec.pol, dk: 0, flat: 0 };
   }
-  if (spec.mode === 'flat') { const f = t.flat; return { x: f.x, y: f.y, pol: f.pol, dk: 1, flat: 1, close: 1, len: f.len, on: spec.on, ang: spec.ang }; }
-  const fit = spec.mode === 'fit', reach = fit ? D.cupFit : D.cupOff;
-  return { ...dockAt(S, spec.on, spec.ang, reach, t.pl.tLen, front), dk: 1, flat: 0, close: fit ? 1 : 0, on: spec.on, ang: spec.ang, reach };
+  if (spec.mode === 'flat') { const f = t.flat; return { x: f.x, y: f.y, pol: f.pol, dk: 1, flat: 1, len: f.len, on: spec.on, ang: spec.ang }; }
+  const reach = spec.mode === 'fit' ? D.cupFit : D.cupOff;
+  return { ...dockAt(S, spec.on, spec.ang, reach, t.pl.tLen, front), dk: 1, flat: 0, on: spec.on, ang: spec.ang, reach };
 }
 function dockAt(S, on, ang, reach, tLen, front) {
   const [px, py, nd] = S.cells[on].edge(ang, 0.4), d = reach + tLen + front - 0.6;
@@ -784,9 +770,9 @@ function poseAt(S, id, t) {
   const a = resolve(S, id, A), b = resolve(S, id, B);
   if (a.on && a.on === b.on && !a.flat && !b.flat) {
     const tt = S.T[id];
-    return { ...dockAt(S, a.on, lerpAng(a.ang, b.ang, u), lerp(a.reach, b.reach, u), tt.pl.tLen, tt.rig.front), dk: 1, flat: 0, close: lerp(a.close, b.close, u) };
+    return { ...dockAt(S, a.on, lerpAng(a.ang, b.ang, u), lerp(a.reach, b.reach, u), tt.pl.tLen, tt.rig.front), dk: 1, flat: 0 };
   }
-  return { x: lerp(a.x, b.x, u), y: lerp(a.y, b.y, u), pol: lerpAng(a.pol, b.pol, u), dk: lerp(a.dk, b.dk, u), flat: lerp(a.flat, b.flat, u), close: lerp(a.close, b.close, u), len: lerp(a.len ?? 1, b.len ?? 1, u) };
+  return { x: lerp(a.x, b.x, u), y: lerp(a.y, b.y, u), pol: lerpAng(a.pol, b.pol, u), dk: lerp(a.dk, b.dk, u), flat: lerp(a.flat, b.flat, u), len: lerp(a.len ?? 1, b.len ?? 1, u) };
 }
 /** a value keyed in time: [[t, v], ...], eased between keys */
 function keyed(keys, t) {
@@ -836,10 +822,9 @@ function names(S) {
   out.healthy = F.g(words);
   mk(out.healthy, H.at[0], H.at[1], 'Healthy cell', 'healthy', { anchor: H.anchor });
   if (H.own) {
-    const O = X && H.ownX ? H.ownX : H.own;
-    const pin = S.pins[O.pin[0]].find((q, i) => G.cells[O.pin[0]][5][i] === O.pin[1]);
-    const [bx, by] = pin.head, D = S.D.near, [tu, tv] = O.to ?? [-0.72, -0.72];
-    mk(words, bx + O.at[0], by + O.at[1], 'Own fragment', 'healthy', { ...frag, anchor: O.anchor, to: [bx + D.rb * tu, by + D.rb * tv] });
+    const pin = S.pins[H.own.pin[0]].find((q, i) => G.cells[H.own.pin[0]][5][i] === H.own.pin[1]);
+    const [bx, by] = pin.head, D = S.D.near, [tu, tv] = H.own.to ?? [-0.72, -0.72];
+    mk(words, bx + H.own.at[0], by + H.own.at[1], 'Own fragment', 'healthy', { ...frag, anchor: H.own.anchor, to: [bx + D.rb * tu, by + D.rb * tv] });
   }
   // the cancer cell, alive and dying
   out.cancer = F.g(words);
