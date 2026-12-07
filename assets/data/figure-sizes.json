@@ -351,15 +351,15 @@
   },
   "ch06-typo-to-target": {
     "desktop": {
-      "aspect": 1.7778,
+      "aspect": 1.7455,
       "extra": 94
     },
     "mobile": {
-      "aspect": 0.4878,
+      "aspect": 0.4432,
       "extra": 122
     },
     "tablet": {
-      "aspect": 1.7778,
+      "aspect": 0.7692,
       "extra": 98
     }
   },

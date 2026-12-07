@@ -391,7 +391,7 @@ Cancer cells are mostly, but not entirely, self. A small minority of their mutat
 title: From typo to target
 goal: After using this, the reader understands that a mutation becomes visible to a T cell only if it clears five hurdles in turn — and that the third hurdle, display by one of the patient's own HLA molecules, is decided by what that patient inherited, not by the tumor.
 kind: stepper
-stage: dark
+stage: focus
 spec: |
   SHARED PLATFORM (figure audit §2 E/F/L, §4). Built in the same task as ch04-peptide-plus-groove — step 4 here is
   that figure applied to a real patient — and it uses the art library's `mhc1({ peptide })` cups and `mhcGroove`
@@ -482,9 +482,9 @@ steps:
   1. In this tumor, one base of the KRAS gene has changed: its twelfth codon reads GAT instead of GGT.
   2. The cell's ribosomes read the changed codon and put aspartic acid (D) where glycine (G) belongs. The protein is locked in its active ("on") state and drives the cancer, so the cancer keeps making it.
   3. Like every protein, KRAS is eventually degraded by the proteasome. Most of the resulting peptides are broken down further, but one nine-amino-acid peptide, GADGVGKSA in the one-letter code, carries the change.
-  4. Whether it is displayed depends on the patient's HLA molecules. One of Patient A's six, HLA-C*08:02, binds this peptide tightly and carries it to the surface. Switch to Patient B: none of their six peptide-binding grooves binds this peptide well enough to display it, and the mutation stays invisible.
-  5. In Patient A, a passing T cell ignores the normal peptide on healthy cells and stops at the mutant one, which is now a target.
-  6. In 2016, T cells like these shrank all seven lung metastases of a woman with colorectal cancer. One grew back, its cells missing the chromosome that carries HLA-C*08:02, so the peptide could no longer pass hurdle 3. Now send the other typos through the five hurdles and see where each one stops.
+  4. Whether it is displayed depends on the patient's HLA molecules. Each person has up to six class I types; one of Patient A's, HLA-C*08:02, binds this peptide tightly and carries it to the surface. Switch to Patient B: none of their peptide-binding grooves binds this peptide well enough to display it, and the mutation stays invisible.
+  5. In Patient A, a passing T cell ignores the normal self peptides on healthy cells and stops at the mutant peptide, which is now a target.
+  6. In 2016, T cells like these shrank all seven lung metastases of a woman with colorectal cancer. One grew back, its cells missing the chromosome copy that carries HLA-C*08:02, so the peptide could no longer pass hurdle 3. Now send the other typos through the five hurdles and see where each one stops.
 alt: A step-by-step view of one mutation, KRAS G12D, from a changed DNA base to a changed protein, a peptide nine amino acids long, display on an HLA molecule and recognition by a T cell. A switch shows that the peptide is displayed in a patient who carries HLA-C*08:02 but not in a patient whose grooves cannot bind it. The reader can then send other typos down the same five gates — changing the protein, being made, being displayed, looking new, and meeting a matching T cell — and see where each one stops. A scoreboard shows that of 100 protein-changing mutations, about two are recognized by the patient's own T cells.
 :::
 
