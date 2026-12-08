@@ -1,6 +1,6 @@
 # Chapter 9: Therapeutic Antibodies — prose review
 
-Gemini 4 Neon (XHigh), reviewing this chapter on its own for language and legibility. The text below is the reviewer's, unedited. How the review was run, and what to keep in mind when using it, is in [PROSE-REVIEW-NEON.md](../aggregate/PROSE-REVIEW-NEON.md).
+Gemini 4 Neon (XHigh), reviewing this chapter on its own for language and legibility. The assessment and findings are the reviewer's, unedited; the last section, Verification, is a separate check of each finding against the guide's text. How the review was run, and what to keep in mind when using it, is in [PROSE-REVIEW-NEON.md](../aggregate/PROSE-REVIEW-NEON.md).
 
 ## Assessment
 
@@ -141,3 +141,47 @@ Keep the "only bind" spine and closing "From borrowing to building" synthesis; t
 **Problem:** "Outlive it" literally says that the new treatment lived longer than platinum chemotherapy, rather than that patients lived longer on the new treatment.
 **Recommendation:** Replace "outlive it" with phrasing about patient survival.
 **Suggested wording:** In untreated advanced bladder cancer, enfortumab vedotin plus the checkpoint inhibitor pembrolizumab became the first regimen without platinum chemotherapy to beat it on survival.
+
+## Verification
+
+Each finding above was checked against the chapter's source by Claude (Fable 5.2), which also searched the earlier chapters and read the figure specifications that the reviewer could not see. A finding is **confirmed** when the problem exists as described, **partly** true when there is a real point that is overstated or misdescribed, and **rejected** when the claim is wrong about the text or conflicts with [STYLE.md](../STYLE.md). Severity is the checker's own: high means a first-time reader of the main text is likely to lose the thread, medium means friction, low means polish. "Fix it?" says whether the change is worth making; "Reviewer's fix" says whether the reviewer's recommendation or wording can be applied nearly as given. Line numbers are those of the draft. How the check was run, and the totals, are in [PROSE-REVIEW-NEON.md](../aggregate/PROSE-REVIEW-NEON.md).
+
+Of 15 findings checked, 7 are confirmed, 8 partly true and 0 rejected.
+
+| Finding | Verdict | Severity (Neon → checked) | Fix it? | Reviewer's fix |
+|---|---|---|---|---|
+| C09-01 | partly | high → low | optional | needs rework |
+| C09-02 | partly | high → medium | yes | needs rework |
+| C09-03 | confirmed | high → medium | yes | usable |
+| C09-04 | confirmed | high → low | yes | usable |
+| C09-05 | partly | medium → low | optional | needs rework |
+| C09-06 | partly | medium → medium | yes | usable |
+| C09-07 | partly | medium → low | optional | needs rework |
+| C09-08 | partly | medium → low | optional | needs rework |
+| C09-09 | confirmed | medium → low | yes | usable |
+| C09-10 | confirmed | medium → low | optional | needs rework |
+| C09-11 | partly | medium → low | optional | needs rework |
+| C09-12 | confirmed | medium → low | yes | needs rework |
+| C09-13 | partly | low → low | optional | needs rework |
+| C09-14 | confirmed | low → low | optional | usable |
+| C09-15 | confirmed | low → low | yes | usable |
+
+- **C09-01.** Heavy and light chains are introduced in Chapter 3's main text (draft line 47, glossary-marked, with a figure) and used throughout it; the terms list missed them. Chapter 9 line 29 reuses them six chapters later without a reminder, in a paragraph of eight anatomical terms. A one-clause reminder is reasonable. The suggested wording drops the gloss 'the part that differs from one antibody to the next'; keep it.
+- **C09-02.** Phase 3 trial and accelerated approval are defined in always-visible Interlude callouts (interlude lines 88, 291). Real gaps: 'alive without progression' (line 248) against 'alive without cancer growth' (line 153), with progression-free survival glossed only in a Chapter 8 box; 'first-line' and 'checkpoint-inhibitor maintenance' (line 250) unglossed. Align and gloss those. Cutting the approval dates and the company-reported result removes facts the guide reports on purpose.
+- **C09-03.** Line 157 names triple-negative breast cancer; its only definition is the last line of the Field guide deep-dive (line 373). Earlier chapters mention it once, in a Chapter 3 box. Hormone receptors are never introduced, so 'hormone-sensitive' in the clinic callout (line 393) is also bare. It is a passing mention, so medium, not high. The suggested clause repeats the box's own claim and adds nothing new.
+- **C09-04.** Main text line 35 says only that names chosen since 2017 leave the source out. The retirement of -mab in October 2021 is stated only in the deep-dive at lines 66-79, yet the takeaway at line 430 repeats it. The box's visible title announces the fact and the takeaway reads clearly alone, so low, not high. Either proposed fix works; the added sentence would restate the box's fact.
+- **C09-05.** Leukemia is not new: Chapter 6 main text (line 25) groups leukemias, lymphomas and myeloma as blood cancers and contrasts them with solid tumors, and the Interlude (lines 97-99) pairs B-cell leukemia with CD19. That was three chapters back, so a few words calling the three diseases blood cancers before 'Solid tumors were harder' (line 250) would help. Defining leukemia is unnecessary, and 'fast-growing' would be a new claim.
+- **C09-06.** Line 248 calls BCMA 'a protein on myeloma cells' and reports infection deaths without a cause. Line 384 does give the cause in general terms (drugs that deplete cancerous plasma cells deplete healthy ones, followed by teclistamab's infection rates), so 'never states' is overstated. It also sits loosely against line 119, where rituximab spares plasma cells. Adding 'and healthy plasma cells' at line 248 matches the chapter's glossary entry.
+- **C09-07.** Tebentafusp does appear at line 250, before its subsection at line 266, and 'antibody-based engager' is used in between, before the TCR-based design is explained. Removing the sentence would strand 'the first for a more common cancer' and make tarlatamab look like the first solid-tumor engager; a short pointer is sounder. The naming-box point fails: engagers were introduced in Chapter 7 (line 367) and the Interlude (line 105).
+- **C09-08.** EGFR (line 89), VEGF (line 125) and BCMA (line 248) are never expanded, but each has a functional gloss at first use, as do HER2, CD20 and DLL3; expanding VEGF and BCMA adds words without explaining anything. EGFR is the useful case: 'growth factor' first appears in the figure caption at line 108, while the main text says only 'outside signals'. Expand EGFR alone.
+- **C09-09.** Line 15: 'themselves' follows 'free T cells to act', so the first reading attaches it to the T cells. The preceding paragraph and Chapter 8 let the reader recover at once, hence low. The suggested wording moves the clause to the antibodies, adds no claim and fits the sentence; its 'do no damage themselves, but bind' contrast is informative, not a mannerism.
+- **C09-10.** Line 33 names phage display with only 'selected from vast libraries of human antibody fragments'; phages are explained only in the glossary entry, and no earlier chapter mentions them. It is not used again, so the cost is small. '2002 and 2006' is unattributed. The phage clause matches the glossary; 'respectively' asserts a method-to-year mapping the text does not state and needs checking against source 3.
+- **C09-11.** Four small points; no density problem. Take two: 'on average' in the DAR definition at line 151 (the glossary already says average), and the quiz at lines 415-418, whose stem says trastuzumab deruxtecan and whose options say T-DXd. Brand names follow every drug's first mention in this chapter and the abbreviations are used afterwards, so thinning them is wrong. The charge explanation would add a general claim about membranes.
+- **C09-12.** Line 134, inside a deep-dive: 'In these mice' grammatically covers both clauses, so the Fc-disabled antibodies seem to have been tested in the mice lacking the receptors. The ambiguity is real but confined to an optional box. The suggested wording says those antibodies were tested 'in normal mice', which the guide does not state; check that against source 12, or split the sentence without naming the mice.
+- **C09-13.** The count is as stated: the subtitle (line 4) says five ways, and line 15 calls checkpoint inhibitors 'one answer' before listing this chapter's five. Only a reader counting across chapters notices; the chapter itself is consistent. The suggested subtitle is heavier, and 'direct' does not suit bevacizumab, which 'never binds a cancer cell' (line 125). Leave it, or find a lighter wording.
+- **C09-14.** Line 117 uses 'cytotoxic granules' unglossed; '(cell-killing)' comes at line 141. The reader met cytotoxic granules in Chapter 5's main text (line 113, glossed as vesicles of toxic proteins) and 'cytotoxicity' in Chapter 3's ADCC, so nothing is lost. Moving the gloss to line 117 is harmless; leaving it at the ADC, where the word first describes a drug, is equally defensible.
+- **C09-15.** Line 375, in the Field guide deep-dive: 'the first treatment without platinum chemotherapy to outlive it' makes the treatment, not the patients, outlive chemotherapy. The suggested wording fixes this with no new claim; the next sentence already gives the survival figures. 'Regimen' appears nowhere in the earlier chapters, so 'treatment' can stay.
+
+### On the assessment
+
+The priorities hold in part: triple-negative breast cancer, the box-only takeaway, the BCMA link and the two ambiguous sentences are real, but heavy and light chains (Chapter 3) and leukemia (Chapter 6) were introduced earlier, and cutting the tebentafusp sentence and the dated trial results is not supported. The 3/5 for introduction of terms is too harsh, since three of its listed gaps come from the incomplete terms list; 4/5 fits. The other three scores are fair.

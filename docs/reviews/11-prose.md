@@ -1,6 +1,6 @@
 # Chapter 11: Cancer Vaccines and Oncolytic Viruses — prose review
 
-Gemini 4 Neon (XHigh), reviewing this chapter on its own for language and legibility. The text below is the reviewer's, unedited. How the review was run, and what to keep in mind when using it, is in [PROSE-REVIEW-NEON.md](../aggregate/PROSE-REVIEW-NEON.md).
+Gemini 4 Neon (XHigh), reviewing this chapter on its own for language and legibility. The assessment and findings are the reviewer's, unedited; the last section, Verification, is a separate check of each finding against the guide's text. How the review was run, and what to keep in mind when using it, is in [PROSE-REVIEW-NEON.md](../aggregate/PROSE-REVIEW-NEON.md).
 
 ## Assessment
 
@@ -152,3 +152,49 @@ Keep the MHC II/antibody versus MHC I/killer-T-cell framework in `Two very diffe
 **Quote:** "a herpes simplex (cold-sore) virus engineered to replicate in tumors and make GM-CSF, a signaling protein that attracts dendritic cells."
 **Problem:** Several parenthetical abbreviations and labels—`(HBV)`, `(HBsAg)`, `(germline)` in Step 1 (which also adds comma clutter), `(intismeran autogene)`, and `attenuated`—are introduced once in the main text and never reused. Meanwhile, `GM-CSF` is used three times without ever being spelled out (though its role is explained cleanly), and `WHO` is never spelled out.
 **Recommendation:** Drop abbreviations and specialist labels that the main text never reuses (`HBV`, `HBsAg`, `germline` in Step 1, `attenuated` where `"weakened"` suffices, and optionally the unused generic names in Step 3), spell out `World Health Organization (WHO)` on first use, and decide whether `GM-CSF` needs its name glossed or just its plain functional description.
+
+## Verification
+
+Each finding above was checked against the chapter's source by Claude (Fable 5.2), which also searched the earlier chapters and read the figure specifications that the reviewer could not see. A finding is **confirmed** when the problem exists as described, **partly** true when there is a real point that is overstated or misdescribed, and **rejected** when the claim is wrong about the text or conflicts with [STYLE.md](../STYLE.md). Severity is the checker's own: high means a first-time reader of the main text is likely to lose the thread, medium means friction, low means polish. "Fix it?" says whether the change is worth making; "Reviewer's fix" says whether the reviewer's recommendation or wording can be applied nearly as given. Line numbers are those of the draft. How the check was run, and the totals, are in [PROSE-REVIEW-NEON.md](../aggregate/PROSE-REVIEW-NEON.md).
+
+Of 16 findings checked, 8 are confirmed, 8 partly true and 0 rejected.
+
+| Finding | Verdict | Severity (Neon → checked) | Fix it? | Reviewer's fix |
+|---|---|---|---|---|
+| C11-01 | confirmed | high → medium | yes | usable |
+| C11-02 | partly | high → medium | yes | usable |
+| C11-03 | partly | medium → low | yes | usable |
+| C11-04 | confirmed | medium → medium | yes | needs rework |
+| C11-05 | partly | medium → low | optional | needs rework |
+| C11-06 | confirmed | medium → low | yes | needs rework |
+| C11-07 | confirmed | medium → low | yes | needs rework |
+| C11-08 | partly | medium → low | optional | needs rework |
+| C11-09 | partly | medium → low | optional | needs rework |
+| C11-10 | partly | medium → low | optional | needs rework |
+| C11-11 | confirmed | medium → medium | yes | usable |
+| C11-12 | partly | medium → low | optional | needs rework |
+| C11-13 | confirmed | low → low | yes | usable |
+| C11-14 | confirmed | low → low | optional | usable |
+| C11-15 | confirmed | low → low | yes | usable |
+| C11-16 | partly | low → low | optional | needs rework |
+
+- **C11-01.** "Open-label" is in the takeaways (draft line 478), but in the reading text only inside the box "Reading the melanoma results" (353). The KEYNOTE-942 paragraph (342) never says the trial was unblinded, and the text of Chapters 1-9 never uses the word. It is friction in a summary, not a lost thread. The suggested sentence works but silently drops "stage IIIB-IV" and "2b"; decide those under C11-07.
+- **C11-02.** The main text (344) uses "recurrence-free survival" undefined; the definition is in the box at 349. It is not new to the guide, though: Chapter 8's box "Survival versus surrogate endpoints" (476-485) defines it, so the Chapter 11 box's credit is correct. Both definitions sit in boxes, so the gloss at 344 is still due. Chapter 8's definition omits "or the patient dies".
+- **C11-03.** The order is as described: line 252 cites the pancreatic study (introduced at 358) and "an earlier melanoma study", which is the Boston study presented as new at 316. The pancreatic citation already says "described below", the cue the reviewer asks for. The real gap is the unnamed Boston study: name it at 252 and refer back at 316. Moving the 2017 paragraph is not needed.
+- **C11-04.** Step 4 (239) is one 62-word sentence whose colon introduces two packaging-and-route pairs separated only by a comma. The three-sentence split is sound, but "a different RNA-lipid package" replaces "lipoplex" with a vaguer phrase, and the box "Tuning the alarm" (249) says "lipoplexes of this kind". Keep the term and reattach the three reference markers. Whether Chapter 10 explained lipid nanoparticles could not be checked.
+- **C11-05.** Not a first use: "sequenced" or "sequencing" is in the main text of Chapter 3 (59, 108), Chapter 6 (11, 503) and Chapter 7 (461), and Chapter 1 defines a gene by its "sequence of bases". No chapter glosses the method, but step 1's label "Read." largely does. The parenthesis proposed for the opening splits verb from object; a gloss, if wanted, belongs in step 1 (236).
+- **C11-06.** Line 370 says every approach so far needs a known target; lines 212 and 214 say BCG has none, and the table (440) repeats it. The clash is real but small. "Every targeted vaccine so far requires knowing the target" is circular; better to say that every vaccine so far, BCG aside, is aimed at a target chosen in advance.
+- **C11-07.** "Phase 2b" (342) follows the definition of phases 2 and 3 (336) with nothing on the "b"; the table (443) and quiz (469) say "phase 2". Stage codes are explained nowhere in Chapters 1-9, and "a broader group" at 344 rests on them. Dropping the "b" is fine. The proposed translation of the stages (lymph-node spread, "deep primary tumors") adds claims the guide does not make.
+- **C11-08.** "Its" at 380 can attach to the FDA; "RP1's" fixes that. The rest is overstated: "response" is defined in Chapter 8's main text (303) and "durable response" one paragraph earlier (378). The merged sentence passes 60 words and still does not say why the subset's rate is lower. The nivolumab point is fair (Chapter 8 names it as anti-PD-1; this passage does not), but the rewrite omits it.
+- **C11-09.** The multi-dose background is only in the box that follows the callout (115) and in a chart label. But "cheaper single-dose schedule" (107) already implies an earlier multi-dose schedule, so little is lost; this is box dependence, not order. "Instead of two or three doses" states a standard schedule the guide never gives, and "after studies showed lasting protection" gives WHO a reason the guide does not.
+- **C11-10.** The box's last two paragraphs (117, 119) do leave its title for therapeutic HPV vaccines and an approval in a benign disease. Two supporting claims fail: phase 3 is defined in the Interlude's clinic callout (88), and FDA is spelled out in the Interlude (25) and Chapter 8 (320). "Adenovirus" is unglossed. Cutting to one sentence would drop cited facts; retitling or splitting the box is sounder.
+- **C11-11.** "The relapsed melanoma" (447) is the single Mainz patient of line 316, about 130 lines back. Set beside "the pancreatic tumors that came back", it can be read as saying that relapses in the melanoma trials lost class I. The suggested wording names the study, adds no claim and fits the sentence.
+- **C11-12.** "License" is the correct term, defined in Chapter 5's main text (191) and takeaways, but not used in Chapters 6-9 (Chapter 10 not checked), so a short reminder at 254 is reasonable. "Upgrading" is vaguer than Chapter 5's "primes killer T cells far more strongly". The second quote fails: dendritic-cell maturation is defined in Chapter 4 (188) and also used in Chapters 2, 6 and 7.
+- **C11-13.** "Monitors" (364) is unidentified and "numerical imbalance" is company wording. "Topline" occurs only in the quiz (469) and takeaways (478), and nowhere in Chapters 1-9. The replacements can be applied, with two cautions: "independent" is a claim the guide does not make, and "numerical" signals a raw, untested difference, which plain "a difference" loses.
+- **C11-14.** In the box (428), "Other ... and others" repeats itself, and the Rigvir sentence has no stated link to the box's subject. Both are small and inside optional reading. Glossing the virus families is unnecessary in a list of names. Rigvir carries two citations, so state its relevance in a clause, the finding's second option, in preference to deleting it.
+- **C11-15.** "CD8 responses" (327, in a box) is the chapter's only reader-facing "CD8"; "killer-T-cell responses" matches the rest. The table (443-444) says anti-PD-1 and anti-PD-L1 while lines 340 and 358 give only drug names; Chapter 8's main text (33) states both targets, so adding them is no new claim. "Uncontrolled" appears only in the table; the text says "no comparison group".
+- **C11-16.** The counts are right: HBV (124), HBsAg (126), "attenuated" (372) and "intismeran autogene" (238) occur once in the main text; GM-CSF (376, 378, 426) and WHO (45, 107) are never spelled out. But replacing "attenuated" or "germline" with plain words alone contradicts STYLE.md, which wants the standard term with a gloss. Only HBsAg and perhaps the WHO expansion merit an edit; GM-CSF's functional gloss is adequate.
+
+### On the assessment
+
+The three priorities broadly hold, but no finding reaches high severity on checking: open-label and recurrence-free survival are friction in a summary and a trial report, and the study-order point is half answered by the existing "described below". The terms score of 3 is slightly harsh, because sequencing, phase 3, FDA and dendritic-cell maturation were all met in the main text of earlier chapters; 4 would be fairer. The other three scores are fair.

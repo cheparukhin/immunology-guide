@@ -1,6 +1,6 @@
 # Chapter 5: T Cells: Selection, Killing and Regulation — prose review
 
-Gemini 4 Neon (XHigh), reviewing this chapter on its own for language and legibility. The text below is the reviewer's, unedited. How the review was run, and what to keep in mind when using it, is in [PROSE-REVIEW-NEON.md](../aggregate/PROSE-REVIEW-NEON.md).
+Gemini 4 Neon (XHigh), reviewing this chapter on its own for language and legibility. The assessment and findings are the reviewer's, unedited; the last section, Verification, is a separate check of each finding against the guide's text. How the review was run, and what to keep in mind when using it, is in [PROSE-REVIEW-NEON.md](../aggregate/PROSE-REVIEW-NEON.md).
 
 ## Assessment
 
@@ -168,3 +168,53 @@ Keep the opening with Miller's mice, the clear explanation of why weak binding t
 **Quote:** "needed about ten to form a mature synapse with a full calcium signal (a rise of calcium inside the T cell that relays the receptor's signal and drives granule release), but only about three to kill."
 **Problem:** Both Go Deeper sentences make an attentive reader pause and re-read. The first skips the statistical step explaining *why* more strong than weak binders contradict pure randomness (under random binding, tight fits should be much rarer than loose ones); the second drops a seventeen-word parenthetical right between `"needed about ten"` and `"but only about three"`, breaking the crisp numerical contrast.
 **Recommendation:** Add one short clause explaining why random shapes should yield fewer tight fits than weak ones, and move the explanation of the calcium signal into its own sentence after `"only about three to kill."`
+
+## Verification
+
+Each finding above was checked against the chapter's source by Claude (Fable 5.2), which also searched the earlier chapters and read the figure specifications that the reviewer could not see. A finding is **confirmed** when the problem exists as described, **partly** true when there is a real point that is overstated or misdescribed, and **rejected** when the claim is wrong about the text or conflicts with [STYLE.md](../STYLE.md). Severity is the checker's own: high means a first-time reader of the main text is likely to lose the thread, medium means friction, low means polish. "Fix it?" says whether the change is worth making; "Reviewer's fix" says whether the reviewer's recommendation or wording can be applied nearly as given. Line numbers are those of the draft. How the check was run, and the totals, are in [PROSE-REVIEW-NEON.md](../aggregate/PROSE-REVIEW-NEON.md).
+
+Of 18 findings checked, 7 are confirmed, 10 partly true and 1 rejected.
+
+| Finding | Verdict | Severity (Neon → checked) | Fix it? | Reviewer's fix |
+|---|---|---|---|---|
+| C05-01 | partly | high → low | optional | needs rework |
+| C05-02 | partly | high → low | yes | needs rework |
+| C05-03 | partly | medium → low | optional | usable |
+| C05-04 | confirmed | medium → medium | yes | usable |
+| C05-05 | confirmed | medium → low | yes | usable |
+| C05-06 | partly | medium → low | optional | needs rework |
+| C05-07 | partly | medium → low | optional | usable |
+| C05-08 | confirmed | medium → low | yes | usable |
+| C05-09 | confirmed | medium → low | yes | usable |
+| C05-10 | partly | medium → low | optional | usable |
+| C05-11 | partly | low → low | optional | needs rework |
+| C05-12 | partly | low → low | yes | needs rework |
+| C05-13 | rejected | low → none | no | — |
+| C05-14 | confirmed | low → low | optional | needs rework |
+| C05-15 | partly | low → low | optional | needs rework |
+| C05-16 | confirmed | low → low | yes | needs rework |
+| C05-17 | partly | low → low | optional | usable |
+| C05-18 | confirmed | low → low | optional | usable |
+
+- **C05-01.** PD-L1 is not new: Ch 2 main text (02 line 245) says IFN-γ makes cells display PD-L1, 'which binds a brake receptor on T cells'. Brakes are defined at line 101, before The kill, so line 123 glosses PD-1 adequately. What remains: no pointer to The brakes, and PD-L1 is never expanded. The suggested 'we return to' is off-style; the guide writes 'Chapter N returns to this'.
+- **C05-02.** Line 101 names the fourth layer in one sentence with no pointer to The brakes; a short pointer is worth adding, without 'we'. But Ch 4 main text already calls CTLA-4 'a brake' (04 line 299), and the opening question's order (kill, help, held in check) matches the chapter. Moving the section would put line 123's 'brakes' before their definition and break 'described above' at line 206.
+- **C05-03.** Ch 4 main text defines the term, 'must be primed (activated for the first time)' (04 line 197), under a heading that uses it, and line 109 cites Chapter 4. So it is introduced. The real point is small: Ch 5's reminder gloss sits at the second use (line 191), not the first (line 109). Moving it is harmless.
+- **C05-04.** Line 313. The treatment is named only in the deep dive (line 383), so 'responders' has no referent in the main text; melanoma is new to the guide and unglossed. The wording is usable with two changes: keep 'responded' ('expanded' is a narrower claim), and keep '(or "progenitor")' once, because the figure labels these cells 'stem-like (progenitor)'.
+- **C05-05.** 'TCF1+' appears in the quiz (line 455) and takeaways (line 464) and otherwise only in the deep dive (line 389); the '+' convention is explained nowhere in the main text of Ch 1–5. Main text says 'marked by the transcription factor TCF1' (line 311), so most readers will guess. The suggested wording adds no claim.
+- **C05-06.** Overstated. Lines 311–313 carry the contrast (stem-like cells 'can still divide'; terminally exhausted cells 'could not' respond), and the figure's function table and 'terminal (TCF1 lost)' label show the rest. An explicit clause would still help, and caption 3 (line 370) is mildly circular. The suggested adjective stack is awkward and drops 'differentiate'; a relative clause ('which no longer divide') is better.
+- **C05-07.** All three are glossed by role at first use: 'the cytokine TGF-β' (line 95), 'the corresponding rare disease, IPEX' (line 99), 'A CAR, the engineered receptor of CAR-T cell therapy' (line 72, in a deep dive). Only the expansions are missing. Expanding TGF-β matches the chapter's practice for IL-2 and TNF. Dropping the name IPEX would remove a fact. Chapter 10's handling of CAR was not checked.
+- **C05-08.** Line 27. 'A foreign peptide' with 'can bind' allows the reading that any foreign peptide in that MHC molecule is bound strongly; the single-specificity statement at line 19 only partly prevents it. One qualifier fixes it. Prefer 'the right foreign peptide': the suggested 'matching ... to count as a match' repeats itself.
+- **C05-09.** Line 121 is one 53-word sentence holding four observations, and 'cells' refers by turns to killers and targets; 'hits from different cells' is the unclear spot. The split is sound and adds no claim. Keep 'from different T cells' in the last clause: 'separate hits' loses the point that the hits come from several killers.
+- **C05-10.** The ligand half is wrong: Ch 4 main text uses the word for B7 (04 lines 287 and 299), Ch 2 for stress ligands, and line 119 here models the pattern ('a surface protein called Fas ligand, which binds ... Fas'). The CD40 half is polish; line 191 already says which cell carries which. The suggested CD40 sentence is acceptable. No reminder of 'ligand' is needed.
+- **C05-11.** Fc region is defined in Ch 3 main text (03 line 261) and used about thirty times there; 'constant region' at line 193 is the right term for class switching, not a rival name. The guide nowhere says why the fusion is made, so explaining it, or writing 'soluble', adds content; dropping Fc removes a fact. At most add a reminder: 'the Fc region, the constant stem'.
+- **C05-12.** Line 237. 'Milder' compares with the CTLA-4 knockouts of line 229 (caption 6 says 'milder than without CTLA-4') and 'in one strain' marks an exception, so there is no contradiction; but the comparison is implicit and the semicolon gives no concession. 'More slowly and less uniformly' are new claims. Keep 'milder', add 'than without CTLA-4' and 'even so'.
+- **C05-13.** Line 283 is the one-sentence limit of the brakes metaphor that STYLE.md requires, and it is clear as written. The proposed coasting image extends a metaphor the guide says not to decorate, and 'a T-cell response cannot' coast to a stop contradicts line 221 ('mostly it stops itself'). Cutting the sentence would remove the stated limit.
+- **C05-14.** 'Foxp3' (line 97) and 'FOXP3 gene' (line 99) are roman, '*FAS*' (line 182) is italic, and the mouse and human spellings go unexplained. But Ch 6 italicizes gene symbols throughout (*BRCA1*, *TP53*), so dropping italics guide-wide conflicts with later chapters. Fix locally: style the three gene mentions one way and say that Foxp3 is the mouse gene's spelling.
+- **C05-15.** Lines 115 and 163. 'Rounding up' is the standard term; a reader may hesitate over it briefly, no more. 'Curling into spheres' is less exact (the cell does not curl), and the figure's on-stage label reads 'target rounds up', so the term should stay. If anything, gloss it once at line 115: 'rounding up (drawing into a sphere)'.
+- **C05-16.** Line 95. There are four commas before the verb, not six, but the butyrate clause does separate subject from verb, and 'this balance' has no named antecedent in the paragraph. The suggested wording is not usable as given: 'gut truce' is a war-framing metaphor that STYLE.md excludes, and 'steer ... to become' replaces the precise 'induce ... to differentiate'. Dashes around the butyrate clause are fine.
+- **C05-17.** The NK half is wrong: 'Natural killer (NK) cells' is introduced in main text in Ch 1 (line 450), Ch 2 (line 253, then used throughout) and Ch 3 (line 270). The interferon half is fair polish: caption 2 (line 423) echoes Ch 2's heading 'The antiviral alarm', and Ch 2 separates the two kinds, but 'type I interferons' is the guide's own term and is exact.
+- **C05-18.** Both sentences are inside deep dives (lines 70 and 176). Line 70 does skip a step in the inference, and the 17-word parenthetical at line 176 does split the ten-versus-three contrast; giving the calcium gloss its own sentence is sound. The clause proposed for line 70 (random binding should yield fewer tight fits than weak ones) is a new claim and needs a source check.
+
+### On the assessment
+
+The third priority (checkpoint-drug context for the melanoma study, TCF1+ in the quiz and takeaways) is supported. The first two are overstated: the reviewer could not see that Ch 2 and Ch 4 main text already present PD-L1 and CTLA-4 as acting on a T-cell brake, or weigh that line 101 defines brakes before The kill; both shrink to a missing forward pointer, and moving the tolerance section is unsound. Clarity and register at 4 are fair; 3 for terms and 3 for order are too harsh, and 4 each fits.

@@ -1,6 +1,6 @@
 # Chapter 7: Immune Surveillance and Tumor Escape — prose review
 
-Gemini 4 Neon (XHigh), reviewing this chapter on its own for language and legibility. The text below is the reviewer's, unedited. How the review was run, and what to keep in mind when using it, is in [PROSE-REVIEW-NEON.md](../aggregate/PROSE-REVIEW-NEON.md).
+Gemini 4 Neon (XHigh), reviewing this chapter on its own for language and legibility. The assessment and findings are the reviewer's, unedited; the last section, Verification, is a separate check of each finding against the guide's text. How the review was run, and what to keep in mind when using it, is in [PROSE-REVIEW-NEON.md](../aggregate/PROSE-REVIEW-NEON.md).
 
 ## Assessment
 
@@ -147,3 +147,49 @@ Keep the kidney-transplant framing, the disciplined anti-teleology reminders, th
 **Problem:** Earlier, the main text carefully calls T and B cells "the lymphocytes of adaptive immunity," consistent with NK cells being innate lymphocytes (Chapter 1). These two passages then use "lymphocytes" as if it excluded NK cells — contrasting lymphocytes with NK cells in the box and using "lacking lymphocytes" in the takeaways for RAG-deficient mice, which still have NK cells.
 **Recommendation:** Use "adaptive lymphocytes" or "T and B cells" in both places so the terminology stays consistent with the main text.
 **Suggested wording:** "Mice lacking T and B cells or IFN-γ signaling develop more tumors, and people with weakened immunity develop more cancers, above all virus-driven ones."
+
+## Verification
+
+Each finding above was checked against the chapter's source by Claude (Fable 5.2), which also searched the earlier chapters and read the figure specifications that the reviewer could not see. A finding is **confirmed** when the problem exists as described, **partly** true when there is a real point that is overstated or misdescribed, and **rejected** when the claim is wrong about the text or conflicts with [STYLE.md](../STYLE.md). Severity is the checker's own: high means a first-time reader of the main text is likely to lose the thread, medium means friction, low means polish. "Fix it?" says whether the change is worth making; "Reviewer's fix" says whether the reviewer's recommendation or wording can be applied nearly as given. Line numbers are those of the draft. How the check was run, and the totals, are in [PROSE-REVIEW-NEON.md](../aggregate/PROSE-REVIEW-NEON.md).
+
+Of 16 findings checked, 6 are confirmed, 9 partly true and 1 rejected.
+
+| Finding | Verdict | Severity (Neon → checked) | Fix it? | Reviewer's fix |
+|---|---|---|---|---|
+| C07-01 | partly | high → low | optional | needs rework |
+| C07-02 | confirmed | high → medium | yes | usable |
+| C07-03 | partly | medium → low | optional | usable |
+| C07-04 | partly | medium → low | optional | usable |
+| C07-05 | partly | medium → low | yes | usable |
+| C07-06 | partly | medium → low | yes | needs rework |
+| C07-07 | partly | medium → low | optional | needs rework |
+| C07-08 | partly | medium → low | yes | usable |
+| C07-09 | confirmed | medium → low | yes | usable |
+| C07-10 | partly | medium → low | optional | needs rework |
+| C07-11 | confirmed | medium → low | yes | usable |
+| C07-12 | confirmed | medium → low | yes | usable |
+| C07-13 | confirmed | low → low | optional | usable |
+| C07-14 | rejected | low → none | no | — |
+| C07-15 | partly | low → low | optional | usable |
+| C07-16 | confirmed | low → low | yes | usable |
+
+- **C07-01.** Ch 5 explains CTLA-4 and PD-1 at length ('The brakes') and defines checkpoint inhibitors in an always-visible clinic callout (05 l.290, 'antibodies that block CTLA-4 or PD-1'); Ch 6 uses the term in main text (l.61, l.665). Only the 'anti-' shorthand is new at 07 l.365. The suggested wording drops 'mainly at the last step' and cuts the 'but it also replenishes' continuation; add a short clause instead.
+- **C07-02.** Main text (l.47) says only that transplant drugs suppress T cells, so 'the drugs … may explain the rise' (l.55) and caption 3 (l.134) lack their premise. Direct carcinogenicity is stated only in the box (l.159) and in tap-to-open row cards. A local gap, not a lost thread. The wording adds no claim beyond the box, though the box names lymphoma and skin squamous-cell carcinoma, not melanoma, as drug-caused.
+- **C07-03.** The two paragraphs (l.365–367) name about eight therapies, two newly glossed, so the density is real. The claimed dependency is not: PD-1 and PD-L1 in tissue are Ch 5 main text, and class I loss is in Ch 2, 4 and 6. EDITOR-REVIEW records this as a deliberate flagged preview. Moving the detail beside the cycle figure is sound if one sentence stays to support the key-idea box (l.382).
+- **C07-04.** 'Lymphoma' is glossed in Ch 2 main text (l.259, 'a cancer of lymphocytes') and placed among cancers of 'blood-forming and immune cells' in Ch 6 (l.25), which also links Epstein–Barr virus to lymphomas (l.255). Only 'non-Hodgkin' is unexplained, and nothing in the argument depends on it. The suggested four-word gloss adds no new claim and fits the sentence.
+- **C07-05.** Type I interferon was last in main text in Ch 2 (l.243–245, l.398) and M1 only in Ch 2 (l.343); neither is reminded at 07 l.359 or l.417, so those two hold, as polish. HLA does not: Ch 6 uses it throughout its main text and re-glosses it (l.253, l.374–387, l.671). Ch 2 calls the M1 end 'fight mode', so the reminder should match that wording.
+- **C07-06.** The parenthetical (l.17) is vague: after a sentence about growth, 'part of what happened there' has no clear referent. But the caveat plausibly covers the growth under suppression as well as the clearance, so the reviewer's reading is too narrow. The suggested wording adds a claim the guide does not make, that rejection helped clear the melanoma; l.15 says only that the rejected kidney was removed with the tumor.
+- **C07-07.** None is expanded in main text, but each is glossed by function, and the guide names genes and proteins by symbol throughout (Ch 3 l.51 introduces 'RAG1 and RAG2' unexpanded; STING, JAK and PTEN likewise). Main text l.29 already says 'one of the pair of enzymes'. Whether CAR is expanded later depends on Chapter 10, not checked. The one change worth making: reconcile IDO (l.435) with IDO1 (l.444).
+- **C07-08.** The variants exist: 'PD-1 blocker' (l.427, quiz), 'PD-1-blocking drug' (l.461) and 'PD-L1-blocking drug' (l.427) in main text; 'checkpoint blockade', 'PD-1 blockade' and 'checkpoint therapy' in boxes. They are not five synonyms: class, members, and PD-1 versus PD-L1 drugs are distinct, and each form is self-explanatory. EDITOR-REVIEW §A prefers 'checkpoint inhibitor', 'anti-PD-1', 'anti-PD-L1', 'anti-CTLA-4', so harmonizing is right; keep the PD-L1 distinction.
+- **C07-09.** The three bullets (l.415–417) describe suppression inside the tumor only, yet the summary line (l.421) names step 3. The priming link appears only afterwards, in figure caption 4 (l.591), and two chapters back (Ch 5 l.227). The suggested clause adds no new claim; it reads better after the tumor clause, for example 'in lymph nodes they also dampen priming'.
+- **C07-10.** 'In large series of' (l.172) is clinical idiom and worth replacing, but 'hundreds of' is a number the guide does not give; use 'large sets of'. The two parentheticals (l.395, l.427) give the standard term after a plain description, which STYLE allows, and Chapter 12 reuses 'HLA loss of heterozygosity'; dropping them is a preference. 'Lung adenocarcinomas' (l.618) is inside a box.
+- **C07-11.** The sentence at l.359 runs to about 66 words, and 'inside them' directly follows 'dying cancer cells' although it means the dendritic cells. Ch 2 (l.398) already taught the same finding, which lowers the cost. The split is sound and adds no claim; keep 'DNA-sensing', which the rewrite drops, and avoid 'dendritic cells' three times in two sentences.
+- **C07-12.** At l.611 the B-cell sentence sits between 'responses occur most often in inflamed tumors' and 'Releasing the brakes does little…'. Moving it is sound, but it must go after the paragraph's last sentence, because 'That is why' refers to the brakes sentence. The mechanism clause exists in the box (l.654) only as 'might', with a caveat that the link may not be causal (l.656); keep that hedge.
+- **C07-13.** Both pointers are as quoted (l.55, l.202). The first is unambiguous only if the reader counts boxes: the next section ends with two, and the one meant is the second (l.335). The second is a forward signpost whose point is made in full at l.465; STYLE principle 3 supports cutting it. Neither affects comprehension.
+- **C07-14.** Conflicts with STYLE: 'shop window' is a kept nickname for the class I display, 'figures keep their existing labels', and this figure's own step-6 panel uses the phrase (l.562–563). One use in a chapter is not a refrain. The reader met it in Ch 2 and Ch 4 and in a Ch 6 section heading (l.368), so the claim that it will not be recalled does not hold.
+- **C07-15.** Within the sentence (l.650) the only plural antecedent for 'them' is 'such vessels', and the cited source (49) is about high endothelial venules, so the meaning is recoverable; the box's topic makes TLS a possible misreading. 'Genuinely ambiguous' overstates it. Replacing 'them' with 'these vessels' is harmless and adds no claim.
+- **C07-16.** Ch 2 (l.253) and Ch 3 (l.33) call NK cells lymphocytes, and 07 l.29 says 'the lymphocytes of adaptive immunity'. The box (l.42) then contrasts lymphocytes with NK cells, and the takeaway (l.696) says 'lacking lymphocytes' for mice that keep NK cells. The takeaway rewrite is fine. In the box, 'T and B cells' may be anachronistic for Burnet; 'the lymphocytes of adaptive immunity' is safer.
+
+### On the assessment
+
+Only the second of its three priorities is well supported: the melanoma argument does lean on a collapsed box, though as a local gap rather than a lost thread. The first rests on a wrong picture of what the reader knows, since Chapter 5 defines checkpoint inhibitors and both brakes and Chapter 6 uses the terms; the third is mostly small or wrong (lymphoma and HLA are covered in Chapters 2 and 6). The 3/5 for introduction of terms is too harsh, about 4; the other three scores are fair.

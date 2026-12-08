@@ -1,6 +1,6 @@
 # Chapter 12: Resistance and New Directions — prose review
 
-Gemini 4 Neon (XHigh), reviewing this chapter on its own for language and legibility. The text below is the reviewer's, unedited. How the review was run, and what to keep in mind when using it, is in [PROSE-REVIEW-NEON.md](../aggregate/PROSE-REVIEW-NEON.md).
+Gemini 4 Neon (XHigh), reviewing this chapter on its own for language and legibility. The assessment and findings are the reviewer's, unedited; the last section, Verification, is a separate check of each finding against the guide's text. How the review was run, and what to keep in mind when using it, is in [PROSE-REVIEW-NEON.md](../aggregate/PROSE-REVIEW-NEON.md).
 
 ## Assessment
 
@@ -145,3 +145,47 @@ Keep the opening-to-closing numerical frame and the final paragraph tying immuno
 **Problem:** Calling "event-free survival" a "surrogate for survival" makes a careful reader pause over the repeated word, because it sounds briefly circular. What it means is a surrogate for *overall survival* (living longer).
 **Recommendation:** Write "overall survival" or "living longer" so the distinction is immediate.
 **Suggested wording:** "(Event-free survival is a surrogate for overall survival; see [Chapter 8](08-checkpoints.html).)"
+
+## Verification
+
+Each finding above was checked against the chapter's source by Claude (Fable 5.2), which also searched the earlier chapters and read the figure specifications that the reviewer could not see. A finding is **confirmed** when the problem exists as described, **partly** true when there is a real point that is overstated or misdescribed, and **rejected** when the claim is wrong about the text or conflicts with [STYLE.md](../STYLE.md). Severity is the checker's own: high means a first-time reader of the main text is likely to lose the thread, medium means friction, low means polish. "Fix it?" says whether the change is worth making; "Reviewer's fix" says whether the reviewer's recommendation or wording can be applied nearly as given. Line numbers are those of the draft. How the check was run, and the totals, are in [PROSE-REVIEW-NEON.md](../aggregate/PROSE-REVIEW-NEON.md).
+
+Of 15 findings checked, 5 are confirmed, 9 partly true and 1 rejected.
+
+| Finding | Verdict | Severity (Neon → checked) | Fix it? | Reviewer's fix |
+|---|---|---|---|---|
+| C12-01 | partly | high → medium | yes | needs rework |
+| C12-02 | partly | high → medium | yes | needs rework |
+| C12-03 | confirmed | high → medium | yes | usable |
+| C12-04 | partly | high → low | optional | usable |
+| C12-05 | confirmed | medium → low | yes | needs rework |
+| C12-06 | partly | medium → low | optional | needs rework |
+| C12-07 | rejected | medium → none | no | — |
+| C12-08 | partly | medium → low | optional | usable |
+| C12-09 | confirmed | medium → low | yes | usable |
+| C12-10 | partly | medium → low | yes | usable |
+| C12-11 | partly | medium → low | optional | usable |
+| C12-12 | partly | medium → low | optional | usable |
+| C12-13 | confirmed | medium → low | yes | usable |
+| C12-14 | partly | low → low | optional | needs rework |
+| C12-15 | confirmed | low → low | yes | usable |
+
+- **C12-01.** EGFR is introduced in Chapter 9's main text (line 89), but 'EGFR-mutant' as a tumor type is unglossed at draft line 275. The 'less clear outside China' caveat and the '×' notation are box-only (line 288), yet the takeaway (line 551) uses both. The decision date is absolute and needs no anchor. The wording drops the 14 November 2026 date and 'head-to-head'; restore them.
+- **C12-02.** STING is not new: main text introduces cGAS–STING in Chapter 2 (line 398) and Chapter 7 (line 359), both saying it triggers type I interferon, which lets dendritic cells prime T cells. Line 105 here omits that outcome, and the vaccine's dendritic-cell step is box-only (line 110); one clause is worth adding. The wording's 'inflammatory interferon response' is vaguer than the guide's term, and its vaccine sentence is overlong.
+- **C12-03.** Line 14 gives about 20% of all patients with advanced cancer, roughly a third of those eligible; line 524 says 'one in five across advanced cancers treated with checkpoint drugs', which reads as a share of treated patients. The front-matter coda already has the correct form. The wording adds no claim. The reader is not lost, so medium rather than high.
+- **C12-04.** The previous chapter's main text teaches this (Chapter 11 lines 344 and 366: company-reported, numbers not released). Chapter 12 uses 'met its main goal according to its sponsor' in the callout (line 384) and, overlooked by the finding, 'narrowly missed its main goal … could still be chance' in main text (line 395), but never states the caution. One sentence in the callout would cover the quiz and takeaway.
+- **C12-05.** 'Biosimilars' at line 502 has only the hover definition; no earlier chapter I could check uses the word, and the terms list places its first use here. Context lets the reader guess, so low. The wording adds claims the guide does not make ('separately tested', 'the biologic equivalent of generics') and the unintroduced word 'biologic'; the chapter's glossary line ('near-identical copy of an antibody') is a safer gloss.
+- **C12-06.** The caption is not a static block: the figure module (assets/js/figures/ch12-neoadjuvant.js, lines 907–937) removes it and shows it only when the reader picks 'No surgery' at the last step. For those readers it does share its first and last sentences with line 381 and restates the opening case. Trimming is reasonable, but the replacement must say what that state shows and should not begin 'In the final option'.
+- **C12-07.** HLA is not eight chapters stale. Main text re-glosses it in Chapter 6 (line 253, 'HLA molecules, the human MHC molecules'), uses it in Chapter 9 (lines 268–270) and glosses it again in the previous chapter (Chapter 11 line 237, 'HLA molecules (the human MHC)'). Line 36 itself says the alleles determine which peptides cells present. The four-word reminder would be harmless but is not needed.
+- **C12-08.** The list at line 271 parses on first reading; parenthesizing the CAR-NK gloss to match the engager gloss is a fair tidy. The 'puzzle' is overstated: the text calls NKG2A an inhibitory receptor, and the reader knows from Chapter 8 what blocking one does. The added clause only states that inference. Keep the car-nk mark and [^33]. CAR-NK's Chapter 10 introduction could not be checked; it is glossed here.
+- **C12-09.** Lines 14 and 16 use 'advanced cancer' for late-stage disease, line 301 has 'operable advanced melanoma', line 381 'early-stage' tumors and line 384 'locally advanced' rectal cancer; no earlier chapter I could check defines 'locally advanced'. The labels do sound contradictory to a non-oncologist. The gloss agrees with line 16 ('had not spread to distant organs') and adds no claim. It sits in a callout, so low.
+- **C12-10.** 'Prospective trials' (line 417) is new and unglossed, though 'in past patients' supplies the contrast. The neoantigen clause does shift from response prediction to vaccine targets. The takeaway (line 554) flattens rather than contradicts: it calls neoantigen prediction 'promising' where the text says most predictions fail; reword it. The wording is usable, but 'A similar gap holds' asserts a parallel the text does not make; 'Likewise,' is safer.
+- **C12-11.** Accurate as described: lines 295, 389, 411 and 498 each open without a link back, and the gut-bacteria hint at line 36 is not picked up at line 389. But this half is a survey under clear headings, and STYLE principle 3 cuts signposting unless truly needed. A clause at line 389 recalling the patient-level factor, and one at line 295 contrasting timing with new targets, would suffice.
+- **C12-12.** Main text (line 121) names epacadostat without IDO1 and the box (line 260) says 'the IDO1 episode'; Chapter 8's main text (line 487) pairs them, four chapters back, so naming both is fair. 'Single-arm' was glossed in the previous chapter's main text (Chapter 11 line 336), so that half is weak, though this chapter does use three names for one design. The wording adds no claim. Box only.
+- **C12-13.** Nivolumab's first main-text use (line 299) lacks the brand name beside 'ipilimumab (Yervoy)', because '(Opdivo)' sits in the box at line 262; NCT05221840 (line 282) is the only registry number in the chapter's reading text. Cetuximab was introduced in Chapter 9 (line 89), durvalumab only in boxes, azacitidine nowhere I could check. Class labels inside a box are optional, and 'the chemotherapy drug azacitidine' would be a new claim.
+- **C12-14.** Home-made transplants appear only in the box (line 406). But 'do-it-yourself approaches' in the takeaway (line 553) is plain English that main text largely supports: over-the-counter probiotics showed no clear benefit and blunted the response in mice (line 397), and donor stool has transmitted resistant bacteria (line 393). No reader is confused. The wording adds a claim the guide does not make ('even screened donor stool').
+- **C12-15.** Line 301 reads 'Event-free survival is a surrogate for survival'. Chapter 11's main text (line 344) uses 'overall survival' and glosses 'surrogate endpoint', so 'overall survival' is an established term and removes the echo. The wording adds no claim. Separately, the Chapter 8 explanation this sentence points to sits in a box (Chapter 8 lines 476–484).
+
+### On the assessment
+
+The priorities hold only in part: the ivonescimab caveat, one clause of interferon mechanism, the closing denominator and the biosimilar gloss are real, but the announcement lesson was taught in Chapter 11's main text, the 'duplicated caption' shows only in an optional figure state, and STING and HLA were introduced in earlier main text. No finding rates high on verification. Clarity and register scores are fair; 3/5 for terms and for flow is too harsh, and 4/5 fits both.

@@ -1,6 +1,6 @@
 # Interlude: 130 Years of Immunotherapy — prose review
 
-Gemini 4 Neon (XHigh), reviewing this chapter on its own for language and legibility. The text below is the reviewer's, unedited. How the review was run, and what to keep in mind when using it, is in [PROSE-REVIEW-NEON.md](../aggregate/PROSE-REVIEW-NEON.md).
+Gemini 4 Neon (XHigh), reviewing this chapter on its own for language and legibility. The assessment and findings are the reviewer's, unedited; the last section, Verification, is a separate check of each finding against the guide's text. How the review was run, and what to keep in mind when using it, is in [PROSE-REVIEW-NEON.md](../aggregate/PROSE-REVIEW-NEON.md).
 
 ## Assessment
 
@@ -146,3 +146,49 @@ Keep the Coley–Bessie Dashiell bookend linking 1890 bone cancer to the 2024 sa
 **Problem:** The subject "It" in the second sentence is syntactically awkward: read as a pronoun, it points back to "That reasoning" (which did not become standard medicine); read as a dummy subject, it is missing "for immunotherapy" before "to become".
 **Recommendation:** Supply "for immunotherapy" so the subject of "to become standard medicine" is explicit.
 **Suggested wording:** "That reasoning is the starting point of immunotherapy: using the body's own defenses against cancer. It took about 120 years of failed treatments, abandoned theories and the persistence of a few researchers for immunotherapy to become standard medicine."
+
+## Verification
+
+Each finding above was checked against the chapter's source by Claude (Fable 5.2), which also searched the earlier chapters and read the figure specifications that the reviewer could not see. A finding is **confirmed** when the problem exists as described, **partly** true when there is a real point that is overstated or misdescribed, and **rejected** when the claim is wrong about the text or conflicts with [STYLE.md](../STYLE.md). Severity is the checker's own: high means a first-time reader of the main text is likely to lose the thread, medium means friction, low means polish. "Fix it?" says whether the change is worth making; "Reviewer's fix" says whether the reviewer's recommendation or wording can be applied nearly as given. Line numbers are those of the draft. How the check was run, and the totals, are in [PROSE-REVIEW-NEON.md](../aggregate/PROSE-REVIEW-NEON.md).
+
+Of 16 findings checked, 5 are confirmed, 10 partly true and 1 rejected.
+
+| Finding | Verdict | Severity (Neon → checked) | Fix it? | Reviewer's fix |
+|---|---|---|---|---|
+| INT-01 | partly | high → low | optional | needs rework |
+| INT-02 | confirmed | high → medium | yes | usable |
+| INT-03 | partly | medium → low | optional | needs rework |
+| INT-04 | partly | medium → low | optional | needs rework |
+| INT-05 | partly | medium → low | optional | needs rework |
+| INT-06 | confirmed | medium → low | yes | usable |
+| INT-07 | partly | medium → low | optional | needs rework |
+| INT-08 | confirmed | medium → low | yes | usable |
+| INT-09 | confirmed | medium → low | optional | usable |
+| INT-10 | partly | medium → low | optional | needs rework |
+| INT-11 | partly | low → low | no | — |
+| INT-12 | partly | low → low | optional | usable |
+| INT-13 | partly | low → low | optional | needs rework |
+| INT-14 | partly | low → low | optional | needs rework |
+| INT-15 | confirmed | low → low | yes | usable |
+| INT-16 | rejected | low → none | no | — |
+
+- **INT-01.** "TCR" is not spelled out, but the gloss beside it ("whose T cells carry an engineered T-cell receptor", draft line 105) makes it plain; the CAR contrast is left to Chapter 10 (not checked). "Synovial sarcomas (soft-tissue cancers)" is glossed in Chapter 6, Trunk and branches. The rewrite's "natural-style receptor" and "targets from inside the cell" are loose, "rare" is a new claim, and it drops "synovial".
+- **INT-02.** "Since then" follows the 2018 Nobel sentence, yet the callout below dates the first antibody-drug conjugate to 2000 and the timeline data put the first T-cell engager at 2014. The reader gets a wrong order but does not lose the thread, so medium, not high. The suggested sentence adds no claim and fits the paragraph.
+- **INT-03.** The forward pointer (line 45) is paid off two sections later (lines 65-71 and the key idea), and "Others tried" marks a parallel strand, so the thread holds; only "Others" is briefly unclear. The rewrite repeats the next section's first sentence, drops the link to monoclonal antibodies and adds "for decades most researchers". Changing "Others" in line 49 would be enough.
+- **INT-04.** The paragraph (line 105) is a six-sentence catalog with five new terms, each glossed in place; splitting it after the two antibody sentences is sound and suits STYLE's 2-5 sentence paragraphs. Replacing "a cytotoxic drug, the payload" is not valid: STYLE names "cytotoxic drug, payload" as the terms to use, and Chapter 9 uses "payload" throughout.
+- **INT-05.** The callout (lines 87-89) does sit directly under the key idea, and "phase 3" and "median survival" first appear in line 93. But it defines them immediately before use, as the brief requires; moving it below that paragraph would put definitions after use. "Response" was already used in lines 55 and 81. If moved at all, place it under the "Results at last" heading, before the first paragraph.
+- **INT-06.** Earlier chapters mention only personalized cancer vaccines, in passing (Chapters 4 and 6), so line 59 has no gloss, though the reader can infer one. "Comparison vaccine alone" implies an unmentioned arm; Chapter 8 says "against a comparison vaccine". Drop "alone" (also in the timeline card and spec, lines 126 and 217) and add the gloss. Explaining why a vaccine was the comparison would be new content.
+- **INT-07.** The 1974 half is wrong: the main text of Chapter 7 (A patrol for rogue cells) describes the experiment and says the mice were not free of T cells, so lesson 2 and the takeaway rest on known material. The LAK half holds: mice are not mentioned at line 59 or in the Portraits box, so "looked promising in mice" is new in the list. Add only that clause.
+- **INT-08.** Takeaway 4 (line 355) covers "microbes", yet line 49 presents BCG as reproducible and still a mainstay, and line 59 reports no toxicity for vaccines. Lesson 3 makes the same point correctly for toxins, interferon and IL-2. The rewrite is usable and adds no claim, though it still loosely ties vaccines to toxicity; "systemic" could be "whole-body" to match the chapter.
+- **INT-09.** The 2022 approval and the median-survival figures appear only in the deep-dive at lines 318-322 and in a tap-through timeline card; the main text (line 81) says only that the trial was stopped and that responses lasted longer. The quiz feedback states the fact plainly, so nobody is lost. The suggested wording matches line 81 and adds nothing new.
+- **INT-10.** The phrase is in an optional box (line 303). Costimulation was introduced in Chapter 4 (Two-factor authentication, signal 2) and reused in Chapter 5, so only "signaling domains" is new; no earlier main text explains "domain". The rewrite swaps the correct term for a vague one ("internal activation signals"), against STYLE principle 1. Keep the term and add a short reminder, such as "the signal 2 of Chapter 4".
+- **INT-11.** The count is right: seventeen names, twelve not met earlier in this chapter (Schreiber is in Chapter 7). But the list is a deliberate credit roll at the end of an optional box called "Portraits", and cutting names removes facts. The only real point is the four verbless colon fragments, which could be made full sentences without dropping anyone.
+- **INT-12.** True that BCG is never expanded in running text, here or in Chapter 2's box; only the glossary has "bacillus Calmette-Guérin". But both uses carry a working gloss, the expansion is an eponym that explains nothing, and the claim that every other acronym is expanded is wrong (CTLA-4, HER2, CD19). The suggested wording is harmless and matches the glossary.
+- **INT-13.** "Superficial" (line 49) is unglossed, but its ordinary sense, at the surface, is close to the clinical one, so the risk of misreading is small; Chapter 2 uses "superficial basal cell carcinoma" the same way. The rewrite adds a claim the guide does not make ("on the bladder's inner lining"). The guide's own wording elsewhere is "early bladder cancer" (glossary, timeline card, Chapter 11).
+- **INT-14.** The sentence before (line 43) says the first antibodies were mouse proteins that human immune systems attacked, so the purpose of the re-engineering and the sense of "fully human" (line 75) are a short inference, as the finding admits. In the rewrite "them" has no antecedent in its sentence and "look more human" is loose; Chapter 9 says mouse protein was replaced with human sequence.
+- **INT-15.** The figure caption (line 114) ends "followed in 1990, and in 1992 and 1998", leaving the reader to assign years to drugs; the BCG year appears nowhere in the main text. The suggested wording pairs each drug with its years, adds no claim and matches lines 55 and 167.
+- **INT-16.** The finding offers two readings and misses the natural one: "It" refers to "immunotherapy", the nearest noun and the subject of the opening (line 15), and "It took about 120 years to become standard medicine" is then grammatical and correct. The rewrite is harmless but repeats "immunotherapy" for no gain.
+
+### On the assessment
+
+The first priority is half supported: the "Since then" chronology is a real fault and the catalog paragraph can be split, but the TCR-T complaint is overstated. The second rests largely on misjudgments: the 1974 experiment is in Chapter 7's main text, and moving the callout would put definitions after use. The third holds at low severity. The scores for language, register and terms are fair; 3 for order is too harsh, since no verified order problem rates above low to medium, and neither "high" finding is high.

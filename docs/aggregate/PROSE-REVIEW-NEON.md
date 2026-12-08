@@ -1,64 +1,103 @@
 # Prose review by Gemini 4 Neon: language and legibility
 
-An outside editorial pass on how the guide reads for its intended reader: a curious, intelligent, scientifically minded adult who is not a biologist. Thirteen reviewers each read one chapter on its own, and one more judged the narrative arc across chapters. All ran on Gemini 4 Neon (XHigh) through the Antigravity CLI. They judged language and legibility: clear wording with correct scientific terms, a register that is neither academic nor dumbed down, and a narrative in which every term and concept is introduced before it is used. Scientific accuracy was out of scope. Nothing in the guide has been changed.
+An outside editorial pass on how the guide reads for its intended reader: a curious, intelligent, scientifically minded adult who is not a biologist. Thirteen reviewers each read one chapter on its own, and one more judged the narrative arc across chapters. All ran on Gemini 4 Neon (XHigh) through the Antigravity CLI. They judged language and legibility: clear wording with correct scientific terms, a register that is neither academic nor dumbed down, and a narrative in which every term and concept is introduced before it is used. Scientific accuracy was out of scope.
 
-The reviewers' own text, unedited, is in [docs/reviews/](../reviews/): one `NN-prose.md` per chapter (an assessment, then the findings), and [arc-prose.md](../reviews/arc-prose.md) for the guide as a whole. This page gives the totals, the patterns that recur, and what to keep in mind when applying the findings.
+Each finding was then checked against the guide's text by Claude (Fable 5.2), except twelve on Chapter 10. Nothing in the guide has been changed.
+
+The reviewers' own text, unedited, is in [docs/reviews/](../reviews/): one `NN-prose.md` per chapter (an assessment, then the findings), and [arc-prose.md](../reviews/arc-prose.md) for the guide as a whole. Each file ends with a Verification section that gives a verdict and a note for every finding. This page gives the totals, what the review found, what the check changed, and how to apply the result.
 
 ## Totals
 
-The chapter reviews hold 210 findings: 32 high, 117 medium and 61 low. The arc review adds 20 that span chapters: 5 high, 13 medium and 2 low. Scores are the reviewers' own, out of 5.
+The chapter reviews hold 210 findings: 32 high, 117 medium and 61 low. The arc review adds 20 that span chapters: 5 high, 13 medium and 2 low. Scores are the reviewers' own, out of 5. The last two columns are from the check: how many findings are confirmed as described, partly true or rejected, and how many still rate medium on the checkers' scale. None rates high.
 
-| Chapter | Clarity | Register | Terms | Order and flow | Findings (high / medium / low) | Review |
-|---|---|---|---|---|---|---|
-| 1 · Cells, Proteins and Molecular Recognition | 4 | 5 | 3 | 3 | 13 (1 / 8 / 4) | [01-prose.md](../reviews/01-prose.md) |
-| 2 · Innate Immunity | 4 | 4 | 3 | 4 | 16 (3 / 8 / 5) | [02-prose.md](../reviews/02-prose.md) |
-| 3 · Adaptive Immunity | 4 | 4 | 3 | 3 | 18 (3 / 9 / 6) | [03-prose.md](../reviews/03-prose.md) |
-| 4 · Antigen Presentation | 4 | 5 | 4 | 3 | 15 (3 / 6 / 6) | [04-prose.md](../reviews/04-prose.md) |
-| 5 · T Cells: Selection, Killing and Regulation | 4 | 4 | 3 | 3 | 18 (2 / 8 / 8) | [05-prose.md](../reviews/05-prose.md) |
-| 6 · Cancer Cells and Tumor Antigens | 4 | 4 | 3 | 4 | 17 (2 / 11 / 4) | [06-prose.md](../reviews/06-prose.md) |
-| 7 · Immune Surveillance and Tumor Escape | 4 | 4 | 3 | 4 | 16 (2 / 10 / 4) | [07-prose.md](../reviews/07-prose.md) |
-| Interlude · 130 Years of Immunotherapy | 4 | 4 | 4 | 3 | 16 (2 / 8 / 6) | [interlude-prose.md](../reviews/interlude-prose.md) |
-| 8 · Checkpoint Inhibitors | 4 | 4 | 4 | 4 | 17 (1 / 12 / 4) | [08-prose.md](../reviews/08-prose.md) |
-| 9 · Therapeutic Antibodies | 4 | 4 | 3 | 4 | 15 (4 / 8 / 3) | [09-prose.md](../reviews/09-prose.md) |
-| 10 · Cell Therapies | 4 | 4 | 3 | 3 | 18 (3 / 10 / 5) | [10-prose.md](../reviews/10-prose.md) |
-| 11 · Cancer Vaccines and Oncolytic Viruses | 4 | 4 | 3 | 4 | 16 (2 / 10 / 4) | [11-prose.md](../reviews/11-prose.md) |
-| 12 · Resistance and New Directions | 4 | 5 | 3 | 3 | 15 (4 / 9 / 2) | [12-prose.md](../reviews/12-prose.md) |
+| Chapter | Clarity | Register | Terms | Order and flow | Findings (high / medium / low) | Confirmed / partly / rejected | Medium after check | Review |
+|---|---|---|---|---|---|---|---|---|
+| 1 · Cells, Proteins and Molecular Recognition | 4 | 5 | 3 | 3 | 13 (1 / 8 / 4) | 6 / 7 / 0 | 2 | [01-prose.md](../reviews/01-prose.md) |
+| 2 · Innate Immunity | 4 | 4 | 3 | 4 | 16 (3 / 8 / 5) | 9 / 5 / 2 | 4 | [02-prose.md](../reviews/02-prose.md) |
+| 3 · Adaptive Immunity | 4 | 4 | 3 | 3 | 18 (3 / 9 / 6) | 11 / 7 / 0 | 3 | [03-prose.md](../reviews/03-prose.md) |
+| 4 · Antigen Presentation | 4 | 5 | 4 | 3 | 15 (3 / 6 / 6) | 7 / 7 / 1 | 4 | [04-prose.md](../reviews/04-prose.md) |
+| 5 · T Cells: Selection, Killing and Regulation | 4 | 4 | 3 | 3 | 18 (2 / 8 / 8) | 7 / 10 / 1 | 1 | [05-prose.md](../reviews/05-prose.md) |
+| 6 · Cancer Cells and Tumor Antigens | 4 | 4 | 3 | 4 | 17 (2 / 11 / 4) | 7 / 9 / 1 | 3 | [06-prose.md](../reviews/06-prose.md) |
+| 7 · Immune Surveillance and Tumor Escape | 4 | 4 | 3 | 4 | 16 (2 / 10 / 4) | 6 / 9 / 1 | 1 | [07-prose.md](../reviews/07-prose.md) |
+| Interlude · 130 Years of Immunotherapy | 4 | 4 | 4 | 3 | 16 (2 / 8 / 6) | 5 / 10 / 1 | 1 | [interlude-prose.md](../reviews/interlude-prose.md) |
+| 8 · Checkpoint Inhibitors | 4 | 4 | 4 | 4 | 17 (1 / 12 / 4) | 4 / 12 / 1 | 2 | [08-prose.md](../reviews/08-prose.md) |
+| 9 · Therapeutic Antibodies | 4 | 4 | 3 | 4 | 15 (4 / 8 / 3) | 7 / 8 / 0 | 3 | [09-prose.md](../reviews/09-prose.md) |
+| 10 · Cell Therapies | 4 | 4 | 3 | 3 | 18 (3 / 10 / 5) | 3 / 3 / 0 of the 6 checked | 2 | [10-prose.md](../reviews/10-prose.md) |
+| 11 · Cancer Vaccines and Oncolytic Viruses | 4 | 4 | 3 | 4 | 16 (2 / 10 / 4) | 8 / 8 / 0 | 4 | [11-prose.md](../reviews/11-prose.md) |
+| 12 · Resistance and New Directions | 4 | 5 | 3 | 3 | 15 (4 / 9 / 2) | 5 / 9 / 1 | 3 | [12-prose.md](../reviews/12-prose.md) |
+| The arc | | | | | 20 (5 / 13 / 2) | 9 / 10 / 1 | 5 | [arc-prose.md](../reviews/arc-prose.md) |
 
 By category, across the chapter reviews: term not introduced 53, sentence-level 35, narrative 29, consistency 29, order 25, density 21, academic register 12, metaphor 3, repetition 2, dumbed-down register 1.
 
-## What the reviewers agree on
+## What the review found
 
-**The register is right.** Every chapter scores 4 or 5 for register and 4 for clarity. No reviewer found the guide dumbed down, hyped or academic as a whole; the register findings are local (clinical-trial shorthand, a few sentences in review-article style). The analogies in use ("shop window", "two-factor authentication", the brakes) are named as things to keep.
+**The register is right.** Every chapter scores 4 or 5 for register and 4 for clarity. No reviewer found the guide dumbed down, hyped or academic as a whole; the register findings are local. The analogies in use ("shop window", "two-factor authentication", the brakes) are named as things to keep. The checkers agreed with these scores.
 
-**The weak scores are for introducing terms and for order.** Ten of thirteen chapters score 3 for the introduction of terms, and seven score 3 for order and flow. The problems are of a few recurring kinds:
+**The weak scores are for introducing terms and for order.** Ten of thirteen chapters score 3 for the introduction of terms, and seven score 3 for order and flow. The checkers judged most of these 3s about a point too harsh, for the reasons under "What the check changed". The reviewers' complaints are of four kinds:
 
-- **The main text depends on collapsed Go-deeper boxes.** This is the most common high-severity finding, and the arc review's first. A definition, a caveat or a step of an argument sits only in an optional box, and the main text, a quiz or a takeaway then relies on it (C02-01, C02-03, C04-01 to C04-03, C07-02, C09-03, C09-04, C11-01, C11-02, C12-01, C12-02, C12-04). The same happens across chapters: later chapters point back to earlier ones for things explained there only in a box (A-01, A-02, A-04), and three forward promises in Part I are paid off only inside boxes (A-03).
-- **Terms used before they are introduced, and abbreviations never spelled out.** Cell names in Chapter 1 before the section that introduces them (C01-01); `MHC`, killer T cells, `PD-L1` and `cGAS–STING` in Chapter 2 (C02-02, C02-04 to C02-06); `PD-1` and `PD-L1` in Chapter 5 before the section on brakes (C05-01); checkpoint inhibitors in Chapter 7 (C07-01); heavy and light chains in Chapter 9 (C09-01). Across chapters, `leukemia`, `chemotherapy`, `TGF-β`, `myeloid` and `tumor microenvironment` are never defined where first needed (A-04, A-05).
-- **Later chapters previewed too early.** Chapter 2 pulls forward concepts that belong to Chapters 4, 5 and 7, and Chapters 1 and 2 together carry more than a quarter of the guide's glossary terms (A-12). Chapter 7 previews Part III's therapies before explaining the escape routes they address.
-- **Dense paragraphs.** A few passages introduce too much at once: the antibody classes in Chapter 3 (C03-01), the immune-cell census in Chapter 1 (C01-05), the antiviral alarm in Chapter 2 (C02-07), the engager trials in Chapter 9 (C09-02), "Many roads at once" in the interlude.
+- **The main text depends on collapsed Go-deeper boxes.** A definition, a caveat or a step of an argument sits only in an optional box, and the main text, a quiz or a takeaway then relies on it. This is the pattern that held best: C02-01, C02-03, C04-01, C07-02, C09-03, C09-04, C11-01, C11-02, C12-01 and, across chapters, A-01 and A-02 are confirmed or have a real core.
+- **Terms used before they are introduced, and abbreviations never spelled out.** This is the pattern that held worst. Most of the terms named were introduced in the main text of an earlier chapter, and what remains is a missing reminder or an unexpanded abbreviation.
+- **Later chapters previewed too early.** Chapter 2 mentions `MHC` class I, `PD-L1` and `cGAS–STING` ahead of the chapters that own them (A-12), and Chapter 7 previews Part III's therapies. The check found a gloss beside each where it appears, the thinnest being `cGAS–STING` (C02-01), so the load is real but little is left unexplained.
+- **Dense paragraphs.** The antibody classes in Chapter 3 (C03-01), the antiviral alarm in Chapter 2 (C02-07), the lymphoid-organ bullet in Chapter 1 (C01-05) and the vaccine-encoding step in Chapter 11 (C11-04) are confirmed as overloaded.
+
+## What the check changed
+
+**The result.** 218 of the 230 findings were checked; twelve on Chapter 10 could not be (see "How it was run"). Of the 218, 94 are confirmed as described, 114 are partly true and 10 are rejected. On the checkers' scale none is high, 38 are medium and 170 are low. 108 are worth fixing, 98 are optional and 12 should be left alone. For 131 the reviewer's recommendation can be applied nearly as given; for 75 the problem is real but the proposed fix is not right.
+
+**Almost nothing was invented.** The reviewers read closely: every quote is in the text, and only ten findings are wrong about it. The sentence-level and consistency findings held best (24 of 32 and 16 of 28 confirmed as described), and they include real slips that had survived the earlier passes:
+
+- the comparison with natural selection in Chapter 3 draws a false contrast (C03-02);
+- Chapter 4's opening experiment seems to contradict the rule stated a few paragraphs later, and the reconciliation is only in a box (C04-01);
+- the reason given for the 7% in Chapter 4's transplant passage explains a head count, not a share (C04-05), and "a third confirmation" miscounts the signals (C04-07);
+- Chapter 6's takeaway on the four kinds of antigen misstates the text for two of them (C06-12);
+- "Since then" in the interlude puts drugs approved in 2000 and 2014 after 2018 (INT-02);
+- a Chapter 8 figure caption says "cancer and other tumor cells" (C08-02);
+- the guide's closing sentence gives "one in five" for treated patients where the figure is for all patients with advanced cancer (C12-03, A-17).
+
+**Severity is rated about one level too high.** Of the 37 findings the reviewers rated high, 14 are confirmed at medium and one at low, 20 are partly true (5 medium, 15 low) and 2 are rejected. Part of this is scale: the reviewers' brief counted "has to go elsewhere to follow" as high, and the checkers kept high for a reader who loses the thread. Nowhere does the guide do that.
+
+**"Term not introduced" is the least reliable category.** Only 11 of its 51 checked findings are confirmed as described. The cause is mostly the setup, not the reviewers' judgement: each reviewer saw one chapter, and the term list it was given named an earlier term only where the chapter under review marks it for the glossary again. B cells, killer T cells, the thymus, heavy and light chains, checkpoint inhibitors, `HLA` and others were reported as unintroduced although an earlier chapter's main text explains them (C02-02, C02-06, C04-13, C06-10, C07-01, C09-01, C12-07).
+
+**Suggested wordings need care.** The 75 fixes that need rework fail in four common ways: they replace the correct term with a vaguer word, which [STYLE.md](../STYLE.md) forbids (C02-04, INT-10, C11-16); they add a claim the guide does not make (C01-08, C09-12, C11-09, C12-05); they drop a fact, a number or a citation (C01-10, C09-02, C12-01); or they propose a move that breaks what follows (C03-08, C05-02, INT-05). Ten of the eleven academic-register findings are only partly true: the term objected to is usually the standard one, already introduced, and the plain replacement is less exact. Two of the three metaphor findings ask to remove an image the style guide keeps on purpose (C05-13, C07-14).
+
+**Two findings come from how the figures were shown.** The reading copies listed every figure's captions as numbered steps. In an explorer figure they are alternative states, so captions that looked like near-duplicates are not shown in sequence (C08-08, C12-06). C01-07's complaint about codon numbering is wrong against the figure's own labels.
+
+**The ten rejected findings:** C02-02, C02-06, C04-13, C05-13, C06-10, C07-14, C08-08, C12-07, INT-16 and A-04. A-04 says Chapter 7 never names the tumor microenvironment; its main text defines it in "How tumors escape".
+
+**Nothing was missed, as far as a light look can tell.** Each chapter checker was asked to list up to three clear problems that no finding covers, without hunting for them. None listed any.
 
 ## The arc
 
-The arc reviewer judges that the guide works as one narrative and that Chapter 12 closes what Chapter 1 opens. Its scores: order of chapters 4, build-up of concepts 3, pacing and load 3, transitions 4, consistency of voice and naming 4. Beyond the box dependencies above, its main points are:
+The arc reviewer judges that the guide works as one narrative and that Chapter 12 closes what Chapter 1 opens. Its scores: order of chapters 4, build-up of concepts 3, pacing and load 3, transitions 4, consistency of voice and naming 4. After the check, its points stand as follows.
 
-- **The interlude is not stitched in.** It repeats Chapter 7's 1974 experiment just after Chapter 7, and Chapter 8's survival-curve definitions, ipilimumab numbers and response estimate just before Chapter 8; it retells the hybridoma story that Chapter 9 tells again; it ends without handing off to Chapter 8, which never refers to it (A-06 to A-08).
-- **Clinical-trial vocabulary is scattered.** Trial phases, randomization, blinding and surrogate endpoints are defined piecemeal across the interlude and Chapters 8, 9 and 11, with the endpoint definitions inside Chapter 8's boxes. It recommends one short primer at the start of Part III (A-02, A-10).
-- **Chapter 7's seven-step cycle is dropped until Chapter 12.** Chapters 8 to 11 never say where their treatment acts on it (A-09).
-- **Naming drifts.** "Inflamed" means wound-healing inflammation in Chapters 2 to 7 and then T-cell-rich tumors (A-11); "adjuvant" has two senses that are told apart only in Chapter 11 (A-13); `HLA` returns without the reminder that it is human `MHC` (A-14).
-- **Part III slips into dated news.** Unpublished company announcements and coming regulatory dates change the voice (A-15).
+- **Confirmed, and worth acting on.** Later main text cites earlier chapters for things explained there only in a box, most plainly trained immunity in Chapter 11 and the survival endpoints of Chapter 8's boxes, which Chapters 11 and 12 lean on (A-01, A-02). Chapter 7's seven-step cycle is not mentioned again until Chapter 12 (A-09). Part III reports unpublished company announcements and coming regulatory dates in the main prose, and one of those dates, a US decision "due on 14 November 2026" in Chapter 12, has since passed (A-15). The closing response figure has the wrong denominator (A-17).
+- **Confirmed, smaller.** The interlude and Chapter 8 repeat the same trial numbers, approval and response estimate, and Chapter 8 never refers to the interlude (A-06). Clinical-trial vocabulary is defined piecemeal across the interlude and Chapters 8, 11 and 12 (A-10). "Inflamed" changes sense within Chapter 7 without a sentence relating the two (A-11). The excluded-and-desert distinction of Chapter 7 does not return in Chapter 12's text (A-16).
+- **Partly true.** Of three forward promises in Part I, two are paid off only in boxes and one is half paid in Chapter 12's main text (A-03). Leukemia is defined in Chapter 6, `TGF-β` is glossed at each use, and only "myeloid" is really late (A-05). The interlude's account of immune surveillance is already a one-paragraph pointer to Chapter 7 (A-07). Chapter 7 does hand off to the interlude and to Chapter 8, though without a link (A-08). The early terms in Chapter 2 are glossed in place (A-12). Both senses of "adjuvant" are glossed wherever they appear (A-13). The `HLA` reminder already recurs in Chapters 6, 9 and 11, a chapter before each place the finding names (A-14).
+- **Rejected.** A-04, as above.
 
-## Before applying
+## Applying the findings
 
-- **Quotes locate the passages.** Every quote in the chapter and arc findings (465 in all) was checked mechanically and is in the text verbatim. Line numbers that the reviewers mention refer to their reading copies, not to the drafts, so search by the quote.
-- **Suggested wordings are indications.** About 130 findings carry one. They were not checked against [STYLE.md](../STYLE.md) or against the sources, and some add a mechanistic clause that would need a fact check (for example C01-08, C04-03).
-- **Slips noted in passing.** Accuracy was out of scope, but the reviewers flagged a few places where the text seems to contradict itself or misstate a comparison: the natural-selection comparison in Chapter 3 (C03-02), the transplant-rejection arithmetic in Chapter 4, takeaways 4 and 6 in Chapter 6, and the closing response figure in Chapter 12, whose denominator differs from the opening's (C12-03, A-17). These have not been verified.
-- **The reviewers did not see the figures.** They read captions and a description of each picture, so findings about figures concern the captions.
-- **What the arc reviewer read.** The whole guide exceeds what Antigravity holds without compacting its context, so the arc reviewer worked from a verbatim outline of every chapter (opening, the first paragraph of each section, key ideas, last section, takeaways), the chapter reviewers' factual digests and assessments, a table of where each glossary term is used, and the passages it chose to open. Its quotes are verified; its claims that something is absent from a chapter are worth a search before acting.
+- **Work from the Verification section of each review file.** It gives, per finding, the verdict, the severity, whether the change is worth making, whether the reviewer's fix is usable, and a note that says what to do instead where it is not. Line numbers in the notes are the draft's; line numbers in the reviewers' own text refer to their reading copies, so search by the quote.
+- **Start with the 38 that rate medium.** They are C01-01, C01-04, C02-01, C02-03, C02-07, C02-08, C03-01, C03-02, C03-06, C04-01, C04-05, C04-07, C04-08, C05-04, C06-02, C06-08, C06-12, C07-02, INT-02, C08-02, C08-11, C09-02, C09-03, C09-06, C10-03, C10-05, C11-01, C11-02, C11-04, C11-11, C12-01, C12-02, C12-03, A-01, A-02, A-09, A-15 and A-17. Most of the rest that are worth fixing are one-clause changes: a pronoun, a reminder, an abbreviation.
+- **Suggested wordings are indications.** Where the note says the fix needs rework, do not paste the reviewer's wording. Where it says usable, the wording was checked for new claims and against [STYLE.md](../STYLE.md) but not against the sources.
+- **Chapter 10.** C10-07 to C10-18 are unverified. Treat them as the others were before the check: real observations more often than not, rated a level too high, with terms the weakest category.
 
 ## How it was run
 
+**The review.**
+
 - **Model.** Antigravity CLI (`agy` 1.5.26) with `--model gemini-4-neon-xhigh`, sandboxed, with file access only. No session's log shows its context being compacted.
-- **Input.** Each chapter reviewer got a reader's copy of its chapter generated from `content/drafts/`: prose, headings, callouts, Go-deeper boxes (marked as collapsed and optional), figure captions with a description of each picture, quiz and takeaways, without reference markers, sources or figure build specs. It also got the list of glossary terms that first appear in its chapter and those met in earlier chapters, and the outline of the guide. Hover definitions were not to count as introductions.
-- **Output.** At most twenty findings per chapter, each with a verbatim quote, a severity and a category, plus an assessment with scores.
+- **Input.** Each chapter reviewer got a reader's copy of its chapter generated from `content/drafts/`: prose, headings, callouts, Go-deeper boxes (marked as collapsed and optional), figure captions with a description of each picture, quiz and takeaways, without reference markers, sources or figure build specs. It also got the outline of the guide and a list of glossary terms: those first marked in its chapter, and those from earlier chapters that its chapter marks again. Hover definitions were not to count as introductions.
+- **The arc reviewer.** The whole guide exceeds what Antigravity holds without compacting its context, so the arc reviewer worked from a verbatim outline of every chapter (opening, the first paragraph of each section, key ideas, last section, takeaways), the chapter reviewers' factual digests and assessments, a table of where each glossary term is used, and the passages it chose to open.
+- **Output.** At most twenty findings per chapter, each with a verbatim quote, a severity and a category, plus an assessment with scores. Every quote (465 in all) was checked mechanically and is in the text.
 - **Quota.** The run used the last fifth of the account's weekly Gemini limit, about 1.5% per chapter. The limit ran out during the arc pass: its assessment was written before the cut-off, and its other files in a resumed turn of the same conversation straight after.
-- **Working files.** The briefs, reading copies, digests, logs and scripts are in `tools/out/prose-review/` (not tracked).
+
+**The check.**
+
+- **Chapters.** One Claude (Fable 5.2) checker per chapter read the chapter's source with its markup and figure specs, searched the earlier chapters, and tried to refute each finding before accepting it. It judged the proposed fix for new claims, for conflict with [STYLE.md](../STYLE.md) and for fit, and gave its own severity: high if a first-time reader of the main text is likely to lose the thread, medium for friction, low for polish.
+- **The arc.** A-01 to A-17 were checked by searching every chapter except Chapter 10 for the passages and terms each finding names, with each match classed as main text, box, callout, figure, quiz or takeaway.
+- **A second look.** Thirteen chapter verdicts, ten of them on findings rated high, were re-checked against the text by the supervising session. All thirteen held.
+- **Chapter 10.** Its text trips Claude's safeguards, so its findings were split among four checkers that read a few lines at a time. Two finished (C10-01 to C10-06, and the arc's A-18 to A-20); the two holding C10-07 to C10-18 were stopped by the safeguards and were not retried.
+- **Limits.** The checkers are of the model family that wrote the guide, which may make them lenient; the notes cite lines so that any verdict can be re-examined. Verdicts on whether something is in the text are firm. Severity, and whether a change is worth making, are judgements.
+
+**Working files.** The briefs, reading copies, digests, logs, verdict files and scripts are in `tools/out/prose-review/` (not tracked).

@@ -1,6 +1,6 @@
 # Chapter 10: Cell Therapies — prose review
 
-Gemini 4 Neon (XHigh), reviewing this chapter on its own for language and legibility. The text below is the reviewer's, unedited. How the review was run, and what to keep in mind when using it, is in [PROSE-REVIEW-NEON.md](../aggregate/PROSE-REVIEW-NEON.md).
+Gemini 4 Neon (XHigh), reviewing this chapter on its own for language and legibility. The assessment and findings are the reviewer's, unedited; the last section, Verification, is a separate check of each finding against the guide's text. How the review was run, and what to keep in mind when using it, is in [PROSE-REVIEW-NEON.md](../aggregate/PROSE-REVIEW-NEON.md).
 
 ## Assessment
 
@@ -160,3 +160,27 @@ Keep the "living drug" framing and ten-year callback to the opening patient, the
 **Problem:** `Lipid nanoparticle` is introduced for the first time in this chapter, and glossing it as `"the type of lipid carrier"` repeats the technical word `"lipid"` rather than translating it for a reader who only vaguely remembers school biology.
 **Recommendation:** Replace `"lipid carrier"` with a plain phrase such as `"tiny fat-based carrier"` or `"microscopic fat droplet"` while keeping the helpful COVID-19 vaccine anchor.
 **Suggested wording:** "Five patients with refractory lupus received a CD19 CAR as mRNA inside a lipid nanoparticle, the tiny fat-based carrier used in the mRNA COVID-19 vaccines"
+
+## Verification
+
+Each finding above was checked against the chapter's source by Claude (Fable 5.2), which also searched the earlier chapters and read the figure specifications that the reviewer could not see. A finding is **confirmed** when the problem exists as described, **partly** true when there is a real point that is overstated or misdescribed, and **rejected** when the claim is wrong about the text or conflicts with [STYLE.md](../STYLE.md). Severity is the checker's own: high means a first-time reader of the main text is likely to lose the thread, medium means friction, low means polish. "Fix it?" says whether the change is worth making; "Reviewer's fix" says whether the reviewer's recommendation or wording can be applied nearly as given. Line numbers are those of the draft. How the check was run, and the totals, are in [PROSE-REVIEW-NEON.md](../aggregate/PROSE-REVIEW-NEON.md).
+
+Only C10-01 to C10-06 were checked. Chapter 10's text trips Claude's safeguards, so its findings were split among three checkers that read a few lines at a time; the two holding C10-07 to C10-18 were stopped by the safeguards and were not retried. Those twelve findings are unverified.
+
+Of 6 findings checked, 3 are confirmed, 3 partly true and 0 rejected.
+
+| Finding | Verdict | Severity (Neon → checked) | Fix it? | Reviewer's fix |
+|---|---|---|---|---|
+| C10-01 | partly | high → low | optional | needs rework |
+| C10-02 | partly | high → low | optional | usable |
+| C10-03 | confirmed | high → medium | yes | usable |
+| C10-04 | partly | medium → low | yes | usable |
+| C10-05 | confirmed | medium → medium | yes | usable |
+| C10-06 | confirmed | medium → low | yes | usable |
+
+- **C10-01.** The facts hold: line 92 (box) gives four long names only, line 113 uses three short names before the table at 170-172, liso-cel is absent from the table and returns in the callout at 229, and box line 157 mixes forms. But line 113 glosses them as approved products, and nothing depends on liso-cel's target. The range rewrite drops names and a number; pair long and short names instead.
+- **C10-02.** The premise is wrong. Chapter 9's main text (lines 268-270) explains the same restriction for tebentafusp, and Chapters 6, 7 and 8 use HLA; Chapter 4 introduces MHC restriction. What remains is polish: line 301 switches from MHC to HLA without a bridge, and the table (308-313) mixes HLA and MHC. The suggested clause adds no new claim; fit it to the following 'And'.
+- **C10-03.** Line 224 gives the counts; the insertion-to-cancer link sits only in the boxes at 157 and 235. Main text line 111 says the vector inserts the gene into DNA, so the reader can partly infer it: friction only. 'Boxed warning' is unglossed. In the wording, 'strongest safety warning' is a new claim, and 'because' makes the mechanism the FDA's stated reason, which the guide does not say.
+- **C10-04.** 'Single-arm' (297) and 'indication' (303) are new and unglossed; earlier chapters and this chapter's later box say 'no comparison group', and the callout at 229 says 'approved uses'. 'Pivotal' (184) was already used unglossed in Chapter 9. Accelerated approval is explained in the interlude's always-visible callout and used in Chapter 9, so it needs no gloss; write 'accelerated approval', not 'on accelerated terms' or 'provisional (accelerated)'.
+- **C10-05.** Both sentences are in the main text (335 and 297) and give no reason. The first follows a report of grade 3 adverse events in every patient, so it reads as a safety halt without saying so; the second is the lesser case. The recommendation is sound, but each reason is a new fact that needs a source (references 27 and 34); cutting instead would drop a cited fact.
+- **C10-06.** Line 17: the opening paragraph ends on this sentence, and neither bolded term appears again anywhere in the chapter body, quiz or takeaways. It does qualify 'cannot be recalled' just before it, so it is not a pure digression. Move it rather than delete it, keeping reference 22; Toxicity is the natural place. Nothing later depends on its current position.

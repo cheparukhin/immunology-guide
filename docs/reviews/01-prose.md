@@ -1,6 +1,6 @@
 # Chapter 1: Cells, Proteins and Molecular Recognition — prose review
 
-Gemini 4 Neon (XHigh), reviewing this chapter on its own for language and legibility. The text below is the reviewer's, unedited. How the review was run, and what to keep in mind when using it, is in [PROSE-REVIEW-NEON.md](../aggregate/PROSE-REVIEW-NEON.md).
+Gemini 4 Neon (XHigh), reviewing this chapter on its own for language and legibility. The assessment and findings are the reviewer's, unedited; the last section, Verification, is a separate check of each finding against the guide's text. How the review was run, and what to keep in mind when using it, is in [PROSE-REVIEW-NEON.md](../aggregate/PROSE-REVIEW-NEON.md).
 
 ## Assessment
 
@@ -118,3 +118,43 @@ Gemini 4 Neon (XHigh), reviewing this chapter on its own for language and legibi
 **Quote:** "Once the virus is gone, most of the expanded T and B cells die, and memory cells remain ([Chapter 3](03-adaptive.html))."
 **Problem:** Three small sentence-level snags briefly trip the eye. "A coronavirus's sizes" is an awkward plural; "one such cell" has to jump backward over a full-sentence parenthetical about DNA-free red blood cells to find its antecedent; and "expanded T and B cells" slips into immunologist shorthand (from *clonal expansion*) that sounds as if the cells grew physically larger rather than multiplied in number.
 **Recommendation:** Change "a coronavirus's sizes" to "a coronavirus's dimensions" (or "proportions"), replace "one such cell" with "one nucleated cell" (or "one of those cells" after moving the red-blood-cell note to the end of the paragraph), and replace "expanded T and B cells" with "newly multiplied T and B cells."
+
+## Verification
+
+Each finding above was checked against the chapter's source by Claude (Fable 5.2), which also searched the earlier chapters and read the figure specifications that the reviewer could not see. A finding is **confirmed** when the problem exists as described, **partly** true when there is a real point that is overstated or misdescribed, and **rejected** when the claim is wrong about the text or conflicts with [STYLE.md](../STYLE.md). Severity is the checker's own: high means a first-time reader of the main text is likely to lose the thread, medium means friction, low means polish. "Fix it?" says whether the change is worth making; "Reviewer's fix" says whether the reviewer's recommendation or wording can be applied nearly as given. Line numbers are those of the draft. How the check was run, and the totals, are in [PROSE-REVIEW-NEON.md](../aggregate/PROSE-REVIEW-NEON.md).
+
+Of 13 findings checked, 6 are confirmed, 7 partly true and 0 rejected.
+
+| Finding | Verdict | Severity (Neon → checked) | Fix it? | Reviewer's fix |
+|---|---|---|---|---|
+| C01-01 | partly | high → medium | yes | usable |
+| C01-02 | partly | medium → low | yes | needs rework |
+| C01-03 | partly | medium → low | optional | needs rework |
+| C01-04 | confirmed | medium → medium | yes | usable |
+| C01-05 | confirmed | medium → low | yes | usable |
+| C01-06 | confirmed | medium → low | yes | usable |
+| C01-07 | partly | medium → low | optional | needs rework |
+| C01-08 | confirmed | medium → low | optional | needs rework |
+| C01-09 | partly | medium → low | yes | usable |
+| C01-10 | partly | low → low | optional | needs rework |
+| C01-11 | confirmed | low → low | yes | usable |
+| C01-12 | partly | low → low | optional | usable |
+| C01-13 | confirmed | low → low | yes | usable |
+
+- **C01-01.** Real at draft line 19: 'A resting lymphocyte, the family…' sets a singular against a family, defines lymphocyte by two unknown names and leaves 'resting' unexplained. Overstated elsewhere: Figure 1 says 'two kinds of immune cell', lines 304 and 425 present T and B cells as the most specific cells, and nothing needs their functions before line 454. Fix that sentence; gloss 'resting', do not drop it.
+- **C01-02.** The roadmap (line 15) omits mutations, and the cancer sentence (line 292) is stranded after the figure, box and callout: both true. But line 143 states the section's purpose (sequence sets shape, so one base can change a protein), so the thread is not lost. Add mutations to the roadmap and move line 292 up; do not trim hemoglobin C, which feeds the figure's sandbox, or the callout.
+- **C01-03.** The callout (line 287) does use 'blood-forming stem cells' before line 443, but 'blood-forming' and 'CRISPR gene editing' gloss themselves well enough for a clinic note. The wording drops the generic drug name (the guide pairs generic and brand, as in Chapter 8) and 'high-dose', adds the new claim 'self-renewing', and glosses CRISPR redundantly. At most add a short gloss of stem cells.
+- **C01-04.** Line 449 uses 'lymph nodes' eleven lines before line 460 explains them, and 'the other lymphoid organs' (line 460) presupposes that bone marrow is one, which is never said. Two details are overstated: line 460's relative clause does define lymphoid organs, and line 19 tied lymphocytes to T and B cells. The fix is sound; calling NK cells lymphocytes is new to the main text but matches the glossary.
+- **C01-05.** Line 460 runs to 92 words and holds four definitions (lymph nodes, lymph, spleen, thymus) against 13 to 17 words in the three sibling bullets. Nothing is hard to read, so this is list structure, not lost thread. Moving the organ descriptions into a paragraph after the list is sound, and would settle the lymph-node part of C01-04 if a clause is also added at line 449.
+- **C01-06.** 'Splicing' occurs only in the box 'Reading the genetic code' (line 281) and in this quiz explanation (line 595); 'start' occurs only in Figure 2's caption 4 and the same box, while the main text names only the stop codon (line 119). It is one distractor's explanation, so the cost is small. The suggested wording adds no claim and fits.
+- **C01-07.** The position-6 claim fails: the figure spec labels ATG 'START' and numbers the next codons 1 to 8, so the first GAG is shown as codon 6 and the methionine is drawn trimmed. 'GUG means valine' in caption 4 is simply the gene's second codon and consistent with line 145. Only the caption 1 point holds: 'beta-globin' is not tied to the 'beta chain' of line 145.
+- **C01-08.** Lines 127 and 147 do leave the step unstated; 'That hydrophobic patch' also has no antecedent beyond 'valine, which is hydrophobic'. A reader can infer it from line 125 (hydrophobic groups cluster). The suggested sentence uses 'sticking' (STYLE: bind), is teleological, runs past 40 words, and adds the claim that binding happens to escape water. A plain clause saying exposed hydrophobic surfaces bind one another would do.
+- **C01-09.** The virus sentence (line 21) is 57 words with a parenthetical definition of protein inside it: confirmed, and splitting it is sound. The lysine sentence (line 151) is 26 words and reads cleanly; the real overload is its paragraph, nine sentences and 143 words against STYLE's two to five. Break that paragraph at 'What a base changes to matters as much as where it falls.'
+- **C01-10.** The B-cell bullet (line 455) omits receptors while lines 304, 425, 460 and 578 give B cells specific receptors: true, and worth a clause. The 70% gut figure matches the census numbers in the neutrophil and macrophage bullets and the figure's plasma-cell description. The suggested wording silently deletes that cited figure, and the proposed reason for it would be a new main-text claim.
+- **C01-11.** Both uses are as described: 'antibody' at line 13 is glossed at line 21, and 'a self molecule' (line 317) precedes the definition of self at line 423. Only the second is worth changing; 'one of your own molecules' fits and adds nothing. Leave the opening alone: its sentence already carries one parenthetical gloss, and 'antibody' there is one example in a list.
+- **C01-12.** 'nm' is used at line 21 without being attached to 'nanometers', unlike 'µm' at line 19: confirmed. Takeaway 5 (line 615) drops 'in an adult man' and writes 'kg' where the text writes 'kilograms'. Figure 4 needs nothing: its always-visible source line names a reference 73-kg adult man. Skip the microliter gloss; 'a tiny drop' talks down to this reader.
+- **C01-13.** All three are as described: 'a coronavirus's sizes' (Figure 1, caption 6), 'one such cell' following the parenthesis about red cells with no DNA (line 113), and 'expanded T and B cells' (line 580), though line 578 has just said they multiply. Use 'dimensions' (not 'proportions'), move the red-cell parenthesis after the two-meter sentence instead of adding 'nucleated', and 'newly multiplied' adds no claim.
+
+### On the assessment
+
+Its three priorities are half supported: the long lymph-organ bullet, the late lymph-node gloss, the box-only terms in the quiz and the awkward lymphocyte sentence are real, but the T-cell and B-cell problem is overstated, the sickle-cell section does state its purpose, and the Figure 2 codon complaint is wrong against the figure's own numbering. Clarity 4 and register 5 are fair; 3 for terms and 3 for order are each about a point too harsh, since nearly every term is glossed at first use and no finding verified above medium.

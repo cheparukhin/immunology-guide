@@ -1,6 +1,6 @@
 # Chapter 4: Antigen Presentation — prose review
 
-Gemini 4 Neon (XHigh), reviewing this chapter on its own for language and legibility. The text below is the reviewer's, unedited. How the review was run, and what to keep in mind when using it, is in [PROSE-REVIEW-NEON.md](../aggregate/PROSE-REVIEW-NEON.md).
+Gemini 4 Neon (XHigh), reviewing this chapter on its own for language and legibility. The assessment and findings are the reviewer's, unedited; the last section, Verification, is a separate check of each finding against the guide's text. How the review was run, and what to keep in mind when using it, is in [PROSE-REVIEW-NEON.md](../aggregate/PROSE-REVIEW-NEON.md).
 
 ## Assessment
 
@@ -135,3 +135,47 @@ Keep the calibrated metaphors ("shop window," "two-factor authentication") and t
 **Problem:** Using "them" twice in quick succession is ambiguous — the first "them" can refer to either "dendritic cells" or "samples," while the second must refer to "samples." In addition, "Every step in this chapter works by contact" slightly overstates the case right after signal 3's secreted cytokines and dendritic-cell transport through lymph.
 **Recommendation:** Qualify "Every step" to the recognition steps and replace the repeated "them" with explicit nouns.
 **Suggested wording:** "Every recognition step here works by contact: cells display samples of their proteins, dendritic cells carry samples to a lymph node, and a random search brings each presenter to the rare T cell that recognizes its peptides"
+
+## Verification
+
+Each finding above was checked against the chapter's source by Claude (Fable 5.2), which also searched the earlier chapters and read the figure specifications that the reviewer could not see. A finding is **confirmed** when the problem exists as described, **partly** true when there is a real point that is overstated or misdescribed, and **rejected** when the claim is wrong about the text or conflicts with [STYLE.md](../STYLE.md). Severity is the checker's own: high means a first-time reader of the main text is likely to lose the thread, medium means friction, low means polish. "Fix it?" says whether the change is worth making; "Reviewer's fix" says whether the reviewer's recommendation or wording can be applied nearly as given. Line numbers are those of the draft. How the check was run, and the totals, are in [PROSE-REVIEW-NEON.md](../aggregate/PROSE-REVIEW-NEON.md).
+
+Of 15 findings checked, 7 are confirmed, 7 partly true and 1 rejected.
+
+| Finding | Verdict | Severity (Neon → checked) | Fix it? | Reviewer's fix |
+|---|---|---|---|---|
+| C04-01 | confirmed | high → medium | yes | usable |
+| C04-02 | partly | high → low | yes | usable |
+| C04-03 | partly | high → low | optional | needs rework |
+| C04-04 | partly | medium → low | optional | usable |
+| C04-05 | confirmed | medium → medium | yes | usable |
+| C04-06 | partly | medium → low | yes | usable |
+| C04-07 | confirmed | medium → medium | yes | usable |
+| C04-08 | confirmed | medium → medium | yes | usable |
+| C04-09 | partly | medium → low | optional | needs rework |
+| C04-10 | partly | low → low | optional | usable |
+| C04-11 | confirmed | low → low | yes | usable |
+| C04-12 | confirmed | low → low | yes | usable |
+| C04-13 | rejected | low → none | no | — |
+| C04-14 | confirmed | low → low | yes | usable |
+| C04-15 | partly | low → low | optional | needs rework |
+
+- **C04-01.** The opening (draft l.11) has uninfected cells attacked after being bathed in peptide; 'The shop window' (l.47) says viral debris outside a cell never enters its class I display. The only reconciliation is 'Loading from outside' in the box 'How class I is loaded' (l.70). It is an apparent contradiction, not a lost thread, hence medium. Moving that box paragraph's point into the main text adds no new claim.
+- **C04-02.** Overstated. The main text places naive T cells in blood and lymph nodes (draft l.182) and describes the node-to-node circuit (l.239); Chapter 3 ('Clonal selection') says the same. Only the mechanism of the change sits in the box (l.270-276), and 'adhesion molecules' is known from Chapter 2's main text. The suggested sentence works; soften 'could not do', since the box says naive T cells 'seldom' enter tissues.
+- **C04-03.** 'Despite' for 'through' (draft l.93) is a fair small fix. The rest fails: the takeaway restates only what the main text says (weak, brief, precise); Chapter 1 posed the puzzle in a box too ('Affinity by the numbers'); CD3 is absent from this chapter's main text and Chapter 9 introduces it afresh (Chapter 10 not checked). The suggested sentence presents one of three debated mechanisms as the explanation.
+- **C04-04.** The premise is not new: Chapter 2 ('The bridge to adaptive immunity') and Chapter 3 ('Clonal selection') both say in main text that a T cell's first activation needs a dendritic cell's confirmation signal, and this chapter mentions those signals at draft l.150 and l.192. It is not recalled at the puzzle (l.197), just after l.186 says tumor cells reach the node. A reminder clause is sound.
+- **C04-05.** Draft l.117. The previous sentence supplies the thousands of donor targets, but the reason given for the 7% is 'millions of different receptors', which explains a head count, not a share of T cells; 'unlikely to fit any of them' also sits badly beside 7%. The suggested wording fits the paragraph and keeps both numbers; it states outright a cause the text only implies.
+- **C04-06.** The HLA half holds: 'one HLA gene' (box, draft l.82) precedes the introduction at l.111, and earlier chapters name HLA only in a Chapter 2 box. 'One class I gene' fits there. The co-receptor half does not hold: the box item (l.102) names the co-receptor and says what CD8 binds and does in the same sentence, so it introduces itself.
+- **C04-07.** Only signal 2 is called 'confirmation' (draft l.287), so 'a third confirmation' (l.289) miscounts, and five paragraphs later 'Signal 3' (l.301) is declared 'not a check'. A reader can take the helper T cell's contribution for signal 3. 'A further check' matches the section's own use of 'check' and adds no claim.
+- **C04-08.** Draft l.228 (key idea) and l.356 (quiz). The main text speaks of a virus infecting the dendritic cell (l.197); applying 'infect' to tumors is wrong usage, and 'most ... never' implies that some do. The suggested callout wording fits but turns 'most' into a flat statement, which the editor should accept knowingly. The quiz question needs a matching rewrite, which is not supplied.
+- **C04-09.** Mixed, and all inside boxes. Wrong on IFN-γ: Chapter 2's main text spells out 'Interferon-gamma (IFN-γ)' and the box points there. CLIP, HLA-DM and HLA-DO are each glossed where named; dropping them removes facts. IL-12 is called a cytokine at both uses. Fair: 'CARs' and 'T-cell engagers' are unglossed forward references (draft l.104), 'CD3ζ' has no spelled-out zeta, and HLA-DQ2 (l.169) is not marked as class II.
+- **C04-10.** The order is as described, but the sequence is already interrupted: four paragraphs on signals 1 and 2 (login contrast, anergy, first activation only, cancer) separate signal 2 (draft l.287) from signal 3 (l.301), and the CTLA-4 paragraph (l.299) belongs with them because it concerns B7 and CD28. Moving it after signal 3 breaks nothing and reads slightly cleaner; its 'also' would need adjusting.
+- **C04-11.** Draft l.74 (box): three new protein names in one sentence and fourteen words between subject and verb. The rewrite keeps every fact and reads in one pass; 'general folding assistants' paraphrases the original's 'proteins that assist folding throughout the ER' and adds no claim.
+- **C04-12.** Draft l.148: debris from a dying tumor was inside a tumor cell, and bacteria are cells themselves, so 'never inside a cell' is literally false for two of the three examples. 'Sits outside cells' states the intended contrast, adds no claim and leads into 'For these there is a second display'.
+- **C04-13.** The thymus is explained in main text twice before: in Chapter 1 ('The cells of the immune system': 'behind the breastbone, is where T cells mature') and in the previous chapter ('Two kinds of lymphocyte'), in nearly the same words. The reviewer's term list missed it because this chapter does not mark the word. No reminder is needed one chapter later.
+- **C04-14.** Draft l.80 (box): 'the cell can live without targeted' misparses on first reading. The rewrite puts the viruses in the active position, keeps the content and the hedge 'nearly every step', and fits the sentence before it.
+- **C04-15.** Both uses of 'them' at draft l.339 read naturally as the samples; the ambiguity does no harm. 'Every step ... works by contact' is loose, since transport and secreted cytokines are not contact, but the rewrite does not cure that: it still lists display and transport under 'recognition step', brings in 'presenter', and drops the sentence's final clause on confirmation.
+
+### On the assessment
+
+Its first priority is only partly supported: the Townsend contradiction is real (medium), but the weak-bond and homing points are small, and the cross-presentation premise it ranks second was already given in the main text of Chapters 2 and 3, which the reviewer could not see. The third priority (the 7% reasoning and 'tumors infect') holds. Clarity 4 and register 5 are fair and terms 4 is fair to slightly harsh; order and narrative at 3 is too harsh, and 4 fits better.

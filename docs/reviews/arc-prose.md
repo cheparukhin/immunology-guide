@@ -1,6 +1,6 @@
 # The guide as one narrative — prose review
 
-Gemini 4 Neon (XHigh), judging the narrative arc across chapters from the chapter reviewers' digests and assessments, a verbatim outline of every chapter, and the passages it chose to open. The text below is the reviewer's, unedited. How the review was run is in [PROSE-REVIEW-NEON.md](../aggregate/PROSE-REVIEW-NEON.md).
+Gemini 4 Neon (XHigh), judging the narrative arc across chapters from the chapter reviewers' digests and assessments, a verbatim outline of every chapter, and the passages it chose to open. The assessment and findings are the reviewer's, unedited; the last section, Verification, is a separate check of each finding against the guide's text. How the review was run is in [PROSE-REVIEW-NEON.md](../aggregate/PROSE-REVIEW-NEON.md).
 
 ## Assessment
 
@@ -275,3 +275,53 @@ Chapter 10 inherits Chapter 1's patient-cell modification preview, Chapter 3's a
 **Quote (07-escape.md):** "The best-known engineered T cells, CAR-T cells, carry a synthetic receptor, and they and most engagers also replace step 6: they bind a surface protein on the cancer cell without needing MHC class I."
 **Problem:** Only two chapters after the Interlude introduced Zelig Eshhar's 1989 receptor, the term `chimeric antigen receptor (CAR)`, CD19, Emily Whitehead, and the 2024 TIL and TCR-T approvals, Chapter 10 retells Eshhar's 1989 fusion and defines `CAR` and `CAR-T cell` from scratch with zero back-reference to the Interlude. Meanwhile, Chapter 7 explicitly mapped CAR-T onto the seven-step cancer-immunity cycle (bypassing steps 1–3 and 6 while still needing steps 4, 5, and 7), yet Chapter 10 never echoes that map—even though it unites CAR-T's blood-cancer success and solid-tumor failure in one framework.
 **Recommendation:** Acknowledge the Interlude's historical introduction of Eshhar and Emily Whitehead instead of restarting cold, and add one sentence in `Seeing without the shop window` or `Why solid tumors have been so much harder` linking CAR-T back to Chapter 7's cycle (skipping priming and MHC recognition, yet still confronting trafficking, infiltration, and killing barriers in solid tumors).
+
+## Verification
+
+Each finding above was checked by Claude (Fable 5.2) by searching every chapter for the passages and terms it names, with each match classed as main text, box, callout, figure, quiz or takeaway. Chapter 10 was not searched for A-01 to A-17; A-18 to A-20 were checked separately, a few lines at a time. A finding is **confirmed** when the problem exists as described, **partly** true when there is a real point that is overstated or misdescribed, and **rejected** when the claim is wrong about the text or conflicts with [STYLE.md](../STYLE.md). Severity is the checker's own: high means a first-time reader of the main text is likely to lose the thread, medium means friction, low means polish. "Fix it?" says whether the change is worth making; "Reviewer's fix" says whether the reviewer's recommendation or wording can be applied nearly as given. How the check was run, and the totals, are in [PROSE-REVIEW-NEON.md](../aggregate/PROSE-REVIEW-NEON.md).
+
+Of 20 findings checked, 9 are confirmed, 10 partly true and 1 rejected.
+
+| Finding | Verdict | Severity (Neon → checked) | Fix it? | Reviewer's fix |
+|---|---|---|---|---|
+| A-01 | confirmed | high → medium | yes | usable |
+| A-02 | confirmed | high → medium | yes | usable |
+| A-03 | partly | high → low | yes | needs rework |
+| A-04 | rejected | high → none | no | — |
+| A-05 | partly | high → low | optional | needs rework |
+| A-06 | confirmed | medium → low | optional | usable |
+| A-07 | partly | medium → low | no | — |
+| A-08 | partly | medium → low | yes | needs rework |
+| A-09 | confirmed | medium → medium | yes | usable |
+| A-10 | confirmed | medium → low | optional | usable |
+| A-11 | confirmed | medium → low | yes | usable |
+| A-12 | partly | medium → low | optional | needs rework |
+| A-13 | partly | medium → low | yes | usable |
+| A-14 | partly | medium → low | optional | usable |
+| A-15 | confirmed | medium → medium | yes | usable |
+| A-16 | confirmed | low → low | optional | usable |
+| A-17 | confirmed | low → medium | yes | usable |
+| A-18 | partly | medium → low | optional | usable |
+| A-19 | partly | medium → low | optional | usable |
+| A-20 | partly | medium → low | optional | usable |
+
+- **A-01.** Four of the five pointers lead to box-only material: frameshifts (Ch 1 box, cited from Ch 6), trained immunity and HLA-E (Ch 2 boxes, cited from Ch 11 and 12), STK11/PTEN (Ch 7 box, cited from Ch 12). Three of the citing sentences gloss the idea in place, so only the pointer dangles; trained immunity in Ch 11 is the one real gap. The T-cell homing pointer is sound: Ch 2 main text covers adhesion molecules and chemokines on inflamed vessels, and Ch 4 main text says activated T cells can stop at them. Reading frames are in Ch 3 main text, so Ch 6 can point there.
+- **A-02.** In Ch 8, overall, progression-free, recurrence-free and event-free survival, pathologic response, hazard ratio and surrogate endpoints are defined only in two boxes. Ch 11 and Ch 12 main text point back to them. Both soften it: Ch 11 says 'Chapter 8's box' and states the caveat in place; Ch 12 defines event-free in place. 'Surrogate' is never explained in any main text.
+- **A-03.** Two of the three promises are paid off only in boxes: gut-homing T cells (Ch 2 to a Ch 4 box) and IgG subclasses (Ch 3 to a Ch 8 box; Ch 9 has nothing). The third is half paid in main text: Ch 12 has a whole section on gut bacteria, though the Treg balance itself returns only in a Ch 8 box. Cutting or rewording the three pointers is simpler than adding payoffs.
+- **A-04.** Wrong about the text. Ch 7 main text ('How tumors escape') names and defines it: 'Others reshape the tumor microenvironment: everything in a tumor that is not a cancer cell…'. That is where the finding asks for the definition to be put. Ch 11 and Ch 12 use the term after it.
+- **A-05.** Leukemia is defined, jointly with lymphoma and myeloma, in Ch 6 main text ('start in blood-forming and immune cells'). TGF-β is glossed at each use (a cytokine; a cytokine that drives scarring) but never expanded, and its expansion says nothing useful. True as stated: 'myeloid' is defined only in Ch 12 after its use in the name MDSC in Ch 7, and chemotherapy is never glossed, which this reader does not need.
+- **A-06.** The interlude and Ch 8 both give the ipilimumab trial (10 vs 6.4 months), the 2017 tissue-agnostic approval and the 57-in-100 and 20-in-100 estimate, and Ch 8 never refers to the interlude. Ch 12's third use of the estimate is a marked callback. Some overlap is the point of a history chapter; dropping the exact numbers from the interlude is the cheap fix.
+- **A-07.** The interlude's 'Immune surveillance' section is one paragraph that already points to Ch 7 for the experiments, which is what the finding recommends. The hybridoma mention in the interlude is one sentence; Ch 9 owns the full account. Only true residue: Ch 9's hybridoma section does not mention the interlude (it does two sections later).
+- **A-08.** Ch 7's last paragraph does hand off to both ('the history that follows explains why. Chapter 8 then turns to…') but does not link the interlude. The interlude's second-to-last paragraph points to 'the rest of this guide', then it closes on Coley. Ch 8 never mentions the interlude. Add the link in Ch 7; the Coley ending should stay.
+- **A-09.** No mention of the cancer-immunity cycle in the interlude, Ch 8, Ch 9 or Ch 11 (Chapter 10 not checked here); Ch 11 has its own 'four weak links'; Ch 12 restates all seven steps. One locating sentence per chapter would keep the model alive.
+- **A-10.** Phase 3 and median survival are defined in an interlude callout, 'randomized' in Ch 8, single-arm, phase 2, phase 3 and blinded in one Ch 11 paragraph, 'randomized' again in Ch 12. Each chapter glosses what it uses, so nothing is unreadable; moving Ch 11's paragraph forward would remove the repeats.
+- **A-11.** Ch 7 uses 'inflamed' for wound-healing inflammation ('Tumors are often inflamed, but mostly in the wound-healing way') and later as the label for T-cell-rich tumors, with no sentence relating the two. The label is defined where it appears, so the cost is a moment's confusion. One sentence fixes it.
+- **A-12.** True: MHC is not expanded until Ch 4, and Ch 2 mentions PD-L1 and cGAS–STING ahead of their chapters. But each is glossed where it appears in Ch 2 main text ('misplaced-DNA sensor, cGAS–STING'; PD-L1 'binds a brake receptor on T cells'), which is the guide's rule, so 'leaks from a box' overstates it. The real loose end: Ch 7 introduces STING without tying it to Ch 2.
+- **A-13.** Both senses exist and are told apart only in Ch 11. But 'neoadjuvant' is glossed in the interlude ('given before surgery'), and Ch 8 and Ch 12 gloss both surgical terms, so nothing is left unexplained. Moving the 'unrelated to a vaccine's adjuvant' note to Ch 8 is a small, sound change.
+- **A-14.** The reminder recurs where it is needed: Ch 6 ('the human MHC molecules'), Ch 9 and Ch 11 each gloss HLA, so Ch 7 and Ch 12 use it one chapter after a gloss. Ch 7's use is in main text ('HLA loss of heterozygosity'), not in a box as stated, and the Ch 8 quote is inside a box. A reminder in Ch 12 would be harmless but is not needed (see C12-07).
+- **A-15.** The quoted passages are as described. One of the dates is already past: Ch 12 says a US decision 'is due on 14 November 2026'. The company-reported caveats are deliberate and should stay; pending dates and unpublished announcements are what age.
+- **A-16.** Ch 12 main text never uses 'excluded', 'desert', 'stroma' or 'fibroblast'; nor do Ch 8, 9 or 11. The three-way split from Ch 7 survives only in Ch 12's figure.
+- **A-17.** Ch 12's last sentence says 'about one in five across advanced cancers treated with checkpoint drugs'. The figure it refers to is one in five of all people with advanced cancer, one in three of those eligible, as Ch 8 and Ch 12's own opening say. A one-clause fix in the guide's closing sentence.
+- **A-18.** True that Ch4 keeps time-based filtering inside a box (04 lines 95-107; main text line 93 only says 'see the box below'), but Ch10 line 301 explains it fully in the same sentence, so nothing is lost; at most point the link at the box. The microenvironment half is wrong: Ch7 main text defines it (07 line 389) and Ch10 line 246 glosses it again, citing Ch7.
+- **A-19.** Overstated: HLA is not six chapters stale. Ch7 main text uses it (07 lines 332, 395) and Ch9, the previous chapter, ties it to class I and to Ch4 for the same limitation (09 lines 268-270). Still, Ch10 lines 299-301 go from 'MHC class I' to 'HLA type' with no bridge, and the table says 'HLA restriction'. The suggested clause adds no new claim and fits.
+- **A-20.** Facts hold: the Interlude tells the 1989 receptor and the 2012 case (lines 97-99), Ch10 line 27 retells the first with no pointer, and Ch10 never mentions Ch7's cycle (07 line 367). But Ch10 must define CAR itself, the Interlude promised the 2012 story to Ch10, and Chs 8, 9 and 11 do not echo the cycle either. An Interlude pointer and one cycle sentence are sound, optional additions.

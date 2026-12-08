@@ -1,6 +1,6 @@
 # Chapter 2: Innate Immunity — prose review
 
-Gemini 4 Neon (XHigh), reviewing this chapter on its own for language and legibility. The text below is the reviewer's, unedited. How the review was run, and what to keep in mind when using it, is in [PROSE-REVIEW-NEON.md](../aggregate/PROSE-REVIEW-NEON.md).
+Gemini 4 Neon (XHigh), reviewing this chapter on its own for language and legibility. The assessment and findings are the reviewer's, unedited; the last section, Verification, is a separate check of each finding against the guide's text. How the review was run, and what to keep in mind when using it, is in [PROSE-REVIEW-NEON.md](../aggregate/PROSE-REVIEW-NEON.md).
 
 ## Assessment
 
@@ -150,3 +150,49 @@ Keep the splinter frame, the running tumor-inflammation puzzle, and the discipli
 **Quote:** "The tumor is inflamed, but in the wrong way: it feeds the tumor's blood supply and quiets T cells, like a wound that never heals."
 **Problem:** Three small slips appear in the interactive figure captions: in "The missing-self balance", "ligands for them" grammatically points to "activating signals" rather than activating receptors, and "solid tumors" is used four lines before the main text defines the term; in "Fight mode, repair mode", "it" ambiguously stands for either the inflammation or the macrophage, and "like a wound that never heals" attaches awkwardly to "quiets T cells" rather than to the tumor.
 **Recommendation:** Change "ligands for them" to "ligands for those activating receptors", gloss "solid tumors" before or inside the caption ("tumors that grow as solid masses"), and make the subject of the final "Fight mode, repair mode" caption explicit.
+
+## Verification
+
+Each finding above was checked against the chapter's source by Claude (Fable 5.2), which also searched the earlier chapters and read the figure specifications that the reviewer could not see. A finding is **confirmed** when the problem exists as described, **partly** true when there is a real point that is overstated or misdescribed, and **rejected** when the claim is wrong about the text or conflicts with [STYLE.md](../STYLE.md). Severity is the checker's own: high means a first-time reader of the main text is likely to lose the thread, medium means friction, low means polish. "Fix it?" says whether the change is worth making; "Reviewer's fix" says whether the reviewer's recommendation or wording can be applied nearly as given. Line numbers are those of the draft. How the check was run, and the totals, are in [PROSE-REVIEW-NEON.md](../aggregate/PROSE-REVIEW-NEON.md).
+
+Of 16 findings checked, 9 are confirmed, 5 partly true and 2 rejected.
+
+| Finding | Verdict | Severity (Neon → checked) | Fix it? | Reviewer's fix |
+|---|---|---|---|---|
+| C02-01 | confirmed | high → medium | yes | usable |
+| C02-02 | rejected | high → none | no | — |
+| C02-03 | confirmed | high → medium | yes | usable |
+| C02-04 | partly | medium → low | optional | needs rework |
+| C02-05 | partly | medium → low | optional | needs rework |
+| C02-06 | rejected | medium → none | no | — |
+| C02-07 | confirmed | medium → medium | yes | usable |
+| C02-08 | confirmed | medium → medium | yes | usable |
+| C02-09 | partly | medium → low | optional | needs rework |
+| C02-10 | partly | medium → low | optional | needs rework |
+| C02-11 | partly | medium → low | optional | usable |
+| C02-12 | confirmed | low → low | optional | needs rework |
+| C02-13 | confirmed | low → low | optional | usable |
+| C02-14 | confirmed | low → low | optional | usable |
+| C02-15 | confirmed | low → low | yes | usable |
+| C02-16 | confirmed | low → low | optional | usable |
+
+- **C02-01.** Draft line 398 names cGAS–STING only by apposition to "misplaced-DNA sensor", a label that occurs only in figure captions; cGAS and STING are explained only in the box at line 90. The reader is slowed, not lost. Gloss in place, do not drop the name: Chapter 12 refers back to "the cGAS–STING pathway of Chapter 2". Keep "misplaced-DNA sensor" so the text matches the figure.
+- **C02-02.** Chapter 1's main text introduces B cells in "The cells of the immune system" ("B cells make antibodies", draft line 455) and uses them at lines 304, 425, 460 and 578. The reviewer's term list missed this because Chapter 2 does not glossary-mark the term. The quiz feedback states for itself what a B cell recognizes with.
+- **C02-03.** Line 223 says "Once triggered on a microbe's surface" and names no trigger; antibodies and blood-borne pattern recognition appear only in the box (lines 230–231). Line 225 never says C3's fragment starts the cascade on a microbe; that is implied by "inactivate it as soon as it starts". The thread survives, so medium. Both proposed additions restate claims the box already makes. A box dependency, not an order problem.
+- **C02-04.** PD-L1 is glossed where it appears (line 245: "which binds a brake receptor on T cells and damps their response", with pointers), and Chapter 1 already mentions brakes. The IFN-γ "puzzle" is slight: the text states the consequence it means. The real residue is a sentence carrying four forward references. The suggested wording drops the standard term, against STYLE's rule to name things correctly.
+- **C02-05.** MHC class I is glossed by function at first use (line 243) and again, almost word for word, at line 257; only the acronym is unexpanded, and Chapter 4, which owns the term, expands it. "Never explained" is wrong; the near-duplicate definition is real. Moving the definition and "shop window" into the 162-word paragraph that C02-07 wants split would worsen it; trim one gloss instead.
+- **C02-06.** Chapter 1's main text defines the term: "Some, the killer T cells, destroy infected or cancerous cells" (draft line 454), and uses it again in its closing section (line 580). That is the previous chapter, so no reminder is needed. The suggested appositive repeats Chapter 1 and lengthens an already crowded sentence.
+- **C02-07.** The paragraph at line 243 runs 162 words and nine sentences over six topics; STYLE asks for two to five sentences on one point. Splitting into sources, effects and cost breaks nothing that follows. The naming point is minor but real: "type I" is italicized and no type II is mentioned. "The type II interferon" would be a new claim; the guide uses that term nowhere.
+- **C02-08.** Line 97 promises that each sign has a specific mechanism, yet line 101 credits redness and heat to "These signals", which takes in TNF, IL-1 and chemokines, given other jobs at line 99. Histamine's effect is stated only in figure step 3 and the box; IL-6 has no named job outside the box. Keep IL-6, which later chapters need, and name it at the fever sentence (line 195).
+- **C02-09.** "Matures dendritic cells" (line 398) is unintroduced jargon; "activates" matches line 392 and is a sound fix. "Were rejected" (line 259) is mild shorthand; "injected" would add a detail the chapter does not state. The neutrophil half-life parenthesis is the calibrated numbers STYLE asks for and should stay. "Switches dendritic cells into alarm mode" breaks STYLE (switch on/off; an invented image).
+- **C02-10.** Both quotes are inside the optional box (lines 332, 336). "NK-cell engagers" and "CAR-NK cells" are unglossed there. The Y point is weak: a Chapter 1 figure caption shows Y-shaped antibodies and the phrase is glossed with a pointer. The suggested wording removes the standard terms and reuses "linker", which STYLE reserves for antibody-drug conjugates; keep the names and add Chapter 12's gloss. CAR depends on Chapter 10 (unchecked).
+- **C02-11.** All three quotes are in optional boxes. One sub-claim is wrong: IL-1β is glossed in place as "the cytokine IL-1β" (line 90), and cytokines are defined at line 41. The rest holds: a 58-word receptor-family sentence in a 99-word paragraph, "leukocyte" unglossed (lines 206, 208; Chapter 1 gives it only in its glossary), and a bare list of NKp30, NKp46 and DNAM-1. Bullets match the complement box.
+- **C02-12.** Line 398 goes from "tend to lack" to "often gets through" and "are common" with no connective, and the resolution is left to Chapter 7. A connective is enough. The suggested wording drops "are common", which the quiz's correct answer repeats (line 440), and adds a claim the chapter does not make: that these responses are rarely strong enough to clear the tumor.
+- **C02-13.** The sequence is as described: "NK cells" at line 225, "natural killer cells" at 243, "NK cells" at 245, "Natural killer (NK) cells" at 253. Chapter 1 already defined the abbreviation, so nothing is lost. If fixed, keep the full name at the section opening, because "hence 'natural'" depends on it; changing line 243 to "NK cells" is the smaller edit.
+- **C02-14.** Line 21 uses "microbes" twice in one list, with the glossary mark and the definition on the second. The suggested wording adds no claim; the {{microbe}} mark must move with the parenthesis, which then sits mid-list and makes the list slightly harder to parse. Chapter 1 already uses "microbe" undefined, so the definition is late in either position.
+- **C02-15.** The main-text sentence at line 37 is 70 words and nests two definitions (endosomes, cytoplasm); the box sentence at line 415 is 51 words. The reviewer's counts are slightly high, and the two uses of "membrane-enclosed compartments" are 25 words apart, not twelve, but the repetition is there (and "membrane-enclosed stores" at line 23). Splitting both is sound; the main-text one matters more.
+- **C02-16.** All three hold in reader-facing figure text. Line 268: "ligands for them" refers to signals, not receptors, and "solid tumors" appears one paragraph before its definition at line 323 (Chapter 1 never uses it). Line 384: "it" has no noun to refer to (the inflammation is meant) and the wound simile trails after "quiets T cells". The proposed gloss matches the main-text definition.
+
+### On the assessment
+
+The first priority (free the main text from the boxes: cGAS–STING and the complement trigger) is supported, as is splitting the antiviral-alarm paragraph. The second is largely wrong: B cells and killer T cells are both introduced in Chapter 1's main text, and PD-L1 and MHC class I are glossed where they appear, so 3/5 for introduction of terms is too harsh (4 is fairer). The other three scores are fair.

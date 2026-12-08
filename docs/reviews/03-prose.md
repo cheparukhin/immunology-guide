@@ -1,6 +1,6 @@
 # Chapter 3: Adaptive Immunity — prose review
 
-Gemini 4 Neon (XHigh), reviewing this chapter on its own for language and legibility. The text below is the reviewer's, unedited. How the review was run, and what to keep in mind when using it, is in [PROSE-REVIEW-NEON.md](../aggregate/PROSE-REVIEW-NEON.md).
+Gemini 4 Neon (XHigh), reviewing this chapter on its own for language and legibility. The assessment and findings are the reviewer's, unedited; the last section, Verification, is a separate check of each finding against the guide's text. How the review was run, and what to keep in mind when using it, is in [PROSE-REVIEW-NEON.md](../aggregate/PROSE-REVIEW-NEON.md).
 
 ## Assessment
 
@@ -156,3 +156,53 @@ Gemini 4 Neon (XHigh), reviewing this chapter on its own for language and legibi
 **Problem:** Saying "a light chain built the same way" immediately after "Choosing one V, one D and one J" lightly contradicts `Shuffling the deck`, which pointed out that light chains use V and J segments only (the reason the D in V(D)J is in parentheses).
 **Recommendation:** Specify that the light chain is assembled from V and J segments so the caption stays consistent with the main text.
 **Suggested wording:** Choosing one V, one D and one J for an antibody's heavy chain, and pairing it with a light chain built from V and J segments, gives roughly 1.8 million combinations.
+
+## Verification
+
+Each finding above was checked against the chapter's source by Claude (Fable 5.2), which also searched the earlier chapters and read the figure specifications that the reviewer could not see. A finding is **confirmed** when the problem exists as described, **partly** true when there is a real point that is overstated or misdescribed, and **rejected** when the claim is wrong about the text or conflicts with [STYLE.md](../STYLE.md). Severity is the checker's own: high means a first-time reader of the main text is likely to lose the thread, medium means friction, low means polish. "Fix it?" says whether the change is worth making; "Reviewer's fix" says whether the reviewer's recommendation or wording can be applied nearly as given. Line numbers are those of the draft. How the check was run, and the totals, are in [PROSE-REVIEW-NEON.md](../aggregate/PROSE-REVIEW-NEON.md).
+
+Of 18 findings checked, 11 are confirmed, 7 partly true and 0 rejected.
+
+| Finding | Verdict | Severity (Neon → checked) | Fix it? | Reviewer's fix |
+|---|---|---|---|---|
+| C03-01 | confirmed | high → medium | yes | usable |
+| C03-02 | confirmed | high → medium | yes | usable |
+| C03-03 | partly | high → low | yes | usable |
+| C03-04 | partly | medium → low | yes | usable |
+| C03-05 | partly | medium → low | yes | usable |
+| C03-06 | confirmed | medium → medium | yes | usable |
+| C03-07 | confirmed | medium → low | yes | usable |
+| C03-08 | partly | medium → low | optional | needs rework |
+| C03-09 | confirmed | medium → low | yes | usable |
+| C03-10 | confirmed | medium → low | yes | usable |
+| C03-11 | partly | medium → low | optional | needs rework |
+| C03-12 | partly | medium → low | optional | usable |
+| C03-13 | partly | low → low | optional | needs rework |
+| C03-14 | confirmed | low → low | yes | usable |
+| C03-15 | confirmed | low → low | yes | usable |
+| C03-16 | confirmed | low → low | yes | usable |
+| C03-17 | confirmed | low → low | optional | usable |
+| C03-18 | confirmed | low → low | yes | usable |
+
+- **C03-01.** Draft line 263 is as described: five sentences carry isotypes, the Ig expansion, 'subclass' (used in sentence 2, explained only by sentence 5), IgM and avidity, class switching and IgG's subclasses. IgA, IgE, IgD and the reason for switching appear only in the box (lines 281-285). The reader is slowed, not lost: line 261 says the Fc region sets the response. Split the paragraph; add a clause on why.
+- **C03-02.** Line 177: 'except that' presents pre-existing variety as a difference from natural selection, where variation also precedes the selective pressure, so the contrast is false or at best unclear. It is one sentence and the thread survives. The rewrite fits before 'It has four stages.' New claims: natural selection acts on variation already present, and runs over generations.
+- **C03-03.** The order complaint is overstated: the bullet at line 114 is headed 'The fit improves during an infection', which links it to the premise, and selection is already stated at line 29 and in the key idea. The Memory gap is real but small: 'higher-affinity antibodies' (line 233) is not tied to affinity maturation in the main text; only the box at line 287 links them. One clause suffices.
+- **C03-04.** MHC is not new here: Chapter 2 introduces 'MHC class I molecules, which present fragments of the proteins a cell is making' (02-innate line 243). But no chapter searched spells MHC out (Chapter 10 not checked), so the parenthesis is worth adding, here or at Chapter 2's first use. RAG (line 51) and AID (box, line 277) are glossed as enzymes; expansions are optional. AID's full name includes 'cytidine'.
+- **C03-05.** Box only: 'naive T cells' (line 121) and 'T-cell clones' (line 123) precede their definitions at lines 179 and 175, and α and β are never named as the receptor's two chains, though line 108 says it has two. 'Never-activated' at line 116 is a deliberate plain paraphrase, not a fault. Glossing naive and clone inside the box is the smaller fix; moving the definition leaves line 179 redundant.
+- **C03-06.** Line 47 traces the heavy chain from the base of the stem to the tip of the arm, then says each chain 'begins' with its variable region. A reader places it at the stem until the sentence on the antigen-binding site corrects this. The later Fab and Fc passages build on this paragraph. The rewrite reverses the trace, adds no claim and fits.
+- **C03-07.** Line 61: 'its joins together must change its length by a multiple of three' needs a second reading; 'together' means the joins taken as a whole, and no starting length has been given. Chapter 1 (01-cells line 283) already explained reading frames, so the idea is not lost. The rewrite is clear and adds no claim, but states the condition twice; once would do.
+- **C03-08.** Line 59 is not a digression: it ends the counting sequence (segments, combinations, junctions, total) before 'The process is wasteful' turns to cost, and line 106 needs the 10¹⁵ figure. Moving it would separate the total from its derivation. What holds: one long sentence carries an early hint of somatic hypermutation and a study caveat that the box repeats. Shorten that sentence in place; keep reference 10.
+- **C03-09.** Line 108: 'put a young adult's T cells at ... versions of one of the receptor's two protein chains' is clumsy, and 'no fewer than' duplicates 'a lower bound'. Caption 6 (line 161) and the takeaway (line 385) say 'T-cell receptors' where the text counts one chain, with no bridge. The rewrite supplies the bridge and adds no claim; trim its own doubling, 'a lower bound of at least'.
+- **C03-10.** Line 237 is a two-sentence paragraph: a general claim, then only flu's changing surface, already given at line 23. The other cause, antibody levels that wane at different rates, is only in the box at line 240. Nothing later depends on it, so the cost is an abrupt stub. The rewrite uses the box's facts; replace 'dropping over a decade or two' with the box's eleven-year half-life.
+- **C03-11.** Both figures are as quoted (lines 229, 246), yet the text holds both halves of the explanation: line 229 says plasma cells keep secreting antibody for decades, and the box says borrowed antibodies bypass the recipient's own lymphocytes. Only the explicit contrast is missing, inside a box. The rewrite adds a claim (antibody molecules break down in weeks) and ties the molecules' half-life to the absence of plasma cells.
+- **C03-12.** Box only (lines 66-72). 'Locus' is unglossed and appears in no earlier chapter; 'chromosomes' is the guide's first use, with only a hover definition. Paragraph 2 is dense, but every name is glossed where it appears and the box is optional, so 'overloaded' is overstated. Glossing locus and splitting the paragraph are fine; dropping the CDR1/CDR2 aside removes a fact, which STYLE's editing rules discourage.
+- **C03-13.** Box only (line 277). The step is new to the reader, but the sentence explains itself and line 179 has already said B cells get their second signal from helper T cells. A short clarification is harmless. The rewrite uses 'grab', which STYLE lists as a word to avoid (bind, capture), and the mechanism is explained in Chapter 5 (05-t-cells line 193), not Chapter 4.
+- **C03-14.** Line 55: the abstract noun 'diversity' is made to sit at the center of the binding site and to contact the target, and the sentence passes from nucleotides to protein without a link. The rewrite keeps the term, names the protein and adds no claim. Polish.
+- **C03-15.** Line 183 introduces effector cells under 'Action' by example only, with plasma cells as the B-cell case; line 229 then writes 'plasma cells and effector cells' as if the two were separate, against the chapter's own glossary entry. 'Effector T cells' at line 229 resolves it and adds no claim. The short gloss at line 183 is optional.
+- **C03-16.** Line 231: the sentence on memory T cells that stay in tissue sits between the evidence for easier activation and the closing sentence about a naive cell's checks, which refers back across it. Moving it to the end of the paragraph breaks nothing and matches the takeaway's order (more cells, easier to activate, some stationed in tissue).
+- **C03-17.** Line 353: 'the same way' has no antecedent in the preceding section, which is about tolerance; the reader must supply B cells. Minor, since line 59 already said T-cell receptors are built the same way and the next sentence names antibodies. The rewrite names B cells and the processes, adds no claim and fits.
+- **C03-18.** Caption 3 of 'How big is the library?' (line 158) says the light chain is 'built the same way' straight after 'one V, one D and one J', which reads as if it had a D. The main text (line 53) and caption 6 of 'Shuffle the deck' (line 96) both add 'from V and J'. The rewrite matches them; step captions are reader-facing and may be edited.
+
+### On the assessment
+
+The first two priorities hold, though as medium rather than high: the antibody-class paragraph (line 263) is overloaded, and 'except that' at line 177 draws a false contrast. The third is half right: the Memory sentence needs one clause, but MHC was introduced in Chapter 2 and only its expansion is missing. Clarity 4 and register 4 are fair; 3 for terms and 3 for order are too harsh, since every term or order finding that survived checking is low severity and several are confined to boxes; 4 each fits.

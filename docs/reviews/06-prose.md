@@ -1,6 +1,6 @@
 # Chapter 6: Cancer Cells and Tumor Antigens — prose review
 
-Gemini 4 Neon (XHigh), reviewing this chapter on its own for language and legibility. The text below is the reviewer's, unedited. How the review was run, and what to keep in mind when using it, is in [PROSE-REVIEW-NEON.md](../aggregate/PROSE-REVIEW-NEON.md).
+Gemini 4 Neon (XHigh), reviewing this chapter on its own for language and legibility. The assessment and findings are the reviewer's, unedited; the last section, Verification, is a separate check of each finding against the guide's text. How the review was run, and what to keep in mind when using it, is in [PROSE-REVIEW-NEON.md](../aggregate/PROSE-REVIEW-NEON.md).
 
 ## Assessment
 
@@ -162,3 +162,51 @@ Keep the eyelid-skin opening, the Rosenberg KRAS G12D case, the explicit contras
 **Problem:** Two nearby sentences contain awkward antecedent shifts. In Hurdle 5, "one" refers to a *T-cell receptor*, so "that T cell" jumps to a noun that only appeared as a modifier; two lines later, the first "it" refers to "the cancer" and the second "it" switches mid-sentence to "a mutation."
 **Recommendation:** Give each pronoun a clear, single grammatical referent.
 **Suggested wording:** "Neoantigens from drivers like KRAS G12D are especially valuable: the cancer cannot easily lose a mutation it depends on, and that mutation is usually present in every cancer cell."
+
+## Verification
+
+Each finding above was checked against the chapter's source by Claude (Fable 5.2), which also searched the earlier chapters and read the figure specifications that the reviewer could not see. A finding is **confirmed** when the problem exists as described, **partly** true when there is a real point that is overstated or misdescribed, and **rejected** when the claim is wrong about the text or conflicts with [STYLE.md](../STYLE.md). Severity is the checker's own: high means a first-time reader of the main text is likely to lose the thread, medium means friction, low means polish. "Fix it?" says whether the change is worth making; "Reviewer's fix" says whether the reviewer's recommendation or wording can be applied nearly as given. Line numbers are those of the draft. How the check was run, and the totals, are in [PROSE-REVIEW-NEON.md](../aggregate/PROSE-REVIEW-NEON.md).
+
+Of 17 findings checked, 7 are confirmed, 9 partly true and 1 rejected.
+
+| Finding | Verdict | Severity (Neon → checked) | Fix it? | Reviewer's fix |
+|---|---|---|---|---|
+| C06-01 | partly | high → low | yes | usable |
+| C06-02 | confirmed | high → medium | yes | usable |
+| C06-03 | confirmed | medium → low | yes | usable |
+| C06-04 | partly | medium → low | yes | usable |
+| C06-05 | partly | medium → low | optional | usable |
+| C06-06 | partly | medium → low | yes | needs rework |
+| C06-07 | partly | medium → low | optional | usable |
+| C06-08 | confirmed | medium → medium | yes | usable |
+| C06-09 | partly | medium → low | optional | needs rework |
+| C06-10 | rejected | medium → none | no | — |
+| C06-11 | partly | medium → low | optional | usable |
+| C06-12 | confirmed | medium → medium | yes | usable |
+| C06-13 | confirmed | medium → low | optional | usable |
+| C06-14 | confirmed | low → low | optional | needs rework |
+| C06-15 | partly | low → low | yes | usable |
+| C06-16 | partly | low → low | optional | usable |
+| C06-17 | confirmed | low → low | yes | usable |
+
+- **C06-01.** Line 76 ('such hits') and figure step 7 (line 227) do use a noun that otherwise occurs only in the box (lines 64-69), where it means two mutations in one gene's two copies. But 'such hits' plainly points back to the three drivers just listed, and line 50 has 'Drivers hit two kinds of gene'; nobody is lost. 'Such drivers' is the cheap fix in both places.
+- **C06-02.** Line 509 never ties 'frameshift' to the three-base reading frame; its Chapter 1 pointer leads to a box (Ch 1 line 283), and the only main-text account is Ch 3 line 61, without the name. 'Such peptides' has no antecedent and stretches of protein are called neoantigens. 'Contradicts' overstates a qualification. In the rewrite keep 'usually', 'degrades', [^24] and the glossary mark.
+- **C06-03.** Line 78: after line 74 ('a tumor begins as one cell'), 'the founding cell' reads as the first mutant cell, which would make KRAS and TP53 'later' mutations. 'Every cancer cell carries them' and the figure (trunk drawn from the root to the founding cancer cell, step 6) resolve it: a wording ambiguity, not an order problem. The rewrite agrees with the lung-study sentence and adds no claim.
+- **C06-04.** Neither term is wasted: TMB returns in Chapters 7, 8 and 12, 'clonal' in Chapter 11, and 'clonal neoantigen' is the binding form in EDITOR-REVIEW §A. What holds is line 503's clumsy 'a tumor's tumor mutational burden' and 'differ in it'; the rewrite fixes both and adds nothing. 'A high TMB' at line 511 and 'clonal' at line 665 would be sound but optional.
+- **C06-05.** Line 247: the sentence runs to 58 words and joins two points, so the split is sound. 'Tumor antigen' does precede its definition (line 251) by one paragraph, but the compound is transparent. Signal 2 was glossed in the previous chapter's main text (Ch 5 lines 89 and 219), so a reminder is not needed. The rewrite adds no claim; its 'that dendritic cell's' has a slightly loose antecedent.
+- **C06-06.** 'Mismatch-repair deficient (MSI-high)' at line 507 is the first-use form prescribed by EDITOR-REVIEW §A, which STYLE.md makes binding, and the next clause explains MSI; the suggested rewording departs from that form. The takeaway point holds: line 705's 'broken DNA repair (MSI-high)' is looser than the chapter, which ties MSI-high to mismatch repair alone. Change only the takeaway, to 'broken mismatch repair (MSI-high)'.
+- **C06-07.** Line 257 is the first main-text mention: earlier ones sit in boxes (Ch 1 line 416, Ch 4 line 106, Ch 5 line 72). The forward reference is marked, 'engineered receptors aimed at them' says what is engineered, and 'recognized similar proteins' gives the reason for the harm. The clause follows EDITOR-REVIEW's fix (Ch 6 item 1). The gloss is harmless; its fit with Chapter 10 was not checked.
+- **C06-08.** Line 374 is as described: 49 words, 'version' twice, 'class I gene(s)' twice, and the allele's name held back to the end. Re-glossing 'allele' (Ch 4 line 113) is fine. The two-sentence rewrite keeps every fact and adds none; carry over [^22], the allele glossary mark and the escaped asterisk.
+- **C06-09.** One of three holds. 'Silent' was explained in Ch 1 main text (line 151), and the hurdle title, 'Change the protein', carries its meaning. 'Primed' runs through Ch 5 (lines 109, 225, key idea). 'Coding DNA' (line 503) is unexplained after line 29's six billion base pairs, but 'roughly 1% of the genome' is a new figure (Ch 1's box says 'a small fraction') and clashes with that total.
+- **C06-10.** The class was named one chapter earlier: Ch 5 introduces immune checkpoints in main text (line 101) and its always-visible clinic callout says 'Checkpoint inhibitors for cancer... antibodies that block CTLA-4 or PD-1' (line 290). Ch 6's key idea (line 61) repeats 'immune checkpoints' and 'a drug blocks them'. 'PD-1-blocking drugs' is a plain description of a subset. The suggested insertion is harmless but not needed.
+- **C06-11.** Line 518 is the chart's source-and-method note, where exact names (cBioPortal, whole-exome sequencing) belong, and no argument depends on it. 'TCGA' used without being paired with the full name is a real slip. The rewrite adds no claim (the data block gives the 30-megabase exome). The same sentence is repeated in the spec (lines 561-567) and would have to match.
+- **C06-12.** Line 703 says each kind trades specificity against sharing. Line 261 and the figure (goal, steps 1 and 3) set out three properties and say viral and cancer-testis antigens are both specific and shared, limited only by how few cancers carry them. The takeaway is therefore wrong for two of the four kinds. The rewrite restates line 261 and adds nothing.
+- **C06-13.** Lines 259 and 347 (caption 4). Ch 5 says the thymus 'only keeps or discards cells; it never improves a receptor' (line 59) and that self-reactive cells are 'deleted in the thymus or held in check outside it' (line 193), so 'weakened the T cells' is loose by the guide's own account. It is a loose verb, not a dumbed-down register. Use Ch 5's 'deleted or restrained', not 'culled'.
+- **C06-14.** Line 233 says 'provisionally added', line 702 says 'recognized', and the box (line 240) covers only the 2022 proposals, so nothing reconciles them. The rewrite's 'now widely accepted' is a new claim, and dropping 'provisionally' removes a fact. To reconcile without adding anything, drop 'recognized' from the takeaway; otherwise the later status needs checking and a source.
+- **C06-15.** Two of three hold: 'six or so' (line 380) against 'up to six' (lines 485, 492) and Ch 4's 'at most six'; and 'passenger genes' (line 685) against passengers defined as mutations (line 48). 'Lost the chromosome carrying the gene' (line 372) already picks out one copy and does not imply both, though matching the caption's 'chromosome copy' (line 487) costs nothing.
+- **C06-16.** Line 25 is a parallel list of three families and their tissues, about 50 words, and reads without trouble; 'too many labels' overstates. The noun point holds: 'epithelium' appears at line 76 and in figure step 1 after only 'epithelial cells' here, and no earlier chapter uses the noun. Adding '(epithelia)' is enough; the split is optional. The rewrite also swaps 'among them' for 'including'.
+- **C06-17.** Line 382: 'one' is a receptor and 'that T cell' the cell bearing it, clear in context but loose. Line 384: the first 'it' is the cancer, the second the mutation. The rewrite of line 384 fixes that and adds nothing. No wording is given for hurdle 5; 'must include a receptor that fits, and the T cell carrying it must be primed' would do.
+
+### On the assessment
+
+The three priorities are real in substance but overrated: 'hits' is a low-severity looseness, the frameshift paragraph is medium, and the third bundles mostly optional items, one of which (rewording the MSI-high introduction) conflicts with the binding first-use form. The fixes my check supports most are the HLA-C*08:02 sentence, the frameshift paragraph and Takeaway 4. Clarity, register and order at 4 are fair; 3 for introduction of terms is too harsh, since TMB and 'clonal' return in later chapters and signal 2, priming and checkpoint inhibitors were introduced in Chapters 4 and 5.

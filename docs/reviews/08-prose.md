@@ -1,6 +1,6 @@
 # Chapter 8: Checkpoint Inhibitors — prose review
 
-Gemini 4 Neon (XHigh), reviewing this chapter on its own for language and legibility. The text below is the reviewer's, unedited. How the review was run, and what to keep in mind when using it, is in [PROSE-REVIEW-NEON.md](../aggregate/PROSE-REVIEW-NEON.md).
+Gemini 4 Neon (XHigh), reviewing this chapter on its own for language and legibility. The assessment and findings are the reviewer's, unedited; the last section, Verification, is a separate check of each finding against the guide's text. How the review was run, and what to keep in mind when using it, is in [PROSE-REVIEW-NEON.md](../aggregate/PROSE-REVIEW-NEON.md).
 
 ## Assessment
 
@@ -150,3 +150,51 @@ Gemini 4 Neon (XHigh), reviewing this chapter on its own for language and legibi
 **Problem:** Everyone in CheckMate 067 entered with advanced melanoma, so saying their cancer started growing "for the first time" triggers a double-take; the sentence means growing again, or progressing for the first time since entering the trial.
 **Recommendation:** State plainly that this was the first growth since treatment began.
 **Suggested wording:** "Late relapses were rare: after year five, only eight patients in the whole trial saw their cancer start growing again for the first time since starting treatment."
+
+## Verification
+
+Each finding above was checked against the chapter's source by Claude (Fable 5.2), which also searched the earlier chapters and read the figure specifications that the reviewer could not see. A finding is **confirmed** when the problem exists as described, **partly** true when there is a real point that is overstated or misdescribed, and **rejected** when the claim is wrong about the text or conflicts with [STYLE.md](../STYLE.md). Severity is the checker's own: high means a first-time reader of the main text is likely to lose the thread, medium means friction, low means polish. "Fix it?" says whether the change is worth making; "Reviewer's fix" says whether the reviewer's recommendation or wording can be applied nearly as given. Line numbers are those of the draft. How the check was run, and the totals, are in [PROSE-REVIEW-NEON.md](../aggregate/PROSE-REVIEW-NEON.md).
+
+Of 17 findings checked, 4 are confirmed, 12 partly true and 1 rejected.
+
+| Finding | Verdict | Severity (Neon → checked) | Fix it? | Reviewer's fix |
+|---|---|---|---|---|
+| C08-01 | partly | high → low | yes | needs rework |
+| C08-02 | confirmed | medium → medium | yes | usable |
+| C08-03 | partly | medium → low | yes | needs rework |
+| C08-04 | partly | medium → low | optional | needs rework |
+| C08-05 | partly | medium → low | yes | needs rework |
+| C08-06 | partly | medium → low | optional | usable |
+| C08-07 | partly | medium → low | optional | usable |
+| C08-08 | rejected | medium → none | no | — |
+| C08-09 | partly | medium → low | optional | needs rework |
+| C08-10 | partly | medium → low | optional | needs rework |
+| C08-11 | confirmed | medium → medium | yes | usable |
+| C08-12 | partly | medium → low | optional | usable |
+| C08-13 | partly | medium → low | optional | usable |
+| C08-14 | partly | low → low | yes | usable |
+| C08-15 | confirmed | low → low | yes | usable |
+| C08-16 | partly | low → low | optional | needs rework |
+| C08-17 | confirmed | low → low | yes | needs rework |
+
+- **C08-01.** Class I loss blinding killer T cells is fresh: Chapter 7's Hide route uses class I 22 times. Only the class II–helper pairing is stale (last in Chapter 5 main text), and the next sentence names helper T cells. The suggested wording glosses class I, not class II, hardens "may do" into "suggesting ... do" and changes "express less" to "little". Add a short class II reminder instead.
+- **C08-02.** Draft line 165, caption 3 of ch08-two-brakes. Chapters 2, 4 and 5 use "tumor cells" to mean cancer cells, so "cancer and other tumor cells" contradicts the guide's own usage; the figure shows a macrophage carrying PD-L1. In the suggested wording, "their PD-1" could now attach to the immune cells: write "the T cells' PD-1".
+- **C08-03.** Draft line 193. The pronoun in "favors it" is ambiguous and worth replacing with "the combination". The other two snags are overstated: "by a looser count" is plain enough as a calibration. The suggested wording deletes the 58% figure, against STYLE's rule to keep every number, and adds a claim the guide does not make ("each was tested against ipilimumab").
+- **C08-04.** Chapter 5's main text (line 311) introduced the reserve as "marked by the transcription factor TCF1", and line 84 here says "As Chapter 5 described". That is three chapters back, so the bare name is thin. Cutting it would strand "TCF1-positive" in the box and the TCF1 labels in the figure. Restore Chapter 5's gloss instead: "(marked by the transcription factor TCF1)".
+- **C08-05.** Draft line 324. "Signature" in the gene-expression sense is new (earlier chapters use it only for pathogen signatures), and the text never says the test measures expression. "Induced" is the guide's own verb; the mutation misreading is a stretch. The suggested "switched on" is on STYLE's avoid list and drops the standard term. Keep "signature" and gloss it: a score of how strongly the tumor expresses those 18 genes.
+- **C08-06.** The order is as described: the table at draft line 69 precedes the LAG-3 paragraph at line 474. But the column heading is "Brake blocked", so the table itself identifies LAG-3 as a brake; Chapter 5's main text (line 305) named it among the inhibitory receptors; and the table sits in an optional box. A pointer to the later section is harmless.
+- **C08-07.** The cause is given only in the box (draft line 461), as stated. But the main text defines the term fully, nothing later in the main text needs the cause, and the preceding sentence already says responses are slow because the T-cell population must expand. The suggested clause repeats the box and adds no claim; it makes one long interrupted sentence but is usable.
+- **C08-08.** The figure is an explorer, not a stepper. Its spec (draft line 48) and code map one caption to each control state: caption 4 shows with a drug selected and the neoantigen off, caption 5 with no drug and the neoantigen off. The reader never steps from 4 to 5, so there is no sequence to reorder and each caption is right for its state.
+- **C08-09.** Box only. Real: line 93 nearly repeats main-text line 86, and "a mixture of both" (line 95) has no clear antecedent until the next sentence. Not real: "terminally exhausted" is Chapter 5's main-text term, and "precursor exhausted cells" cannot become "stem-like" because the box says the two populations are not identical. Clarify "both"; keep the labels.
+- **C08-10.** The clinic callout (line 467) does come after infusions are mentioned at lines 13, 31 and 336, and moving it to "Blocking the binding site" breaks nothing. The section is not miscellany: it sets up pseudoprogression, which the next section's box uses, and line 456 adds the two-year duration and the memory-cell reason. The proposed bridge to trial endpoints leads to a box, not main text.
+- **C08-11.** Draft lines 338 and 505. Both sentences need a second reading as described. "No more likely to die of melanoma" is logically equivalent to the original and keeps the ten-year frame. The reworded handoff sentence adds no claim and fits the sentence that follows.
+- **C08-12.** IgG was introduced in Chapter 3's main text (lines 263, 283), not only in the earlier box, so the first quote fails. The hazard-ratio scale does appear only in the survival-curve box (line 292), but this is one optional box leaning on another, not main text leaning on a box. The scale cue repeats the earlier box and adds no claim. "(company-reported)" after "Regeneron reported" is redundant.
+- **C08-13.** T-cell "clone" was defined in Chapter 3 (line 175), but Chapter 6's main text uses "clone" for cancer lineages throughout, so the concept is fresh; a T-cell reminder at line 80 is optional. The shift in the box (line 298) from resistant cancer clones to new T-cell clones is real, and the suggested qualifiers add no claim.
+- **C08-14.** Confirmed: "gliomas" (line 322) is unglossed and appears in no earlier chapter; "pituitary gland" is bare at line 334 and glossed at line 340; "colitis" in the box is glossed only in a figure card. Wrong on HLA: Chapter 4 introduces it as the human MHC, and the main text of Chapters 6 and 7 uses it repeatedly.
+- **C08-15.** Quiz item 4, draft line 526. "Only if T cells are already engaged" is narrower than the key idea at line 36 (matching T cells not yet primed) and the closing section at line 503 (active or still naive). The suggested wording matches takeaway 4 and adds nothing new, though it nearly restates the answer option.
+- **C08-16.** Draft line 25. The contrast is not false: it recaps Chapter 5 (lines 221, 303), where a response normally ends by contraction and the brakes take over only when antigen persists. The real wobble is the pronoun: "they" follows "mice" and "T cells". "But the brakes are not ..." fixes it. The suggested wording repeats "infection" from the next sentence.
+- **C08-17.** Box, draft line 296. Every patient entered with advanced melanoma, so "start growing for the first time" does cause a double-take. The suggested "again for the first time since starting treatment" contradicts itself and repeats "start". Use something like "saw their cancer grow for the first time since entering the trial".
+
+### On the assessment
+
+The assessment's priorities are inflated. Of its named fixes, only the figure caption "cancer and other tumor cells" and the two tangled sentences stand as described; the MHC class I/II point is a low-severity reminder, TCF1, LAG-3 and HLA were all introduced in earlier chapters' main text, and the "near-duplicate" captions 4 and 5 rest on misreading an explorer figure as a sequence. The four scores of 4 are fair, if anything slightly harsh on introduction of terms.
