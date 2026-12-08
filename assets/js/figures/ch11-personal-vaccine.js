@@ -2473,6 +2473,8 @@ export default async function mount(fig, ctx) {
     ptSeg.el.querySelectorAll('button').forEach((b) => {
       b.setAttribute('aria-disabled', String(locked));
     });
+    // The group is locked as a whole: say so on the element its label names, so the dimmed label reads as a disabled control's.
+    ptSeg.el.querySelector('[aria-labelledby]')?.setAttribute('aria-disabled', String(locked));
     makeBtn.el.hidden = stepIx >= 2;
     makeBtn.disabled = !(stepIx === 1 && picks.length > 0);
     againBtn.el.hidden = stepIx < 2;
