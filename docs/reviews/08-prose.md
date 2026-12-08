@@ -198,3 +198,35 @@ Of 17 findings checked, 4 are confirmed, 12 partly true and 1 rejected.
 ### On the assessment
 
 The assessment's priorities are inflated. Of its named fixes, only the figure caption "cancer and other tumor cells" and the two tangled sentences stand as described; the MHC class I/II point is a low-severity reminder, TCF1, LAG-3 and HLA were all introduced in earlier chapters' main text, and the "near-duplicate" captions 4 and 5 rest on misreading an explorer figure as a sequence. The four scores of 4 are fair, if anything slightly harsh on introduction of terms.
+
+## Edit
+
+The chapter was edited from the findings above as the Verification section ruled on them: 14 applied, 0 applied another way, 3 left as they were. The edit was then checked against the chapter's earlier text for added, lost or altered facts, read against the other chapters, and compared with the earlier text by blind judges. How that was done, and the result, is in [PROSE-REVIEW-NEON.md](../aggregate/PROSE-REVIEW-NEON.md).
+
+| Finding | Outcome | What changed |
+|---|---|---|
+| C08-01 | applied | Hodgkin bullet: added class II reminder, 'which presents peptides to helper T cells rather than killer T cells'; kept 'express less' and 'may do'. |
+| C08-02 | applied | ch08-two-brakes caption 3: 'cancer cells and on immune cells around them … the T cells' PD-1' replaces 'cancer and other tumor cells … their PD-1'. |
+| C08-03 | applied | Tail of the curve: 'favors it' became 'favors the combination'; 58% and 'looser count' kept, as the note says. |
+| C08-04 | applied | Two brakes, two places: restored Chapter 5's gloss, '(marked by the transcription factor TCF1)'; box and figure labels untouched. |
+| C08-05 | applied | Kept 'signature' and glossed it: 'a score of how strongly the tumor expresses 18 genes induced by interferon-gamma'. |
+| C08-06 | left as it was | Optional. Column heading 'Brake blocked' already names LAG-3 a brake, Chapter 5 introduced it; a pointer would be signposting. |
+| C08-07 | applied | Main text now gives the two causes, ending '…this pattern is called pseudoprogression'. The box's repeat of the causes was trimmed; its study and [^38] stay. |
+| C08-08 | left as it was | Rejected: the figure is an explorer; captions 4 and 5 belong to different states. |
+| C08-09 | applied | Box: 'a mixture of both' became 'a mixture of local expansion and clonal replacement'; labels kept. |
+| C08-10 | left as it was | Optional. Moving the clinic callout would reorder ::: blocks (not allowed); the rest needs restructuring. |
+| C08-11 | applied | 'no more likely to die of melanoma over ten years'; handoff now 'T cells do not recognize the tumor or cannot reach it, so…'. |
+| C08-12 | applied | More add-ons box: hazard ratio gets '(1.0 means no difference)'; redundant '(company-reported)' after 'Regeneron reported' removed. IgG part left (note: fails). |
+| C08-13 | applied | Survival-curve box: 'resistant cancer clones' and 'new T-cell clones'. Optional main-text reminder not added; 'clone' already carries its glossary mark. |
+| C08-14 | applied | 'gliomas (brain cancers)'; pituitary gloss moved up to its first mention; colitis glossed in the box. HLA left (note: wrong). |
+| C08-15 | applied | Quiz 4 explanation: 'helps only T cells that recognize the tumor and can reach it, so in cold tumors there is little attack…'. |
+| C08-16 | applied | Brakes, briefly: 'But they are not' became 'But the brakes are not'; contrast kept. |
+| C08-17 | applied | Long-tail box: 'saw their cancer grow for the first time since entering the trial'. |
+
+Changes that involve other chapters, from the arc review ([arc-prose.md](arc-prose.md)) and the supervisor's instructions:
+
+- **A-02** (applied). Five-sentence endpoints paragraph opens 'More brakes, more partners…', before the surrogate box. The box intro is trimmed, and its RFS line adds 'or the patient dies'.
+- **A-09** (applied). Brakes, briefly: 'On the seven-step cancer-immunity cycle of Chapter 7, CTLA-4 acts mainly at step 3, priming, and PD-1 mainly at step 7, killing.'
+- **A-13** (applied). Last section: the sentence now ends at 'removed'; then one sentence on adjuvant use, with '(unrelated to the vaccine adjuvants of Chapter 2)', and one on neoadjuvant use.
+- **A-06** (applied). Tail of the curve: '(see the Interlude)' after ipilimumab's first survival gain; numbers and definitions kept.
+- **5** (applied). No Go-deeper box renamed.

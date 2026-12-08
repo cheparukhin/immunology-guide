@@ -24,7 +24,7 @@ The thymus removes both. Its developing T cells, called {{thymocyte|thymocytes}}
 
 A receptor that binds these self-peptide–MHC complexes weakly gives its cell a survival signal; this is {{positive-selection|positive selection}}. A receptor that binds none of them gives no signal, and within a few days the cell dies by {{apoptosis|apoptosis}}, the orderly, programmed cell death described in [Chapter 2](02-innate.html). This death by neglect is the most common fate in the thymus.
 
-Weak binding is the right result. A T-cell receptor contacts both the peptide and the walls of the MHC groove that holds it (Chapter 4), so a receptor that binds a harmless self-peptide–MHC complex with low {{affinity|affinity}}, a loose but real fit, has shown that it fits the body's own MHC molecules. When a foreign peptide later sits in the same kind of MHC molecule, the receptor can bind that complex with high enough affinity to count as a match.
+Weak binding is the right result. A T-cell receptor contacts both the peptide and the walls of the MHC groove that holds it (Chapter 4), so a receptor that binds a harmless self-peptide–MHC complex with low {{affinity|affinity}}, a loose but real fit, has shown that it fits the body's own MHC molecules. When the right foreign peptide later sits in the same kind of MHC molecule, the receptor can bind that complex with high enough affinity to count as a match.
 
 Positive selection also sets each cell's type. At this stage a thymocyte carries both {{co-receptor|co-receptors}}, CD4 and CD8, and keeps only the one that matches the MHC class its receptor binds[^36]. Binding {{mhc-class-i|MHC class I}}, the shop window, commits the cell to becoming a {{cd8-t-cell|CD8 killer T cell}}; binding {{mhc-class-ii|MHC class II}}, which displays fragments of what a cell has taken up from outside, makes a {{cd4-t-cell|CD4 helper T cell}}.
 
@@ -69,7 +69,7 @@ In 1990, Egerton, Scollay and Shortman labeled dividing thymocytes in mice with 
 
 In 2013, Kristin Hogquist's group bred mice lacking Bim, a protein that thymocytes need in order to undergo apoptosis after a strong signal, and added a fluorescent reporter that glows after strong receptor signaling, so that cells that would have been deleted survived and could be counted. About six cells were marked for deletion for every one that completed positive selection, and roughly three-quarters of deletions happened early, in the cortex[^5]. More thymocytes reacted strongly to MHC than weakly, which the authors argued is inconsistent with purely random recognition: T-cell receptors seem inherently biased toward MHC.
 
-A randomly built receptor could just as well bind a whole protein drifting past, as an antibody does. Requiring MHC recognition focuses the entire T-cell population on MHC displays, and so on information antibodies never get: fragments of what is going on inside cells. The receptors' built-in bias is not enough; the thymus enforces the focus. In mice lacking both MHC and the CD4 and CD8 co-receptors, the thymus produced T cells that recognized their targets with no MHC involved, one of them an ordinary surface protein[^25][^26]. Normally, most of Lck, the enzyme that launches the receptor's signal, is bound to CD4 and CD8, which bring it to the receptor only when they too bind MHC; only MHC-focused receptors can then signal and pass. Without the co-receptors, Lck is free to serve a receptor that binds a target other than MHC[^26]. A CAR, the engineered receptor of CAR-T cell therapy ([Chapter 10](10-cell-therapy.html)), binds an intact surface protein: it is, in effect, the kind of receptor positive selection would have screened out.
+A randomly built receptor could just as well bind a whole protein drifting past, as an antibody does. Requiring MHC recognition focuses the entire T-cell population on MHC displays, and so on information antibodies never get: fragments of what is going on inside cells. The receptors' built-in bias is not enough; the thymus enforces the focus. In mice lacking both MHC and the CD4 and CD8 co-receptors, the thymus produced T cells that recognized their targets with no MHC involved, one of them an ordinary surface protein[^25][^26]. Normally, most of Lck, the enzyme that launches the receptor's signal, is bound to CD4 and CD8, which bring it to the receptor only when they too bind MHC; only MHC-focused receptors can then signal and pass. Without the co-receptors, Lck is free to serve a receptor that binds a target other than MHC[^26]. A CAR (chimeric antigen receptor), the engineered receptor of CAR-T cell therapy ([Chapter 10](10-cell-therapy.html)), binds an intact surface protein: it is, in effect, the kind of receptor positive selection would have screened out.
 
 A thymocyte that fails positive selection can sometimes reshuffle one chain of its receptor and try again, which is a fresh random draw, not learning.
 
@@ -92,13 +92,13 @@ The third layer is {{regulatory-t-cell|regulatory T cells}}, or Tregs: a small m
 
 Tregs work in three ways. They consume {{il-2|IL-2}} (interleukin-2), a growth signal other T cells need; they secrete suppressive {{cytokine|cytokines}}, the signaling proteins immune cells use to instruct each other; and they use {{ctla-4|CTLA-4}}, one of the T cell's brakes, to make {{dendritic-cell|dendritic cells}} less able to activate other T cells[^8][^9]. Tumors recruit Tregs too ([Chapter 7](07-escape.html)).
 
-Other Tregs form outside the thymus, notably in the gut, where Tregs are especially active: a single layer of cells separates the body from tens of trillions of bacteria, and some bacteria always get across. There, local signals such as the cytokine {{tgf-beta|TGF-β}}, and in mice butyrate, a fatty acid that gut bacteria make from fiber, induce newly activated helper T cells to differentiate into Tregs[^28]. Chapters 8 and 12 return to this balance.
+Other Tregs form outside the thymus, notably in the gut, where Tregs are especially active: a single layer of cells separates the body from tens of trillions of bacteria, and some bacteria always get across. There, local signals such as the cytokine {{tgf-beta|TGF-β}} (transforming growth factor beta) induce newly activated helper T cells to differentiate into Tregs, and in mice so does butyrate, a fatty acid that gut bacteria make from fiber[^28]. Releasing T-cell brakes to treat cancer can inflame the gut (Chapter 8), and gut bacteria appear to influence how well that treatment works (Chapter 12).
 
-A mouse strain showed what happens without Tregs. In the late 1940s, a colony at Oak Ridge, Tennessee, produced scaly, stunted "scurfy" males that die 16 to 25 days after birth, their organs infiltrated by T cells. In 2001, Mary Brunkow, Fred Ramsdell and colleagues traced the cause to a broken gene on the X chromosome, which they named Foxp3[^10].
+A mouse strain showed what happens without Tregs. In the late 1940s, a colony at Oak Ridge, Tennessee, produced scaly, stunted "scurfy" males that die 16 to 25 days after birth, their organs infiltrated by T cells. In 2001, Mary Brunkow, Fred Ramsdell and colleagues traced the cause to a broken gene on the X chromosome, which they named *Foxp3*[^10].
 
-Boys born with a faulty human FOXP3 gene develop the corresponding rare disease, IPEX, with severe {{autoimmunity|autoimmunity}} in infancy. Brunkow and Ramsdell shared the 2025 Nobel Prize in Physiology or Medicine with Shimon Sakaguchi, who had identified regulatory T cells in 1995 and later showed that FOXP3 controls them, for discoveries about peripheral immune tolerance[^7].
+Boys born with a faulty human *FOXP3* gene develop the corresponding rare disease, IPEX, with severe {{autoimmunity|autoimmunity}} in infancy. Brunkow and Ramsdell shared the 2025 Nobel Prize in Physiology or Medicine with Shimon Sakaguchi, who had identified regulatory T cells in 1995 and later showed that FOXP3 controls them, for discoveries about peripheral immune tolerance[^7].
 
-The last layer is built into every T cell: inhibitory receptors called {{checkpoint|immune checkpoints}}, or brakes.
+The last layer is built into every T cell: inhibitory receptors called {{checkpoint|immune checkpoints}}, or brakes. Because they act while a response is under way, they are described below, after the sections on killing and help.
 
 :::key-idea
 Self-tolerance is defense in depth: central tolerance in the thymus removes the most dangerous T cells; peripheral tolerance (ignorance, anergy, Tregs and the brakes) catches most of the rest. No layer is perfect, but together they usually hold.
@@ -106,21 +106,21 @@ Self-tolerance is defense in depth: central tolerance in the thymus removes the 
 
 ## The kill
 
-A CD8 T cell that leaves the thymus, is primed in a {{lymph-node|lymph node}} by a dendritic cell displaying its peptide ([Chapter 4](04-presentation.html)) and multiplies into thousands of copies becomes an {{effector-t-cell|effector T cell}} that patrols the tissues, checking the shop window of each cell it touches.
+A CD8 T cell that leaves the thymus, is primed (first activated) in a {{lymph-node|lymph node}} by a dendritic cell displaying its peptide ([Chapter 4](04-presentation.html)) and multiplies into thousands of copies becomes an {{effector-t-cell|effector T cell}} that patrols the tissues, checking the shop window of each cell it touches.
 
 Unlike its first activation, a kill needs no costimulation from the target, only recognition, and very little of that: in lab experiments, as few as three matching peptides among many thousands of molecules on display triggered a kill[^11].
 
 The T cell flattens against its target and surrounds the contact with a ring of {{adhesion-molecule|adhesion molecules}}, sealing off a narrow cleft. This organized contact zone is the {{immunological-synapse|immunological synapse}}, and the seal ensures that whatever the T cell releases reaches only this one cell. The T cell's centrosome, the hub of its internal protein filaments, then moves to face the target. It brings along the cytotoxic granules, vesicles packed with toxic proteins, which fuse with the T cell's membrane and empty into the cleft.
 
-Two of those proteins do the damage, the same pair that natural killer cells use ([Chapter 2](02-innate.html)). {{perforin|Perforin}} binds the target's membrane, assembles into rings and forms pores through it, and {{granzyme|granzymes}}, a family of proteases (enzymes that cleave other proteins), pass through the pores. Filmed under a microscope, human killer cells made their targets' membranes leaky in as little as 30 seconds. The targets repaired the pores within about 80 seconds, but by then enough granzymes were inside, and the targets began rounding up within two minutes of the pores opening[^12].
+Two of those proteins do the damage, the same pair that natural killer cells use ([Chapter 2](02-innate.html)). {{perforin|Perforin}} binds the target's membrane, assembles into rings and forms pores through it, and {{granzyme|granzymes}}, a family of proteases (enzymes that cleave other proteins), pass through the pores. Filmed under a microscope, human killer cells made their targets' membranes leaky in as little as 30 seconds. The targets repaired the pores within about 80 seconds, but by then enough granzymes were inside, and the targets began rounding up (drawing into a sphere) within two minutes of the pores opening[^12].
 
 Granzymes mostly do not destroy the cell directly; they activate its own apoptosis program, the same programmed death that failed thymocytes undergo. The target cleaves its DNA into fragments, dismantles its internal structures, including any virus it is producing, and packages itself into membrane-wrapped fragments that {{macrophage|macrophages}} engulf without triggering inflammation. Bursting would spill virus and debris; apoptosis usually does not.
 
 Killer T cells have a second route: a surface protein called {{fas|Fas ligand}}, which binds a "death receptor" called Fas on the target and triggers the same apoptosis program.
 
-The T cell then detaches, unharmed, and moves on. In virus-infected mice, single killer T cells eliminated roughly 2 to 16 infected cells per day, slower than in a dish and often in brief contacts while moving, and cells hit by more than two T cells were more likely to die, which suggests that damage adds up across hits from different cells[^13]. When a virus made its host cells hide their MHC class I, the T cells failed[^13]; {{tumor|tumors}} use the same trick ([Chapter 7](07-escape.html)).
+The T cell then detaches, unharmed, and moves on. In virus-infected mice, single killer T cells eliminated roughly 2 to 16 infected cells per day, slower than in a dish and often in brief contacts while moving[^13]. Infected cells hit by more than two killer T cells were more likely to die, which suggests that damage adds up across hits from different T cells[^13]. When a virus made its host cells hide their MHC class I, the T cells failed[^13]; {{tumor|tumors}} use the same trick ([Chapter 7](07-escape.html)).
 
-Killer T cells also secrete {{ifn-gamma|interferon-gamma}} (IFN-γ) and {{tnf|tumor necrosis factor}} (TNF), an inflammatory cytokine that can kill some tumor cells directly. IFN-γ diffuses into the surrounding tissue, where it makes nearby cells display more MHC, activates macrophages to kill the microbes they engulf (Chapter 2) and slows the growth of some tumor cells. It also makes nearby cells display {{pd-l1|PD-L1}}, which engages {{pd-1|PD-1}}, one of the T cell's brakes.
+Killer T cells also secrete {{ifn-gamma|interferon-gamma}} (IFN-γ) and {{tnf|tumor necrosis factor}} (TNF), an inflammatory cytokine that can kill some tumor cells directly. IFN-γ diffuses into the surrounding tissue, where it makes nearby cells display more MHC, activates macrophages to kill the microbes they engulf (Chapter 2) and slows the growth of some tumor cells. It also makes nearby cells display {{pd-l1|PD-L1}}, which engages {{pd-1|PD-1}}, one of the T cell's brakes, in a feedback loop described below.
 
 :::figure ch05-kill
 title: How a killer T cell kills
@@ -173,7 +173,7 @@ A killer T cell kills by contact: it forms an immunological synapse with its tar
 :::deep-dive Inside the lethal hit
 Seen face-on, a mature immunological synapse looks like a bull's-eye. T-cell receptors bound to peptide–MHC cluster in the center, surrounded by a ring of adhesion molecules (the {{integrin|integrin}} LFA-1 on the T cell binding ICAM-1 on the target). The granules are modified {{lysosome|lysosomes}}, the digestive compartments described in [Chapter 2](02-innate.html), and the centrosome moves up against the synapse to deliver them along its microtubules, the filaments that radiate from it.
 
-A perfect bull's-eye isn't required. Using single-molecule labeling, Purbhoo and colleagues found that killer T cells could detect even a single foreign peptide–MHC, needed about ten to form a mature synapse with a full calcium signal (a rise of calcium inside the T cell that relays the receptor's signal and drives granule release), but only about three to kill[^11].
+A perfect bull's-eye isn't required. Using single-molecule labeling, Purbhoo and colleagues found that killer T cells could detect even a single foreign peptide–MHC, needed about ten to form a mature synapse with a full calcium signal, but only about three to kill[^11]. The calcium signal, a rise of calcium inside the T cell, relays the receptor's signal and drives granule release.
 
 Perforin leaves the granules as single molecules, which need the calcium in the cleft to bind the target's membrane and assemble into pores. In human cells, pores formed in as little as 30 seconds after the killer cell's calcium signal, and the target began repairing them within 20 seconds of their opening[^12]. Granzyme B, the best-studied granzyme, cleaves and activates the target's caspases (the proteases that carry out apoptosis) and also damages its mitochondria by a second route. That redundancy makes the death hard for viruses to block.
 
@@ -188,7 +188,7 @@ Helper (CD4) T cells rarely kill. They recognize peptides on the MHC class II of
 
 AIDS shows what happens without them. HIV infects and destroys helper T cells. Before effective drugs, people whose helper cells had dwindled fell ill with infections that a healthy immune system easily controls[^14], even though their killer T cells had not disappeared.
 
-Three of the helpers' jobs matter most here. **First, they license dendritic cells.** A dendritic cell can display peptides on class II, which helpers recognize, and, through {{cross-presentation|cross-presentation}} ([Chapter 4](04-presentation.html)), on class I, which killers recognize. When a helper finds its match on such a cell, CD40 ligand on the helper binds {{cd40|CD40}} on the dendritic cell. The "licensed" dendritic cell raises its costimulatory molecules and cytokine output, and primes (first activates) killer T cells far more strongly[^15].
+Three of the helpers' jobs matter most here. **First, they license dendritic cells.** A dendritic cell can display peptides on class II, which helpers recognize, and, through {{cross-presentation|cross-presentation}} ([Chapter 4](04-presentation.html)), on class I, which killers recognize. When a helper finds its match on such a cell, CD40 ligand, a surface protein on the helper, binds its receptor, {{cd40|CD40}}, on the dendritic cell. The "licensed" dendritic cell raises its costimulatory molecules and cytokine output, and primes killer T cells far more strongly[^15].
 
 **Second, helpers enable {{b-cell|B cells}}** to make strong, long-lasting {{antibody|antibodies}} ([Chapter 3](03-adaptive.html)). A B cell internalizes whatever its receptor binds and presents fragments of it on class II. A helper that recognizes one of those fragments binds the B cell through the same contact it uses for licensing, CD40 ligand to CD40. It adds cytokines that drive the B cell to multiply, to refine its antibody by {{somatic-hypermutation|somatic hypermutation}} and to change the antibody's constant region by {{class-switching|class switching}}. Two different cells must therefore recognize the same microbe: the B cell an {{epitope|epitope}} on the intact microbe, the helper a peptide fragment of it. Because self-reactive helpers are deleted in the thymus or held in check outside it, this also guards against self-reactive antibodies (Chapter 3).
 
@@ -234,7 +234,7 @@ B7 sits mainly on dendritic cells, but PD-1's main {{ligand|ligand}}, PD-L1, can
 
 That creates a negative feedback loop. A T cell attacks and secretes IFN-γ, the surrounding tissue expresses more PD-L1, PD-1 on the T cell binds it, and the T cell's activity falls. Because the attack itself triggers the loop, PD-1 acts mainly in tissues, during the attack (the effector phase)[^16].
 
-Mice without PD-1 develop autoimmunity too, but milder[^16]; in one strain, an autoimmune disease of the heart muscle can kill them through heart failure[^19].
+Mice without PD-1 develop autoimmunity too, but milder than without CTLA-4[^16]; even so, in one strain, an autoimmune disease of the heart muscle can kill them through heart failure[^19].
 
 :::figure ch05-brakes
 title: Accelerators and brakes
@@ -287,7 +287,7 @@ CTLA-4 and PD-1 are brakes that work at different times and places: CTLA-4 mainl
 :::
 
 :::clinic
-**Brakes as medicine, in both directions.** A drug called abatacept (Orencia) is the B7-binding part of CTLA-4 fused to the {{fc-region|Fc region}} of an antibody. It binds B7 on antigen-presenting cells, depriving CD28 of its ligand, and is used to treat rheumatoid arthritis, an autoimmune disease of the joints, at the cost of a higher risk of infections. Checkpoint inhibitors for cancer do the reverse: antibodies that block CTLA-4 or PD-1 release the brakes so T cells attack tumors harder (Chapter 8).
+**Brakes as medicine, in both directions.** A drug called abatacept (Orencia) is the B7-binding part of CTLA-4 fused to an antibody's {{fc-region|Fc region}}, its constant stem. It binds B7 on antigen-presenting cells, depriving CD28 of its ligand, and is used to treat rheumatoid arthritis, an autoimmune disease of the joints, at the cost of a higher risk of infections. Checkpoint inhibitors for cancer do the reverse: antibodies that block CTLA-4 or PD-1 release the brakes so T cells attack tumors harder (Chapter 8).
 :::
 
 :::deep-dive How the two brakes work
@@ -308,9 +308,9 @@ Exhaustion is not fatigue that rest can reverse. Strong, persistent stimulation 
 
 For this reason many immunologists see exhaustion as an adaptation rather than a failure: it keeps T cells alive and still exerting some pressure, without destroying the surrounding tissue in a response that cannot clear the antigen. Against a chronic virus, that compromise may be the best available outcome; against a tumor, it is the stalemate that treatments try to break.
 
-Exhausted T cells are not all alike. A small reserve of {{stem-like-t-cell|stem-like T cells}}, marked by the transcription factor TCF1, keeps renewing itself and producing new cells, which then lose TCF1 and differentiate into terminally exhausted cells. These stem-like cells express TOX too: they belong to the exhausted family, but they can still divide[^21]. The reserve sits mainly in lymphoid tissue, though in cancer it is also found inside the tumor itself[^23][^24].
+Exhausted T cells are not all alike. A small reserve of {{stem-like-t-cell|stem-like T cells}}, marked by the transcription factor TCF1, keeps renewing itself and producing new cells, which then lose TCF1 and differentiate into terminally exhausted cells that no longer divide. These stem-like cells express TOX too: they belong to the exhausted family, but they can still divide[^21]. The reserve sits mainly in lymphoid tissue, though in cancer it is also found inside the tumor itself[^23][^24].
 
-In mice with chronic viral infections, when the PD-1 brake was blocked, the burst of new T cells came almost entirely from this reserve[^23]. In mouse tumors, too, only these stem-like (or "progenitor") cells responded; the terminally exhausted cells could not. And in a small study of patients with {{melanoma|melanoma}}, responders whose tumors held more progenitor cells had longer-lasting responses[^24]; [Chapter 8](08-checkpoints.html) returns to this in patients.
+In mice with chronic viral infections, when the PD-1 brake was blocked, the burst of new T cells came almost entirely from this reserve[^23]. In mouse tumors, too, only these stem-like (or "progenitor") cells responded; the terminally exhausted cells could not. And in a small study of patients treated with checkpoint inhibitors for {{melanoma|melanoma}}, a cancer of the skin's pigment cells, responders whose tumors held more stem-like cells had longer-lasting responses[^24]; [Chapter 8](08-checkpoints.html) returns to this.
 
 :::figure ch05-exhaustion
 title: Exhaustion and the stem-like reserve
@@ -367,7 +367,7 @@ data: |
 steps:
   1. In an acute infection, the virus is cleared within days to weeks. Killer T cells expand, clear the infected cells, and most then die, leaving a small population of fully functional memory cells.
   2. In a chronic infection or a tumor, the antigen never goes away. Week by week, the T cells lose functions and accumulate inhibitory receptors such as PD-1.
-  3. Persistent stimulation induces TOX, a transcription factor that commits the persisting cells to an exhausted state. The most exhausted cells lose another transcription factor, TCF1, and become terminally exhausted.
+  3. Persistent stimulation induces TOX, a transcription factor that commits the persisting cells to an exhausted state. Cells that then lose another transcription factor, TCF1, become terminally exhausted.
   4. The response does not collapse: a small reserve of stem-like T cells keeps TCF1 (and TOX), renews itself and goes on producing new cells.
   5. Release the PD-1 brake. The burst of new T cells comes almost entirely from the stem-like reserve; terminally exhausted cells barely respond. Then remove the reserve and try again: releasing the brake now has little effect.
 alt: A keyframed animation comparing an acute infection with a chronic infection or tumor. In the acute case, killer T cells expand, clear the antigen and leave a few fully functional memory cells. In the chronic case, the antigen persists, T cells lose function and accumulate inhibitory receptors such as PD-1, and TOX commits them to exhaustion, while a small reserve of stem-like TCF1-positive cells in the lymph node keeps supplying new cells. Releasing the PD-1 brake triggers a burst of new T cells almost entirely from this reserve, with little effect once the reserve is removed.
@@ -420,7 +420,7 @@ spec: |
   - Use only the site's canonical timings: innate within hours; dendritic-cell maturation a day or two; an army within about a week, full strength in one to two weeks; about 95% die-off; a second response within three to four days.
 steps:
   1. Hour 0. A virus gets into cells lining the airway and starts copying itself inside them, where antibodies can't reach it.
-  2. Hours. Infected cells release interferons, the antiviral alarm, and macrophages and dendritic cells in the tissue sense the virus's molecular signatures (PAMPs). The area becomes inflamed. (Chapter 2)
+  2. Hours. Infected cells release type I interferons, the antiviral alarm, and macrophages and dendritic cells in the tissue sense the virus's molecular signatures (PAMPs). The area becomes inflamed. (Chapter 2)
   3. Days 1–3. NK cells kill infected cells that display less MHC class I or stress signals. Dendritic cells, activated by the alarm, carry viral proteins through the lymph to the nearest node. (Chapters 2 and 4)
   4. Days 2–5. In the node, the rare helper and killer T cells whose receptors fit get both signals. Helpers license dendritic cells, which then prime killers more strongly, and help the B cells that bound the virus. (Chapters 3–5)
   5. Days 4–7. Each matching cell divides into thousands of copies. Killer T cells leave through the lymph and then the blood; B cells become plasma cells, and the first antibodies appear. (Chapter 3)
@@ -452,7 +452,7 @@ Q: Which statement about the two main T-cell brakes is correct?
 Q: Why can releasing the PD-1 brake revive a T-cell response against a chronic infection or tumor?
 - [ ] Exhaustion is simple tiredness, and releasing the brake cures it — Exhaustion is a stable state set up by TOX, not fatigue.
 - [ ] It returns the most exhausted cells to normal — Terminally exhausted cells barely respond; their program largely remains.
-- [x] A stem-like reserve responds with a burst of new cells — The burst comes almost entirely from these TCF1+ cells.
+- [x] A stem-like reserve responds with a burst of new cells — The burst comes almost entirely from these TCF1-expressing cells.
 :::
 
 :::takeaways
@@ -461,7 +461,7 @@ Q: Why can releasing the PD-1 brake revive a T-cell response against a chronic i
 - Killer (CD8) T cells kill by contact: an immunological synapse, perforin pores and granzymes trigger the target's apoptosis, and the T cell moves on unharmed.
 - Helper (CD4) T cells coordinate the response: they license dendritic cells, enable strong antibody responses and sustain killers. Th1 helpers are the type most associated with tumor control.
 - CTLA-4 brakes mainly during priming in lymph nodes (mice without it die within weeks); PD-1 brakes mainly in tissues, triggered by PD-L1 that IFN-γ induces. Brakes protect organs, which is why releasing them causes autoimmune-like side effects.
-- When antigen persists, chronic stimulation drives T cells into exhaustion, a stable state set up by TOX. A small stem-like (TCF1+) reserve within the exhausted family keeps the response going and is what releasing the PD-1 brake mainly mobilizes.
+- When antigen persists, chronic stimulation drives T cells into exhaustion, a stable state set up by TOX. Within the exhausted family, a small stem-like reserve marked by the transcription factor TCF1 keeps the response going and is what releasing the PD-1 brake mainly mobilizes.
 :::
 
 ## Glossary

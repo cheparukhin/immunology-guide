@@ -325,3 +325,28 @@ Of 20 findings checked, 9 are confirmed, 10 partly true and 1 rejected.
 - **A-18.** True that Ch4 keeps time-based filtering inside a box (04 lines 95-107; main text line 93 only says 'see the box below'), but Ch10 line 301 explains it fully in the same sentence, so nothing is lost; at most point the link at the box. The microenvironment half is wrong: Ch7 main text defines it (07 line 389) and Ch10 line 246 glosses it again, citing Ch7.
 - **A-19.** Overstated: HLA is not six chapters stale. Ch7 main text uses it (07 lines 332, 395) and Ch9, the previous chapter, ties it to class I and to Ch4 for the same limitation (09 lines 268-270). Still, Ch10 lines 299-301 go from 'MHC class I' to 'HLA type' with no bridge, and the table says 'HLA restriction'. The suggested clause adds no new claim and fits.
 - **A-20.** Facts hold: the Interlude tells the 1989 receptor and the 2012 case (lines 97-99), Ch10 line 27 retells the first with no pointer, and Ch10 never mentions Ch7's cycle (07 line 367). But Ch10 must define CAR itself, the Interlude promised the 2012 story to Ch10, and Chs 8, 9 and 11 do not echo the cycle either. An Interlude pointer and one cycle sentence are sound, optional additions.
+
+## Edit
+
+The arc findings were carried out through the edits of the chapters they touch. Each chapter's review file says what was changed; how the edit was checked and judged is in [PROSE-REVIEW-NEON.md](../aggregate/PROSE-REVIEW-NEON.md). Chapters 6, 10 and 11 have not been edited, so the parts that fall to them are open.
+
+| Finding | Outcome |
+|---|---|
+| A-01 | Chapter 12's two pointers now say that they lead to boxes in Chapters 2 and 7. Open: the frameshift pointer in Chapter 6 and the gloss of trained immunity in Chapter 11. |
+| A-02 | Chapter 8's main text now defines overall survival, progression-free survival and surrogate endpoints, and names recurrence-free survival, event-free survival and pathologic response. Chapter 12 glosses "surrogate" where it uses it. Open: Chapter 11's pointer can now simply name Chapter 8. |
+| A-03 | The three pointers in Chapters 2, 3 and 5 now promise only what their targets deliver, and say where the target is a box. |
+| A-04 | Rejected; nothing changed. |
+| A-05 | Chapter 7 says what "myeloid" means; Chapter 9 recalls that leukemia, lymphoma and myeloma are blood cancers. Nothing else was needed. |
+| A-06 | Left as it is. A pointer from Chapter 8 to the interlude was tried and taken out after a blind judge preferred the text without it. |
+| A-07 | Nothing changed. |
+| A-08 | Chapter 7's closing paragraph links the interlude. The interlude's ending stays. |
+| A-09 | Chapters 8 and 9 each say where their drugs act on the cycle. Open: Chapters 10 and 11. |
+| A-10 | Nothing changed. |
+| A-11 | Chapter 7 tells the two senses of "inflamed" apart where the label is introduced. |
+| A-12 | Chapter 2 spells out MHC at first use and glosses cGAS–STING in its main text; Chapter 7 ties its STING passage to Chapter 2. PD-L1 stays in Chapter 2. |
+| A-13 | Chapter 8 says that adjuvant therapy is unrelated to vaccine adjuvants. |
+| A-14 | Nothing changed. |
+| A-15 | Chapter 12's pending decisions are dated to early October 2026. Company-reported results and their dates stay throughout. |
+| A-16 | Chapter 12 ties "cold" to Chapter 7's desert and excluded tumors. |
+| A-17 | Chapter 12's closing sentence gives one in five for all people with advanced cancer. |
+| A-18 to A-20 | Open: Chapter 10. |

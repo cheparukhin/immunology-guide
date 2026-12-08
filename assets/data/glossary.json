@@ -1001,10 +1001,10 @@
   "event-free-survival": {
     "term": "Event-free survival",
     "def": "Whether, or for how long, patients stay alive without any defined setback — such as cancer growth, relapse, or being unable to have planned surgery.",
-    "chapter": "12",
-    "chapterLabel": "Chapter 12",
-    "chapterTitle": "Resistance and New Directions",
-    "page": "12-frontier.html"
+    "chapter": "08",
+    "chapterLabel": "Chapter 8",
+    "chapterTitle": "Checkpoint Inhibitors",
+    "page": "08-checkpoints.html"
   },
   "excluded-tumor": {
     "term": "Immune-excluded tumor",
@@ -1932,10 +1932,10 @@
   "myeloid-cell": {
     "term": "Myeloid cell",
     "def": "A white blood cell of the myeloid branch, which includes monocytes, macrophages, neutrophils and most dendritic cells. The other branch, the lymphoid cells, comprises T cells, B cells and NK cells.",
-    "chapter": "12",
-    "chapterLabel": "Chapter 12",
-    "chapterTitle": "Resistance and New Directions",
-    "page": "12-frontier.html"
+    "chapter": "07",
+    "chapterLabel": "Chapter 7",
+    "chapterTitle": "Immune Surveillance and Tumor Escape",
+    "page": "07-escape.html"
   },
   "myeloma": {
     "term": "Myeloma (multiple myeloma)",
@@ -2125,10 +2125,10 @@
   "pathologic-response": {
     "term": "Pathologic response",
     "def": "How much viable (live) cancer a pathologist finds in tissue removed at surgery after treatment. A complete response means none; a major response means 10% or less.",
-    "chapter": "12",
-    "chapterLabel": "Chapter 12",
-    "chapterTitle": "Resistance and New Directions",
-    "page": "12-frontier.html"
+    "chapter": "08",
+    "chapterLabel": "Chapter 8",
+    "chapterTitle": "Checkpoint Inhibitors",
+    "page": "08-checkpoints.html"
   },
   "pattern-recognition-receptor": {
     "term": "Pattern-recognition receptor",
@@ -2350,10 +2350,10 @@
   "recurrence-free-survival": {
     "term": "Recurrence-free survival",
     "def": "The time from the start of treatment until the cancer comes back or the patient dies, whichever comes first.",
-    "chapter": "11",
-    "chapterLabel": "Chapter 11",
-    "chapterTitle": "Cancer Vaccines and Oncolytic Viruses",
-    "page": "11-vaccines.html"
+    "chapter": "08",
+    "chapterLabel": "Chapter 8",
+    "chapterTitle": "Checkpoint Inhibitors",
+    "page": "08-checkpoints.html"
   },
   "refractory": {
     "term": "Refractory",

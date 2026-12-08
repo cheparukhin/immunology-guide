@@ -184,3 +184,7 @@ Of 6 findings checked, 3 are confirmed, 3 partly true and 0 rejected.
 - **C10-04.** 'Single-arm' (297) and 'indication' (303) are new and unglossed; earlier chapters and this chapter's later box say 'no comparison group', and the callout at 229 says 'approved uses'. 'Pivotal' (184) was already used unglossed in Chapter 9. Accelerated approval is explained in the interlude's always-visible callout and used in Chapter 9, so it needs no gloss; write 'accelerated approval', not 'on accelerated terms' or 'provisional (accelerated)'.
 - **C10-05.** Both sentences are in the main text (335 and 297) and give no reason. The first follows a report of grade 3 adverse events in every patient, so it reads as a safety halt without saying so; the second is the lesser case. The recommendation is sound, but each reason is a new fact that needs a source (references 27 and 34); cutting instead would drop a cited fact.
 - **C10-06.** Line 17: the opening paragraph ends on this sentence, and neither bolded term appears again anywhere in the chapter body, quiz or takeaways. It does qualify 'cannot be recalled' just before it, so it is not a pure digression. Move it rather than delete it, keeping reference 22; Toxicity is the natural place. Nothing later depends on its current position.
+
+## Edit
+
+This chapter has not been edited. Claude's safeguards stop it from reading Chapter 10, and the Gemini quota that Chapter 10's work runs on was used up. The findings above stand as the list of what to change; twelve of them are still unverified.

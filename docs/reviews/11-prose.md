@@ -198,3 +198,7 @@ Of 16 findings checked, 8 are confirmed, 8 partly true and 0 rejected.
 ### On the assessment
 
 The three priorities broadly hold, but no finding reaches high severity on checking: open-label and recurrence-free survival are friction in a summary and a trial report, and the study-order point is half answered by the existing "described below". The terms score of 3 is slightly harsh, because sequencing, phase 3, FDA and dendritic-cell maturation were all met in the main text of earlier chapters; 4 would be fairer. The other three scores are fair.
+
+## Edit
+
+This chapter has not been edited. Its editor, on Claude Opus 5.5, was stopped by the model's safeguards before it changed anything, and the task was not retried on another model. The findings above and their verdicts stand as the list of what to change.

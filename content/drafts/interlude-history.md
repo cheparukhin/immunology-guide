@@ -40,13 +40,13 @@ Coley's work raised a more basic question, whether the immune system notices can
 
 Ehrlich had also imagined "magic bullets", drugs that would strike a disease and nothing else. The closest approach came in 1975, when Georges Köhler and César Milstein in Cambridge made {{hybridoma|hybridomas}}: antibody-secreting B cells from mice fused with immortal myeloma (cancer) cells, which produce unlimited identical copies of one chosen antibody, called a {{monoclonal-antibody|monoclonal antibody}}.[^4]
 
-These first monoclonal antibodies were mouse proteins, which human immune systems attacked as foreign. In 1997, after two decades of re-engineering ([Chapter 9](09-antibodies.html)), rituximab (Rituxan) became the first monoclonal antibody approved in the US to treat cancer, for lymphoma. Trastuzumab (Herceptin) followed in 1998, for breast cancers carrying large amounts of a growth-signal receptor called HER2.[^8]
+These first monoclonal antibodies were mouse proteins, which human immune systems attacked as foreign. In 1997, after two decades of re-engineering that replaced mouse parts with human ones ([Chapter 9](09-antibodies.html)), rituximab (Rituxan) became the first monoclonal antibody approved in the US to treat cancer, for lymphoma. Trastuzumab (Herceptin) followed in 1998, for breast cancers carrying large amounts of a growth-signal receptor called HER2.[^8]
 
 These drugs bind a molecule on cancer cells and either mark the cells for destruction or block a growth signal; they do not depend on the patient's own T cells. Engaging T cells took a different idea, though it too would arrive as a monoclonal antibody.
 
 ## Pressing the accelerator
 
-Others tried to stimulate the immune system directly. In 1976 Alvaro Morales and colleagues reported that washing the bladder with {{bcg|BCG}}, a weakened bacterium used as a tuberculosis vaccine, reduced the recurrence of superficial bladder tumors.[^5] It was Coley's idea applied locally and reproducibly, and it is still a mainstay of treatment.[^8]
+Over the same decades, other researchers tried to stimulate the immune system directly. In 1976 Alvaro Morales and colleagues reported that washing the bladder with {{bcg|BCG}}, a weakened bacterium used as a tuberculosis vaccine, reduced the recurrence of superficial bladder tumors.[^5] It was Coley's idea applied locally and reproducibly, and it is still a mainstay of treatment.[^8]
 
 In the 1980s attention turned to {{cytokine|cytokines}}, the signaling proteins immune cells use to communicate. {{interferon|Interferon-alpha}} was approved in 1986 for a rare leukemia.[^8] At the US National Cancer Institute, the surgeon Steven Rosenberg tried {{il-2|interleukin-2 (IL-2)}}, a cytokine that makes T cells multiply. At the low doses then available, it did not shrink a single patient's tumor.[^6]
 
@@ -56,7 +56,7 @@ High-dose IL-2 was approved for kidney cancer in 1992 and melanoma in 1998. It w
 
 Rosenberg's lab also grew T cells out of patients' melanomas, multiplied them into the billions and infused them back. In 1988 these {{til|tumor-infiltrating lymphocytes (TILs)}} shrank tumors in about half of the first 20 patients, though approval would take more than 35 years.[^6]
 
-Hope often ran ahead of the evidence. Lymphokine-activated killer (LAK) cells, blood lymphocytes stimulated with IL-2 in the lab and given alongside it in the 1980s, turned out to add nothing to IL-2 alone.[^6] Cancer vaccines fared worse: in Rosenberg's own trials of 440 patients, tumors shrank meaningfully in only 2.6%.[^7] By around 2000, much of the field had grown skeptical.[^2]
+Hope often ran ahead of the evidence. Lymphokine-activated killer (LAK) cells, blood lymphocytes stimulated with IL-2 in the lab and given alongside it in the 1980s, looked promising in mice but in people turned out to add nothing to IL-2 alone.[^6] Therapeutic cancer vaccines, which aim to turn the immune system against a tumor that already exists, fared worse: in Rosenberg's own trials of 440 patients, tumors shrank meaningfully in only 2.6%.[^7] By around 2000, much of the field had grown skeptical.[^2]
 
 <blockquote class="pullquote" aria-hidden="true"><p>“Hope often ran ahead of the evidence.”</p></blockquote>
 
@@ -102,7 +102,9 @@ In April 2012, six-year-old Emily Whitehead, whose leukemia had relapsed twice, 
 
 ## Many roads at once
 
-Since then the field has branched out, often building on Köhler and Milstein's monoclonal antibodies. {{adc|Antibody–drug conjugates}} use an antibody to deliver a cytotoxic drug, the payload, to cancer cells ([Chapter 9](09-antibodies.html)). {{t-cell-engager|T-cell engagers}}, mostly {{bispecific-antibody|bispecific antibodies}} with one binding site for a T cell and another for a cancer cell, physically bridge the two so that the T cell kills the cancer cell (Chapter 9).[^8] In 2024 the US approved the first TIL therapy, for melanoma, and the first {{tcr-t|TCR-T}} therapy, whose T cells carry an engineered T-cell receptor, for synovial sarcoma ([Chapter 10](10-cell-therapy.html)).[^8] Checkpoint inhibitors have also moved earlier, to {{neoadjuvant-therapy|neoadjuvant}} treatment, given before surgery ([Chapter 12](12-frontier.html)).[^17] For personalized mRNA {{vaccine|vaccines}} built from each patient's own tumor mutations ({{neoantigen|neoantigens}}), the makers of one reported in August 2026 that its phase 3 trial had met its main goal; it is not yet approved ([Chapter 11](11-vaccines.html)).[^19]
+Alongside checkpoint inhibitors and CAR-T cells, the field has branched out, often building on Köhler and Milstein's monoclonal antibodies. {{adc|Antibody–drug conjugates}} use an antibody to deliver a cytotoxic drug, the payload, to cancer cells ([Chapter 9](09-antibodies.html)). {{t-cell-engager|T-cell engagers}}, mostly {{bispecific-antibody|bispecific antibodies}} with one binding site for a T cell and another for a cancer cell, physically bridge the two so that the T cell kills the cancer cell (Chapter 9).[^8]
+
+In 2024 the US approved the first TIL therapy, for melanoma, and the first {{tcr-t|TCR-T}} therapy, whose T cells carry an engineered T-cell receptor, for synovial sarcoma ([Chapter 10](10-cell-therapy.html)).[^8] Checkpoint inhibitors have also moved earlier, to {{neoadjuvant-therapy|neoadjuvant}} treatment, given before surgery ([Chapter 12](12-frontier.html)).[^17] For personalized mRNA {{vaccine|vaccines}} built from each patient's own tumor mutations ({{neoantigen|neoantigens}}), the makers of one reported in August 2026 that its phase 3 trial had met its main goal; it is not yet approved ([Chapter 11](11-vaccines.html)).[^19]
 
 The timeline plots 28 milestones from 1891 to 2026. It is nearly empty until 1975, and half of the markers fall after 2010. Tap any marker for details.
 
@@ -111,7 +113,7 @@ title: Milestones in cancer immunotherapy, 1891–2026
 goal: After using this, the reader sees the acceleration. For about 80 years there were only a handful of milestones, then a burst after 2010, led by the release of the immune brakes. Filtering by treatment type is a secondary aid that shows when each Part III modality arrived.
 kind: explorer
 stage: focus
-caption: A selection, not a complete record. Each milestone stands at its first report or at its US approval; BCG and IL-2 stand at their first results in patients, and their US approvals followed in 1990, and in 1992 and 1998.
+caption: A selection, not a complete record. Each milestone stands at its first report or at its US approval; BCG and IL-2 stand at their first results in patients. BCG was approved in the US in 1990, and IL-2 in 1992 and 1998.
 spec: |
   ONE IDEA: almost nothing for decades, then a crowded burst after 2010, led by the release of the immune brakes. A chart in the Focus chart style (FIGURE-AUDIT §4, Charts) on the cream plate. All milestone text comes from the JSON in `data`.
 
@@ -300,7 +302,7 @@ Several approvals in the timeline were {{accelerated-approval|accelerated approv
 
 **James Allison** grew up in small-town Texas and plays harmonica in The Checkpoints, a band of immunologists. **Tasuku Honjo** spent years on a molecule whose job nobody understood. Of PD-1, the Nobel committee wrote that it came from "curiosity-driven research, not primarily oriented towards cancer." Allison's contribution was to apply knowledge of the brakes to tumors. He credits Alan Korman and Nils Lonberg at Medarex with making the antibody.[^2]
 
-**Zelig Eshhar** built some of the first CARs (1989) and the single-chain design used today (1993), which joins the binding parts of the antibody's heavy and light chains into one chain.[^12][^13] Several groups, including those of Michel Sadelain, Carl June, Dario Campana and Steven Rosenberg (with James Kochenderfer), turned them into a living drug by adding costimulatory signaling domains, choosing CD19 as the target and learning to manufacture the cells at scale.[^6][^13]
+**Zelig Eshhar** built some of the first CARs (1989) and the single-chain design used today (1993), which joins the binding parts of the antibody's heavy and light chains into one chain.[^12][^13] Several groups, including those of Michel Sadelain, Carl June, Dario Campana and Steven Rosenberg (with James Kochenderfer), turned them into a living drug by adding costimulatory signaling domains (receptor parts that deliver signal 2, [Chapter 4](04-presentation.html)), choosing CD19 as the target and learning to manufacture the cells at scale.[^6][^13]
 
 Prizes favor individuals, but the work was collective. On the brakes: Pierre Golstein, Jeffrey Bluestone, Craig Thompson, Arlene Sharpe, Tak Mak, Gordon Freeman, Clive Wood and Lieping Chen. In the clinic: Suzanne Topalian, Jedd Wolchok and Stephen Hodi. On engineered cells: Renier Brentjens, Malcolm Brenner, David Porter and Stephan Grupp. On immunosurveillance: Lloyd Old and Robert Schreiber.[^2][^3][^13] The work also depended on the patients who volunteered for early trials, most of whom did not benefit.
 :::
@@ -338,7 +340,7 @@ Q: Why could Allison's anti-CTLA-4 antibody work without anyone knowing what the
 - [ ] It flooded the body with cytokines that make T cells multiply and attack — That was the high-dose IL-2 approach, which pressed the accelerator rather than releasing a brake.
 
 Q: A trial finds median survival only slightly better than with chemotherapy, but a few treated patients are still alive years later. What is the best reading?
-- [ ] The drug has failed by the usual yardstick and should be abandoned — Tremelimumab looked like this in 2008, yet it was approved in combination in 2022, and the related drug ipilimumab changed melanoma treatment.
+- [ ] The drug has failed by the usual yardstick and should be abandoned — Tremelimumab looked like this in 2008, though its responses lasted more than twice as long as with chemotherapy, and the related drug ipilimumab went on to change melanoma treatment.
 - [ ] Median survival is the only number that decides whether a drug works — Median survival describes the midpoint and can hide a small group of patients with long-lasting benefit.
 - [x] The benefit may be concentrated in a minority worth a closer look — Immunotherapy often helps some patients for years and others not at all, and median survival can obscure that.
 
@@ -352,7 +354,7 @@ Q: Which statement best describes cancer immunotherapy as of 2026?
 - Immunotherapy began with William Coley's bacterial "toxins" in the 1890s. They shrank tumors in some patients but were inconsistent and never properly tested, and radiation and then chemotherapy displaced them.
 - After a misleading 1974 mouse experiment, doubt about whether the immune system detects cancer at all (immunosurveillance) persisted for about 25 years (Chapter 7).
 - Monoclonal antibodies (1975) came close to Ehrlich's "magic bullets". Rituximab and trastuzumab (1997–98) succeeded by targeting cancer cells directly, without engaging T cells.
-- Attempts to stimulate T cells with microbes, cytokines or vaccines produced rare, sometimes lasting successes at a high cost in toxicity.
+- Attempts to stimulate T cells with bacterial toxins or high-dose cytokines produced rare, sometimes lasting successes at a high cost in toxicity; early cancer vaccines shrank tumors in very few patients.
 - The turning point was understanding the brakes, CTLA-4 and PD-1, and blocking them with antibodies. That changed cancer care from 2011, earned the 2018 Nobel Prize and opened the way to many new treatments.
 - Most patients still don't respond, promising ideas often fail in trials, and today's headlines deserve the same scrutiny as earlier ones.
 :::

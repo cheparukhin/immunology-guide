@@ -185,3 +185,31 @@ Of 15 findings checked, 7 are confirmed, 8 partly true and 0 rejected.
 ### On the assessment
 
 The priorities hold in part: triple-negative breast cancer, the box-only takeaway, the BCMA link and the two ambiguous sentences are real, but heavy and light chains (Chapter 3) and leukemia (Chapter 6) were introduced earlier, and cutting the tebentafusp sentence and the dated trial results is not supported. The 3/5 for introduction of terms is too harsh, since three of its listed gaps come from the incomplete terms list; 4/5 fits. The other three scores are fair.
+
+## Edit
+
+The chapter was edited from the findings above as the Verification section ruled on them: 13 applied, 0 applied another way, 2 left as they were. The edit was then checked against the chapter's earlier text for added, lost or altered facts, read against the other chapters, and compared with the earlier text by blind judges. How that was done, and the result, is in [PROSE-REVIEW-NEON.md](../aggregate/PROSE-REVIEW-NEON.md).
+
+| Finding | Outcome | What changed |
+|---|---|---|
+| C09-01 | applied | Added a clause recalling the two long heavy and two short light chains, with a Chapter 3 link, before the Fab-arm sentence; kept the variable-region gloss. |
+| C09-02 | applied | 'Alive without progression' now 'alive without cancer growth'; glossed first-line and maintenance in the tarlatamab paragraph; approval dates and company-reported result kept. |
+| C09-03 | applied | Main text now says triple-negative breast cancer lacks HER2 and hormone receptors; clinic callout's 'hormone-sensitive cancers' now 'cancers that carry hormone receptors'. |
+| C09-04 | applied | Added one main-text sentence in 'The mouse problem': antibodies named since late 2021 no longer end in -mab, cited [^4] as the box is. |
+| C09-05 | applied | 'Solid tumors were harder than these blood cancers' (glossary-marked); leukemia not redefined, per the note and arc item. |
+| C09-06 | applied | BCMA now 'a protein on myeloma cells and healthy plasma cells'; 'The price of precision' contrasts rituximab sparing plasma cells ([^9]) with BCMA-directed drugs. |
+| C09-07 | applied | Kept the tebentafusp sentence, now 'a TCR-based engager (described below)'; naming box untouched, as the note rejects that part. |
+| C09-08 | applied | Expanded EGFR to epidermal growth factor receptor at first use in the Block section; VEGF and BCMA left unexpanded, as the note advises. |
+| C09-09 | applied | Opening: 'antibodies that do no damage themselves but bind the brakes', with the PD-L1 aside set off by dashes. |
+| C09-10 | applied | Phage display now explained as fragments displayed on viruses that infect bacteria (phages); 2002/2006 left unattributed (mapping not stated in the guide). |
+| C09-11 | applied | Added 'on average' to the DAR definition; quiz stem now 'trastuzumab deruxtecan (T-DXd)'. Brand names and charge explanation untouched, per the note. |
+| C09-12 | applied | Split the Ravetch sentence so 'In these mice' no longer governs the Fc-engineered antibodies; did not name the mice they were tested in. |
+| C09-13 | left as it was | Optional; no lighter subtitle keeps 'five' accurately, and the chapter itself is consistent. |
+| C09-14 | left as it was | Optional; cytotoxic granules were glossed in Chapter 5, and the gloss at the ADC is equally defensible per the note. |
+| C09-15 | applied | Field guide: 'to outlive it' now 'to beat it on survival'; 'treatment' kept. |
+
+Changes that involve other chapters, from the arc review ([arc-prose.md](arc-prose.md)) and the supervisor's instructions:
+
+- **A-09** (applied). Two-sentence paragraph after the three-consequences list: engagers make the first three steps unnecessary, most replace recognition (no MHC class I needed); T cells must still reach, enter, kill.
+- **A-15** (applied). Approval dates (2024, November 2025, March 2026) and the September 2026 company-reported tarlatamab result kept unchanged; only first-line and maintenance glossed.
+- **A-05** (applied). Done through C09-05: a few words calling the three diseases blood cancers; leukemia not redefined.

@@ -179,3 +179,30 @@ Of 15 findings checked, 7 are confirmed, 7 partly true and 1 rejected.
 ### On the assessment
 
 Its first priority is only partly supported: the Townsend contradiction is real (medium), but the weak-bond and homing points are small, and the cross-presentation premise it ranks second was already given in the main text of Chapters 2 and 3, which the reviewer could not see. The third priority (the 7% reasoning and 'tumors infect') holds. Clarity 4 and register 5 are fair and terms 4 is fair to slightly harsh; order and narrative at 3 is too harsh, and 4 fits better.
+
+## Edit
+
+The chapter was edited from the findings above as the Verification section ruled on them: 11 applied, 1 applied another way, 3 left as they were. The edit was then checked against the chapter's earlier text for added, lost or altered facts, read against the other chapters, and compared with the earlier text by blind judges. How that was done, and the result, is in [PROSE-REVIEW-NEON.md](../aggregate/PROSE-REVIEW-NEON.md).
+
+| Finding | Outcome | What changed |
+|---|---|---|
+| C04-01 | applied | End of 'The shop window': Townsend's synthetic fragments were a laboratory exception, binding surface class I [^2]; the body's arrives loaded [^6]. Box trimmed to lab use. |
+| C04-02 | applied | 'What the T cell knows now': activation changed their adhesion molecules (reminder gloss, Chapter 2 pointer) [^37], so they enter tissues, 'which naive T cells seldom do'. |
+| C04-03 | applied | 'Peptide plus groove' l.93: 'through a low-affinity bond' -> 'despite'. Mechanism sentence and CD3 in main text not added, per verification. |
+| C04-04 | applied | Cross-presentation l.197: reminder clause that priming needs confirmation signals dendritic cells provide and tumor cells lack; class I clause made its own sentence. |
+| C04-05 | applied | 'Your HLA type' l.117: 7% now explained by thousands of donor targets ('unlikely to fit any particular one... many fit at least one'); 'millions of receptors' reasoning removed. |
+| C04-06 | applied | Box 'How viruses block class I': 'one HLA gene' -> 'one class I gene'. Co-receptor half not changed (verification: the box item introduces itself). |
+| C04-07 | applied | 'Two-factor authentication' l.289: 'a third confirmation' -> 'another check' (not 'a further', which the previous sentence already uses). |
+| C04-08 | applied | Key-idea callout and quiz Q3: 'Most tumors never infect...' -> 'Tumors do not infect dendritic cells, as a virus can'. Flat statement accepted as the verification allows. |
+| C04-09 | applied another way | Fair subset only: HLA-DQ2 marked 'a class II variant'; T-cell engagers and CARs glossed, sentence split in two; 'CD3ζ (zeta)'. IFN-γ, CLIP, HLA-DM/DO, IL-12 untouched. |
+| C04-10 | left as it was | Optional, gain 'slightly cleaner'; moved after signal 3 the CTLA-4 paragraph would split signal 3 from the three-signals figure, which excludes CTLA-4. |
+| C04-11 | applied | Box 'How class I is loaded': tapasin sentence split; 'It works with calreticulin and ERp57, two proteins that assist folding throughout the ER.' Wording kept. |
+| C04-12 | applied | 'MHC class II' l.148: 'was never inside a cell' -> 'lies outside the body's cells' (bacteria are cells, so 'the body's' keeps it literally true). |
+| C04-13 | left as it was | Rejected: the thymus is explained in the main text of Chapters 1 and 3. |
+| C04-14 | applied | Box 'How viruses block class I': 'found one virus or another targeting nearly every step the cell can live without'. |
+| C04-15 | left as it was | Optional, needs rework: the 'them' ambiguity is harmless and no small local edit fixes 'every step works by contact' without rewriting the recap. |
+
+Changes that involve other chapters, from the arc review ([arc-prose.md](arc-prose.md)) and the supervisor's instructions:
+
+- **No Go-deeper box renamed** (applied). No box titles changed; 'Where a T cell can leave the blood' kept for Chapter 2's reference.
+- **MHC name sentence** (applied). The 'major histocompatibility complex, a name from transplant biology' sentence left exactly as it was.

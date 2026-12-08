@@ -14,7 +14,7 @@ They were wrong. Within about two years, both recipients had melanoma in and aro
 
 The woman who received one kidney died in 2000. For the man who received the other, doctors stopped his {{immunosuppression|immunosuppressive}} drugs — the medicines transplant patients take so the body won't reject a foreign organ — and gave him {{interferon|interferon}}, a {{cytokine|cytokine}} that activates immune cells. His body began rejecting the kidney, which was then removed along with the tumor: he gave up the transplant to be rid of the cancer. Two years after his melanoma was found, he was well and showed no sign of it.[^1]
 
-For sixteen years, living melanoma cells had persisted in the donor without forming a tumor anyone noticed; something held them in check. In bodies whose immune defenses were deliberately suppressed, they grew rapidly. (In the recipients the cells were foreign, so part of what happened there is ordinary transplant rejection; the sixteen years in the donor are what need explaining.)
+For sixteen years, living melanoma cells had persisted in the donor without forming a tumor anyone noticed; something held them in check. In bodies whose immune defenses were deliberately suppressed, they grew rapidly. (The cells were foreign to the recipients, so part of what happened in their bodies is ordinary transplant rejection; the sixteen years in the donor are what need explaining.)
 
 The likeliest explanation is her immune system, and the case raises two questions: if the immune system can hold a cancer in check for sixteen years, why does anyone get cancer, and how do tumors escape?
 
@@ -46,13 +46,13 @@ The episode has a methodological lesson: an absent effect in a leaky model is no
 
 Medicine has inadvertently run a version of that experiment in people. Transplant recipients take drugs for life that suppress their T cells. People living with HIV lose the {{cd4-t-cell|CD4 helper T cells}} that coordinate immune responses ([Chapter 5](05-t-cells.html)), although modern treatment now largely prevents that loss. If immunosurveillance is real, both groups should get more cancer, and they do.
 
-Among about 176,000 US organ transplants, cancer overall was about twice as common as in the general population, but the rise was uneven. {{kaposi-sarcoma|Kaposi sarcoma}}, a rare cancer driven by a herpesvirus, was about 60 times more common; non-Hodgkin {{lymphoma|lymphomas}}, often driven by the {{epstein-barr-virus|Epstein–Barr virus}}, about 7.5 times. Breast and prostate cancer were not increased.[^4] These are ratios, not personal risks: in absolute terms, transplantation added roughly 7 extra cancers per 1,000 recipients per year.[^4]
+Among about 176,000 US organ transplants, cancer overall was about twice as common as in the general population, but the rise was uneven. {{kaposi-sarcoma|Kaposi sarcoma}}, a rare cancer driven by a herpesvirus, was about 60 times more common; non-Hodgkin {{lymphoma|lymphomas}}, cancers of lymphocytes often driven by the {{epstein-barr-virus|Epstein–Barr virus}}, about 7.5 times. Breast and prostate cancer were not increased.[^4] These are ratios, not personal risks: in absolute terms, transplantation added roughly 7 extra cancers per 1,000 recipients per year.[^4]
 
 This fits Part I. A cell infected by one of these viruses displays foreign viral peptides on MHC class I, and T cells also keep the viruses themselves in check. Suppressing T cells removes both controls at once, which probably explains why virus-driven cancers become far more common.[^5]
 
 Virus-driven cancers still arise in people whose immune systems work, because these viruses are adapted to persist. Human papillomavirus lives in the lining of the cervix without killing cells or provoking inflammation; Epstein–Barr virus stays dormant for life inside resting B cells.[^30][^31] Most people clear or contain these infections; in a small minority, cancer develops years or decades later, often from infected cells that have acquired further ways to avoid T cells ([Chapter 6](06-cancer.html)).
 
-Cancers that arise from mutated self proteins are harder for T cells to detect, so immunosuppression changes their risk less. Melanoma, for example, roughly doubles in transplant recipients but not in people with HIV, so the drugs (and closer skin checks) may explain the rise.[^4][^5] None of this means the immune system ignores breast or prostate cancer, only that any effect is too small to show in registry data; whether immunosurveillance prevents many such cancers is still debated (see the box at the end of the next section).
+Cancers that arise from mutated self proteins are harder for T cells to detect, so immunosuppression changes their risk less. Melanoma, for example, roughly doubles in transplant recipients but not in people with HIV; some transplant drugs also cause cancer directly, so the drugs (and closer skin checks) may explain the rise.[^4][^5] None of this means the immune system ignores breast or prostate cancer, only that any effect is too small to show in registry data; whether immunosurveillance prevents many such cancers is still debated (see the box on how much cancer immunosurveillance prevents, in the next section).
 
 :::figure ch07-evidence
 title: Which cancers rise when immunity falls
@@ -131,7 +131,7 @@ spec: |
 steps:
   1. Transplant recipients take drugs that suppress their T cells for life. Across about 176,000 US transplants, cancer overall was about twice as common as in the general population. On this scale, each gridline to the right is a bigger multiple.
   2. The rise was uneven. Kaposi sarcoma became about 60 times more common and several others roughly 5 to 17 times, while breast and prostate cancer, among the most common cancers, did not rise.
-  3. Grouped by cause, most of the biggest rises are in cancers driven by infections, whose cells display foreign peptides. A few others rise too, probably partly because of the drugs, closer medical checks or the disease that led to the transplant. Tap any row for details.
+  3. Grouped by cause, most of the biggest rises are in cancers driven by infections, whose cells display foreign peptides. A few others rise too, probably partly because some of the drugs themselves cause cancer, or because of closer medical checks or the disease that led to the transplant. Tap any row for details.
 data: |
   Source for all values: Engels EA, et al. JAMA 2011;306:1891–1901, Table 2 (US transplant registry linked to 13
   cancer registries, 1987–2008). Notes marked (Jin 2024) come from Jin F, et al. Lancet Oncol 2024;25:933–944.
@@ -169,7 +169,7 @@ People born with faulty immune systems are another informative group: among 3,65
 Two findings survive this scrutiny: virtually every virus-driven cancer rises in both groups, and breast and prostate cancer rise in neither, even after four decades of follow-up.[^5]
 :::
 
-Other evidence comes from inside tumors. In 2006, a team in Paris counted immune cells in large series of colorectal cancers removed at surgery. In that study, the number, type and location of T cells (in the tumor's center and along its {{invasive-margin|invasive margin}}, where it pushes into healthy tissue) together predicted survival better than the standard staging system, which grades a tumor by how far it has grown and spread.[^6] Similar links between T cells and survival have since been found in many, though not all, cancers.[^7]
+Other evidence comes from inside tumors. In 2006, a team in Paris counted immune cells in large sets of colorectal cancers removed at surgery. In that study, the number, type and location of T cells (in the tumor's center and along its {{invasive-margin|invasive margin}}, where it pushes into healthy tissue) together predicted survival better than the standard staging system, which grades a tumor by how far it has grown and spread.[^6] Similar links between T cells and survival have since been found in many, though not all, cancers.[^7]
 
 :::clinic
 The Paris finding became a test called the {{immunoscore|Immunoscore}}: a digital count of T cells (all T cells, and killer T cells) in a colon tumor's center and at its margin. An international study enrolled 2,681 patients with stage I–III colon cancer (cancer that had not spread to distant organs). Among the first 700 analyzed, 8% of those with a high score had their cancer return within five years, compared with 32% of those with a low score. Two further groups of patients confirmed the pattern, and it held after accounting for stage and other known risk factors.[^8]
@@ -199,7 +199,7 @@ Immunoediting is natural selection under immune pressure. A tumor is a varied po
 
 Selection of this kind has been documented in a mouse tumor, in which a single mutation created a strongly recognized neoantigen; T cells eliminated the cells carrying it, and the tumor that grew out came from cells that never had it.[^10]
 
-Nothing in this is planned: tumor cells do not decide to hide, and they do not learn. Random mutation creates variants, the immune system removes some, and the survivors multiply. Immune cells can also end up helping the tumor (see "Recruit suppressor cells" below).
+Nothing in this is planned: tumor cells do not decide to hide, and they do not learn. Random mutation creates variants, the immune system removes some, and the survivors multiply.
 
 :::figure ch07-immunoediting
 title: Selection under immune pressure
@@ -356,13 +356,13 @@ Escape is easiest to describe against what a successful anti-tumor response requ
 
 These are the steps of the antiviral response at the end of Chapter 5, aimed at a tumor. The main difference is at the start.
 
-With no microbe involved, danger signals must come from the tumor itself. Tumors are often inflamed, but mostly in the wound-healing way that dampens immune attack ([Chapter 2](02-innate.html)); the kind of signal that lets dendritic cells prime killer T cells is rarer but does occur. In mice, when dendritic cells take up dying cancer cells, the tumor DNA reaches a DNA-sensing pathway inside them (named after its key protein, STING), which triggers type I interferon and activates the dendritic cells so they can prime killer T cells; without this pathway, the T-cell responses that tumors often provoke on their own largely fail.[^13]
+With no microbe involved, danger signals must come from the tumor itself. Tumors are often inflamed, but mostly in the wound-healing way that dampens immune attack ([Chapter 2](02-innate.html)); the kind of signal that lets dendritic cells prime killer T cells is rarer but does occur. In mouse experiments, dendritic cells that took up dying cancer cells detected the tumor DNA with cGAS–STING, the DNA-sensing pathway described in Chapter 2. The pathway triggered type I interferon (the antiviral kind, distinct from IFN-γ), which activated the dendritic cells so they could prime killer T cells; without this pathway, the T-cell responses that the tumors often provoked on their own largely failed.[^13]
 
 Killing restarts the cycle. Cells killed by T cells die by {{apoptosis|apoptosis}}, which is fairly quiet (Chapter 5), but T cells also secrete IFN-γ and other cytokines that help keep nearby dendritic cells active. The debris can then be presented, recruiting T cells against new targets, a process called {{antigen-spreading|antigen spreading}}.[^12]
 
 The steps work in series: a strong T-cell response achieves nothing if the cells cannot enter the tumor, and a tumor full of T cells is safe if it displays nothing they recognize. The weakest step limits the whole response.
 
-Each {{immunotherapy|immunotherapy}} in Part III acts at one or more of these steps. Some repair a step: among the {{checkpoint|checkpoint}} inhibitors, anti-CTLA-4 acts mainly at priming. Anti-PD-1 acts mainly at the last step, freeing T cells in the tumor to kill, but it also replenishes the response from a reserve of stem-like T cells in lymph nodes and blood, feeding new rounds of priming and expansion (Chapters 5 and 8).[^14] Vaccines boost presentation and priming ([Chapter 11](11-vaccines.html)).
+Each {{immunotherapy|immunotherapy}} in Part III acts at one or more of these steps. Some repair a step: among the {{checkpoint|checkpoint}} inhibitors — antibodies that each block one of the T-cell brakes from Chapter 5 — anti-CTLA-4 acts mainly at priming. Anti-PD-1 acts mainly at the last step, freeing T cells in the tumor to kill, but it also replenishes the response from a reserve of stem-like T cells in lymph nodes and blood, feeding new rounds of priming and expansion (Chapters 5 and 8).[^14] Vaccines boost presentation and priming ([Chapter 11](11-vaccines.html)).
 
 Other treatments make steps unnecessary. T cells engineered outside the body supply ready-made killer cells, and {{t-cell-engager|T-cell engagers}}, antibodies that bridge any T cell to a cancer cell, let T cells kill without first being primed against the tumor; both skip the first three steps. The best-known engineered T cells, {{car-t|CAR-T cells}}, carry a synthetic receptor, and they and most engagers also replace step 6: they bind a surface protein on the cancer cell without needing MHC class I. But all of them must still reach the tumor, get in and kill (Chapters 9 and 10).
 
@@ -372,7 +372,7 @@ The cycle is a simplification, and its authors have revised it. In 2017 they add
 In 2023, the cycle itself was updated in three main ways.[^16]
 
 - **Part of the cycle runs inside the tumor.** Dendritic cells in tumors keep re-stimulating T cells there, in local "niches", rather than only through the lymph nodes. Patients whose tumors lack these niches tend to fare worse.
-- **Checkpoint blockade works partly upstream.** The update attributes much of its effect to the stem-like T-cell reserve described in Chapters 5 and 8, including cells in lymph nodes, rather than only to T cells already inside the tumor.
+- **Checkpoint inhibitors work partly upstream.** The update attributes much of their effect to the stem-like T-cell reserve described in Chapters 5 and 8, including cells in lymph nodes, rather than only to T cells already inside the tumor.
 - **Context matters.** The authors argue that a tumor's immune state, which they call its "immunotype", should be read alongside its cancer type and its mutations when choosing treatment.
 
 A therapy still helps only if it fixes the step that is failing.
@@ -412,9 +412,9 @@ This is called {{adaptive-resistance|adaptive resistance}}; "adaptive" refers to
 
 Tumors accumulate immune cells that suppress rather than attack.[^18]
 
-- {{regulatory-t-cell|Regulatory T cells}} (Tregs), whose normal job is to prevent autoimmunity (Chapter 5), are drawn into many tumors, where they inhibit killer T cells.
-- {{mdsc|Myeloid-derived suppressor cells}} (MDSCs) are immature relatives of neutrophils and monocytes (the blood-borne precursors of macrophages). The bone marrow releases them in large numbers during cancer, and they disable T cells, for example by depleting arginine, an amino acid T cells need, and by producing reactive oxygen species, unstable oxygen-containing molecules that damage them.[^19]
-- {{tumor-associated-macrophage|Tumor-associated macrophages}} often shift toward the wound-healing, "M2-like" state described in Chapter 2. They clear debris, promote blood-vessel growth and secrete anti-inflammatory cytokines, which help repair a wound but also help a tumor grow. (Real tumor macrophages usually mix M1 and M2 features.)
+- {{regulatory-t-cell|Regulatory T cells}} (Tregs), whose normal job is to prevent autoimmunity (Chapter 5), are drawn into many tumors, where they inhibit killer T cells; in lymph nodes they also dampen priming.
+- {{mdsc|Myeloid-derived suppressor cells}} (MDSCs) are immature relatives of neutrophils and monocytes (the blood-borne precursors of macrophages), and like them are {{myeloid-cell|myeloid}} cells, which make up the branch of white blood cells that also includes most dendritic cells. The bone marrow releases MDSCs in large numbers during cancer, and they disable T cells, for example by depleting arginine, an amino acid T cells need, and by producing reactive oxygen species, unstable oxygen-containing molecules that damage them.[^19]
+- {{tumor-associated-macrophage|Tumor-associated macrophages}} often shift toward the wound-healing, "M2-like" state described in Chapter 2. They clear debris, promote blood-vessel growth and secrete anti-inflammatory cytokines, which help repair a wound but also help a tumor grow. (Real tumor macrophages usually mix M1 and M2 features, the fight mode and repair mode of Chapter 2.)
 
 Macrophages and related cells make up a large share of the immune cells in many solid tumors, and their effects go both ways: they can also present antigen and, guided by antibody drugs, engulf cancer cells ([Chapter 9](09-antibodies.html)).
 
@@ -424,7 +424,7 @@ Macrophages and related cells make up a large share of the immune cells in many 
 
 Around many tumors, {{cancer-associated-fibroblast|cancer-associated fibroblasts}}, connective-tissue cells recruited and reprogrammed by the tumor, deposit dense {{collagen|collagen}}, the main structural protein of connective tissue. Together with abnormal blood vessels, this fibrous tissue, called {{stroma|stroma}}, forms a barrier that T cells struggle to cross. Inside the tumor, T cells migrate along collagen fibers, and fibers that encircle a nest of cancer cells steer them around it.[^46]
 
-In a large study of advanced bladder (urothelial) cancer treated with a PD-L1-blocking drug, many non-responders had killer T cells trapped in the stroma, along with signs of {{tgf-beta|TGF-β}}, a cytokine that drives scarring (fibrosis), acting on the fibroblasts. In mice with similar tumors, blocking TGF-β along with PD-L1 let T cells enter the tumor's center, and the tumors shrank.[^20] This has proved hard to translate into people. When a drug that blocks both TGF-β and PD-L1 was compared with a standard PD-1 blocker in a large lung-cancer trial, it did no better. The cancer progressed somewhat sooner on average (a gap that could have been chance), severe side effects were three times as common, and the trial was stopped early.[^21]
+In a large study of advanced bladder (urothelial) cancer treated with an anti-PD-L1 drug, many non-responders had killer T cells trapped in the stroma, along with signs of {{tgf-beta|TGF-β}}, a cytokine that drives scarring (fibrosis), acting on the fibroblasts. In mice with similar tumors, blocking TGF-β along with PD-L1 let T cells enter the tumor's center, and the tumors shrank.[^20] This has proved hard to translate into people. When a drug that blocks both TGF-β and PD-L1 was compared with a standard anti-PD-1 drug in a large lung-cancer trial, it did no better. The cancer progressed somewhat sooner on average (a gap that could have been chance), severe side effects were three times as common, and the trial was stopped early.[^21]
 
 Not every barrier is made of collagen. A tumor's vessels can lack the adhesion molecules T cells need to stop. Some tumor vessels also carry {{fas|Fas ligand}}, which triggers apoptosis in cells bearing its receptor, Fas (Chapter 5), and so kills arriving killer T cells while sparing Tregs.[^44] Other tumors silence chemokines, such as CXCL9 and CXCL10, that help draw T cells in and keep them active.[^45] Often the problem is access: the right T cells exist but cannot get in.
 
@@ -432,7 +432,7 @@ Not every barrier is made of collagen. A tumor's vessels can lack the adhesion m
 
 ### Release suppressive molecules
 
-Conditions inside a tumor impair T cells. Cells there use up nutrients, outgrow their blood supply (leaving pockets short of oxygen, a state called {{hypoxia|hypoxia}}) and secrete lactic acid, and T cells function poorly in acidic, oxygen-poor tissue. Tumors also produce {{adenosine|adenosine}}, which binds receptors on T cells and suppresses them, and an enzyme called {{ido|IDO}}, which breaks down tryptophan, an amino acid T cells need. Together with TGF-β, these weaken even the T cells that get inside.[^22]
+Conditions inside a tumor impair T cells. Cells there use up nutrients, outgrow their blood supply (leaving pockets short of oxygen, a state called {{hypoxia|hypoxia}}) and secrete lactic acid, and T cells function poorly in acidic, oxygen-poor tissue. Tumors also produce {{adenosine|adenosine}}, which binds receptors on T cells and suppresses them, and an enzyme called {{ido|IDO1}}, which breaks down tryptophan, an amino acid T cells need. Together with TGF-β, these weaken even the T cells that get inside.[^22]
 
 *Weakens step 7, killing.*
 
@@ -441,7 +441,7 @@ Each of these is a normal physiological signal, produced in excess and for too l
 
 **Adenosine.** Outside cells, ATP, the cell's main energy carrier, acts as a danger signal. Two enzymes on cell surfaces, CD39 and CD73, convert it step by step into adenosine, which binds the A2A receptor on T cells and raises cyclic AMP, a small signaling molecule inside the cell that inhibits T-cell activity. Hypoxia increases the expression of both enzymes. Drugs that block CD73 or the A2A receptor are in clinical trials.
 
-**IDO and kynurenine.** Indoleamine 2,3-dioxygenase 1 (IDO1) converts tryptophan into kynurenine. T cells sense the missing tryptophan as starvation, and kynurenine pushes them toward regulatory behavior. Despite strong laboratory data, an IDO1 inhibitor added to anti-PD-1 failed in a large melanoma trial ([Chapter 8](08-checkpoints.html)).[^23]
+**IDO1 and kynurenine.** Indoleamine 2,3-dioxygenase 1 (IDO1) converts tryptophan into kynurenine. T cells sense the missing tryptophan as starvation, and kynurenine pushes them toward regulatory behavior. Despite strong laboratory data, an IDO1 inhibitor added to anti-PD-1 failed in a large melanoma trial ([Chapter 8](08-checkpoints.html)).[^23]
 
 **Glucose, lactate and acidity.** Many cancer cells break down glucose rapidly even when oxygen is available, and secrete lactic acid; the acidic, lactate-rich fluid reduces T cells' production of IFN-γ. Whether T cells lose a competition for glucose is debated. When researchers traced nutrient uptake inside mouse tumors, immune cells, especially macrophages and related myeloid cells, took up more glucose than the cancer cells did; the cancer cells preferred the amino acid glutamine, and glucose was not the limiting nutrient. Nutrient use seems to be set more by each cell type's own programming than by competition.[^24]
 
@@ -458,7 +458,7 @@ Because these signals overlap, blocking any single one has rarely been enough on
 
 Finally, tumors can stop responding to IFN-γ. Besides raising PD-L1, IFN-γ from T cells makes cancer cells express more MHC and can halt their growth. Its signal is relayed inside the cell by enzymes called {{jak|JAK1 and JAK2}}.
 
-Researchers sequenced the regrown tumors of four melanoma patients whose cancer had first shrunk on a PD-1-blocking drug. Three of the four had a clear explanation: two had lost working JAK1 or JAK2 and no longer responded to IFN-γ, and one had lost B2M and, with it, all MHC class I display.[^25] [Chapter 12](12-frontier.html) returns to these resistance mechanisms.
+Researchers sequenced the regrown tumors of four melanoma patients whose cancer had first shrunk on anti-PD-1. Three of the four had a clear explanation: two had lost working JAK1 or JAK2 and no longer responded to IFN-γ, and one had lost B2M and, with it, all MHC class I display.[^25] [Chapter 12](12-frontier.html) returns to these resistance mechanisms.
 
 *Breaks steps 6 and 7.*
 
@@ -602,20 +602,22 @@ alt: A wheel of the seven steps of the cancer-immunity cycle: release of cancer 
 
 Under a microscope, a slice of tumor from a {{biopsy|biopsy}} or surgery can reveal its immune history. Researchers sort tumors into three broad immune profiles.[^15]
 
-- **Inflamed:** T cells are inside the tumor, among the cancer cells, often alongside PD-L1 and other brakes. The cycle ran, but the last step was blocked.
+- **Inflamed:** T cells are inside the tumor, among the cancer cells, often alongside PD-L1 and other brakes. The cycle ran, but the last step was blocked. The label refers to these T cells, not to the wound-healing inflammation described earlier.
 - **Excluded:** T cells arrived but are stuck at the edges, in the stroma, held back by the barriers described above.
 - **Desert:** few T cells anywhere. The cycle barely started, because of too little antigen, no activated dendritic cells or no priming. Sometimes the tumor's own driver mutations are responsible (see the box on driver genes).
 
 In the news and in many papers, {{hot-tumor|inflamed}} tumors are called "hot" and {{cold-tumor|desert}} tumors "cold", though "cold" is often stretched to cover {{excluded-tumor|excluded}} tumors too.
 
-Real tumors do not fall neatly into three categories, but the profiles help predict who will benefit from immunotherapy. Checkpoint inhibitors release brakes on T cells that already recognize the tumor, mostly those inside it plus a reserve in the lymph nodes, so responses occur most often in inflamed tumors, though not every inflamed tumor responds.[^15] Tumors rich in B cells, especially when organized into miniature lymph nodes (see the box on tertiary lymphoid structures), also tend to respond better.[^26] Releasing the brakes does little for T cells held outside a barrier, or for T cells that don't exist.[^15] That is why much of Part III, and especially [Chapter 12](12-frontier.html), is about bringing T cells into excluded and desert tumors.
+Real tumors do not fall neatly into three categories, but the profiles help predict who will benefit from immunotherapy. Checkpoint inhibitors release brakes on T cells that already recognize the tumor, mostly those inside it plus a reserve in the lymph nodes, so responses occur most often in inflamed tumors, though not every inflamed tumor responds.[^15] Releasing the brakes does little for T cells held outside a barrier, or for T cells that don't exist.[^15] That is why much of Part III, and especially [Chapter 12](12-frontier.html), is about bringing T cells into excluded and desert tumors.
+
+Tumors rich in B cells, especially when organized into miniature lymph nodes (see the box on tertiary lymphoid structures), tend to respond better to checkpoint inhibitors, perhaps because presentation and priming can then happen next to the tumor.[^26]
 
 :::deep-dive Driver genes that shape the immune profile
 Some resistance comes from the same mutations that make a cell cancerous ([Chapter 6](06-cancer.html)). Three examples:
 
 - **WNT/β-catenin.** In some melanomas, an overactive WNT/β-catenin pathway suppresses the chemokines that would recruit a key type of dendritic cell. Without those dendritic cells, T cells are never primed against the tumor, and it remains a desert.[^27]
 - **PTEN loss.** PTEN is a tumor suppressor that restrains a growth pathway called PI3K–AKT. In melanoma models, cancer cells that lose it secrete more suppressive cytokines, let in fewer T cells and resist being killed. In patients, PTEN loss went with fewer T cells in the tumor and poorer responses to anti-PD-1. In mice, blocking the pathway PTEN normally restrains made checkpoint inhibitors work better.[^28]
-- **STK11 (also called LKB1).** In lung adenocarcinomas driven by a mutated KRAS gene, a second mutation in STK11 marks tumors that rarely respond to PD-1 blockade: in one group of 174 patients, about 7% of these tumors responded, against 29–36% of other KRAS-driven tumors. Such tumors often lack PD-L1 even when they carry many mutations.[^29]
+- **STK11 (also called LKB1).** In lung adenocarcinomas driven by a mutated KRAS gene, a second mutation in STK11 marks tumors that rarely respond to anti-PD-1: in one group of 174 patients, about 7% of these tumors responded, against 29–36% of other KRAS-driven tumors. Such tumors often lack PD-L1 even when they carry many mutations.[^29]
 :::
 
 :::figure ch07-tme
@@ -643,11 +645,11 @@ steps:
   4. The drug released the brakes on T cells that were already in place, and they resumed killing. Responses like this are most common in inflamed tumors, but even here not every patient responds.
   5. The drug reached the T cells at the barrier, but releasing brakes does not remove a barrier. The cancer cells inside are still out of reach.
   6. There were almost no T cells for the drug to act on. A tumor like this needs the cycle started first, the subject of Part III.
-alt: A cross-section of a tumor that can be switched between three immune profiles. In the inflamed profile, killer T cells sit among the cancer cells, which display PD-L1 brakes near them; in the excluded profile, T cells are trapped in a thick ring of fibroblasts and collagen at the tumor's edge; in the desert profile, there are almost no T cells. A PD-1-blocking drug helps mainly in the inflamed tumor; an optional layer shows hiding cells, brakes, suppressor cells, fibrous barriers and suppressive molecules.
+alt: A cross-section of a tumor that can be switched between three immune profiles. In the inflamed profile, killer T cells sit among the cancer cells, which display PD-L1 brakes near them; in the excluded profile, T cells are trapped in a thick ring of fibroblasts and collagen at the tumor's edge; in the desert profile, there are almost no T cells. An anti-PD-1 drug helps mainly in the inflamed tumor; an optional layer shows hiding cells, brakes, suppressor cells, fibrous barriers and suppressive molecules.
 :::
 
 :::deep-dive Tertiary lymphoid structures: a lymph node inside the tumor
-In some tumors, immune cells organize themselves into miniature lymph nodes, called {{tertiary-lymphoid-structure|tertiary lymphoid structures}} (TLS). Like a lymph node, a mature TLS has a core of B cells surrounded by T cells and dendritic cells, supplied by the same entry vessels lymph nodes use, {{high-endothelial-venule|high endothelial venules}} ([Chapter 4](04-presentation.html)). TLS form at sites of long-lasting inflammation, usually at a tumor's edge or in its stroma.[^26] In mice, such vessels were the main route by which T cells entered tumors, with or without checkpoint therapy, and in 93 people with metastatic melanoma, tumors that had them responded better to anti-PD-1 plus anti-CTLA-4.[^49]
+In some tumors, immune cells organize themselves into miniature lymph nodes, called {{tertiary-lymphoid-structure|tertiary lymphoid structures}} (TLS). Like a lymph node, a mature TLS has a core of B cells surrounded by T cells and dendritic cells, supplied by the same entry vessels lymph nodes use, {{high-endothelial-venule|high endothelial venules}} ([Chapter 4](04-presentation.html)). TLS form at sites of long-lasting inflammation, usually at a tumor's edge or in its stroma.[^26] In mice, such vessels were the main route by which T cells entered tumors, with or without checkpoint inhibitors, and in 93 people with metastatic melanoma, tumors that had these vessels responded better to anti-PD-1 plus anti-CTLA-4.[^49]
 
 In 2020, three studies in melanoma, kidney cancer and soft-tissue sarcoma found that tumors rich in B cells and TLS were more likely to respond to checkpoint inhibitors, and their patients tended to live longer. Similar associations have since been reported across many cancer types.[^26]
 
@@ -666,7 +668,7 @@ The kidney donor's melanoma cells were in equilibrium: alive but held in check. 
 
 Modern immunotherapy works on the same principle. Rather than only removing or destroying cancer with surgery, radiation or chemotherapy, it acts on the immune response: releasing brakes, breaking down barriers, making hidden cancer cells visible again, or supplying new T cells. Each escape route is also a potential target.
 
-The immune system probably held one melanoma in check for sixteen years, yet medicine took more than a century to learn how to strengthen that kind of control; the history that follows explains why. [Chapter 8](08-checkpoints.html) then turns to the drugs that first made the approach work for many patients: checkpoint inhibitors.
+The immune system probably held one melanoma in check for sixteen years, yet medicine took more than a century to learn how to strengthen that kind of control; [the history that follows](interlude-history.html) explains why. [Chapter 8](08-checkpoints.html) then turns to the drugs that first made the approach work for many patients: checkpoint inhibitors.
 
 :::quiz
 Q: Researchers moved tumors between inbred, genetically identical mice. Tumors that had grown in mice lacking T and B cells were rejected by normal mice about 40% of the time; tumors from normal mice never were. What best explains this?
@@ -677,12 +679,12 @@ Q: Researchers moved tumors between inbred, genetically identical mice. Tumors t
 
 Q: A biopsy shows melanoma cells displaying PD-L1 mainly where they touch clusters of T cells. What is the most likely interpretation?
 - [ ] The tumor is invisible to T cells, and the clusters are just passing through — T cells clustered against PD-L1-rich cells show the tumor has been found.
-- [x] T cells found the tumor, and their IFN-γ raised PD-L1 as a brake — a response a PD-1 blocker might release.
+- [x] T cells found the tumor, and their IFN-γ raised PD-L1 as a brake — a response an anti-PD-1 drug might release.
 - [ ] PD-L1 is a chemokine that draws more T cells into the tumor — PD-L1 dampens T cells once they arrive; chemokines are what draw them in.
 - [ ] The tumor makes PD-L1 only to inhibit NK cells, not T cells — the PD-L1 sits exactly where T cells and IFN-γ are found.
 
-Q: A biopsy shows killer T cells packed along a thick band of collagen around a tumor, with almost none among the cancer cells. A PD-1 blocker is started. What is most likely?
-- [ ] A strong response, because PD-1 blockers dissolve the barrier — they release a brake on T cells and do nothing to collagen or fibroblasts.
+Q: A biopsy shows killer T cells packed along a thick band of collagen around a tumor, with almost none among the cancer cells. An anti-PD-1 drug is started. What is most likely?
+- [ ] A strong response, because anti-PD-1 drugs dissolve the barrier — they release a brake on T cells and do nothing to collagen or fibroblasts.
 - [x] Little response — the brakes can be released, but the T cells still cannot reach the cancer cells.
 - [ ] No effect, because the tumor has no T cells — it has plenty; they are stuck at the edges, which makes it excluded rather than a desert.
 
@@ -693,7 +695,7 @@ Q: A melanoma loses both working copies of its B2M gene. Which step of the cance
 :::
 
 :::takeaways
-- Mice lacking lymphocytes or IFN-γ signaling develop more tumors, and people with weakened immunity develop more cancers, above all virus-driven ones. In many cancers, more T cells in the tumor go with longer survival.
+- Mice lacking T and B cells or IFN-γ signaling develop more tumors, and people with weakened immunity develop more cancers, above all virus-driven ones. In many cancers, more T cells in the tumor go with longer survival.
 - Immunoediting has three phases: elimination, equilibrium and escape. Immune pressure selects for less visible cancer cells, so the tumors that reach a doctor have already been selected to survive it.
 - An effective response is a seven-step cancer-immunity cycle: release, presentation, priming, trafficking, infiltration, recognition, killing. Breaking any step stalls it. Treatments repair steps or make some unnecessary, but T cells must always still travel, get in and kill.
 - Tumors escape by hiding, engaging T-cell brakes, recruiting suppressor cells, building barriers, releasing suppressive molecules and ignoring interferon, mostly by exploiting normal programs of tolerance and wound healing.

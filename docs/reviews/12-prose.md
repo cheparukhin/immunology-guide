@@ -189,3 +189,35 @@ Of 15 findings checked, 5 are confirmed, 9 partly true and 1 rejected.
 ### On the assessment
 
 The priorities hold only in part: the ivonescimab caveat, one clause of interferon mechanism, the closing denominator and the biosimilar gloss are real, but the announcement lesson was taught in Chapter 11's main text, the 'duplicated caption' shows only in an optional figure state, and STING and HLA were introduced in earlier main text. No finding rates high on verification. Clarity and register scores are fair; 3/5 for terms and for flow is too harsh, and 4/5 fits both.
+
+## Edit
+
+The chapter was edited from the findings above as the Verification section ruled on them: 11 applied, 2 applied another way, 2 left as they were. The edit was then checked against the chapter's earlier text for added, lost or altered facts, read against the other chapters, and compared with the earlier text by blind judges. How that was done, and the result, is in [PROSE-REVIEW-NEON.md](../aggregate/PROSE-REVIEW-NEON.md).
+
+| Finding | Outcome | What changed |
+|---|---|---|
+| C12-01 | applied | Blood vessels: added the global EGFR-mutant trial caveat ([^41]), glossed EGFR with Ch 9 link and mark; takeaway drops the × notation. |
+| C12-02 | applied | Cold tumors: new sentence says cGAS–STING triggers type I interferon (glossed, set apart from IFN-γ), which in mice activates dendritic cells to prime killer T cells. |
+| C12-03 | applied | Closing sentence now reads 'about one in five of all people with advanced cancer', matching the opening. |
+| C12-04 | applied | Clinic callout: one sentence after AZUR-1 says sponsor announcements are provisional until full results, benefit size and side effects are published. |
+| C12-05 | applied | Glossed biosimilars as 'near-identical copies of the antibody', from the chapter's glossary entry. |
+| C12-06 | applied | No-surgery caption rewritten: names the different cancer and drug-only course, drops the opening sentence shared with the next paragraph; keeps the PD-1 caveat. |
+| C12-07 | left as it was | Rejected on verification; HLA is re-glossed in Chapters 6 and 11. |
+| C12-08 | applied | Put the CAR-NK gloss in parentheses; did not add the NKG2A inference clause the note calls unnecessary. |
+| C12-09 | applied | Clinic callout: rectal cancer 'that is locally advanced but has not spread to distant organs'. |
+| C12-10 | applied | Glossed prospective trials; neoantigen point split off with 'Likewise'; takeaway now says few AI tools validated and most predicted neoantigens unrecognized. |
+| C12-11 | applied another way | Gut bacteria opening now says they are among the sources of resistance lying with the patient; timing section's opening left alone, its heading frames it. |
+| C12-12 | applied | Box opens 'The failure of the IDO1 blocker epacadostat'; 'single-arm results' now glossed 'with no comparison group'. |
+| C12-13 | applied another way | Added (Opdivo) at nivolumab's first main-text use; labeled cetuximab and durvalumab; kept NCT05221840, PACIFIC-9's only reference, per fact check. |
+| C12-14 | left as it was | Optional, wording adds an unsupported claim, and the note finds the takeaway supported by main text. |
+| C12-15 | applied | 'a surrogate endpoint, a faster stand-in for overall survival', agreeing with Chapter 8; pointer kept. |
+
+Changes that involve other chapters, from the arc review ([arc-prose.md](arc-prose.md)) and the supervisor's instructions:
+
+- **1 (A-17, C12-03)** (applied). Closing sentence gives one in five for all people with advanced cancer.
+- **2 (A-15, C12-01)** (applied). 'In early October 2026 a US decision on that use was still pending; it was due on 14 November 2026'; dostarlimab callout lead-in 'Where things stood in early October 2026', verbs in past tense.
+- **3 (A-01)** (applied). Pointers now 'see the box on driver genes in Chapter 7' and 'see the box on missing self in Chapter 2', both linked.
+- **4 (A-02, C12-15)** (applied). 'a surrogate endpoint, a faster stand-in for overall survival'; Chapter 8 pointer kept.
+- **5 (A-16, optional)** (applied). Cold tumors: '(Chapter 7's deserts, and often its excluded tumors too)', Chapter 7 linked; one parenthesis, no new sentence.
+- **6 (Chapter 10)** (applied). CAR-NK gloss kept in this chapter; nothing about Chapter 10 opened.
+- **A-15, box 'Where the newer targets stand'** (applied). 'this is the use the FDA is now reviewing' became 'was reviewing in early October 2026', dated like the main-text sentence.

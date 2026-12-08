@@ -12,13 +12,13 @@ Somewhere between 1.5 and 2 trillion immune {{cell|cells}} are at work in your b
 
 Cells have no eyes; they recognize things by contact. Every act of recognition in the {{immune-system|immune system}} comes down to one molecule meeting another and either fitting it or not. That holds for a {{white-blood-cell|white blood cell}} (the general name for any immune cell) detecting a microbe, for an {{antibody|antibody}} binding a virus, and for a modern {{cancer|cancer}} drug binding its target.
 
-The central question of this chapter is **how anything in your body can recognize anything else**. Answering it needs some background: the sizes of cells and molecules, how a cell builds proteins from its genes, what it means for two molecules to bind, and the main types of immune cell.
+The central question of this chapter is **how anything in your body can recognize anything else**. Answering it needs some background: the sizes of cells and molecules, how a cell builds proteins from its genes, how a change in a gene can alter a protein, what it means for two molecules to bind, and the main types of immune cell.
 
 ## Seven powers of ten
 
-Cells are the smallest units of life: self-contained compartments of chemistry, each enclosed by a thin membrane. A typical human cell is 10 to 20 micrometers (µm, thousandths of a millimeter) across,[^2] and your body contains about 30 trillion of them, of many specialized kinds, organized into {{tissue|tissues}} such as muscle and skin.[^3] A resting {{lymphocyte|lymphocyte}}, the family of immune cells that includes {{t-cell|T cells}} and {{b-cell|B cells}}, is about 7 µm across;[^4] a bacterium such as *E. coli*, a complete but far simpler cell, is a rod about 2 µm long.[^2]
+Cells are the smallest units of life: self-contained compartments of chemistry, each enclosed by a thin membrane. A typical human cell is 10 to 20 micrometers (µm, thousandths of a millimeter) across,[^2] and your body contains about 30 trillion of them, of many specialized kinds, organized into {{tissue|tissues}} such as muscle and skin.[^3] {{lymphocyte|Lymphocytes}}, the family of immune cells that includes {{t-cell|T cells}} and {{b-cell|B cells}}, are about 7 µm across when resting (not activated);[^4] a bacterium such as *E. coli*, a complete but far simpler cell, is a rod about 2 µm long.[^2]
 
-A virus is not a cell. It is a small amount of genetic material in a coat of {{protein|protein}} (proteins are the molecules that do most of the work in cells), often wrapped in an envelope of membrane taken from the last cell it left, and it can copy itself only inside a living cell, which it uses to build new virus particles. The coronavirus behind COVID-19 is roughly 90–100 nanometers (millionths of a millimeter) wide.[^5] An antibody, the Y-shaped protein your immune system makes to bind specific targets, spans about 10–15 nm,[^6] and each of its building blocks, small molecules called {{amino-acid|amino acids}}, is well under 1 nm.
+A virus is not a cell. It is a small amount of genetic material in a coat of {{protein|protein}}, the kind of molecule that does most of the work in cells. Many viruses are also wrapped in an envelope of membrane taken from the last cell they left. A virus can copy itself only inside a living cell, which it uses to build new virus particles. The coronavirus behind COVID-19 is roughly 90–100 nanometers (nm, millionths of a millimeter) wide.[^5] An antibody, the Y-shaped protein your immune system makes to bind specific targets, spans about 10–15 nm,[^6] and each of its building blocks, small molecules called {{amino-acid|amino acids}}, is well under 1 nm.
 
 :::figure ch01-scale
 title: Seven powers of ten
@@ -63,7 +63,7 @@ steps:
   3. A speck of skin in cross-section: tightly packed layers of cells, with small blood vessels beneath.
   4. Individual cells, most of them 10–20 micrometers across. Red blood cells squeeze through a capillary, and two kinds of immune cell, a large macrophage and a small T cell, sit in the tissue.
   5. A T cell, about 7 micrometers wide, beside a bacterium about 2 micrometers long. Bacteria are complete living cells, far smaller and simpler than ours. The red specks are viruses.
-  6. Viruses beside a T cell. Each is about 100 nanometers across, so some seventy would fit across a T cell. A virus is not a cell but genetic material packed with protein, here wrapped in a membrane envelope studded with spikes: an enveloped virus, drawn with a coronavirus's sizes.
+  6. Viruses beside a T cell. Each is about 100 nanometers across, so some seventy would fit across a T cell. A virus is not a cell but genetic material packed with protein, here wrapped in a membrane envelope studded with spikes: an enveloped virus, drawn with a coronavirus's dimensions.
   7. Part of a single virus. Its spike proteins stand about 25 nanometers tall. Y-shaped antibodies, each about 10–15 nanometers across, have bound the spike heads with the binding sites at the tips of their arms.
   8. The tip of one antibody arm bound to the head of one spike. Each bead is a single amino acid, less than a nanometer wide, and each protein's chain of amino acids is folded into a compact shape. Recognition happens in this contact patch, a few nanometers across, where some 15 to 20 amino acids on each side touch.
 data: |
@@ -110,7 +110,7 @@ Most of the molecules in a cell are not steered anywhere. Cells do move some lar
 
 {{dna|DNA}} is a long molecule shaped like a twisted ladder, the double helix. Each side of the ladder is a strand built from units called {{nucleotide|nucleotides}}, and each nucleotide carries one of four bases: adenine, cytosine, guanine or thymine, written A, C, G and T. The bases of the two strands pair across the middle, A with T and C with G, to form the rungs. The order of the bases along a strand encodes information, as the order of letters does in a sentence.
 
-Your full set of DNA, your {{genome|genome}}, runs to about 3 billion base pairs.[^7] Nearly every cell with a nucleus carries two copies, one from each parent. (Red blood cells, the most numerous cells of all, have no nucleus and carry none.) Stretched out, the DNA in one such cell would be about two meters long.[^2]
+Your full set of DNA, your {{genome|genome}}, runs to about 3 billion base pairs.[^7] Nearly every cell with a nucleus carries two copies, one from each parent. Stretched out, the DNA in one such cell would be about two meters long.[^2] (Red blood cells, the most numerous cells of all, have no nucleus and carry none.)
 
 Along the DNA lie {{gene|genes}}, stretches whose sequence of bases specifies how to build a particular protein. Humans have just under 20,000 of them.[^8]
 
@@ -142,13 +142,17 @@ Knowing that sequence determines shape is not the same as predicting the shape f
 
 Because shape follows sequence, and sequence follows DNA, a change in a single DNA base, one kind of {{mutation|mutation}}, can alter an amino acid, a protein's shape, a cell's behavior and sometimes a person's health.
 
-The classic example is hemoglobin, built from four protein chains: two "alpha" and two "beta." In 1957, the biochemist Vernon Ingram showed that the hemoglobin of people with sickle-cell disease differs from normal hemoglobin by a single amino acid.[^11] The difference is at position 6 of each beta chain, where glutamic acid, which carries a negative charge, is replaced by valine, which is hydrophobic. The cause is a change in a single DNA base that turns the codon GAG into GTG (GUG in the mRNA copy).
+The classic example is the sickle-cell change in hemoglobin, which is built from four protein chains: two "alpha" and two "beta." In 1957, the biochemist Vernon Ingram showed that the hemoglobin of people with sickle-cell disease differs from normal hemoglobin by a single amino acid.[^11] The difference is at position 6 of each beta chain, where glutamic acid, which carries a negative charge, is replaced by valine, which is hydrophobic. The cause is a change in a single DNA base that turns the codon GAG into GTG (GUG in the mRNA copy).
 
-That hydrophobic patch sits on the protein's surface. When oxygen runs low, it lets hemoglobin molecules bind to their neighbors and stack into long, stiff fibers, which bend the red blood cell into a rigid crescent, or sickle.
+The valine sits on the protein's surface, forming a hydrophobic patch exposed to water, and hydrophobic surfaces in water tend to bind one another. When oxygen runs low, the patch lets hemoglobin molecules bind to their neighbors and stack into long, stiff fibers, which bend the red blood cell into a rigid crescent, or sickle.
 
 The disease develops mainly in people who inherit the change from both parents. Their sickled cells break apart early and clog small blood vessels, causing anemia, severe pain and organ damage. Hundreds of thousands of babies are born with it each year, most of them in sub-Saharan Africa.[^12]
 
-Most single-base changes have smaller effects. Some are silent, because several codons can specify the same amino acid, so the protein is unchanged. Others swap in a similar amino acid with little effect on the protein. At the other extreme, a change that turns an amino-acid codon into a stop codon ends the chain early.[^21] What a base changes to matters as much as where it falls. At the sickle position itself, a different typo, GAG to AAG, puts in lysine, which is charged (positively, where glutamic acid is negative) rather than hydrophobic. The result, hemoglobin C, does not form sickle fibers, though it is less soluble than normal hemoglobin and can form crystals inside red cells. People with one copy have no symptoms, and those with two usually have only mild anemia.[^13] The figure below lets you make each of these changes.
+Most single-base changes have smaller effects. Some are silent, because several codons can specify the same amino acid, so the protein is unchanged. Others swap in a similar amino acid with little effect on the protein. At the other extreme, a change that turns an amino-acid codon into a stop codon ends the chain early.[^21]
+
+What a base changes to matters as much as where it falls. At the sickle position itself, a different typo, GAG to AAG, puts in lysine, which is charged (positively, where glutamic acid is negative) rather than hydrophobic. The result, hemoglobin C, does not form sickle fibers, though it is less soluble than normal hemoglobin and can form crystals inside red cells. People with one copy have no symptoms, and those with two usually have only mild anemia.[^13]
+
+Cancer, as [Chapter 6](06-cancer.html) explains, is driven by mutations that accumulate in a cell's DNA, and some of them change proteins in ways the immune system can, in principle, detect. The figure below lets you make each of the single-base changes described above.
 
 :::figure ch01-gene-to-protein
 title: From gene to protein
@@ -260,7 +264,7 @@ spec: |
   is an aria-live polite region. Reduced motion: transitions become instant state swaps, and the
   sickling morph becomes a crossfade.
 steps:
-  1. A short stretch of DNA: the start of the protein-coding part of the gene for beta-globin, one of the protein chains that make up hemoglobin. Its bases are written as four letters, A, C, G and T.
+  1. A short stretch of DNA: the start of the protein-coding part of the gene for beta-globin, the beta chain of hemoglobin. Its bases are written as four letters, A, C, G and T.
   2. To use a gene, the cell first copies it. The two DNA strands part, a short stretch at a time, and a matching strand of messenger RNA is built base by base. The copy reads like the gene, except that RNA uses U (uracil) where DNA uses T (thymine).
   3. The mRNA copy leaves the nucleus through a pore and travels to a ribosome, the cell's protein-building machine. The DNA stays in the nucleus.
   4. The ribosome reads the mRNA three bases at a time. Each codon specifies one amino acid or a stop: AUG means "start" (methionine), GUG means valine, CAU means histidine, and so on. The chain grows one amino acid at a time until a "stop" codon ends it.
@@ -284,12 +288,10 @@ Single-base swaps are only one kind of mutation. Bases can also be inserted or d
 :::
 
 :::clinic
-In December 2023, the US Food and Drug Administration approved the first gene therapies for sickle-cell disease.[^14] One of them, exagamglogene autotemcel (Casgevy), was the first medicine based on CRISPR gene editing to be approved in the US. Doctors collect the patient's own blood-forming stem cells, edit them in the lab, and return them after high-dose chemotherapy clears out the old ones.
+In December 2023, the US Food and Drug Administration approved the first gene therapies for sickle-cell disease.[^14] One of them, exagamglogene autotemcel (Casgevy), was the first medicine based on CRISPR gene editing to be approved in the US. Doctors collect the patient's own blood-forming stem cells (the bone-marrow cells that produce every type of blood cell), edit them in the lab, and return them after high-dose chemotherapy clears out the old ones.
 
 The edit does not correct the mutation. It restores production of fetal hemoglobin, a form the body largely stops making in infancy, which counters sickling. [Chapter 10](10-cell-therapy.html) describes the same approach (remove a patient's cells, modify them, return them) applied to immune cells that attack cancer.
 :::
-
-Cancer, as [Chapter 6](06-cancer.html) explains, is driven by mutations that accumulate in a cell's DNA, and some of them change proteins in ways the immune system can, in principle, detect.
 
 ## Receptors: how a cell feels its world
 
@@ -314,7 +316,7 @@ Unlike a key in a lock, **molecules never stay bound for good.** Buffeted by the
 Two consequences recur throughout this guide:
 
 - **What a cell senses is a fraction.** At any moment, some receptors are occupied and some are empty. The fraction depends on affinity *and* on how many ligand molecules are around, so a weak binder at high concentration can match a strong binder at low concentration.
-- **Recognition is a matter of degree.** A receptor tuned to one target will usually also bind close look-alikes, just more weakly. This property, called {{cross-reactivity|cross-reactivity}}, is both useful (one receptor can cover several threats) and dangerous (a receptor can bind a self molecule that resembles its target).
+- **Recognition is a matter of degree.** A receptor tuned to one target will usually also bind close look-alikes, just more weakly. This property, called {{cross-reactivity|cross-reactivity}}, is both useful (one receptor can cover several threats) and dangerous (a receptor can bind one of your own molecules that resembles its target).
 
 :::figure ch01-binding
 title: Fit, bind, release
@@ -446,20 +448,22 @@ The first branch, {{innate-immunity|innate immunity}}, acts within minutes to ho
 
 - {{neutrophil|Neutrophils}} are the most numerous immune cells, more than a third of the total.[^1] Short-lived and fast, they pour into infected tissue and engulf bacteria.
 - {{macrophage|Macrophages}} ("big eaters") live in nearly every tissue, clearing debris and microbes and raising the alarm. They are large: a tenth of immune cells by number, but nearly half by weight.[^1] Many renew themselves within their tissue, and some, such as the brain's, descend from cells that settled there before birth.[^16]
-- {{dendritic-cell|Dendritic cells}} sample the tissue around them and carry what they collect to the {{lymph-node|lymph nodes}}, where they activate T cells.
-- {{nk-cell|Natural killer (NK) cells}} kill body cells that are stressed, infected or abnormal.
+- {{dendritic-cell|Dendritic cells}} sample the tissue around them and carry what they collect to the {{lymph-node|lymph nodes}}, small organs where immune cells gather. There they activate T cells.
+- {{nk-cell|Natural killer (NK) cells}}, lymphocytes that belong to the innate branch, kill body cells that are stressed, infected or abnormal.
 
 The second branch, {{adaptive-immunity|adaptive immunity}}, is slower to start but highly specific, and it remembers targets it has met before.
 
 - T cells, about a quarter of all immune cells,[^1] each carry a receptor tuned to one particular target. Some, the {{cd8-t-cell|killer T cells}}, destroy infected or cancerous cells; others, the {{cd4-t-cell|helper T cells}}, coordinate the response.
-- B cells make antibodies. Once activated, some become {{plasma-cell|plasma cells}}, which secrete antibodies in large quantities. About 70% of plasma cells live in the wall of the gut.[^1]
+- Like T cells, B cells each carry a receptor tuned to one particular target, and they make antibodies. Once activated, some become {{plasma-cell|plasma cells}}, which secrete antibodies in large quantities. About 70% of plasma cells live in the wall of the gut.[^1]
 
 Most immune cells live outside the blood:[^1]
 
 - **About 40% are in the bone marrow**, mostly neutrophils held in reserve.
-- **About 39% are in the other lymphoid organs**, where lymphocytes form, mature or gather: the lymph nodes, {{spleen|spleen}} and {{thymus|thymus}}. Lymph nodes are bean-sized organs, hundreds of them, along the vessels that drain {{lymph|lymph}} (the clear fluid that seeps out of tissues) back toward the blood. T and B cells pass through them, checking for the one shape their receptors fit, and move on. The spleen plays a similar role for the blood, which it filters. The thymus, behind the breastbone, is where T cells mature; the "T" stands for thymus.[^16]
+- **About 39% are in the lymph nodes, {{spleen|spleen}} and {{thymus|thymus}}**.
 - **About 19% live in tissues** such as the skin, lungs, gut and liver.
 - **Only about 2% are in the blood** at any moment, mostly in transit between these sites.
+
+The bone marrow, lymph nodes, spleen and thymus are the lymphoid organs, where lymphocytes (T, B and NK cells) form, mature or gather. Lymph nodes are bean-sized organs, hundreds of them, along the vessels that drain {{lymph|lymph}} (the clear fluid that seeps out of tissues) back toward the blood. T and B cells pass through them, checking for the one shape their receptors fit, and move on. The spleen plays a similar role for the blood, which it filters. The thymus, behind the breastbone, is where T cells mature; the "T" stands for thymus.[^16]
 
 :::figure ch01-census
 title: Where your immune cells live
@@ -577,7 +581,7 @@ Among some 30 trillion cells that sense one another only through molecular conta
 
 The next four chapters explain how it does this, and a single flu infection shows the sequence. A flu virus infects the cells lining your airway. Within hours, infected cells release signaling proteins, and the fast, generic cells of the innate branch respond ([Chapter 2](02-innate.html)). Over the next day or two, dendritic cells carry pieces of the virus to the nearest lymph node, where the rare T and B cells whose receptors happen to fit are found among millions and multiply into thousands of copies (Chapters 3 and 4).
 
-About a week in, killer T cells destroy infected cells, recognizing the virus fragments those cells display, while antibodies bind free virus; helper T cells coordinate both, and brakes keep the attack from overshooting ([Chapter 5](05-t-cells.html)). Once the virus is gone, most of the expanded T and B cells die, and memory cells remain ([Chapter 3](03-adaptive.html)). Throughout, the adaptive branch joins in only after the innate branch has raised the alarm. The end of Chapter 5 shows the whole sequence in one diagram.
+About a week in, killer T cells destroy infected cells, recognizing the virus fragments those cells display, while antibodies bind free virus; helper T cells coordinate both, and brakes keep the attack from overshooting ([Chapter 5](05-t-cells.html)). Once the virus is gone, most of the newly multiplied T and B cells die, and memory cells remain ([Chapter 3](03-adaptive.html)). Throughout, the adaptive branch joins in only after the innate branch has raised the alarm. The end of Chapter 5 shows the whole sequence in one diagram.
 
 Cancer is the hardest case. A cancer cell is not an invader but one of your own cells, built from your own genes, with a scattering of mutations. To the immune system it is *altered self*: almost entirely familiar, different only in small details that may or may not be visible. Whether the immune system can detect those details, and how medicine can help it, is the subject of this guide.
 
@@ -592,7 +596,7 @@ Q: A single DNA base in a gene changes. What happens to the protein?
 - [ ] It always stops working, because every base in a gene counts — many changes are silent, and many amino-acid swaps barely matter.
 - [ ] Nothing, because one base out of billions is too small to matter — the sickle-cell change is a single base.
 - [x] It depends on which base changes and what it becomes — the protein may be unchanged, have one amino acid swapped, or be cut short.
-- [ ] The whole protein is rebuilt with a new sequence — a single-base swap usually changes at most one amino acid or ends the chain early; rarer changes to a start, stop or splicing signal can alter longer stretches.
+- [ ] The whole protein is rebuilt with a new sequence — a single-base swap usually changes at most one amino acid or ends the chain early; rarer changes to an existing start or stop codon, or to another signal that controls how a gene is read, can alter longer stretches.
 
 Q: A receptor's ligand fits only loosely (low affinity). How can the cell still get a strong signal?
 - [ ] It can't: loose-fitting ligands never bind, however many there are — they do bind, just less firmly; recognition is a matter of degree.
@@ -612,7 +616,7 @@ Q: To the immune system's most specific cells, what is "self"?
 - Genes in DNA are copied into mRNA, which ribosomes read to build proteins. A protein's amino-acid sequence sets its shape, and its shape sets its job.
 - A change in a single DNA base can transform a protein, as in sickle-cell disease, or do nothing at all. Cancer is driven by an accumulation of such changes.
 - Cells sense their surroundings through receptors. Recognition is shape plus chemistry; affinity is the strength of binding, seen mostly in how long partners stay bound; and every binding is temporary.
-- The immune system is about 1.8 trillion cells weighing about 1.2 kg. Most live in the bone marrow and the other lymphoid organs, and only about 2% are in the blood.
+- An adult man's immune system is about 1.8 trillion cells weighing about 1.2 kilograms. Most live in the bone marrow and the other lymphoid organs, and only about 2% are in the blood.
 - The immune system's core problem is telling self from non-self, and its most specific cells must learn where that line falls. Cancer, as altered self, is the hardest case.
 :::
 

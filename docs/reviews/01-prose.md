@@ -158,3 +158,29 @@ Of 13 findings checked, 6 are confirmed, 7 partly true and 0 rejected.
 ### On the assessment
 
 Its three priorities are half supported: the long lymph-organ bullet, the late lymph-node gloss, the box-only terms in the quiz and the awkward lymphocyte sentence are real, but the T-cell and B-cell problem is overstated, the sickle-cell section does state its purpose, and the Figure 2 codon complaint is wrong against the figure's own numbering. Clarity 4 and register 5 are fair; 3 for terms and 3 for order are each about a point too harsh, since nearly every term is glossed at first use and no finding verified above medium.
+
+## Edit
+
+The chapter was edited from the findings above as the Verification section ruled on them: 12 applied, 1 applied another way, 0 left as they were. The edit was then checked against the chapter's earlier text for added, lost or altered facts, read against the other chapters, and compared with the earlier text by blind judges. How that was done, and the result, is in [PROSE-REVIEW-NEON.md](../aggregate/PROSE-REVIEW-NEON.md).
+
+| Finding | Outcome | What changed |
+|---|---|---|
+| C01-01 | applied | Seven powers of ten: 'Lymphocytes, the family… are about 7 µm across when resting (not activated)'; fixed apposition, glossed 'resting'. Other T/B-cell uses left, per verification. |
+| C01-02 | applied | Roadmap adds 'how a change in a gene can alter a protein'; cancer paragraph moved up, after the hemoglobin C paragraph, ending with the figure pointer; example reworded as 'the sickle-cell change in hemoglobin'. |
+| C01-03 | applied | Clinic callout: short gloss '(the bone-marrow cells that produce every type of blood cell)'. Generic name, 'high-dose' and CRISPR wording kept. |
+| C01-04 | applied another way | Dendritic-cell bullet glosses lymph nodes; NK bullet calls NK cells innate-branch lymphocytes; new paragraph after the location list names the bone marrow among the lymphoid organs. |
+| C01-05 | applied | 39% bullet shortened to 'in the lymph nodes, spleen and thymus'; organ and lymph descriptions moved to a paragraph after the list, [^16] kept. |
+| C01-06 | applied | Quiz explanation: 'start, stop or splicing signal' became 'an existing start or stop codon, or … another signal that controls how a gene is read'. |
+| C01-07 | applied | Figure 2 caption 1: beta-globin is now 'the beta chain of hemoglobin'. Codon-numbering points left, as the verification found them wrong. |
+| C01-08 | applied | Sickle paragraph: valine sits on the surface forming an exposed hydrophobic patch, and hydrophobic surfaces in water tend to bind one another; 'it' became 'the patch'. |
+| C01-09 | applied | Virus sentence split into three, protein gloss as end clause; mutation-effects paragraph split at 'What a base changes to matters…'. Lysine sentence unchanged. |
+| C01-10 | applied | B-cell bullet: 'Like T cells, B cells each carry a receptor tuned to one particular target'. 70% gut figure kept, no reason added. |
+| C01-11 | applied | Cross-reactivity bullet: 'a self molecule' became 'one of your own molecules'. Opening 'antibody' left alone, per verification. |
+| C01-12 | applied | 'nanometers (nm, …)' in Seven powers of ten; Takeaway 5 now 'An adult man's immune system… 1.2 kilograms'. Microliter gloss and Figure 4 skipped, per verification. |
+| C01-13 | applied | Caption 6 'dimensions'; red-cell parenthesis moved after the two-meter sentence; 'expanded' became 'newly multiplied' in The problem ahead. |
+
+Changes that involve other chapters, from the arc review ([arc-prose.md](arc-prose.md)) and the supervisor's instructions:
+
+- **Ch 6 frameshift pointer** (applied). No change here, as instructed.
+- **Go-deeper box names** (applied). No box renamed.
+- **Supervisor, after the final blind round** (applied). One letter can change everything: the pointer after the cancer sentence now reads 'each of the single-base changes described above', so it cannot be taken for cancer mutations.

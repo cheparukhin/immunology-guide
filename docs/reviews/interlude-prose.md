@@ -192,3 +192,34 @@ Of 16 findings checked, 5 are confirmed, 10 partly true and 1 rejected.
 ### On the assessment
 
 The first priority is half supported: the "Since then" chronology is a real fault and the catalog paragraph can be split, but the TCR-T complaint is overstated. The second rests largely on misjudgments: the 1974 experiment is in Chapter 7's main text, and moving the callout would put definitions after use. The third holds at low severity. The scores for language, register and terms are fair; 3 for order is too harsh, since no verified order problem rates above low to medium, and neither "high" finding is high.
+
+## Edit
+
+The chapter was edited from the findings above as the Verification section ruled on them: 5 applied, 5 applied another way, 6 left as they were. The edit was then checked against the chapter's earlier text for added, lost or altered facts, read against the other chapters, and compared with the earlier text by blind judges. How that was done, and the result, is in [PROSE-REVIEW-NEON.md](../aggregate/PROSE-REVIEW-NEON.md).
+
+| Finding | Outcome | What changed |
+|---|---|---|
+| INT-01 | left as it was | Optional. Verification: TCR-T is glossed in place and synovial sarcoma in Chapter 6; nothing left that clearly helps. |
+| INT-02 | applied | Many roads at once: 'Since then' became 'Alongside checkpoint inhibitors and CAR-T cells', so the ADC sentence no longer implies post-2018. |
+| INT-03 | applied | Pressing the accelerator, first sentence: 'Others tried' became 'Over the same decades, other researchers tried', marking a parallel strand (verification's remedy). |
+| INT-04 | applied another way | Split the catalog paragraph after the two antibody sentences; kept 'cytotoxic drug, the payload' (STYLE terms); no sentence reordering. |
+| INT-05 | left as it was | Callout already defines terms just before first use; no section in the guide opens with a callout; arc says stay. |
+| INT-06 | applied another way | Line 59: 'Therapeutic cancer vaccines' glossed as aiming at an existing tumor (Ch 11 wording); 'alone' kept per coordinator's fact check. |
+| INT-07 | applied another way | Only the LAK half: added 'looked promising in mice but in people' to the LAK sentence; 1974 experiment left (Chapter 7 covers it). |
+| INT-08 | applied | Takeaway 4 now limits toxicity to bacterial toxins and high-dose cytokines and says early cancer vaccines shrank tumors in very few patients. |
+| INT-09 | applied | Quiz Q2 feedback now cites the longer tremelimumab responses (main text) instead of the 2022 approval from the box. |
+| INT-10 | applied another way | Portraits: kept 'costimulatory signaling domains', added '(receptor parts that deliver signal 2, Chapter 4)' as the verification suggested. |
+| INT-11 | left as it was | Fix it? no. |
+| INT-12 | left as it was | Optional; verification: both uses carry a working gloss and the eponym expansion explains nothing; glossary already gives it. |
+| INT-13 | left as it was | Optional; misreading risk small; 'superficial' is the cited study's correct term and 'early' would be vaguer. |
+| INT-14 | applied another way | Magic bullets: 're-engineering' now 're-engineering that replaced mouse parts with human ones' (Chapter 9 takeaway wording), setting up 'fully human'. |
+| INT-15 | applied | Timeline caption: approvals now paired with drugs: 'BCG was approved in the US in 1990, and IL-2 in 1992 and 1998.' |
+| INT-16 | left as it was | Rejected; 'It' refers to immunotherapy and the sentence is grammatical. |
+
+Changes that involve other chapters, from the arc review ([arc-prose.md](arc-prose.md)) and the supervisor's instructions:
+
+- **A-06** (applied). Kept the ipilimumab trial numbers, the 2017 approval and the 57-in-100 / 20-in-100 estimate unchanged.
+- **A-07** (applied). Left the 'Immune surveillance' section untouched as the short pointer to Chapter 7.
+- **A-08** (applied). Left the closing paragraph on Coley untouched.
+- **A-13** (applied). Kept 'neoadjuvant treatment, given before surgery' as is.
+- **callout (INT-05)** (applied). The phase 3 / median survival callout stays where it is; moving it under the heading was not clearly better.

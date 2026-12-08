@@ -196,3 +196,34 @@ Of 16 findings checked, 9 are confirmed, 5 partly true and 2 rejected.
 ### On the assessment
 
 The first priority (free the main text from the boxes: cGAS–STING and the complement trigger) is supported, as is splitting the antiviral-alarm paragraph. The second is largely wrong: B cells and killer T cells are both introduced in Chapter 1's main text, and PD-L1 and MHC class I are glossed where they appear, so 3/5 for introduction of terms is too harsh (4 is fairer). The other three scores are fair.
+
+## Edit
+
+The chapter was edited from the findings above as the Verification section ruled on them: 10 applied, 3 applied another way, 3 left as they were. The edit was then checked against the chapter's earlier text for added, lost or altered facts, read against the other chapters, and compared with the earlier text by blind judges. How that was done, and the result, is in [PROSE-REVIEW-NEON.md](../aggregate/PROSE-REVIEW-NEON.md).
+
+| Finding | Outcome | What changed |
+|---|---|---|
+| C02-01 | applied | Bridge section: name and "misplaced-DNA sensor" kept; "the cGAS–STING pathway: cGAS detects stray DNA in the cytoplasm and signals through a partner protein, STING" with [^6][^7]. |
+| C02-02 | left as it was | Rejected: Chapter 1's main text introduces B cells; the quiz feedback explains itself. |
+| C02-03 | applied | Complement: first paragraph names the triggers (bound antibodies, sugar-recognizing blood proteins); second says C3's fragment starts the cascade on a microbe. Both from the box. |
+| C02-04 | left as it was | Optional, needs rework; arc item 4 keeps PD-L1, glossed where it stands. The four pointers each lead somewhere distinct; left alone. |
+| C02-05 | applied | Via arc item 1: MHC expanded at first use; NK-section restatement trimmed, fuller antiviral gloss kept with "continuously" moved into it. |
+| C02-06 | left as it was | Rejected: Chapter 1's main text defines killer T cells. |
+| C02-07 | applied another way | Split the antiviral paragraph into sources and effects-plus-cost; for the naming shift, IFN-γ is called "a different member of the interferon family" (chapter glossary), not "type II". |
+| C02-08 | applied | "These signals" now "Histamine, followed by prostaglandins (lipid signaling molecules made at the site)"; prostaglandin mark moved there; fever sentence names IL-1, IL-6 and TNF. |
+| C02-09 | applied | "matures dendritic cells" changed to "activates dendritic cells"; "were rejected" and the neutrophil half-life parenthesis kept, as the note says. |
+| C02-10 | applied | Missing-self box, Limits: two sentences; NKG2A antibodies listed first, "cytokines that expand NK cells" (Ch 12 wording); engagers and CAR-NK glossed from Ch 12. |
+| C02-11 | applied another way | Receptor-family sentence split into short sentences, not bullets (keeps file layout); leukocyte glossed. NKp30/NKp46/DNAM-1 kept (brief: lose no names); IL-1β sub-claim rejected. |
+| C02-12 | applied | Added "Still," before "some of that alarm often gets through"; no new claim about response strength. |
+| C02-13 | applied | First use (complement section) now "natural killer (NK) cells", glossary mark moved there; later uses "NK cells"; section opening keeps the full name. |
+| C02-14 | applied another way | Microbe definition moved to first use by placing "against microbes (…)" before the colon, so it does not sit mid-list; later uses become "them". |
+| C02-15 | applied | Endosome/cytoplasm sentence split in three, second "membrane-enclosed" dropped; trained-immunity box sentence split, BCG example moved to the end. |
+| C02-16 | applied | NK caption: "ligands for the receptors that send them", "solid tumors (cancers that grow as a mass)", "The model shows only…"; macrophage step 4 subject made explicit. |
+
+Changes that involve other chapters, from the arc review ([arc-prose.md](arc-prose.md)) and the supervisor's instructions:
+
+- **1 (A-12, C02-05)** (applied). First main-text use reads "MHC (major histocompatibility complex) class I"; the near-duplicate gloss in the NK section trimmed, the fuller antiviral one kept.
+- **2 (A-03)** (applied). Gut-homing pointer now reads "see Chapter 4's box on where a T cell can leave the blood" (linked); fact and [^36] kept.
+- **3** (applied). Name cGAS–STING kept in the bridge section and glossed in place (C02-01).
+- **4 (A-12)** (applied). PD-L1 mention left unchanged.
+- **5** (applied). No Go-deeper box renamed.

@@ -206,3 +206,33 @@ Of 18 findings checked, 11 are confirmed, 7 partly true and 0 rejected.
 ### On the assessment
 
 The first two priorities hold, though as medium rather than high: the antibody-class paragraph (line 263) is overloaded, and 'except that' at line 177 draws a false contrast. The third is half right: the Memory sentence needs one clause, but MHC was introduced in Chapter 2 and only its expansion is missing. Clarity 4 and register 4 are fair; 3 for terms and 3 for order are too harsh, since every term or order finding that survived checking is low severity and several are confined to boxes; 4 each fits.
+
+## Edit
+
+The chapter was edited from the findings above as the Verification section ruled on them: 14 applied, 2 applied another way, 2 left as they were. The edit was then checked against the chapter's earlier text for added, lost or altered facts, read against the other chapters, and compared with the earlier text by blind judges. How that was done, and the result, is in [PROSE-REVIEW-NEON.md](../aggregate/PROSE-REVIEW-NEON.md).
+
+| Finding | Outcome | What changed |
+|---|---|---|
+| C03-01 | applied | Split the classes paragraph in two: class functions listed (IgG, IgA, IgE, IgD, from the box, [^33]); switching's purpose stated; subclass glossed before use. Takeaway adds 'and with it their functions'. |
+| C03-02 | applied | Clonal selection: 'Like natural selection, the process acts on variety that already exists before the pathogen appears, but on a timescale of days.' |
+| C03-03 | applied | Memory: higher affinity moved to its own sentence, tied to memory B cells selected during the first response's affinity maturation [^21] (box's claim). Bullet left. |
+| C03-04 | left as it was | MHC expansion withheld per arc item 1. RAG and AID expansions are stated nowhere in the guide, so adding them would be new facts. |
+| C03-05 | applied | Counting box: 'In most T cells, the receptor's two chains are called α and β'; glosses naive T cells and T-cell clones in place. Main-text 'never-activated' kept. |
+| C03-06 | applied | Heavy chain now traced from arm tip to stem base; 'At the tip of the arm, each chain begins with a variable region'. |
+| C03-07 | applied | Reading-frame sentence: 'across all its joins, the nucleotides added minus those trimmed must come to a multiple of three'; condition stated once. |
+| C03-08 | applied another way | Shortened the hint in place: 'after assembling them' became 'once activated'. Random-pairing caveat kept in the main text (fact check), also added to the box. |
+| C03-09 | applied | Library sentence: 'concluded that a young adult's T cells carry at least 10⁸ versions of one chain, and so at least as many receptors'; doubling removed. |
+| C03-10 | applied | Durability paragraph adds the box's half-lives, hedged as one study's estimates: tetanus vaccine antibodies about 11 years vs over 200 for measles [^18]; flu then a second cause. |
+| C03-11 | left as it was | The clause added a cause the guide never gives (fact check); reverted. The contrast can't be made without a new cause. |
+| C03-12 | applied | Inside-the-cut box: glossed locus and chromosomes (from glossary), split paragraph 2 before CDR3; CDR1/CDR2 aside kept, per the note. |
+| C03-13 | applied another way | Germinal-center box: 'capture more antigen, internalize it, display more fragments… ([Chapter 5])'; avoided 'grab'; pointer to Chapter 5, which explains it. |
+| C03-14 | applied | Junctional diversity now 'shapes the stretch of protein that the junction encodes, which lies at the center of the antigen-binding site'. |
+| C03-15 | applied | Memory: 'plasma cells and effector T cells'; Action stage glosses effector cells as 'the activated cells that carry out the response'. |
+| C03-16 | applied | Moved the tissue-resident memory T-cell sentence to the end of its paragraph, after the naive-cell checks sentence. |
+| C03-17 | applied | What T cells see opens 'Like B cells, T cells rearrange their receptor genes by V(D)J recombination and go through clonal selection, expansion and memory'. |
+| C03-18 | applied | ch03-numbers caption 3: light chain 'built from one V and one J' instead of 'built the same way'. |
+
+Changes that involve other chapters, from the arc review ([arc-prose.md](arc-prose.md)) and the supervisor's instructions:
+
+- **1** (applied). MHC not spelled out in this chapter.
+- **2** (applied). Subclass pointer now '(a box in [Chapter 8](08-checkpoints.html) gives examples)'; Chapter 9 dropped; the subclass fact kept.

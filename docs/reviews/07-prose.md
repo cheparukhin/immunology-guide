@@ -193,3 +193,35 @@ Of 16 findings checked, 6 are confirmed, 9 partly true and 1 rejected.
 ### On the assessment
 
 Only the second of its three priorities is well supported: the melanoma argument does lean on a collapsed box, though as a local gap rather than a lost thread. The first rests on a wrong picture of what the reader knows, since Chapter 5 defines checkpoint inhibitors and both brakes and Chapter 6 uses the terms; the third is mostly small or wrong (lymphoma and HLA are covered in Chapters 2 and 6). The 3/5 for introduction of terms is too harsh, about 4; the other three scores are fair.
+
+## Edit
+
+The chapter was edited from the findings above as the Verification section ruled on them: 12 applied, 2 applied another way, 2 left as they were. The edit was then checked against the chapter's earlier text for added, lost or altered facts, read against the other chapters, and compared with the earlier text by blind judges. How that was done, and the result, is in [PROSE-REVIEW-NEON.md](../aggregate/PROSE-REVIEW-NEON.md).
+
+| Finding | Outcome | What changed |
+|---|---|---|
+| C07-01 | applied | Cycle section: added a dashed clause saying checkpoint inhibitors are antibodies that each block one of Chapter 5's T-cell brakes; anti-PD-1 sentence kept whole. |
+| C07-02 | applied | Evidence from people: added 'some transplant drugs also cause cancer directly' before the melanoma inference; evidence figure caption 3 now names drugs that themselves cause cancer. |
+| C07-03 | left as it was | Optional; moving the therapy paragraphs is restructuring, and arc item 6 says leave them as they are. |
+| C07-04 | applied | Gloss 'cancers of lymphocytes' added to non-Hodgkin lymphomas, parallel to the Kaposi sarcoma gloss; 'non-Hodgkin' left unexplained as the note allows. |
+| C07-05 | applied | Reminders: type I interferon as 'the antiviral kind, distinct from IFN-γ'; M1 and M2 as Chapter 2's fight mode and repair mode. HLA left. |
+| C07-06 | applied another way | Opening parenthetical now names its referent ('what happened in their bodies', the recipients) without the reviewer's added claim that rejection cleared the melanoma. |
+| C07-07 | applied | Only the change the note endorses: main text IDO now IDO1 (as in Ch 8), box heading 'IDO1 and kynurenine'. RAG and CAR left unexpanded. |
+| C07-08 | applied | Drug-class variants (PD-L1-blocking drug, PD-1 blocker, checkpoint blockade/therapy, PD-1 blockade) now anti-PD-1, anti-PD-L1 or checkpoint inhibitors; main text, boxes, quiz, tme figure alt. |
+| C07-09 | applied | Treg bullet: added 'in lymph nodes they also dampen priming' after the tumor clause, so the step-3 line follows. |
+| C07-10 | applied | 'large series of' changed to 'large sets of' as the note specifies; the two parenthetical terms and the box's 'lung adenocarcinomas' left. |
+| C07-11 | applied | STING sentence split in two; 'In mouse experiments' stated once, past tense carries it into the second sentence; 'DNA-sensing' kept. |
+| C07-12 | applied | B-cell sentence moved into its own paragraph after the brakes paragraph, 'also' dropped, with hedged mechanism 'perhaps because presentation and priming can then happen next to the tumor'. |
+| C07-13 | applied | First pointer now names the box ('how much cancer immunosurveillance prevents'); forward-signpost sentence about immune cells helping the tumor cut (made in full later). |
+| C07-14 | left as it was | Rejected; 'shop windows' is a kept nickname and matches the figure's own panel text. |
+| C07-15 | applied | TLS box: 'tumors that had them' changed to 'tumors that had these vessels'. |
+| C07-16 | applied another way | Takeaway now 'Mice lacking T and B cells or IFN-γ signaling'; box's 'centered on lymphocytes' kept, as the coordinator directed. |
+
+Changes that involve other chapters, from the arc review ([arc-prose.md](arc-prose.md)) and the supervisor's instructions:
+
+- **A-08** (applied). Closing paragraph: 'the history that follows' links to interlude-history.html; Chapter 8 sentence kept.
+- **A-11** (applied). Inflamed bullet: added 'The label refers to these T cells, not to the wound-healing inflammation described earlier.'
+- **A-12** (applied). STING parenthesis replaced by 'cGAS–STING, the DNA-sensing pathway described in Chapter 2' (combined with C07-05 and C07-11).
+- **A-05** (applied). MDSC bullet: clause saying they, like neutrophils and monocytes, are {{myeloid-cell\|myeloid}} cells, which make up the branch that also includes most dendritic cells.
+- **5** (applied). No Go-deeper box renamed.
+- **6** (applied). Seven-step list untouched; the therapy paragraphs changed only by the C07-01 clause, which leaves step numbers and names as they were.

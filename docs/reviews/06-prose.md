@@ -210,3 +210,7 @@ Of 17 findings checked, 7 are confirmed, 9 partly true and 1 rejected.
 ### On the assessment
 
 The three priorities are real in substance but overrated: 'hits' is a low-severity looseness, the frameshift paragraph is medium, and the third bundles mostly optional items, one of which (rewording the MSI-high introduction) conflicts with the binding first-use form. The fixes my check supports most are the HLA-C*08:02 sentence, the frameshift paragraph and Takeaway 4. Clarity, register and order at 4 are fair; 3 for introduction of terms is too harsh, since TMB and 'clonal' return in later chapters and signal 2, priming and checkpoint inhibitors were introduced in Chapters 4 and 5.
+
+## Edit
+
+This chapter has not been edited. Its editor, on Claude Opus 5.5, was stopped by the model's safeguards before it changed anything, and the task was not retried on another model. The findings above and their verdicts stand as the list of what to change.

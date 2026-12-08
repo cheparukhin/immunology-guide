@@ -2,9 +2,9 @@
 
 An outside editorial pass on how the guide reads for its intended reader: a curious, intelligent, scientifically minded adult who is not a biologist. Thirteen reviewers each read one chapter on its own, and one more judged the narrative arc across chapters. All ran on Gemini 4 Neon (XHigh) through the Antigravity CLI. They judged language and legibility: clear wording with correct scientific terms, a register that is neither academic nor dumbed down, and a narrative in which every term and concept is introduced before it is used. Scientific accuracy was out of scope.
 
-Each finding was then checked against the guide's text by Claude (Fable 5.2), except twelve on Chapter 10. Nothing in the guide has been changed.
+Each finding was then checked against the guide's text by Claude (Fable 5.2), except twelve on Chapter 10. Ten chapters were then edited from the findings that held, and the edited text was compared with the original by blind judges, who preferred it in every chapter. Chapters 6, 10 and 11 have not been edited.
 
-The reviewers' own text, unedited, is in [docs/reviews/](../reviews/): one `NN-prose.md` per chapter (an assessment, then the findings), and [arc-prose.md](../reviews/arc-prose.md) for the guide as a whole. Each file ends with a Verification section that gives a verdict and a note for every finding. This page gives the totals, what the review found, what the check changed, and how to apply the result.
+The reviewers' own text, unedited, is in [docs/reviews/](../reviews/): one `NN-prose.md` per chapter (an assessment, then the findings), and [arc-prose.md](../reviews/arc-prose.md) for the guide as a whole. Each file continues with a Verification section, which gives a verdict and a note for every finding, and an Edit section, which says what was changed for each. This page gives the totals, what the review found, what the check changed, what the edit did and how it was judged, and what is left. Everything the review and the check say about the text describes it as it stood before the edit.
 
 ## Totals
 
@@ -75,12 +75,49 @@ The arc reviewer judges that the guide works as one narrative and that Chapter 1
 - **Partly true.** Of three forward promises in Part I, two are paid off only in boxes and one is half paid in Chapter 12's main text (A-03). Leukemia is defined in Chapter 6, `TGF-β` is glossed at each use, and only "myeloid" is really late (A-05). The interlude's account of immune surveillance is already a one-paragraph pointer to Chapter 7 (A-07). Chapter 7 does hand off to the interlude and to Chapter 8, though without a link (A-08). The early terms in Chapter 2 are glossed in place (A-12). Both senses of "adjuvant" are glossed wherever they appear (A-13). The `HLA` reminder already recurs in Chapters 6, 9 and 11, a chapter before each place the finding names (A-14).
 - **Rejected.** A-04, as above.
 
-## Applying the findings
+## The edit
 
-- **Work from the Verification section of each review file.** It gives, per finding, the verdict, the severity, whether the change is worth making, whether the reviewer's fix is usable, and a note that says what to do instead where it is not. Line numbers in the notes are the draft's; line numbers in the reviewers' own text refer to their reading copies, so search by the quote.
-- **Start with the 38 that rate medium.** They are C01-01, C01-04, C02-01, C02-03, C02-07, C02-08, C03-01, C03-02, C03-06, C04-01, C04-05, C04-07, C04-08, C05-04, C06-02, C06-08, C06-12, C07-02, INT-02, C08-02, C08-11, C09-02, C09-03, C09-06, C10-03, C10-05, C11-01, C11-02, C11-04, C11-11, C12-01, C12-02, C12-03, A-01, A-02, A-09, A-15 and A-17. Most of the rest that are worth fixing are one-clause changes: a pronoun, a reminder, an abbreviation.
-- **Suggested wordings are indications.** Where the note says the fix needs rework, do not paste the reviewer's wording. Where it says usable, the wording was checked for new claims and against [STYLE.md](../STYLE.md) but not against the sources.
-- **Chapter 10.** C10-07 to C10-18 are unverified. Treat them as the others were before the check: real observations more often than not, rated a level too high, with terms the weakest category.
+Ten chapters were edited from the verified findings: Chapters 1 to 5, 7, 8, 9 and 12, and the interlude.
+
+**What was applied.** Of the 159 findings on those chapters, 118 were applied as the verification ruled, 17 were applied another way, and 24 were left as they were: the rejected ones, and optional ones that would have needed restructuring. Further changes, made on the supervising session's instructions, carried out the arc review across chapters:
+
+- Chapter 8's main text now defines overall survival, progression-free survival and surrogate endpoints, and names the endpoints that Chapters 11 and 12 report (A-02).
+- Chapters 8 and 9 say where their drugs act on Chapter 7's seven-step cycle (A-09).
+- Chapter 7 tells the two senses of "inflamed" apart, ties its STING passage to Chapter 2, says what "myeloid" means, and links the interlude (A-11, A-12, A-05, A-08).
+- Chapter 2 spells out `MHC` at first use, and Chapter 8 tells the two senses of "adjuvant" apart (A-12, A-13).
+- Pointers that led to box-only material now say so or are gone (A-01, A-03).
+- Chapter 12's closing figure has the right denominator, and its pending regulatory decisions are dated to early October 2026, when the chapter was current (A-17, A-15).
+
+**Changes of substance.** The edit was meant to change wording, order and the placing of explanations, not what the guide says. These are the exceptions, each made on purpose:
+
+- Chapter 3 now presents the pre-existing variety of receptors as a likeness to natural selection, where it had been given as the difference (C03-02). This agrees with how Chapters 6 and 7 describe natural selection.
+- Chapter 4's key idea and quiz say "Tumors do not infect dendritic cells, as a virus can", where they said "Most tumors never infect dendritic cells" (C04-08).
+- Chapter 4 gives the reason for the 7% of T cells that react to a transplant as the thousands of new peptide and HLA combinations on offer, where it had cited the number of different receptors (C04-05).
+- Chapter 8 glosses two terms with definitions the guide gives nowhere else: gliomas as brain cancers, and the 18-gene signature as a score of how strongly the tumor expresses those genes (C08-14, C08-05).
+- Chapter 1's main text now counts NK cells among the lymphocytes, as the glossary does (C01-04).
+
+**How the edit was checked.**
+
+1. *Mechanically.* A script compared each edited chapter with its original: no citation marker, glossary mark, heading, block or figure specification was lost or changed, and every number that appears more or less often was accounted for.
+2. *For facts.* A checker read each chapter's diff against the original and the other chapters for anything added, lost or altered. It found 7 points that had to be fixed and 21 lesser ones: qualifiers such as "in mice" that a split sentence no longer covered, a new gloss that contradicted the glossary, a dropped trial registry number, a misplaced citation, two overstatements that came from the supervisor's own instructions. Twenty-four were corrected and four were kept as the deliberate changes above. Two later rounds of small changes were checked the same way. They found one more lost statement, in a quiz explanation, which was restored, and one ambiguous pointer, which was reworded.
+3. *Across chapters.* One reader went through every changed passage of the ten chapters together. It found no contradiction and no broken pointer, and three passages to improve.
+4. *By blind judges.* See below.
+5. *On the site.* The pages were rebuilt and pass `tools/check.mjs`.
+
+**The blind judging.** Each judge got two reader's copies of one chapter, labelled X and Y, and a list of every passage where they differ. It was not told which version was newer, what had been changed or why, and it could not see the repository. It judged each passage and then the chapter, for the reader and the qualities named at the top of this page, with [STYLE.md](../STYLE.md) as house style. Which version was X was set at random.
+
+- *First edit against the original.* Two judges per chapter, with the labels swapped between them. All twenty chose the edited chapter, each by a clear margin. Of 310 passage votes, 285 were for the edited text, 22 for neither and 3 for the original.
+- *Polish against the first edit.* The judges had also noted about forty small faults in the edited text, and a polish round acted on them. One judge per chapter then compared the polished text with the text before it. This round was close: 28 passages better, 13 worse, 8 equal, and three chapters slightly worse overall. The 13 passages were put back as they were.
+- *Final text against the original.* One judge per chapter. All ten chose the final text by a clear margin; of 158 passage votes, 148 were for it, 10 for neither and none for the original.
+
+The first edit carried nearly all of the gain. The polish round showed where judging stops being useful: on small points the judges disagree with one another (one wants a figure repeated beside its comparison, the next wants the repetition gone), so acting on each note moves the text back and forth. The final judges still left some thirty small notes of that kind; they were not acted on.
+
+## What is left
+
+- **Chapters 6 and 11.** Their editors, on Claude Opus 5.5, were stopped by the model's safeguards before changing anything, and the work was not retried on another model. Their findings and verdicts stand as the list of what to change, together with the arc items that fall to them: the frameshift pointer in Chapter 6 (A-01), and in Chapter 11 the gloss of trained immunity (A-01), a sentence placing vaccines on the seven-step cycle (A-09), and the endpoint pointer, which can now simply name Chapter 8 (A-02).
+- **Chapter 10.** Claude cannot read it, and the Gemini quota that its work runs on was used up by the review. C10-07 to C10-18 are still unverified. The arc items A-18 to A-20, and a sentence placing cell therapies on the cycle (A-09), belong to it.
+- **Facts that a prose edit could not supply.** Chapter 12 reports a US decision on ivonescimab as pending in early October 2026 and due on 14 November 2026; the outcome needs adding. Two fixes in Chapter 9 need a look at the sources: which year belongs to which method of making human antibodies (C09-10), and which mice the Fc-disabled antibodies were tested in (C09-12). No chapter spells out `PD-L1`.
+- **Figure text outside the captions.** Three places keep wording that the edited prose has moved away from, because they sit in figure specifications or data, which the edit did not touch: the group heading "Lymphoid organs" in Chapter 1's census figure, "PD-1-blocking drug" in Chapter 7's microenvironment figure, and "checkpoint-inhibitor maintenance" on a card in Chapter 12's combination figure.
 
 ## How it was run
 
@@ -100,4 +137,10 @@ The arc reviewer judges that the guide works as one narrative and that Chapter 1
 - **Chapter 10.** Its text trips Claude's safeguards, so its findings were split among four checkers that read a few lines at a time. Two finished (C10-01 to C10-06, and the arc's A-18 to A-20); the two holding C10-07 to C10-18 were stopped by the safeguards and were not retried.
 - **Limits.** The checkers are of the model family that wrote the guide, which may make them lenient; the notes cite lines so that any verdict can be re-examined. Verdicts on whether something is in the text are firm. Severity, and whether a change is worth making, are judgements.
 
-**Working files.** The briefs, reading copies, digests, logs, verdict files and scripts are in `tools/out/prose-review/` (not tracked).
+**The edit.**
+
+- **Editors.** One Claude Opus 5.5 editor per chapter, at the highest effort setting, working from the chapter's review file and from cross-chapter instructions written by the supervising session. Its rules: follow the Verification section's ruling on each finding, add no fact the guide does not already state, lose none, keep every citation and glossary mark, change no heading, block or figure specification, and change nothing that no finding points to. The same editor took each round of corrections.
+- **Checkers and judges.** Claude Fable 5.2: one fact checker per chapter, one reader across chapters, and the blind judges. The supervising session ruled on every issue they raised.
+- **Not done.** No editor could be run for Chapters 6, 10 and 11 (see "What is left").
+
+**Working files.** The briefs, reading copies, digests, logs, verdict files, judges' verdicts and scripts are in `tools/out/prose-review/` (not tracked).

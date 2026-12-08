@@ -218,3 +218,33 @@ Of 18 findings checked, 7 are confirmed, 10 partly true and 1 rejected.
 ### On the assessment
 
 The third priority (checkpoint-drug context for the melanoma study, TCF1+ in the quiz and takeaways) is supported. The first two are overstated: the reviewer could not see that Ch 2 and Ch 4 main text already present PD-L1 and CTLA-4 as acting on a T-cell brake, or weigh that line 101 defines brakes before The kill; both shrink to a missing forward pointer, and moving the tolerance section is unsound. Clarity and register at 4 are fair; 3 for terms and 3 for order are too harsh, and 4 each fits.
+
+## Edit
+
+The chapter was edited from the findings above as the Verification section ruled on them: 16 applied, 1 applied another way, 1 left as they were. The edit was then checked against the chapter's earlier text for added, lost or altered facts, read against the other chapters, and compared with the earlier text by blind judges. How that was done, and the result, is in [PROSE-REVIEW-NEON.md](../aggregate/PROSE-REVIEW-NEON.md).
+
+| Finding | Outcome | What changed |
+|---|---|---|
+| C05-01 | applied another way | Line 123: added 'in a feedback loop described below' as the forward pointer to The brakes. Did not spell out PD-L1 (expansion not stated in guide text). |
+| C05-02 | applied | Line 101: added one sentence saying the brakes act while a response is under way and are described after killing and help. No section moved. |
+| C05-03 | applied | Moved the gloss: 'primed (first activated)' at line 109; removed '(first activates)' from the licensing sentence in The helpers. |
+| C05-04 | applied | Line 313: patients 'treated with checkpoint inhibitors for melanoma, a cancer of the skin's pigment cells'; 'progenitor cells' became 'stem-like cells'; kept 'responded'; pointer now 'Chapter 8 returns to this.' |
+| C05-05 | applied | Quiz: 'TCF1-expressing cells'. Takeaway: 'Within the exhausted family, a small stem-like reserve marked by the transcription factor TCF1 keeps the response going'. |
+| C05-06 | applied | Line 311: 'terminally exhausted cells that no longer divide'. Exhaustion caption 3: 'Cells that then lose another transcription factor, TCF1, become terminally exhausted.' |
+| C05-07 | applied | Expanded TGF-β (transforming growth factor beta) at line 95 and CAR (chimeric antigen receptor) at line 72. Kept IPEX by name, unexpanded. |
+| C05-08 | applied | Line 27: 'When a foreign peptide' became 'When the right foreign peptide', per the note. |
+| C05-09 | applied | Line 121 split in two: kill rate, then 'Infected cells hit by more than two killer T cells ... from different T cells'; [^13] on both. |
+| C05-10 | applied | CD40 half only: 'CD40 ligand, a surface protein on the helper, binds its receptor, CD40'. No 'ligand' reminder, per the note. |
+| C05-11 | applied | Clinic box: 'fused to an antibody's Fc region, its constant stem' (reminder gloss only; no reason for the fusion added). |
+| C05-12 | applied | Line 237: 'but milder than without CTLA-4[^16]; even so, in one strain, ...'. Kept 'milder'; no new claims about speed or uniformity. |
+| C05-13 | left as it was | Rejected: the empty-road sentence is the brakes metaphor's required stated limit. Unchanged. |
+| C05-14 | applied | Italicized gene symbols to match *FAS* and Ch 6: '*Foxp3*' at line 97, 'human *FOXP3* gene' at line 99. No spelling note (convention not stated in guide). |
+| C05-15 | applied | Line 115: glossed once as 'rounding up (drawing into a sphere)'. Kept the term; kill-figure caption 6 unchanged. |
+| C05-16 | applied | Line 95: butyrate clause moved after the verb ('and in mice so does butyrate...'); kept 'induce ... to differentiate'; pointer reworded under A-03. |
+| C05-17 | applied | Whole-team caption 2: 'interferons' became 'type I interferons'. NK half rejected by the note; unchanged. |
+| C05-18 | applied | Line 176: calcium-signal gloss moved into its own sentence after the ten-versus-three contrast. Line 70 clause not added: new claim, per note. |
+
+Changes that involve other chapters, from the arc review ([arc-prose.md](arc-prose.md)) and the supervisor's instructions:
+
+- **A-03** (applied). Line 95: pointer now 'Releasing T-cell brakes to treat cancer can inflame the gut (Chapter 8), and gut bacteria appear to influence how well that treatment works (Chapter 12).'
+- **2** (applied). No section moved; the forward pointer at line 101 (C05-02) added instead.
