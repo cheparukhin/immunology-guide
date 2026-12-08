@@ -381,55 +381,41 @@ In August 2026, the FDA granted {{accelerated-approval|accelerated approval}} (p
 
 :::figure ch11-oncolytic
 title: A virus that turns a tumor into a vaccine
-goal: After using this, the reader understands that an oncolytic virus multiplies in cancer cells whose antiviral alarm is broken, bursts them, and releases tumor proteins and danger signals that let dendritic cells prime T cells, which then attack cancer cells elsewhere too, including, less reliably, tumors the virus never reached.
+goal: After using this, the reader understands that an oncolytic virus multiplies in cancer cells whose interferon response is broken, lyses them, and releases tumor proteins and danger signals that let dendritic cells prime T cells, which then attack cancer cells elsewhere too, including, less reliably, tumors the virus never reached.
 kind: simulation
-stage: dark
+stage: focus
 spec: |
-  PURPOSE. Show the two-step logic of oncolytic therapy: (1) selective killing by the virus, (2) an immune response that outreaches the virus. A short, self-running simulation with a guided caption track (the steps below appear as the simulation reaches each phase) and two controls.
+  PURPOSE. Show the two-step logic of oncolytic therapy: (1) selective killing by the virus, (2) an immune response that outreaches the virus. A five-step interactive simulation driven by a stepper with a Broken/Working interferon-response toggle.
 
-  LAYOUT (desktop, landscape viewBox ~16:9).
-  - LEFT (~55% width): "Injected tumor". ~25 cancer cells (violet-magenta, irregular, lumpy, large misshapen nuclei) in a central mass, surrounded by ~12 healthy cells (sand, calm rounded polygons, neat round nuclei) at the edges. A thin blood-vessel band along the bottom edge.
-  - TOP-RIGHT (~45% width, upper third): "Lymph node", a bean-shaped outline containing ~6 small resting T cells (blue, dim).
-  - BOTTOM-RIGHT (~45% width, lower two thirds): "Distant tumor (not injected)", ~12 cancer cells.
-  - Faint dotted paths connect the injected tumor to the lymph node and the lymph node to both tumors (lymph and blood routes; schematic).
-  - Overlay counters (HTML, below the HUD at top left): "Cancer cells left — injected tumor: n / 25 · distant tumor: n / 12", with an "Illustrative" tag directly beside them (the counts are a teaching model, not data).
-  - HUD (ctx.ui.clock, top left): clock icon plus "Time compressed: real events take days to weeks". Stage tags (top right, t-caps, two at most): "Illustrative", "Not to scale".
-  - Controls below the stage: primary button "Inject virus" (becomes "Replay" after a run); toggle "Cancer cells' antiviral alarm: Broken (common) | Working"; a "Pause/Play" button. Under prefers-reduced-motion, replace the simulation with a stepper (Back/Next) that shows the end state of each step.
-  MOBILE (< 600px): portrait viewBox. Stack: injected tumor (top, ~45% height), lymph node (thin strip, ~15%), distant tumor (bottom, ~40%). Counters move below the stage. Controls full width.
+  LAYOUT (desktop 1152×720, tablet 600×640, compact 328×784 on the Focus plate).
+  - LEFT: "Injected tumor" — 25 cancer cells in a central mass, surrounded by 12 healthy cells.
+  - TOP-RIGHT: "Lymph node" — bean-shaped capsule holding 6 resting T-cell clones with distinct receptor lock shapes.
+  - BOTTOM-RIGHT: "Distant tumor (not injected)" — 12 cancer cells surrounded by 6 healthy cells.
+  - Non-crossing Lymph (afferent from injected tumor to node; brief efferent exit from hilum joining Blood) and forked Blood vessels connect the three places.
+  - HUD (top left): clock icon plus "Time compressed: real events take days to weeks" (phone: "Time compressed" / "days to weeks") and inline counters "Cancer cells left — injected: n / 25 · distant: n / 12  ILLUSTRATIVE". Stage tags (top right): "Illustrative", "Not to scale".
+  - Controls below the stage: 5-step ctx.ui.stepper (Back, dots, Next, Play all/Pause/Replay) and segmented control "Cancer cells’ interferon response: Broken (common) | Working".
 
-  ELEMENTS & LOOKS (use the shared art library where available):
-  - Virus: tiny red-coral icosahedron with short spikes. Real viruses are ~100× smaller than cells; draw them ~1/10 of a cell's diameter and state in step 1 that they are enlarged.
-  - Interferon alarm: a soft, sand-colored halo with a small shield icon around a defended cell; interferon itself drifts to neighbors as hollow sand-colored rings (interferons are hollow rings in the sender's color, FIGURE-AUDIT §4.12), and neighbors get a fainter halo.
-  - Tumor proteins released on bursting: hot-pink beads (neo/foreign peptide color).
-  - Danger signals: library dangerSpark (four-point stars), distinct from the beads.
-  - Dendritic cells: green, star-shaped with long dendrites; 3 of them, drawn dendriticCell({ state: 'immature' }) until they pick up beads and sparks, then 'mature'.
-  - Lymph node interior: lymphNodeField; photocopying T cells use cell-actions.divide(). Use the same path and lane grammar as ch12-neoadjuvant (one agent builds both).
-  - Kills in this crowd use the crowd form of the kill grammar: the cancer cell shrinks and sheds 4–6 specks that fade over 0.6 s; never an explosion. Virus-driven bursting is a separate effect (membrane fragments, released beads, virions and sparks).
-  - T cells: blue, round, small, fine microvilli fuzz, TCR glyphs.
-  Target ≤ ~150 moving objects at peak; use Canvas 2D for particles with an SVG/HTML overlay for labels if needed.
+  SEQUENCE ("Broken" interferon response, default):
+  Step 1 (Inject): A syringe at the left edge of the injected tumor releases 20 virions into the left tumor only (25/25, 12/12).
+  Step 2 (Interferon vs multiply): Virions enter both healthy and cancer cells (counters remain 25/25, 12/12; no premature lysis). A side-by-side loupe contrasts a healthy cell arresting its entered virion intracellularly (⊣) and releasing type I interferon to put neighbors into an antiviral state with an interferon-defective cancer cell packed with multiplying virions.
+  Step 3 (Lysis): 16 of 25 cancer cells lyse (rupture open), leaving 9 of 25 unreached survivors on the far rim; spread stalls. Lysis spills new virions (kept inside the crater), tumor proteins (keyed neoantigens) and danger signals. 3 immature dendritic cells gather tumor proteins and sense danger signals while healthy cells survive.
+  Step 4 (Prime & expand): The 3 dendritic cells mature (expressing B7), travel up the lymph vessel (1 in transit, 2 priming in the node) and cross-present tumor peptides on MHC class I to 2 matching naive T-cell clones (granule-free at docking), which divide into 8 effector killers (4 per clone) while 4 unmatched clones stay resting with empty locks.
+  Step 5 (Patrol & kill): The 8 killer T cells exit via efferent lymph to blood and patrol both tumors: 5 to the injected tumor (4 apoptotic kills → 5/25 left; 1 still in transit) and 3 to the distant tumor (zero virus; 3 apoptotic kills → 9/12 left, modest effect). Healthy cells display self peptides that do not fit and are spared.
 
-  SEQUENCE ("Broken" alarm, default). Each phase triggers its step caption.
-  Phase 1 (0–3 s): A syringe glyph at the left edge of the injected tumor releases ~20 virions that diffuse into the mass.
-  Phase 2 (3–9 s): Virions that touch a HEALTHY cell enter it; the cell lights its interferon halo (shield icon), the virion inside fades out, and hollow sand rings drift to 2–3 neighbors, which get faint halos and repel further entry. Virions that touch a CANCER cell enter it; dots multiply inside (1 → ~8 over ~2 s); the cell swells slightly.
-  Phase 3 (6–14 s, overlapping): A full cancer cell bursts (membrane breaks into fragments that fade), releasing ~6 new virions, ~5 pink beads and ~4 gold sparks. New virions infect adjacent cancer cells, so a wave of bursting spreads through the mass. Stop the wave once ~16 of 25 cancer cells have burst. Some cancer cells at the far side are never reached; leave them. Remaining free virions slowly fade.
-  Phase 4 (12–20 s): The 3 dendritic cells drift in from the edges, touch pink beads (beads attach to them), and then travel along the dotted path to the lymph node. In the node, 2 of the resting T cells brighten on contact and "photocopy" into ~8 blue T cells.
-  Phase 5 (20–32 s): T cells travel along the dotted paths: ~5 into the injected tumor, ~3 into the distant tumor. A T cell that touches a cancer cell attaches briefly; the cancer cell shrinks and fragments (apoptosis), and the T cell moves on. End state: injected tumor ~5 of 25 cancer cells left; distant tumor ~9 of 12 left (the distant effect is real but modest).
-  End: a "Replay" button appears.
+  SEQUENCE ("Working" interferon response): Same start, but cancer cells also halt the virus intracellularly (⊣) behind antiviral collars and release interferon in Step 2. Only 2 of 25 cancer cells lyse (23/25 left), recruiting 1 dendritic cell; 1 clone is primed and divides into 3 killers; 1 local apoptotic kill leaves 22/25 injected, and no killers reach the distant tumor (12/12 untouched). Steps 2–5 show the Working caption: "If the cancer cells’ interferon response still works, they shut the virus down too: little lysis, few released proteins, and only a weak T-cell response."
 
-  SEQUENCE ("Working" alarm). Same start, but cancer cells react like healthy cells: halo, shield, virus fades. At most 2 cancer cells burst, releasing few beads; 1 dendritic cell makes the trip; in the node only ~3 T cells form; they kill 1–2 cells in the injected tumor and none in the distant tumor. End state ~22 / 25 and 12 / 12. Show the alternative caption (verbatim): "If the cancer cells' alarm still works, they shut the virus down too: little bursting, few released proteins, and only a weak T-cell response."
+  FINAL NOTE (shown under the stage once Step 5 is reached): "In the trial behind T-VEC’s approval, about two thirds of injected lesions shrank by at least half, as did about a third of uninjected lesions in the skin and lymph nodes and about one in seven tumors in internal organs. Many patients do not respond at all. Source: OPTiM trial, Andtbacka et al. 2015, 2016."
 
-  FINAL NOTE (verbatim, shown under the stage after any run): "In the trial behind T-VEC's approval, about two thirds of injected deposits shrank by at least half, as did about a third of uninjected deposits in the skin and lymph nodes and about one in seven tumors in internal organs. Many patients do not respond at all."
+  ACCESSIBILITY. Captions go to an ARIA live region. All controls keyboard-operable; entities named via namer(). Animation pauses off-screen and snaps to end states under reduced motion.
 
-  ACCESSIBILITY. Captions go to an ARIA live region. All controls keyboard-operable. Animation pauses when off-screen or when the tab is hidden.
-
-  SCIENTIFIC GUARDRAILS. Healthy cells are not invulnerable to entry; they are protected because they detect the virus and shut it down. Dendritic cells do not kill; they carry and present. T cells kill cancer cells displaying tumor peptides, not because they "see the virus". The distant tumor must contain no virus at any point. Do not show 100% clearance in either tumor.
+  SCIENTIFIC GUARDRAILS. Healthy cells are not invulnerable to entry; they are protected because they detect the virus and shut it down intracellularly. Dendritic cells do not kill; they carry and cross-present tumor peptides on MHC class I after sensing danger signals locally. T cells kill cancer cells displaying tumor peptides on MHC class I, not because they "see the virus". The distant tumor must contain no virus at any point. Do not show 100% clearance in either tumor.
 steps:
   1. An engineered virus is injected into one tumor. Viruses are far smaller than cells and are drawn enlarged here.
   2. Healthy cells detect the virus, shut it down and release interferon, which puts their neighbors into an antiviral state. Many cancer cells have lost this interferon response, so the virus replicates inside them.
   3. Infected cancer cells lyse (burst), releasing new viruses along with the tumor's own proteins and danger signals. This immunogenic cell death lets the tumor act as its own vaccine.
   4. Dendritic cells take up the tumor proteins and carry them to a lymph node, where T cells that recognize them are primed and multiply.
   5. The new T cells patrol the body. They attack cancer cells in the injected tumor and, less often, in a distant tumor the virus never reached.
-alt: An animation of oncolytic virus therapy. Virus injected into one tumor is shut down by healthy cells, which mount an interferon response, but replicates in cancer cells that lack this response, lysing them and releasing tumor proteins and danger signals. Dendritic cells carry those proteins to a lymph node, where T cells are primed and multiply; these kill most cancer cells in the injected tumor and a few in a distant, uninjected tumor. If the cancer cells' interferon response works, little happens.
+alt: An animation of oncolytic virus therapy. Virus injected into one tumor is shut down by healthy cells, which mount an interferon response, but replicates in cancer cells that lack this response, lysing them and releasing tumor proteins and danger signals. Dendritic cells carry those proteins to a lymph node, where T cells are primed and multiply; these kill some of the surviving cancer cells in the injected tumor (leaving a few intact) and a few in a distant, uninjected tumor. If the cancer cells' interferon response works, little happens.
 :::
 
 :::deep-dive Building a better virus
