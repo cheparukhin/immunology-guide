@@ -257,7 +257,7 @@ Helper responses are not wasted: helper T cells license dendritic cells and sust
 title: Design a personal vaccine
 goal: After using this, the reader understands that choosing neoantigens means weighing how well a fragment is predicted to fit the patient's own HLA molecules and whether it stands out from normal, plus clonality; that the same mutation can be useful for one patient and useless for another; and that because predictions are imperfect, a vaccine needs several targets, ideally ones shared by every cancer cell.
 kind: explorer
-stage: dark
+stage: focus
 spec: |
   PURPOSE. A small design game in four phases (a stepper wraps the game; see steps). The reader picks up to four mutations from eight, "makes" the vaccine, sees which picks actually triggered T cells, and then sees which parts of the tumor were covered and which grew back. All data are illustrative (fixed table below), not real predictions; show a small "Illustrative data" tag in the corner.
 
@@ -307,8 +307,8 @@ spec: |
   SCIENTIFIC GUARDRAILS. Show peptides as short strings (usually 8–10 letters; here 9), never whole proteins. Mutant peptides are hot pink with a glow; normal peptides sand. Do not imply that one mutation equals one "drug". The mRNA "strand" should read as one strand carrying several segments in a row. Do not show the vaccine acting directly on cancer cells: the effect in step 4 is due to T cells. Branches are nested: every cell has the trunk mutations plus the mutations of exactly one branch.
 steps:
   1. Read the tumor. Sequencing of tumor and normal DNA has found eight mutations that change a protein. Every cancer cell carries the three "trunk" mutations; the others belong to only one branch of the tumor's family tree.
-  2. Choose up to four. Each card shows a mutant fragment's predicted binding to this patient's HLA molecules and whether it stands out: abundant protein, clearly different from the normal version.
-  3. Make and test. Your picks are encoded together in mRNA and given as a vaccine. Some trigger T cells and some don't, often contrary to the predictions.
+  2. Choose up to four. Each row shows a mutant fragment's predicted binding to this patient's HLA molecules and whether it stands out: abundant protein, clearly different from the normal version.
+  3. Make and test. Your picks are encoded together in mRNA and given as a vaccine. Some trigger T cells and some don't, often contrary to the predictions. This exercise follows MHC class I targets for killer T cells; real mRNA vaccines — including the pancreatic-cancer study cited here — encode targets for both killer and helper T cells.
   4. Months later. T cells attack the cancer cells that carry a target they recognize. Any branch without a recognized target can grow back.
 alt: An interactive design game. A tumor with two branches carries three "trunk" mutations in every cell plus mutations specific to each branch. The reader chooses up to four of eight candidate mutations, each scored for predicted binding to the patient's HLA molecules and for whether it stands out from normal. After "vaccination", only some picks trigger T cells, and any branch without a recognized target grows back. Switching to a patient with different HLA types changes the predictions, showing why each vaccine must be personal.
 :::

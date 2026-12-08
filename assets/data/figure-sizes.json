@@ -631,16 +631,16 @@
   },
   "ch11-personal-vaccine": {
     "desktop": {
-      "aspect": 1.3919,
-      "extra": 12
+      "aspect": 1.6941,
+      "extra": 161
     },
     "mobile": {
-      "aspect": 0.5774,
-      "extra": 1160
+      "aspect": 0.4385,
+      "extra": 244
     },
     "tablet": {
-      "aspect": 0.8435,
-      "extra": 12
+      "aspect": 0.7143,
+      "extra": 144
     }
   },
   "ch12-combinations": {

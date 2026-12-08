@@ -1,0 +1,308 @@
+[
+  {
+    "name": "s1-read-tumor",
+    "actions": [],
+    "wait": 1000
+  },
+  {
+    "name": "s1-inspect-trunk",
+    "actions": [
+      { "eval": "fig.querySelector('.pv-card[data-id=\"1\"]').click()" }
+    ],
+    "wait": 800
+  },
+  {
+    "name": "s1-inspect-branch-b",
+    "actions": [
+      { "eval": "fig.querySelector('.pv-card[data-id=\"4\"]').click()" }
+    ],
+    "wait": 800
+  },
+  {
+    "name": "s1-inspect-branch-c",
+    "actions": [
+      { "eval": "fig.querySelector('.pv-card[data-id=\"7\"]').click()" }
+    ],
+    "wait": 800
+  },
+  {
+    "name": "s1-stands-out-tip",
+    "actions": [
+      { "eval": "fig.querySelector('.pv-info').click()" }
+    ],
+    "wait": 800
+  },
+  {
+    "name": "s2-choose-empty",
+    "actions": [
+      { "step": 2 }
+    ],
+    "wait": 800
+  },
+  {
+    "name": "s2-choose-p1-picks",
+    "actions": [
+      { "step": 2 },
+      { "click": "Mutation 1" },
+      { "click": "Mutation 4" },
+      { "click": "Mutation 7" },
+      { "click": "Mutation 8" }
+    ],
+    "wait": 800
+  },
+  {
+    "name": "s2-choose-full-warning",
+    "actions": [
+      { "step": 2 },
+      { "click": "Mutation 1" },
+      { "click": "Mutation 4" },
+      { "click": "Mutation 7" },
+      { "click": "Mutation 8" },
+      { "click": "Mutation 3" }
+    ],
+    "wait": 800
+  },
+  {
+    "name": "s2-choose-remove-pick",
+    "actions": [
+      { "step": 2 },
+      { "click": "Mutation 1" },
+      { "click": "Mutation 4" },
+      { "click": "Mutation 4" }
+    ],
+    "wait": 800
+  },
+  {
+    "name": "s2-choose-patient-2",
+    "actions": [
+      { "step": 2 },
+      { "click": "Mutation 1" },
+      { "click": "Patient 2" }
+    ],
+    "wait": 800
+  },
+  {
+    "name": "s2-choose-p2-picks",
+    "actions": [
+      { "step": 2 },
+      { "click": "Patient 2" },
+      { "click": "Mutation 2" },
+      { "click": "Mutation 5" },
+      { "click": "Mutation 6" },
+      { "click": "Mutation 8" }
+    ],
+    "wait": 800
+  },
+  {
+    "name": "s2-back-to-patient-1",
+    "actions": [
+      { "step": 2 },
+      { "click": "Patient 2" },
+      { "click": "Patient 1" }
+    ],
+    "wait": 800
+  },
+  {
+    "name": "s3-make-p1-all",
+    "actions": [
+      { "step": 2 },
+      { "click": "Mutation 1" },
+      { "click": "Mutation 4" },
+      { "click": "Mutation 7" },
+      { "click": "Mutation 8" },
+      { "click": "Make & test", "wait": 800 }
+    ],
+    "wait": 1000
+  },
+  {
+    "name": "s3-make-p1-auto",
+    "actions": [
+      { "step": 3, "wait": 800 }
+    ],
+    "wait": 1000
+  },
+  {
+    "name": "s3-make-p1-none",
+    "actions": [
+      { "step": 2 },
+      { "click": "Mutation 3" },
+      { "click": "Mutation 5" },
+      { "click": "Mutation 6" },
+      { "click": "Mutation 7" },
+      { "click": "Make & test", "wait": 800 }
+    ],
+    "wait": 1000
+  },
+  {
+    "name": "s3-make-p2",
+    "actions": [
+      { "step": 2 },
+      { "click": "Patient 2" },
+      { "click": "Mutation 2" },
+      { "click": "Mutation 5" },
+      { "click": "Mutation 6" },
+      { "click": "Mutation 8" },
+      { "click": "Make & test", "wait": 800 }
+    ],
+    "wait": 1000
+  },
+  {
+    "name": "s4-outcome-all-covered",
+    "actions": [
+      { "step": 2 },
+      { "click": "Mutation 1" },
+      { "click": "Mutation 4" },
+      { "click": "Mutation 7" },
+      { "click": "Mutation 8" },
+      { "click": "Make & test", "wait": 800 },
+      { "step": 4, "wait": 800 }
+    ],
+    "wait": 1000
+  },
+  {
+    "name": "s4-outcome-branch-c-regrows",
+    "actions": [
+      { "step": 2 },
+      { "click": "Mutation 3" },
+      { "click": "Mutation 4" },
+      { "click": "Mutation 5" },
+      { "click": "Mutation 7" },
+      { "click": "Make & test", "wait": 800 },
+      { "step": 4, "wait": 800 }
+    ],
+    "wait": 1000
+  },
+  {
+    "name": "s4-outcome-branch-b-regrows",
+    "actions": [
+      { "step": 2 },
+      { "click": "Mutation 2" },
+      { "click": "Mutation 5" },
+      { "click": "Mutation 7" },
+      { "click": "Mutation 8" },
+      { "click": "Make & test", "wait": 800 },
+      { "step": 4, "wait": 800 }
+    ],
+    "wait": 1000
+  },
+  {
+    "name": "s4-outcome-none-covered",
+    "actions": [
+      { "step": 2 },
+      { "click": "Mutation 3" },
+      { "click": "Mutation 5" },
+      { "click": "Mutation 6" },
+      { "click": "Mutation 7" },
+      { "click": "Make & test", "wait": 800 },
+      { "step": 4, "wait": 800 }
+    ],
+    "wait": 1000
+  },
+  {
+    "name": "s4-outcome-p2-all-covered",
+    "actions": [
+      { "step": 2 },
+      { "click": "Patient 2" },
+      { "click": "Mutation 2" },
+      { "click": "Mutation 5" },
+      { "click": "Mutation 6" },
+      { "click": "Mutation 8" },
+      { "click": "Make & test", "wait": 800 },
+      { "step": 4, "wait": 800 }
+    ],
+    "wait": 1000
+  },
+  {
+    "name": "s4-outcome-p2-with-p1-picks",
+    "actions": [
+      { "step": 2 },
+      { "click": "Patient 2" },
+      { "click": "Mutation 1" },
+      { "click": "Mutation 4" },
+      { "click": "Make & test", "wait": 800 },
+      { "step": 4, "wait": 800 }
+    ],
+    "wait": 1000
+  },
+  {
+    "name": "back-4-to-3",
+    "actions": [
+      { "step": 2 },
+      { "click": "Mutation 3" },
+      { "click": "Mutation 4" },
+      { "click": "Mutation 5" },
+      { "click": "Mutation 7" },
+      { "click": "Make & test", "wait": 800 },
+      { "step": 4, "wait": 800 },
+      { "click": "Previous step", "wait": 800 }
+    ],
+    "wait": 1000
+  },
+  {
+    "name": "back-3-to-2-choose-again",
+    "actions": [
+      { "step": 2 },
+      { "click": "Mutation 1" },
+      { "click": "Mutation 4" },
+      { "click": "Make & test", "wait": 800 },
+      { "click": "Choose again", "wait": 800 }
+    ],
+    "wait": 800
+  },
+  {
+    "name": "back-4-to-2-choose-again",
+    "actions": [
+      { "step": 2 },
+      { "click": "Mutation 3" },
+      { "click": "Mutation 4" },
+      { "click": "Mutation 5" },
+      { "click": "Mutation 7" },
+      { "click": "Make & test", "wait": 800 },
+      { "step": 4, "wait": 800 },
+      { "click": "Choose again", "wait": 800 }
+    ],
+    "wait": 800
+  },
+  {
+    "name": "back-4-to-1-reset",
+    "actions": [
+      { "step": 2 },
+      { "click": "Patient 2" },
+      { "click": "Mutation 2" },
+      { "click": "Make & test", "wait": 800 },
+      { "step": 4, "wait": 800 },
+      { "click": "Reset", "wait": 800 }
+    ],
+    "wait": 1000
+  },
+  {
+    "name": "back-2-to-1",
+    "actions": [
+      { "step": 2 },
+      { "click": "Previous step", "wait": 800 }
+    ],
+    "wait": 800
+  },
+  {
+    "name": "name-dc",
+    "actions": [
+      { "step": 3, "wait": 800 },
+      { "eval": "fig.querySelector(\"[aria-label='Mature dendritic cell'][tabindex]\")?.dispatchEvent(new MouseEvent('click', { bubbles: true }))" }
+    ],
+    "wait": 800
+  },
+  {
+    "name": "name-bare-survivor",
+    "actions": [
+      { "step": 2 },
+      { "click": "Mutation 1" },
+      { "click": "Mutation 4" },
+      { "click": "Mutation 7" },
+      { "click": "Mutation 8" },
+      { "click": "Make & test", "wait": 800 },
+      { "step": 4, "wait": 800 },
+      { "eval": "fig.querySelector(\"[aria-label='Bare survivor (no MHC class I)'][tabindex]\")?.dispatchEvent(new MouseEvent('click', { bubbles: true }))" }
+    ],
+    "wait": 800
+  }
+]
