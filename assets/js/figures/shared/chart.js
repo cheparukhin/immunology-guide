@@ -12,6 +12,9 @@
 //   • Anything that moves takes { tl, at, duration, ease, delay }: with a GSAP
 //     timeline the tween is appended (stepper-safe), otherwise it runs
 //     standalone (a set under reduced motion).
+//   • chartRoot(parent, { plate: true }) draws in the Focus chart style: Jost in the
+//     kit's fk-* classes, square bars and bands, the series order SERIES and the
+//     measures MARK (FIGURE-AUDIT §4, Charts).
 import { svg as S, h, prefersReducedMotion, icon } from '../../ui/dom.js';
 import { gsap } from '../../../vendor/gsap/index.js';
 
@@ -30,11 +33,35 @@ export const C = Object.freeze({
   },
   ink: 'var(--ck-ink)', ink2: 'var(--ck-ink-2)', ink3: 'var(--ck-ink-3)',
   grid: 'var(--ck-grid)', axis: 'var(--ck-axis)', muted: 'var(--ck-muted)',
+  /** Context marks that carry data (at least 3:1 on the plate); C.muted is for furniture only. */
+  context: 'var(--ck-context)',
+  /** A flat band: a phase or a highlighted region behind the marks. */
+  band: 'var(--ck-band)',
   surface: 'var(--ck-surface)', accent: 'var(--ck-accent)', hover: 'var(--ck-hover)',
   /** Entity color for lines and text (deep variant on a light stage in the light theme). */
   stroke: (name) => `var(--ck-stroke-${name})`,
   /** Entity fill color. */
   fill: (name) => `var(--c-${name})`,
+});
+
+/**
+ * The series order (FIGURE-AUDIT §4 rule 20): series i takes SERIES[i]'s ink, line style and mark
+ * shape together, so two series never differ by hue alone. Series 0 is the subject. A sixth series
+ * is folded into the context ink.
+ */
+export const SERIES = Object.freeze([
+  Object.freeze({ color: C.s1, dash: null, shape: 'circle', fill: true }),       // Prussian, solid, heavy
+  Object.freeze({ color: C.s2, dash: null, shape: 'square', fill: true }),       // green, solid
+  Object.freeze({ color: C.s3, dash: '9 5', shape: 'triangle', fill: true }),    // ochre, long dash
+  Object.freeze({ color: C.s4, dash: '3 4', shape: 'diamond', fill: true }),     // vermilion, short dash
+  Object.freeze({ color: C.s5, dash: '0.5 5.5', shape: 'ring', fill: false }),   // deep umber, dotted
+]);
+/** Mark measures on the plate, in user units (1 unit = 1 CSS px). */
+export const MARK = Object.freeze({
+  line: Object.freeze({ subject: 3.4, series: 2.2, context: 1.6 }),
+  point: Object.freeze({ subject: 5.5, series: 4.5, published: 3.4 }),
+  stem: Object.freeze({ subject: 2.2, context: 1.4 }),
+  bar: Object.freeze({ thick: 16, gap: 10 }),
 });
 
 // ------------------------------------------------------------------ styles (injected once)
@@ -48,16 +75,37 @@ const CSS = `
   --ck-surface: var(--halo); --ck-accent: var(--accent);
   --ck-hover: color-mix(in srgb, var(--fg) 5%, transparent);
   --ck-select: color-mix(in srgb, var(--fg) 7%, transparent);
+  --ck-context: var(--chart-context, var(--chart-muted));
+  --ck-band: var(--chart-band, color-mix(in srgb, var(--fg) 6%, transparent));
   ${strokeVars(true)}
 }
 :root[data-theme="dark"] .ck--light { ${strokeVars(false)} }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .ck--light { ${strokeVars(false)} } }
+/* A Focus plate is cream in both page themes: its charts keep the deep strokes in the dark theme too. */
+.fig__stage[data-stage="focus"] .ck.ck--light { ${strokeVars(true)} }
 .ck.ck--dark {
   --ck-1: #8EA2FF; --ck-2: #4CC9C0; --ck-3: #E8A65A; --ck-4: #C78BE6; --ck-5: #FF7C80; --ck-muted: #6C7385;
   --ck-axis: rgb(233 236 246 / 0.42); --ck-accent: #A3B2FF;
   --ck-hover: rgb(233 236 246 / 0.06); --ck-select: rgb(233 236 246 / 0.09);
+  --ck-context: #8B93A8; --ck-band: rgb(233 236 246 / 0.07);
   ${strokeVars(false)}
 }
+/* The Focus chart style (chartRoot { plate: true }): kit type sizes, inks set here because the plate's
+   own "svg text" rule would otherwise win over the kit's one-class rules. */
+.ck.ck--plate { --ck-hover: color-mix(in srgb, var(--fg) 4%, transparent); --ck-select: var(--ck-band); }
+.fig svg .ck--plate .ck-tick-label { fill: var(--ck-ink-2); }
+.fig svg .ck--plate .ck-axis-title { fill: var(--ck-ink-2); }
+.fig svg .ck--plate .ck-axis-note { fill: var(--ck-ink-3); }
+.fig svg .ck--plate .ck-row__band { rx: 0; }
+.fig svg .ck--plate .ck-row__label { font-size: var(--ck-row-fs, 15px); font-weight: 500; fill: var(--ck-ink); }
+.fig svg .ck--plate .ck-row__label.is-strong { font-weight: 650; }
+.fig svg .ck--plate .ck-row__label.is-muted { fill: var(--ck-ink-2); }
+.fig svg .ck--plate .ck-finding { font-size: 17px; font-weight: 600; letter-spacing: -0.005em; fill: var(--ck-ink); }
+.fig svg .ck--plate .ck-unit { font-size: 13px; font-weight: 450; fill: var(--ck-ink-2); }
+.fig svg .ck--plate .ck-src { font-size: 12px; font-weight: 450; fill: var(--ck-ink-3); }
+.fig svg .ck--plate .ck-src a, .fig svg .ck--plate .ck-link { fill: inherit; text-decoration: underline; cursor: pointer; }
+.fig svg .ck--plate .ck-val { font-size: 13px; font-weight: 500; font-variant-numeric: tabular-nums; font-feature-settings: 'tnum'; fill: var(--ck-ink); }
+.fig svg .ck--plate .ck-val.is-strong { font-weight: 650; }
 .fig svg .ck-grid { stroke: var(--ck-grid); stroke-width: 1; vector-effect: non-scaling-stroke; fill: none; }
 .fig svg .ck-grid.is-strong { stroke: var(--ck-axis); }
 .fig svg .ck-axis { stroke: var(--ck-axis); stroke-width: 1; vector-effect: non-scaling-stroke; fill: none; }
@@ -76,6 +124,7 @@ const CSS = `
 .fig svg .ck-cursor { outline: none; }
 .fig svg .ck-cursor:focus-visible .ck-cursor__rule { stroke: var(--stage-focus); stroke-width: 2; }
 .fig svg .ck-cursor__rule { stroke: var(--ck-ink-2); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.fig svg .ck-b { font-weight: 650; }
 .fig svg .ck-label .t-label, .fig svg .ck-label .t-small { paint-order: stroke fill; stroke-linejoin: round; }
 .ck-frame { position: relative; z-index: 1; display: flex; flex-direction: column; gap: 14px;
   padding: clamp(14px, 2.4cqi, 26px) clamp(12px, 2.6cqi, 30px) clamp(14px, 2cqi, 22px); container-type: inline-size; }
@@ -168,7 +217,46 @@ export const fmt = Object.freeze({
     return `${A}–${B}${unit}`;
   },
   minus(v) { return String(v).replace(/^-/, '−'); },
+  /** A power of ten in superscript characters: pow10(11) → '10¹¹', pow10(-3) → '10⁻³'. Set it with sup() or supHTML(). */
+  pow10(e) { return `10${[...String(Math.round(e))].map((ch) => (ch === '-' ? '⁻' : SUP[+ch])).join('')}`; },
+  /** A number as a mantissa times a power of ten, a no-break space either side of the ×: sci(4e11) → '4 × 10¹¹', sci(1e10) → '10¹⁰', sci(2.5e4, { digits: 1 }) → '2.5 × 10⁴'. */
+  sci(v, { digits = 0 } = {}) {
+    if (!v) return '0';
+    let e = Math.floor(Math.log10(Math.abs(v))), m = fixed(v / 10 ** e, digits);
+    if (Math.abs(Number(m)) >= 10) { e += 1; m = fixed(v / 10 ** e, digits); }
+    return `${Number(m) === 1 ? '' : Number(m) === -1 ? '−' : `${fmt.minus(m)}\u00A0×\u00A0`}${fmt.pow10(e)}`;
+  },
 });
+
+// ------------------------------------------------------------------ superscripts
+// Jost has ¹ ² ³ and none of the other superscript characters, so a power of ten written with them
+// falls back to another face for ⁰ and ⁴–⁹. sup() and supHTML() set every run of superscript characters
+// as ordinary digits, raised and smaller, in the text's own face.
+const SUP = '⁰¹²³⁴⁵⁶⁷⁸⁹';
+const SUP_RUN = /([⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺]+)/;
+const unSup = (s) => [...s].map((ch) => (ch === '⁻' ? '−' : ch === '⁺' ? '+' : String(SUP.indexOf(ch)))).join('');
+/**
+ * sup(node, str, { rise = 0.36, className }) → node. Writes str into an SVG <text> or <tspan> (added to
+ * what it holds), each run of superscript characters as a tspan.ck-sup of ordinary digits, 0.7 em, raised
+ * by `rise` em of the text's size; `className` goes on every tspan. The text after a raised run comes
+ * back down; a string that ends raised leaves the baseline raised for whatever is appended next.
+ */
+export function sup(node, str, { rise = 0.36, className = null } = {}) {
+  ensureStyles();
+  let up = false;
+  for (const part of String(str).split(SUP_RUN)) {
+    if (!part) continue;
+    const raised = SUP_RUN.test(part);
+    // the size is set on the tspan itself, so that no class rule outranks it: its em is then 0.7 of the text's
+    S('tspan', { class: [className, raised ? 'ck-sup' : null].filter(Boolean).join(' ') || null, style: raised ? 'font-size:0.7em' : null, dy: raised ? `${-rise / 0.7}em` : up ? `${rise}em` : null, text: raised ? unSup(part) : part }, node);
+    up = raised;
+  }
+  return node;
+}
+/** The same for HTML: runs of superscript characters as <sup> of ordinary digits. The rest is escaped. */
+export function supHTML(str) {
+  return String(str).split(SUP_RUN).map((part) => (SUP_RUN.test(part) ? `<sup>${unSup(part)}</sup>` : part.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])))).join('');
+}
 
 // ------------------------------------------------------------------ scales
 /** scale({ type: 'linear' | 'log', domain: [a, b], range: [r0, r1], clamp }) → s(v) */
@@ -220,23 +308,29 @@ export function scale({ type = 'linear', domain = [0, 1], range = [0, 1], clamp 
 
 // ------------------------------------------------------------------ root
 /** <g class="ck ck--light|ck--dark">: every chart lives in one. theme: 'auto' | 'light' | 'stage-dark' */
-export function chartRoot(parent, { theme = 'auto', className = '' } = {}) {
+export function chartRoot(parent, { theme = 'auto', plate = false, className = '' } = {}) {
   ensureStyles();
   let t = theme;
   if (t === 'auto') {
     const stage = parent.closest?.('[data-stage]');
     t = stage?.dataset.stage === 'dark' ? 'stage-dark' : 'light';
   }
-  return S('g', { class: `ck ${t === 'stage-dark' ? 'ck--dark' : 'ck--light'} ${className}`.trim() }, parent);
+  return S('g', { class: `ck ${t === 'stage-dark' ? 'ck--dark' : 'ck--light'}${plate ? ' ck--plate' : ''} ${className}`.trim() }, parent);
 }
+/** True when `node` is drawn in the Focus chart style (inside a chartRoot with plate: true). */
+const onPlate = (node) => !!node?.closest?.('.ck--plate');
 
 // ------------------------------------------------------------------ axis
 export function axis(g, {
   scale: sc, orient = 'bottom', at = 0, ticks, format = String, labels = true, grid = null, emphasize = [],
-  line: showLine = true, tickSize = 5, title, note, titleAlign = 'middle', labelClass = 't-small t-num',
-  labelOffset, className = '',
+  line: showLine = true, tickSize = 5, title, note, titleAlign = 'middle', labelClass,
+  titleClass, noteClass, labelOffset, className = '',
 } = {}) {
   ensureStyles();
+  const plate = onPlate(g);
+  labelClass ??= plate ? 'fk-gloss fk-num' : 't-small t-num';
+  titleClass ??= plate ? 'fk-caps ck-axis-title' : 't-caps';
+  noteClass ??= plate ? 'fk-note ck-axis-note' : 't-small t-muted';
   const horiz = orient === 'bottom' || orient === 'top';
   const sign = orient === 'bottom' || orient === 'right' ? 1 : -1;
   const el = S('g', { class: `ck-axis-group ck-axis--${orient} ${className}`.trim() }, g);
@@ -278,17 +372,17 @@ export function axis(g, {
       const anchor = titleAlign === 'start' ? '' : titleAlign === 'end' ? 't-end' : 't-mid';
       const lines = [].concat(title);
       const ty = sign > 0 ? at + off + 24 : at - off - 20 - (lines.length - 1) * 16;
-      titleEl = S('text', { class: `t-caps ${anchor}`, x: tx, y: ty }, el);
+      titleEl = S('text', { class: `${titleClass} ${anchor}`, x: tx, y: ty }, el);
       lines.forEach((ln, k) => S('tspan', { x: tx, dy: k ? '1.35em' : 0, text: ln }, titleEl));
       const ny = ty + (lines.length - 1) * 16;
       if (note) {
-        noteEl = S('text', { class: `t-small t-muted ${anchor}`, x: tx, y: ny + (sign > 0 ? 19 : -17) }, el);
+        noteEl = S('text', { class: `${noteClass} ${anchor}`, x: tx, y: ny + (sign > 0 ? 19 : -17) }, el);
         [].concat(note).forEach((ln, k) => S('tspan', { x: tx, dy: k ? '1.3em' : 0, text: ln }, noteEl));
       }
     } else {
       // Never rotate: the title sits above the axis, horizontally.
-      titleEl = S('text', { class: `t-caps ${sign < 0 ? '' : 't-end'}`, x: sign < 0 ? at - off : at + off, y: lo - 16, text: title }, el);
-      if (note) noteEl = S('text', { class: `t-small t-muted ${sign < 0 ? '' : 't-end'}`, x: sign < 0 ? at - off : at + off, y: lo - 34, text: note }, el);
+      titleEl = S('text', { class: `${titleClass} ${sign < 0 ? '' : 't-end'}`, x: sign < 0 ? at - off : at + off, y: lo - 16, text: title }, el);
+      if (note) noteEl = S('text', { class: `${noteClass} ${sign < 0 ? '' : 't-end'}`, x: sign < 0 ? at - off : at + off, y: lo - 34, text: note }, el);
     }
   }
   return { el, ticks: out, title: titleEl, note: noteEl };
@@ -331,7 +425,11 @@ export function pathD(points, curve = 'linear') {
 }
 
 // ------------------------------------------------------------------ line
-export function line(g, pts, { curve = 'linear', color = C.s1, width = 2, dash, opacity, area, drawIn = false, className = '' } = {}) {
+// wipe (default true): a dashed line gets a clip rect sized to its first points, for drawIn's wipe.
+// wipe: false leaves it out, for a line whose points change after it is drawn (set(), or its path's d
+// written each frame): the clip would cut the parts outside its first points. Such a dashed line
+// has no drawIn.
+export function line(g, pts, { curve = 'linear', color = C.s1, width = 2, dash, opacity, area, drawIn = false, wipe: withWipe = true, className = '' } = {}) {
   ensureStyles();
   const el = S('g', { class: `ck-line ${className}`.trim() }, g);
   let areaEl = null;
@@ -349,7 +447,7 @@ export function line(g, pts, { curve = 'linear', color = C.s1, width = 2, dash, 
   // Dashed lines can't use DrawSVG (it owns stroke-dasharray): they reveal with a left-to-right clip wipe.
   let wipe = null;
   let wipeW = 0;
-  if (dash) {
+  if (dash && withWipe) {
     const p = pts.map(P);
     const xs = p.map((q) => q[0]); const ys = p.map((q) => q[1]);
     const x0 = Math.min(...xs) - width * 2; wipeW = Math.max(...xs) - x0 + width * 2;
@@ -399,8 +497,9 @@ function barPath(orient, at, from, to, thick, radius) {
   const u = to <= from ? -1 : 1;
   return `M${n1(x0)},${n1(from)}V${n1(e - u * r)}A${n1(r)},${n1(r)} 0 0 ${u < 0 ? 1 : 0} ${n1(x0 + r)},${n1(e)}H${n1(x1 - r)}A${n1(r)},${n1(r)} 0 0 ${u < 0 ? 1 : 0} ${n1(x1)},${n1(e - u * r)}V${n1(from)}Z`;
 }
-export function bars(g, items, { orient = 'h', thickness = 16, radius = 4, base = 0, color = C.s1, whiskers = false, className = '' } = {}) {
+export function bars(g, items, { orient = 'h', thickness = 16, radius, base = 0, color = C.s1, whiskers = false, className = '' } = {}) {
   ensureStyles();
+  radius ??= onPlate(g) ? 0 : 4;          // flat on the plate: square ends
   const thick = Math.min(24, thickness);
   const el = S('g', { class: `ck-bars ${className}`.trim() }, g);
   const recs = items.map((it) => {
@@ -530,24 +629,29 @@ export function hatchFill(node, color = C.ink2, { spacing = 4, width = 1.2 } = {
 }
 
 // ------------------------------------------------------------------ band, threshold, break
-export function band(g, { x0, x1, y0, y1, label, hatch = false, color = C.ink, opacity = 0.05, labelPos = 'top-start', className = '' } = {}) {
+export function band(g, { x0, x1, y0, y1, label, hatch = false, color, opacity, labelPos = 'top-start', labelClass, className = '' } = {}) {
   ensureStyles();
+  const plate = onPlate(g);
+  color ??= plate ? C.band : C.ink;       // on the plate a band is one flat tone, not a wash of ink
+  opacity ??= plate ? 1 : 0.05;
+  labelClass ??= plate ? 'fk-caps ck-axis-title' : 't-caps';
   const el = S('g', { class: `ck-band ${className}`.trim() }, g);
   const x = Math.min(x0, x1); const y = Math.min(y0, y1);
   const w = Math.abs(x1 - x0); const hgt = Math.abs(y1 - y0);
-  const rect = S('rect', { x, y, width: w, height: hgt, style: `fill:${color};fill-opacity:${opacity}` }, el);
+  const rect = S('rect', { x, y, width: w, height: hgt, 'data-fk-ground': plate ? '' : null, style: `fill:${color};fill-opacity:${opacity}` }, el);
   if (hatch) S('rect', { x, y, width: w, height: hgt, style: `fill:${hatchFill(g, color)};opacity:0.35` }, el);
   let lab = null;
   if (label) {
     const [v, hz] = labelPos.split('-');
     const tx = hz === 'end' ? x + w - 8 : hz === 'middle' ? x + w / 2 : x + 8;
-    lab = S('text', { class: `t-caps ${hz === 'end' ? 't-end' : hz === 'middle' ? 't-mid' : ''}`, x: tx, y: v === 'bottom' ? y + hgt - 8 : y + 18, text: label }, el);
+    lab = S('text', { class: `${labelClass} ${hz === 'end' ? 't-end' : hz === 'middle' ? 't-mid' : ''}`, x: tx, y: v === 'bottom' ? y + hgt - 8 : y + 18, text: label }, el);
   }
   return { el, rect, label: lab };
 }
 
-export function threshold(g, { x, y, x0, x1, y0, y1, label, labelPos, dash = true, strong = false, color = C.ink2, className = '' } = {}) {
+export function threshold(g, { x, y, x0, x1, y0, y1, label, labelPos, dash = true, strong = false, color = C.ink2, labelClass, className = '' } = {}) {
   ensureStyles();
+  labelClass ??= onPlate(g) ? 'fk-gloss ck-axis-title' : 't-small';
   const el = S('g', { class: `ck-threshold ${className}`.trim() }, g);
   const vertical = x != null && y == null;
   const ln = S('line', vertical ? { x1: x, x2: x, y1: y0, y2: y1 } : { x1: x0, x2: x1, y1: y, y2: y }, el);
@@ -558,10 +662,10 @@ export function threshold(g, { x, y, x0, x1, y0, y1, label, labelPos, dash = tru
   if (label) {
     if (vertical) {
       const pos = labelPos || 'top';
-      lab = S('text', { class: 't-small t-mid', x, y: pos === 'bottom' ? Math.max(y0, y1) + 16 : Math.min(y0, y1) - 8, text: label }, el);
+      lab = S('text', { class: `${labelClass} t-mid`, x, y: pos === 'bottom' ? Math.max(y0, y1) + 16 : Math.min(y0, y1) - 8, text: label }, el);
     } else {
       const pos = labelPos || 'end';
-      lab = S('text', { class: `t-small ${pos === 'end' ? 't-end' : ''}`, x: pos === 'end' ? Math.max(x0, x1) : Math.min(x0, x1), y: y - 7, text: label }, el);
+      lab = S('text', { class: `${labelClass} ${pos === 'end' ? 't-end' : ''}`, x: pos === 'end' ? Math.max(x0, x1) : Math.min(x0, x1), y: y - 7, text: label }, el);
     }
   }
   return { el, line: ln, label: lab };
@@ -577,8 +681,12 @@ export function axisBreak(g, { x = 0, y = 0, orient = 'h', size = 8 } = {}) {
 }
 
 // ------------------------------------------------------------------ labels
-export function directLabel(g, { x, y, text, sub, anchor = 'start', dx, dy = 0, key = null, color = C.ink2, leader = null, className = 't-label', halo = true } = {}) {
+export function directLabel(g, { x, y, text, sub, anchor = 'start', dx, dy = 0, key = null, color = C.ink2, leader = null, className, subClass, halo = true } = {}) {
   ensureStyles();
+  const plate = onPlate(g);
+  className ??= plate ? 'fk-name' : 't-label';
+  subClass ??= plate ? 'fk-gloss ck-axis-title' : 't-small';
+  const haloCls = plate ? ' fk-halo' : ' t-halo';
   const el = S('g', { class: 'ck-label' }, g);
   const off = dx ?? (anchor === 'middle' ? 0 : 8) * (anchor === 'end' ? -1 : 1);
   let tx = x + off;
@@ -593,9 +701,9 @@ export function directLabel(g, { x, y, text, sub, anchor = 'start', dx, dy = 0, 
     else S('line', { x1: kx, x2: kx + 14, y1: y + dy - 4.5, y2: y + dy - 4.5, strokeWidth: 2.5, strokeLinecap: 'round', style: `stroke:${color}` }, el);
     if (anchor !== 'end') tx += key === 'dot' ? 14 : 20;
   }
-  const cls = `${className}${halo ? ' t-halo' : ''}${anchor === 'end' ? ' t-end' : anchor === 'middle' ? ' t-mid' : ''}`;
+  const cls = `${className}${halo ? haloCls : ''}${anchor === 'end' ? ' t-end' : anchor === 'middle' ? ' t-mid' : ''}`;
   el.text = S('text', { class: cls, x: tx, y: y + dy, text }, el);
-  if (sub) el.sub = S('text', { class: `t-small${halo ? ' t-halo' : ''}${anchor === 'end' ? ' t-end' : anchor === 'middle' ? ' t-mid' : ''}`, x: tx, y: y + dy + 18, text: sub }, el);
+  if (sub) el.sub = S('text', { class: `${subClass}${halo ? haloCls : ''}${anchor === 'end' ? ' t-end' : anchor === 'middle' ? ' t-mid' : ''}`, x: tx, y: y + dy + 18, text: sub }, el);
   return el;
 }
 
@@ -612,6 +720,108 @@ export function placeLabels(list, { minGap = 18, min = -Infinity, max = Infinity
   }
   for (const r of items) r.it.y = r.y;
   return list;
+}
+
+// ------------------------------------------------------------------ text on the plate
+// Wrapped text measured in the page: the svg must be attached and its font loaded (focusStage waits
+// for Jost). A part is a string, { text, bold: true } for a run in bold (it wraps like a string), or
+// { text, href, label } for a link (a source number; it may be bold too); a link never breaks across
+// lines. A line breaks at spaces only: parts set against each other with no space between (the full
+// stop after a link, a source number after a word) stay together, and a no-break space (U+00A0, the
+// narrow U+202F, the figure space U+2007) is not a place to break.
+const BREAKS = /([^\S\u00A0\u202F\u2007\uFEFF]+)/;
+/** a line's tokens as runs of one kind: { text, bold, href, label } */
+function runsOf(line) {
+  const runs = [];
+  for (const t of line) {
+    const last = runs[runs.length - 1];
+    if (t.href) runs.push({ text: t.text, bold: !!t.bold, href: t.href, label: t.label });
+    else if (t.space) { if (last && !last.href) last.text += ' '; else runs.push({ text: ' ', bold: false }); }
+    else if (last && !last.href && last.bold === !!t.bold) last.text += t.text;
+    else runs.push({ text: t.text, bold: !!t.bold });
+  }
+  return runs;
+}
+function fitLines(probe, parts, w) {
+  const tokens = [];
+  const words = (str, more) => { for (const word of str.split(BREAKS)) if (word) tokens.push({ ...more, text: word, space: BREAKS.test(word) }); };
+  for (const p of [].concat(parts)) {
+    if (p == null || p === '') continue;
+    if (typeof p === 'string') words(p, {});
+    else if (p.bold && !p.href) words(String(p.text), { bold: true });
+    else tokens.push({ ...p, text: String(p.text), space: false });
+  }
+  const width = (line) => {
+    const str = line.map((t) => (t.space ? ' ' : t.text)).join('');
+    probe.replaceChildren();
+    if (line.some((t) => t.bold)) for (const r of runsOf(line)) S('tspan', { class: r.bold ? 'ck-b' : null, text: r.text }, probe);
+    else probe.textContent = str;
+    let v = 0;
+    try { v = probe.getComputedTextLength(); } catch { /* not rendered */ }
+    return v || str.length * 6.6;
+  };
+  const out = [[]];
+  for (let i = 0; i < tokens.length;) {
+    const line = out[out.length - 1];
+    if (tokens[i].space) { if (line.length) line.push(tokens[i]); i++; continue; }
+    // a unit: the tokens up to the next space, which no line break may part
+    const unit = [];
+    while (i < tokens.length && !tokens[i].space) unit.push(tokens[i++]);
+    if (line.length && width([...line, ...unit]) > w) {
+      while (line.length && line[line.length - 1].space) line.pop();
+      out.push(unit);
+    } else line.push(...unit);
+  }
+  probe.replaceChildren();
+  return out.filter((l) => l.length);
+}
+/**
+ * A wrapped block of text from (x, y) (first baseline), at most `w` wide. → { el, lines, height, bottom, set(parts) }.
+ * `max` keeps the first `max` lines (design the text to fit: nothing is truncated silently, a warning is logged).
+ */
+export function textBlock(g, { x = 0, y = 0, w = 300, text = '', className = 'fk-gloss', fill = null, lh = 17, anchor = 'start', max = Infinity } = {}) {
+  ensureStyles();
+  const el = S('text', { class: `${className}${anchor === 'end' ? ' t-end' : anchor === 'middle' ? ' t-mid' : ''}`, style: fill ? `fill:${fill}` : null }, g);
+  const api = {
+    el, lines: 0, height: 0, bottom: y,
+    set(parts) {
+      el.replaceChildren();
+      const probe = S('tspan', { x, y }, el);
+      let ls = fitLines(probe, parts, w);
+      probe.remove();
+      if (ls.length > max) { console.warn(`[chart] textBlock: ${ls.length} lines, room for ${max}`); ls = ls.slice(0, max); }
+      ls.forEach((line, i) => {
+        const row = S('tspan', { x, y: y + i * lh }, el);
+        for (const r of runsOf(line)) {
+          const into = r.href ? S('a', { href: r.href, class: 'ck-link', 'aria-label': r.label || null }, row) : row;
+          S('tspan', { class: r.bold ? 'ck-b' : null, text: r.text }, into);
+        }
+      });
+      api.lines = ls.length;
+      api.height = ls.length * lh;
+      api.bottom = y + Math.max(0, ls.length - 1) * lh;
+      return api;
+    },
+  };
+  return api.set(text);
+}
+/**
+ * The finding: one line that states what the chart shows, with the unit under it (what is measured,
+ * in what). Top left of the plate. → { el, finding, unit, bottom, set(text) }; set() swaps the finding
+ * (per step, from onChange). `lines` reserves that many lines for the finding, so the unit and the
+ * plot never move.
+ */
+export function headline(g, { x = 0, y = 0, w = 600, text = '', unit = '', lines: reserve = 1, lh = 21 } = {}) {
+  ensureStyles();
+  const el = S('g', { class: 'ck-headline' }, g);
+  const finding = textBlock(el, { x, y, w, text, className: 'ck-finding', lh, max: reserve });
+  const uy = y + (reserve - 1) * lh + 21;
+  const unitB = unit ? textBlock(el, { x, y: uy, w, text: unit, className: 'ck-unit', lh: 16 }) : null;
+  return { el, finding, unit: unitB, bottom: unitB ? unitB.bottom : y + (reserve - 1) * lh, set: (t) => finding.set(t) };
+}
+/** The source line (FIGURE-AUDIT §4 rule 19): 12 px, type-3, wrapped; parts may hold links. → textBlock's handle */
+export function sourceLine(g, { x = 0, y = 0, w = 600, text = '', lh = 16 } = {}) {
+  return textBlock(g, { x, y, w, text, className: 'ck-src', lh });
 }
 
 // ------------------------------------------------------------------ rows
@@ -635,6 +845,7 @@ export function rows(g, {
   ensureStyles();
   const el = S('g', { class: 'ck-rows', role: 'group', 'aria-label': name }, g);
   let selected = null;
+  let pinned = null;       // the row chosen by a click, a tap, a key or the caller (hoverSelects: 'preview' returns to it)
   let focusId = null;
   const targetY = new Map();
   const labelX = x0 + labelW - labelPad;
@@ -643,7 +854,7 @@ export function rows(g, {
     const lines = Array.isArray(raw) ? raw.slice(0, 2) : wrapLines(String(raw), wrap);
     const text = lines.join(' ');
     const rg = S('g', { class: 'ck-row', role: 'button', tabindex: -1, 'aria-pressed': 'false', 'aria-label': ariaLabel ? ariaLabel(item) : text, 'data-id': item.id }, el);
-    const bandEl = S('rect', { class: 'ck-row__band', x: x0, y: 0, width: x1 - x0, height: rowH, rx: 4 }, rg);
+    const bandEl = S('rect', { class: 'ck-row__band', x: x0, y: 0, width: x1 - x0, height: rowH, rx: 4, 'data-fk-ground': onPlate(g) ? '' : null }, rg);
     const lab = S('text', { class: `ck-row__label t-end ${labelClass(item) || ''}`.trim(), x: labelX, y: rowH / 2 }, rg);
     if (lines.length === 1) { lab.setAttribute('dy', '0.35em'); lab.textContent = lines[0]; }
     else lines.forEach((ln, k) => S('tspan', { x: labelX, dy: k === 0 ? '-0.25em' : '1.15em', text: ln }, lab));
@@ -694,9 +905,10 @@ export function rows(g, {
     for (const r of recs) r.g.setAttribute('tabindex', r === cur ? 0 : -1);
   };
   const visual = () => [...recs].sort((a, b) => targetY.get(a.id) - targetY.get(b.id));
-  const select = (id, { silent = false } = {}) => {
+  const select = (id, { silent = false, hover = false } = {}) => {
     const r = id == null ? null : byId(id);
     const next = r && isSel(r) ? r.id : null;
+    if (!hover) pinned = next;
     if (next === selected) return;
     selected = next;
     paint();
@@ -712,10 +924,12 @@ export function rows(g, {
   };
 
   for (const r of recs) {
-    r.g.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse' && hoverSelects && isSel(r)) select(r.id); });
+    r.g.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse' && hoverSelects && isSel(r)) select(r.id, { hover: hoverSelects === 'preview' }); });
     r.g.addEventListener('click', () => { if (!isSel(r)) return; focusId = r.id; select(r.id); paint(); });
     r.g.addEventListener('focus', () => { focusId = r.id; });
   }
+  // 'preview': a hover shows a row only while the mouse is on the rows, then the pinned row (or none) returns
+  if (hoverSelects === 'preview') el.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse' && selected !== pinned) select(pinned, { hover: true }); });
   el.addEventListener('keydown', (e) => {
     const list = visual().filter(isSel);
     if (!list.length) return;
@@ -736,6 +950,7 @@ export function rows(g, {
   const api = {
     el, rows: recs, byId, select, focus,
     get selected() { return selected; },
+    get pinned() { return pinned; },
     yOf: (id) => targetY.get(id),
     place(fn, anim = {}) {
       let k = 0;
@@ -763,19 +978,51 @@ export function rows(g, {
 }
 
 // ------------------------------------------------------------------ cursor
+// interactive (default true): an ARIA slider the reader drags or steps. interactive: false draws the
+// rule alone, display only (no hit area, role, tab stop or handlers): a playhead the figure moves with
+// set(v), e.g. one that follows a stepper's or a simulation's time.
+// skip: the rule is broken where it would pass through text, so it never strikes a word out: true (every
+// text element of the chart that is rendered), an array of elements, or a function returning one, read at
+// each move. The rule is then a path, not a line; skipPad is the clearance [x, y] round each text.
 export function cursor(ctx, g, {
-  scale: sc, domain, step = 1, value = null, y0 = 0, y1 = 100, label = 'Cursor', format = String, onMove,
+  scale: sc, domain, step = 1, value = null, y0 = 0, y1 = 100, label = 'Cursor', format = String, onMove, interactive = true,
+  skip = null, skipPad = [4, 3],
 } = {}) {
   ensureStyles();
   const [d0, d1] = domain || sc.domain;
   const lo = Math.min(d0, d1); const hi = Math.max(d0, d1);
   const snap = (v) => Math.min(hi, Math.max(lo, Math.round((v - lo) / step) * step + lo));
   const [r0, r1] = sc.range;
-  const el = S('g', { class: 'ck-cursor', role: 'slider', tabindex: 0, 'aria-label': label, 'aria-valuemin': lo, 'aria-valuemax': hi, 'aria-orientation': 'horizontal' }, g);
-  const hit = S('rect', { x: Math.min(r0, r1), y: Math.min(y0, y1), width: Math.abs(r1 - r0), height: Math.abs(y1 - y0), fill: 'transparent', 'data-hit': '', style: 'touch-action: pan-y' }, el);
-  const rule = S('line', { class: 'ck-cursor__rule', y1: y0, y2: y1, opacity: 0 }, el);
+  const el = interactive
+    ? S('g', { class: 'ck-cursor', role: 'slider', tabindex: 0, 'aria-label': label, 'aria-valuemin': lo, 'aria-valuemax': hi, 'aria-orientation': 'horizontal' }, g)
+    : S('g', { class: 'ck-cursor ck-cursor--static', 'aria-hidden': 'true' }, g);
+  const hit = interactive ? S('rect', { x: Math.min(r0, r1), y: Math.min(y0, y1), width: Math.abs(r1 - r0), height: Math.abs(y1 - y0), fill: 'transparent', 'data-hit': '', style: 'touch-action: pan-y' }, el) : null;
+  const rule = skip
+    ? S('path', { class: 'ck-cursor__rule', d: '', style: 'fill:none', opacity: 0 }, el)
+    : S('line', { class: 'ck-cursor__rule', y1: y0, y2: y1, opacity: 0 }, el);
   let cur = value;
   const root = g.ownerSVGElement;
+  /** the rule at x as a path from y0 to y1, without the stretches where it would cross a skipped text */
+  const broken = (x) => {
+    const top = Math.min(y0, y1), bottom = Math.max(y0, y1), m = el.getScreenCTM();
+    const nodes = skip === true ? [...(root || g).querySelectorAll('text')] : (typeof skip === 'function' ? skip() : skip) || [];
+    const cuts = [];
+    for (const n of nodes) {
+      if (!n || el.contains(n) || (n.checkVisibility && !n.checkVisibility({ opacityProperty: true, visibilityProperty: true }))) continue;
+      let b, s;
+      try { b = n.getBBox(); s = n.getScreenCTM(); } catch { continue; }
+      if (!m || !s || !b || !(b.width && b.height)) continue;
+      const k = m.inverse().multiply(s);
+      const pts = [[b.x, b.y], [b.x + b.width, b.y], [b.x, b.y + b.height], [b.x + b.width, b.y + b.height]].map(([px, py]) => [k.a * px + k.c * py + k.e, k.b * px + k.d * py + k.f]);
+      const bx0 = Math.min(...pts.map((p) => p[0])) - skipPad[0], bx1 = Math.max(...pts.map((p) => p[0])) + skipPad[0];
+      if (x >= bx0 && x <= bx1) cuts.push([Math.min(...pts.map((p) => p[1])) - skipPad[1], Math.max(...pts.map((p) => p[1])) + skipPad[1]]);
+    }
+    cuts.sort((a, b) => a[0] - b[0]);
+    let d = '', at = top;
+    for (const [a, b] of cuts) { if (a > at) d += `M${x} ${at}V${Math.min(a, bottom)}`; at = Math.max(at, b); if (at >= bottom) break; }
+    if (at < bottom) d += `M${x} ${at}V${bottom}`;
+    return d;
+  };
   const toLocal = (clientX, clientY) => {
     const m = el.getScreenCTM();
     if (!m) return { x: 0, y: 0 };
@@ -791,8 +1038,10 @@ export function cursor(ctx, g, {
   const render = () => {
     if (cur == null) return;
     const x = sc(cur);
-    rule.setAttribute('x1', x); rule.setAttribute('x2', x);
+    if (skip) rule.setAttribute('d', broken(x));
+    else { rule.setAttribute('x1', x); rule.setAttribute('x2', x); }
     rule.setAttribute('opacity', 1);
+    if (!interactive) return;
     el.setAttribute('aria-valuenow', cur);
     el.setAttribute('aria-valuetext', format(cur));
   };
@@ -804,6 +1053,16 @@ export function cursor(ctx, g, {
     if (!silent && (changed || source !== 'pointer')) onMove?.(cur, { source, clientPoint: clientPoint() });
     if (source === 'key') ctx.announce(format(cur));
   };
+  if (cur != null && !interactive) render();
+  if (!interactive) {
+    return {
+      el, rule, hit, root,
+      get value() { return cur; },
+      set: (v, o = {}) => set(v, { source: 'api', ...o }),
+      show() { if (cur != null) rule.setAttribute('opacity', 1); },
+      hide() { rule.setAttribute('opacity', 0); },
+    };
+  }
   let dragging = false;
   ctx.on(hit, 'pointermove', (e) => {
     if (e.pointerType === 'mouse' || dragging) set(sc.invert(toLocal(e.clientX, e.clientY).x), { source: 'pointer' });

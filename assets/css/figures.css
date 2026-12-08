@@ -1,7 +1,7 @@
 /* =====================================================================
    Self & Other — figure frame & stages
-   <figure class="fig fig--wide" data-figure="id" data-stage="dark|light">
-     header.fig__head  → label "Figure 4.2" + title
+   <figure class="fig fig--wide" data-figure="id" data-stage="dark|light|focus">
+     header.fig__head  → label "Figure 4.2" (set in small caps) + title, under a hairline
      div.fig__stage    → the figure module draws here (SVG / canvas / HTML)
      div.fig__controls → buttons, sliders, stepper (filled by ctx.ui.*)
      figcaption.fig__caption → captions / step captions
@@ -15,36 +15,48 @@
   margin-block: var(--flow-lg);
 }
 .prose > .fig { margin-block-end: 0; }
+/* A figure's label, title, step counter, controls and info card are set in Jost, the type of
+   its stage, so the figure and its controls read as one object; its captions are Source Serif 4. */
 
-/* ---------- Header ---------- */
+/* ---------- Header: a hairline in the plate frame's tone, "FIGURE 3.4" and the title ---------- */
 .fig__head {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: 0.2rem 0.8rem;
-  margin: 0 0 var(--s-3);
+  gap: 0.15rem 0.85rem;
+  margin: 0 0 var(--s-4);
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--fig-rule);
 }
 .fig__label {
   font-family: var(--font-ui);
   font-size: var(--text-2xs);
-  font-weight: 650;
+  font-weight: 600;
   letter-spacing: var(--tracking-caps);
   text-transform: uppercase;
-  color: var(--accent);
+  color: var(--ink-2);
   white-space: nowrap;
+  font-variant-numeric: tabular-nums lining-nums;
 }
+/* A step above a chart's own headline inside the plate (17 px, 600): the figure's title leads. */
 .fig__title {
-  font-family: var(--font-display);
-  font-variation-settings: var(--fraunces-soft);
-  font-size: clamp(1.1rem, 1.04rem + 0.3vw, 1.25rem);
-  font-weight: 520;
+  font-family: var(--font-ui);
+  font-size: 1.1875rem;
+  font-weight: 560;
   line-height: 1.3;
   color: var(--ink);
   text-wrap: balance;
 }
 
 /* ---------- Stage ---------- */
+/* The stage's shape: the build writes it on the figure, the stage takes it from there, and a mounted
+   module's ctx.setAspect writes it on the stage itself. Registered as not inherited, it stops at the
+   stage, so a new shape restyles the stage alone and not everything drawn in it. */
+@property --fig-aspect { syntax: '*'; inherits: false; }
+@property --fig-aspect-compact { syntax: '*'; inherits: false; }
 .fig__stage {
+  --fig-aspect: inherit;
+  --fig-aspect-compact: inherit;
   /* Variables figure authors use (CSS, SVG classes, ctx.colors.stage.*) */
   --fg: var(--ink);
   --fg-2: var(--ink-2);
@@ -114,6 +126,88 @@
   box-shadow: inset 0 0 0 1px var(--rule);
 }
 
+/* Focus — the cream plate (docs/FOCUS-PASS.md): flat, square corners, a 1px hairline frame,
+   Jost. Looks identical in both page themes, like the dark stage. Tokens: tokens.css (--fk-*;
+   the entity palette is scoped to .fig[data-stage="focus"] there). Page tokens that a stage
+   reads (charts, HUD, cards drawn inside it) are pinned to their light values, so nothing
+   from the dark page theme lands on the cream. */
+.fig__stage[data-stage="focus"] {
+  --fg: var(--fk-type);
+  --fg-2: var(--fk-type-2);
+  --fg-3: var(--fk-type-3);
+  --line: var(--fk-lead);
+  --grid: rgb(29 28 26 / 0.10);
+  --halo: var(--fk-plate);
+  --stage-focus: var(--fk-type);
+  --paper: var(--fk-paper);
+  --paper-2: #F3EEE5;
+  --surface: #FFFFFF;
+  --ink: var(--fk-type);
+  --ink-2: var(--fk-type-2);
+  --ink-3: var(--fk-type-3);
+  --rule: var(--fk-frame);
+  --rule-strong: #C3B8AB;
+  --accent: #13497E;
+  --accent-strong: #003167;
+  --accent-ink: #FFFFFF;
+  --accent-soft: rgb(19 73 126 / 0.09);
+  --accent-line: rgb(19 73 126 / 0.32);
+  --success: #1D7A52;
+  --danger: #C2373D;
+  --yes: #1D7A52;
+  --partial: #A35F12;
+  --no: #C2373D;
+  --varies: #666C80;
+  /* Charts on cream: five print inks in series order (FIGURE-AUDIT §4 rule 20), each at least
+     3:1 on the plate. Series 1 is the subject. Plum is left out: it is the cancer entity's. */
+  --chart-1: #13497E;        /* Prussian: the subject            7.9:1 */
+  --chart-2: #257A6E;        /* green                            4.4:1 */
+  --chart-3: #AD7A1E;        /* ochre                            3.2:1 */
+  --chart-4: #B83A22;        /* vermilion                        4.9:1 */
+  --chart-5: #5A4E44;        /* deep umber                       6.9:1 */
+  --chart-context: #8C8075;  /* context marks that carry data    3.3:1 */
+  --chart-muted: #A99C91;    /* furniture only (ghosts, stems of context marks): 2.3:1, never data by itself */
+  --chart-band: #EDE5D8;     /* a flat band: a phase, a highlighted region */
+  --chart-grid: rgb(29 28 26 / 0.10);
+  --chart-axis: rgb(29 28 26 / 0.55);
+  color-scheme: light;
+  background: var(--fk-plate);
+  border-radius: 0;
+  box-shadow: none;
+  font-family: var(--font-focus);
+}
+/* The hairline sits above the drawing (z 3, under the HUD), so art that runs to the edge keeps it. */
+.fig__stage[data-stage="focus"]::after,
+.fk-plate::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px var(--fk-frame);
+}
+.fig__stage[data-stage="focus"] .fig__dust { display: none; }
+/* A stage keeps the controls and prose details it was drawn with: the page's flat restyling of
+   these components (no shadows, square details, visible disabled states) stops at its edge. With
+   the tokens pinned in tokens.css, nothing inside a stage changes when the page does. */
+.fig__stage .btn:hover:not(:disabled, [aria-disabled="true"]) { box-shadow: var(--shadow-1); }
+.fig__stage .btn:is(:disabled, [aria-disabled="true"]) { opacity: 0.4; box-shadow: none; }
+.fig__stage .chip[aria-pressed="true"] { box-shadow: inset 0 0 0 1px var(--accent); }
+.fig__stage .chip:disabled { opacity: 0.45; }
+.fig__stage .segmented__opt[aria-checked="true"] { box-shadow: var(--shadow-1), 0 0 0 1px var(--rule); }
+.fig__stage .slider__input:not(:focus-visible)::-webkit-slider-thumb { box-shadow: 0 1px 3px rgb(0 0 0 / 0.18); }
+.fig__stage .slider__input:not(:focus-visible)::-moz-range-thumb { box-shadow: 0 1px 3px rgb(0 0 0 / 0.18); }
+.fig__stage .slider__ticks { font-size: var(--text-2xs); }
+.fig__stage .switch__track::after { box-shadow: 0 1px 2px rgb(0 0 0 / 0.25); }
+.prose .fig__stage :where(ul:not([class])) > li::before { top: 0.72em; width: 0.38em; height: 0.38em; background: var(--accent); opacity: 0.7; }
+.prose .fig__stage :is(code, kbd) { border-radius: var(--r-xs); }
+.prose .fig__stage :is(pre, img) { border-radius: var(--r-md); }
+
+/* The same plate outside the figure framework (the kit sheet, test pages). */
+.fk-plate { position: relative; background: var(--fk-plate); }
+.fk-plate > svg { display: block; }
+
 /* Drawing surfaces fill the stage when it has an aspect ratio */
 .fig__stage > svg,
 .fig__stage > canvas,
@@ -172,6 +266,43 @@
 .fig svg .gridline { stroke: var(--grid); stroke-width: 1; vector-effect: non-scaling-stroke; }
 .fig svg .axis { stroke: var(--chart-axis); stroke-width: 1; vector-effect: non-scaling-stroke; fill: none; }
 .fig svg [data-hit] { cursor: pointer; }
+/* Focus kit: anything a namer names (assets/js/focus/name.js) */
+.fk-hit { cursor: pointer; }
+
+/* ---------- In-stage type on a Focus stage ----------
+   Jost (Greek from Didact Gothic). The fk-* sizes are SVG user units; a Focus layout is
+   designed at 1 unit = 1 CSS px, so these are the rendered sizes, every one 12 px or more
+   (assets/js/focus/README.md). Colours are set inline by the kit. fk-body / fk-body-l are
+   for short in-stage prose, in SVG text or in HTML over the stage (.fig__layer). The site's
+   .t-* classes still work on a Focus stage (charts), in Jost. */
+.fig__stage[data-stage="focus"] svg text, .fk-svg text { font-family: var(--font-focus); fill: var(--fk-type); font-kerning: normal; }
+:is(.fk-svg, .fig__stage[data-stage="focus"]) .fk-name  { font-size: 15px; font-weight: 600; letter-spacing: -0.005em; }
+:is(.fk-svg, .fig__stage[data-stage="focus"]) .fk-gloss { font-size: 13px; font-weight: 450; }
+:is(.fk-svg, .fig__stage[data-stage="focus"]) .fk-ctx   { font-size: 12.5px; font-weight: 500; }
+:is(.fk-svg, .fig__stage[data-stage="focus"]) .fk-head  { font-size: 17px; font-weight: 600; letter-spacing: -0.005em; }
+:is(.fk-svg, .fig__stage[data-stage="focus"]) .fk-caps  { font-size: 12px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; }
+:is(.fk-svg, .fig__stage[data-stage="focus"]) .fk-read  { font-size: 40px; font-weight: 500; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+:is(.fk-svg, .fig__stage[data-stage="focus"]) .fk-zone  { font-size: 13px; font-weight: 500; }
+:is(.fk-svg, .fig__stage[data-stage="focus"]) .fk-zone.is-on { font-weight: 650; }
+:is(.fk-svg, .fig__stage[data-stage="focus"]) .fk-dom   { font-size: 12px; font-weight: 600; letter-spacing: 0.01em; }
+:is(.fk-svg, .fig__stage[data-stage="focus"]) .fk-key   { font-size: 12px; font-weight: 700; }
+:is(.fk-svg, .fig__stage[data-stage="focus"]) .fk-note  { font-size: 12px; font-weight: 450; font-style: italic; }
+:is(.fk-svg, .fig__stage[data-stage="focus"]) .fk-body  { font-size: 15px; font-weight: 450; line-height: 1.45; }
+:is(.fk-svg, .fig__stage[data-stage="focus"]) .fk-body-l { font-size: 17px; font-weight: 450; line-height: 1.45; }
+:is(.fk-svg, .fig__stage[data-stage="focus"]) .fk-num   { font-variant-numeric: tabular-nums; font-feature-settings: 'tnum'; }
+:is(.fk-svg, .fig__stage[data-stage="focus"]) .fk-halo  { paint-order: stroke fill; stroke: var(--fk-plate); stroke-width: 4px; stroke-linejoin: round; }
+:is(.fk-svg, .fig__stage[data-stage="focus"]) .fk-lead  { fill: none; stroke: var(--fk-lead); stroke-width: 1; }
+/* HTML prose over the stage */
+.fig__stage[data-stage="focus"] :is(.fk-body, .fk-body-l) { color: var(--fk-type); font-family: var(--font-focus); text-wrap: pretty; }
+/* The site's classes in Jost: it reads light at small sizes, so they sit a step heavier. */
+.fig__stage[data-stage="focus"] svg .t-title { font-weight: 600; }
+.fig__stage[data-stage="focus"] svg .t-label { font-weight: 600; letter-spacing: -0.005em; }
+.fig__stage[data-stage="focus"] svg .t-small { font-weight: 500; }
+.fig__stage[data-stage="focus"] svg .t-caps { font-weight: 600; letter-spacing: 0.1em; }
+.fig__stage[data-stage="focus"] svg .t-serif { font-family: var(--font-focus); font-variation-settings: normal; }
+.fig__stage[data-stage="focus"] svg .t-halo { stroke-opacity: 1; }
+.fig__stage[data-stage="focus"] .fig-tag-caps { font-family: var(--font-focus); font-weight: 600; letter-spacing: 0.1em; background: transparent; padding-inline: 0; }
+.fig__stage[data-stage="focus"] .fig-clock { font-family: var(--font-focus); background: var(--fk-paper); box-shadow: inset 0 0 0 1px var(--fk-lead); }
 
 /* HTML labels positioned over the stage (sometimes easier than SVG text) */
 .fig-tag {
@@ -268,7 +399,7 @@
 .stepper .step-count { display: none; }
 .stepper__count { display: inline-flex; align-items: baseline; gap: 0.35rem; }
 .stepper.has-phases .stepper__count { margin-inline: 0.35rem; }
-.stepper__phase-now { display: none; font-family: var(--font-ui); font-size: var(--text-xs); font-weight: 600; color: var(--accent); white-space: nowrap; }
+.stepper__phase-now { display: none; font-family: var(--font-ui); font-size: var(--text-xs); font-weight: 600; color: var(--ink-2); white-space: nowrap; }
 /* Phases: labeled groups of step dots */
 .step-phases { display: flex; align-items: flex-end; flex-wrap: wrap; gap: 0 0.7rem; margin-inline: 0.15rem; }
 .step-phase { display: flex; flex-direction: column; min-width: 0; }
@@ -276,7 +407,7 @@
   padding-left: 0.5rem;
   margin-bottom: -0.35rem;
   font-family: var(--font-ui);
-  font-size: 0.625rem;
+  font-size: 0.6875rem;
   font-weight: 650;
   letter-spacing: 0.07em;
   text-transform: uppercase;
@@ -287,7 +418,7 @@
 .step-phase.is-current .step-phase__label { color: var(--accent); }
 .step-phase + .step-phase { padding-left: 0.7rem; border-left: 1px solid var(--rule); }
 .stepper .step-phase .step-dots { margin: 0; }
-.fig__step-num .ph { color: var(--ink-2); text-transform: none; letter-spacing: 0.01em; font-weight: 600; }
+.fig__step-num .ph { color: var(--ink-2); text-transform: none; letter-spacing: 0.01em; font-weight: 600; font-size: var(--text-2xs-lc); }
 .stepper__spacer { flex: 1 1 0; min-width: 0.5rem; }
 /* Play all: a thin progress fill on the active dot (on phones: under the step count),
    driven by --play-p (0…1) from stepper.js; and the 1×/2× speed toggle shown while playing. */
@@ -298,7 +429,7 @@
 .stepper.is-playing .stepper__count {
   background: linear-gradient(var(--accent), var(--accent)) left bottom / calc(var(--play-p, 0) * 100%) 2px no-repeat;
 }
-.stepper__speed { min-width: 2.4rem; padding-inline: 0.5rem; font-variant-numeric: tabular-nums; font-weight: 650; }
+.stepper__speed { min-width: max(2.4rem, var(--btn-h)); padding-inline: 0.5rem; font-variant-numeric: tabular-nums; font-weight: 650; }
 .stepper__speed[hidden] { display: none; }
 .stepper.is-crowded .step-dots { display: none; }
 .stepper.is-crowded .step-count { display: inline-block; }
@@ -369,10 +500,10 @@
   font-weight: 650;
   letter-spacing: var(--tracking-caps);
   text-transform: uppercase;
-  color: var(--accent);
+  color: var(--ink-2);
 }
-.fig__step-num .of { color: var(--ink-3); font-weight: 550; }
-.fig__step-num .t { color: var(--ink-2); text-transform: none; letter-spacing: 0.01em; font-weight: 600; }
+.fig__step-num .of { color: var(--ink-2); font-weight: 550; }
+.fig__step-num .t { color: var(--ink-2); text-transform: none; letter-spacing: 0.01em; font-weight: 600; font-size: var(--text-2xs-lc); }
 .fig__step-text { color: var(--ink); }
 
 /* ---------- Hero figures ----------
@@ -387,6 +518,19 @@
   mask-image: radial-gradient(120% 110% at 50% 50%, #000 58%, transparent 100%);
 }
 .fig--hero .fig__stage[data-stage="dark"]::after { box-shadow: none; }
+/* A Focus hero: the same shape, but a crisp edge (no feathered mask) and the hairline frame,
+   square below the lens breakpoint. Provisional until the Focus hero kit (FOCUS-PASS Phase 0). */
+.fig--hero .fig__stage[data-stage="focus"] {
+  border-radius: 0;
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+/* A Focus hero on a ground (data-ground: the build reads the module's focusHero `ground:`; the home
+   page sets it by hand): the plate shows it from the first paint, not cream until the module draws it. */
+.fig[data-ground="warm"] { --hero-plate: var(--fk-hero-warm); }
+.fig[data-ground="cool"] { --hero-plate: var(--fk-hero-cool); }
+.fig[data-ground="deep"] { --hero-plate: var(--fk-hero-deep); }
+.fig[data-ground] .fig__stage { background: var(--hero-plate); }
 @media (min-width: 75rem) {
   /* Light theme: a crisp eyepiece with a soft shadow. Dark theme: feathered into the page. */
   .hero--art .fig--hero .fig__stage {
@@ -403,6 +547,9 @@
     box-shadow: var(--lens-shadow);
     pointer-events: none;
   }
+  /* Focus hero lens: a crisp cream disc with the hairline ring, no shadow */
+  .hero--art .fig--hero .fig__stage[data-stage="focus"] { border-radius: 50%; -webkit-mask-image: none; mask-image: none; }
+  .hero--art .hero__art:has(.fig__stage[data-stage="focus"])::before { display: none; }
 }
 
 /* ---------- Widths ---------- */
@@ -488,9 +635,7 @@ html:not(.js) .fig__controls { display: none; }
   position: relative;
   padding: var(--s-4) var(--s-5) var(--s-4);
   background: var(--surface);
-  border: 1px solid var(--rule);
-  border-radius: var(--r-lg);
-  box-shadow: var(--shadow-1);
+  border: 1px solid var(--panel-line);
   font-family: var(--font-body);
   font-size: var(--text-sm);
   line-height: 1.55;
@@ -499,20 +644,22 @@ html:not(.js) .fig__controls { display: none; }
 }
 .info-card.is-open { animation: fade-up var(--dur-3) var(--ease-out); }
 /* Empty state: a quiet one-line hint, top-aligned, no box (never a full-height column). */
-.info-card.is-empty { padding: 0.15rem 0; background: transparent; box-shadow: none; border-color: transparent; }
-.info-card__empty {
+.info-card.is-empty { padding: 0.15rem 0; background: transparent; border-color: transparent; }
+.info-card__empty {   /* the hint under a figure */
   display: flex;
   align-items: flex-start;
   gap: 0.45rem;
   margin: 0;
-  color: var(--ink-3);
+  color: var(--ink-2);
   font-family: var(--font-ui);
   font-size: var(--text-xs);
   line-height: 1.45;
 }
+/* Balanced lines, never a stranded last word or two (stronger than the prose paragraph's own wrap). */
+.info-card .info-card__empty { text-wrap: balance; }
 .info-card__empty svg { width: 1rem; height: 1rem; flex-shrink: 0; margin-top: 0.05rem; color: var(--accent); }
 /* Summary (default) card: a regular card, a little quieter. */
-.info-card.is-summary { background: var(--paper-2); box-shadow: none; }
+.info-card.is-summary { background: var(--panel); }
 .info-card__kicker {
   margin: 0 0 0.25rem;
   font-family: var(--font-ui);
@@ -520,7 +667,7 @@ html:not(.js) .fig__controls { display: none; }
   font-weight: 650;
   letter-spacing: var(--tracking-caps);
   text-transform: uppercase;
-  color: var(--accent);
+  color: var(--ink-2);
 }
 .info-card__title {
   display: flex;
@@ -528,9 +675,8 @@ html:not(.js) .fig__controls { display: none; }
   gap: 0.55rem;
   margin: 0 2rem 0.45rem 0;
   font-family: var(--font-display);
-  font-variation-settings: var(--fraunces-soft);
   font-size: 1.2rem;
-  font-weight: 540;
+  font-weight: 500;
   line-height: 1.25;
   color: var(--ink);
 }
@@ -551,13 +697,25 @@ html:not(.js) .fig__controls { display: none; }
 
 
 /* ---------- No layout shift before mount ----------
-   The build reserves each figure's mounted shape: stage aspect (--fig-aspect[-compact])
-   and the extra height it grows below the stage (--rsv-extra[-c], measured by
-   tools/measure-figures.mjs). Steppers also reserve their controls row and the build
-   pre-renders their step captions. */
+   The build reserves each figure's mounted shape: stage aspect (--fig-aspect[-compact]) and
+   the extra height it grows below the stage (--rsv-extra[-c], measured by
+   tools/measure-figures.mjs at 1440 and 390). A Focus figure also reserves its tablet layout on
+   600–1151 px stages (--rsv-aspect-t, capped at --rsv-hmax-t, where the kit stops scaling it;
+   --rsv-extra-t measured at 768), and caps its compact layout at --rsv-hmax-c the same way. The tablet values apply only before mount: a mounted module
+   sets --fig-aspect itself. Steppers also reserve their controls row and the
+   build pre-renders their step captions. */
 .js .fig:not(.is-mounted):not(.is-failed) { padding-bottom: var(--rsv-extra, 0px); }
+@media (min-width: 40.0625rem) and (max-width: 79.99rem) {
+  .js .fig:not(.is-mounted):not(.is-failed) { padding-bottom: var(--rsv-extra-t, var(--rsv-extra, 0px)); }
+}
 @media (max-width: 40rem) {
   .js .fig:not(.is-mounted):not(.is-failed) { padding-bottom: var(--rsv-extra-c, var(--rsv-extra, 0px)); }
+}
+@container fig (max-width: 599.98px) {
+  .js .fig:not(.is-mounted):not(.is-failed) > .fig__stage { max-height: var(--rsv-hmax-c, none); }
+}
+@container fig (min-width: 600px) and (max-width: 1151.98px) {
+  .js .fig:not(.is-mounted):not(.is-failed) > .fig__stage { aspect-ratio: var(--rsv-aspect-t, var(--fig-aspect, 16 / 9)); max-height: var(--rsv-hmax-t, none); }
 }
 /* An info card will sit beside the stage: give the stage its final (narrower) width now. */
 @container fig (min-width: 900px) {

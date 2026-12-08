@@ -1,0 +1,19 @@
+[
+  { "name": "s1-inject", "actions": [], "wait": 1200 },
+  { "name": "s2-interferon-vs-multiply", "actions": [{ "step": 2, "wait": 600 }], "wait": 1000 },
+  { "name": "s3-lysis", "actions": [{ "step": 3, "wait": 600 }], "wait": 1000 },
+  { "name": "s4-prime-expand", "actions": [{ "step": 4, "wait": 600 }], "wait": 1000 },
+  { "name": "s5-patrol-kill", "actions": [{ "step": 5, "wait": 600 }], "wait": 1000 },
+  { "name": "working-s1-inject", "actions": [{ "click": "Working", "wait": 600 }], "wait": 1000 },
+  { "name": "working-s2-defend", "actions": [{ "click": "Working", "wait": 600 }, { "step": 2, "wait": 600 }], "wait": 1000 },
+  { "name": "working-s3-few-bursts", "actions": [{ "click": "Working", "wait": 600 }, { "step": 3, "wait": 600 }], "wait": 1000 },
+  { "name": "working-s4-weak-priming", "actions": [{ "click": "Working", "wait": 600 }, { "step": 4, "wait": 600 }], "wait": 1000 },
+  { "name": "working-s5-weak-patrol", "actions": [{ "click": "Working", "wait": 600 }, { "step": 5, "wait": 600 }], "wait": 1000 },
+  { "name": "back-s5-to-s3", "actions": [{ "step": 5, "wait": 600 }, { "step": 3, "wait": 600 }], "wait": 1000 },
+  { "name": "back-s3-to-s1", "actions": [{ "step": 3, "wait": 600 }, { "step": 1, "wait": 600 }], "wait": 1000 },
+  { "name": "back-s5-switch-to-working", "actions": [{ "step": 5, "wait": 600 }, { "click": "Working", "wait": 600 }], "wait": 1000 },
+  { "name": "back-working-to-broken-s5", "actions": [{ "click": "Working", "wait": 600 }, { "step": 5, "wait": 600 }, { "click": "Broken (common)", "wait": 600 }, { "step": 5, "wait": 600 }], "wait": 1000 },
+  { "name": "card-s3-surviving-rim", "actions": [{ "step": 3, "wait": 700 }, { "eval": "fig.querySelector('[data-hit=\"surviving-rim\"][tabindex]')?.dispatchEvent(new MouseEvent('click', { bubbles: true }))", "wait": 500 }], "wait": 800 },
+  { "name": "card-s4-dc", "actions": [{ "step": 4, "wait": 700 }, { "eval": "fig.querySelector('[data-hit=\"dc-mature\"][tabindex]')?.dispatchEvent(new MouseEvent('click', { bubbles: true }))", "wait": 500 }], "wait": 800 },
+  { "name": "card-s5-efferent", "actions": [{ "step": 5, "wait": 700 }, { "eval": "fig.querySelector('[data-hit=\"efferent\"][tabindex]')?.dispatchEvent(new MouseEvent('click', { bubbles: true }))", "wait": 500 }], "wait": 800 }
+]

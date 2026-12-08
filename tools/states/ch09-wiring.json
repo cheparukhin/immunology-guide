@@ -1,0 +1,161 @@
+[
+ {
+  "name": "a-normal-no-drug",
+  "actions": [],
+  "wait": 1500
+ },
+ {
+  "name": "b-normal-drug",
+  "actions": [
+   {
+    "click": "Add cetuximab",
+    "wait": 400
+   }
+  ],
+  "wait": 2600
+ },
+ {
+  "name": "c-mutant-no-drug",
+  "actions": [
+   {
+    "click": "Add cetuximab",
+    "wait": 900
+   },
+   {
+    "click": "Mutant",
+    "wait": 600
+   },
+   {
+    "click": "Add cetuximab",
+    "wait": 400
+   }
+  ],
+  "wait": 2600
+ },
+ {
+  "name": "d-mutant-drug",
+  "actions": [
+   {
+    "click": "Add cetuximab",
+    "wait": 1200
+   },
+   {
+    "click": "Mutant",
+    "wait": 400
+   }
+  ],
+  "wait": 2600
+ },
+ {
+  "name": "back-d-to-b-kras-normal-again",
+  "actions": [
+   {
+    "click": "Add cetuximab",
+    "wait": 1200
+   },
+   {
+    "click": "Mutant",
+    "wait": 1200
+   },
+   {
+    "click": "Normal",
+    "wait": 400
+   }
+  ],
+  "wait": 2600
+ },
+ {
+  "name": "back-b-to-a-drug-off",
+  "actions": [
+   {
+    "click": "Add cetuximab",
+    "wait": 1200
+   },
+   {
+    "click": "Add cetuximab",
+    "wait": 400
+   }
+  ],
+  "wait": 2600
+ },
+ {
+  "name": "a-relay-named",
+  "actions": [
+   {
+    "eval": "(fig.querySelector(\"[data-hit='relay'][tabindex]\") || fig.querySelector('[data-hit]')).dispatchEvent(new MouseEvent('click',{bubbles:true}))",
+    "wait": 400
+   }
+  ],
+  "wait": 500
+ },
+ {
+  "name": "b-identify-drug",
+  "actions": [
+   {
+    "click": "Add cetuximab",
+    "wait": 2600
+   },
+   {
+    "eval": "fig.querySelector(\"[data-hit='drug'][tabindex]\")?.dispatchEvent(new MouseEvent('click',{bubbles:true}))",
+    "wait": 400
+   }
+  ],
+  "wait": 500
+ },
+ {
+  "name": "b-identify-mouse-tips",
+  "actions": [
+   {
+    "click": "Add cetuximab",
+    "wait": 2600
+   },
+   {
+    "eval": "fig.querySelector(\"[data-hit='mouse'][tabindex]\")?.dispatchEvent(new MouseEvent('click',{bubbles:true}))",
+    "wait": 400
+   }
+  ],
+  "wait": 500
+ },
+ {
+  "name": "d-identify-mutation",
+  "actions": [
+   {
+    "click": "Add cetuximab",
+    "wait": 1200
+   },
+   {
+    "click": "Mutant",
+    "wait": 2600
+   },
+   {
+    "eval": "fig.querySelector(\"[data-hit='mutation'][tabindex]\")?.dispatchEvent(new MouseEvent('click',{bubbles:true}))",
+    "wait": 400
+   }
+  ],
+  "wait": 500
+ },
+ {
+  "name": "a-key-name-kinase",
+  "actions": [
+   {
+    "eval": "fig.querySelector(\"[data-hit='kin'][tabindex]\")?.focus()",
+    "wait": 200
+   },
+   {
+    "key": "Enter",
+    "wait": 300
+   }
+  ],
+  "wait": 700
+ },
+ {
+  "name": "a-identify-gene",
+  "actions": [
+   {
+    "eval": "fig.querySelector(\"[data-hit='gene'][tabindex]\")?.dispatchEvent(new MouseEvent('click',{bubbles:true}))",
+    "wait": 400
+   }
+  ],
+  "wait": 500
+ }
+]

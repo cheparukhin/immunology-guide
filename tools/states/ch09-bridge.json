@@ -1,0 +1,64 @@
+[
+ { "name": "none", "actions": [], "wait": 1200 },
+ { "name": "none-class1-lost", "actions": [
+   { "click": "Tumor loses MHC class I", "wait": 600 }
+ ], "wait": 1200 },
+ { "name": "antibody", "actions": [
+   { "click": "Antibody-based (e.g., blinatumomab, tarlatamab)", "wait": 600 }
+ ], "wait": 1200 },
+ { "name": "antibody-class1-lost", "actions": [
+   { "click": "Antibody-based (e.g., blinatumomab, tarlatamab)", "wait": 600 },
+   { "click": "Tumor loses MHC class I", "wait": 600 }
+ ], "wait": 1200 },
+ { "name": "tcr", "actions": [
+   { "click": "TCR-based (tebentafusp)", "wait": 600 }
+ ], "wait": 1200 },
+ { "name": "tcr-class1-lost", "actions": [
+   { "click": "TCR-based (tebentafusp)", "wait": 600 },
+   { "click": "Tumor loses MHC class I", "wait": 600 }
+ ], "wait": 1200 },
+ { "name": "tcr-other-hla", "actions": [
+   { "click": "TCR-based (tebentafusp)", "wait": 600 },
+   { "click": "What if the patient has a different HLA type?", "wait": 600 }
+ ], "wait": 1200 },
+ { "name": "tcr-other-hla-class1-lost", "actions": [
+   { "click": "TCR-based (tebentafusp)", "wait": 600 },
+   { "click": "What if the patient has a different HLA type?", "wait": 600 },
+   { "click": "Tumor loses MHC class I", "wait": 600 }
+ ], "wait": 1200 },
+ { "name": "back-tcr-other-hla-to-a0201", "actions": [
+   { "click": "TCR-based (tebentafusp)", "wait": 600 },
+   { "click": "What if the patient has a different HLA type?", "wait": 600 },
+   { "click": "Back to HLA-A*02:01", "wait": 600 }
+ ], "wait": 1200 },
+ { "name": "back-tcr-other-hla-via-antibody-to-tcr", "actions": [
+   { "click": "TCR-based (tebentafusp)", "wait": 600 },
+   { "click": "What if the patient has a different HLA type?", "wait": 600 },
+   { "click": "Antibody-based (e.g., blinatumomab, tarlatamab)", "wait": 600 },
+   { "click": "TCR-based (tebentafusp)", "wait": 600 }
+ ], "wait": 1200 },
+ { "name": "back-class1-restored", "actions": [
+   { "click": "Tumor loses MHC class I", "wait": 600 },
+   { "click": "Tumor loses MHC class I", "wait": 600 }
+ ], "wait": 1200 },
+ { "name": "back-antibody-to-none", "actions": [
+   { "click": "Antibody-based (e.g., blinatumomab, tarlatamab)", "wait": 600 },
+   { "click": "None", "wait": 600 }
+ ], "wait": 1200 },
+ { "name": "antibody-replay", "actions": [
+   { "click": "Antibody-based (e.g., blinatumomab, tarlatamab)", "wait": 600 },
+   { "click": "Replay", "wait": 600 }
+ ], "wait": 1200 },
+ { "name": "identify-engager", "actions": [
+   { "click": "Antibody-based (e.g., blinatumomab, tarlatamab)", "wait": 600 },
+   { "eval": "fig.querySelector('.fk-loupe [data-hit=\"abEngager\"], .fk-magnifier [data-hit=\"abEngager\"]')?.dispatchEvent(new MouseEvent('click', { bubbles: true }))", "wait": 400 }
+ ], "wait": 800 },
+ { "name": "identify-tebentafusp", "actions": [
+   { "click": "TCR-based (tebentafusp)", "wait": 600 },
+   { "eval": "fig.querySelector('.fk-loupe [data-hit=\"tcrEngager\"], .fk-magnifier [data-hit=\"tcrEngager\"]')?.dispatchEvent(new MouseEvent('click', { bubbles: true }))", "wait": 400 }
+ ], "wait": 800 },
+ { "name": "hand-bridge-antibody", "actions": [
+   { "click": "Antibody-based (e.g., blinatumomab, tarlatamab)", "wait": 500 },
+   { "eval": "const h = fig.querySelector('.br-hand-wrap'); if (h) { h.focus(); h.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })); h.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })); }", "wait": 500 }
+ ], "wait": 800 }
+]

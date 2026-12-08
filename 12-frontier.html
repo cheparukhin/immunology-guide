@@ -6,7 +6,7 @@
   <title>Resistance and New Directions · Self &amp; Other</title>
   <meta name="description" content="Why immunotherapy cures some people and does nothing for others, and what researchers are trying next.">
   <meta name="color-scheme" content="light dark">
-  <meta name="theme-color" content="#FAF7F2" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#FCF7EE" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#0E121B" media="(prefers-color-scheme: dark)">
   <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
   <link rel="icon" href="assets/img/favicon-32.png" type="image/png" sizes="32x32">
@@ -20,11 +20,12 @@
   <meta property="og:image" content="https://cheparukhin.github.io/immunology-guide/assets/img/share-card.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Self &amp; Other: glowing immune cells under the microscope. An illustrated guide to the immune system and cancer immunotherapy.">
+  <meta property="og:image:alt" content="Self &amp; Other: killer T cells checking body cells, one of which is a cancer cell. An illustrated guide to the immune system and cancer immunotherapy.">
   <meta name="twitter:card" content="summary_large_image">
   <script>(function(){var d=document.documentElement;if(location.protocol!=='file:')d.classList.add('js');try{var t=localStorage.getItem('so-theme');if(t==='light'||t==='dark')d.setAttribute('data-theme',t);}catch(e){}})();</script>
   <link rel="preload" href="assets/fonts/source-serif-4-latin-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="assets/fonts/fraunces-latin-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/source-serif-4-latin-italic.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/jost-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="assets/css/fonts.css">
   <link rel="stylesheet" href="assets/css/tokens.css">
   <link rel="stylesheet" href="assets/css/base.css">
@@ -55,20 +56,16 @@
     <article class="chapter">
       <header class="hero hero--art">
         <div class="hero__inner">
-          <p class="hero__kicker"><span class="part">Part III · Immunotherapy</span></p>
-          <div class="hero__heading">
-            <span class="hero__num" aria-hidden="true">12</span>
-            <p class="hero__label">Chapter 12</p>
-            <h1 class="hero__title" style="--title-longest: 10;">Resistance and New Directions</h1>
-          </div>
+          <p class="hero__kicker"><span class="part">Part III · Immunotherapy</span><span class="dot" aria-hidden="true"></span><span class="chapter">Chapter 12</span></p>
+          <h1 class="hero__title" style="--title-longest: 10;">Resistance and New Directions</h1>
           <p class="hero__dek">Why immunotherapy cures some people and does nothing for others, and what researchers are trying next.</p>
           <p class="hero__meta">
             <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>27 min read</span>
             <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3.5" y="5" width="17" height="14" rx="2.5"/><circle cx="9" cy="11" r="2.2"/><path d="M20.5 15.5l-5-4.5-7.5 8"/></svg>4 interactive figures</span>
           </p>
           <div class="hero__art">
-            <figure class="fig fig--hero" data-figure="ch12-hero" data-stage="dark" aria-hidden="true">
-              <div class="fig__stage" data-stage="dark"></div>
+            <figure class="fig fig--hero" data-figure="ch12-hero" data-stage="focus" data-ground="warm" aria-hidden="true">
+              <div class="fig__stage" data-stage="focus"></div>
             </figure>
           </div>
         </div>
@@ -106,12 +103,12 @@
         <p><strong>Losing MHC class I is common, but not always decisive.</strong> In melanoma, about 30% of non-responders’ tumors had lost one of their two copies of the B2M gene, against about 10% of responders’, and only non-responders’ tumors had lost both copies, which removes MHC class I from the surface entirely.⁠<sup class="cite"><a href="#src-5" id="ref-5" aria-label="Source 5">5</a></sup> Yet in mismatch-repair-deficient cancers, 20 of 21 tumors that had lost B2M still responded to checkpoint blockade. The likely reason is <a class="term" id="term-gamma-delta-t-cell" data-term="gamma-delta-t-cell" href="glossary.html#gamma-delta-t-cell">γδ (gamma-delta) T cells</a>, a minor subset of T cells whose receptors are built from two chains, γ and δ, that differ from those of conventional T cells. They recognize stressed cells without needing MHC class I, and they express PD-1 too, so the drugs release their brake as well.⁠<sup class="cite"><a href="#src-6" id="ref-6" aria-label="Source 6">6</a></sup></p>
         <p><strong>Some resistance comes from <a class="term" id="term-driver-mutation" data-term="driver-mutation" href="glossary.html#driver-mutation">driver mutations</a>, the mutations that make a cell cancerous.</strong> Lung cancers that have lost a gene called STK11 often lack PD-L1 and respond poorly to PD-1 blockade even when they carry many mutations, and melanomas that lose the tumor suppressor PTEN resist T-cell infiltration (Chapter 7).⁠<sup class="cite"><a href="#src-7" id="ref-7" aria-label="Source 7">7</a><span class="sep">,</span><a href="#src-8" id="ref-8" aria-label="Source 8">8</a></sup></p>
         <p><strong>The patient matters too.</strong> People inherit two versions, or <a class="term" id="term-allele" data-term="allele" href="glossary.html#allele">alleles</a>, of each <a class="term" id="term-hla" data-term="hla" href="glossary.html#hla">HLA</a> gene, one from each parent, and these determine which peptides their cells can present. Among 1,535 patients treated with checkpoint inhibitors, those whose two alleles differed at every HLA class I gene survived longer than those with an identical pair at one or more, plausibly because two different alleles present a wider range of peptides.⁠<sup class="cite"><a href="#src-9" id="ref-9" aria-label="Source 9">9</a></sup> The patient’s gut bacteria also appear to matter, and antibiotic use has been linked to worse outcomes.</p>
-        <figure class="fig fig--wide" id="fig-12-1" data-figure="ch12-resistance" data-stage="dark" data-kind="explorer" style="--fig-aspect: 1.7849; --fig-aspect-compact: 0.7304; --rsv-extra: 244px; --rsv-extra-c: 193px;" aria-labelledby="fig-12-1-title" aria-describedby="fig-12-1-desc">
+        <figure class="fig fig--wide" id="fig-12-1" data-figure="ch12-resistance" data-stage="focus" data-kind="explorer" style="--fig-aspect: 1.8; --fig-aspect-compact: 0.4271; --rsv-aspect-t: 0.7895; --rsv-hmax-t: 1140px; --rsv-hmax-c: 1152px; --rsv-extra: 327px; --rsv-extra-c: 282px; --rsv-extra-t: 432px;" aria-labelledby="fig-12-1-title" aria-describedby="fig-12-1-desc">
           <header class="fig__head">
             <span class="fig__label">Figure 12.1</span>
             <span class="fig__title" id="fig-12-1-title">Where the cycle breaks</span>
           </header>
-          <div class="fig__stage" data-stage="dark">
+          <div class="fig__stage" data-stage="focus">
             <div class="fig__fallback" id="fig-12-1-desc">
               <p><span class="fig__fallback-note">Interactive figure unavailable · description</span>A small wheel shows the seven steps of the cancer-immunity cycle beside a close-up scene. Choosing a resistance mechanism — such as loss of MHC class I, loss of interferon signaling, T cells excluded by stroma, or too little priming — marks the step it breaks and shows it at cell level. Adding an anti-PD-1 antibody fixes the case where the PD-L1 brake is the main problem, but helps little or not at all in the others.</p>
             </div>
@@ -124,7 +121,7 @@
               "number": "12.1",
               "title": "Where the cycle breaks",
               "kind": "explorer",
-              "stage": "dark",
+              "stage": "focus",
               "steps": [
                 {
                   "title": "",
@@ -153,8 +150,8 @@
                 },
                 {
                   "title": "",
-                  "html": "Without activated dendritic cells, too few T cells are primed in the first place, and where suppressor cells crowd the tumor, they inhibit T cells by mechanisms unrelated to PD-1. Releasing one brake helps a little at most.",
-                  "text": "Without activated dendritic cells, too few T cells are primed in the first place, and where suppressor cells crowd the tumor, they inhibit T cells by mechanisms unrelated to PD-1. Releasing one brake helps a little at most."
+                  "html": "Without activated dendritic cells, too few T cells are primed in the first place, and where suppressor cells crowd the tumor, they inhibit T cells mostly by mechanisms PD-1 blockade does not touch. Releasing one brake helps a little at most.",
+                  "text": "Without activated dendritic cells, too few T cells are primed in the first place, and where suppressor cells crowd the tumor, they inhibit T cells mostly by mechanisms PD-1 blockade does not touch. Releasing one brake helps a little at most."
                 },
                 {
                   "title": "",
@@ -209,14 +206,14 @@
           <li><strong>Uncontrolled trials mislead.</strong> In a randomized trial, chance decides who gets the new drug, so the groups are comparable. Without a comparison group, responses caused by the PD-1 blocker itself, or by patients who were doing well anyway, are easily credited to the drug added to it.</li>
           <li><strong>Biology has redundancy.</strong> When one escape route is blocked, a tumor may come to rely on another.</li>
         </ul>
-        <figure class="fig fig--wide" id="fig-12-2" data-figure="ch12-combinations" data-stage="dark" data-kind="simulation" style="--fig-aspect: 1.6415; --fig-aspect-compact: 0.3359; --rsv-extra: 264px; --rsv-extra-c: 489px;" aria-labelledby="fig-12-2-title" aria-describedby="fig-12-2-desc">
+        <figure class="fig fig--wide" id="fig-12-2" data-figure="ch12-combinations" data-stage="focus" data-kind="simulation" style="--fig-aspect: 1.7143; --fig-aspect-compact: 0.3306; --rsv-aspect-t: 0.7177; --rsv-hmax-t: 1254px; --rsv-hmax-c: 1488px; --rsv-extra: 592px; --rsv-extra-c: 882px; --rsv-extra-t: 800px;" aria-labelledby="fig-12-2-title" aria-describedby="fig-12-2-desc">
           <header class="fig__head">
             <span class="fig__label">Figure 12.2</span>
             <span class="fig__title" id="fig-12-2-title">Fix the cycle</span>
           </header>
-          <div class="fig__stage" data-stage="dark">
+          <div class="fig__stage" data-stage="focus">
             <div class="fig__fallback" id="fig-12-2-desc">
-              <p><span class="fig__fallback-note">Interactive figure unavailable · description</span>An interactive teaching model of the seven-step cancer-immunity cycle. The reader chooses a tumor type — inflamed but braked, excluded, desert (cold), or inflamed but hidden by MHC loss — and adds up to three treatments. Each treatment strengthens, skips or replaces particular steps and adds side effects; three of the four types can reach a strong response with the right pairing, while the excluded tumor never fully does, and cards summarize what real trials found.</p>
+              <p><span class="fig__fallback-note">Interactive figure unavailable · description</span>An interactive teaching model of the seven-step cancer-immunity cycle. The reader chooses a tumor type — inflamed but braked, excluded, desert, or inflamed but hidden by MHC loss — and adds up to three treatments. Each treatment strengthens, skips or replaces particular steps and adds side effects; three of the four types can reach a strong response with the right pairing, while the excluded tumor never fully does, and cards summarize what real trials found.</p>
             </div>
           </div>
           <div class="fig__controls"></div>
@@ -227,7 +224,7 @@
               "number": "12.2",
               "title": "Fix the cycle",
               "kind": "simulation",
-              "stage": "dark"
+              "stage": "focus"
             }
           </script>
         </figure>
@@ -271,34 +268,34 @@
         <p>In the SWOG S1801 trial, 313 people with operable advanced melanoma all received 18 doses of pembrolizumab; in one group, three of those doses came before surgery. Two years later, 72% of that group were <a class="term" id="term-event-free-survival" data-term="event-free-survival" href="glossary.html#event-free-survival">event-free</a> (alive, with no relapse and no complication that stopped treatment or surgery), against 49% of those treated only after surgery.⁠<sup class="cite"><a href="#src-16" id="ref-16" aria-label="Source 16">16</a></sup> (Event-free survival is a surrogate for survival; see <a href="08-checkpoints.html">Chapter 8</a>.) Because only the order differed, S1801 is the cleanest test of timing.</p>
         <p>The phase 3 NADINA trial, with 423 patients, compared two doses of ipilimumab plus nivolumab before surgery with standard nivolumab after it: at one year, 84% versus 57% were event-free. In the before-surgery group, the 59% whose tumors held little or no viable cancer at surgery, a major <a class="term" id="term-pathologic-response" data-term="pathologic-response" href="glossary.html#pathologic-response">pathologic response</a>, were spared further drug treatment.⁠<sup class="cite"><a href="#src-17" id="ref-17" aria-label="Source 17">17</a></sup> Because NADINA changed the drugs as well as the timing, it does not isolate the effect of order; it shows how much a stronger treatment before surgery can achieve, and that the result at surgery can decide what follows. For both trials, the tumor-as-vaccine idea is the leading explanation, not a proven one.</p>
         <p>In lung cancer, the CheckMate 816 trial found that adding nivolumab to chemotherapy before surgery raised five-year survival from 55% to 65%,⁠<sup class="cite"><a href="#src-18" id="ref-18" aria-label="Source 18">18</a></sup> and similar approaches are now approved for some lung and head and neck cancers.⁠<sup class="cite"><a href="#src-19" id="ref-19" aria-label="Source 19">19</a></sup></p>
-        <figure class="fig fig--wide" id="fig-12-3" data-figure="ch12-neoadjuvant" data-stage="dark" data-kind="stepper" data-stepper style="--fig-aspect: 1.5336; --fig-aspect-compact: 0.6006; --rsv-extra: 35px; --rsv-extra-c: 28px;" aria-labelledby="fig-12-3-title" aria-describedby="fig-12-3-desc">
+        <figure class="fig fig--wide" id="fig-12-3" data-figure="ch12-neoadjuvant" data-stage="focus" data-kind="stepper" data-stepper style="--fig-aspect: 1.4545; --fig-aspect-compact: 0.3702; --rsv-aspect-t: 1.2766; --rsv-hmax-t: 705px; --rsv-hmax-c: 1329px;" aria-labelledby="fig-12-3-title" aria-describedby="fig-12-3-desc">
           <header class="fig__head">
             <span class="fig__label">Figure 12.3</span>
             <span class="fig__title" id="fig-12-3-title">Before or after surgery?</span>
           </header>
-          <div class="fig__stage" data-stage="dark">
+          <div class="fig__stage" data-stage="focus">
             <div class="fig__fallback" id="fig-12-3-desc">
-              <p><span class="fig__fallback-note">Interactive figure unavailable · description</span>Two side-by-side scenarios show the same immunotherapy given after or before surgery. When the tumor is still in place, it supplies antigens that prime more kinds of T-cell clone, which then find and destroy hidden micrometastases; when surgery comes first, fewer clones are primed and some micrometastases survive to cause a relapse.</p>
+              <p><span class="fig__fallback-note">Interactive figure unavailable · description</span>Two patients receive the same immunotherapy, one after surgery and one before it. When the tumor is still in place, it keeps supplying antigens that prime more kinds of T-cell clone, which find and destroy hidden micrometastases. When surgery comes first, fewer clones are primed and the micrometastases they cannot recognize may grow back. A last option shows a different cancer treated with the drug alone.</p>
             </div>
           </div>
           <div class="fig__controls"></div>
           <figcaption class="fig__caption">
             <div class="fig__steps" data-prerender>
               <div class="fig__step is-active"><span class="fig__step-num">Step 1 <span class="of">of 6</span></span><p class="fig__step-text">Two patients have the same melanoma: a visible tumor, and micrometastases, a few cancer cells that have already spread elsewhere but are too few for any scan to detect. Both will receive the same drug; only the order of drug and surgery differs.</p></div>
-              <div class="fig__step" aria-hidden="true"><span class="fig__step-num">Step 2 <span class="of">of 6</span></span><p class="fig__step-text">After surgery (adjuvant): surgeons remove the tumor first, and with it the main source of tumor antigens. When the drug arrives, there is much less antigen left to prime T cells.</p></div>
+              <div class="fig__step" aria-hidden="true"><span class="fig__step-num">Step 2 <span class="of">of 6</span></span><p class="fig__step-text">After surgery (adjuvant): surgeons remove the tumor first, and with it the main source of tumor antigens. Surgery often takes the nearest lymph nodes too. When the drug arrives, there is much less antigen left to prime T cells.</p></div>
               <div class="fig__step" aria-hidden="true"><span class="fig__step-num">Step 3 <span class="of">of 6</span></span><p class="fig__step-text">Before surgery (neoadjuvant): the drug arrives while the tumor is still in place. Dendritic cells keep carrying its antigens to the lymph node, so the tumor acts as a vaccine; this is the leading explanation for why timing matters.</p></div>
               <div class="fig__step" aria-hidden="true"><span class="fig__step-num">Step 4 <span class="of">of 6</span></span><p class="fig__step-text">While antigen keeps arriving, more kinds of T-cell clone are primed and expand. In a pilot trial, giving the drugs before rather than after surgery expanded more of the tumor’s T-cell clones.</p></div>
               <div class="fig__step" aria-hidden="true"><span class="fig__step-num">Step 5 <span class="of">of 6</span></span><p class="fig__step-text">T cells circulate in the blood. A broader set of clones is more likely to find the hidden micrometastases, including ones that present different neoantigens.</p></div>
               <div class="fig__step" aria-hidden="true"><span class="fig__step-num">Step 6 <span class="of">of 6</span></span><p class="fig__step-text">The neoadjuvant patient now has surgery, and a pathologist measures how much viable cancer is left: here, almost none. Not every adjuvant patient relapses, and not every neoadjuvant patient is cured, but in trials, treatment before surgery has improved the odds.</p></div>
             </div>
-          </figcaption>
+            <p>Sometimes there is no surgery at all. Twelve people with a rare type of rectal cancer — mismatch-repair deficient (MSI-high) — received six months of dostarlimab, an antibody that blocks the PD-1 brake. In all twelve who had completed treatment, the tumor vanished from scans, endoscopy and biopsies. None had needed the radiation, chemotherapy and surgery that normally follow. Such tumors are a small minority of rectal cancers; most rectal tumors do not respond to PD-1 blockade alone.</p></figcaption>
           <script type="application/json" class="fig-data">
             {
               "id": "ch12-neoadjuvant",
               "number": "12.3",
               "title": "Before or after surgery?",
               "kind": "stepper",
-              "stage": "dark",
+              "stage": "focus",
               "steps": [
                 {
                   "title": "",
@@ -307,8 +304,8 @@
                 },
                 {
                   "title": "",
-                  "html": "After surgery (adjuvant): surgeons remove the tumor first, and with it the main source of tumor antigens. When the drug arrives, there is much less antigen left to prime T cells.",
-                  "text": "After surgery (adjuvant): surgeons remove the tumor first, and with it the main source of tumor antigens. When the drug arrives, there is much less antigen left to prime T cells."
+                  "html": "After surgery (adjuvant): surgeons remove the tumor first, and with it the main source of tumor antigens. Surgery often takes the nearest lymph nodes too. When the drug arrives, there is much less antigen left to prime T cells.",
+                  "text": "After surgery (adjuvant): surgeons remove the tumor first, and with it the main source of tumor antigens. Surgery often takes the nearest lymph nodes too. When the drug arrives, there is much less antigen left to prime T cells."
                 },
                 {
                   "title": "",
@@ -378,14 +375,14 @@
         <p>The most advanced is <a class="term" id="term-ctdna" data-term="ctdna" href="glossary.html#ctdna">circulating tumor DNA (ctDNA)</a>. Dying cells release DNA fragments into the blood, and a tumor’s fragments carry its mutations, so a sensitive test, a <a class="term" id="term-liquid-biopsy" data-term="liquid-biopsy" href="glossary.html#liquid-biopsy">liquid biopsy</a>, can detect them and reveal <a class="term" id="term-minimal-residual-disease" data-term="minimal-residual-disease" href="glossary.html#minimal-residual-disease">minimal residual disease</a>: cancer left after surgery in amounts too small for any scan.</p>
         <p>The IMvigor011 trial applied this in bladder cancer, testing patients’ blood repeatedly for up to a year after surgery. The 250 who turned ctDNA-positive were randomly assigned to atezolizumab (Tecentriq), an anti-PD-L1 antibody, or a placebo; with the drug, median survival rose from 21 to 33 months. Another 357 people stayed ctDNA-negative throughout and received no immunotherapy; 88% were still disease-free two years later.⁠<sup class="cite"><a href="#src-31" id="ref-31" aria-label="Source 31">31</a></sup> The test identified people who benefited from the drug, and most of those who stayed ctDNA-negative did well without it, though the trial did not test whether they would have done better with it. In May 2026, the US FDA approved this approach, so a ctDNA test now decides who receives this immunotherapy.⁠<sup class="cite"><a href="#src-32" id="ref-32" aria-label="Source 32">32</a></sup></p>
         <p>Artificial intelligence is the other main approach. Algorithms that analyze pathology slides, scans and sequencing data look promising at predicting response in past patients, but few have been validated in prospective trials, and most neoantigens predicted by computer turn out not to be recognized by T cells (<a href="11-vaccines.html">Chapter 11</a>).</p>
-        <figure class="fig fig--wide" id="fig-12-4" data-figure="ch12-ctdna" data-stage="light" data-kind="chart" style="--fig-aspect: 1.256; --fig-aspect-compact: 0.2182; --rsv-extra: 245px; --rsv-extra-c: 382px;" aria-labelledby="fig-12-4-title" aria-describedby="fig-12-4-desc">
+        <figure class="fig fig--wide" id="fig-12-4" data-figure="ch12-ctdna" data-stage="focus" data-kind="chart" style="--fig-aspect: 1.3458; --fig-aspect-compact: 0.2504; --rsv-aspect-t: 0.531; --rsv-hmax-t: 1695px; --rsv-hmax-c: 1965px; --rsv-extra: 362px; --rsv-extra-c: 680px; --rsv-extra-t: 441px;" aria-labelledby="fig-12-4-title" aria-describedby="fig-12-4-desc">
           <header class="fig__head">
             <span class="fig__label">Figure 12.4</span>
             <span class="fig__title" id="fig-12-4-title">Tumor DNA in the blood</span>
           </header>
-          <div class="fig__stage" data-stage="light">
+          <div class="fig__stage" data-stage="focus">
             <div class="fig__fallback" id="fig-12-4-desc">
-              <p><span class="fig__fallback-note">Interactive figure unavailable · description</span>A chart follows the amount of cancer in the body over two years, with two thresholds: a higher one for what scans can see and a lower one for what a blood test for tumor DNA can detect. In the scenarios, the blood test reveals leftover cancer or relapse months before scans do, and stays negative when treatment succeeds, though every test has a detection limit. Two cards summarize real trials in bladder and lung cancer that used these blood tests.</p>
+              <p><span class="fig__fallback-note">Interactive figure unavailable · description</span>A chart follows the amount of cancer in the body over two years, with two thresholds: a higher one for what scans can see and a lower one for what a blood test for tumor DNA can detect. In the scenarios, the blood test reveals leftover cancer or relapse months before scans do, and stays negative when treatment succeeds, though every test has a detection limit. Two trials at the foot summarize real results in bladder and lung cancer that used these blood tests.</p>
             </div>
           </div>
           <div class="fig__controls"></div>
@@ -396,7 +393,7 @@
               "number": "12.4",
               "title": "Tumor DNA in the blood",
               "kind": "chart",
-              "stage": "light",
+              "stage": "focus",
               "steps": [
                 {
                   "title": "",
@@ -647,7 +644,7 @@
             <li id="src-53"><span class="src-num">53</span>US Food and Drug Administration. OPDIVO (nivolumab) prescribing information, BLA 125554 (recommended flat dosage for most single-agent indications: 240 mg every 2 weeks or 480 mg every 4 weeks). <a href="https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&amp;ApplNo=125554">https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&amp;ApplNo=125554</a> <a class="src-up" href="#ref-53" aria-label="Back to where source 53 is first cited">↩</a></li>
           </ol>
         </details>
-        <nav class="pager is-wide" aria-label="Chapters">
+        <nav class="pager" aria-label="Chapters">
           <a class="pager__card pager__card--prev" href="11-vaccines.html" rel="prev">
             <span class="pager__dir"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Previous</span>
             <span class="pager__num">Chapter 11</span>

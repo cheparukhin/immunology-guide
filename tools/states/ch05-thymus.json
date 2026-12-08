@@ -1,0 +1,15 @@
+[
+  {"name": "step1", "actions": [], "wait": 1200},
+  {"name": "step2-neglect", "actions": [{"step": 2}], "wait": 1500},
+  {"name": "step3-positive", "actions": [{"step": 3}], "wait": 1500},
+  {"name": "step4-negative", "actions": [{"step": 4}], "wait": 1500},
+  {"name": "step5-medulla-aire", "actions": [{"step": 5}], "wait": 1500},
+  {"name": "step6-before-run", "actions": [{"step": 6, "wait": 1200}], "wait": 1200},
+  {"name": "run-1000", "actions": [{"step": 6, "wait": 1200}, {"click": "Run the thymus", "wait": 800}], "wait": 1500},
+  {"name": "run-aire-off", "actions": [{"step": 6, "wait": 1200}, {"click": "AIRE on", "wait": 800}, {"click": "Run the thymus", "wait": 800}], "wait": 1500},
+  {"name": "run-then-aire-off", "actions": [{"step": 6, "wait": 1200}, {"click": "Run the thymus", "wait": 800}, {"click": "AIRE on", "wait": 900}], "wait": 1500},
+  {"name": "name-tcr", "actions": [{"eval": "fig.querySelector('[data-fk-name][aria-label=\"T-cell receptor\"]').dispatchEvent(new MouseEvent('click', { bubbles: true }))"}], "wait": 1000},
+  {"name": "step3-name-zone", "actions": [{"step": 3, "wait": 1200}, {"eval": "fig.querySelector('.fk-dial-zone[data-zone=\"weak\"]').dispatchEvent(new MouseEvent('click', { bubbles: true }))"}], "wait": 1000},
+  {"name": "step5-name-aire", "actions": [{"step": 5, "wait": 1200}, {"eval": "fig.querySelector('[data-fk-name][aria-label=\"AIRE\"]').dispatchEvent(new MouseEvent('click', { bubbles: true }))"}], "wait": 1000},
+  {"name": "step5-name-cd4", "actions": [{"step": 5, "wait": 1200}, {"eval": "fig.querySelector('[data-fk-name][aria-label=\"CD4\"]').dispatchEvent(new MouseEvent('click', { bubbles: true }))"}], "wait": 1000}
+]

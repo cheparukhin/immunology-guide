@@ -1,15 +1,15 @@
 # Shared figure components: API docs
 
-Each platform task that builds a shared component in `assets/js/figures/shared/` publishes its API here, one file per component:
+The modules in `assets/js/figures/shared/`, one doc per component. Drawing for Focus figures is shared through the kit (`assets/js/focus/README.md`), so the last column says what a Focus figure uses:
 
-| File | Component | Owner |
+| File | Component | In a Focus figure |
 |---|---|---|
-| `chart.md` | `shared/chart.js` (scales, axes, lines, bars, bands, thresholds, rows, cursor) | P3 |
-| `unit-grid.md` | `shared/unit-grid.js` | P3 |
-| `cell-actions.md` | `shared/cell-actions.js` (stepper-safe dock / recognize / kill / divide / emit …) | P4 |
-| `agents.md` | `shared/agents.js` (canvas crowds) | P4 |
-| `activity-meter.md` | `shared/activity-meter.js` | P4 |
-| `synapse.md` | `shared/synapse.js` | P4 |
-| `cycle-wheel.md` | `shared/cycle-wheel.js` + `shared/cycle-data.js` | P5 |
+| `chart.md` | `shared/chart.js` (scales, axes, lines, bars, bands, thresholds, rows, cursor) | used as is, on the plate |
+| `unit-grid.md` | `shared/unit-grid.js` | charts use it; illustrated figures count with the kit's `tally` |
+| `cell-actions.md` | `shared/cell-actions.js` (stepper-safe dock / recognize / kill / divide / emit …) | its grammar (FIGURE-AUDIT §4 rule 6), built from kit cells and the kit's motion (`move`, `fade`, `EASE`) |
+| `agents.md` | `shared/agents.js` (canvas crowds) | its seeded helpers (`rng`, `fixedStep`, `rateToP`, `spatialHash`, `walk`, `relax`); crowds are drawn with the kit's `crowd()` |
+| `activity-meter.md` | `shared/activity-meter.js` | the kit's `bar` and `dial` |
+| `synapse.md` | `shared/synapse.js` | the kit's molecules, placed `SYN.gap` apart |
+| `cycle-data.md` | `shared/cycle-data.js` (the cancer-immunity cycle's steps, therapies and status strings) | used as is (its STATUS strings are the single source); the wheel is drawn with the kit |
 
-Conventions for these docs: exact signatures first, then a minimal example (≤ 15 lines) that runs inside a figure `mount(fig, ctx)`, then stepper-safety notes, theme handling (light vs dark stage) and reduced-motion behavior. The `ctx` / `ctx.ui` API itself is documented in `docs/FIGURES.md` (owned by the foundation).
+Each doc gives exact signatures first, then a minimal example (15 lines at most) that runs inside a figure's `mount(fig, ctx)`, then stepper-safety notes, theme handling (light or dark stage) and reduced-motion behavior. The `ctx` and `ctx.ui` API is in `docs/FIGURES.md`.

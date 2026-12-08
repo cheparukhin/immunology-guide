@@ -2,7 +2,7 @@
 // Generate the site's raster images from the live site (dev-only; re-run after a
 // brand or home-hero change):
 //   assets/img/share-card.jpg        1200×630 Open Graph / Twitter card (the home hero; JPEG ≈ 100 KB,
-//                                    a PNG of this glowing scene is ~1 MB)
+//                                    a PNG of this scene is far larger)
 //   assets/img/favicon-32.png        32×32 PNG favicon (from assets/img/favicon.svg)
 //   assets/img/apple-touch-icon.png  180×180 home-screen icon (full bleed; iOS rounds it)
 //
@@ -10,7 +10,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { chromium } from 'playwright';
+import { launchChromium } from './lib/browser.mjs';
 import { startServer } from './lib/server.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -20,7 +20,7 @@ const wait = Number(argv[argv.indexOf('--wait') + 1]) || 1500;
 fs.mkdirSync(OUT, { recursive: true });
 
 const server = await startServer(ROOT);
-const browser = await chromium.launch();
+const browser = await launchChromium();
 try {
   // ---- Share card: the home hero, full bleed, title + tagline, no chrome.
   const ctx = await browser.newContext({ viewport: { width: 1200, height: 630 }, deviceScaleFactor: 1, colorScheme: 'dark', reducedMotion: argv.includes('--motion') ? 'no-preference' : 'reduce' });
@@ -34,7 +34,7 @@ try {
     .home-hero { padding: 0 !important; }
     .home-hero__frame { height: 630px !important; border-radius: 0 !important; box-shadow: none !important; }
     .home-hero__text { left: 84px !important; width: 560px !important; }
-    .home-hero__title { font-size: 124px !important; }
+    .home-hero__title { font-size: 100px !important; }   /* Jost is wide: larger, and the title runs into the scene */
     .home-hero__sub { font-size: 27px !important; max-width: 30rem !important; }
     .home-hero__text > * { animation: none !important; opacity: 1 !important; transform: none !important; }
   ` });

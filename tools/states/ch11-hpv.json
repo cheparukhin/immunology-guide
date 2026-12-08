@@ -1,0 +1,15 @@
+[
+  {"name": "england", "actions": [{"pause": 600}], "wait": 2200},
+  {"name": "england-14-16", "actions": [{"pause": 600}, {"selector": ".ck-row[data-id=\"e2\"]"}], "wait": 1200},
+  {"name": "england-16-18", "actions": [{"pause": 600}, {"selector": ".ck-row[data-id=\"e3\"]"}], "wait": 1200},
+  {"name": "sweden", "actions": [{"pause": 600}, {"click": "Sweden"}], "wait": 1400},
+  {"name": "sweden-before-17", "actions": [{"pause": 600}, {"click": "Sweden"}, {"pause": 600}, {"selector": ".ck-row[data-id=\"s1\"]"}], "wait": 1200},
+  {"name": "sweden-17-30", "actions": [{"pause": 600}, {"click": "Sweden"}, {"pause": 600}, {"selector": ".ck-row[data-id=\"s2\"]"}], "wait": 1200},
+  {"name": "scotland", "actions": [{"pause": 600}, {"click": "Scotland"}], "wait": 1400},
+  {"name": "scotland-unvaccinated", "actions": [{"pause": 600}, {"click": "Scotland"}, {"pause": 600}, {"selector": ".ck-row[data-id=\"c1\"]"}], "wait": 1200},
+  {"name": "scotland-14-22", "actions": [{"pause": 600}, {"click": "Scotland"}, {"pause": 600}, {"selector": ".ck-row[data-id=\"c2\"]"}], "wait": 1200},
+  {"name": "scotland-zero", "actions": [{"pause": 600}, {"click": "Scotland"}, {"pause": 600}, {"selector": ".ck-row[data-id=\"c3\"]"}], "wait": 1200},
+  {"name": "back-to-england", "actions": [{"pause": 600}, {"selector": ".ck-row[data-id=\"e3\"]"}, {"click": "Scotland"}, {"pause": 600}, {"click": "England"}], "wait": 1400},
+  {"name": "country-keys", "actions": [{"pause": 600}, {"key": "ArrowRight", "focus": "[role=\"radio\"][aria-checked=\"true\"]", "times": 2}], "wait": 1400},
+  {"name": "england-keys-rows", "actions": [{"pause": 600}, {"key": "ArrowDown", "focus": ".ck-row[tabindex=\"0\"]", "times": 1}, {"key": "Enter"}], "wait": 1200}
+]

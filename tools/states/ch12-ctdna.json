@@ -1,0 +1,20 @@
+[
+  {"name": "clears-end", "actions": [{"pause": 1200}, {"key": "End", "focus": "input[type=range]"}], "wait": 1200},
+  {"name": "clears-start", "actions": [{"pause": 1200}, {"key": "Home", "focus": "input[type=range]"}], "wait": 1200},
+  {"name": "clears-month2", "actions": [{"pause": 1200}, {"key": "Home", "focus": "input[type=range]"}, {"key": "ArrowRight", "focus": "input[type=range]", "times": 4}], "wait": 1200},
+  {"name": "clears-month6", "actions": [{"pause": 1200}, {"key": "Home", "focus": "input[type=range]"}, {"key": "ArrowRight", "focus": "input[type=range]", "times": 12}], "wait": 1200},
+  {"name": "hidden-end", "actions": [{"pause": 1200}, {"click": "Hidden leftover"}, {"pause": 900}, {"key": "End", "focus": "input[type=range]"}], "wait": 1400},
+  {"name": "hidden-month2", "actions": [{"pause": 1200}, {"click": "Hidden leftover"}, {"pause": 900}, {"key": "Home", "focus": "input[type=range]"}, {"key": "ArrowRight", "focus": "input[type=range]", "times": 4}], "wait": 1400},
+  {"name": "hidden-month6", "actions": [{"pause": 1200}, {"click": "Hidden leftover"}, {"pause": 900}, {"key": "Home", "focus": "input[type=range]"}, {"key": "ArrowRight", "focus": "input[type=range]", "times": 12}], "wait": 1400},
+  {"name": "hidden-month14", "actions": [{"pause": 1200}, {"click": "Hidden leftover"}, {"pause": 900}, {"key": "Home", "focus": "input[type=range]"}, {"key": "ArrowRight", "focus": "input[type=range]", "times": 28}], "wait": 1400},
+  {"name": "treated-end", "actions": [{"pause": 1200}, {"click": "Hidden leftover"}, {"pause": 600}, {"click": "Treat when the blood test turns positive"}, {"pause": 900}, {"key": "End", "focus": "input[type=range]"}], "wait": 1400},
+  {"name": "treated-month5", "actions": [{"pause": 1200}, {"click": "Hidden leftover"}, {"pause": 600}, {"click": "Treat when the blood test turns positive"}, {"pause": 900}, {"key": "Home", "focus": "input[type=range]"}, {"key": "ArrowRight", "focus": "input[type=range]", "times": 10}], "wait": 1400},
+  {"name": "relapse-end", "actions": [{"pause": 1200}, {"click": "Relapse after response"}, {"pause": 900}, {"key": "End", "focus": "input[type=range]"}], "wait": 1400},
+  {"name": "relapse-month8", "actions": [{"pause": 1200}, {"click": "Relapse after response"}, {"pause": 900}, {"key": "Home", "focus": "input[type=range]"}, {"key": "ArrowRight", "focus": "input[type=range]", "times": 16}], "wait": 1400},
+  {"name": "relapse-month14", "actions": [{"pause": 1200}, {"click": "Relapse after response"}, {"pause": 900}, {"key": "Home", "focus": "input[type=range]"}, {"key": "ArrowRight", "focus": "input[type=range]", "times": 28}], "wait": 1400},
+  {"name": "play-hidden", "actions": [{"pause": 1200}, {"click": "Hidden leftover"}, {"pause": 900}, {"key": "Home", "focus": "input[type=range]"}, {"click": "Play"}, {"pause": 3000}, {"click": "Pause"}], "wait": 900},
+  {"name": "back-treat-off", "actions": [{"pause": 1200}, {"click": "Hidden leftover"}, {"pause": 600}, {"click": "Treat when the blood test turns positive"}, {"pause": 600}, {"click": "Treat when the blood test turns positive"}, {"pause": 900}, {"key": "End", "focus": "input[type=range]"}], "wait": 1400},
+  {"name": "back-relapse-to-clears", "actions": [{"pause": 1200}, {"click": "Relapse after response"}, {"pause": 600}, {"click": "Treatment clears it"}, {"pause": 900}, {"key": "End", "focus": "input[type=range]"}], "wait": 1400},
+  {"name": "hidden-name-point", "actions": [{"pause": 1200}, {"click": "Hidden leftover"}, {"pause": 900}, {"key": "Home", "focus": "input[type=range]"}, {"key": "ArrowRight", "focus": "input[type=range]", "times": 12}, {"pause": 300}, {"selector": ".ct-tube, .ct-blood svg"}], "wait": 1000},
+  {"name": "relapse-name-doses", "actions": [{"pause": 1200}, {"click": "Relapse after response"}, {"pause": 900}, {"key": "End", "focus": "input[type=range]"}, {"pause": 300}, {"selector": ".ct-doses, .ct-badge--blood"}], "wait": 1000}
+]

@@ -3,6 +3,7 @@
 //   • console errors, page errors, failed requests (all figures force-mounted)
 //   • figures that fail to mount, figure ids without a module file,
 //     figures without fallback/alt text
+//   • a hero whose plate (shown until its module draws) is not the colour of the ground it draws
 //   • horizontal overflow at 390px width
 //   • broken internal links and #anchors (links to planned-but-unbuilt pages
 //     from chapters.json are warnings, not errors)
@@ -11,15 +12,19 @@
 //
 //   node tools/check.mjs                      # every page
 //   node tools/check.mjs _sample.html 04-presentation.html
-//   node tools/check.mjs --json               # machine-readable
+//   node tools/check.mjs --json               # machine-readable, on stdout
 //   node tools/check.mjs --strict             # warnings also fail
 //   node tools/check.mjs --pending-ok         # figure modules not built yet = warning, not error
+// The report (one block per page) goes to tools/out/reports/check-<YYYYMMDD-HHMMSS>-<pid>.txt; stdout
+// gets a summary line with its path and, when the run fails, its errors (and, with --strict, warnings).
+// --json prints the JSON report on stdout instead and writes no file.
 // Exit code 1 if any error (or any warning with --strict).
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { chromium } from 'playwright';
+import { launchChromium } from './lib/browser.mjs';
 import { startServer, collectDiagnostics, overflowProbe } from './lib/server.mjs';
+import { REPORTS, writeReport, printSummary, shown } from './lib/report.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const argv = process.argv.slice(2);
@@ -59,14 +64,20 @@ const domProbe = () => {
     decorative: f.getAttribute('aria-hidden') === 'true',
     fallback: (f.querySelector('.fig__fallback')?.textContent || '').replace(/Interactive figure unavailable · description/, '').trim().length,
   }));
+  // a hero's plate (the stage's CSS background, what shows before the module draws) against the ground
+  // the module drew (hero.js HERO.ground)
+  const grounds = [...document.querySelectorAll('figure.fig[data-figure] .fig__stage')].map((st) => {
+    const r = st.querySelector('svg [data-layer="ground"]');
+    return r && { id: st.closest('figure').dataset.figure, plate: getComputedStyle(st).backgroundColor, ground: getComputedStyle(r).fill };
+  }).filter(Boolean);
   const imgs = [...document.querySelectorAll('img')].filter((i) => !i.hasAttribute('alt')).map((i) => i.getAttribute('src'));
   const statuses = window.__so?.figures?.() || [];
   const sheets = [...document.querySelectorAll('link[rel="stylesheet"]')].map((l) => l.getAttribute('href'));
-  return { ids: [...new Set(ids)], dupIds: [...new Set(dupIds)], links, terms: [...new Set(terms)], localTerms: Object.keys(local), figures, imgs, statuses, sheets };
+  return { ids: [...new Set(ids)], dupIds: [...new Set(dupIds)], links, terms: [...new Set(terms)], localTerms: Object.keys(local), figures, grounds, imgs, statuses, sheets };
 };
 
 const server = await startServer(ROOT);
-const browser = await chromium.launch();
+const browser = await launchChromium();
 const results = [];
 
 async function checkPage(file) {
@@ -118,6 +129,7 @@ async function checkPage(file) {
     for (const s of dom.statuses) {
       if (s.status === 'failed' && fs.existsSync(path.join(ROOT, 'assets/js/figures', `${s.id}.js`))) errors.push(`figure "${s.id}" failed to mount: ${(s.error || '').split('\n')[0]}`);
     }
+    for (const g of dom.grounds) if (g.plate !== g.ground) errors.push(`hero "${g.id}": its plate is ${g.plate} until the module draws its ground ${g.ground} (data-ground, tokens.css --fk-hero-*)`);
 
     // Glossary terms
     const local = new Set(dom.localTerms);
@@ -179,16 +191,21 @@ try {
 results.sort((a, b) => a.page.localeCompare(b.page));
 const nErr = results.reduce((n, r) => n + r.errors.length, 0);
 const nWarn = results.reduce((n, r) => n + r.warnings.length, 0);
+const counts = `${results.length} page${results.length === 1 ? '' : 's'} · ${nErr} error${nErr === 1 ? '' : 's'} · ${nWarn} warning${nWarn === 1 ? '' : 's'}`;
+const failed = nErr || (strict && nWarn);
 if (asJson) {
   console.log(JSON.stringify({ errors: nErr, warnings: nWarn, pages: results }, null, 2));
 } else {
-  console.log(`check: ${results.length} page${results.length === 1 ? '' : 's'} · ${nErr} error${nErr === 1 ? '' : 's'} · ${nWarn} warning${nWarn === 1 ? '' : 's'}\n`);
+  const lines = [`check: ${counts}\n`];
   for (const r of results) {
     const ok = !r.errors.length;
     if (quiet && ok && !r.warnings.length) continue;
-    console.log(`${ok ? '✓' : '✗'} ${r.page}   figures mounted ${r.figures}${r.overflow === false ? ' · no overflow at 390px' : ''}`);
-    for (const e of r.errors) console.log(`    ✗ ${e}`);
-    for (const w of r.warnings) console.log(`    ⚠ ${w}`);
+    lines.push(`${ok ? '✓' : '✗'} ${r.page}   figures mounted ${r.figures}${r.overflow === false ? ' · no overflow at 390px' : ''}`);
+    for (const e of r.errors) lines.push(`    ✗ ${e}`);
+    for (const w of r.warnings) lines.push(`    ⚠ ${w}`);
   }
+  const file = writeReport(REPORTS, 'check', 'txt', lines.map((l) => `${l}\n`).join(''));
+  const details = failed ? results.flatMap((r) => [...r.errors.map((e) => `✗ ${r.page}: ${e}`), ...(strict ? r.warnings.map((w) => `⚠ ${r.page}: ${w}`) : [])]) : [];
+  printSummary(`check.mjs ${failed ? 'NOT OK' : 'ok'}: ${counts} · report ${shown(file)}`, details);
 }
-process.exitCode = nErr || (strict && nWarn) ? 1 : 0;
+process.exitCode = failed ? 1 : 0;

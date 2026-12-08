@@ -5,6 +5,7 @@ subtitle: Checkpoint inhibitors do not attack cancer cells; they release brakes 
 part: III
 reading_time: 27
 hero: ch08-hero
+hero_stage: focus
 ---
 
 In August 2015, surgeons in Atlanta removed a small tumor from the liver of Jimmy Carter, the 39th president of the United States, then 90 years old. It was {{melanoma|melanoma}}, and it had already spread: scans found four small tumors in his brain.[^1]
@@ -39,68 +40,19 @@ A checkpoint inhibitor adds no activating signal of its own and gives T cells no
 title: Blocking PD-1 or PD-L1
 goal: After using this, the reader understands that a checkpoint inhibitor physically covers one partner of the PD-1–PD-L1 handshake so the brake signal cannot be sent — and that this matters only when the T cell recognizes something on the cancer cell.
 kind: explorer
-stage: dark
+stage: focus
 spec: |
-  ROLE. The book's only drug close-up (FIGURE-AUDIT §2A). Build it on the shared `synapse` scene
-  (`synapseScene` with pairs tcr-mhc ×1 and pd1-pdl1 ×4; `cap()` for antibodies; `pulses()`; `setDisplay()`) and the
-  shared `activity-meter` (gauge mode). Follow FIGURE-AUDIT §4 rules exactly; where this spec and §4 differ, §4 wins.
-  Stage tags (top right, t-caps): "Not to scale" and "Illustrative" — both always visible, including on phones.
-
-  LAYOUT (desktop, ~16:9). Top ~30% of the stage: the underside of a killer T cell (`tCell`, canonical blue, fine
-  microvilli fuzz), labeled "Killer T cell". Bottom ~30%: the top of a cancer cell (`cancerCell`, lumpy membrane),
-  labeled "Cancer cell". Between them, a dark gap. At the right edge, a vertical gauge labeled "T-cell activity".
-
-  MOLECULES IN THE GAP (all from the art library):
-  - Center: one TCR (`tcr`) meeting one MHC class I cup (`mhc1({ peptide })`) head to head; the peptide is hot pink with
-    a glow (a neoantigen). Label: "TCR recognizes a neoantigen". While engaged, show the recognition ring
-    (`recognize()`) plus a green-cyan "+" disc at the contact.
-  - On each side of the center: 2 PD-1 receptors (library `pd1`: crimson stalk, socket head) hanging from the T cell
-    only, each facing a PD-L1 (library `pdl1`: light crimson stalk, plug head) rising from the cancer cell. Label one
-    of each. An engaged pair shows interlocked heads plus one crimson "−" disc on the T-cell side.
-  - Antibody (only when a drug is selected): `antibody({ variant:'therapeutic' })` — gold with a white outline, about
-    2–3× the height of a PD-1 stalk. One arm tip caps the head of its target; the Fc stem points away from every other
-    molecule and engages nothing.
-
-  SIGNALS (shape carries meaning, not only color):
-  - While the TCR is engaged, small green-cyan "+" discs travel up into the T cell toward the gauge (`pulseAlong`, sign +),
-    about one every 0.6 s.
-  - Each engaged PD-1–PD-L1 pair sends crimson "−" bar discs inward. Where a "−" meets a "+", the "+" fades (damping).
-  - Pairs are dynamic (`life:[2, 4]` s): each separates and re-forms at random, so at any moment most, not all, are
-    paired. A capped molecule can never pair. Antibodies, once docked, stay put.
-
-  GAUGE (shared `activity-meter`, gauge mode, tag "Illustrative"). Three zones, low to high: "alert", "multiplying",
-  "killing". No drug: the needle sits in "alert". Either drug (with the neoantigen displayed): it rises to "killing".
-  Neoantigen not displayed: it falls to the bottom, whatever the drug. Tween changes over ~0.8 s.
-  At "killing", show granules gathering toward the contact (`polarize`) and, after ~1 s, the cancer-cell membrane
-  segment under the contact begins to bleb (`setDying` partial, held at ~0.3; the cell is mostly off-stage, so no full
-  death animation). Nothing flashes. Never show any killing step when the neoantigen is not displayed.
-
-  CONTROLS (below the stage):
-  1. Segmented control "Drug": None · Anti-PD-1 · Anti-PD-L1. Choosing a drug makes antibodies drift in from the side
-     edges and dock one by one over ~1.5 s: onto PD-1 (T-cell side) for anti-PD-1, onto PD-L1 (cancer-cell side) for
-     anti-PD-L1. Switching drugs undocks the old antibodies (they drift out) and docks the new ones.
-  2. Toggle "Cancer cell displays its neoantigen": On (default) / Off. Off removes the MHC cups from the cancer-cell
-     surface entirely (a shuttered window is absent cups, never empty cups — §4 rule 3). No "+" discs are made, and the
-     "−" discs have nothing to damp.
-
-  CAPTIONS (reader-facing, verbatim; show the matching one in an ARIA live region under the stage):
-  - None, displayed: "The T cell recognizes the cancer cell, but every PD-1–PD-L1 handshake sends a stop signal, holding the attack below the level needed to kill."
-  - Anti-PD-1, displayed: "Antibodies cover PD-1 on the T cell, so PD-L1 has nothing to grab. With the brake silenced, the recognition signal gets through, and the T cell attacks."
-  - Anti-PD-L1, displayed: "This time the antibodies cover PD-L1 on the cancer cell. The handshake is blocked from the other side, with the same result."
-  - Any drug, not displayed: "With no neoantigen on display, there is nothing to unleash. Releasing the brake cannot help a T cell that cannot see the cancer."
-  - None, not displayed: "This cancer cell has stopped displaying its neoantigen. The T cell has no reason to attack, brake or no brake."
-
-  SCIENTIFIC GUARDRAILS. Anti-PD-1 binds only PD-1 (on the T cell). Anti-PD-L1 binds only PD-L1 — in this scene, on the
-  cancer cell (in patients, PD-L1 on nearby immune cells matters too). Antibodies never bind the TCR or MHC, carry
-  nothing, and never damage the cancer cell themselves; any harm comes from the T cell. The real gap at a T-cell
-  contact is about 15 nm; drawing it wider so the antibodies fit is an acceptable simplification. Never draw PD-1 on
-  the cancer cell. No "accelerator" artwork here (that belongs to CD28).
-
-  MOBILE (<600 px). Portrait viewBox: T-cell band at top, cancer band at bottom, the TCR–MHC pair plus 2 PD-1–PD-L1
-  pairs. The gauge becomes a horizontal bar under the stage with the same three zones and its "Illustrative" tag.
-  Controls stack full width. Labels ≥14 px.
-
-  REDUCED MOTION. No pulses or drifting: show static "+" and "−" discs, dock antibodies instantly, jump the gauge.
+  The book's only drug close-up, drawn at molecular scale: the gap between a killer T cell (top band) and a cancer cell (bottom band). One TCR (with CD3) reads a neoantigen on one MHC class I; PD-1–PD-L1 pairs stand on either side (four on desktop, two on narrower stages). PD-1 is on the T cell only, PD-L1 on the cancer cell. Each contact sends its signal up its own tail as a chip: "+" for recognition, "−" for a brake. A tally counts the chips.
+  ACTIVITY BAR. Three zones, resting · held back · attacking, with a "needed to kill" mark where attacking starts: killing needs less TCR signal than proliferation, so the bar names no division zone (docs/reviews/08-clarity.md item 15). No drug: held back. Either drug: attacking, and the granules dock and release perforin and granzymes across the gap. Neoantigen not displayed: resting, whatever the drug. Illustrative levels.
+  CONTROLS. "Drug": None · Anti-PD-1 · Anti-PD-L1. Toggle "Cancer cell displays its neoantigen" (on). Anti-PD-1 binds only PD-1, anti-PD-L1 only PD-L1. The drug IgG covers its target's binding face and its partner slides aside; its Fc lies in the cleft, clear of both membranes, so it never bridges the two cells and touches neither the TCR nor MHC. Without the neoantigen the groove holds self peptides, the TCR draws back and sends no "+"; the brakes stay bound but send nothing (hollow "−" chips: engaged, nothing to hold back), because PD-1 signals only while the TCR does.
+  CAPTIONS are the steps below, one per state: no drug, anti-PD-1, anti-PD-L1 (neoantigen displayed); any drug, then no drug (not displayed).
+  Molecules are drawn by their architecture: TCR α and β with six CDR loops; MHC class I whose α3 alone crosses the membrane, β2-microglobulin beside it; PD-1 one IgV domain on a stalk; PD-L1 IgC and IgV; the drug an IgG drawn smaller than domain scale ("Not to scale; illustrative" on the stage). Hover, tap or keyboard names each molecule.
+steps:
+  1. The T cell recognizes the cancer cell, but every PD-1–PD-L1 contact sends an inhibitory (brake) signal, holding the attack below the level needed to kill.
+  2. Antibodies bind PD-1 on the T cell, so PD-L1 cannot bind it. With the brake blocked, the recognition signal gets through, and the T cell attacks.
+  3. This time the antibodies bind PD-L1 on the cancer cell. The contact is blocked from the other side, with the same result.
+  4. With no neoantigen on display, blocking the brake changes nothing: releasing it cannot help a T cell that cannot recognize the cancer.
+  5. This cancer cell has stopped displaying its neoantigen. The T cell has no reason to attack, brake or no brake.
 alt: A close-up of the gap between a killer T cell and a cancer cell. The T cell's receptor recognizes a mutated peptide presented on MHC class I by the cancer cell, but PD-1 on the T cell binds PD-L1 on the cancer cell and sends an inhibitory signal that keeps the T cell's activity low. When antibodies bind PD-1, or PD-L1, the two cannot bind each other and the T cell's activity rises high enough to attack. If the cancer cell stops displaying its peptide, blocking the brake makes no difference.
 :::
 
@@ -149,71 +101,71 @@ Together, these studies suggest that PD-1 blockade works less by reviving exhaus
 title: Two brakes, two places
 goal: After stepping through this, the reader understands where each drug mainly acts — anti-CTLA-4 where T cells are first switched on (widening the attack, at some risk to healthy tissue), anti-PD-1/PD-L1 in the tumor and in the nodes that resupply it (fresh killers from the stem-like reserve, plus newly arriving clones) — and why combining them adds both benefit and side effects.
 kind: stepper
-stage: dark
+stage: focus
 spec: |
-  ROLE (FIGURE-AUDIT §2A). This figure owns *where each drug acts, and what the combination costs*. Its tumor panel
-  reuses ch05-exhaustion's stem-like/terminal vocabulary verbatim and teaches nothing new about exhaustion; build it in
-  the same task as ch05-exhaustion so they match. Run steps through `ctx.ui.stepper`; the last step unlocks free play.
-  Follow FIGURE-AUDIT §4 exactly; where this spec and §4 differ, §4 wins. Keep it spare: few cells, large and labeled.
+  ROLE (FIGURE-AUDIT §2A). This figure owns *where each drug acts, and what the combination costs*. Its tumor scene
+  uses ch05-exhaustion's stem-like / terminal vocabulary and teaches nothing new about exhaustion. Steps run through
+  `ctx.ui.stepper`; the last step unlocks the two switches. Follow FIGURE-AUDIT §4; where this spec and §4 differ, §4
+  wins. Keep it spare: few cells, large and labeled.
 
-  LAYOUT (desktop). Two panels side by side, each titled in its top-left corner: left "LYMPH NODE — where T cells are
-  switched on", right "TUMOR — where T cells do the work". A thin divider between them. In steps 1–2 the right panel is
-  dimmed (40% opacity); in steps 3–4 the left panel is. Only in step 5: two toggle switches under the panels
-  ("Anti-CTLA-4", "Anti-PD-1 / PD-L1") and two shared `activity-meter` segment bars ("Attack on the tumor", "Risk to
-  healthy tissue"), tagged "Illustrative, not measured".
+  LAYOUT. Steps 1–4 make one place the subject: its cell scene, a loupe on the contact where that step's drug acts
+  (molecules by architecture), a count of the outcome, and a route map along the bottom (lymph node → blood → tumor)
+  with that place lit. Step 5 halves the plate: both places, each with a smaller loupe captioned by its switch
+  ("Anti-CTLA-4 on · CD28 can bind B7: second signal", "Anti-PD-1 / PD-L1 on · PD-1 can’t bind PD-L1: no brake signal"), its count,
+  and a word-tier bar ("Risk to healthy tissue", "Attack on the tumor") tagged "Illustrative, not measured". There is
+  no legend: stage labels name what each state needs, and hover, tap or keyboard name cards name the rest.
 
-  LEFT PANEL (interior from `lymphNodeField`):
-  - One `dendriticCell({ state:'mature' })` holding `mhc1` cups with hot-pink tumor peptides, and 6 `b7` molecules
-    (pale mint, no icon).
-  - 4 naive killer T cells (smaller, dim), each with a distinct `tcrKey` notch, and the matching `epitopeKey` on the
-    peptide they fit: "strong match", "weak match", one weak matcher to a self peptide (sand peptide; a small "self"
-    tag), and one that fits nothing. Each carries one `cd28` (green-cyan, "+").
-  - One regulatory T cell (`tCell({ type:'treg' })`) beside the dendritic cell, carrying several `ctla4` (crimson, bar)
-    that grip most of the B7. CTLA-4 appears only on the Treg and on T cells after they activate.
+  LYMPH NODE (the rule 14 interior). One mature dendritic cell with tumor peptides on MHC I and B7 (no sign). Four
+  naive killer T cells round it, each with a clone key (rule 13) on its receptor, matched by the key on the peptide it
+  fits: strong match (triangle), weak match (diamond), a weak match to a self peptide (square, on a self peptide) and
+  one that fits nothing (circle). Each carries CD28. A regulatory T cell's CTLA-4 holds most of the B7 and takes some
+  into the Treg. CTLA-4 appears only on the Treg and on T cells once activated. The loupe shows the Treg and the weak
+  match on the dendritic cell: CTLA-4 dimers on B7, and CD28 with no B7 to bind (its "+" off).
 
-  RIGHT PANEL (tumor):
-  - 5 cancer cells (`cancerCell`) displaying `pdl1` (light crimson, plug head).
-  - The ch05-exhaustion cast, identical in look: 1 stem-like cell (sprout badge "TCF1", one PD-1 badge, TOX tag) and
-    2 terminally exhausted cells (`tCell({ state:'exhausted' })`, padlock "terminal (TCF1 lost)", many `pd1`).
-  - A blood vessel along the right edge (a softly glowing tube) through which new T cells enter.
+  TUMOR. Five cancer cells with PD-L1 (one divides in step 3, making six), a macrophage with PD-L1, and a blood vessel
+  where T cells enter. Two terminally exhausted cells (TCF1 lost, much PD-1) docked on cancer cells, each with a "−";
+  one stem-like cell (TCF1 on, one PD-1). The loupe shows PD-1 on PD-L1 in the contact, or, with the drug, PD-1 capped
+  beyond the cancer cell's edge. Every arrival carries its clone key: the tumor receives only the clones the node sent
+  out, plus, with anti-PD-1, clones primed in other nodes (star, pentagon), whose keys appear nowhere in the node.
 
-  STEP STATES:
-  1. Lymph node, no drug. Most B7 is held by the Treg's CTLA-4. Only the "strong match" cell's CD28 reaches B7: it
-     brightens and divides (`divide`, 3 copies, same `tcrKey`) and the copies drift to the exit arrow. Others stay dim.
-  2. Lymph node + anti-CTLA-4. Therapeutic antibodies (`antibody({ variant:'therapeutic' })`) cap the CTLA-4. Freed B7
-     becomes available; the "weak match" and the "self"-tagged cell also engage CD28, brighten and divide (keep the
-     self tag; dashed outline). More copies, with more distinct `tcrKey` notches, leave through the exit arrow. The Treg
-     is NOT destroyed in this view.
-  3. Tumor, no drug. PD-L1 pairs with PD-1 (interlocked heads, crimson "−" disc on the T-cell side). The terminally
-     exhausted cells make failed approaches; the stem-like cell divides slowly (every ~6 s) and its offspring soon dim.
-     A cancer cell divides every ~8 s.
-  4. Tumor + anti-PD-1. Antibodies cap PD-1 on the T cells (never on cancer cells). The emphasis is what Chapter 8 adds:
-     **new clones arrive**. Three T cells with new `tcrKey` notches enter through the vessel (label "new clones arrive
-     from nodes and blood"), and the stem-like cell divides a little faster. Arrivals and fresh effectors use the kill
-     grammar (`cell-actions.kill`): dock, granules to the contact, the cancer cell dies by `setDying`, the killer detaches.
-     The exhausted cells brighten only slightly and stay put.
-  5. Both panels active, free play; both toggles default ON. With both ON, a faint dotted path runs from the left
-     panel's exit arrow to the right panel's vessel, and more varied clones arrive. Meter tiers (attack / risk), as
-     words, never numbers: none = low / low; anti-CTLA-4 only = moderate / raised; anti-PD-1 only = strong / modest;
-     both = strongest / highest.
+  STEP STATES.
+  1. Node, no drug. Only the strong match's CD28 reaches B7: it activates and its 3 copies leave. "1 clone, 3 T cells."
+  2. Node + anti-CTLA-4. Drug IgGs cap CTLA-4 on the Treg and on activated cells; the Treg lets go of B7 and stops
+     taking it in. The weak and self-reactive matches meet the freed B7 through CD28 and activate. "3 clones, 7 T
+     cells", the square marked self-reactive. The Treg is not destroyed.
+  3. Tumor, no drug. PD-L1 brakes the terminal cells through PD-1; the stem-like cell divides once and its daughter
+     dims; a cancer cell divides; a copy of the strong match arrives and is braked. 0 of 6 killed.
+  4. Tumor + anti-PD-1. Drug IgGs cap PD-1 on T cells only, never on cancer cells. The stem-like reserve makes a fresh
+     killer; the braked copy is released; new clones arrive (star, pentagon). The terminal cells barely change. 2 of 6
+     killed.
+  5. Both places; both switches on by default; each change replays both scenes. The tumor's arrivals follow what the
+     node sends: none = triangle, braked (0 killed); anti-CTLA-4 = triangle braked, two diamonds, one of which kills
+     (1); anti-PD-1 = triangle, star and pentagon (2); both = triangle, diamond, star and pentagon (3). A line under the
+     node's count says where the self-reactive clone ends up. Tiers (attack / risk), words only: none = low / low;
+     anti-CTLA-4 = moderate / raised; anti-PD-1 = strong / modest; both = stronger / highest (not "strongest":
+     CheckMate 067 was not powered to show the pair beats nivolumab alone).
 
-  SCIENTIFIC GUARDRAILS. CTLA-4 competes with CD28 for B7 on dendritic cells; Tregs carry the most CTLA-4. PD-1 is on
-  T cells only; PD-L1 on cancer cells (and on myeloid cells, not drawn here). Anti-PD-1 binds T cells; anti-CTLA-4 binds
-  T cells and Tregs; neither binds cancer cells. Do not show exhausted cells fully recovering. Do not show the drugs
-  killing anything. PD-1 blockade also acts in the lymph nodes that drain the tumor; the "arrive from nodes and blood"
-  label carries that point without a third panel.
+  SCIENTIFIC GUARDRAILS. CTLA-4 competes with CD28 for B7 and strips B7 off; Tregs carry the most. PD-1 is on T cells
+  only; PD-L1 on cancer cells and myeloid cells. Anti-PD-1 binds T cells; anti-CTLA-4 binds T cells and Tregs; neither
+  binds cancer cells, and the drugs never kill anything. A bound drug cannot stand in the 18-nm contact, so the loupes
+  draw it where it fits: bridging two CTLA-4 as the Treg draws back, and on PD-1 beyond the cancer cell's edge.
+  Exhausted cells never fully recover, and kills stay partial. PD-1 blockade also acts in the nodes that drain the
+  tumor (PD-L1 on dendritic cells there restrains priming); the arrival name card says so, and the node is not redrawn
+  for it.
 
-  MOBILE (<600 px). One panel at a time: steps 1–2 show the lymph node, steps 3–4 the tumor; step 5 adds a two-tab
-  switch ("Lymph node" / "Tumor") above the stage, with toggles and meters below.
+  MOBILE. Compact (328 wide): each loupe sits above its scene; step 5 adds a two-tab switch ("Lymph node" / "Tumor")
+  above the stage, with the switches and bars below. Tablet: the loupe beside its scene in steps 1–4, above it in
+  step 5.
 
-  REDUCED MOTION. Replace division and migration with cross-fades between end states; show arrows for movement.
+  MOTION. Nothing moves on its own; steps fade and move on the stepper's timeline. Reduced motion lands on the end
+  states.
 steps:
-  1. In a lymph node, a dendritic cell presents tumor peptides to passing T cells. CTLA-4, plentiful on regulatory T cells, binds the dendritic cell's B7 molecules, so only the T cell with the strongest match gets enough costimulation through CD28.
+  1. In a lymph node, a dendritic cell presents tumor peptides to passing T cells. CTLA-4, plentiful on regulatory T cells, binds the dendritic cell's B7 molecules and strips some of them off. With B7 scarce, probably only the T cell with the strongest match is activated.
   2. Add anti-CTLA-4. With CTLA-4 blocked, more B7 is free, and T cells with weaker matches are activated too. More T cells, from more clones, leave the lymph node, including one that reacts weakly to healthy tissue.
-  3. In the tumor, T cells have been stimulated for weeks. PD-L1 on the cancer cells keeps binding their PD-1, most of the T cells are exhausted, and the tumor keeps growing.
+  3. In the tumor, T cells have been stimulated for weeks, and most are exhausted. PD-L1 on cancer and other tumor cells keeps engaging their PD-1, holding them back, and the tumor keeps growing.
   4. Add anti-PD-1. With the brake released, the stem-like reserve produces new killer cells, and new clones arrive from the lymph nodes and blood. The most exhausted cells barely change.
   5. Try the drugs together. The combination broadens the response in the lymph node and releases it in the tumor, increasing both the attack and the risk to healthy tissue.
-alt: Two side-by-side scenes. In a lymph node, CTLA-4 on a regulatory T cell binds the B7 molecules on a dendritic cell, so only a strongly matching T cell is activated; blocking CTLA-4 frees B7 and lets more varied T cells be activated, including one that reacts to healthy tissue. In a tumor, PD-L1 on cancer cells keeps T cells exhausted; blocking PD-1 lets the stem-like reserve produce fresh killers and brings new clones in from the blood, while deeply exhausted cells barely change. Combining both drugs increases the attack on the tumor and the risk to healthy tissue.
+alt: Two scenes, a lymph node and a tumor. In the lymph node, CTLA-4 on a regulatory T cell binds the B7 molecules on a dendritic cell, so only a strongly matching T cell is activated; blocking CTLA-4 frees B7 and lets more varied T cells be activated, including one that reacts weakly to a self peptide. In the tumor, PD-L1 on cancer cells and on a macrophage holds back exhausted T cells, and a newly arrived one, through PD-1; blocking PD-1 lets the stem-like reserve produce a fresh killer and lets the arrivals, including new clones primed elsewhere, attack, while the most exhausted cells barely change and most cancer cells survive. With both drugs, more clones attack and more cancer cells die, and the risk to healthy tissue is highest.
 :::
 
 :::deep-dive Does anti-CTLA-4 also deplete regulatory T cells?
@@ -246,11 +198,14 @@ Other cancers have tails too, usually lower. In a lung cancer trial of 305 patie
 title: The tail of the curve
 goal: After using this, the reader understands that checkpoint inhibitors changed advanced melanoma less by shifting the median than by creating a long, gently sloping "tail" of patients alive many years later — and can read how many people out of 100 were alive at any time on each treatment.
 kind: chart
-stage: light
+stage: focus
 spec: |
-  BUILD. Shared `chart.js` (theme 'light'), shared `unit-grid.js` for the 100-people panel, `ctx.ui.stepper` for the
-  guided tour (guided, then free). Follow FIGURE-AUDIT §4 rules 19–21: real data on a light stage, a visible source
-  line, per-mark source tooltips, chart color tokens plus line styles.
+  BUILD. Shared `chart.js` in the Focus chart style (FIGURE-AUDIT §4, Charts) on the cream plate, shared
+  `unit-grid.js` for the 100-people panel, `ctx.ui.stepper` for the guided tour (guided, then free). Follow
+  FIGURE-AUDIT §4 rules 19–21: real data, a visible source line, per-mark sources (each published dot is named with
+  its value and source on hover, tap or keyboard), the series inks in order plus line styles. Where the notes below
+  differ, the style rules win: the finding stands top left, the time marker reads each curve where it crosses it, the
+  readout and the 100-people grid sit in the plate, and the time slider and the long-tail button sit under the stage.
 
   WHAT IT SHOWS. Simplified overall-survival curves for advanced melanoma from CheckMate 067 (ipilimumab, nivolumab,
   nivolumab + ipilimumab), plus a faded chemotherapy curve from an earlier trial.
@@ -274,14 +229,17 @@ spec: |
 
   INTERACTIONS (keep to these):
   1. A vertical time cursor (`cursor`; drag on the chart, or the slider under it; arrow keys step 6 months). A readout
-     lists each curve's value at the cursor, rounded to whole percent; values at published points are marked
-     "published", values between points "approximate"; past a curve's last point, "no data". Between 0 and 24 months
-     no CheckMate 067 points exist, so readouts there are always "approximate".
+     lists each curve's value at the cursor, rounded to whole percent, one line per curve; values at published points
+     carry their source number, values between points are marked "≈"; past a curve's last point, "no data". Between 0
+     and 24 months no CheckMate 067 points exist, so readouts there are always approximate. Each value on the chart
+     takes the nearest free place by its crossing, clear of the curves, the other values and the curve names.
   2. "100 people" panel (`unitGrid`, 10×10, shape 'person') to the right of the chart, below it on phones: filled =
      alive at the cursor time, outline = died, for the selected curve (tap a curve or its label; default:
      Nivolumab + ipilimumab). Text: "At [t] years: about [n] of 100 alive."
   3. Button "Show the long tail": `band` shading years 3–10 and a light brace beside the two nivolumab-containing curves,
      labeled "the long tail", with this caption (verbatim): "After year 3 the curves keep sloping down, but gently. Counting only deaths from melanoma, the ten-year figures are higher: 52%, 44% and 23%."
+     On the desktop the caption stands in the band, on the side the time marker is not; on the tablet it stands under
+     the readout, on the phone first in the foot, under the heading "The long tail".
 
   STEP STATES:
   1. Only chemotherapy visible (full opacity in this step); cursor at 3 years.
@@ -389,27 +347,40 @@ All of this is far milder than the disease of Chapter 5's mice lacking CTLA-4, b
 title: Side effects by organ
 goal: After using this, the reader understands that checkpoint side effects are immune attacks on healthy tissue (autoimmunity, or something very like it) that can hit almost any organ, that most are uncommon with a single PD-1 blocker while their frequency rises with anti-CTLA-4 and especially the combination, and that hormone-gland damage is often permanent.
 kind: explorer
-stage: light
+stage: focus
 spec: |
-  BUILD. Shared art `bodyMap({ organs })` (front-facing, gender-neutral, no face), foundation `ctx.ui.infoCard()` for
-  organ details (beside the stage on desktop, an inline panel under the stage on phones — no bottom sheets),
-  `ctx.ui.badge` and the foundation pill icon. Real numbers: light stage, visible source line (FIGURE-AUDIT §4 rule 19).
+  BUILD. Shared `chart.js` in the Focus chart style (FIGURE-AUDIT §4, Charts) on the cream plate; ch08-tail, on the
+  same page, is its sibling. A body map drawn in the module in the kit's grammar (front-facing, gender-neutral, no
+  face; flat, one contour, organs as simple named shapes). Organ details in the plate's right column on the desktop
+  layout, in `ctx.ui.infoCard()` under the stage on narrower ones (no bottom sheets). Real numbers, visible source
+  line (FIGURE-AUDIT §4 rule 19). Where the notes below differ, the style rules win: the finding stands top left,
+  each band is drawn on its organ and on its label, the header's rates are a small bar table in the plate, and the
+  band definitions are the key under the finding.
 
   CONTROL. Segmented control "Drug": PD-1 or PD-L1 blocker alone · CTLA-4 blocker alone · Both together
   (default: PD-1 or PD-L1 blocker alone, the most common treatment).
 
-  HEADER (verbatim, in this order, always visible):
-  - "Any treatment-related side effect in one melanoma trial (CheckMate 067): nivolumab 86% · ipilimumab 86% · both 96%. Severe (grade 3–4): 21% · 28% · 59% [15]"
-  - "Deaths from side effects, pooled across trials: about 1 in 270 patients on a PD-1 or PD-L1 blocker · 1 in 90 on a CTLA-4 blocker · 1 in 80 on both [32]"
+  TRIAL-WIDE RATES (always visible, in the plate: the right column on the desktop, under the map otherwise). A bar
+  table "Treatment-related side effects · One melanoma trial, CheckMate 067 [15]": rows Nivolumab · Ipilimumab ·
+  Both, columns Any (86% · 86% · 96%) and Severe (grade 3–4) (21% · 28% · 59%), bars from 0%. Then "Deaths from
+  side effects · Pooled across trials [32]": PD-1 or PD-L1 blocker about 1 in 270 · CTLA-4 blocker 1 in 90 · Both
+  1 in 80. The chosen drug's rows are the subject (series 1 ink, bold); the others context.
 
-  HOTSPOTS. 13 organ glyphs on the body map, each in a soft circle with a short text label and leader line: eyes,
+  FINDING (top left, per drug): "PD-1 or PD-L1 blocker alone: only skin and thyroid commonly inflamed" · "CTLA-4
+  blocker alone: the gut joins the skin as a common target" · "Both together: six of the 13 organs commonly
+  inflamed". Unit: "Share of patients affected, any severity". Under it the band key: rare under 1% · uncommon
+  1–5% · common 5–20% · very common over 20%.
+
+  HOTSPOTS. 13 organs drawn as simple named shapes on the body map, each with a label and leader line: eyes,
   pituitary (inside the head), thyroid (neck), lungs, heart, liver, adrenal glands, pancreas, gut (colon), kidneys,
-  joints (knee), nerves & muscles (upper arm), skin (a patch on the forearm). Each shows a frequency band for the
-  selected drug, by BOTH ring thickness and a text tag: "rare" (thin ring), "uncommon" (medium), "common" (thick),
-  "very common" (thick + filled tint). Rings use crimson tints. Switching drugs animates rings (0.4 s). The four hormone
-  glands (pituitary, thyroid, adrenals, pancreas) carry a small badge: the pill icon with the words "often permanent".
+  joints (knees), nerves & muscles (a thigh), skin (a patch on the forearm). Each shows a frequency band for the
+  selected drug three ways: the organ's tint (series 1 ink, deeper for more common), a four-step meter on its
+  label (one to four cells; "uncommon–common" fills two and hatches the third) and the band's name. Switching drugs
+  retints the organs (0.45 s). The four hormone glands (pituitary, thyroid, adrenals, pancreas) carry the pill sign
+  with the words "often permanent" (on phones the sign alone, keyed under the band key). The selected organ is
+  ringed in ink and its label stands on a band.
 
-  BAND FOOTNOTE (verbatim, always visible): "Bands count patients diagnosed with inflammation of that organ, of any severity — not symptoms such as tiredness or diarrhea alone. Skin figures come from one melanoma trial; most others are pooled across trials and cancer types, and real rates vary with dose and cancer. Rare: under 1% of patients. Uncommon: 1–5%. Common: 5–20%. Very common: over 20%."
+  BAND FOOTNOTE (verbatim, always visible): "Bands count patients diagnosed with inflammation of that organ, of any severity — not symptoms such as tiredness or diarrhea alone. Skin figures come from one melanoma trial; most others are pooled across trials and cancer types, and real rates vary with dose and cancer."
 
   BANDS (PD-1/PD-L1 alone · CTLA-4 alone · both) with their basis:
     skin                very common · very common · very common   any-grade skin events 46% · 56% · 62% (CheckMate 067) [15]
@@ -425,12 +396,14 @@ spec: |
     joints (arthritis)  uncommon · uncommon · uncommon            joint aches ~8%, arthritis ~1% [32]
     kidneys (nephritis) uncommon · uncommon · uncommon            kidney injury ~2% overall [32]
     eyes (uveitis)      rare · rare · rare                        under 1% [32]
-  For a range tag such as "uncommon–common", show that text and the thicker ring.
+  For a range tag such as "uncommon–common", show that text.
 
-  CARDS (`infoCard`; open on hover on desktop and on tap everywhere). Card text is reader-facing — use verbatim; bracketed
-  numbers are source links:
+  DETAILS (the plate's right column on the desktop, which explains the organ the drug's finding turns on until the
+  reader picks one: thyroid, gut, liver; `infoCard` under the stage on narrower layouts). A mouse hover previews, a
+  click, tap or Enter pins. Each shows the band for each drug, "Often permanent" for the glands, and the card text,
+  verbatim; bracketed numbers are sources (links in the info card):
   - Skin: "The most common target. Rash and itching are frequent, and in melanoma, patches of skin can lose their color as T cells attack pigment cells, healthy and cancerous alike. Usually mild. In CheckMate 067, skin side effects of any severity affected 46% of patients on nivolumab, 56% on ipilimumab and 62% on both [15]."
-  - Gut: "Diarrhea is common (any severity: about 20% of patients on a PD-1 blocker, 35% on ipilimumab, over 40% on both), but diagnosed inflammation of the colon (colitis) affects about 1%, 12% and 14% [32]. Colitis is the hallmark of ipilimumab and caused about 70% of reported deaths linked to CTLA-4 blockers [32]. Treated with steroids and, if needed, other immune-suppressing drugs."
+  - Gut: "Diarrhea is common (any severity: about 20% of patients on a PD-1 blocker, 35% on ipilimumab, over 40% on both), but diagnosed inflammation of the colon (colitis) affects about 1%, 12% and 14% [32]. Colitis is the hallmark of ipilimumab and caused about 70% of reported deaths linked to CTLA-4 blockers [32]. Treated with corticosteroids and, if needed, other immunosuppressive drugs."
   - Liver: "Hepatitis (any severity) usually shows up on routine blood tests before it causes symptoms. It affects about 1–6% of patients on PD-1 or PD-L1 blockers and 17–22% on the combination [32]."
   - Lungs: "Pneumonitis, inflammation of the lungs, causes cough and breathlessness. It affects about 1–3% of patients on a PD-1 or PD-L1 blocker, more in lung cancer [32], and 6.6% of melanoma patients on the combination [36]. It was the leading cause of reported deaths linked to PD-1 or PD-L1 blockers, at 35% [32]."
   - Thyroid: "The most common hormone problem. The thyroid may first become overactive for a few weeks, then underactive, often for good. An underactive thyroid affected about 4% of patients on ipilimumab, 7% on PD-1 blockers and 13% on both [33]. Treated with a daily thyroid-hormone pill, usually for life."
@@ -443,16 +416,16 @@ spec: |
   - Kidneys: "Kidney inflammation is uncommon (kidney injury in about 2% of patients overall) and is usually found on blood tests [32]."
   - Eyes: "Inflammation inside the eye (uveitis) is rare, under 1% of patients [32]."
 
-  "WHY?" TOGGLE. A switch "Show the brakes in healthy tissue": overlays a small crimson "−" bar disc (the brake signal
-  icon) on every hotspot and shows this caption (verbatim): "Healthy tissues use the same brakes. Many display PD-L1, especially when inflamed — in two patients who died of heart inflammation, the injured heart muscle displayed it [35] — and CTLA-4 keeps T cells that could attack them from switching on. A checkpoint inhibitor releases these brakes everywhere it reaches."
+  "WHY?" TOGGLE. A switch "Show the brakes in healthy tissue": overlays the brake chip (a carmine "−" disc) on every
+  organ, keyed "A brake that holds back T cells in this tissue", and shows this caption (verbatim): "Healthy tissues use the same brakes. Many express PD-L1, especially when inflamed — in two patients who died of heart inflammation, the injured heart muscle expressed it [35] — and CTLA-4 keeps T cells that could attack them from being activated. A checkpoint inhibitor releases these brakes everywhere it reaches."
 
-  ACCESSIBILITY. An equivalent "List view" of organ buttons opens the same cards. Hotspots are keyboard-focusable in
-  head-to-toe order.
+  ACCESSIBILITY. An equivalent "List view" swaps the body for the same organs as rows (name, band, gland sign), which
+  open the same details. Organs are one keyboard stop, in head-to-toe order (arrow keys move, Enter pins, Escape
+  clears).
 
-  MOBILE (<600 px). Segmented control full width at top; the two header lines stay visible (smaller type). The body map
-  fills the width. Eyes, pituitary and thyroid crowd the head and neck, so on phones they merge into one "Head & neck"
-  hotspot that opens a three-button chooser in the info card; all other hotspots are ≥ 44 px touch targets with short
-  labels. The band footnote stays visible under the map; cards open inline under the stage.
+  MOBILE (<600 px). Every organ keeps its own label (name over band, short names); where the torso is too narrow,
+  the liver's label stands on the right and the kidneys' and joints' on the left. The trial-wide rates and the band
+  footnote stay visible under the map; details open inline under the stage.
 
   REDUCED MOTION. No ring animation; switch instantly.
 alt: A human silhouette with markers on the organs that checkpoint inhibitors can inflame: skin, gut, liver, lungs, thyroid, pituitary, adrenal glands, pancreas, heart, nerves and muscles, joints, kidneys and eyes. With a PD-1 or PD-L1 blocker alone, skin problems are very common and thyroid problems common, while most other organs are affected uncommonly or rarely; with a CTLA-4 blocker, gut and pituitary inflammation become more frequent; the combination raises most rates. Hormone-gland damage is often permanent, and inflammation of the heart is rare but the most often fatal.

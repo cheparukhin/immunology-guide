@@ -5,6 +5,7 @@ subtitle: The most successful cancer vaccines never show the immune system a can
 part: III
 reading_time: 27
 hero: ch11-hero
+hero_stage: focus
 ---
 
 In 2024, public-health researchers in Scotland linked the screening, vaccination and cancer records of women born between 1988 and 1996, and looked for cervical cancer among those vaccinated against {{hpv|human papillomavirus (HPV)}} at school, at age 12 or 13.[^1] They found no cases at all, compared with a rate of 8.4 per 100,000 women per year among unvaccinated women born in the same years.
@@ -50,15 +51,23 @@ This is why WHO advises vaccinating girls aged 9 to 14, before they become sexua
 title: Cervical cancer prevented, by age at vaccination
 goal: After using this, the reader understands that HPV vaccination has sharply reduced cervical cancer in real populations, and that the benefit is greatest when the vaccine is given before any exposure to the virus (age 12–13), because it prevents infection rather than curing it.
 kind: chart
-stage: light
+stage: focus
 spec: |
+  FOCUS CHART STYLE (FIGURE-AUDIT §4, Charts): drawn on the cream plate. Where the layout notes below differ, the
+  style rules win: each country's finding and unit stand top left, the bars are square and start at zero, the row
+  being read is the subject (series ink) and the rest context, every value sits on its mark at every width, the
+  selected row's readout (with the England grid and the Scotland zero) is set in the plate (the right column on wide
+  stages, under the plot on narrow ones), and the dataset note, the footnote and the source line end the plate. The
+  segmented control sits under the stage. Each country states its own unit where its marks are; the three never
+  share an axis.
+
   PURPOSE. Real population data, made tangible. Three datasets, one per country; the reader switches between them and sees how much cervical cancer was prevented at each vaccination age. Keep it to one idea: earlier is better.
 
   LAYOUT (desktop, ≥ 760px). Top row: a segmented control with three options, "England" (default), "Sweden", "Scotland". Below it, the chart panel. In the England view only, a second panel sits to the right of the chart (~40% width): a 10 × 10 grid of 100 small circles titled "Out of every 100 cervical cancers expected without vaccination…". Below everything: a one-line dataset note (small, ink-2), a whisker legend, and a persistent "why age matters" footnote.
 
   WHISKER LEGEND (verbatim, small, next to a sample whisker glyph): "Thin line = range of plausible values (95% confidence interval)."
 
-  ENGLAND VIEW (default). Three horizontal bars, one per age at which the vaccine was offered, labeled "Offered at 12–13", "Offered at 14–16", "Offered at 16–18" (top to bottom). Bar length = percent reduction in cervical-cancer rate versus earlier, unvaccinated cohorts: 87, 62, 34. Draw each 95% confidence interval as a thin whisker (ink-2) over the bar end: 72–94, 52–71, 25–41. X-axis 0–100%, labeled "Fewer cervical cancers". Print the value at the bar end ("87%").
+  ENGLAND VIEW (default). Three horizontal bars, one per age at which the vaccine was offered, labeled "Offered at 12–13", "Offered at 14–16", "Offered at 16–18" (top to bottom). Bar length = percent reduction in cervical-cancer rate versus earlier, unvaccinated cohorts: 87, 62, 34. Draw each 95% confidence interval as a thin whisker (ink-2) over the bar end: 72–94, 52–71, 25–41. X-axis 0–100%, with the unit "% lower cervical-cancer rate than in earlier, unvaccinated cohorts of women in their twenties". Print the value at the bar end ("87%").
   Precancer data appear only in each bar's tooltip, as a second line: "Precancer (CIN3): 97% fewer (96–98)" / "75% fewer (72–77)" / "39% fewer (36–41)". No toggle.
   Dataset note: "Bivalent vaccine, introduced in 2008. Women aged 20–29, data to mid-2019. Source: Falcaro et al., Lancet 2021."
 
@@ -132,65 +141,65 @@ Researchers have tried for more than a century to vaccinate people who already h
 title: Four weak links
 goal: After using this, the reader understands a useful framework (not a settled verdict) for why most early therapeutic vaccines failed: success seems to need four things at once (a target the immune system is not tolerant to, a strong enough alarm, a small enough tumor, and released brakes), and early vaccines often broke several of these links simultaneously.
 kind: explorer
-stage: dark
+stage: focus
 spec: |
   PURPOSE. A "switchboard" that makes the framework tangible: the reader flips four switches and watches two linked scenes change. The outcome is a cartoon of the logic, not a quantitative model, and not an explanation of any specific trial; say so on screen.
 
-  LAYOUT (desktop). Two scene panels side by side, each ~half width, on the dark stage:
-  - LEFT, titled "Lymph node: training". A dendritic cell (green, star-shaped, long dendrites) at center-left holds up MHC molecules (pale silver cups) loaded with a peptide bead. To its right, a loose crowd of ~12 small, round, naive CD8 T cells (blue, with TCR glyphs). A thin "fit" indicator appears where the matching T cells touch the dendritic cell.
-  - RIGHT, titled "Tumor: the fight". A tumor of violet-magenta cancer cells (irregular, lumpy). Each cancer cell carries 1–2 small PD-L1 glyphs (crimson bar with a minus icon). Trained T cells enter from the left edge of this panel. No other cell types: keep the scene simple.
-  Below the scenes: four labeled two-position switches in a row, then a three-part outcome strip, then two preset buttons, then the disclaimer.
-  MOBILE (< 600px): scenes stack vertically (lymph node above tumor), each ~16:10; switches become a 2 × 2 grid; outcome strip and presets below. Text ≥ 14px.
+  LAYOUT (desktop). Two scene panels side by side on the Focus cream plate:
+  - LEFT, titled "Lymph node: priming". A dendritic cell (green, star-shaped, long dendrites) holds MHC class I molecules loaded with a peptide. Matching naive CD8 T cells dock TCR to MHC-I, receive signal 2 ("+" discs when the alarm is strong; sparse B7 or anergy when weak), divide when strongly primed, and leave for the tumor.
+  - RIGHT, titled "Tumor: the attack". A tumor of plum cancer cells (large growing mass with MHC-less hiding cells, or 6 scattered cells after surgery). Visible cancer cells carry MHC class I and PD-L1 on their flanks; hiding cells lack MHC class I. Primed T cells enter from the left edge of this panel. No other cell types: keep the scene simple.
+  Below the scenes: a hairline-separated readout band inside the plate, then four labeled two-position switches in a row, micro-captions, two preset buttons, and the disclaimer.
+  MOBILE (< 600px): scenes stack vertically (lymph node above tumor); switches become a 2 × 2 grid; readouts, presets and disclaimer below. Text ≥ 12px rendered.
 
   THE FOUR SWITCHES (labels verbatim; default state = left option, i.e., the "old vaccine" configuration):
-  1. "Target": "Shared tumor protein" | "Tumor mutations (neoantigens)"
+  1. "Target": "Tumor-associated antigen" | "Tumor mutations (neoantigens)"
   2. "Alarm": "Weak" | "Strong"
   3. "Tumor at vaccination": "Large, spread" | "Microscopic, after surgery"
   4. "Brakes": "On" | "Released (anti-PD-1)"
 
-  WHAT EACH SWITCH CHANGES (animate transitions ~600–900 ms; keep motion calm):
-  1. Target. Shared tumor protein: the peptide bead is sand-colored (self). Only 2 of the naive T cells approach; their TCR–peptide contact shows a loose fit (a visible gap in the glyph) and a dim glow. Neoantigens: the bead is hot pink (neo-peptide). 4 T cells approach with a snug, glowing fit.
-  2. Alarm. Weak: the dendritic cell is dim; no costimulation icons. Matching T cells barely multiply (each matched cell yields at most one copy). Strong: the dendritic cell brightens; small green-cyan "+" icons (signal 2) appear at each contact; matched T cells multiply by "photocopying" (each splits into several copies over ~1.5 s).
-  The number of trained T cells that then travel to the tumor panel is set by switches 1 and 2 together: shared + weak → 1; shared + strong → 3; neo + weak → 3; neo + strong → 8. T cells trained on the shared protein keep their dim, loose-fit look in the tumor too.
-  3. Tumor at vaccination. Large: ~50 cancer cells packed into a mass. Microscopic: ~6 scattered cancer cells. (Fade between states.)
-  4. Brakes. On: when a T cell touches a cancer cell, a PD-L1 glyph engages it (crimson bar), the T cell dims and stops (a small pause icon). Released: gold Y-shaped antibodies (white-outlined) sit on the T cells' PD-1, the PD-L1 contacts are blocked, and the T cells kill: the touched cancer cell shrinks and fragments (apoptosis), then the T cell moves on to the next.
+  WHAT EACH SWITCH CHANGES (animate transitions calmly on springs; snap under reduced motion):
+  1. Target. Tumor-associated antigen: the peptide is a round sand self peptide. Only 2 naive T cells dock with low TCR affinity (loose, muted binding). Neoantigens: the peptide is a vermilion square neoantigen. 4 T cells dock with high TCR affinity (snug fit, crisp recognition ring).
+  2. Alarm. Weak: the dendritic cell is immature with sparse B7 on weakly primed contacts and no division; uncostimulated docked cells receive signal 1 without signal 2 (anergic). Strong: the dendritic cell matures; B7/CD28 and "+" (signal 2) chips appear at contacts; matched T cells divide.
+  The number of primed T cells that then travel to the tumor panel is set by switches 1 and 2 together: TAA + weak → 1; TAA + strong → 3; neo + weak → 3; neo + strong → 8. T cells primed on a tumor-associated antigen keep their muted, low-affinity look in the tumor too.
+  3. Tumor at vaccination. Large: a solid mass of cancer cells (including bare MHC-less hiding cells). Microscopic: 6 scattered cancer cells. (Cross-fade between states.)
+  4. Brakes. On: when a T cell docks onto an MHC-I+ cancer cell carrying PD-L1, PD-1/PD-L1 engages (carmine "−" chip) and halts the T cell. In microscopic tier 1 with brakes on, the 2 killed cells lack PD-L1 (and their killers have no "−" brake) while the remaining T cells are halted on the 4 PD-L1+ survivors. Released: ochre anti-PD-1 antibodies with dark drug hinges cap PD-1 on T cells, PD-L1 is blocked, and T cells kill MHC-I+ targets by apoptosis (while stalling unpolarized at bare MHC-less hiding cells).
 
   OUTCOME STRIP. Three qualitative indicators, no numbers:
-  - "T cells trained": a unit-grid row of 8 small blue dots (shared unit-grid.js), filled to the count above.
-  - "Fit to target": "Loose" or "Snug" (text plus icon).
-  - "Outcome (cartoon)": one of three tiers, shown with the foundation outcome badge and text (verbatim):
+  - "T cells primed": a tally row of 8 dots, filled to the count above.
+  - "Affinity": "Low" or "High" (text plus molecular MHC-I/TCR icon).
+  - "Vaccine effect (cartoon)": one of three tiers, shown with the foundation outcome badge and text (verbatim):
     Tier 0 (badge ✕): "Little or no effect"
     Tier 1 (badge ≈): "A response, no clear benefit"
     Tier 2 (badge ✓): "The combination now in trials: early results suggest fewer relapses than anti-PD-1 alone, but this is not yet proven."
   OUTCOME RULE (implement exactly; it encodes the framework):
-    Priming score P: Shared + Weak = 0; Shared + Strong = 1; Neoantigens + Weak = 1; Neoantigens + Strong = 2.
+    Priming score P: TAA + Weak = 0; TAA + Strong = 1; Neoantigens + Weak = 1; Neoantigens + Strong = 2.
     Killing score K: Large + Brakes on = 0; Large + Released = 1; Microscopic + Brakes on = 1; Microscopic + Released = 2.
     Tier = min(P, K).
-  In the tumor scene, mirror the tier: tier 0, the trained T cells stall and the tumor visibly keeps growing (add a few cancer cells by budding); tier 1, the T cells kill one or two cancer cells and the rest persist; tier 2, the T cells clear most of the scattered cells (microscopic case; leave one survivor) or a part of the mass.
+  In the tumor scene, mirror the tier: tier 0, the primed T cells stall and the tumor visibly keeps growing (dividing rim cells; except [0,0,1,1] where anti-PD-1 is active after surgery and all 6 cells stay intact without budding); tier 1, the T cells kill 2 cancer cells and the rest persist; tier 2, the T cells clear 5 of the 6 scattered cells (leaving 1 survivor).
 
   MICRO-CAPTIONS (reader-facing, verbatim). When a switch changes, show its caption under the scenes for its new state:
-  - Shared tumor protein: "T cells that fit proteins the body already makes are rarer and usually bind more loosely; many of the best-fitting ones were deleted in the thymus."
-  - Tumor mutations: "The mutation is new to the body, so T cells that fit it snugly were never deleted."
+  - Tumor-associated antigen: "T cells that recognize proteins the body already makes are rarer and usually bind with lower affinity; many of the highest-affinity ones were removed by negative selection in the thymus."
+  - Tumor mutations (neoantigens): "The mutation is new to the body, so T cells that bind it with high affinity were never deleted."
   - Weak: "Without a strong danger signal, dendritic cells give T cells signal 1 but not signal 2. Few T cells multiply."
   - Strong: "A strong adjuvant fully activates the dendritic cells, and matching T cells multiply."
-  - Large, spread: "Billions of cancer cells, skilled at hiding: the newly trained T cells are outnumbered."
+  - Large, spread: "Billions of cancer cells, many of them able to hide: the newly primed T cells are outnumbered."
   - Microscopic, after surgery: "After surgery, only scattered cancer cells remain, and the T cells can outnumber them."
-  - Brakes on: "Cancer cells display PD-L1, which engages the PD-1 brake on T cells and stops them."
+  - Brakes on: "Cancer cells express PD-L1, which binds the PD-1 brake on T cells and inhibits them."
   - Released: "Anti-PD-1 antibodies block the brake, and the T cells keep killing."
 
   PRESETS (two buttons; each sets all four switches, then shows its caption verbatim in a caption box):
-  A. "A typical 1990s vaccine" → Shared, Weak, Large, On (tier 0). Caption: "Peptides from normal proteins, a mild adjuvant, and patients with advanced disease. In one large tally of such trials, fewer than 3 in 100 patients saw their tumors shrink."
-  B. "Personal mRNA vaccine + anti-PD-1 after surgery" → Neoantigens, Strong, Microscopic, Released (tier 2). Caption: "Neoantigens, mRNA, early disease and released brakes. In a 157-patient melanoma trial, relapses were less common with the vaccine than with anti-PD-1 alone, a borderline result. A personalized mRNA vaccine met its main goal in a phase 3 melanoma trial (company-reported, 2026); not yet approved." (The last sentence is STATUS['mrna-vaccine'].text from shared/cycle-data.js; import it rather than retyping it.)
+  A. "A typical 1990s vaccine" → TAA, Weak, Large, On (tier 0). Caption: "Peptides from normal proteins, a mild adjuvant, and patients with advanced disease. In one large tally of such trials, fewer than 3 in 100 patients saw their tumors shrink."
+  B. "Personal mRNA vaccine + anti-PD-1 after surgery" → Neoantigens, Strong, Microscopic, Released (tier 2). Caption: "Neoantigens, mRNA, microscopic disease after surgery and released brakes. In a 157-patient melanoma trial, relapses were less common with the vaccine than with anti-PD-1 alone, a borderline result. A personalized mRNA vaccine given with pembrolizumab met its main goal in a phase 3 melanoma trial (company-reported, 2026); not yet approved." (The last sentence is STATUS['mrna-vaccine'].text from shared/cycle-data.js; import it rather than retyping it.)
 
   DISCLAIMER (always visible, small, ink-3, verbatim): "A cartoon of a framework, not a simulation of any real trial. Anti-PD-1 after surgery lowers the risk of relapse on its own; trials measure what a vaccine adds. Real outcomes depend on many more factors."
 
-  ACCESSIBILITY & MOTION. Switches are native toggle buttons (aria-pressed) with visible focus; captions go to an ARIA live region. Under prefers-reduced-motion, jump directly to each end state with a quick cross-fade and no budding/killing animation. Pause all motion when the figure is off-screen.
+  ACCESSIBILITY & MOTION. Switches are native toggle buttons (aria-pressed) with visible focus; captions go to an ARIA live region; every entity on the stage is named on hover, tap or keyboard via namer(). Under prefers-reduced-motion, jump directly to each end state with no animation. Pause all motion when the figure is off-screen.
 
-  STAGE TAG. "Illustrative" (top right, t-caps), since the tiers and dot counts are a teaching model, not data.
+  STAGE TAG. "Illustrative" (top right, fk-caps), since the tiers and dot counts are a teaching model, not data.
 
-  VISUAL VOCABULARY (FIGURE-AUDIT §4). Dendritic cell: dendriticCell({ state: 'immature' }) for Weak, 'mature' for Strong. Lymph-node panel interior: lymphNodeField. Photocopying: cell-actions.divide(). Recognition: TCR meets mhc1 head to head, then a recognition ring plus a green-cyan "+" disc. PD-1/PD-L1: library pd1 on T cells, pdl1 on cancer cells; an engaged pair shows interlocked heads plus one crimson "−" disc on the T-cell side. Anti-PD-1: antibody({ variant: 'therapeutic' }) capping PD-1, Fc pointing away. Kills: cell-actions.kill grammar (dock, granules, setDying; the killer detaches intact); nothing flashes. Unit grid for the dot row; outcome badges from the foundation (✕ / ≈ / ✓).
+  VISUAL VOCABULARY (FIGURE-AUDIT §4). Focus kit parts throughout: dendritic({ state: 'immature' | 'mature' }), lymphNode, tCell, cancerCell, mhcPin, tcrPin, b7Pin, pd1Pin, pdl1Pin, yPin({ variant: 'drug' }), recognition, chip, tally, namer.
 
-  SCIENTIFIC GUARDRAILS. Dendritic cells present peptides on MHC; they do not kill. T cells recognize a peptide held in an MHC cup, never a free-floating protein. Antibodies (gold Ys) bind PD-1 on the T cell (anti-PD-1); do not draw them on cancer cells. Signal 2 matters only for the naive T cells being primed in the lymph node; armed killers in the tumor panel need no "+" disc to kill.
+  SCIENTIFIC GUARDRAILS. Dendritic cells present peptides on MHC; they do not kill. T cells recognize a peptide held in an MHC groove, never a free-floating protein. Antibodies (ochre Ys with dark drug stems) bind PD-1 on the T cell (anti-PD-1); never draw them on cancer cells. Signal 2 matters only for naive T cells being primed in the lymph node; armed killers in the tumor need no "+" disc to kill. PD-1/PD-L1 inhibits TCR signaling only when TCR engages MHC-I–peptide; MHC-less cells are invisible (stalled unpolarized standoff), never braked.
 alt: Two scenes: a lymph node, where a dendritic cell primes T cells, and a tumor, where those T cells attack cancer cells. Four switches set the vaccine's target (a tumor-associated antigen that normal cells also make, or neoantigens from tumor mutations), the strength of its adjuvant's alarm, the tumor's size at vaccination, and whether PD-1 brakes are released. In this simplified model, many high-affinity T cells reach a small tumor and keep killing only when all four are favorable. Two presets compare a 1990s peptide vaccine with today's personalized mRNA approach.
 :::
 
@@ -248,7 +257,7 @@ Helper responses are not wasted: helper T cells license dendritic cells and sust
 title: Design a personal vaccine
 goal: After using this, the reader understands that choosing neoantigens means weighing how well a fragment is predicted to fit the patient's own HLA molecules and whether it stands out from normal, plus clonality; that the same mutation can be useful for one patient and useless for another; and that because predictions are imperfect, a vaccine needs several targets, ideally ones shared by every cancer cell.
 kind: explorer
-stage: dark
+stage: focus
 spec: |
   PURPOSE. A small design game in four phases (a stepper wraps the game; see steps). The reader picks up to four mutations from eight, "makes" the vaccine, sees which picks actually triggered T cells, and then sees which parts of the tumor were covered and which grew back. All data are illustrative (fixed table below), not real predictions; show a small "Illustrative data" tag in the corner.
 
@@ -298,8 +307,8 @@ spec: |
   SCIENTIFIC GUARDRAILS. Show peptides as short strings (usually 8–10 letters; here 9), never whole proteins. Mutant peptides are hot pink with a glow; normal peptides sand. Do not imply that one mutation equals one "drug". The mRNA "strand" should read as one strand carrying several segments in a row. Do not show the vaccine acting directly on cancer cells: the effect in step 4 is due to T cells. Branches are nested: every cell has the trunk mutations plus the mutations of exactly one branch.
 steps:
   1. Read the tumor. Sequencing of tumor and normal DNA has found eight mutations that change a protein. Every cancer cell carries the three "trunk" mutations; the others belong to only one branch of the tumor's family tree.
-  2. Choose up to four. Each card shows a mutant fragment's predicted binding to this patient's HLA molecules and whether it stands out: abundant protein, clearly different from the normal version.
-  3. Make and test. Your picks are encoded together in mRNA and given as a vaccine. Some trigger T cells and some don't, often contrary to the predictions.
+  2. Choose up to four. Each row shows a mutant fragment's predicted binding to this patient's HLA molecules and whether it stands out: abundant protein, clearly different from the normal version.
+  3. Make and test. Your picks are encoded together in mRNA and given as a vaccine. Some trigger T cells and some don't, often contrary to the predictions. This exercise follows MHC class I targets for killer T cells; real mRNA vaccines — including the pancreatic-cancer study cited here — encode targets for both killer and helper T cells.
   4. Months later. T cells attack the cancer cells that carry a target they recognize. Any branch without a recognized target can grow back.
 alt: An interactive design game. A tumor with two branches carries three "trunk" mutations in every cell plus mutations specific to each branch. The reader chooses up to four of eight candidate mutations, each scored for predicted binding to the patient's HLA molecules and for whether it stands out from normal. After "vaccination", only some picks trigger T cells, and any branch without a recognized target grows back. Switching to a patient with different HLA types changes the predictions, showing why each vaccine must be personal.
 :::
@@ -372,55 +381,41 @@ In August 2026, the FDA granted {{accelerated-approval|accelerated approval}} (p
 
 :::figure ch11-oncolytic
 title: A virus that turns a tumor into a vaccine
-goal: After using this, the reader understands that an oncolytic virus multiplies in cancer cells whose antiviral alarm is broken, bursts them, and releases tumor proteins and danger signals that let dendritic cells prime T cells, which then attack cancer cells elsewhere too, including, less reliably, tumors the virus never reached.
+goal: After using this, the reader understands that an oncolytic virus multiplies in cancer cells whose interferon response is broken, lyses them, and releases tumor proteins and danger signals that let dendritic cells prime T cells, which then attack cancer cells elsewhere too, including, less reliably, tumors the virus never reached.
 kind: simulation
-stage: dark
+stage: focus
 spec: |
-  PURPOSE. Show the two-step logic of oncolytic therapy: (1) selective killing by the virus, (2) an immune response that outreaches the virus. A short, self-running simulation with a guided caption track (the steps below appear as the simulation reaches each phase) and two controls.
+  PURPOSE. Show the two-step logic of oncolytic therapy: (1) selective killing by the virus, (2) an immune response that outreaches the virus. A five-step interactive simulation driven by a stepper with a Broken/Working interferon-response toggle.
 
-  LAYOUT (desktop, landscape viewBox ~16:9).
-  - LEFT (~55% width): "Injected tumor". ~25 cancer cells (violet-magenta, irregular, lumpy, large misshapen nuclei) in a central mass, surrounded by ~12 healthy cells (sand, calm rounded polygons, neat round nuclei) at the edges. A thin blood-vessel band along the bottom edge.
-  - TOP-RIGHT (~45% width, upper third): "Lymph node", a bean-shaped outline containing ~6 small resting T cells (blue, dim).
-  - BOTTOM-RIGHT (~45% width, lower two thirds): "Distant tumor (not injected)", ~12 cancer cells.
-  - Faint dotted paths connect the injected tumor to the lymph node and the lymph node to both tumors (lymph and blood routes; schematic).
-  - Overlay counters (HTML, below the HUD at top left): "Cancer cells left — injected tumor: n / 25 · distant tumor: n / 12", with an "Illustrative" tag directly beside them (the counts are a teaching model, not data).
-  - HUD (ctx.ui.clock, top left): clock icon plus "Time compressed: real events take days to weeks". Stage tags (top right, t-caps, two at most): "Illustrative", "Not to scale".
-  - Controls below the stage: primary button "Inject virus" (becomes "Replay" after a run); toggle "Cancer cells' antiviral alarm: Broken (common) | Working"; a "Pause/Play" button. Under prefers-reduced-motion, replace the simulation with a stepper (Back/Next) that shows the end state of each step.
-  MOBILE (< 600px): portrait viewBox. Stack: injected tumor (top, ~45% height), lymph node (thin strip, ~15%), distant tumor (bottom, ~40%). Counters move below the stage. Controls full width.
+  LAYOUT (desktop 1152×720, tablet 600×640, compact 328×784 on the Focus plate).
+  - LEFT: "Injected tumor" — 25 cancer cells in a central mass, surrounded by 12 healthy cells.
+  - TOP-RIGHT: "Lymph node" — bean-shaped capsule holding 6 resting T-cell clones with distinct receptor lock shapes.
+  - BOTTOM-RIGHT: "Distant tumor (not injected)" — 12 cancer cells surrounded by 6 healthy cells.
+  - Non-crossing Lymph (afferent from injected tumor to node; brief efferent exit from hilum joining Blood) and forked Blood vessels connect the three places.
+  - HUD (top left): clock icon plus "Time compressed: real events take days to weeks" (phone: "Time compressed" / "days to weeks") and inline counters "Cancer cells left — injected: n / 25 · distant: n / 12  ILLUSTRATIVE". Stage tags (top right): "Illustrative", "Not to scale".
+  - Controls below the stage: 5-step ctx.ui.stepper (Back, dots, Next, Play all/Pause/Replay) and segmented control "Cancer cells’ interferon response: Broken (common) | Working".
 
-  ELEMENTS & LOOKS (use the shared art library where available):
-  - Virus: tiny red-coral icosahedron with short spikes. Real viruses are ~100× smaller than cells; draw them ~1/10 of a cell's diameter and state in step 1 that they are enlarged.
-  - Interferon alarm: a soft, sand-colored halo with a small shield icon around a defended cell; interferon itself drifts to neighbors as hollow sand-colored rings (interferons are hollow rings in the sender's color, FIGURE-AUDIT §4.12), and neighbors get a fainter halo.
-  - Tumor proteins released on bursting: hot-pink beads (neo/foreign peptide color).
-  - Danger signals: library dangerSpark (four-point stars), distinct from the beads.
-  - Dendritic cells: green, star-shaped with long dendrites; 3 of them, drawn dendriticCell({ state: 'immature' }) until they pick up beads and sparks, then 'mature'.
-  - Lymph node interior: lymphNodeField; photocopying T cells use cell-actions.divide(). Use the same path and lane grammar as ch12-neoadjuvant (one agent builds both).
-  - Kills in this crowd use the crowd form of the kill grammar: the cancer cell shrinks and sheds 4–6 specks that fade over 0.6 s; never an explosion. Virus-driven bursting is a separate effect (membrane fragments, released beads, virions and sparks).
-  - T cells: blue, round, small, fine microvilli fuzz, TCR glyphs.
-  Target ≤ ~150 moving objects at peak; use Canvas 2D for particles with an SVG/HTML overlay for labels if needed.
+  SEQUENCE ("Broken" interferon response, default):
+  Step 1 (Inject): A syringe at the left edge of the injected tumor releases 20 virions into the left tumor only (25/25, 12/12).
+  Step 2 (Interferon vs multiply): Virions enter both healthy and cancer cells (counters remain 25/25, 12/12; no premature lysis). A side-by-side loupe contrasts a healthy cell arresting its entered virion intracellularly (⊣) and releasing type I interferon to put neighbors into an antiviral state with an interferon-defective cancer cell packed with multiplying virions.
+  Step 3 (Lysis): 16 of 25 cancer cells lyse (rupture open), leaving 9 of 25 unreached survivors on the far rim; spread stalls. Lysis spills new virions (kept inside the crater), tumor proteins (keyed neoantigens) and danger signals. 3 immature dendritic cells gather tumor proteins and sense danger signals while healthy cells survive.
+  Step 4 (Prime & expand): The 3 dendritic cells mature (expressing B7), travel up the lymph vessel (1 in transit, 2 priming in the node) and cross-present tumor peptides on MHC class I to 2 matching naive T-cell clones (granule-free at docking), which divide into 8 effector killers (4 per clone) while 4 unmatched clones stay resting with empty locks.
+  Step 5 (Patrol & kill): The 8 killer T cells exit via efferent lymph to blood and patrol both tumors: 5 to the injected tumor (4 apoptotic kills → 5/25 left; 1 still in transit) and 3 to the distant tumor (zero virus; 3 apoptotic kills → 9/12 left, modest effect). Healthy cells display self peptides that do not fit and are spared.
 
-  SEQUENCE ("Broken" alarm, default). Each phase triggers its step caption.
-  Phase 1 (0–3 s): A syringe glyph at the left edge of the injected tumor releases ~20 virions that diffuse into the mass.
-  Phase 2 (3–9 s): Virions that touch a HEALTHY cell enter it; the cell lights its interferon halo (shield icon), the virion inside fades out, and hollow sand rings drift to 2–3 neighbors, which get faint halos and repel further entry. Virions that touch a CANCER cell enter it; dots multiply inside (1 → ~8 over ~2 s); the cell swells slightly.
-  Phase 3 (6–14 s, overlapping): A full cancer cell bursts (membrane breaks into fragments that fade), releasing ~6 new virions, ~5 pink beads and ~4 gold sparks. New virions infect adjacent cancer cells, so a wave of bursting spreads through the mass. Stop the wave once ~16 of 25 cancer cells have burst. Some cancer cells at the far side are never reached; leave them. Remaining free virions slowly fade.
-  Phase 4 (12–20 s): The 3 dendritic cells drift in from the edges, touch pink beads (beads attach to them), and then travel along the dotted path to the lymph node. In the node, 2 of the resting T cells brighten on contact and "photocopy" into ~8 blue T cells.
-  Phase 5 (20–32 s): T cells travel along the dotted paths: ~5 into the injected tumor, ~3 into the distant tumor. A T cell that touches a cancer cell attaches briefly; the cancer cell shrinks and fragments (apoptosis), and the T cell moves on. End state: injected tumor ~5 of 25 cancer cells left; distant tumor ~9 of 12 left (the distant effect is real but modest).
-  End: a "Replay" button appears.
+  SEQUENCE ("Working" interferon response): Same start, but cancer cells also halt the virus intracellularly (⊣) behind antiviral collars and release interferon in Step 2. Only 2 of 25 cancer cells lyse (23/25 left), recruiting 1 dendritic cell; 1 clone is primed and divides into 3 killers; 1 local apoptotic kill leaves 22/25 injected, and no killers reach the distant tumor (12/12 untouched). Steps 2–5 show the Working caption: "If the cancer cells’ interferon response still works, they shut the virus down too: little lysis, few released proteins, and only a weak T-cell response."
 
-  SEQUENCE ("Working" alarm). Same start, but cancer cells react like healthy cells: halo, shield, virus fades. At most 2 cancer cells burst, releasing few beads; 1 dendritic cell makes the trip; in the node only ~3 T cells form; they kill 1–2 cells in the injected tumor and none in the distant tumor. End state ~22 / 25 and 12 / 12. Show the alternative caption (verbatim): "If the cancer cells' alarm still works, they shut the virus down too: little bursting, few released proteins, and only a weak T-cell response."
+  FINAL NOTE (shown under the stage once Step 5 is reached): "In the trial behind T-VEC’s approval, about two thirds of injected lesions shrank by at least half, as did about a third of uninjected lesions in the skin and lymph nodes and about one in seven tumors in internal organs. Many patients do not respond at all. Source: OPTiM trial, Andtbacka et al. 2015, 2016."
 
-  FINAL NOTE (verbatim, shown under the stage after any run): "In the trial behind T-VEC's approval, about two thirds of injected deposits shrank by at least half, as did about a third of uninjected deposits in the skin and lymph nodes and about one in seven tumors in internal organs. Many patients do not respond at all."
+  ACCESSIBILITY. Captions go to an ARIA live region. All controls keyboard-operable; entities named via namer(). Animation pauses off-screen and snaps to end states under reduced motion.
 
-  ACCESSIBILITY. Captions go to an ARIA live region. All controls keyboard-operable. Animation pauses when off-screen or when the tab is hidden.
-
-  SCIENTIFIC GUARDRAILS. Healthy cells are not invulnerable to entry; they are protected because they detect the virus and shut it down. Dendritic cells do not kill; they carry and present. T cells kill cancer cells displaying tumor peptides, not because they "see the virus". The distant tumor must contain no virus at any point. Do not show 100% clearance in either tumor.
+  SCIENTIFIC GUARDRAILS. Healthy cells are not invulnerable to entry; they are protected because they detect the virus and shut it down intracellularly. Dendritic cells do not kill; they carry and cross-present tumor peptides on MHC class I after sensing danger signals locally. T cells kill cancer cells displaying tumor peptides on MHC class I, not because they "see the virus". The distant tumor must contain no virus at any point. Do not show 100% clearance in either tumor.
 steps:
   1. An engineered virus is injected into one tumor. Viruses are far smaller than cells and are drawn enlarged here.
   2. Healthy cells detect the virus, shut it down and release interferon, which puts their neighbors into an antiviral state. Many cancer cells have lost this interferon response, so the virus replicates inside them.
   3. Infected cancer cells lyse (burst), releasing new viruses along with the tumor's own proteins and danger signals. This immunogenic cell death lets the tumor act as its own vaccine.
   4. Dendritic cells take up the tumor proteins and carry them to a lymph node, where T cells that recognize them are primed and multiply.
   5. The new T cells patrol the body. They attack cancer cells in the injected tumor and, less often, in a distant tumor the virus never reached.
-alt: An animation of oncolytic virus therapy. Virus injected into one tumor is shut down by healthy cells, which mount an interferon response, but replicates in cancer cells that lack this response, lysing them and releasing tumor proteins and danger signals. Dendritic cells carry those proteins to a lymph node, where T cells are primed and multiply; these kill most cancer cells in the injected tumor and a few in a distant, uninjected tumor. If the cancer cells' interferon response works, little happens.
+alt: An animation of oncolytic virus therapy. Virus injected into one tumor is shut down by healthy cells, which mount an interferon response, but replicates in cancer cells that lack this response, lysing them and releasing tumor proteins and danger signals. Dendritic cells carry those proteins to a lymph node, where T cells are primed and multiply; these kill some of the surviving cancer cells in the injected tumor (leaving a few intact) and a few in a distant, uninjected tumor. If the cancer cells' interferon response works, little happens.
 :::
 
 :::deep-dive Building a better virus

@@ -6,24 +6,34 @@
 //   node tools/measure-figures.mjs 05-t-cells.html       # one or more pages
 //   then: node tools/build-content.mjs [--only 05]       # the build reads the measurements
 //
-// For each figure, at desktop (1440) and phone (390) widths, it records:
+// For each figure, at desktop (1440), tablet (768) and phone (390) widths, it records:
 //   aspect  the mounted stage's width / height
 //   extra   px the figure grows on mount outside its stage (rows above/below, captions, cards)
 //   side    px of width an info card beside the stage takes (desktop), if any
 // into assets/data/figure-sizes.json (merged; other figures are kept). Run it after a
 // figure's layout changes, then rebuild its page.
+// The report (a line per page, then the file written) goes to
+// tools/out/reports/measure-figures-<YYYYMMDD-HHMMSS>-<pid>.txt, written as each page is measured, so a
+// run stopped part-way leaves the pages it had measured; at the end stdout gets a summary line with
+// its path.
+// --json prints the report on stdout instead (it is plain text) and writes no file.
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { chromium } from 'playwright';
+import { launchChromium } from './lib/browser.mjs';
 import { startServer } from './lib/server.mjs';
+import { REPORTS, reportLog, printSummary, shown, firstLine } from './lib/report.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = path.join(ROOT, 'assets/data/figure-sizes.json');
+const asJson = process.argv.includes('--json');
+// The report: on stdout with --json, else appended to the report file as it comes.
+const log = asJson ? null : reportLog(REPORTS, 'measure-figures', 'txt');
+const say = asJson ? (s) => console.log(s) : (s) => log.add(s);
 let pages = process.argv.slice(2).filter((a) => !a.startsWith('--'));
 if (!pages.length) pages = fs.readdirSync(ROOT).filter((f) => f.endsWith('.html') && !f.startsWith('_preview-') && !['glossary.html', 'sources.html', '_dev.html'].includes(f)).sort();
 
-const VIEWPORTS = { desktop: { width: 1440, height: 900 }, mobile: { width: 390, height: 844, isMobile: true, hasTouch: true } };
+const VIEWPORTS = { desktop: { width: 1440, height: 900 }, tablet: { width: 768, height: 1024, hasTouch: true }, mobile: { width: 390, height: 844, isMobile: true, hasTouch: true } };
 const probe = () => [...document.querySelectorAll('figure.fig[data-figure]:not(.fig--hero)')].map((f) => {
   const st = f.querySelector('.fig__stage');
   const fr = f.getBoundingClientRect();
@@ -35,8 +45,9 @@ const probe = () => [...document.querySelectorAll('figure.fig[data-figure]:not(.
 });
 
 const server = await startServer(ROOT);
-const browser = await chromium.launch();
+const browser = await launchChromium();
 const results = {};
+let done = 0;
 try {
   for (const file of pages) {
     for (const [vpName, vp] of Object.entries(VIEWPORTS)) {
@@ -46,7 +57,7 @@ try {
       await page.addInitScript((src) => {
         addEventListener('DOMContentLoaded', () => {
           const st = document.createElement('style');
-          st.textContent = '.fig{--rsv-extra:0px!important;--rsv-extra-c:0px!important}html{scroll-behavior:auto!important}*,*::before,*::after{backdrop-filter:none!important}';
+          st.textContent = '.fig{--rsv-extra:0px!important;--rsv-extra-c:0px!important;--rsv-extra-t:0px!important}html{scroll-behavior:auto!important}*,*::before,*::after{backdrop-filter:none!important}';
           document.head.append(st);
           document.fonts.ready.then(() => { window.__pre = (0, eval)(src)(); });
         });
@@ -74,8 +85,16 @@ try {
       }
       await ctx.close();
     }
-    process.stdout.write(`measured ${file}\n`);
+    say(`measured ${file}`);
+    done++;
   }
+} catch (err) {
+  // The run stops here, as it always has (the error on stderr, exit code 1, nothing written to
+  // figure-sizes.json); the summary says where.
+  if (!asJson) {
+    printSummary(`measure-figures.mjs NOT OK: stopped on ${pages[done]} after ${done} of ${pages.length} pages; assets/data/figure-sizes.json not written · report ${shown(log.file)}`, [firstLine(err.message || err)]);
+  }
+  throw err;
 } finally {
   await browser.close();
   await server.close();
@@ -88,4 +107,7 @@ const sorted = Object.fromEntries(Object.keys(data).sort().map((k) => [k, data[k
 const tmp = `${OUT}.tmp-${process.pid}`;
 fs.writeFileSync(tmp, JSON.stringify(sorted, null, 2) + '\n');
 fs.renameSync(tmp, OUT);
-console.log(`wrote assets/data/figure-sizes.json (${Object.keys(results).length} figures measured, ${Object.keys(sorted).length} total). Rebuild pages to apply.`);
+say(`wrote assets/data/figure-sizes.json (${Object.keys(results).length} figures measured, ${Object.keys(sorted).length} total). Rebuild pages to apply.`);
+if (!asJson) {
+  printSummary(`measure-figures.mjs ok: ${pages.length} page${pages.length === 1 ? '' : 's'} · ${Object.keys(results).length} figures measured, ${Object.keys(sorted).length} in assets/data/figure-sizes.json · report ${shown(log.file)}`);
+}

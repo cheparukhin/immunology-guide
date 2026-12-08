@@ -1,0 +1,409 @@
+[
+ {
+  "name": "default-mostly-fight",
+  "actions": [],
+  "wait": 1200
+ },
+ {
+  "name": "fight-end",
+  "actions": [
+   {
+    "eval": "const s=fig.querySelector('input[type=range]');s.value=0;s.dispatchEvent(new Event('input',{bubbles:true}));s.dispatchEvent(new Event('change',{bubbles:true}))",
+    "wait": 1200
+   }
+  ],
+  "wait": 1200
+ },
+ {
+  "name": "fight-edge-0.32",
+  "actions": [
+   {
+    "eval": "const s=fig.querySelector('input[type=range]');s.value=0.32;s.dispatchEvent(new Event('input',{bubbles:true}));s.dispatchEvent(new Event('change',{bubbles:true}))",
+    "wait": 1200
+   }
+  ],
+  "wait": 1200
+ },
+ {
+  "name": "mixed-0.33",
+  "actions": [
+   {
+    "eval": "const s=fig.querySelector('input[type=range]');s.value=0.33;s.dispatchEvent(new Event('input',{bubbles:true}));s.dispatchEvent(new Event('change',{bubbles:true}))",
+    "wait": 1200
+   }
+  ],
+  "wait": 1200
+ },
+ {
+  "name": "mixed-middle",
+  "actions": [
+   {
+    "eval": "const s=fig.querySelector('input[type=range]');s.value=0.5;s.dispatchEvent(new Event('input',{bubbles:true}));s.dispatchEvent(new Event('change',{bubbles:true}))",
+    "wait": 1200
+   }
+  ],
+  "wait": 1200
+ },
+ {
+  "name": "mixed-0.66",
+  "actions": [
+   {
+    "eval": "const s=fig.querySelector('input[type=range]');s.value=0.66;s.dispatchEvent(new Event('input',{bubbles:true}));s.dispatchEvent(new Event('change',{bubbles:true}))",
+    "wait": 1200
+   }
+  ],
+  "wait": 1200
+ },
+ {
+  "name": "repair-0.67",
+  "actions": [
+   {
+    "eval": "const s=fig.querySelector('input[type=range]');s.value=0.67;s.dispatchEvent(new Event('input',{bubbles:true}));s.dispatchEvent(new Event('change',{bubbles:true}))",
+    "wait": 1200
+   }
+  ],
+  "wait": 1200
+ },
+ {
+  "name": "repair-end",
+  "actions": [
+   {
+    "eval": "const s=fig.querySelector('input[type=range]');s.value=1;s.dispatchEvent(new Event('input',{bubbles:true}));s.dispatchEvent(new Event('change',{bubbles:true}))",
+    "wait": 1200
+   }
+  ],
+  "wait": 1200
+ },
+ {
+  "name": "tumor-on",
+  "actions": [
+   {
+    "click": "Place it in a tumor",
+    "wait": 2500
+   }
+  ],
+  "wait": 1200
+ },
+ {
+  "name": "tumor-on-dragged-to-fight",
+  "actions": [
+   {
+    "click": "Place it in a tumor",
+    "wait": 2500
+   },
+   {
+    "eval": "const s=fig.querySelector('input[type=range]');s.value=0.1;s.dispatchEvent(new Event('input',{bubbles:true}));s.dispatchEvent(new Event('change',{bubbles:true}))",
+    "wait": 1200
+   }
+  ],
+  "wait": 1200
+ },
+ {
+  "name": "tumor-on-dragged-to-repair-end",
+  "actions": [
+   {
+    "click": "Place it in a tumor",
+    "wait": 2500
+   },
+   {
+    "eval": "const s=fig.querySelector('input[type=range]');s.value=1;s.dispatchEvent(new Event('input',{bubbles:true}));s.dispatchEvent(new Event('change',{bubbles:true}))",
+    "wait": 1200
+   }
+  ],
+  "wait": 1200
+ },
+ {
+  "name": "repair-end-then-tumor",
+  "actions": [
+   {
+    "eval": "const s=fig.querySelector('input[type=range]');s.value=1;s.dispatchEvent(new Event('input',{bubbles:true}));s.dispatchEvent(new Event('change',{bubbles:true}))",
+    "wait": 1200
+   },
+   {
+    "click": "Place it in a tumor",
+    "wait": 2500
+   }
+  ],
+  "wait": 1200
+ },
+ {
+  "name": "tumor-off-again",
+  "actions": [
+   {
+    "click": "Place it in a tumor",
+    "wait": 2500
+   },
+   {
+    "click": "Place it in a tumor",
+    "wait": 2500
+   }
+  ],
+  "wait": 1200
+ },
+ {
+  "name": "tumor-off-back-to-fight",
+  "actions": [
+   {
+    "click": "Place it in a tumor",
+    "wait": 2500
+   },
+   {
+    "click": "Place it in a tumor",
+    "wait": 2500
+   },
+   {
+    "eval": "const s=fig.querySelector('input[type=range]');s.value=0;s.dispatchEvent(new Event('input',{bubbles:true}));s.dispatchEvent(new Event('change',{bubbles:true}))",
+    "wait": 1200
+   }
+  ],
+  "wait": 1200
+ },
+ {
+  "name": "back-repair-to-fight",
+  "actions": [
+   {
+    "eval": "const s=fig.querySelector('input[type=range]');s.value=1;s.dispatchEvent(new Event('input',{bubbles:true}));s.dispatchEvent(new Event('change',{bubbles:true}))",
+    "wait": 1200
+   },
+   {
+    "eval": "const s=fig.querySelector('input[type=range]');s.value=0;s.dispatchEvent(new Event('input',{bubbles:true}));s.dispatchEvent(new Event('change',{bubbles:true}))",
+    "wait": 1200
+   }
+  ],
+  "wait": 1200
+ },
+ {
+  "name": "keys-slider-left",
+  "actions": [
+   {
+    "key": "ArrowLeft",
+    "focus": "input[type=range]",
+    "times": 10,
+    "wait": 300
+   }
+  ],
+  "wait": 1200
+ },
+ {
+  "name": "keys-slider-end",
+  "actions": [
+   {
+    "key": "End",
+    "focus": "input[type=range]",
+    "times": 1,
+    "wait": 400
+   }
+  ],
+  "wait": 1200
+ },
+ {
+  "name": "mostly-repair-0.75",
+  "actions": [
+   {
+    "eval": "const s=fig.querySelector('input[type=range]');s.value=0.75;s.dispatchEvent(new Event('input',{bubbles:true}));s.dispatchEvent(new Event('change',{bubbles:true}))",
+    "wait": 1200
+   }
+  ],
+  "wait": 1200
+ },
+ {
+  "name": "name-macrophage",
+  "actions": [
+   {
+    "selector": "[aria-label='Macrophage']",
+    "wait": 600
+   }
+  ],
+  "wait": 800
+ },
+ {
+  "name": "name-mhc2",
+  "actions": [
+   {
+    "key": "Enter",
+    "focus": "[aria-label='MHC class II and T-cell receptor']",
+    "times": 1,
+    "wait": 600
+   }
+  ],
+  "wait": 800
+ },
+ {
+  "name": "fight-name-cup",
+  "actions": [
+   {
+    "eval": "const s=fig.querySelector('input[type=range]');s.value=0;s.dispatchEvent(new Event('input',{bubbles:true}));s.dispatchEvent(new Event('change',{bubbles:true}))",
+    "wait": 1200
+   },
+   {
+    "selector": "[aria-label='Bacterium being engulfed']",
+    "wait": 600
+   }
+  ],
+  "wait": 800
+ },
+ {
+  "name": "repair-name-eaten",
+  "actions": [
+   {
+    "eval": "const s=fig.querySelector('input[type=range]');s.value=1;s.dispatchEvent(new Event('input',{bubbles:true}));s.dispatchEvent(new Event('change',{bubbles:true}))",
+    "wait": 1200
+   },
+   {
+    "selector": "[aria-label='Dead neutrophil, eaten']",
+    "wait": 600
+   }
+  ],
+  "wait": 800
+ },
+ {
+  "name": "repair-name-sprout",
+  "actions": [
+   {
+    "eval": "const s=fig.querySelector('input[type=range]');s.value=1;s.dispatchEvent(new Event('input',{bubbles:true}));s.dispatchEvent(new Event('change',{bubbles:true}))",
+    "wait": 1200
+   },
+   {
+    "selector": "[aria-label='New capillary']",
+    "wait": 600
+   }
+  ],
+  "wait": 800
+ },
+ {
+  "name": "tumor-name-pdl1",
+  "actions": [
+   {
+    "click": "Place it in a tumor",
+    "wait": 2500
+   },
+   {
+    "key": "Enter",
+    "focus": "[aria-label='PD-L1 and PD-1']",
+    "times": 1,
+    "wait": 600
+   }
+  ],
+  "wait": 800
+ },
+ {
+  "name": "tumor-name-cancer",
+  "actions": [
+   {
+    "click": "Place it in a tumor",
+    "wait": 2500
+   },
+   {
+    "key": "Enter",
+    "focus": "[aria-label='Cancer cells']",
+    "times": 1,
+    "wait": 600
+   }
+  ],
+  "wait": 800
+ },
+ {
+  "name": "keys-tumor-toggle",
+  "actions": [
+   {
+    "key": "Enter",
+    "focus": "[role=switch]",
+    "times": 1,
+    "wait": 2500
+   }
+  ],
+  "wait": 1200
+ },
+ {
+  "name": "fight-name-minus",
+  "actions": [
+   {
+    "eval": "const s=fig.querySelector('input[type=range]');s.value=0;s.dispatchEvent(new Event('input',{bubbles:true}));s.dispatchEvent(new Event('change',{bubbles:true}))",
+    "wait": 1200
+   },
+   {
+    "key": "Enter",
+    "focus": "[aria-label='“−” signal']",
+    "times": 1,
+    "wait": 600
+   }
+  ],
+  "wait": 800
+ },
+ {
+  "name": "repair-name-plus",
+  "actions": [
+   {
+    "eval": "const s=fig.querySelector('input[type=range]');s.value=1;s.dispatchEvent(new Event('input',{bubbles:true}));s.dispatchEvent(new Event('change',{bubbles:true}))",
+    "wait": 1200
+   },
+   {
+    "key": "Enter",
+    "focus": "[aria-label='“+” signal']",
+    "times": 1,
+    "wait": 600
+   }
+  ],
+  "wait": 800
+ },
+ {
+  "name": "name-tcr-unengaged",
+  "actions": [
+   {
+    "key": "Enter",
+    "focus": "[aria-label='T-cell receptor, unengaged']",
+    "times": 1,
+    "wait": 600
+   }
+  ],
+  "wait": 800
+ },
+ {
+  "name": "tumor-name-mhc1",
+  "actions": [
+   {
+    "click": "Place it in a tumor",
+    "wait": 2500
+   },
+   {
+    "key": "Enter",
+    "focus": "[aria-label='MHC class I']",
+    "times": 1,
+    "wait": 600
+   }
+  ],
+  "wait": 800
+ },
+ {
+  "name": "tumor-name-low-oxygen",
+  "actions": [
+   {
+    "click": "Place it in a tumor",
+    "wait": 2500
+   },
+   {
+    "key": "Enter",
+    "focus": "[aria-label='Low oxygen']",
+    "times": 1,
+    "wait": 600
+   }
+  ],
+  "wait": 800
+ },
+ {
+  "name": "tumor-name-plus",
+  "actions": [
+   {
+    "click": "Place it in a tumor",
+    "wait": 2500
+   },
+   {
+    "key": "Enter",
+    "focus": "[aria-label='“+” signal']",
+    "times": 1,
+    "wait": 600
+   }
+  ],
+  "wait": 800
+ }
+]

@@ -1,0 +1,486 @@
+[
+ {
+  "name": "s1-receptors-and-ligands",
+  "actions": [],
+  "wait": 1500
+ },
+ {
+  "name": "s2-snug-comes-and-goes",
+  "actions": [
+   {
+    "step": 2
+   }
+  ],
+  "wait": 1200
+ },
+ {
+  "name": "s3-look-alike",
+  "actions": [
+   {
+    "step": 3
+   }
+  ],
+  "wait": 1200
+ },
+ {
+  "name": "s3-look-alike-many",
+  "actions": [
+   {
+    "step": 3
+   },
+   {
+    "eval": "const s=fig.querySelector('input[type=range]');s.value=s.max;s.dispatchEvent(new Event('input',{bubbles:true}));s.dispatchEvent(new Event('change',{bubbles:true}))",
+    "wait": 800
+   }
+  ],
+  "wait": 1200
+ },
+ {
+  "name": "s4-wrong-shape",
+  "actions": [
+   {
+    "step": 4
+   }
+  ],
+  "wait": 1200
+ },
+ {
+  "name": "s4-wrong-shape-many",
+  "actions": [
+   {
+    "step": 4
+   },
+   {
+    "eval": "const s=fig.querySelector('input[type=range]');s.value=s.max;s.dispatchEvent(new Event('input',{bubbles:true}));s.dispatchEvent(new Event('change',{bubbles:true}))",
+    "wait": 800
+   }
+  ],
+  "wait": 1200
+ },
+ {
+  "name": "snug-many",
+  "actions": [
+   {
+    "eval": "const s=fig.querySelector('input[type=range]');s.value=s.max;s.dispatchEvent(new Event('input',{bubbles:true}));s.dispatchEvent(new Event('change',{bubbles:true}))",
+    "wait": 800
+   }
+  ],
+  "wait": 1200
+ },
+ {
+  "name": "snug-few",
+  "actions": [
+   {
+    "eval": "const s=fig.querySelector('input[type=range]');s.value=s.min;s.dispatchEvent(new Event('input',{bubbles:true}));s.dispatchEvent(new Event('change',{bubbles:true}))",
+    "wait": 800
+   }
+  ],
+  "wait": 1200
+ },
+ {
+  "name": "look-alike-few",
+  "actions": [
+   {
+    "step": 3
+   },
+   {
+    "eval": "const s=fig.querySelector('input[type=range]');s.value=s.min;s.dispatchEvent(new Event('input',{bubbles:true}));s.dispatchEvent(new Event('change',{bubbles:true}))",
+    "wait": 800
+   }
+  ],
+  "wait": 1200
+ },
+ {
+  "name": "fit-look-alike-control",
+  "actions": [
+   {
+    "click": "Look-alike"
+   }
+  ],
+  "wait": 1200
+ },
+ {
+  "name": "fit-wrong-shape-control",
+  "actions": [
+   {
+    "click": "Wrong shape"
+   }
+  ],
+  "wait": 1200
+ },
+ {
+  "name": "fit-snug-control-from-s4",
+  "actions": [
+   {
+    "step": 4
+   },
+   {
+    "click": "Snug"
+   }
+  ],
+  "wait": 1200
+ },
+ {
+  "name": "s3-back-from-s4",
+  "actions": [
+   {
+    "step": 4
+   },
+   {
+    "click": "Previous step"
+   }
+  ],
+  "wait": 1200
+ },
+ {
+  "name": "s1-back-from-s3",
+  "actions": [
+   {
+    "step": 3
+   },
+   {
+    "click": "Previous step"
+   },
+   {
+    "click": "Previous step"
+   }
+  ],
+  "wait": 1200
+ },
+ {
+  "name": "reset-after-changes",
+  "actions": [
+   {
+    "step": 3
+   },
+   {
+    "eval": "const s=fig.querySelector('input[type=range]');s.value=s.max;s.dispatchEvent(new Event('input',{bubbles:true}));s.dispatchEvent(new Event('change',{bubbles:true}))",
+    "wait": 800
+   },
+   {
+    "click": "Reset",
+    "wait": 800
+   }
+  ],
+  "wait": 1200
+ },
+ {
+  "name": "run-10-seconds",
+  "actions": [
+   {
+    "step": 3
+   },
+   {
+    "click": "Run 10 seconds",
+    "wait": 11000
+   }
+  ],
+  "wait": 800
+ },
+ {
+  "name": "name-receptor",
+  "actions": [
+   {
+    "eval": "const r=fig.querySelectorAll('.bind-rec')[1];r&&r.dispatchEvent(new MouseEvent('click',{bubbles:true}))",
+    "wait": 600
+   }
+  ],
+  "wait": 600
+ },
+ {
+  "name": "name-signal",
+  "actions": [
+   {
+    "eval": "const c=[...fig.querySelectorAll('.bind-tail[data-on=\"1\"] [data-fk-name]')][0];c&&c.dispatchEvent(new MouseEvent('click',{bubbles:true}))",
+    "wait": 600
+   }
+  ],
+  "wait": 600
+ },
+ {
+  "name": "hands-snug-in-reach",
+  "actions": [
+   {
+    "eval": "window.__bd={pad:()=>fig.querySelector('.bind-grab'),at(){const m=this.pad().parentNode.getScreenCTM();return[m.e,m.f];},pocket(i){const r=fig.querySelectorAll('.bind-pocket')[i].getBoundingClientRect();return[r.x+r.width/2,r.y+r.height*0.34];},empty(from=0){const t=[...fig.querySelectorAll('.bind-tail')];for(let i=from;i<t.length;i++)if(t[i].dataset.on!=='1')return i;return -1;},emptyR(){const t=[...fig.querySelectorAll('.bind-tail')];for(let i=t.length-1;i>=0;i--)if(t[i].dataset.on!=='1')return i;return -1;},free(from=0){const p=[...fig.querySelectorAll('.bind-pocket')];for(let i=from;i<p.length;i++)if(p[i].dataset.taken!=='1')return i;return -1;},ev(type,x,y,kind='mouse'){this.pad().dispatchEvent(new PointerEvent(type,{bubbles:true,cancelable:true,pointerId:7,pointerType:kind,isPrimary:true,clientX:x,clientY:y,button:0,buttons:type==='pointerup'?0:1}));},drag(to,{lift=6,up=true,steps=14,from=null,kind='mouse'}={}){if(!this.pad())return;const[x0,y0]=from||this.at();const[x1,y1]=to;this.ev('pointerdown',x0,y0,kind);for(let k=1;k<=steps;k++)this.ev('pointermove',x0+(x1-x0)*k/steps,y0+(y1-lift-y0)*k/steps,kind);if(up)this.ev('pointerup',x1,y1-lift,kind);}}"
+   },
+   {
+    "eval": "if(fig.querySelector('.bind-grab')){__bd.drag(__bd.pocket(__bd.empty(1)),{up:false,lift:14})}",
+    "wait": 500
+   }
+  ],
+  "wait": 400
+ },
+ {
+  "name": "hands-touch-in-reach",
+  "viewports": [
+   "mobile",
+   "small"
+  ],
+  "actions": [
+   {
+    "eval": "window.__bd={pad:()=>fig.querySelector('.bind-grab'),at(){const m=this.pad().parentNode.getScreenCTM();return[m.e,m.f];},pocket(i){const r=fig.querySelectorAll('.bind-pocket')[i].getBoundingClientRect();return[r.x+r.width/2,r.y+r.height*0.34];},empty(from=0){const t=[...fig.querySelectorAll('.bind-tail')];for(let i=from;i<t.length;i++)if(t[i].dataset.on!=='1')return i;return -1;},emptyR(){const t=[...fig.querySelectorAll('.bind-tail')];for(let i=t.length-1;i>=0;i--)if(t[i].dataset.on!=='1')return i;return -1;},free(from=0){const p=[...fig.querySelectorAll('.bind-pocket')];for(let i=from;i<p.length;i++)if(p[i].dataset.taken!=='1')return i;return -1;},ev(type,x,y,kind='mouse'){this.pad().dispatchEvent(new PointerEvent(type,{bubbles:true,cancelable:true,pointerId:7,pointerType:kind,isPrimary:true,clientX:x,clientY:y,button:0,buttons:type==='pointerup'?0:1}));},drag(to,{lift=6,up=true,steps=14,from=null,kind='mouse'}={}){if(!this.pad())return;const[x0,y0]=from||this.at();const[x1,y1]=to;this.ev('pointerdown',x0,y0,kind);for(let k=1;k<=steps;k++)this.ev('pointermove',x0+(x1-x0)*k/steps,y0+(y1-lift-y0)*k/steps,kind);if(up)this.ev('pointerup',x1,y1-lift,kind);}}"
+   },
+   {
+    "eval": "if(fig.querySelector('.bind-grab')){__bd.drag(__bd.pocket(__bd.empty(1)),{up:false,lift:-20,kind:'touch'})}",
+    "wait": 500
+   }
+  ],
+  "wait": 400
+ },
+ {
+  "name": "hands-snug-seated",
+  "actions": [
+   {
+    "eval": "window.__bd={pad:()=>fig.querySelector('.bind-grab'),at(){const m=this.pad().parentNode.getScreenCTM();return[m.e,m.f];},pocket(i){const r=fig.querySelectorAll('.bind-pocket')[i].getBoundingClientRect();return[r.x+r.width/2,r.y+r.height*0.34];},empty(from=0){const t=[...fig.querySelectorAll('.bind-tail')];for(let i=from;i<t.length;i++)if(t[i].dataset.on!=='1')return i;return -1;},emptyR(){const t=[...fig.querySelectorAll('.bind-tail')];for(let i=t.length-1;i>=0;i--)if(t[i].dataset.on!=='1')return i;return -1;},free(from=0){const p=[...fig.querySelectorAll('.bind-pocket')];for(let i=from;i<p.length;i++)if(p[i].dataset.taken!=='1')return i;return -1;},ev(type,x,y,kind='mouse'){this.pad().dispatchEvent(new PointerEvent(type,{bubbles:true,cancelable:true,pointerId:7,pointerType:kind,isPrimary:true,clientX:x,clientY:y,button:0,buttons:type==='pointerup'?0:1}));},drag(to,{lift=6,up=true,steps=14,from=null,kind='mouse'}={}){if(!this.pad())return;const[x0,y0]=from||this.at();const[x1,y1]=to;this.ev('pointerdown',x0,y0,kind);for(let k=1;k<=steps;k++)this.ev('pointermove',x0+(x1-x0)*k/steps,y0+(y1-lift-y0)*k/steps,kind);if(up)this.ev('pointerup',x1,y1-lift,kind);}}"
+   },
+   {
+    "eval": "if(fig.querySelector('.bind-grab')){__bd.drag(__bd.pocket(__bd.empty(1)))}",
+    "wait": 1500
+   }
+  ],
+  "wait": 200
+ },
+ {
+  "name": "hands-snug-let-go",
+  "actions": [
+   {
+    "eval": "window.__bd={pad:()=>fig.querySelector('.bind-grab'),at(){const m=this.pad().parentNode.getScreenCTM();return[m.e,m.f];},pocket(i){const r=fig.querySelectorAll('.bind-pocket')[i].getBoundingClientRect();return[r.x+r.width/2,r.y+r.height*0.34];},empty(from=0){const t=[...fig.querySelectorAll('.bind-tail')];for(let i=from;i<t.length;i++)if(t[i].dataset.on!=='1')return i;return -1;},emptyR(){const t=[...fig.querySelectorAll('.bind-tail')];for(let i=t.length-1;i>=0;i--)if(t[i].dataset.on!=='1')return i;return -1;},free(from=0){const p=[...fig.querySelectorAll('.bind-pocket')];for(let i=from;i<p.length;i++)if(p[i].dataset.taken!=='1')return i;return -1;},ev(type,x,y,kind='mouse'){this.pad().dispatchEvent(new PointerEvent(type,{bubbles:true,cancelable:true,pointerId:7,pointerType:kind,isPrimary:true,clientX:x,clientY:y,button:0,buttons:type==='pointerup'?0:1}));},drag(to,{lift=6,up=true,steps=14,from=null,kind='mouse'}={}){if(!this.pad())return;const[x0,y0]=from||this.at();const[x1,y1]=to;this.ev('pointerdown',x0,y0,kind);for(let k=1;k<=steps;k++)this.ev('pointermove',x0+(x1-x0)*k/steps,y0+(y1-lift-y0)*k/steps,kind);if(up)this.ev('pointerup',x1,y1-lift,kind);}}"
+   },
+   {
+    "eval": "if(fig.querySelector('.bind-grab')){__bd.drag(__bd.pocket(__bd.empty(1)))}",
+    "wait": 6300
+   }
+  ],
+  "wait": 100
+ },
+ {
+  "name": "hands-pull-give",
+  "actions": [
+   {
+    "eval": "window.__bd={pad:()=>fig.querySelector('.bind-grab'),at(){const m=this.pad().parentNode.getScreenCTM();return[m.e,m.f];},pocket(i){const r=fig.querySelectorAll('.bind-pocket')[i].getBoundingClientRect();return[r.x+r.width/2,r.y+r.height*0.34];},empty(from=0){const t=[...fig.querySelectorAll('.bind-tail')];for(let i=from;i<t.length;i++)if(t[i].dataset.on!=='1')return i;return -1;},emptyR(){const t=[...fig.querySelectorAll('.bind-tail')];for(let i=t.length-1;i>=0;i--)if(t[i].dataset.on!=='1')return i;return -1;},free(from=0){const p=[...fig.querySelectorAll('.bind-pocket')];for(let i=from;i<p.length;i++)if(p[i].dataset.taken!=='1')return i;return -1;},ev(type,x,y,kind='mouse'){this.pad().dispatchEvent(new PointerEvent(type,{bubbles:true,cancelable:true,pointerId:7,pointerType:kind,isPrimary:true,clientX:x,clientY:y,button:0,buttons:type==='pointerup'?0:1}));},drag(to,{lift=6,up=true,steps=14,from=null,kind='mouse'}={}){if(!this.pad())return;const[x0,y0]=from||this.at();const[x1,y1]=to;this.ev('pointerdown',x0,y0,kind);for(let k=1;k<=steps;k++)this.ev('pointermove',x0+(x1-x0)*k/steps,y0+(y1-lift-y0)*k/steps,kind);if(up)this.ev('pointerup',x1,y1-lift,kind);}}"
+   },
+   {
+    "eval": "if(fig.querySelector('.bind-grab')){__bd.drag(__bd.pocket(__bd.empty(1)))}",
+    "wait": 600
+   },
+   {
+    "eval": "if(fig.querySelector('.bind-grab')){const[x,y]=__bd.at();__bd.drag([x+0,y-30],{lift:0,up:false,from:[x,y]})}",
+    "wait": 500
+   }
+  ],
+  "wait": 300
+ },
+ {
+  "name": "hands-pull-out",
+  "actions": [
+   {
+    "eval": "window.__bd={pad:()=>fig.querySelector('.bind-grab'),at(){const m=this.pad().parentNode.getScreenCTM();return[m.e,m.f];},pocket(i){const r=fig.querySelectorAll('.bind-pocket')[i].getBoundingClientRect();return[r.x+r.width/2,r.y+r.height*0.34];},empty(from=0){const t=[...fig.querySelectorAll('.bind-tail')];for(let i=from;i<t.length;i++)if(t[i].dataset.on!=='1')return i;return -1;},emptyR(){const t=[...fig.querySelectorAll('.bind-tail')];for(let i=t.length-1;i>=0;i--)if(t[i].dataset.on!=='1')return i;return -1;},free(from=0){const p=[...fig.querySelectorAll('.bind-pocket')];for(let i=from;i<p.length;i++)if(p[i].dataset.taken!=='1')return i;return -1;},ev(type,x,y,kind='mouse'){this.pad().dispatchEvent(new PointerEvent(type,{bubbles:true,cancelable:true,pointerId:7,pointerType:kind,isPrimary:true,clientX:x,clientY:y,button:0,buttons:type==='pointerup'?0:1}));},drag(to,{lift=6,up=true,steps=14,from=null,kind='mouse'}={}){if(!this.pad())return;const[x0,y0]=from||this.at();const[x1,y1]=to;this.ev('pointerdown',x0,y0,kind);for(let k=1;k<=steps;k++)this.ev('pointermove',x0+(x1-x0)*k/steps,y0+(y1-lift-y0)*k/steps,kind);if(up)this.ev('pointerup',x1,y1-lift,kind);}}"
+   },
+   {
+    "eval": "if(fig.querySelector('.bind-grab')){__bd.drag(__bd.pocket(__bd.empty(1)))}",
+    "wait": 600
+   },
+   {
+    "eval": "if(fig.querySelector('.bind-grab')){const[x,y]=__bd.at();__bd.drag([x+44,y-52],{lift:0,up:false,from:[x,y]})}",
+    "wait": 500
+   }
+  ],
+  "wait": 300
+ },
+ {
+  "name": "hands-miss",
+  "actions": [
+   {
+    "eval": "window.__bd={pad:()=>fig.querySelector('.bind-grab'),at(){const m=this.pad().parentNode.getScreenCTM();return[m.e,m.f];},pocket(i){const r=fig.querySelectorAll('.bind-pocket')[i].getBoundingClientRect();return[r.x+r.width/2,r.y+r.height*0.34];},empty(from=0){const t=[...fig.querySelectorAll('.bind-tail')];for(let i=from;i<t.length;i++)if(t[i].dataset.on!=='1')return i;return -1;},emptyR(){const t=[...fig.querySelectorAll('.bind-tail')];for(let i=t.length-1;i>=0;i--)if(t[i].dataset.on!=='1')return i;return -1;},free(from=0){const p=[...fig.querySelectorAll('.bind-pocket')];for(let i=from;i<p.length;i++)if(p[i].dataset.taken!=='1')return i;return -1;},ev(type,x,y,kind='mouse'){this.pad().dispatchEvent(new PointerEvent(type,{bubbles:true,cancelable:true,pointerId:7,pointerType:kind,isPrimary:true,clientX:x,clientY:y,button:0,buttons:type==='pointerup'?0:1}));},drag(to,{lift=6,up=true,steps=14,from=null,kind='mouse'}={}){if(!this.pad())return;const[x0,y0]=from||this.at();const[x1,y1]=to;this.ev('pointerdown',x0,y0,kind);for(let k=1;k<=steps;k++)this.ev('pointermove',x0+(x1-x0)*k/steps,y0+(y1-lift-y0)*k/steps,kind);if(up)this.ev('pointerup',x1,y1-lift,kind);}}"
+   },
+   {
+    "eval": "if(fig.querySelector('.bind-grab')){const r=fig.querySelector('.bind-pocket').getBoundingClientRect();__bd.drag([r.x+r.width*5.5,r.y-r.height*1.6],{lift:0})}",
+    "wait": 900
+   }
+  ],
+  "wait": 300
+ },
+ {
+  "name": "hands-look-let-go",
+  "actions": [
+   {
+    "step": 3
+   },
+   {
+    "eval": "window.__bd={pad:()=>fig.querySelector('.bind-grab'),at(){const m=this.pad().parentNode.getScreenCTM();return[m.e,m.f];},pocket(i){const r=fig.querySelectorAll('.bind-pocket')[i].getBoundingClientRect();return[r.x+r.width/2,r.y+r.height*0.34];},empty(from=0){const t=[...fig.querySelectorAll('.bind-tail')];for(let i=from;i<t.length;i++)if(t[i].dataset.on!=='1')return i;return -1;},emptyR(){const t=[...fig.querySelectorAll('.bind-tail')];for(let i=t.length-1;i>=0;i--)if(t[i].dataset.on!=='1')return i;return -1;},free(from=0){const p=[...fig.querySelectorAll('.bind-pocket')];for(let i=from;i<p.length;i++)if(p[i].dataset.taken!=='1')return i;return -1;},ev(type,x,y,kind='mouse'){this.pad().dispatchEvent(new PointerEvent(type,{bubbles:true,cancelable:true,pointerId:7,pointerType:kind,isPrimary:true,clientX:x,clientY:y,button:0,buttons:type==='pointerup'?0:1}));},drag(to,{lift=6,up=true,steps=14,from=null,kind='mouse'}={}){if(!this.pad())return;const[x0,y0]=from||this.at();const[x1,y1]=to;this.ev('pointerdown',x0,y0,kind);for(let k=1;k<=steps;k++)this.ev('pointermove',x0+(x1-x0)*k/steps,y0+(y1-lift-y0)*k/steps,kind);if(up)this.ev('pointerup',x1,y1-lift,kind);}}"
+   },
+   {
+    "eval": "if(fig.querySelector('.bind-grab')){__bd.drag(__bd.pocket(__bd.empty(1)))}",
+    "wait": 1500
+   }
+  ],
+  "wait": 200
+ },
+ {
+  "name": "hands-wrong-touch",
+  "actions": [
+   {
+    "step": 4
+   },
+   {
+    "eval": "window.__bd={pad:()=>fig.querySelector('.bind-grab'),at(){const m=this.pad().parentNode.getScreenCTM();return[m.e,m.f];},pocket(i){const r=fig.querySelectorAll('.bind-pocket')[i].getBoundingClientRect();return[r.x+r.width/2,r.y+r.height*0.34];},empty(from=0){const t=[...fig.querySelectorAll('.bind-tail')];for(let i=from;i<t.length;i++)if(t[i].dataset.on!=='1')return i;return -1;},emptyR(){const t=[...fig.querySelectorAll('.bind-tail')];for(let i=t.length-1;i>=0;i--)if(t[i].dataset.on!=='1')return i;return -1;},free(from=0){const p=[...fig.querySelectorAll('.bind-pocket')];for(let i=from;i<p.length;i++)if(p[i].dataset.taken!=='1')return i;return -1;},ev(type,x,y,kind='mouse'){this.pad().dispatchEvent(new PointerEvent(type,{bubbles:true,cancelable:true,pointerId:7,pointerType:kind,isPrimary:true,clientX:x,clientY:y,button:0,buttons:type==='pointerup'?0:1}));},drag(to,{lift=6,up=true,steps=14,from=null,kind='mouse'}={}){if(!this.pad())return;const[x0,y0]=from||this.at();const[x1,y1]=to;this.ev('pointerdown',x0,y0,kind);for(let k=1;k<=steps;k++)this.ev('pointermove',x0+(x1-x0)*k/steps,y0+(y1-lift-y0)*k/steps,kind);if(up)this.ev('pointerup',x1,y1-lift,kind);}}"
+   },
+   {
+    "eval": "if(fig.querySelector('.bind-grab')){__bd.drag(__bd.pocket(__bd.empty(3)),{lift:2})}",
+    "wait": 300
+   }
+  ],
+  "wait": 100
+ },
+ {
+  "name": "hands-wrong-no-hold",
+  "actions": [
+   {
+    "step": 4
+   },
+   {
+    "eval": "window.__bd={pad:()=>fig.querySelector('.bind-grab'),at(){const m=this.pad().parentNode.getScreenCTM();return[m.e,m.f];},pocket(i){const r=fig.querySelectorAll('.bind-pocket')[i].getBoundingClientRect();return[r.x+r.width/2,r.y+r.height*0.34];},empty(from=0){const t=[...fig.querySelectorAll('.bind-tail')];for(let i=from;i<t.length;i++)if(t[i].dataset.on!=='1')return i;return -1;},emptyR(){const t=[...fig.querySelectorAll('.bind-tail')];for(let i=t.length-1;i>=0;i--)if(t[i].dataset.on!=='1')return i;return -1;},free(from=0){const p=[...fig.querySelectorAll('.bind-pocket')];for(let i=from;i<p.length;i++)if(p[i].dataset.taken!=='1')return i;return -1;},ev(type,x,y,kind='mouse'){this.pad().dispatchEvent(new PointerEvent(type,{bubbles:true,cancelable:true,pointerId:7,pointerType:kind,isPrimary:true,clientX:x,clientY:y,button:0,buttons:type==='pointerup'?0:1}));},drag(to,{lift=6,up=true,steps=14,from=null,kind='mouse'}={}){if(!this.pad())return;const[x0,y0]=from||this.at();const[x1,y1]=to;this.ev('pointerdown',x0,y0,kind);for(let k=1;k<=steps;k++)this.ev('pointermove',x0+(x1-x0)*k/steps,y0+(y1-lift-y0)*k/steps,kind);if(up)this.ev('pointerup',x1,y1-lift,kind);}}"
+   },
+   {
+    "eval": "if(fig.querySelector('.bind-grab')){__bd.drag(__bd.pocket(__bd.empty(3)),{lift:2})}",
+    "wait": 1100
+   }
+  ],
+  "wait": 100
+ },
+ {
+  "name": "hands-bench-three",
+  "actions": [
+   {
+    "eval": "window.__bd={pad:()=>fig.querySelector('.bind-grab'),at(){const m=this.pad().parentNode.getScreenCTM();return[m.e,m.f];},pocket(i){const r=fig.querySelectorAll('.bind-pocket')[i].getBoundingClientRect();return[r.x+r.width/2,r.y+r.height*0.34];},empty(from=0){const t=[...fig.querySelectorAll('.bind-tail')];for(let i=from;i<t.length;i++)if(t[i].dataset.on!=='1')return i;return -1;},emptyR(){const t=[...fig.querySelectorAll('.bind-tail')];for(let i=t.length-1;i>=0;i--)if(t[i].dataset.on!=='1')return i;return -1;},free(from=0){const p=[...fig.querySelectorAll('.bind-pocket')];for(let i=from;i<p.length;i++)if(p[i].dataset.taken!=='1')return i;return -1;},ev(type,x,y,kind='mouse'){this.pad().dispatchEvent(new PointerEvent(type,{bubbles:true,cancelable:true,pointerId:7,pointerType:kind,isPrimary:true,clientX:x,clientY:y,button:0,buttons:type==='pointerup'?0:1}));},drag(to,{lift=6,up=true,steps=14,from=null,kind='mouse'}={}){if(!this.pad())return;const[x0,y0]=from||this.at();const[x1,y1]=to;this.ev('pointerdown',x0,y0,kind);for(let k=1;k<=steps;k++)this.ev('pointermove',x0+(x1-x0)*k/steps,y0+(y1-lift-y0)*k/steps,kind);if(up)this.ev('pointerup',x1,y1-lift,kind);}}"
+   },
+   {
+    "eval": "if(fig.querySelector('.bind-grab')){__bd.drag(__bd.pocket(__bd.empty(1)))}",
+    "wait": 6500
+   },
+   {
+    "step": 3
+   },
+   {
+    "eval": "window.__bd={pad:()=>fig.querySelector('.bind-grab'),at(){const m=this.pad().parentNode.getScreenCTM();return[m.e,m.f];},pocket(i){const r=fig.querySelectorAll('.bind-pocket')[i].getBoundingClientRect();return[r.x+r.width/2,r.y+r.height*0.34];},empty(from=0){const t=[...fig.querySelectorAll('.bind-tail')];for(let i=from;i<t.length;i++)if(t[i].dataset.on!=='1')return i;return -1;},emptyR(){const t=[...fig.querySelectorAll('.bind-tail')];for(let i=t.length-1;i>=0;i--)if(t[i].dataset.on!=='1')return i;return -1;},free(from=0){const p=[...fig.querySelectorAll('.bind-pocket')];for(let i=from;i<p.length;i++)if(p[i].dataset.taken!=='1')return i;return -1;},ev(type,x,y,kind='mouse'){this.pad().dispatchEvent(new PointerEvent(type,{bubbles:true,cancelable:true,pointerId:7,pointerType:kind,isPrimary:true,clientX:x,clientY:y,button:0,buttons:type==='pointerup'?0:1}));},drag(to,{lift=6,up=true,steps=14,from=null,kind='mouse'}={}){if(!this.pad())return;const[x0,y0]=from||this.at();const[x1,y1]=to;this.ev('pointerdown',x0,y0,kind);for(let k=1;k<=steps;k++)this.ev('pointermove',x0+(x1-x0)*k/steps,y0+(y1-lift-y0)*k/steps,kind);if(up)this.ev('pointerup',x1,y1-lift,kind);}}"
+   },
+   {
+    "eval": "if(fig.querySelector('.bind-grab')){__bd.drag(__bd.pocket(__bd.empty(1)))}",
+    "wait": 2000
+   },
+   {
+    "step": 4
+   },
+   {
+    "eval": "window.__bd={pad:()=>fig.querySelector('.bind-grab'),at(){const m=this.pad().parentNode.getScreenCTM();return[m.e,m.f];},pocket(i){const r=fig.querySelectorAll('.bind-pocket')[i].getBoundingClientRect();return[r.x+r.width/2,r.y+r.height*0.34];},empty(from=0){const t=[...fig.querySelectorAll('.bind-tail')];for(let i=from;i<t.length;i++)if(t[i].dataset.on!=='1')return i;return -1;},emptyR(){const t=[...fig.querySelectorAll('.bind-tail')];for(let i=t.length-1;i>=0;i--)if(t[i].dataset.on!=='1')return i;return -1;},free(from=0){const p=[...fig.querySelectorAll('.bind-pocket')];for(let i=from;i<p.length;i++)if(p[i].dataset.taken!=='1')return i;return -1;},ev(type,x,y,kind='mouse'){this.pad().dispatchEvent(new PointerEvent(type,{bubbles:true,cancelable:true,pointerId:7,pointerType:kind,isPrimary:true,clientX:x,clientY:y,button:0,buttons:type==='pointerup'?0:1}));},drag(to,{lift=6,up=true,steps=14,from=null,kind='mouse'}={}){if(!this.pad())return;const[x0,y0]=from||this.at();const[x1,y1]=to;this.ev('pointerdown',x0,y0,kind);for(let k=1;k<=steps;k++)this.ev('pointermove',x0+(x1-x0)*k/steps,y0+(y1-lift-y0)*k/steps,kind);if(up)this.ev('pointerup',x1,y1-lift,kind);}}"
+   },
+   {
+    "eval": "if(fig.querySelector('.bind-grab')){__bd.drag(__bd.pocket(__bd.empty(3)),{lift:2})}",
+    "wait": 1300
+   }
+  ],
+  "wait": 1200
+ },
+ {
+  "name": "hands-keyboard-picked",
+  "actions": [
+   {
+    "eval": "const h=fig.querySelector('.bind-hand');if(h){h.focus();h.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true,cancelable:true}))}",
+    "wait": 300
+   },
+   {
+    "eval": "const h=fig.querySelector('.bind-hand');if(h){h.focus();h.dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowRight',bubbles:true,cancelable:true}))}",
+    "wait": 300
+   }
+  ],
+  "wait": 200
+ },
+ {
+  "name": "hands-keyboard",
+  "actions": [
+   {
+    "eval": "const h=fig.querySelector('.bind-hand');if(h){h.focus();h.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true,cancelable:true}))}",
+    "wait": 300
+   },
+   {
+    "eval": "const h=fig.querySelector('.bind-hand');if(h){h.focus();h.dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowRight',bubbles:true,cancelable:true}))}",
+    "wait": 200
+   },
+   {
+    "eval": "const h=fig.querySelector('.bind-hand');if(h){h.focus();h.dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowLeft',bubbles:true,cancelable:true}))}",
+    "wait": 200
+   },
+   {
+    "eval": "const h=fig.querySelector('.bind-hand');if(h){h.focus();h.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true,cancelable:true}))}",
+    "wait": 1500
+   }
+  ],
+  "wait": 200
+ },
+ {
+  "name": "hands-tap-picked",
+  "actions": [
+   {
+    "eval": "window.__bd={pad:()=>fig.querySelector('.bind-grab'),at(){const m=this.pad().parentNode.getScreenCTM();return[m.e,m.f];},pocket(i){const r=fig.querySelectorAll('.bind-pocket')[i].getBoundingClientRect();return[r.x+r.width/2,r.y+r.height*0.34];},empty(from=0){const t=[...fig.querySelectorAll('.bind-tail')];for(let i=from;i<t.length;i++)if(t[i].dataset.on!=='1')return i;return -1;},emptyR(){const t=[...fig.querySelectorAll('.bind-tail')];for(let i=t.length-1;i>=0;i--)if(t[i].dataset.on!=='1')return i;return -1;},free(from=0){const p=[...fig.querySelectorAll('.bind-pocket')];for(let i=from;i<p.length;i++)if(p[i].dataset.taken!=='1')return i;return -1;},ev(type,x,y,kind='mouse'){this.pad().dispatchEvent(new PointerEvent(type,{bubbles:true,cancelable:true,pointerId:7,pointerType:kind,isPrimary:true,clientX:x,clientY:y,button:0,buttons:type==='pointerup'?0:1}));},drag(to,{lift=6,up=true,steps=14,from=null,kind='mouse'}={}){if(!this.pad())return;const[x0,y0]=from||this.at();const[x1,y1]=to;this.ev('pointerdown',x0,y0,kind);for(let k=1;k<=steps;k++)this.ev('pointermove',x0+(x1-x0)*k/steps,y0+(y1-lift-y0)*k/steps,kind);if(up)this.ev('pointerup',x1,y1-lift,kind);}}"
+   },
+   {
+    "eval": "if(fig.querySelector('.bind-grab')){const[x,y]=__bd.at();__bd.ev('pointerdown',x,y);__bd.ev('pointerup',x,y)}",
+    "wait": 400
+   }
+  ],
+  "wait": 200
+ },
+ {
+  "name": "hands-tap",
+  "actions": [
+   {
+    "eval": "window.__bd={pad:()=>fig.querySelector('.bind-grab'),at(){const m=this.pad().parentNode.getScreenCTM();return[m.e,m.f];},pocket(i){const r=fig.querySelectorAll('.bind-pocket')[i].getBoundingClientRect();return[r.x+r.width/2,r.y+r.height*0.34];},empty(from=0){const t=[...fig.querySelectorAll('.bind-tail')];for(let i=from;i<t.length;i++)if(t[i].dataset.on!=='1')return i;return -1;},emptyR(){const t=[...fig.querySelectorAll('.bind-tail')];for(let i=t.length-1;i>=0;i--)if(t[i].dataset.on!=='1')return i;return -1;},free(from=0){const p=[...fig.querySelectorAll('.bind-pocket')];for(let i=from;i<p.length;i++)if(p[i].dataset.taken!=='1')return i;return -1;},ev(type,x,y,kind='mouse'){this.pad().dispatchEvent(new PointerEvent(type,{bubbles:true,cancelable:true,pointerId:7,pointerType:kind,isPrimary:true,clientX:x,clientY:y,button:0,buttons:type==='pointerup'?0:1}));},drag(to,{lift=6,up=true,steps=14,from=null,kind='mouse'}={}){if(!this.pad())return;const[x0,y0]=from||this.at();const[x1,y1]=to;this.ev('pointerdown',x0,y0,kind);for(let k=1;k<=steps;k++)this.ev('pointermove',x0+(x1-x0)*k/steps,y0+(y1-lift-y0)*k/steps,kind);if(up)this.ev('pointerup',x1,y1-lift,kind);}}"
+   },
+   {
+    "eval": "if(fig.querySelector('.bind-grab')){const[x,y]=__bd.at();__bd.ev('pointerdown',x,y);__bd.ev('pointerup',x,y)}",
+    "wait": 300
+   },
+   {
+    "eval": "if(fig.querySelector('.bind-grab')){fig.querySelectorAll('.bind-pocket')[__bd.empty(1)].dispatchEvent(new MouseEvent('click',{bubbles:true}))}",
+    "wait": 1500
+   }
+  ],
+  "wait": 200
+ },
+ {
+  "name": "hands-step2-try",
+  "actions": [
+   {
+    "step": 2
+   },
+   {
+    "eval": "window.__bd={pad:()=>fig.querySelector('.bind-grab'),at(){const m=this.pad().parentNode.getScreenCTM();return[m.e,m.f];},pocket(i){const r=fig.querySelectorAll('.bind-pocket')[i].getBoundingClientRect();return[r.x+r.width/2,r.y+r.height*0.34];},empty(from=0){const t=[...fig.querySelectorAll('.bind-tail')];for(let i=from;i<t.length;i++)if(t[i].dataset.on!=='1')return i;return -1;},emptyR(){const t=[...fig.querySelectorAll('.bind-tail')];for(let i=t.length-1;i>=0;i--)if(t[i].dataset.on!=='1')return i;return -1;},free(from=0){const p=[...fig.querySelectorAll('.bind-pocket')];for(let i=from;i<p.length;i++)if(p[i].dataset.taken!=='1')return i;return -1;},ev(type,x,y,kind='mouse'){this.pad().dispatchEvent(new PointerEvent(type,{bubbles:true,cancelable:true,pointerId:7,pointerType:kind,isPrimary:true,clientX:x,clientY:y,button:0,buttons:type==='pointerup'?0:1}));},drag(to,{lift=6,up=true,steps=14,from=null,kind='mouse'}={}){if(!this.pad())return;const[x0,y0]=from||this.at();const[x1,y1]=to;this.ev('pointerdown',x0,y0,kind);for(let k=1;k<=steps;k++)this.ev('pointermove',x0+(x1-x0)*k/steps,y0+(y1-lift-y0)*k/steps,kind);if(up)this.ev('pointerup',x1,y1-lift,kind);}}"
+   },
+   {
+    "eval": "if(fig.querySelector('.bind-grab')){__bd.drag(__bd.pocket(__bd.free(1)))}",
+    "wait": 1200
+   }
+  ],
+  "wait": 200
+ },
+ {
+  "name": "hands-step2-pull-out",
+  "actions": [
+   {
+    "step": 2
+   },
+   {
+    "eval": "window.__bd={pad:()=>fig.querySelector('.bind-grab'),at(){const m=this.pad().parentNode.getScreenCTM();return[m.e,m.f];},pocket(i){const r=fig.querySelectorAll('.bind-pocket')[i].getBoundingClientRect();return[r.x+r.width/2,r.y+r.height*0.34];},empty(from=0){const t=[...fig.querySelectorAll('.bind-tail')];for(let i=from;i<t.length;i++)if(t[i].dataset.on!=='1')return i;return -1;},emptyR(){const t=[...fig.querySelectorAll('.bind-tail')];for(let i=t.length-1;i>=0;i--)if(t[i].dataset.on!=='1')return i;return -1;},free(from=0){const p=[...fig.querySelectorAll('.bind-pocket')];for(let i=from;i<p.length;i++)if(p[i].dataset.taken!=='1')return i;return -1;},ev(type,x,y,kind='mouse'){this.pad().dispatchEvent(new PointerEvent(type,{bubbles:true,cancelable:true,pointerId:7,pointerType:kind,isPrimary:true,clientX:x,clientY:y,button:0,buttons:type==='pointerup'?0:1}));},drag(to,{lift=6,up=true,steps=14,from=null,kind='mouse'}={}){if(!this.pad())return;const[x0,y0]=from||this.at();const[x1,y1]=to;this.ev('pointerdown',x0,y0,kind);for(let k=1;k<=steps;k++)this.ev('pointermove',x0+(x1-x0)*k/steps,y0+(y1-lift-y0)*k/steps,kind);if(up)this.ev('pointerup',x1,y1-lift,kind);}}"
+   },
+   {
+    "eval": "if(fig.querySelector('.bind-grab')){__bd.drag(__bd.pocket(__bd.free(1)))}",
+    "wait": 600
+   },
+   {
+    "eval": "if(fig.querySelector('.bind-grab')){const[x,y]=__bd.at(),p=[...fig.querySelectorAll('.bind-pocket')],c=p.map((q)=>{const b=q.getBoundingClientRect();return b.x+b.width/2;}),r=c.reduce((a,v,i)=>(Math.abs(v-x)<Math.abs(c[a]-x)?i:a),0),g=p.findIndex((q)=>q.dataset.gone==='1'),d=(g>=0&&g<r?1:-1)*44;__bd.drag([x+d,y-52],{lift:0,up:false,from:[x,y]})}",
+    "wait": 500
+   }
+  ],
+  "wait": 300
+ }
+]

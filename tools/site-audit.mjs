@@ -22,6 +22,7 @@ import path from 'node:path';
 import zlib from 'node:zlib';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { chromium, webkit, firefox } from 'playwright';
+import { launchChromium } from './lib/browser.mjs';
 import { startServer, collectDiagnostics, overflowProbe } from './lib/server.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -83,7 +84,7 @@ const figureOf = (sel) => {
 async function runAxe() {
   const { default: AxeBuilder } = await import('@axe-core/playwright');
   const server = await startServer(ROOT);
-  const browser = await chromium.launch();
+  const browser = await launchChromium();
   const combos = [];
   for (const file of PAGES) for (const vp of viewports) for (const theme of themes) combos.push({ file, vp, theme });
   const byRule = new Map();   // rule → { impact, help, nodes: Map(key → {pages:Set, target, figure, html, summary}) }
@@ -134,7 +135,7 @@ async function runBrowsers() {
   report.results.browsers = {};
   for (const name of browsersWanted) {
     let browser;
-    try { browser = await engines[name].launch(); } catch (e) { warn(`${name} could not be launched here: ${String(e.message || e).split('\n').find((l) => /Could not|error/i.test(l)) || 'launch failed'}`); continue; }
+    try { browser = await (name === 'chromium' ? launchChromium() : engines[name].launch()); } catch (e) { warn(`${name} could not be launched here: ${String(e.message || e).split('\n').find((l) => /Could not|error/i.test(l)) || 'launch failed'}`); continue; }
     const rows = [];
     await pool(PAGES, 3, async (file) => {
       for (const vpName of ['desktop', 'mobile']) {
@@ -193,7 +194,7 @@ async function runBrowsers() {
 // ------------------------------------------------------------------ perf
 async function runPerf() {
   const server = await startServer(ROOT);
-  const browser = await chromium.launch();
+  const browser = await launchChromium();
   const rows = [];
   for (const file of PAGES) {
     for (const vpName of ['mobile', 'desktop']) {
@@ -262,7 +263,7 @@ async function runPerf() {
 // ------------------------------------------------------------------ lazy loading & off-screen pausing
 async function runLazy() {
   const server = await startServer(ROOT);
-  const browser = await chromium.launch();
+  const browser = await launchChromium();
   const rows = [];
   await pool(PAGES, 3, async (file) => {
     for (const vpName of ['desktop', 'mobile']) {
@@ -283,7 +284,9 @@ async function runLazy() {
         // Figures whose top is within viewport + 900px margin may load; nothing else.
         const atLoad = [...new Set(fetched)];
         const near = await page.evaluate(() => [...document.querySelectorAll('figure.fig[data-figure]')].filter((f) => { const r = f.getBoundingClientRect(); return r.top < innerHeight + 900 && r.bottom > -900; }).map((f) => f.dataset.figure));
-        const early = atLoad.filter((id) => !near.includes(id) && !/^(art|shared)/.test(id));
+        const onPage = await page.evaluate(() => [...document.querySelectorAll('figure.fig[data-figure]')].map((f) => f.dataset.figure));
+        // Only a figure of this page can be early: a module under figures/ that is no figure (home-progress.js, the reading record) is not.
+        const early = atLoad.filter((id) => onPage.includes(id) && !near.includes(id));
         if (early.length) err(`lazy ${file} ${vpName}: figure modules fetched before nearing the viewport: ${early.join(', ')}`);
         // Find a scroll position with no figure on screen (prose or sources) and measure idle rAF.
         const spot = await page.evaluate(() => {
@@ -337,7 +340,7 @@ async function runSubpath() {
   copySite(path.join(site, 'sub', 'dir'));
   const server = await startServer(site);
   const base = server.url + 'sub/dir/';
-  const browser = await chromium.launch();
+  const browser = await launchChromium();
   const rows = [];
   await pool([...PAGES, ''], 3, async (file) => {
     const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
@@ -485,7 +488,7 @@ function runMeta() {
 // ------------------------------------------------------------------ keyboard
 async function runKeyboard() {
   const server = await startServer(ROOT);
-  const browser = await chromium.launch();
+  const browser = await launchChromium();
   const rows = [];
   for (const file of PAGES) {
     const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
@@ -626,7 +629,7 @@ async function runKeyboard() {
 // CSS animation. Counts rAF callbacks/s and running CSS animations per visible figure.
 async function runMotion() {
   const server = await startServer(ROOT);
-  const browser = await chromium.launch();
+  const browser = await launchChromium();
   const rows = [];
   await pool(PAGES, 3, async (file) => {
     const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 }, reducedMotion: 'reduce' });

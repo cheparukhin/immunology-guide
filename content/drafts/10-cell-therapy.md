@@ -5,6 +5,7 @@ subtitle: Medicines that are cells rather than molecules: they multiply inside t
 part: III
 reading_time: 24
 hero: ch10-hero
+hero_stage: focus
 ---
 
 In August 2011, doctors at the University of Pennsylvania reported the case of a man with chronic lymphocytic leukemia who had run out of treatment options. They had infused about 14 million of his own {{t-cell|T cells}} that had been engineered in a laboratory.

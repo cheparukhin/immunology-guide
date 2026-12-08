@@ -363,24 +363,61 @@ function moduleInfo(id) {
       const vals = args.map(num);
       if (vals.length && vals.every((v) => Number.isFinite(v) && v > 0)) { info.aspect = [vals[0], vals[1] ?? vals[0]]; break; }
     }
+    // A Focus module (assets/js/focus/) sets its aspect through focusStage({ layouts }), from a
+    // literal `layouts: { desktop: { w, h }, tablet: { w, h }, compact: { w, h } }` (or `LAYOUTS =`;
+    // entries may also carry `from` and `max`, which don't change a layout's shape). Reserved:
+    // desktop (by name, else the first entry that isn't compact) on wide stages, tablet on stages
+    // 600–1151 px wide (stage.js picks it there; desktop when there is none) and compact on narrow ones.
+    const usesFocus = /\bfocusStage\s*\(/.test(src);
+    if (usesFocus && !info.aspect && !info.auto) {
+      const entry = String.raw`\s*\w+\s*:\s*\{\s*w\s*:\s*[\d.]+\s*,\s*h\s*:\s*[\d.]+(?:\s*,\s*\w+\s*:\s*[\d.]+)*\s*,?\s*\}\s*,?`;
+      const lay = src.match(new RegExp(String.raw`\blayouts\s*[:=]\s*\{((?:${entry})+)\s*\}`, 'i'));
+      const sizes = lay ? [...lay[1].matchAll(/(\w+)\s*:\s*\{\s*w\s*:\s*([\d.]+)\s*,\s*h\s*:\s*([\d.]+)([^}]*)\}/g)].map((m) => ({ name: m[1], h: Number(m[3]), a: Number(m[2]) / Number(m[3]), max: Number(m[4].match(/\bmax\s*:\s*([\d.]+)/)?.[1]) || 1.5 })) : [];
+      const wide = sizes.find((x) => x.name === 'desktop') || sizes.find((x) => x.name !== 'compact');
+      const narrow = sizes.find((x) => x.name === 'compact') || wide;
+      const mid = sizes.find((x) => x.name === 'tablet');
+      if (wide) info.focusAspect = [wide.a, narrow.a];
+      // above w × max the kit stops scaling a layout and widens it instead: its height stays h × max
+      if (mid) Object.assign(info, { focusTablet: mid.a, focusTabletMaxH: Math.round(mid.h * mid.max) });
+      const compact = sizes.find((x) => x.name === 'compact');
+      if (compact) info.focusCompactMaxH = Math.round(compact.h * compact.max);
+      info.calls = true;   // focusStage calls ctx.setAspect itself
+    }
     if (!info.calls) info.aspect = [16 / 9, 16 / 9];   // runtime default when a module never sets one
+    // A Focus hero's ground (focusHero({ ground: 'warm' | 'cool' | 'deep' }), a HERO.ground key): the
+    // page paints the plate in it before the module mounts (figures.css, data-ground).
+    if (/\bfocusHero\s*\(/.test(src)) info.ground = src.match(/\bground\s*:\s*['"](warm|cool|deep)['"]/)?.[1] || null;
   }
   moduleCache.set(id, info);
   return info;
 }
 const ratio = (v) => String(Math.round(v * 10000) / 10000);
+/** a hero figure's data-ground attribute (empty for a hero drawn on the cream plate) */
+const groundAttr = (id) => { const gr = moduleInfo(id)?.ground; return gr ? ` data-ground="${gr}"` : ''; };
 // Measured mounted sizes (tools/measure-figures.mjs): exact aspect + extra height below
 // the stage, at desktop and phone widths. Optional; static reservations apply without it.
 let figureSizes = {};
 try { figureSizes = JSON.parse(fs.readFileSync(path.join(ROOT, 'assets/data/figure-sizes.json'), 'utf8')); } catch { /* not measured yet */ }
 
-function renderFigure(st, node, { hero = false } = {}) {
+// Stage types (docs/FIGURES.md): dark (the luminous microscope), light (paper, follows the page
+// theme) and focus (the Focus plate: cream, hairline frame, Jost; the same in both themes).
+const STAGES = ['dark', 'light', 'focus'];
+const firstWord = (v) => String(v || '').split(/[\s|]/)[0].toLowerCase();
+// A chapter hero's stage: frontmatter `hero_stage:` (dark by default), so heroes move to Focus one by one.
+function heroStage(fm, where) {
+  const s = firstWord(fm?.hero_stage) || 'dark';
+  if (STAGES.includes(s)) return s;
+  if (where) warn(where, `hero_stage "${fm.hero_stage}" (use ${STAGES.join(' | ')}); using dark`);
+  return 'dark';
+}
+
+function renderFigure(st, node, { hero = false, heroStage: heroDefault = 'dark' } = {}) {
   const [id, ...flags] = node.args.split(/\s+/);
   const f = parseFields(node.raw);
   if (!id) { warn(st.info.id, ':::figure without an id'); return ''; }
   if (!/^[a-z0-9][a-z0-9-]*$/.test(id)) warn(st.info.id, `figure id "${id}" should be lowercase-kebab`);
-  const stage = (f.stage || 'dark').split(/[\s|]/)[0].toLowerCase();
-  if (!['dark', 'light'].includes(stage)) warn(st.info.id, `figure ${id}: stage "${f.stage}" (use dark | light)`);
+  const stage = firstWord(f.stage) || (hero ? heroDefault : 'dark');
+  if (!STAGES.includes(stage)) warn(st.info.id, `figure ${id}: stage "${f.stage}" (use ${STAGES.join(' | ')})`);
   const width = (flags.find((x) => ['text', 'wide', 'full'].includes(x)) || f.width || 'wide').toLowerCase();
   const kind = (f.kind || '').split(/[\s|]/)[0].toLowerCase();
   if (!f.alt && !hero) warn(st.info.id, `figure ${id} has no alt text`);
@@ -407,25 +444,37 @@ function renderFigure(st, node, { hero = false } = {}) {
   const altHtml = f.alt ? st.inline(f.alt) : '';
   const captionHtml = f.caption ? st.inline(f.caption) : '';
   // Reserved stage shape before mount: the module's literal setAspect() wins (it is what
-  // will happen), then the draft's `aspect:` field, then defaults (dark 16:9 / 4:5 on
-  // phones, light 16:9). Modules set the real value on mount, so a match means no jump.
+  // will happen), then a Focus module's `layouts` literal, then the draft's `aspect:` field,
+  // then defaults (dark 16:9 / 4:5 on phones, focus 16:10 / 1:2, light 16:9). Modules set the
+  // real value on mount, so a match means no jump. Measured sizes (figure-sizes.json) win over
+  // all of these. A Focus figure also reserves its tablet shape (stages 600–1151 px wide, where the
+  // kit holds its tablet layout): measured at 768, else the tablet layout's, capped at the layout's
+  // height × max (FIT.max 1.5 unless the literal sets max), where the kit stops scaling it. Other
+  // figures may re-layout inside that band, so one 768 measurement doesn't stand for it: they
+  // reserve their desktop shape there.
   const mod = moduleInfo(id);
   const fromDraft = f.aspect ? f.aspect.split(/[\s,]+/).map((x) => { const [a, b] = x.split(/[:/]/).map(Number); return b ? a / b : a; }) : [];
   let reserve = null;
   if (!hero) {
     if (mod?.aspect) reserve = mod.aspect;
+    else if (mod?.focusAspect) reserve = mod.focusAspect;
     else if (fromDraft.length && fromDraft.every((v) => v > 0)) reserve = [fromDraft[0], fromDraft[1] ?? fromDraft[0]];
-    else if (!mod?.auto) reserve = stage === 'dark' ? [16 / 9, 4 / 5] : [16 / 9, 16 / 9];
+    else if (!mod?.auto) reserve = stage === 'dark' ? [16 / 9, 4 / 5] : stage === 'focus' ? [16 / 10, 1 / 2] : [16 / 9, 16 / 9];
   }
   const measured = !hero && mod ? figureSizes[id] : null;
   if (measured?.desktop?.aspect || measured?.mobile?.aspect) {
     reserve = [measured.desktop?.aspect ?? reserve?.[0] ?? 16 / 9, measured.mobile?.aspect ?? reserve?.[1] ?? 16 / 9];
   }
   const extra = measured ? [measured.desktop?.extra || 0, measured.mobile?.extra || 0] : [0, 0];
+  const focusTab = !hero && stage === 'focus' && mod?.focusTablet;
+  const tablet = focusTab ? (measured?.tablet?.aspect ?? mod.focusTablet) : null;
   const styleParts = [];
   if (reserve) styleParts.push(`--fig-aspect: ${ratio(reserve[0])};`, `--fig-aspect-compact: ${ratio(reserve[1])};`);
+  if (reserve && tablet) styleParts.push(`--rsv-aspect-t: ${ratio(tablet)};`, `--rsv-hmax-t: ${mod.focusTabletMaxH}px;`);
+  if (reserve && !hero && stage === 'focus' && mod?.focusCompactMaxH) styleParts.push(`--rsv-hmax-c: ${mod.focusCompactMaxH}px;`);
   if (extra[0]) styleParts.push(`--rsv-extra: ${extra[0]}px;`);
   if (extra[1]) styleParts.push(`--rsv-extra-c: ${extra[1]}px;`);
+  if (focusTab && measured?.tablet && measured.tablet.extra !== (measured.desktop?.extra || 0)) styleParts.push(`--rsv-extra-t: ${measured.tablet.extra || 0}px;`);
   if (measured?.desktop?.side) styleParts.push(`--rsv-side: ${measured.desktop.side}px;`);
   const style = styleParts.length ? ` style="${styleParts.join(' ')}"` : '';
   const usesStepper = !hero && mod?.stepper && steps.length > 0;
@@ -438,7 +487,7 @@ function renderFigure(st, node, { hero = false } = {}) {
   const prerendered = usesStepper ? `<div class="fig__steps" data-prerender>
 ${steps.map((x, i) => `  <div class="fig__step${i === 0 ? ' is-active' : ''}"${i ? ' aria-hidden="true"' : ''}><span class="fig__step-num">Step ${i + 1} <span class="of">of ${steps.length}</span>${x.title ? ` <span class="t">· ${esc(x.title)}</span>` : ''}</span><p class="fig__step-text">${x.html}</p></div>`).join('\n')}
 </div>` : '';
-  return `<figure class="${cls}" id="${domId}" data-figure="${esc(id)}" data-stage="${stage}"${kind ? ` data-kind="${esc(kind)}"` : ''}${usesStepper ? ' data-stepper' : ''}${style}${labelled}>
+  return `<figure class="${cls}" id="${domId}" data-figure="${esc(id)}" data-stage="${stage}"${hero ? groundAttr(id) : ''}${kind ? ` data-kind="${esc(kind)}"` : ''}${usesStepper ? ' data-stepper' : ''}${style}${labelled}>
 ${hero ? '' : `  <header class="fig__head">
     <span class="fig__label">Figure ${number}</span>
     <span class="fig__title" id="${titleId}">${st.inline(f.title || '')}</span>
@@ -554,7 +603,7 @@ function renderNodes(st, nodes, ctx = {}) {
     const body = () => prettyBlocks(renderNodes(st, node.children, ctx));
     switch (node.name) {
       case 'figure':
-        if (ctx.heroId && node.args.split(/\s+/)[0] === ctx.heroId) { ctx.heroHtml = renderFigure(st, node, { hero: true }); break; }
+        if (ctx.heroId && node.args.split(/\s+/)[0] === ctx.heroId) { ctx.heroHtml = renderFigure(st, node, { hero: true, heroStage: ctx.heroStage }); break; }
         html += renderFigure(st, node);
         break;
       case 'quiz':
@@ -643,10 +692,11 @@ function nextChapterCard(next) {
   const fm = meta?.fm || {};
   const dek = fm.subtitle ? esc(stripTags(smarten(inlineMd.parseInline(flatMarkup(firstSentence(fm.subtitle)))))) : '';
   const label = next.label || (next.number != null && next.number !== '' ? `Chapter ${next.number}` : '');
+  const hs = heroStage(fm);
   const lens = fm.hero ? `
     <div class="next-card__lens" aria-hidden="true">
-      <figure class="fig fig--hero fig--lens" data-figure="${esc(fm.hero)}" data-stage="dark" aria-hidden="true">
-        <div class="fig__stage" data-stage="dark"></div>
+      <figure class="fig fig--hero fig--lens" data-figure="${esc(fm.hero)}" data-stage="${hs}"${groundAttr(fm.hero)} aria-hidden="true">
+        <div class="fig__stage" data-stage="${hs}"></div>
       </figure>
     </div>` : '';
   return `<nav class="next-chapter" aria-label="Next chapter">
@@ -719,14 +769,14 @@ function buildPage(draftFile, glossaryAll) {
 
   // Body
   const nodes = parseBlocks(body, where);
-  const rctx = { heroId: fm.hero || null, heroHtml: '' };
+  const rctx = { heroId: fm.hero || null, heroStage: heroStage(fm, where), heroHtml: '' };
   let main = prettyBlocks(renderNodes(st, nodes, rctx));
   if (fm.hero && !rctx.heroHtml) {
     // Decorative hero (no :::figure block): an ambient scene, hidden from assistive tech.
-    rctx.heroHtml = `<figure class="fig fig--hero" data-figure="${esc(fm.hero)}" data-stage="dark" aria-hidden="true">
-  <div class="fig__stage" data-stage="dark"></div>
+    rctx.heroHtml = `<figure class="fig fig--hero" data-figure="${esc(fm.hero)}" data-stage="${rctx.heroStage}"${groundAttr(fm.hero)} aria-hidden="true">
+  <div class="fig__stage" data-stage="${rctx.heroStage}"></div>
 </figure>`;
-    st.figures.push({ id: fm.hero, number: '', hero: true, title: '(hero)', kind: 'hero', stage: 'dark', steps: 0 });
+    st.figures.push({ id: fm.hero, number: '', hero: true, title: '(hero)', kind: 'hero', stage: rctx.heroStage, steps: 0 });
   }
   // Lead paragraph: the first paragraph if it comes before any section heading.
   main = main.replace(/^<p>/, '<p class="lead">');
@@ -785,15 +835,15 @@ ${items.map((s) => `    <li id="src-${s.n}"><span class="src-num">${s.n}</span>$
 ${[...main.matchAll(/<h2 id="([^"]+)"(?: data-toc-title="([^"]+)")?[^>]*>(.*?)<\/h2>/g)].map((m) => `    <li><a href="#${m[1]}">${esc(m[2] || stripTags(m[3]).replace(/#$/, ''))}</a></li>`).join('\n')}${sourcesHtml ? `\n    <li><a href="#sources">Sources</a></li>` : ''}
   </ol>
 </details>`;
-  const kicker = [partLabel(info) && `<span class="part">${esc(partLabel(info))}</span>`].filter(Boolean);
+  // One line over the title: the Part, then the chapter ("Part I · The Immune System · Chapter 3").
+  const kicker = [
+    partLabel(info) && `<span class="part">${esc(partLabel(info))}</span>`,
+    info.label && `<span class="chapter">${esc(info.label)}</span>`,
+  ].filter(Boolean);
   const hero = `<header class="hero${rctx.heroHtml ? ' hero--art' : ''}">
   <div class="hero__inner">
     ${kicker.length ? `<p class="hero__kicker">${kicker.join('<span class="dot" aria-hidden="true"></span>')}</p>` : ''}
-    <div class="hero__heading">
-      ${info.number !== '' && info.number != null ? `<span class="hero__num" aria-hidden="true">${esc(info.number)}</span>` : ''}
-      ${info.label ? `<p class="hero__label">${esc(info.label)}</p>` : ''}
-      <h1 class="hero__title" style="--title-longest: ${Math.max(...info.title.split(/\s+/).map((w) => w.replace(/[^\p{L}\p{N}]/gu, '').length), 6)};">${esc(info.title)}</h1>
-    </div>
+    <h1 class="hero__title" style="--title-longest: ${Math.max(...info.title.split(/\s+/).map((w) => w.replace(/[^\p{L}\p{N}]/gu, '').length), 6)};">${esc(info.title)}</h1>
     ${info.subtitle ? `<p class="hero__dek">${st.inline(info.subtitle)}</p>` : ''}
     <p class="hero__meta">
       <span>${ICON.clock}${minutes} min read</span>${nFig ? `
@@ -808,7 +858,7 @@ ${indent(rctx.heroHtml.trim(), 6)}
   const isChapter = !!listed && !isDev;
   // The Next card sits after the takeaways; the bottom pager then only needs "Previous".
   const pagerNext = isChapter ? null : next;
-  const pager = prev || pagerNext ? `<nav class="pager is-wide" aria-label="Chapters">
+  const pager = prev || pagerNext ? `<nav class="pager" aria-label="Chapters">
 ${indent([pagerCard(prev, 'prev'), pagerCard(pagerNext, 'next')].filter(Boolean).join('\n'), 2)}
 </nav>` : '';
   const totalSources = [...metaById.values()].reduce((k, d) => k + (d.isDev ? 0 : d.sourceCount || 0), 0);

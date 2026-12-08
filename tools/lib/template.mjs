@@ -91,7 +91,7 @@ export function siteConfig() {
       title: site.title || 'Self & Other',
       url: site.url ? String(site.url).replace(/\/?$/, '/') : '',
       shareImage: site.shareImage || 'assets/img/share-card.jpg',
-      shareImageAlt: site.shareImageAlt || 'Self & Other: glowing immune cells under the microscope. An illustrated guide to the immune system and cancer immunotherapy.',
+      shareImageAlt: site.shareImageAlt || 'Self & Other: killer T cells checking body cells, one of which is a cancer cell. An illustrated guide to the immune system and cancer immunotherapy.',
     };
   }
   return siteCache;
@@ -116,7 +116,7 @@ export function headMeta({ title, ogTitle, description = '', file = '', type = '
   const pageUrl = site.url && file ? site.url + (file === 'index.html' ? '' : file) : '';
   const image = site.url + site.shareImage;
   const lines = [
-    '<meta name="theme-color" content="#FAF7F2" media="(prefers-color-scheme: light)">',
+    '<meta name="theme-color" content="#FCF7EE" media="(prefers-color-scheme: light)">',
     '<meta name="theme-color" content="#0E121B" media="(prefers-color-scheme: dark)">',
     '<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">',
     '<link rel="icon" href="assets/img/favicon-32.png" type="image/png" sizes="32x32">',
@@ -194,7 +194,9 @@ export function footer() {
  */
 export function page(o) {
   const css = ['fonts', 'tokens', 'base', 'layout', 'components', 'figures'].map((n) => `assets/css/${n}.css`).concat(o.extraCss || []);
-  const preload = o.preload ?? ['source-serif-4-latin-normal.woff2', 'fraunces-latin-normal.woff2'];
+  // Jost sets every heading and label; the italic serif sets each page's dek in the first screen
+  // (preloaded so it does not reflow the hero when it arrives).
+  const preload = o.preload ?? ['source-serif-4-latin-normal.woff2', 'source-serif-4-latin-italic.woff2', 'jost-latin-wght-normal.woff2'];
   return `<!doctype html>
 <html lang="en">
 <head>

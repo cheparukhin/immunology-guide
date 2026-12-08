@@ -1,0 +1,9 @@
+[
+ { "name": "part1-defenders", "actions": [], "wait": 1200 },
+ { "name": "part2-enemy", "actions": [
+   { "eval": "const all = [...document.querySelectorAll('figure[data-figure=\"home-vignette\"]')]; all[0].setAttribute('data-figure', 'home-vignette-shot-skip'); all[1].scrollIntoView({ block: 'center' });", "wait": 1500 }
+ ], "wait": 1200 },
+ { "name": "part3-tide", "actions": [
+   { "eval": "const all = [...document.querySelectorAll('figure[data-figure=\"home-vignette\"]')]; all[0].setAttribute('data-figure', 'home-vignette-shot-skip'); all[1].setAttribute('data-figure', 'home-vignette-shot-skip'); all[2].scrollIntoView({ block: 'center' });", "wait": 1500 }
+ ], "wait": 1200 }
+]

@@ -1,0 +1,376 @@
+[
+ {
+  "name": "s1-signals-1-and-2",
+  "actions": [],
+  "wait": 1500
+ },
+ {
+  "name": "s2-ctla4-outcompetes-cd28",
+  "actions": [
+   {
+    "step": 2
+   }
+  ],
+  "wait": 1500
+ },
+ {
+  "name": "s3-b7-stripped",
+  "actions": [
+   {
+    "step": 3
+   }
+  ],
+  "wait": 1500
+ },
+ {
+  "name": "s4-no-ctla4",
+  "actions": [
+   {
+    "step": 4
+   }
+  ],
+  "wait": 1500
+ },
+ {
+  "name": "s4-normal-mouse",
+  "actions": [
+   {
+    "step": 4,
+    "wait": 900
+   },
+   {
+    "eval": "[...fig.querySelectorAll('.segmented')].find(s => s.querySelector('.segmented__label').textContent.trim() === 'CTLA-4').querySelector('[data-value=\"normal\"]').click()",
+    "wait": 900
+   }
+  ],
+  "wait": 1500
+ },
+ {
+  "name": "s4-normal-back-to-no-ctla4",
+  "actions": [
+   {
+    "step": 4,
+    "wait": 900
+   },
+   {
+    "eval": "[...fig.querySelectorAll('.segmented')].find(s => s.querySelector('.segmented__label').textContent.trim() === 'CTLA-4').querySelector('[data-value=\"normal\"]').click()",
+    "wait": 900
+   },
+   {
+    "eval": "[...fig.querySelectorAll('.segmented')].find(s => s.querySelector('.segmented__label').textContent.trim() === 'CTLA-4').querySelector('[data-value=\"ko\"]').click()",
+    "wait": 900
+   }
+  ],
+  "wait": 1500
+ },
+ {
+  "name": "s5-pdl1-feedback",
+  "actions": [
+   {
+    "step": 5
+   }
+  ],
+  "wait": 1500
+ },
+ {
+  "name": "s6-no-pd1",
+  "actions": [
+   {
+    "step": 6
+   }
+  ],
+  "wait": 1500
+ },
+ {
+  "name": "s6-normal-mouse",
+  "actions": [
+   {
+    "step": 6,
+    "wait": 900
+   },
+   {
+    "eval": "[...fig.querySelectorAll('.segmented')].find(s => s.querySelector('.segmented__label').textContent.trim() === 'PD-1').querySelector('[data-value=\"normal\"]').click()",
+    "wait": 900
+   }
+  ],
+  "wait": 1500
+ },
+ {
+  "name": "s6-normal-back-to-no-pd1",
+  "actions": [
+   {
+    "step": 6,
+    "wait": 900
+   },
+   {
+    "eval": "[...fig.querySelectorAll('.segmented')].find(s => s.querySelector('.segmented__label').textContent.trim() === 'PD-1').querySelector('[data-value=\"normal\"]').click()",
+    "wait": 900
+   },
+   {
+    "eval": "[...fig.querySelectorAll('.segmented')].find(s => s.querySelector('.segmented__label').textContent.trim() === 'PD-1').querySelector('[data-value=\"ko\"]').click()",
+    "wait": 900
+   }
+  ],
+  "wait": 1500
+ },
+ {
+  "name": "back-s2-to-s1",
+  "actions": [
+   {
+    "step": 2,
+    "wait": 900
+   },
+   {
+    "click": "Previous step"
+   }
+  ],
+  "wait": 1500
+ },
+ {
+  "name": "back-s4-to-s3",
+  "actions": [
+   {
+    "step": 4,
+    "wait": 900
+   },
+   {
+    "click": "Previous step"
+   }
+  ],
+  "wait": 1500
+ },
+ {
+  "name": "back-s5-to-s4",
+  "actions": [
+   {
+    "step": 5,
+    "wait": 900
+   },
+   {
+    "click": "Previous step"
+   }
+  ],
+  "wait": 1500
+ },
+ {
+  "name": "back-s6-to-s5",
+  "actions": [
+   {
+    "step": 6,
+    "wait": 900
+   },
+   {
+    "click": "Previous step"
+   }
+  ],
+  "wait": 1500
+ },
+ {
+  "name": "free-node-tab",
+  "actions": [
+   {
+    "step": 6,
+    "wait": 900
+   },
+   {
+    "eval": "[...fig.querySelectorAll('.segmented')].find(s => s.querySelector('.segmented__label').textContent.trim() === 'Scene').querySelector('[data-value=\"node\"]').click()",
+    "wait": 900
+   }
+  ],
+  "wait": 1500
+ },
+ {
+  "name": "free-node-normal",
+  "actions": [
+   {
+    "step": 6,
+    "wait": 900
+   },
+   {
+    "eval": "[...fig.querySelectorAll('.segmented')].find(s => s.querySelector('.segmented__label').textContent.trim() === 'Scene').querySelector('[data-value=\"node\"]').click()",
+    "wait": 900
+   },
+   {
+    "eval": "[...fig.querySelectorAll('.segmented')].find(s => s.querySelector('.segmented__label').textContent.trim() === 'CTLA-4').querySelector('[data-value=\"normal\"]').click()",
+    "wait": 900
+   }
+  ],
+  "wait": 1500
+ },
+ {
+  "name": "free-tissue-normal",
+  "actions": [
+   {
+    "step": 6,
+    "wait": 900
+   },
+   {
+    "eval": "[...fig.querySelectorAll('.segmented')].find(s => s.querySelector('.segmented__label').textContent.trim() === 'PD-1').querySelector('[data-value=\"normal\"]').click()",
+    "wait": 900
+   },
+   {
+    "eval": "[...fig.querySelectorAll('.segmented')].find(s => s.querySelector('.segmented__label').textContent.trim() === 'Scene').querySelector('[data-value=\"node\"]').click()",
+    "wait": 900
+   },
+   {
+    "eval": "[...fig.querySelectorAll('.segmented')].find(s => s.querySelector('.segmented__label').textContent.trim() === 'Scene').querySelector('[data-value=\"tissue\"]').click()",
+    "wait": 900
+   }
+  ],
+  "wait": 1500
+ },
+ {
+  "name": "info-b7",
+  "actions": [
+   {
+    "eval": "const b = fig.querySelector(\"[aria-label='About B7']\"); b.focus(); if (b.closest('svg')) b.dispatchEvent(new MouseEvent('click', { bubbles: true }))"
+   }
+  ],
+  "wait": 900
+ },
+ {
+  "name": "info-where",
+  "actions": [
+   {
+    "eval": "const b = fig.querySelector(\"[aria-label='About where each brake works']\"); b.focus(); if (b.closest('svg')) b.dispatchEvent(new MouseEvent('click', { bubbles: true }))"
+   }
+  ],
+  "wait": 900
+ },
+ {
+  "name": "s1-name-cd28",
+  "actions": [
+   {
+    "eval": "fig.querySelector('[data-fk-name][aria-label=\"CD28\"]')?.dispatchEvent(new MouseEvent('click', { bubbles: true }))",
+    "wait": 600
+   }
+  ],
+  "wait": 900
+ },
+ {
+  "name": "s2-name-ctla4",
+  "actions": [
+   {
+    "step": 2,
+    "wait": 900
+   },
+   {
+    "eval": "fig.querySelector('[data-fk-name][aria-label=\"CTLA-4\"]')?.dispatchEvent(new MouseEvent('click', { bubbles: true }))",
+    "wait": 600
+   }
+  ],
+  "wait": 900
+ },
+ {
+  "name": "s3-name-treg",
+  "actions": [
+   {
+    "step": 3,
+    "wait": 900
+   },
+   {
+    "eval": "fig.querySelector('[data-fk-name][aria-label=\"Regulatory T cell\"]')?.dispatchEvent(new MouseEvent('click', { bubbles: true }))",
+    "wait": 600
+   }
+  ],
+  "wait": 900
+ },
+ {
+  "name": "s3-name-endosome",
+  "actions": [
+   {
+    "step": 3,
+    "wait": 900
+   },
+   {
+    "eval": "fig.querySelector('[data-fk-name][aria-label=\"Endosome\"]')?.dispatchEvent(new MouseEvent('click', { bubbles: true }))",
+    "wait": 600
+   }
+  ],
+  "wait": 900
+ },
+ {
+  "name": "s4-name-heart",
+  "actions": [
+   {
+    "step": 4,
+    "wait": 900
+   },
+   {
+    "eval": "fig.querySelector('[data-fk-name][aria-label=\"Heart\"]')?.dispatchEvent(new MouseEvent('click', { bubbles: true }))",
+    "wait": 600
+   }
+  ],
+  "wait": 900
+ },
+ {
+  "name": "s4-name-treg",
+  "actions": [
+   {
+    "step": 4,
+    "wait": 900
+   },
+   {
+    "eval": "fig.querySelector('[data-fk-name][aria-label=\"Regulatory T cell\"]')?.dispatchEvent(new MouseEvent('click', { bubbles: true }))",
+    "wait": 600
+   }
+  ],
+  "wait": 900
+ },
+ {
+  "name": "s5-name-pd1",
+  "actions": [
+   {
+    "step": 5,
+    "wait": 900
+   },
+   {
+    "eval": "fig.querySelector('[data-fk-name][aria-label=\"PD-1\"]')?.dispatchEvent(new MouseEvent('click', { bubbles: true }))",
+    "wait": 600
+   }
+  ],
+  "wait": 900
+ },
+ {
+  "name": "s5-name-ifng",
+  "actions": [
+   {
+    "step": 5,
+    "wait": 900
+   },
+   {
+    "eval": "fig.querySelector('[data-fk-name][aria-label=\"Interferon-gamma\"]')?.dispatchEvent(new MouseEvent('click', { bubbles: true }))",
+    "wait": 600
+   }
+  ],
+  "wait": 900
+ },
+ {
+  "name": "s6-name-killer",
+  "actions": [
+   {
+    "step": 6,
+    "wait": 900
+   },
+   {
+    "eval": "fig.querySelector('[data-fk-name][aria-label=\"Killer T cell\"]')?.dispatchEvent(new MouseEvent('click', { bubbles: true }))",
+    "wait": 600
+   }
+  ],
+  "wait": 900
+ },
+ {
+  "name": "s6-name-stressed",
+  "actions": [
+   {
+    "step": 6,
+    "wait": 900
+   },
+   {
+    "eval": "fig.querySelector('[data-fk-name][aria-label=\"Tissue cell, stressed\"]')?.dispatchEvent(new MouseEvent('click', { bubbles: true }))",
+    "wait": 600
+   }
+  ],
+  "wait": 900
+ }
+]

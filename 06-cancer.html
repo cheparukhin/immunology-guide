@@ -6,7 +6,7 @@
   <title>Cancer Cells and Tumor Antigens · Self &amp; Other</title>
   <meta name="description" content="Cancer is evolution within one body. A cancer cell is almost entirely self, so the immune system has to detect the few things about it that are new.">
   <meta name="color-scheme" content="light dark">
-  <meta name="theme-color" content="#FAF7F2" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#FCF7EE" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#0E121B" media="(prefers-color-scheme: dark)">
   <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
   <link rel="icon" href="assets/img/favicon-32.png" type="image/png" sizes="32x32">
@@ -20,11 +20,12 @@
   <meta property="og:image" content="https://cheparukhin.github.io/immunology-guide/assets/img/share-card.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Self &amp; Other: glowing immune cells under the microscope. An illustrated guide to the immune system and cancer immunotherapy.">
+  <meta property="og:image:alt" content="Self &amp; Other: killer T cells checking body cells, one of which is a cancer cell. An illustrated guide to the immune system and cancer immunotherapy.">
   <meta name="twitter:card" content="summary_large_image">
   <script>(function(){var d=document.documentElement;if(location.protocol!=='file:')d.classList.add('js');try{var t=localStorage.getItem('so-theme');if(t==='light'||t==='dark')d.setAttribute('data-theme',t);}catch(e){}})();</script>
   <link rel="preload" href="assets/fonts/source-serif-4-latin-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="assets/fonts/fraunces-latin-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/source-serif-4-latin-italic.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/jost-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="assets/css/fonts.css">
   <link rel="stylesheet" href="assets/css/tokens.css">
   <link rel="stylesheet" href="assets/css/base.css">
@@ -55,20 +56,16 @@
     <article class="chapter">
       <header class="hero hero--art">
         <div class="hero__inner">
-          <p class="hero__kicker"><span class="part">Part II · Cancer and the Immune System</span></p>
-          <div class="hero__heading">
-            <span class="hero__num" aria-hidden="true">6</span>
-            <p class="hero__label">Chapter 6</p>
-            <h1 class="hero__title" style="--title-longest: 8;">Cancer Cells and Tumor Antigens</h1>
-          </div>
+          <p class="hero__kicker"><span class="part">Part II · Cancer and the Immune System</span><span class="dot" aria-hidden="true"></span><span class="chapter">Chapter 6</span></p>
+          <h1 class="hero__title" style="--title-longest: 8;">Cancer Cells and Tumor Antigens</h1>
           <p class="hero__dek">Cancer is evolution within one body. A cancer cell is almost entirely self, so the immune system has to detect the few things about it that are new.</p>
           <p class="hero__meta">
             <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>24 min read</span>
             <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3.5" y="5" width="17" height="14" rx="2.5"/><circle cx="9" cy="11" r="2.2"/><path d="M20.5 15.5l-5-4.5-7.5 8"/></svg>4 interactive figures</span>
           </p>
           <div class="hero__art">
-            <figure class="fig fig--hero" data-figure="ch06-hero" data-stage="dark" aria-hidden="true">
-              <div class="fig__stage" data-stage="dark"></div>
+            <figure class="fig fig--hero" data-figure="ch06-hero" data-stage="focus" data-ground="warm" aria-hidden="true">
+              <div class="fig__stage" data-stage="focus"></div>
             </figure>
           </div>
         </div>
@@ -151,12 +148,12 @@
         <p>In 1976 the American pathologist Peter Nowell proposed that a tumor begins as one cell. Its descendants keep mutating, so they vary; whichever variants out-reproduce their neighbors take over; and the cycle of variation, selection and expansion repeats. This is Darwinian evolution within one person, and Nowell called it <a class="term" id="term-clonal-evolution" data-term="clonal-evolution" href="glossary.html#clonal-evolution">clonal evolution</a>, because the tumor and each of its sub-populations are clones.⁠<sup class="cite"><a href="#src-12" id="ref-12" aria-label="Source 12">12</a></sup> No cell “wants” anything: mutations are random, and selection favors the cells that happen to divide more or die less.</p>
         <p>In colon cancer, drivers usually accumulate in a typical order. A first driver, in the tumor suppressor <em>APC</em>, lets one cell’s clone grow into a small, harmless lump, a polyp. A second, in <em>KRAS</em>, makes the lump grow faster. A third, in <em>TP53</em>, removes the p53 safeguard, and the descendants push through the basement membrane, the thin sheet of protein mesh beneath the gut’s epithelium, at which point the growth is a cancer.⁠<sup class="cite"><a href="#src-5" id="ref-5-4" aria-label="Source 5">5</a></sup> Each step is one turn of Nowell’s cycle, as the figure below simulates. Accumulating two to eight such hits in one lineage typically takes 20 to 30 years, which is why most cancers occur late in life.⁠<sup class="cite"><a href="#src-5" id="ref-5-5" aria-label="Source 5">5</a><span class="sep">,</span><a href="#src-13" id="ref-13" aria-label="Source 13">13</a></sup></p>
         <p>Clonal evolution gives each tumor a family tree. Mutations from the founding cell form the <strong>trunk</strong>: every cancer cell carries them. Later mutations form <strong>branches</strong>, carried by only some cells. The result is <a class="term" id="term-tumor-heterogeneity" data-term="tumor-heterogeneity" href="glossary.html#tumor-heterogeneity">tumor heterogeneity</a>: one tumor, many slightly different subclones. In a UK study that sampled 327 regions from 100 early lung cancers, the major drivers were almost always in the trunk, while more than three-quarters of tumors also carried later drivers in only some branches.⁠<sup class="cite"><a href="#src-14" id="ref-14" aria-label="Source 14">14</a></sup> This tree matters for what the immune system can target.</p>
-        <figure class="fig fig--wide" id="fig-6-1" data-figure="ch06-clonal-evolution" data-stage="dark" data-kind="simulation" data-stepper style="--fig-aspect: 1.7778; --fig-aspect-compact: 0.4742; --rsv-extra: 28px; --rsv-extra-c: 28px;" aria-labelledby="fig-6-1-title" aria-describedby="fig-6-1-desc">
+        <figure class="fig fig--wide" id="fig-6-1" data-figure="ch06-clonal-evolution" data-stage="focus" data-kind="simulation" data-stepper style="--fig-aspect: 2.1333; --fig-aspect-compact: 0.3832; --rsv-aspect-t: 0.8333; --rsv-hmax-t: 1080px; --rsv-hmax-c: 1284px; --rsv-extra: 28px; --rsv-extra-c: 28px;" aria-labelledby="fig-6-1-title" aria-describedby="fig-6-1-desc">
           <header class="fig__head">
             <span class="fig__label">Figure 6.1</span>
             <span class="fig__title" id="fig-6-1-title">Evolution in a patch of tissue</span>
           </header>
-          <div class="fig__stage" data-stage="dark">
+          <div class="fig__stage" data-stage="focus">
             <div class="fig__fallback" id="fig-6-1-desc">
               <p><span class="fig__fallback-note">Interactive figure unavailable · description</span>A simulation of a sheet of tissue in which cells divide and occasionally pick up random mutations. Most mutations are harmless passengers; rare driver mutations let a clone grow slightly faster and take over a patch. After three drivers accumulate in one lineage, its cells become cancerous and push through the boundary layer (the basement membrane) beneath the tissue. A family tree beside the tissue shows the trunk mutations shared by every cancer cell and later branches found in only some of them.</p>
             </div>
@@ -164,10 +161,10 @@
           <div class="fig__controls"></div>
           <figcaption class="fig__caption">
             <div class="fig__steps" data-prerender>
-              <div class="fig__step is-active"><span class="fig__step-num">Step 1 <span class="of">of 7</span></span><p class="fig__step-text">A healthy epithelium renews itself constantly: cells divide just fast enough to replace those that are lost. Every division leaves a few copying errors, and almost all are passengers that change nothing.</p></div>
-              <div class="fig__step" aria-hidden="true"><span class="fig__step-num">Step 2 <span class="of">of 7</span></span><p class="fig__step-text">By chance, one cell picks up a driver mutation. Its descendants divide a little more often than their neighbors, so its clone slowly takes over a patch. The tissue still looks normal.</p></div>
-              <div class="fig__step" aria-hidden="true"><span class="fig__step-num">Step 3 <span class="of">of 7</span></span><p class="fig__step-text">Most driver clones stay small, and some die out by chance. Still, in an older body, normal-looking tissue becomes a patchwork of mutant clones, like the eyelid skin.</p></div>
-              <div class="fig__step" aria-hidden="true"><span class="fig__step-num">Step 4 <span class="of">of 7</span></span><p class="fig__step-text">A second driver arises inside the enlarged clone. The new subclone grows faster still and forms a small, benign bulge, like a polyp in the colon.</p></div>
+              <div class="fig__step is-active"><span class="fig__step-num">Step 1 <span class="of">of 7</span></span><p class="fig__step-text">A healthy epithelium renews itself constantly: cells divide just fast enough to replace those that are lost. Every division leaves a few copying errors, and almost all are passengers that change nothing. The block shows the sheet from above and, at its cut edge, from the side.</p></div>
+              <div class="fig__step" aria-hidden="true"><span class="fig__step-num">Step 2 <span class="of">of 7</span></span><p class="fig__step-text">By chance, one cell picks up a driver mutation. Its descendants divide a little more often than their neighbors, or are lost less often, so its clone slowly takes over a patch. The tissue still looks normal.</p></div>
+              <div class="fig__step" aria-hidden="true"><span class="fig__step-num">Step 3 <span class="of">of 7</span></span><p class="fig__step-text">Most driver clones die out by chance while still small; a few grow into patches. Still, in an older body, normal-looking tissue becomes a patchwork of mutant clones, like the eyelid skin.</p></div>
+              <div class="fig__step" aria-hidden="true"><span class="fig__step-num">Step 4 <span class="of">of 7</span></span><p class="fig__step-text">A second driver arises inside the enlarged clone. The new subclone grows faster still and forms a small, benign bulge. (In the colon, the first driver alone can start a polyp; this model is generic.)</p></div>
               <div class="fig__step" aria-hidden="true"><span class="fig__step-num">Step 5 <span class="of">of 7</span></span><p class="fig__step-text">A third driver arises in the same lineage. Its cells now cross the boundary layer, the basement membrane, into the tissue beneath, and a growth that invades is a cancer. (Real cancers usually need between two and eight drivers.)</p></div>
               <div class="fig__step" aria-hidden="true"><span class="fig__step-num">Step 6 <span class="of">of 7</span></span><p class="fig__step-text">The cancer keeps mutating as it grows, so its family tree branches. Tap the trunk: its mutations are in every cancer cell. Tap a branch: its mutations are in only some.</p></div>
               <div class="fig__step" aria-hidden="true"><span class="fig__step-num">Step 7 <span class="of">of 7</span></span><p class="fig__step-text">Run it yourself: with normal DNA repair, most runs never produce a cancer, because several rare hits must land in the same lineage. Switch repair to faulty and the simulation’s mutation rate rises tenfold, so most runs end in cancer, and sooner.</p></div>
@@ -179,27 +176,27 @@
               "number": "6.1",
               "title": "Evolution in a patch of tissue",
               "kind": "simulation",
-              "stage": "dark",
+              "stage": "focus",
               "steps": [
                 {
                   "title": "",
-                  "html": "A healthy epithelium renews itself constantly: cells divide just fast enough to replace those that are lost. Every division leaves a few copying errors, and almost all are passengers that change nothing.",
-                  "text": "A healthy epithelium renews itself constantly: cells divide just fast enough to replace those that are lost. Every division leaves a few copying errors, and almost all are passengers that change nothing."
+                  "html": "A healthy epithelium renews itself constantly: cells divide just fast enough to replace those that are lost. Every division leaves a few copying errors, and almost all are passengers that change nothing. The block shows the sheet from above and, at its cut edge, from the side.",
+                  "text": "A healthy epithelium renews itself constantly: cells divide just fast enough to replace those that are lost. Every division leaves a few copying errors, and almost all are passengers that change nothing. The block shows the sheet from above and, at its cut edge, from the side."
                 },
                 {
                   "title": "",
-                  "html": "By chance, one cell picks up a driver mutation. Its descendants divide a little more often than their neighbors, so its clone slowly takes over a patch. The tissue still looks normal.",
-                  "text": "By chance, one cell picks up a driver mutation. Its descendants divide a little more often than their neighbors, so its clone slowly takes over a patch. The tissue still looks normal."
+                  "html": "By chance, one cell picks up a driver mutation. Its descendants divide a little more often than their neighbors, or are lost less often, so its clone slowly takes over a patch. The tissue still looks normal.",
+                  "text": "By chance, one cell picks up a driver mutation. Its descendants divide a little more often than their neighbors, or are lost less often, so its clone slowly takes over a patch. The tissue still looks normal."
                 },
                 {
                   "title": "",
-                  "html": "Most driver clones stay small, and some die out by chance. Still, in an older body, normal-looking tissue becomes a patchwork of mutant clones, like the eyelid skin.",
-                  "text": "Most driver clones stay small, and some die out by chance. Still, in an older body, normal-looking tissue becomes a patchwork of mutant clones, like the eyelid skin."
+                  "html": "Most driver clones die out by chance while still small; a few grow into patches. Still, in an older body, normal-looking tissue becomes a patchwork of mutant clones, like the eyelid skin.",
+                  "text": "Most driver clones die out by chance while still small; a few grow into patches. Still, in an older body, normal-looking tissue becomes a patchwork of mutant clones, like the eyelid skin."
                 },
                 {
                   "title": "",
-                  "html": "A second driver arises inside the enlarged clone. The new subclone grows faster still and forms a small, benign bulge, like a polyp in the colon.",
-                  "text": "A second driver arises inside the enlarged clone. The new subclone grows faster still and forms a small, benign bulge, like a polyp in the colon."
+                  "html": "A second driver arises inside the enlarged clone. The new subclone grows faster still and forms a small, benign bulge. (In the colon, the first driver alone can start a polyp; this model is generic.)",
+                  "text": "A second driver arises inside the enlarged clone. The new subclone grows faster still and forms a small, benign bulge. (In the colon, the first driver alone can start a polyp; this model is generic.)"
                 },
                 {
                   "title": "",
@@ -244,23 +241,23 @@
         <p><strong>Cancer-testis antigens.</strong> More than two hundred genes, including those for NY-ESO-1 and MAGE-A4, are expressed almost nowhere in a healthy adult except in developing sperm cells in the testis, which carry no MHC class I, so T cells never encounter these proteins and are not tolerant of them.⁠<sup class="cite"><a href="#src-19" id="ref-19" aria-label="Source 19">19</a></sup> Many cancers reactivate these genes, and peptides from the proteins appear on class I. Because they are shared between patients, such <a class="term" id="term-cancer-testis-antigen" data-term="cancer-testis-antigen" href="glossary.html#cancer-testis-antigen">cancer-testis antigens</a> are attractive targets for engineered T cells, though engineered receptors aimed at them have recognized similar proteins in healthy organs, with fatal results in early trials (<a href="10-cell-therapy.html">Chapter 10</a>).</p>
         <p><strong>Tumor-associated antigens.</strong> <a class="term" id="term-tumor-associated-antigen" data-term="tumor-associated-antigen" href="glossary.html#tumor-associated-antigen">Tumor-associated antigens</a> are ordinary self proteins a tumor makes in excess, like HER2 in some breast cancers, or inherits from its tissue of origin, like melanoma’s pigment-making proteins (gp100, MART-1).⁠<sup class="cite"><a href="#src-17" id="ref-17-2" aria-label="Source 17">17</a></sup> They are shared and easy to find, but healthy cells carry them too, so tolerance has weakened the T cells that might attack them, and an attack risks damaging healthy tissue.</p>
         <p>The ideal target would be <strong>specific</strong> (only on cancer cells), <strong>shared</strong> (the same antigen in many patients, so one therapy can serve them all) and <strong>common</strong> (most cancers carry a target of that kind). No kind of antigen is all three: viral and cancer-testis antigens come closest, but only some cancers carry them.</p>
-        <figure class="fig fig--wide" id="fig-6-2" data-figure="ch06-antigen-kinds" data-stage="light" data-kind="explorer" data-stepper style="--fig-aspect: 1.1915; --fig-aspect-compact: 0.4562; --rsv-extra: 62px; --rsv-extra-c: 106px; --rsv-side: 384px;" aria-labelledby="fig-6-2-title" aria-describedby="fig-6-2-desc">
+        <figure class="fig fig--wide" id="fig-6-2" data-figure="ch06-antigen-kinds" data-stage="focus" data-kind="explorer" data-stepper style="--fig-aspect: 1.7143; --fig-aspect-compact: 0.3661; --rsv-aspect-t: 0.7177; --rsv-hmax-t: 1254px; --rsv-hmax-c: 1344px; --rsv-extra: 158px; --rsv-extra-c: 294px; --rsv-extra-t: 222px;" aria-labelledby="fig-6-2-title" aria-describedby="fig-6-2-desc">
           <header class="fig__head">
             <span class="fig__label">Figure 6.2</span>
             <span class="fig__title" id="fig-6-2-title">The target map</span>
           </header>
-          <div class="fig__stage" data-stage="light">
+          <div class="fig__stage" data-stage="focus">
             <div class="fig__fallback" id="fig-6-2-desc">
-              <p><span class="fig__fallback-note">Interactive figure unavailable · description</span>An interactive map that places five example tumor antigens by how tumor-specific they are and how widely they are shared between patients, with marker size showing how many cancers carry that kind of target. Personal neoantigens are highly specific but unique to each patient; the recurring mutation KRAS G12D is specific and shared, but displayed only by some HLA types; viral antigens such as HPV E6/E7 and cancer-testis antigens such as NY-ESO-1 are both specific and shared, but only some cancers carry them; self proteins such as HER2 are shared and common but are also found on healthy cells, including heart muscle.</p>
+              <p><span class="fig__fallback-note">Interactive figure unavailable · description</span>An interactive map that places five example tumor antigens by how tumor-specific they are and how widely they are shared between patients, with marker size showing how many cancers carry that kind of target. Personal neoantigens are highly specific but unique to each patient; the recurring mutation KRAS G12D is specific and shared, but only some cancers carry it and only some HLA types can display it; viral antigens such as HPV E6/E7 and cancer-testis antigens such as NY-ESO-1 and MAGE-A4 are specific and shared, but only some cancers carry them; self proteins such as HER2 are shared and belong to a common class of targets, but are also found on healthy cells, including lung and heart muscle.</p>
             </div>
           </div>
           <div class="fig__controls"></div>
           <figcaption class="fig__caption">
             <div class="fig__steps" data-prerender>
               <div class="fig__step is-active"><span class="fig__step-num">Step 1 <span class="of">of 4</span></span><p class="fig__step-text">Every tumor target is a compromise. The horizontal axis shows how tumor-specific a target is, the vertical axis how many patients share the same target, and marker size how many cancers carry a target of that kind.</p></div>
-              <div class="fig__step" aria-hidden="true"><span class="fig__step-num">Step 2 <span class="of">of 4</span></span><p class="fig__step-text">Neoantigens sit far to the right, since only the tumor has them, but most are unique to one patient and sit near the bottom. A recurring mutation such as KRAS G12D sits higher, though only for patients whose HLA molecules can display it.</p></div>
+              <div class="fig__step" aria-hidden="true"><span class="fig__step-num">Step 2 <span class="of">of 4</span></span><p class="fig__step-text">Neoantigens sit far to the right, since only the tumor has them, but most are unique to one patient and sit near the bottom. A recurring mutation such as KRAS G12D sits higher, though only some cancers carry it and only matching HLA types can display it.</p></div>
               <div class="fig__step" aria-hidden="true"><span class="fig__step-num">Step 3 <span class="of">of 4</span></span><p class="fig__step-text">Viral and cancer-testis antigens come closest to the ideal corner: foreign, or normally unseen by T cells, and shared by many patients. Their markers are small because only some cancers carry them.</p></div>
-              <div class="fig__step" aria-hidden="true"><span class="fig__step-num">Step 4 <span class="of">of 4</span></span><p class="fig__step-text">Tumor-associated antigens, self proteins such as HER2, are shared and easy to find, but healthy cells carry them too. Tolerance weakens the T cells that could attack them, and an attack risks damaging healthy tissue.</p></div>
+              <div class="fig__step" aria-hidden="true"><span class="fig__step-num">Step 4 <span class="of">of 4</span></span><p class="fig__step-text">Tumor-associated antigens, self proteins such as HER2, are shared and easy to find, but healthy cells carry them too. Tolerance weakens natural T cells, and therapies that bypass it still risk damaging healthy tissue.</p></div>
             </div>
           </figcaption>
           <script type="application/json" class="fig-data">
@@ -269,7 +266,7 @@
               "number": "6.2",
               "title": "The target map",
               "kind": "explorer",
-              "stage": "light",
+              "stage": "focus",
               "steps": [
                 {
                   "title": "",
@@ -278,8 +275,8 @@
                 },
                 {
                   "title": "",
-                  "html": "Neoantigens sit far to the right, since only the tumor has them, but most are unique to one patient and sit near the bottom. A recurring mutation such as KRAS G12D sits higher, though only for patients whose HLA molecules can display it.",
-                  "text": "Neoantigens sit far to the right, since only the tumor has them, but most are unique to one patient and sit near the bottom. A recurring mutation such as KRAS G12D sits higher, though only for patients whose HLA molecules can display it."
+                  "html": "Neoantigens sit far to the right, since only the tumor has them, but most are unique to one patient and sit near the bottom. A recurring mutation such as KRAS G12D sits higher, though only some cancers carry it and only matching HLA types can display it.",
+                  "text": "Neoantigens sit far to the right, since only the tumor has them, but most are unique to one patient and sit near the bottom. A recurring mutation such as KRAS G12D sits higher, though only some cancers carry it and only matching HLA types can display it."
                 },
                 {
                   "title": "",
@@ -288,8 +285,8 @@
                 },
                 {
                   "title": "",
-                  "html": "Tumor-associated antigens, self proteins such as HER2, are shared and easy to find, but healthy cells carry them too. Tolerance weakens the T cells that could attack them, and an attack risks damaging healthy tissue.",
-                  "text": "Tumor-associated antigens, self proteins such as HER2, are shared and easy to find, but healthy cells carry them too. Tolerance weakens the T cells that could attack them, and an attack risks damaging healthy tissue."
+                  "html": "Tumor-associated antigens, self proteins such as HER2, are shared and easy to find, but healthy cells carry them too. Tolerance weakens natural T cells, and therapies that bypass it still risk damaging healthy tissue.",
+                  "text": "Tumor-associated antigens, self proteins such as HER2, are shared and easy to find, but healthy cells carry them too. Tolerance weakens natural T cells, and therapies that bypass it still risk damaging healthy tissue."
                 }
               ]
             }
@@ -326,12 +323,12 @@
             <p>Cancer cells are mostly, but not entirely, self. A small minority of their mutations produce neoantigens that T cells can recognize, and which ones depends on each patient’s HLA types.</p>
           </div>
         </div>
-        <figure class="fig fig--wide" id="fig-6-3" data-figure="ch06-typo-to-target" data-stage="dark" data-kind="stepper" data-stepper style="--fig-aspect: 1.7778; --fig-aspect-compact: 0.4878; --rsv-extra: 95px; --rsv-extra-c: 122px;" aria-labelledby="fig-6-3-title" aria-describedby="fig-6-3-desc">
+        <figure class="fig fig--wide" id="fig-6-3" data-figure="ch06-typo-to-target" data-stage="focus" data-kind="stepper" data-stepper style="--fig-aspect: 1.7455; --fig-aspect-compact: 0.4432; --rsv-aspect-t: 0.7692; --rsv-hmax-t: 1170px; --rsv-hmax-c: 1110px; --rsv-extra: 94px; --rsv-extra-c: 122px; --rsv-extra-t: 98px;" aria-labelledby="fig-6-3-title" aria-describedby="fig-6-3-desc">
           <header class="fig__head">
             <span class="fig__label">Figure 6.3</span>
             <span class="fig__title" id="fig-6-3-title">From typo to target</span>
           </header>
-          <div class="fig__stage" data-stage="dark">
+          <div class="fig__stage" data-stage="focus">
             <div class="fig__fallback" id="fig-6-3-desc">
               <p><span class="fig__fallback-note">Interactive figure unavailable · description</span>A step-by-step view of one mutation, KRAS G12D, from a changed DNA base to a changed protein, a peptide nine amino acids long, display on an HLA molecule and recognition by a T cell. A switch shows that the peptide is displayed in a patient who carries HLA-C*08:02 but not in a patient whose grooves cannot bind it. The reader can then send other typos down the same five gates — changing the protein, being made, being displayed, looking new, and meeting a matching T cell — and see where each one stops. A scoreboard shows that of 100 protein-changing mutations, about two are recognized by the patient’s own T cells.</p>
             </div>
@@ -342,9 +339,9 @@
               <div class="fig__step is-active"><span class="fig__step-num">Step 1 <span class="of">of 6</span></span><p class="fig__step-text">In this tumor, one base of the KRAS gene has changed: its twelfth codon reads GAT instead of GGT.</p></div>
               <div class="fig__step" aria-hidden="true"><span class="fig__step-num">Step 2 <span class="of">of 6</span></span><p class="fig__step-text">The cell’s ribosomes read the changed codon and put aspartic acid (D) where glycine (G) belongs. The protein is locked in its active (“on”) state and drives the cancer, so the cancer keeps making it.</p></div>
               <div class="fig__step" aria-hidden="true"><span class="fig__step-num">Step 3 <span class="of">of 6</span></span><p class="fig__step-text">Like every protein, KRAS is eventually degraded by the proteasome. Most of the resulting peptides are broken down further, but one nine-amino-acid peptide, GADGVGKSA in the one-letter code, carries the change.</p></div>
-              <div class="fig__step" aria-hidden="true"><span class="fig__step-num">Step 4 <span class="of">of 6</span></span><p class="fig__step-text">Whether it is displayed depends on the patient’s HLA molecules. One of Patient A’s six, HLA-C*08:02, binds this peptide tightly and carries it to the surface. Switch to Patient B: none of their six peptide-binding grooves binds this peptide well enough to display it, and the mutation stays invisible.</p></div>
-              <div class="fig__step" aria-hidden="true"><span class="fig__step-num">Step 5 <span class="of">of 6</span></span><p class="fig__step-text">In Patient A, a passing T cell ignores the normal peptide on healthy cells and stops at the mutant one, which is now a target.</p></div>
-              <div class="fig__step" aria-hidden="true"><span class="fig__step-num">Step 6 <span class="of">of 6</span></span><p class="fig__step-text">In 2016, T cells like these shrank all seven lung metastases of a woman with colorectal cancer. One grew back, its cells missing the chromosome that carries HLA-C*08:02, so the peptide could no longer pass hurdle 3. Now send the other typos through the five hurdles and see where each one stops.</p></div>
+              <div class="fig__step" aria-hidden="true"><span class="fig__step-num">Step 4 <span class="of">of 6</span></span><p class="fig__step-text">Whether it is displayed depends on the patient’s HLA molecules. Each person has up to six class I types; one of Patient A’s, HLA-C*08:02, binds this peptide tightly and carries it to the surface. Switch to Patient B: none of their peptide-binding grooves binds this peptide well enough to display it, and the mutation stays invisible.</p></div>
+              <div class="fig__step" aria-hidden="true"><span class="fig__step-num">Step 5 <span class="of">of 6</span></span><p class="fig__step-text">In Patient A, a passing T cell ignores the normal self peptides on healthy cells and stops at the mutant peptide, which is now a target.</p></div>
+              <div class="fig__step" aria-hidden="true"><span class="fig__step-num">Step 6 <span class="of">of 6</span></span><p class="fig__step-text">In 2016, T cells like these shrank all seven lung metastases of a woman with colorectal cancer. One grew back, its cells missing the chromosome copy that carries HLA-C*08:02, so the peptide could no longer pass hurdle 3. Now send the other typos through the five hurdles and see where each one stops.</p></div>
             </div>
           </figcaption>
           <script type="application/json" class="fig-data">
@@ -353,7 +350,7 @@
               "number": "6.3",
               "title": "From typo to target",
               "kind": "stepper",
-              "stage": "dark",
+              "stage": "focus",
               "steps": [
                 {
                   "title": "",
@@ -372,18 +369,18 @@
                 },
                 {
                   "title": "",
-                  "html": "Whether it is displayed depends on the patient’s HLA molecules. One of Patient A’s six, HLA-C*08:02, binds this peptide tightly and carries it to the surface. Switch to Patient B: none of their six peptide-binding grooves binds this peptide well enough to display it, and the mutation stays invisible.",
-                  "text": "Whether it is displayed depends on the patient’s HLA molecules. One of Patient A’s six, HLA-C*08:02, binds this peptide tightly and carries it to the surface. Switch to Patient B: none of their six peptide-binding grooves binds this peptide well enough to display it, and the mutation stays invisible."
+                  "html": "Whether it is displayed depends on the patient’s HLA molecules. Each person has up to six class I types; one of Patient A’s, HLA-C*08:02, binds this peptide tightly and carries it to the surface. Switch to Patient B: none of their peptide-binding grooves binds this peptide well enough to display it, and the mutation stays invisible.",
+                  "text": "Whether it is displayed depends on the patient’s HLA molecules. Each person has up to six class I types; one of Patient A’s, HLA-C*08:02, binds this peptide tightly and carries it to the surface. Switch to Patient B: none of their peptide-binding grooves binds this peptide well enough to display it, and the mutation stays invisible."
                 },
                 {
                   "title": "",
-                  "html": "In Patient A, a passing T cell ignores the normal peptide on healthy cells and stops at the mutant one, which is now a target.",
-                  "text": "In Patient A, a passing T cell ignores the normal peptide on healthy cells and stops at the mutant one, which is now a target."
+                  "html": "In Patient A, a passing T cell ignores the normal self peptides on healthy cells and stops at the mutant peptide, which is now a target.",
+                  "text": "In Patient A, a passing T cell ignores the normal self peptides on healthy cells and stops at the mutant peptide, which is now a target."
                 },
                 {
                   "title": "",
-                  "html": "In 2016, T cells like these shrank all seven lung metastases of a woman with colorectal cancer. One grew back, its cells missing the chromosome that carries HLA-C*08:02, so the peptide could no longer pass hurdle 3. Now send the other typos through the five hurdles and see where each one stops.",
-                  "text": "In 2016, T cells like these shrank all seven lung metastases of a woman with colorectal cancer. One grew back, its cells missing the chromosome that carries HLA-C*08:02, so the peptide could no longer pass hurdle 3. Now send the other typos through the five hurdles and see where each one stops."
+                  "html": "In 2016, T cells like these shrank all seven lung metastases of a woman with colorectal cancer. One grew back, its cells missing the chromosome copy that carries HLA-C*08:02, so the peptide could no longer pass hurdle 3. Now send the other typos through the five hurdles and see where each one stops.",
+                  "text": "In 2016, T cells like these shrank all seven lung metastases of a woman with colorectal cancer. One grew back, its cells missing the chromosome copy that carries HLA-C*08:02, so the peptide could no longer pass hurdle 3. Now send the other typos through the five hurdles and see where each one stops."
                 }
               ]
             }
@@ -408,14 +405,14 @@
         <p>The outliers are tumors that have lost their <a class="term" data-term="mismatch-repair" href="glossary.html#mismatch-repair">mismatch-repair</a> system, which corrects copying errors. DNA polymerase, the enzyme that copies DNA, slips most easily on <a class="term" id="term-microsatellite" data-term="microsatellite" href="glossary.html#microsatellite">microsatellites</a>, short stretches where the same few bases repeat, such as CACACACA. When repair fails, through an inherited fault as in Lynch syndrome or because the tumor silenced a repair gene itself, those slips go uncorrected. Such tumors are called <a class="term" id="term-msi-high" data-term="msi-high" href="glossary.html#msi-high">mismatch-repair deficient (MSI-high)</a>, for the high “microsatellite instability” of their repeats, and in the chart below they carry roughly ten times as many mutations as tumors whose repair works.</p>
         <p>Many slips insert or delete a base, changing every amino acid from that point on (<a href="01-cells.html">Chapter 1</a>) and producing long stretches of new protein: <a class="term" id="term-frameshift" data-term="frameshift" href="glossary.html#frameshift">frameshift</a> neoantigens, which look especially foreign.⁠<sup class="cite"><a href="#src-24" id="ref-24-2" aria-label="Source 24">24</a></sup> Such peptides are enriched among real neoantigens, though not every frameshift yields one: most also create a premature stop codon, and the cell usually detects the faulty mRNA and degrades it after only a little of the altered protein has been made.</p>
         <p>Across 27 cancer types, a cancer’s typical mutation count explained roughly half of the differences in how often it responded to PD-1-blocking drugs.⁠<sup class="cite"><a href="#src-28" id="ref-28" aria-label="Source 28">28</a></sup> That is why MSI-high status and a high count became <a class="term" id="term-biomarker" data-term="biomarker" href="glossary.html#biomarker">biomarkers</a>, measurable signs of who is likely to benefit (<a href="08-checkpoints.html">Chapter 8</a>). But a count is a crude measure: in some cancers it predicts response poorly or not at all, and it says nothing about which mutations are displayed. Some cancers respond more often than their counts predict: Merkel-cell carcinoma, a rare skin cancer often caused by a virus, also offers foreign viral proteins as targets.⁠<sup class="cite"><a href="#src-28" id="ref-28-2" aria-label="Source 28">28</a></sup></p>
-        <figure class="fig fig--wide" id="fig-6-4" data-figure="ch06-tmb" data-stage="light" data-kind="chart" data-stepper style="--fig-aspect: 1.0365; --fig-aspect-compact: 0.4379; --rsv-extra: 12px; --rsv-extra-c: 302px; --rsv-side: 304px;" aria-labelledby="fig-6-4-title" aria-describedby="fig-6-4-desc">
+        <figure class="fig fig--wide" id="fig-6-4" data-figure="ch06-tmb" data-stage="focus" data-kind="chart" data-stepper style="--fig-aspect: 1.536; --fig-aspect-compact: 0.313; --rsv-aspect-t: 0.6303; --rsv-hmax-t: 1428px; --rsv-hmax-c: 1572px; --rsv-extra: 59px; --rsv-extra-c: 207px; --rsv-extra-t: 98px;" aria-labelledby="fig-6-4-title" aria-describedby="fig-6-4-desc">
           <header class="fig__head">
             <span class="fig__label">Figure 6.4</span>
             <span class="fig__title" id="fig-6-4-title">How many mutations?</span>
           </header>
-          <div class="fig__stage" data-stage="light">
+          <div class="fig__stage" data-stage="focus">
             <div class="fig__fallback" id="fig-6-4-desc">
-              <p><span class="fig__fallback-note">Interactive figure unavailable · description</span>A chart of how many protein-changing mutations tumors carry, per million DNA bases, on a logarithmic scale, for 27 kinds of cancer (colorectal and endometrial cancers are each split by mismatch-repair status), with each dot representing 5% of tumors of that kind. Childhood cancers such as leukemia and retinoblastoma have the fewest, with medians around 0.1; skin melanoma and smoking-related lung cancers have the most, with medians around 7 to 15 and some tumors above 100. Melanoma of the eye carries about forty times fewer mutations than melanoma of the skin, and colorectal and endometrial tumors with broken mismatch repair carry about eleven times more than those whose repair is intact.</p>
+              <p><span class="fig__fallback-note">Interactive figure unavailable · description</span>A chart of how many protein-changing mutations tumors carry, per million DNA bases, on a logarithmic scale, for 27 kinds of cancer (colorectal and endometrial cancers are each split by mismatch-repair status), with each dot representing 5% of tumors of that kind. Childhood cancers such as leukemia and retinoblastoma have the fewest, with medians around 0.1; among tumors with working mismatch repair, skin melanoma and smoking-related lung cancers have the most, with medians around 7 to 15 and some tumors above 100. Melanoma of the eye carries about 37 times fewer mutations than melanoma of the skin, and colorectal and endometrial tumors with broken mismatch repair carry about eleven times more than those whose repair is intact.</p>
             </div>
           </div>
           <div class="fig__controls"></div>
@@ -425,14 +422,14 @@
               <div class="fig__step" aria-hidden="true"><span class="fig__step-num">Step 2 <span class="of">of 3</span></span><p class="fig__step-text">The causes show in the counts. Melanomas of sun-exposed skin carry dozens of times more mutations than melanomas of the eye, which sunlight barely reaches. Lung cancers, mostly in smokers, rank near the top.</p></div>
               <div class="fig__step" aria-hidden="true"><span class="fig__step-num">Step 3 <span class="of">of 3</span></span><p class="fig__step-text">A broken mismatch-repair system multiplies the count about tenfold, whatever the organ. These are counts of mutations, not of visible neoantigens, and only a small minority of mutations ever become targets.</p></div>
             </div>
-          </figcaption>
+            <p>Adult cancers: 32 of the 33 studies in The Cancer Genome Atlas PanCancer Atlas (about 10,000 tumors, whole-exome sequencing), via cBioPortal; its skin-melanoma samples are mostly metastases, which carry more mutations than primary tumors. Cancers of children and young adults: Gröbner et al., Nature 2018 (961 tumors of 24 types; the 795 primary tumors with mutation calls in cBioPortal). Counts depend on method: the published median for this younger cohort is 0.13 mutations per megabase against 1.8 for TCGA adults, and clinical tests report different absolute numbers again.</p></figcaption>
           <script type="application/json" class="fig-data">
             {
               "id": "ch06-tmb",
               "number": "6.4",
               "title": "How many mutations?",
               "kind": "chart",
-              "stage": "light",
+              "stage": "focus",
               "steps": [
                 {
                   "title": "",
@@ -609,8 +606,8 @@
         <nav class="next-chapter" aria-label="Next chapter">
           <a class="next-card" href="07-escape.html" rel="next">
             <div class="next-card__lens" aria-hidden="true">
-              <figure class="fig fig--hero fig--lens" data-figure="ch07-hero" data-stage="dark" aria-hidden="true">
-                <div class="fig__stage" data-stage="dark"></div>
+              <figure class="fig fig--hero fig--lens" data-figure="ch07-hero" data-stage="focus" data-ground="warm" aria-hidden="true">
+                <div class="fig__stage" data-stage="focus"></div>
               </figure>
             </div>
             <div class="next-card__body">
@@ -658,7 +655,7 @@
             <li id="src-31"><span class="src-num">31</span>Hoeijmakers JHJ. DNA damage, aging, and cancer. <em>N Engl J Med</em> 2009;361:1475–1485. <a href="https://doi.org/10.1056/NEJMra0804615">doi:10.1056/NEJMra0804615</a> — and: Ciccia A, Elledge SJ. The DNA damage response: making it safe to play with knives. <em>Mol Cell</em> 2010;40:179–204. <a href="https://doi.org/10.1016/j.molcel.2010.09.019">doi:10.1016/j.molcel.2010.09.019</a> (estimate of up to 100,000 spontaneous DNA lesions per cell per day) <a class="src-up" href="#ref-31" aria-label="Back to where source 31 is first cited">↩</a></li>
           </ol>
         </details>
-        <nav class="pager is-wide" aria-label="Chapters">
+        <nav class="pager" aria-label="Chapters">
           <a class="pager__card pager__card--prev" href="05-t-cells.html" rel="prev">
             <span class="pager__dir"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Previous</span>
             <span class="pager__num">Chapter 5</span>

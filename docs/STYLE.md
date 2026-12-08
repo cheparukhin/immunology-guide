@@ -1,6 +1,6 @@
 # Language and voice (binding)
 
-This guide supersedes the voice rules and the "Canonical metaphors" table in `docs/PLAN.md` §2, and the metaphor canon in `docs/aggregate/EDITOR-REVIEW.md` §B. Terminology (§A), canonical numbers (§C) and topic ownership (§D) in EDITOR-REVIEW still apply.
+Terminology (§A), canonical numbers (§C) and topic ownership (§D) in `docs/aggregate/EDITOR-REVIEW.md` are binding too; this guide overrides its metaphor canon (§B).
 
 ## The reader
 An intelligent, curious adult with an engineer's mind: comfortable with systems, signals, thresholds, feedback, probabilities and numbers, but with little biology. They want to understand how the mechanism actually works. They are put off by condescension, cuteness, hype and padding. Write for them the way a first-rate science journalist writes for a technical magazine: plain, exact, economical and confident, with vividness that comes from **real facts, numbers, experiments and cases**, not from imagery.
@@ -43,15 +43,7 @@ An intelligent, curious adult with an engineer's mind: comfortable with systems,
 - **loading dock, dance, first responders as a running image, tour, journey, story** (as in "the story of…");
 - any "Picture…", "Imagine…" or "Think of…" setup.
 
-**Renamed escape routes (Ch 7 headings, figure data and every reference):**
-| Old | New |
-|---|---|
-| Hide | **Hide** (unchanged) |
-| Brake | **Brake** (unchanged) |
-| Recruit corrupt guards | **Recruit suppressor cells** |
-| Build walls | **Build barriers** |
-| Poison the air | **Release suppressive molecules** |
-| Go deaf | **Ignore interferon** |
+**The six escape routes** (Ch 7 headings, figure data and every reference): Hide, Brake, Recruit suppressor cells, Build barriers, Release suppressive molecules, Ignore interferon.
 
 ## Scientific terms (binding)
 Simplified language is not the same as clear language. The reader can handle real vocabulary. What they need is for each term to be explained when it first appears, and then used consistently. Childlike substitutes ("oily", "sticky", "chopped up", "the stem") talk down to the reader and leave them unable to read anything else on the subject.
@@ -110,7 +102,7 @@ Examples:
 | Formulaic triplets and parallel stacks | "fast, generic, and forgetful"; three short parallel sentences in a row | Keep only when the three items are each needed; vary the structure. |
 | Over-colon-ing | "The reason: …", "The result: …", "The catch: …" | Write a normal sentence. |
 
-## Mechanics (what must not change)
+## Editing an existing chapter
 - **Keep every fact, number, date, name and citation.** Keep every `[^n]` marker attached to the claim it supports, and every `{{id|text}}` glossary mark. You may change the display text; if you delete the sentence holding a term's first marked use, move the mark to the new first use. Keep `:::` directive syntax and the order of blocks.
 - **Don't add new content.** Remove content only when it is pure decoration (an image, an aside or a repeated recap). If you think a fact is wrong, flag it; don't change it.
 - **Headings.** Rewrite a heading only if it relies on a dropped metaphor or is opaque. Headings generate anchors, so grep for links to the old anchor (`#old-slug`) across `content/drafts`, `index.html`, `about.html` and `assets/js` and report any you can't update yourself.

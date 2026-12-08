@@ -5,6 +5,7 @@ subtitle: Within minutes of a splinter, your body mounts a defense against bacte
 part: I
 reading_time: 23
 hero: ch02-hero
+hero_stage: focus
 ---
 
 A wooden splinter in the side of your thumb carries bacteria from the soil and from your skin into warm, wet, nutrient-rich tissue. Some bacteria can double their numbers every half hour when conditions are good, so left alone overnight, a few dozen could in principle become millions.
@@ -43,139 +44,36 @@ Within minutes of a sensor being triggered, the cell starts expressing the genes
 title: Innate sensors and the cytokines they trigger
 goal: After using this, the reader understands that innate sensors recognize broad molecular signatures shared by whole classes of microbes (or released by damaged cells), that different sensors sit in different places in the cell, that each kind of threat triggers a matching alarm (inflammatory cytokines or antiviral interferons), and that healthy cells, and most cancer cells, trigger nothing.
 kind: explorer
-stage: dark
+stage: focus
 spec: |
-  CONCEPT. A "sensor panel" game. The reader offers different things to a sentinel cell (a macrophage) and
-  watches which of its sensors light up, where in the cell they are, and which alarm the cell sends out.
+  Drawn in Focus on the kit (FIGURE-AUDIT §5: tap and keyboard only, sensor names as numbered badges with the names in a key; §4 rules 1, 10, 11, 12, 17, 22). Stage tags "Not to scale" and "Illustrative" (the counts are invented). One idea throughout: each sensor has a recess shaped to one molecular pattern and stands in one place, and it fires only when its pattern reaches that place.
 
-  LAYOUT (desktop, landscape viewBox about 1000x620).
-  - Stage tag (top right, t-caps): "Not to scale".
-  - Left ~62%: one large macrophage (art library macrophage, polarization 0, i.e. coral; amoeboid outline
-    with soft ruffles; translucent cytoplasm) drawn as a cutaway so three zones are visible, each labeled
-    with a thin leader line (1–3 words):
-    (a) "Outer surface": the membrane edge facing right, toward the tray.
-    (b) "Digestion bubble": ONE round internal compartment (art `vesicle({kind:'endosome'})`), about 22% of
-        the cell's diameter, upper middle of the cell.
-    (c) "Interior": the cytoplasm around it. In the interior, also draw one short, curved strip of internal
-        membrane (art `vesicle({kind:'er'})` fragment), unlabeled in plain mode; it carries the small STING
-        glyph described below.
-    A rounded nucleus (darker coral) sits lower-left inside the cell.
-  - Eight sensor glyphs, neutral silver-gray at 60% opacity when idle, each with a NUMBERED BADGE (1–8) on
-    every screen size; the names live in the legend under the stage, not in the SVG. Three glyph types:
-    RECEPTOR glyphs (a stem with a cupped head, like a tiny "C" clamp, about 1/20 of the cell's diameter;
-    a different notch shape from the MHC cup, which is reserved for MHC);
-    a GATE glyph (a short channel through the membrane, two parallel bars with a gap); and an ASSEMBLY glyph
-    (6–7 small scattered pieces that snap together into a ring when triggered).
-      On the OUTER SURFACE (spanning the membrane, heads facing outward):
-        1 Bacterial-wall sensor (receptor)   2 Flagellum sensor (receptor)   3 ATP gate (gate)
-      In the DIGESTION BUBBLE's membrane (heads facing INTO the bubble):
-        4 Viral-RNA sensor (receptor)   5 Microbial-DNA sensor (receptor)
-      In the INTERIOR (cytoplasm):
-        6 Interior RNA sensor (receptor, free-floating)
-        7 Misplaced-DNA sensor (receptor, free-floating). Next to it, on the ER membrane strip, a small partner
-          glyph (STING) that glows when sensor 7 fires; a faint dotted line links them.
-        8 Damage sensor (assembly glyph: scattered pieces that assemble into a ring when triggered)
-  - Right ~38%: the "tray", five cards stacked vertically, each with a small illustration and a name:
-    "Swimming bacterium", "Virus", "Crushed body cell", "Healthy body cell", "Cancer cell".
-  - Below the stage (HTML): a readout panel with four rows (Detected / Sensors / Where / Alarm), the numbered
-    sensor legend, the output legend, and a toggle "Show molecular names".
+  CONTEXT: a small macrophage (the kit's, pale) with a ring on its edge, joined by connectors to a rectangular window that magnifies a strip of that edge. The window is the same in every state: outside, the plasma membrane, one endosome, the cytoplasm, the ER and the edge of the nucleus.
 
-  SUSPECT ILLUSTRATIONS (art library cells in canonical colors).
-  - Swimming bacterium: chartreuse rod with rounded ends and one long wavy tail (flagellum); a faint fringe on
-    its outer surface represents LPS.
-  - Virus: red-coral small icosahedral particle with short spikes, drawn hugely enlarged (hence the tag).
-  - Crushed body cell: sand, broken outline with a gap; small particles spilling out.
-  - Healthy body cell: sand, intact rounded polygon with a neat round nucleus.
-  - Cancer cell: violet-magenta, lumpy irregular outline, large misshapen nucleus.
+  SENSORS, each in its place with its numbered badge (1–8, and S for STING). On the surface, spanning the membrane: 1 bacterial-wall sensor (three slots for LPS's fatty tails), 2 flagellum sensor (a round cup for the end of a flagellin rod), 3 ATP-gated channel (two halves round a pore, an ATP pocket on each). In the endosome's membrane, heads facing in: 4 viral-RNA sensor (a row of dimples for a single strand's bases), 5 microbial-DNA sensor (a trough for a double strand). In the cytoplasm: 6 interior RNA sensor (a deep end pocket for a double strand's triphosphate end), 7 misplaced-DNA sensor (the same trough as 5), 8 damage sensor (seven loose wedges that close into a ring holding nothing); STING on the ER's outer face (a V-shaped pair that holds cGAMP). Idle sensors are pale; a firing sensor turns deep and carries a "+" chip with its output beside it: a cytokine dot in the macrophage's tone, or the type I interferon sign (a rounded rhombus, shared with ch11-oncolytic; never a dot or a ring).
 
-  PATTERN TOKENS. Each pattern has a unique SHAPE, so color is never the only cue:
-  LPS = tiny comb/fringe; flagellin = short helical spring; viral RNA = single wavy line, or a short double
-  wavy line for double strands; microbial DNA = double wavy line (ladder); ATP = small dot; the body's own
-  DNA = double wavy line in sand color; uric-acid crystal = small angular needle (crystals appear only
-  OUTSIDE cells, after spilling).
+  TOKENS, each its own shape: LPS (lipid A's tails under a sugar chain) and flagellin in the bacterium's tone; DNA a ladder (bacterial in the bacterium's tone, spilled in the danger signals' pale gold, the macrophage's own in its nucleus); viral RNA a bead string, single, or double with a triphosphate end, in vermilion; ATP an adenine block with three phosphates; uric acid a needle crystal, outside cells only. DAMPs keep these tokens (rule 11).
 
-  INTERACTION. Tap/click a card, or focus it and press Enter/Space (cards are buttons). No drag-and-drop.
-  One suspect at a time; choosing another fades the scene back to idle (0.4 s) and starts again.
+  STATES (each plays once when chosen; reduced motion lands on its end):
+  - Swimming bacterium: LPS shed from its outer wall drops into 1's slots, a clear gap between it and the wall (lipid A is the anchor, so it cannot hang by its sugar end), and flagellin into 2's cup; a swallowed bacterium breaks open in the endosome and its DNA lies in 5's trough. Mainly cytokines, and two interferons in the count: TLR4 makes IFN-β only after it is taken into an endosome, so sensor 1's chip on the surface shows cytokines alone and its card names the endosomal interferons.
+  - Virus: it hovers over 1 and 2, whose recesses stay empty; in the endosome an opened virus's single strand lies in 4's dimples; in the cytoplasm a double strand sits in 6's end pocket. 6 sends interferons and 4 cytokines (in human macrophages TLR8 drives mainly inflammatory cytokines).
+  - Crushed body cell: spilled ATP opens 3 and potassium leaks out; a swallowed crystal tears the endosome; arrows from both lead to 8, which assembles holding nothing; DNA escaping through the tear lies in 7, whose cGAMP reaches STING: a trace of interferon among the cytokines.
+  - Healthy body cell: it touches and drifts back; every recess stays empty; the macrophage's own DNA stays in its nucleus.
+  - Cancer cell: the same. "What if it dies messily?" then bursts it: its ATP opens 3 and 8 assembles; swallowed DNA escapes a leaky endosome to 7, whose cGAMP reaches STING, which sends interferons, about as few as the crushed cell's (3 against 2: the same route). The readout carries the Chapter 7 point; the counts must not make tumor DNA look like an especially strong alarm.
+  Beside the window: "Sensors firing n of 8", a key naming the firing sensors by their badges, and what was released, counted by kind.
 
-  ANIMATION (about 3 s, eased; physical, never flashing):
-  1. The suspect floats from the tray to the cell's outer surface.
-  2. Matching SURFACE receptors bind their tokens: the receptor head closes around the token and glows (warm
-     white-gold glow, plus a thicker outline so the change is not color-only).
-  3. Bacterium: the membrane wraps around it and pinches it into the digestion bubble, where it breaks open
-     and reveals DNA tokens; sensor 5 lights. Virus: part of it enters the digestion bubble (sensor 4 lights)
-     and part releases its RNA into the interior (sensor 6 lights).
-  4. Each lit sensor sends a soft pulse along a thin line to the nucleus (0.5 s).
-  5. The nucleus brightens and the cell releases a plume of output particles, both in the sender's coral:
-     - SOLID coral dots. Legend: "Inflammatory cytokines: call for help".
-     - HOLLOW coral rings (art `interferon`). Legend: "Interferons (antiviral cytokines): warn the neighbors".
-     Shape, not color, separates the two.
-  Lit sensors stay lit until the next suspect is chosen.
-  IMPORTANT: sensors 3 (ATP gate) and 8 (damage sensor) never "grab" a token. The gate OPENS (its bars part)
-  and lets a pulse through; the damage sensor ASSEMBLES (its pieces snap into a ring) and then glows.
+  CONTROLS: the five suspects as chips above the stage (tap or keyboard), one at a time, repeatable; choosing another fades the scene back to idle and plays the new one. An info card under the stage gives the readout below, with the patterns detected; the cancer cell's card offers "What if it dies messily?". Then the legend: the sensors by place, the firing ones marked; "Show molecular names" adds the molecular names (to the name cards too) and the note; the two-sign output key. Hover, tap or keyboard names every sensor, token, compartment and output.
 
-  OUTCOMES (implement exactly; readout text is shown to readers verbatim):
-  - Swimming bacterium: sensors 1 and 2 at the surface; after engulfing, sensor 5 in the bubble.
-    Output: inflammatory cytokines only.
-    Detected: "LPS from the outer wall, flagellin from the tail, and bacterial DNA once the bacterium is digested."
-    Sensors: "1, 2 and 5: bacterial-wall, flagellum and microbial-DNA sensors."
-    Where: "On the surface first, then inside the digestion bubble."
-    Alarm: "Inflammatory cytokines: call for reinforcements."
-  - Virus: sensors 4 (bubble) and 6 (interior). Output: strong interferon plume plus a smaller cytokine plume.
-    Detected: "Viral RNA in forms our own cells rarely make: double strands, or strands with an unusual chemical tag at one end."
-    Sensors: "4 and 6: viral-RNA sensor in the bubble; interior RNA sensor."
-    Where: "Inside the cell. From the outside, a virus offers few patterns to grab."
-    Alarm: "Interferons warn the neighbors; some inflammatory cytokines too."
-  - Crushed body cell: as its particles spill, small needle-shaped crystals form outside it. ATP dots touch
-    the outer surface: the ATP gate (3) opens and a pulse runs inward. A crystal is swallowed into the
-    digestion bubble, and the bubble's membrane tears (a small visible rip). Both events converge on the
-    damage sensor (8), which assembles into its ring and glows. A few DNA strands reach the interior and
-    sensor 7 lights faintly. Output: moderate inflammatory-cytokine plume.
-    Detected: "Molecules that belong inside cells (ATP, DNA, uric acid) spilled outside, where uric acid forms crystals."
-    Sensors: "3, 8 and 7: ATP gate, damage sensor, misplaced-DNA sensor."
-    Where: "At the surface and inside the sentinel. The damage sensor reacts to the disturbance these spilled molecules cause, not to the molecules themselves."
-    Alarm: "Inflammatory cytokines, with no microbe in sight. This is why injuries swell even without infection."
-  - Healthy body cell: it drifts up, touches the macrophage, and drifts back. NOTHING lights.
-    Detected: "Nothing. Every molecule here is 'self', and in its proper place." Alarm: "None."
-  - Cancer cell: it drifts up and touches; nothing lights.
-    Detected: "No microbial patterns. Cancer cells are built from the body's own molecules." Alarm: "None, so far."
-    Then show a secondary button inside the readout: "What if it dies messily?" Pressing it ruptures the
-    cancer cell; DNA and ATP tokens spill. The ATP gate opens, the damage sensor assembles, and the
-    misplaced-DNA sensor (7) lights, with its STING partner glowing on the ER strip. A small interferon plume
-    and a small cytokine plume appear. Readout becomes: "Dying cancer cells can spill DNA that trips the
-    misplaced-DNA sensor, producing interferons. In nearby dendritic cells, this is one way the immune
-    system first notices a tumor (Chapter 7)."
-
-  LEGEND / "Show molecular names" toggle. Default legend (plain): 1 Bacterial-wall sensor, 2 Flagellum
-  sensor, 3 ATP gate, 4 Viral-RNA sensor, 5 Microbial-DNA sensor, 6 Interior RNA sensor, 7 Misplaced-DNA
-  sensor, 8 Damage sensor. With the toggle on, the legend adds molecular names: 1 TLR4, 2 TLR5, 3 P2X7,
-  4 TLR8 (and TLR7), 5 TLR9, 6 RIG-I (and MDA5), 7 cGAS, with its partner STING on the ER, 8 NLRP3
-  inflammasome. When the toggle is on, show one line under the legend: "In human macrophages, TLR8 does
-  most of the RNA sensing inside digestion bubbles, and TLR9 works mainly in other immune cells (plasmacytoid
-  dendritic cells and B cells). This sentinel is drawn with the full set for simplicity."
-
-  SCIENCE: DO NOT CHANGE.
-  - TLR4 and TLR5 sit on the outer surface; TLR8/7 and TLR9 sit in the digestion-bubble membrane, never on
-    the outer surface. RIG-I/MDA5, cGAS and NLRP3 work in the cell interior (cytoplasm), never inside the
-    bubble or on the outer surface. STING is NOT free-floating: it sits on the ER membrane strip.
-  - NLRP3 (damage sensor) does not bind ATP or crystals. ATP is detected at the surface by the P2X7 gate;
-    crystals act by rupturing the digestion bubble; NLRP3 responds to these disturbances by assembling.
-  - Uric acid is dissolved inside cells; it forms crystals only after release. Do not draw crystals inside
-    the intact or crushed cell.
-  - The healthy cell must trigger nothing.
-  - Sensors recognize CLASSES of molecules, not species. Never label a sensor "E. coli sensor" or "flu sensor".
-  - The macrophage does not learn the specific suspect: offering the same suspect twice gives the same
-    response.
-  - Scale: macrophage about 1.5× a neutrophil; bacterium about 1/12 of the macrophage's diameter; the virus
-    is hundreds of times smaller than drawn (hence "Not to scale"). Body cells are roughly macrophage-sized;
-    on tray cards they can be drawn small, and only part of them needs to touch the macrophage.
-  - Acceptable simplifications (leave out): helper proteins (e.g., MD-2 for TLR4), the many signaling steps,
-    and the inflammasome's need for a "priming" signal.
-
-  MOBILE (≤600 px). Portrait viewBox (about 420x640): the cell fills the top ~65% of the stage at full width,
-  with the three zone labels kept and the numbered badges at ≥14 px. The tray becomes a row of five HTML
-  buttons (wrapping to 3+2) below the stage; the readout and legend sit below the tray (minimum font 12 px).
-  REDUCED MOTION: skip travel and engulfing tweens; cross-fade straight to the end state (sensors lit, plume static).
-alt: A large macrophage is shown in cutaway with eight numbered sensors on its outer surface, in the membrane of an internal digestive compartment (an endosome), and in its interior. The reader offers it a bacterium, a virus, a crushed body cell, a healthy cell or a cancer cell. The bacterium and virus light up specific sensors and make the macrophage release inflammatory cytokines or antiviral interferons; the crushed cell triggers a damage sensor; the healthy cell and the intact cancer cell trigger nothing.
+  SCIENCE: TLR4 and TLR5 sit on the surface; TLR8/7 and TLR9 in the endosome's membrane, never on the surface; RIG-I/MDA5, cGAS and NLRP3 in the cytoplasm; STING on the ER membrane, never free. NLRP3 binds neither ATP nor crystals: it responds to potassium leaving through P2X7 and to the torn endosome, and it switches on no genes: it activates caspase-1, which cuts pro-IL-1β, made earlier, into active IL-1β (sensor 8's card says so). cGAS senses DNA loose in the cytoplasm, not DNA kept in the nucleus or the mitochondria. Sensor 1's molecular name is "TLR4 with MD-2": MD-2 holds most of LPS's tails. Viral double strands are made where a virus that has entered the cytoplasm copies itself; some viral envelope proteins do engage surface TLRs, so the virus's label says only that nothing on it fits 1 or 2. Uric acid crystallizes only outside cells. Sensors recognize classes of molecules, not species, and the same suspect always gives the same response. The swallowed bacterium sits in a phagosome fused with endosomes (its name card says so). Left out: MD-2 as a drawn part, the signalling steps and the inflammasome's priming signal.
+  LAYOUTS: desktop, the macrophage and the count in a column on the left, the window on the right; tablet and phone, the macrophage on top, the window under it, the count under the window.
+steps:
+  1. **Swimming bacterium** — **Detected:** LPS from the outer wall, flagellin from the tail, and bacterial DNA once the bacterium is digested. **Sensors:** 1, 2 and 5: bacterial-wall, flagellum and microbial-DNA sensors. **Where:** On the surface first, then inside an endosome. **Response:** Mainly inflammatory cytokines, which recruit more immune cells.
+  2. **Virus** — **Detected:** Viral RNA: in the cytoplasm, forms our own cells rarely make (double strands, or strands with an unusual chemical group at one end); in an endosome, any viral RNA. **Sensors:** 4 and 6: viral-RNA sensor in the endosome; interior RNA sensor. **Where:** Inside the cell. From the outside, a virus offers few patterns for sensors to bind. **Response:** Interferons, which put neighboring cells into an antiviral state; some inflammatory cytokines too.
+  3. **Crushed body cell** — **Detected:** Molecules that belong inside cells (ATP, DNA, uric acid) spilled outside, where uric acid forms crystals. **Sensors:** 3, 8 and 7: ATP-gated channel, damage sensor, misplaced-DNA sensor. **Where:** At the surface and inside the sentinel. The damage sensor reacts to the disturbance these spilled molecules cause, not to the molecules themselves. **Response:** Mostly inflammatory cytokines, with no microbe in sight. This is why injuries swell even without infection.
+  4. **Healthy body cell** — **Detected:** Nothing. Every molecule here is ‘self’, and in its proper place. **Response:** None.
+  5. **Cancer cell** — **Detected:** No microbial patterns. Cancer cells are built from the body’s own molecules. **Response:** None, so far.
+  6. **Dies messily** — Dying cancer cells can spill DNA. Some of what the macrophage swallows escapes into its cytoplasm and trips the misplaced-DNA sensor, producing interferons; the spilled ATP sets off the damage sensor too. In nearby dendritic cells, this is one way the immune system first notices a tumor ([Chapter 7](07-escape.html)).
+alt: A strip of a macrophage's edge, magnified: outside, its outer membrane, an endosome inside it, the cytoplasm, and a strip of internal membrane (the endoplasmic reticulum). Eight numbered sensors stand in their places, each with a recess shaped to one molecular pattern. The reader offers the macrophage a swimming bacterium, a virus, a crushed body cell, a healthy cell or a cancer cell. The bacterium's LPS, flagellin and DNA seat in sensors 1, 2 and 5, and the macrophage releases mainly inflammatory cytokines. Nothing on the virus fits sensor 1 or 2; its RNA seats in sensors 4 and 6 inside the cell, and the macrophage releases mainly interferons. The crushed cell's spilled ATP opens a channel, a swallowed crystal tears the endosome, and a damage sensor assembles holding nothing. The healthy cell and the intact cancer cell fill no sensor and set off nothing; a cancer cell that dies messily spills DNA that reaches the misplaced-DNA sensor, which leads to interferons.
 :::
 
 :::key-idea
@@ -218,86 +116,80 @@ Neutrophils engulf bacteria and die quickly; their remains, mixed with dead bact
 title: Anatomy of an inflammation
 goal: After stepping through this, the reader can explain each of the four classic signs of inflammation (redness, heat, swelling, pain) by its mechanism, and describe how neutrophils leave the blood (roll, stick, squeeze through) to reach bacteria, in the right order and on roughly the right time scale.
 kind: stepper
-stage: dark
+stage: focus
 spec: |
-  LAYOUT (desktop, landscape viewBox about 1000x600). A side-on cross-section through skin.
-  - Stage tags (top right, t-caps, two at most): "Not to scale" and "Time compressed".
-  - HUD (top left): `ctx.ui.clock` with a phrase that changes per step ("0 min", "first minutes", "first
-    hour", "hours", "first day", "days"). Use these phrases only; no precise times.
-  - FOUR-SIGNS STRIP (HTML, directly above the stage on every screen size, so it never collides with the tags):
-    four badges, each an icon plus a word: Redness (drop icon), Heat (thermometer), Swelling (outward arrows),
-    Pain (bolt). Unlit = outline only; lit = filled plus soft glow. Never rely on color alone.
-  - Top band (~15% of height): the skin surface, layered sand/beige strata. A splinter (warm brown wooden
-    shard, only its tip visible; it is millimeters long while cells are micrometers) pierces it diagonally
-    from the upper left.
-  - Middle (~50%): loose connective tissue (faint wavy fibers on the dark stage). In it: one resident
-    macrophage (art library macrophage, polarization 0), one mast cell (art library `mastCell`), and one fine
-    nerve ending (thin, pale, branching line ending near the splinter).
-  - Bottom (~35%): a small blood vessel (a postcapillary venule) running horizontally across the stage. Its
-    wall is a row of flat endothelial cells (thin tiles with visible junctions). Inside, blood flows left to
-    right carrying red blood cells (art library `redBloodCell`, seen side-on) and a few neutrophils (art
-    library neutrophil: pale pink, multi-lobed nucleus, fine granules).
+  One side-on section through skin, on the Focus plate, that stays put for all nine steps (FIGURE-AUDIT §4).
+  - The section: the epidermis in its layers (flattened dead cells, living cells, the basal row); loose
+    connective tissue with collagen and fibroblasts; a resident macrophage and a mast cell; a free nerve
+    ending; a lymph capillary, closed at its start (a convex cap), with flap junctions in its wall; and
+    along the bottom the blood path in order: a small artery with a smooth-muscle wall,
+    capillaries, then a postcapillary venule whose upper wall is a row of endothelial cells with real
+    junctions. A splinter (millimetres long; only its tip is in view) pierces the skin from the upper left.
+  - Each step makes one mechanism the subject and shows it, magnified, as parts that fit or fail: a window
+    to the right of the section on desktop, under it on tablets and phones, joined to its source by a ring.
+  - HUD: an in-stage clock with phrases only ("0 min", "First minutes", "First hour", "Hours", "First day",
+    "Days"); stage tags "Not to scale" and "Time compressed". The four-signs strip (HTML, above the stage):
+    Redness, Heat (steps 3–8), Swelling (4–8), Pain (5–8), icon plus word, lit (filled) or not (outline).
+  - Stepper with four phases: The alarm (1–2), The four signs (3–5), Neutrophils arrive (6–8), Resolution (9).
+  - Nothing moves on its own: blood does not flow. Its speed is shown by the red cells' number and packing
+    and the length of the flow arrow. Step changes move on springs; reduced motion lands on end states.
+  - Every entity is named on hover, tap or keyboard (a name and a gloss line).
 
-  CONTROLS (HTML under the stage, via `ctx.ui.stepper`): Back / Next buttons and step dots (clickable), with
-  the dots GROUPED into three labeled phases: "The alarm" (steps 1–2), "The four signs" (steps 3–5), "The
-  reinforcements" (steps 6–9). "Play all" auto-advances with a per-step hold of 2.5 s + 0.35 s per caption
-  word (≈10–12 s per step); it pauses on any interaction. "Restart". The caption region is an ARIA live
-  region. Each step animates into its state in 1.5–2.5 s, then holds a calm idle loop (blood flowing, cells
-  breathing). Going Back restores the previous state exactly.
-
-  STEP STATES.
-  1. Splinter enters; about 12 bacteria (chartreuse, small rods and spheres, ~1/10 of a neutrophil's
-     diameter) spill into the tissue near the tip and drift slightly. Clock "0 min". All badges unlit.
-  2. Macrophage's surface sensors glow briefly (echo of the previous figure). It releases solid coral dots
-     (cytokines) that spread, plus smaller dots arranged as a gradient (chemokines), densest near the bacteria.
-     The mast cell empties its granules: small dots in the mast-cell palette color (histamine) drift outward
-     gently. Clock "first minutes".
-  3. The vessel widens smoothly (diameter ×1.4). More red blood cells stream through. The tissue background
-     warms (a soft warm tint radiating from the vessel). Badges Redness and Heat light. Clock "first minutes".
-  4. Gaps open between some endothelial tiles near the site. Translucent pale-blue fluid particles seep out
-     into the tissue (red blood cells stay inside). The tissue region expands, and the skin surface above it
-     bulges upward slightly. Inside the vessel, the red cells crowd together and the flow slows to about half
-     speed. Badge Swelling lights. Clock "first hour".
-  5. Small pale-yellow dots (prostaglandins) reach the nerve ending; it brightens and sends a few slow pulses
-     upward along its length. Badge Pain lights. Clock "first hour".
-  6. Endothelial cells near the site sprout tiny hook-shaped "sticky" molecules on their inner surface.
-     Passing neutrophils catch on them and ROLL: they rotate while moving slowly along the wall, much slower than
-     the red cells streaming past. Clock "hours".
-  7. Chemokine dots on the wall touch a rolling neutrophil; it flattens and stops (firm arrest). It then
-     squeezes through a gap between two endothelial cells, deforming into an hourglass shape, and emerges into
-     the tissue. Stagger 3–5 neutrophils doing this one after another. Clock "hours".
-  8. Neutrophils crawl up the chemokine gradient to the bacteria and engulf them: membrane wraps around a
-     bacterium, which ends up inside a bubble in the neutrophil and fades. Several neutrophils then die
-     (`setDying`: shrink and fragment, never explode); their remains collect near the splinter as a pale-yellow
-     cluster labeled "pus". Clock "first day".
-  9. Bacteria gone. The macrophage eats dead neutrophils; its polarization tweens slowly from 0 toward 0.6
-     (repair mode, previewing a later figure). The vessel narrows back, gaps close, the swelling subsides, the
-     warm tint fades, and all four badges dim to outline. Clock "days".
+  STEPS (what the picture shows).
+  1. The splinter slides in; about ten bacteria at its tip. Window: bacteria, one pinched in two (dividing).
+  2. The macrophage (subject) releases cytokines and a chemokine gradient, densest at the bacteria; the mast
+     cell releases histamine. Window: a bacterium docked in three of the macrophage's sensors
+     (pattern-recognition receptors), a "+" inside, cytokines and chemokines leaving (made from new
+     transcripts, they begin to pour out within the hour).
+  3. Histamine (from the mast cell) and prostaglandins (from the mast cell, and mainly the lining and
+     macrophages) reach the small artery: its muscle thins and its lumen
+     widens; the venule fills with red cells. Window: the artery cut across, at rest and relaxed (1.4×
+     wider), with a count of red cells per second (1 and 4, flow rising with the radius to the fourth
+     power), marked "Illustrative".
+  4. Two junctions in the venule's upper wall part. Fluid and blood proteins (antibodies) spread into the
+     tissue, collagen spreads, the skin bulges; the blood left behind stacks into rouleaux and slows; the
+     lymph capillary starts taking up fluid through the flaps in its wall. Window: a parted junction that
+     proteins and fluid pass (✓) and a red cell cannot (✕): too big for this gap, and unable to pry
+     junctions open as neutrophils do.
+  5. Prostaglandins from the macrophage and bradykinin (cut from a leaked blood protein) reach the nerve
+     ending (subject); arrows along its fibre carry the pain signal toward the spinal cord. Histamine is
+     gone, and from here to step 9 the mast cell is drawn emptied (refilling takes days to weeks). Window: both messengers seated in receptors on the ending, a "+", pressure from the swelling,
+     and a train of spikes along the fibre.
+  6. Selectins on the inflamed lining catch four neutrophils, which roll along the upper wall. Window:
+     selectin bonds to PSGL-1 form in front of the cell and break behind it (✕), so it turns.
+  7. Chemokines line the inflamed wall. In order: one neutrophil rolling, one stopped and spread flat, one
+     squeezing through a junction that opens around it (an hourglass), one crawling in the tissue. Window:
+     a wall chemokine in its seven-helix receptor, a "+" with an arrow to the integrins; two open integrins
+     reach and grip ICAM-1; one still bent, half as tall with its head folded toward its own membrane,
+     stops well short of its ICAM-1.
+  8. Neutrophils crawl up the gradient and engulf bacteria; they die among dead bacteria and fluid: pus.
+     Most die by apoptosis (shrunk and broken up), and in pus many also burst. A monocyte arrives in the
+     venule. Window: a bacterium in a phagosome, membrane arms closing round the next, a dead neutrophil.
+  9. The splinter is out, its track in the epidermis closed. No bacteria, no signals. Two macrophages (the
+     resident one and one from the monocyte) each hold a dead neutrophil; the lymph capillary, now the
+     subject, drains the fluid; the artery's muscle is thick again, the venule narrow, its junctions
+     closed, the skin flat. Window: a macrophage with an eaten neutrophil, turning to repair.
 
   SCIENCE: DO NOT CHANGE.
   - Neutrophils leave at small venules, never through an artery. Order is fixed: roll → stick → squeeze through.
   - Rolling uses weak, fast on/off bonds (selectins); firm sticking uses a different, stronger grip
-    (integrins) that is switched on by chemokines. Show these as visually distinct molecules.
-  - Neutrophils mostly squeeze BETWEEN endothelial cells (showing that is fine).
-  - Red blood cells do not leave the vessel.
-  - Size ratios: neutrophil about 1.7× a red blood cell; macrophage about 1.5× a neutrophil or more; bacteria
-    about 1/10 of a neutrophil. The vessel may be drawn wider than real for clarity.
+    (integrins) that is switched on by chemokines. Both halves of each pair are drawn.
+  - Neutrophils mostly squeeze BETWEEN endothelial cells. Red blood cells never leave the vessel.
+  - Size ratios: neutrophil about 1.7× a red blood cell; macrophage about 1.5× a neutrophil; bacteria far
+    smaller than a neutrophil. The vessel may be drawn wider than real for clarity.
   - Swelling is mainly fluid leaking out of vessels; heat and redness are mainly more blood flowing through.
-  MOBILE: portrait viewBox (about 420x700) with the same top-to-bottom layering (skin, tissue, vessel); the
-  vessel runs horizontally across the full width. The four-signs strip stays above the stage; phase labels sit
-  above the step dots. Controls stay as large touch targets.
-  REDUCED MOTION: jump to each step's end state; no idle loops (blood shown static).
+  - Histamine is a small amine, not a cytokine; prostaglandins are lipids made at the site.
 steps:
   1. A splinter breaks the skin and carries bacteria into the warm, nutrient-rich tissue below, where they begin to multiply.
   2. A resident macrophage detects the bacteria and releases inflammatory cytokines, along with chemokines that form a gradient leading to the site. A nearby mast cell releases histamine.
-  3. Redness and heat: cytokines and histamine relax the small arteries upstream, so more warm blood from the body's core pours into vessels like this one.
+  3. Redness and heat: histamine and prostaglandins relax the small arteries upstream, so more warm blood from the body's core pours into vessels like this one.
   4. Swelling: the cells lining the vessel loosen their junctions, and fluid carrying defensive blood proteins leaks into the tissue.
   5. Pain: prostaglandins make nerve endings fire more easily, and the swelling adds pressure.
   6. Blood flow has slowed. Selectins on the vessel lining near the infection catch passing neutrophils, which bind, let go and bind again, rolling along the wall.
   7. Chemokines on the wall activate the neutrophil's integrins, which bind much more strongly. The neutrophil stops, flattens and squeezes out between the lining cells.
   8. Neutrophils follow the chemokine gradient to the bacteria and engulf them. Many neutrophils die; their remains, mixed with dead bacteria, are pus.
   9. Once the bacteria are gone, macrophages clear the dead neutrophils and shift toward repair. The vessels tighten, the swelling drains and the four signs fade.
-alt: A cross-section of skin with a splinter, tissue and a blood vessel. In nine steps grouped into three phases, bacteria enter; a macrophage and a mast cell release cytokines and histamine; the vessel widens (redness, heat) and leaks fluid (swelling); nerve endings are sensitized (pain); neutrophils roll along the vessel wall, stick, squeeze out, and engulf the bacteria, forming pus; finally macrophages clean up and the signs fade.
+alt: A cross-section of skin with a splinter, tissue and a blood vessel, with a magnified view of each step's mechanism. In nine steps grouped into four phases, bacteria enter; a macrophage and a mast cell release cytokines and histamine; a small artery relaxes and the venule fills (redness, heat); the venule leaks fluid (swelling); nerve endings are sensitized (pain); neutrophils roll along the vessel wall, stick, squeeze out, and engulf the bacteria, forming pus; finally macrophages clean up and the signs fade.
 :::
 
 Inflammatory cytokines also act at a distance. Those that reach the brain raise the body's temperature set point, causing fever. Sometimes the response to an infection runs out of control: vessels leak all over the body, blood pressure falls and organs fail. This is {{sepsis|sepsis}}. The danger comes from the body's own response, and the microbes need not be in the blood. Some cancer immunotherapies trigger a similar surge, {{crs|cytokine release syndrome}} (Chapters 9 and 10).
@@ -366,76 +258,51 @@ Almost every cell with a nucleus displays MHC class I molecules on its surface, 
 
 Viruses and tumors both benefit from removing this display. Many viruses make infected cells remove MHC class I from their surface, so killer T cells can't detect the viral fragments. Many cancers end up the same way: T cells kill the tumor cells whose class I molecules display abnormal fragments, while cells that happen to have lost class I survive and multiply, so over time the tumor fills with cells T cells cannot detect.[^17] ([Chapter 7](07-escape.html) returns to this.) Kärre's team found that losing class I has a cost. In mice, lymphoma cells (a cancer of lymphocytes) that had lost their MHC molecules were rejected more readily than ordinary ones, by a defense that needed no prior immunization.[^16] Kärre called the principle {{missing-self|missing self}}.
 
-An NK cell decides by adding up two kinds of signal. Its receptors for MHC class I send an **inhibitory** signal. Its receptors for {{stress-ligand|stress ligands}} (drawn as flags in the figure), molecules that cells display when they are infected, damaged or turning cancerous, send an **activating** signal.[^18] Healthy cells with a nucleus provide strong inhibitory signals and only weak, constant activating ones, so they are spared. Remove the inhibitory signal and activation wins, by a wider margin if the cell is also stressed. Red blood cells, which have no nucleus and carry little or no MHC class I, are spared because they also carry almost no activating ligands.
+An NK cell decides by adding up two kinds of signal. Its receptors for MHC class I send an **inhibitory** signal. Its receptors for {{stress-ligand|stress ligands}}, molecules that cells display when they are infected, damaged or turning cancerous, send an **activating** signal.[^18] Healthy cells with a nucleus provide strong inhibitory signals and only weak, constant activating ones, so they are spared. Remove the inhibitory signal and activation wins, by a wider margin if the cell is also stressed. Red blood cells, which have no nucleus and carry little or no MHC class I, are spared because they also carry almost no activating ligands.
 
 :::figure ch02-nk-missing-self
 title: The missing-self balance
 goal: After playing with this, the reader understands that an NK cell weighs inhibitory signals (MHC class I in the shop window) against activating signals (stress ligands), kills when the activating signals outweigh the inhibitory ones, and that a cancer cell which empties its shop window to hide from killer T cells can thereby become visible to NK cells, if an NK cell reaches it.
 kind: explorer
-stage: dark
+stage: focus
+caption: A simplified model: two of an NK cell's many receptor types, eight contacts, invented weights. The two pale activating signals are everyday ones: any cell with a nucleus carries a few ligands for them. In real cells, very strong stress can override a full window. Shows only how the decision works once an NK cell touches a cell. In real solid tumors, NK cells often fail to get in at all.
 spec: |
-  LAYOUT (desktop, landscape viewBox about 1000x560).
-  - Stage tag (top right, t-caps): "Simplified model".
-  - Left: an NK cell (art library NK cell: orange, round, visible darker granules). Right: the TARGET cell
-    (about the same size or slightly larger), whose look depends on the target type: Healthy = sand, calm
-    rounded polygon with neat nucleus; Infected = the same sand cell with 4–6 small red-coral virus particles
-    visible inside; Cancer = violet-magenta, lumpy outline, large misshapen nucleus. The two cells nearly
-    touch in the middle (the "contact zone").
-  - On the target's surface: up to 8 SHOP-WINDOW DISPLAYS (art `mhc1({ peptide })`, cups ≥14 px). Peptide
-    beads follow the book rule: Healthy = all sand (self); Infected or Cancer = roughly 1 in 4 beads hot pink
-    with a glow (viral or mutant), the rest sand. And up to 8 STRESS FLAGS (stress ligands: small pennant
-    glyphs in the activating green-cyan with a "+" signal icon). Both are spread around the WHOLE target
-    outline; only those in the contact zone pair up with the NK cell. An emptier window means FEWER CUPS on
-    the surface (absent cups), never empty cups.
-  - On the NK cell's facing surface: inhibitory receptors (crimson bar shape with the "−" signal icon) and
-    activating receptors (green-cyan arrow-head shape with the "+" signal icon). When a receptor meets its
-    partner, a short bond line forms and glows. Inhibitory pairs with displays; activating with flags.
-  - Top center: a BALANCE (a beam on a fulcrum). Left pan "INHIBITORY (−)" fills with small crimson weights (one per
-    bound display, each with a "−"). Right pan "ACTIVATING (+)" holds two small hollow green weights labeled "everyday
-    activating signals" plus one solid green weight per bound flag (each with a "+"). The beam tilts smoothly
-    with the net signal. Under the beam, a verdict badge (`ctx.ui.badge`): ✓ "Spared", ≈ "Undecided" or
-    ✕ "Killed".
-  - Under the verdict badge, ONE line of text: the "T-cell note" (rules below). No other inset.
-    No faces or eyes on any cell.
-  - Under the stage (HTML, ink-3, always visible): "Shows only how the decision works once an NK cell touches
-    a cell. In real solid tumors, NK cells often fail to get in at all."
+  Drawn in Focus on the kit (FIGURE-AUDIT §2 E–F, §4 A–F and rules 3, 6, 10, 17, 19, 22; §7.3). One stage tag, top right: "Illustrative" (`ctx.tag`). What the model simplifies and the strong-stress override are in the caption under the stage.
+
+  THE IDEA: the balance is the contact. An NK cell (the kit's, as in ch04-mhc1-pathway) is docked, pressed flat, on a target below it: a healthy body cell, the same cell with virions inside, or a cancer cell. Its class I (`mhcPin`: self peptides; on infected and cancer cells about 1 in 4 viral or abnormal, vermilion) and its stress ligands (`stressPin`) stand all round it, two or three pins per molecule at the contact; an emptier window is fewer pins, never empty ones. A window opens the contact at molecular scale as eight receptor stations, the NK cell above and the target below, each an inhibitory receptor (a KIR: two Ig domains) beside an activating one (NKG2D: two lectin heads). A KIR that meets MHC class I (drawn in `mhc1`'s side view, locally, since the kit's has no short seated peptide) lights a "−" chip above it; an NKG2D that meets a stress ligand (MICA: an α3 domain under a bare platform, no β2m, no peptide, never drawn as class I) lights a "+"; a receptor facing bare membrane shows the dashed "off" ring. The KIR touches the class I molecule on its helix, off the peptide: the peptide is short and seated in the groove, below the helix crest and at the end away from the contact, and on infected and cancer cells its vermilion (a viral peptide, or one abnormal residue, never raised) stays small and away from the KIR. NK cells sense mainly that class I is there, hardly what it shows. The value rule, per receptor and live: a receptor that holds its partner is signalling and is the subject (deep, its chip filled); one with nothing to read is faint, over bare membrane, its chip the dashed "off" ring; both membranes are context. So the window shows at a glance which brakes are on and where class I is missing. Labels (KIR, NKG2D and MICA are on the name cards): "Inhibitory receptor · reads MHC class I" and "Activating receptor · reads stress ligands", in the order the receptors stand, each on a station that fills early; "MHC class I · the shop window" and "Stress ligand" on molecules that are shown; "No MHC class I" on a bare place where a class I is missing.
+
+  THE BALANCE: the same chips are the weights. Left pan "INHIBITORY (−)": one "−" per class I held ("n brakes", "each outweighs one activating signal"). Right pan "ACTIVATING (+)": two pale "+" weights, "everyday activating signals" (the reason, any cell with a nucleus carries a few ligands for them, in the caption and on their name card), and one "+" per ligand held ("n activating signals"). The beam tilts by the model's net, on a spring. The verdict, its mark drawn (✓ ≈ ✕): while the reader moves the sliders, a prediction, "Would be spared" / "A close call" / "Would be killed", with "The brakes outweigh the activating signals." / "The two sides nearly balance." / "The activating signals outweigh the brakes."; once the NK cell decides, the outcome, "Spared" / "Close call" / "Killed", with "The bonds release; the NK cell moves on." / "It stays docked: a real contact this close could end either way." / "Granules fire; the target dies by apoptosis and the NK cell leaves intact." The verdict sits under the cells on wide stages, so the outcome is read on the cells that show it; over the balance on tablets; at the top on phones, so the outcome is on the first screen (under the cells it would sit in the cone). The T-cell note (below) sits under the verdict on wide stages, under the window on tablets and phones. Every part is named on hover, tap or keyboard. No faces or eyes on any cell.
 
   CONTROLS (HTML below the stage):
-  - Slider A: "Shop window (MHC class I)", end labels "empty" and "full". No numbers or percentages shown.
-  - Slider B: "Stress flags", end labels "none" and "many". No numbers or percentages shown.
-  - Preset buttons (each sets target type and both sliders, then automatically runs the decision):
-      "Healthy cell" → Healthy, window 1.00, flags 0.05
-      "Virus-infected cell hiding from T cells" → Infected, window 0.15, flags 0.70
-      "Cancer cell that kept its window" → Cancer, window 0.90, flags 0.55
-      "Cancer cell that emptied its window" → Cancer, window 0.10, flags 0.65
-  - Button "Let the NK cell decide" (runs the decision animation for the current slider values).
-  Moving sliders updates displays, flags, bonds, beam tilt, verdict badge and T-cell note LIVE; the kill/spare
-  animation runs only on preset or button press. Sliders keep the current target type.
+  - Slider "Shop window (MHC class I)", ends "empty" and "full"; slider "Stress ligands", ends "none" and "many". Values as words ("Full" … "Empty", "None" … "Many"), never numbers or percentages.
+  - Presets (each sets the target type and both sliders, then the NK cell decides):
+      "Healthy cell" → Healthy, window 1.00, stress 0.05
+      "Virus-infected cell hiding from T cells" → Infected, window 0.15, stress 0.70
+      "Cancer cell that kept its window" → Cancer, window 0.90, stress 0.55
+      "Cancer cell that emptied its window" → Cancer, window 0 (emptied: no class I left), stress 0.65
+  - "Let the NK cell decide" (for the current sliders); "Replay" after a kill or a spare runs it again.
+  Moving a slider updates the pins, the window, the weights, the beam, the verdict's prediction and the T-cell note live, brings back the docked NK cell and its target, keeps the target type and releases the preset.
 
-  MODEL (a deliberate simplification; implement exactly; internal values 0..1):
-    I (inhibitory) = window
-    A (activating) = 0.2 + 0.8 × flags (0.2 = everyday activating signals most nucleated cells carry)
-    net = A − I
-    verdict = "Killed" if net ≥ 0.15; "Spared" if net ≤ −0.10; otherwise "Undecided".
-    Beam tilt = clamp(net, −1, 1) × 18°. Visible display count = round(window × 8); flag count = round(flags × 8).
+  MODEL (a deliberate simplification, keyed to the molecules drawn): nM = round(window × 8) class I and nL = round(stress × 8) ligands at the contact.
+    I (inhibitory) = nM / 8
+    A (activating) = 0.2 + 0.8 × nL / 8 (0.2 = the everyday activating signals from the few ligands any cell with a nucleus carries)
+    net = A − I; "Killed" if net ≥ 0.15, "Spared" if net ≤ −0.10, otherwise a close call
+    Beam tilt = clamp(net, −1, 1) × 18°. Each brake weighs 1.25 activating signals, drawn as a larger chip.
   Check: Healthy → Spared; Infected hiding → Killed; Cancer kept window → Spared; Cancer emptied window →
-  Killed; flags 1.00 with window 0.90 → Undecided (strong stress can partly override the window).
+  Killed; stress 1.00 with window 0.90 → Close call (strong stress nearly overrides the window).
 
-  T-CELL NOTE (shown verbatim; one line):
-    Healthy target (window > 0): "A killer T cell would see only normal fragments and move on."
-    Infected/Cancer, window ≥ 0.30: "A killer T cell can read this window and may spot the abnormal fragments (Chapters 4–5)."
-    Infected/Cancer, 0 < window < 0.30: "With few windows left, a killer T cell may miss this cell."
-    Any target, window = 0: "With no window at all, a killer T cell cannot see this cell."
-  When the preset "Cancer cell that emptied its window" is active and the verdict is Killed, add a second line:
+  T-CELL NOTE (verbatim, live, keyed to the class I drawn):
+    Any target, no class I: "With no window at all, a killer T cell cannot see this cell."
+    Healthy target: "A killer T cell would see only normal fragments and move on."
+    Infected/Cancer, 3 or more class I: "A killer T cell can read this window and may spot the abnormal fragments (Chapters 4–5)."
+    Infected/Cancer, 1 or 2 class I: "With little left in the window, a killer T cell may miss this cell."
+  When the preset "Cancer cell that emptied its window" is active and the NK cell has killed, a line under the T-cell note (under the verdict on tablets), in the cancer cell's tone:
   "Hiding from T cells made it visible to this NK cell."
 
-  DECISION ANIMATION (use the shared kill grammar, `cell-actions.kill`, in orange).
-  - Killed (≈2.5 s): the NK cell docks and flattens slightly; granules glide to the contact side; a small
-    perforin/granzyme puff crosses the gap; the target dies by `setDying` (shrinks, blebs into 3–5 fragments
-    that fade), never an explosion. The NK cell detaches intact and glides a little away, ready for the next
-    target. Then show "New target" to restore the target with current settings.
-  - Spared (≈1.2 s): the bonds release and the NK cell drifts slightly away, then settles.
-  - Undecided: the NK cell stays in contact; the contact zone pulses slowly (no flashing).
+  THE DECISION, in the cell-scale view and the window (ch05-kill's grammar in the NK cell's tone; FIGURE-AUDIT §4 rule 6). Once it has decided, the NK cell recedes to context: the outcome is the target's.
+  - Killed: the granules gather at the contact and two dock; in the window granules dock at the same two neighbouring stations on every kill, whatever those stations hold (the NK cell sums its signals, then fires at one spot), perforin and granzymes cross the cleft there and perforin stands in the target's membrane; the target turns apoptotic (shrunken, blebbed, its nucleus broken up; an infected cell keeps two or three virions inside, trapped in the fragments that phagocytes clear); the NK cell detaches intact and moves away, and the window's NK side lifts off with the signals it summed still shown, its bonds gone, the source ring gone and the cone now pointing at the dying target.
+  - Spared: the bonds release (the NK cell's side of the window lifts off its partners) and the NK cell moves away; the source ring goes; the target is untouched.
+  - Close call: the NK cell stays docked. Nothing pulses.
 
   SCIENCE: DO NOT CHANGE.
   - NK inhibitory receptors care mainly THAT MHC class I is present, not which fragment it holds. Do not
@@ -447,11 +314,10 @@ spec: |
   - Real NK cells integrate many receptor types; the two-slider balance is an acknowledged simplification.
   - Size ratio: NK cell about 1.5× a resting T cell (it is a large granular lymphocyte); body cells somewhat
     larger than the NK cell.
-  MOBILE: portrait viewBox (about 420x620): the balance across the top of the stage; NK cell top-center and
-  target bottom-center with the contact zone between them; verdict badge, T-cell note and footnote below the
-  stage as HTML. Sliders full-width; presets as a 2x2 grid of buttons.
-  REDUCED MOTION: no idle pulsing; decisions cross-fade directly to the end state (target fragmented or intact).
-alt: An NK cell faces a target cell. Two sliders set how full the target's MHC class I "shop window" is and how many stress ligands (drawn as flags) it displays; a balance weighs inhibitory signals from the window against activating signals from the stress ligands. Healthy cells with a full window are spared; infected or cancerous cells that have emptied their window and display stress ligands are killed. A note explains that an emptied window makes the cell hard for killer T cells to detect but exposes it to an NK cell that reaches it.
+  - Viruses that strip class I often keep some of it (HLA-C, HLA-E) or hide stress ligands too (the infected cell's card says so); the preset shows only the principle.
+  WIDE: the cells on the left with the verdict under them; the window across the top right, the receptors' names above it; the balance under the window. TABLET: the verdict and the balance beside the cells, the window across the stage below them with the receptors' names in its NK band. PHONES, top to bottom: the verdict, the cells (the target's name beside it), the window as two rows of four stations with the receptors' names in its first NK band, the T-cell note, then the balance nearest the sliders. Text stays out of the cone between the contact and the window. Sliders full-width; presets as a 2×2 grid of buttons.
+  REDUCED MOTION: decisions land on their end state (the target apoptotic or untouched, the NK cell gone or docked).
+alt: An NK cell is docked on a target cell, and a window magnifies the contact: the NK cell's inhibitory receptors bind MHC class I, the target's "shop window", and send brake signals; its activating receptors bind stress ligands and send activating signals. A balance weighs the two. Two sliders set how full the window is and how many stress ligands the target displays. Healthy cells with a full window are spared and the NK cell moves on; infected or cancerous cells that have emptied their window and display stress ligands are killed: the NK cell's granules fire, the target dies by apoptosis and the NK cell leaves intact. A note explains that an emptied window makes the cell hard for killer T cells to detect but exposes it to an NK cell that reaches it.
 :::
 
 In people, the clearest evidence for a role against viruses comes from rare individuals born without working NK cells. The first described, a teenage girl, had severe chickenpox and other herpesvirus infections; others struggle to clear papillomavirus.[^31][^32] For cancer, the evidence is thinner. In an 11-year study of 3,625 residents in Japan, those whose blood cells showed medium or high natural killing activity had about a 40 percent lower risk of cancer than those with low activity.[^19] That is a correlation, not proof. How much NK cells control established {{solid-tumor|solid tumors}} (cancers that grow as a mass in an organ such as the lung or colon) in people is uncertain: NK cells often fail to get inside them, and tumors have other ways of evading them (Chapters 7 and 12).
@@ -484,54 +350,39 @@ The reverse is also true: inflammation that never resolves can help *start* canc
 title: Fight mode, repair mode
 goal: After using this, the reader understands that a macrophage's behavior is set by the signals around it along a continuum from "fight" to "repair", that "M1" and "M2" are textbook labels for the two ends of that continuum, and that tumors push macrophages toward the repair end, so a tumor can be inflamed in a way that feeds it and quiets T cells.
 kind: explorer
-stage: dark
+stage: focus
 spec: |
-  LAYOUT (desktop, landscape viewBox about 1000x560).
-  - Stage tag (top right, t-caps): "Illustrative".
-  - Let s be the slider value, from 0 (fight end) to 1 (repair end); the default on load is s = 0.3.
-  - Center: one large macrophage drawn with the art library's continuous `polarization` parameter set to s
-    (0 = coral fight form, 1 = dusky-rose repair form). Fight end = more ruffled and spiky, with small
-    vacuoles; repair end = smoother, slightly elongated, calmer. Shape and color interpolate smoothly; never
-    snap between states.
-  - Around it, six labeled "output" vignettes (1–4 words each), three per side, whose opacity follows the slider:
-      FIGHT outputs (opacity = 1 − s), on the left:
-        (a) "Kills microbes": two or three chartreuse bacteria near the cell; they shrink and fade.
-        (b) "Calls reinforcements": solid coral dots streaming outward (inflammatory cytokines).
-        (c) "Wakes T cells": a small killer T cell (art library, blue) at the lower edge brightens, with the
-            green-cyan "+" signal icon.
-      REPAIR outputs (opacity = s), on the right:
-        (d) "Grows blood vessels": a thin blood-vessel sprout (art library vessel style) grows from the stage
-            edge toward the macrophage.
-        (e) "Rebuilds tissue": a spindle-shaped fibroblast (art library, gray-beige) lays down a few fine fibers.
-        (f) "Calms T cells": the same T cell dims, with the crimson "−" bar signal icon.
-    At mid-slider, both sets are partly visible: mixed states are real, so this is intended.
-  - Slider (HTML, full width under the stage): "Signals in the neighborhood". Left end label: "Danger:
-    microbes, IFN-γ". Right end label: "Calm-down and repair signals: IL-4, IL-10, TGF-β". Under the two
-    ends, small gray labels in quotes: "'M1'" and "'M2'", with a footnote line: "Textbook labels for the two
-    ends of a spectrum."
-  - One toggle, "Place it in a tumor": cancer cells (art library, violet-magenta, lumpy, 5–7 of them) fade in
-    around the edges and emit small violet dots that drift toward the macrophage (legend: "tumor signals:
-    CSF-1, IL-10, TGF-β, lactate, low oxygen"). A small arrow above the slider reads "tumor signals push this
-    way →". When the toggle is switched ON, the slider thumb glides ONCE (over ~2 s) to s = 0.85; after that it
-    stays fully under the reader's control (never auto-drifts again). The macrophage switches to the art
-    library's tumor-associated variant at the same polarization and gets the label "tumor-associated
-    macrophage" (never "M2"); the vessel sprout grows toward the cancer cells. Switching the toggle OFF removes
-    the cancer cells and the label but leaves the slider where it is.
-  CAPTION STATES (HTML caption under the stage; shown verbatim; pick by state):
-    Toggle off, s < 0.33: "Fight mode. Surrounded by microbial signals and IFN-γ, the macrophage kills what it eats and calls for help."
-    Toggle off, 0.33 ≤ s ≤ 0.66: "In between. Real macrophages often run parts of both programs at once; 'M1' and 'M2' are just labels for the two ends."
-    Toggle off, s > 0.66: "Repair mode. After the danger has passed, the macrophage calms inflammation, grows blood vessels and rebuilds tissue."
-    Toggle on (any s): "Inside a tumor, signals from cancer cells push the macrophage toward repair mode. The tumor is inflamed, but in the wrong way: it feeds the tumor's blood supply and quiets T cells, like a wound that never heals."
+  Drawn in Focus on the kit (FIGURE-AUDIT §4 A–F and rules 2, 5, 7, 10, 12, 17, 22). One stage tag, top right: "Illustrative" (`ctx.tag`).
+
+  THE IDEA: one large macrophage stands alone in clear plate in the middle of the stage, where four streams of marks cross (signals in from the upper corners, its work out to the lower corners), and does its six jobs with things the reader can count: fight on the left (bacteria engulfed and broken down; its cytokines run to a venule and neutrophils crawl back), repair on the right (a capillary sprouts from a vessel along its signals; a fibroblast lays collagen under them), and one helper T cell docked on its rim. The tissue and the six job names keep their places; only what the cell does changes. Let s be the slider value, 0 (fight end) to 1 (repair end), default 0.3. Everything drawn is a function of s on a spring: the outline morphs from ruffled (fight) to smooth and drawn out (repair); each counted item fades in or out at its own slot over a short band of s. The macrophage is the subject in every state, the largest and deepest thing on the stage, with the heaviest outline: the neutrophils are drawn at full strength while it recruits them (smaller and lighter-edged than it) and pale when one is left (in a tumor, recruited, they stand halfway, paler than the tumor-associated macrophage, whose tone is near theirs), and the venule, the vessel and the fibroblast are faint while their job is at zero and context at work, so the half at work is lit. Partners sit in the corners, cropped by the frame. Each run of marks is one stream (the calm-down marks two abreast), loosened by small seeded offsets so it reads as molecules, not a ruled row; near the rim stands only what touches it or travels to it, and the sprout stops short of it.
+  - Danger signals (IFN-γ dimers, bacteria) arrive over the upper-left rim; calm-down and repair signals over the upper right (IL-4/IL-13 as one mark, IL-10, TGF-β).
+  - Kills microbes: a bacterium half-wrapped in a cup of membrane, one whole in a phagosome, one in pieces.
+  - Recruits more cells: its cytokines (dots in its own colour) run to the venule; up to two neutrophils (about 1.3 × the T cell's radius) crawl back.
+  - Helps activate T cells: up to three MHC class II–TCR contacts, the first ringed, "+" chip filled. One contact stays at every s, unringed from the repair side on ("+" off: an empty dashed ring, the one off mark of the figure, as for "−").
+  - Quiets T cells: the macrophage's own IL-10 and TGF-β reaching the T cell, more as s rises ("−" chip filled). PD-L1 is not drawn along the slider (IFN-γ, a fight signal, is its strongest inducer).
+  - Helps grow blood vessels: a capillary sprout (a thick-walled tube with an open lumen, closed by a plain round tip cell) grows from the vessel toward the macrophage along its signals. Helps rebuild tissue: up to eight collagen fibres under a fibroblast that its signals reach. The tip cell and the fibroblast do the building.
+  - From s ≈ 0.63 on (the top of the mixed range), a dead neutrophil (three chromatin fragments) is eaten, in a phagosome, so clearing debris shows across the whole repair range; not with the tumor.
+  A job's name has three strengths, set by its output, darkest to palest in greyscale too: pale grey and bare at zero; a tone halfway between its colour and that grey, bare and without a leader, when one item is left (in the tumor: two of its cytokines, the neutrophil left over from the fight gone; one digesting phagosome; "Danger signals" over the lone IFN-γ); in the macrophage's colour with one short gloss and its leader when more (on phones the job glosses are on the name cards). The signal names follow the same rule. At the two ends the mode line under the cell's name reads "fight mode, the 'M1' end" and "repair mode, the 'M2' end"; never with the tumor on. Every mark answers a tap, hover or keyboard stop with its name, the unengaged T-cell receptors and the cancer cells' MHC class I included.
+
+  CONTROLS (HTML under the stage). Slider "Signals in the neighborhood", readout Fight end / Mostly fight / Mixed / Mostly repair / Repair end (breaks 0.15, 0.33, 0.66, 0.85); ends "Danger: microbes, IFN-γ" ('M1') and "Calm-down and repair signals: IL-4, IL-13, IL-10, TGF-β" ('M2'), footnote "Textbook labels for the two ends of a spectrum." Arrow keys, Home and End move it. Toggle "Place it in a tumor": one to three cancer cells (keeping their MHC class I), drawn full size, those at the stage's edges cropped and faint, in a stippled low-oxygen patch that reaches the macrophage's rim and is named "Low oxygen" on itself, the stipple knocked out under the name (its card: it too pushes macrophages toward repair); their signals (CSF-1, IL-10, TGF-β, lactate), named "Signals in the tumor", run in one file from a cancer cell to the rim (on phones they take the calm-down lane's places, and one stands between the cancer cell and the rim); the macrophage turns the `tam` tone and is named "Tumor-associated macrophage" (never "M2"); the sprout turns from the macrophage to end, in a long visible run through open plate, on a whole cancer cell named "Cancer cells"; three PD-L1–PD-1 pairs meet at the T cell. The hint "tumor signals push this way →" appears over the slider, which glides once to 0.75 if it is below (toward, not at, the repair end: something of every fight output remains), then is the reader's. Off: the tumor goes, the slider stays.
+  CAPTIONS are the steps below: s < 0.33, 0.33–0.66, s > 0.66 (toggle off), and the tumor (toggle on, any s).
 
   SCIENCE: DO NOT CHANGE.
   - The same macrophage can move in either direction; the slider must be fully reversible (plasticity).
   - Repair mode is not "bad": it is essential for healing. Only its hijacking by tumors is harmful.
   - IFN-γ plus microbial products push toward fight; IL-4/IL-13, IL-10 and TGF-β push toward repair.
   - Do not label the tumor-associated macrophage "M2"; it sits toward, not at, the repair end.
-  MOBILE: portrait viewBox (about 420x600) with the macrophage centered, fight vignettes above it and repair
-  vignettes below; the slider and toggle stack full-width below the stage.
-  REDUCED MOTION: no drifting particles; outputs change opacity instantly; the tumor toggle sets s = 0.85 instantly.
-alt: A single macrophage changes color and shape as a slider moves from danger signals to anti-inflammatory and repair signals. At the fight end it kills bacteria, releases inflammatory cytokines and activates a T cell; at the repair end it grows blood vessels, helps rebuild tissue and quiets the T cell; in between, it does some of both. Placing it in a tumor pushes it toward the repair end: the tumor is inflamed, but in a way that helps it.
+  - A helper T cell reads MHC class II. Macrophages restimulate T cells at the site; they prime naive T cells poorly ("Helps activate").
+  - The macrophage signals; endothelial cells build the sprout and a fibroblast lays the collagen ("Helps grow", "Helps rebuild").
+  - Scale: macrophage about 3 × a resting T cell, about 2 × a neutrophil; cancer cells about 1.5–2 × a resting T cell, smaller than the macrophage; a bacterium under 1/10 of the macrophage.
+  LAYOUTS: wide, the cell centred with fight on the left and repair on the right, the T cell in a bay under it, the venule and the vessel cutting the lower corners; tablet, the T cell docked on the cell's right, signal files above, the venule and the vessel cutting the lower corners, neutrophils, fibroblast and sprout below with their names under them, and in the tumor the upper cancer cell, cropped by the right edge, sends the signals' file while the lower one takes the sprout; phones, every name beside what it names: each signal kind filing from its name to the rim, "Kills microbes" over the bacteria, the T cell docked at the cell's right middle with its jobs above and below it, and below the cell the neutrophils by the venule (left, one cropped), the fibroblast and its collagen (middle) and the sprout from the vessel (right), their two-line names in one row under them; in the tumor one whole cancer cell, named beside it, stands lower right, its stipple named above it, and takes a long sprout.
+  REDUCED MOTION: the springs land at once; the tumor toggle sets s = 0.75 at once.
+steps:
+  1. Fight mode. Surrounded by microbial signals and IFN-γ, the macrophage kills what it engulfs, recruits other immune cells and helps activate T cells.
+  2. In between. Real macrophages often run parts of both programs at once; 'M1' and 'M2' are just labels for the two ends.
+  3. Repair mode. As the danger passes, the macrophage clears debris, calms inflammation and helps grow blood vessels and rebuild tissue.
+  4. Inside a tumor, local signals push the macrophage toward repair mode. The tumor is inflamed, but in the wrong way: it feeds the tumor's blood supply and quiets T cells, like a wound that never heals.
+alt: A single macrophage changes shape as a slider moves from danger signals to calm-down and repair signals. At the fight end it engulfs and breaks down bacteria, sends out cytokines that bring neutrophils from a nearby vessel, and helps activate a helper T cell; at the repair end it eats a dead neutrophil, its signals make a capillary sprout toward it and a fibroblast lay down collagen, and it quiets the T cell; in between, it does some of both. Placing it in a tumor pushes it toward the repair end: cancer cells in a low-oxygen patch release signals, the new capillary grows toward them, and brake molecules quiet the T cell: the tumor is inflamed, but in a way that helps it.
 :::
 
 ## The bridge to adaptive immunity

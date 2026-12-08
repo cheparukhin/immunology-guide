@@ -1,0 +1,15 @@
+[
+  {"name": "s1-overall", "actions": [{"step": 1}, {"pause": 700}, {"eval": "fig.querySelector('.ck-rows').dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))"}], "wait": 2600},
+  {"name": "s2-uneven", "actions": [{"step": 2}, {"pause": 700}, {"eval": "fig.querySelector('.ck-rows').dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))"}], "wait": 1400},
+  {"name": "s3-by-cause", "actions": [{"step": 3}, {"pause": 700}, {"eval": "fig.querySelector('.ck-rows').dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))"}], "wait": 1600},
+  {"name": "s2-row-kaposi", "actions": [{"step": 2}, {"selector": ".ck-row[data-id=\"kaposi\"]"}], "wait": 900},
+  {"name": "s3-row-liver", "actions": [{"step": 3}, {"selector": ".ck-row[data-id=\"liver\"]"}], "wait": 900},
+  {"name": "s3-row-cervix", "actions": [{"step": 3}, {"selector": ".ck-row[data-id=\"cervix\"]"}], "wait": 900},
+  {"name": "s3-row-breast", "actions": [{"step": 3}, {"selector": ".ck-row[data-id=\"breast\"]"}], "wait": 900},
+  {"name": "s3-by-size", "actions": [{"step": 3}, {"click": "By size"}, {"pause": 700}, {"eval": "fig.querySelector('.ck-rows').dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))"}], "wait": 1400},
+  {"name": "s3-by-size-row-lip", "actions": [{"step": 3}, {"click": "By size"}, {"pause": 900}, {"selector": ".ck-row[data-id=\"lip\"]"}], "wait": 900},
+  {"name": "s3-size-back-to-cause", "actions": [{"step": 3}, {"click": "By size"}, {"pause": 900}, {"click": "By cause"}, {"pause": 700}, {"eval": "fig.querySelector('.ck-rows').dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))"}], "wait": 1400},
+  {"name": "back-s3-to-s2", "actions": [{"step": 3}, {"step": 2}, {"pause": 700}, {"eval": "fig.querySelector('.ck-rows').dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))"}], "wait": 1400},
+  {"name": "back-s2-to-s1", "actions": [{"step": 2}, {"step": 1}, {"pause": 700}, {"eval": "fig.querySelector('.ck-rows').dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))"}], "wait": 2600},
+  {"name": "s3-keys-rows", "actions": [{"step": 3}, {"key": "ArrowDown", "focus": ".ck-row[tabindex=\"0\"]", "times": 2}, {"key": "Enter"}], "wait": 900}
+]

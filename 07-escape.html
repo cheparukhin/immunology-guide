@@ -6,7 +6,7 @@
   <title>Immune Surveillance and Tumor Escape · Self &amp; Other</title>
   <meta name="description" content="Your immune system may already have destroyed cancers you never knew you had. The tumors that reach a doctor are the ones that survived it, and they carry the marks of that selection.">
   <meta name="color-scheme" content="light dark">
-  <meta name="theme-color" content="#FAF7F2" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#FCF7EE" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#0E121B" media="(prefers-color-scheme: dark)">
   <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
   <link rel="icon" href="assets/img/favicon-32.png" type="image/png" sizes="32x32">
@@ -20,11 +20,12 @@
   <meta property="og:image" content="https://cheparukhin.github.io/immunology-guide/assets/img/share-card.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Self &amp; Other: glowing immune cells under the microscope. An illustrated guide to the immune system and cancer immunotherapy.">
+  <meta property="og:image:alt" content="Self &amp; Other: killer T cells checking body cells, one of which is a cancer cell. An illustrated guide to the immune system and cancer immunotherapy.">
   <meta name="twitter:card" content="summary_large_image">
   <script>(function(){var d=document.documentElement;if(location.protocol!=='file:')d.classList.add('js');try{var t=localStorage.getItem('so-theme');if(t==='light'||t==='dark')d.setAttribute('data-theme',t);}catch(e){}})();</script>
   <link rel="preload" href="assets/fonts/source-serif-4-latin-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="assets/fonts/fraunces-latin-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/source-serif-4-latin-italic.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/jost-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="assets/css/fonts.css">
   <link rel="stylesheet" href="assets/css/tokens.css">
   <link rel="stylesheet" href="assets/css/base.css">
@@ -55,20 +56,16 @@
     <article class="chapter">
       <header class="hero hero--art">
         <div class="hero__inner">
-          <p class="hero__kicker"><span class="part">Part II · Cancer and the Immune System</span></p>
-          <div class="hero__heading">
-            <span class="hero__num" aria-hidden="true">7</span>
-            <p class="hero__label">Chapter 7</p>
-            <h1 class="hero__title" style="--title-longest: 12;">Immune Surveillance and Tumor Escape</h1>
-          </div>
+          <p class="hero__kicker"><span class="part">Part II · Cancer and the Immune System</span><span class="dot" aria-hidden="true"></span><span class="chapter">Chapter 7</span></p>
+          <h1 class="hero__title" style="--title-longest: 12;">Immune Surveillance and Tumor Escape</h1>
           <p class="hero__dek">Your immune system may already have destroyed cancers you never knew you had. The tumors that reach a doctor are the ones that survived it, and they carry the marks of that selection.</p>
           <p class="hero__meta">
             <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>28 min read</span>
             <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3.5" y="5" width="17" height="14" rx="2.5"/><circle cx="9" cy="11" r="2.2"/><path d="M20.5 15.5l-5-4.5-7.5 8"/></svg>4 interactive figures</span>
           </p>
           <div class="hero__art">
-            <figure class="fig fig--hero" data-figure="ch07-hero" data-stage="dark" aria-hidden="true">
-              <div class="fig__stage" data-stage="dark"></div>
+            <figure class="fig fig--hero" data-figure="ch07-hero" data-stage="focus" data-ground="warm" aria-hidden="true">
+              <div class="fig__stage" data-stage="focus"></div>
             </figure>
           </div>
         </div>
@@ -120,12 +117,12 @@
         <p>This fits Part I. A cell infected by one of these viruses displays foreign viral peptides on MHC class I, and T cells also keep the viruses themselves in check. Suppressing T cells removes both controls at once, which probably explains why virus-driven cancers become far more common.⁠<sup class="cite"><a href="#src-5" id="ref-5" aria-label="Source 5">5</a></sup></p>
         <p>Virus-driven cancers still arise in people whose immune systems work, because these viruses are adapted to persist. Human papillomavirus lives in the lining of the cervix without killing cells or provoking inflammation; Epstein–Barr virus stays dormant for life inside resting B cells.⁠<sup class="cite"><a href="#src-30" id="ref-30" aria-label="Source 30">30</a><span class="sep">,</span><a href="#src-31" id="ref-31" aria-label="Source 31">31</a></sup> Most people clear or contain these infections; in a small minority, cancer develops years or decades later, often from infected cells that have acquired further ways to avoid T cells (<a href="06-cancer.html">Chapter 6</a>).</p>
         <p>Cancers that arise from mutated self proteins are harder for T cells to detect, so immunosuppression changes their risk less. Melanoma, for example, roughly doubles in transplant recipients but not in people with HIV, so the drugs (and closer skin checks) may explain the rise.⁠<sup class="cite"><a href="#src-4" id="ref-4-3" aria-label="Source 4">4</a><span class="sep">,</span><a href="#src-5" id="ref-5-2" aria-label="Source 5">5</a></sup> None of this means the immune system ignores breast or prostate cancer, only that any effect is too small to show in registry data; whether immunosurveillance prevents many such cancers is still debated (see the box at the end of the next section).</p>
-        <figure class="fig fig--wide" id="fig-7-1" data-figure="ch07-evidence" data-stage="light" data-kind="chart" data-stepper style="--fig-aspect: 1.0528; --fig-aspect-compact: 0.4959; --rsv-extra: 12px; --rsv-extra-c: 225px; --rsv-side: 304px;" aria-labelledby="fig-7-1-title" aria-describedby="fig-7-1-desc">
+        <figure class="fig fig--wide" id="fig-7-1" data-figure="ch07-evidence" data-stage="focus" data-kind="chart" data-stepper style="--fig-aspect: 1.6941; --fig-aspect-compact: 0.4039; --rsv-aspect-t: 0.7853; --rsv-hmax-t: 1146px; --rsv-hmax-c: 1218px; --rsv-extra: 60px; --rsv-extra-c: 71px; --rsv-extra-t: 70px;" aria-labelledby="fig-7-1-title" aria-describedby="fig-7-1-desc">
           <header class="fig__head">
             <span class="fig__label">Figure 7.1</span>
             <span class="fig__title" id="fig-7-1-title">Which cancers rise when immunity falls</span>
           </header>
-          <div class="fig__stage" data-stage="light">
+          <div class="fig__stage" data-stage="focus">
             <div class="fig__fallback" id="fig-7-1-desc">
               <p><span class="fig__fallback-note">Interactive figure unavailable · description</span>A dot chart of how many times more common 13 cancers were in about 176,000 US organ-transplant recipients than in the general population, on a multiplying scale. Cancer overall was about 2.1 times as common. The largest rises were mostly in infection-driven cancers such as Kaposi sarcoma (about 61 times), non-Hodgkin lymphoma and HPV-related cancers; breast and prostate cancer were not increased. A high figure for liver cancer is flagged as mostly a recording artifact.</p>
             </div>
@@ -137,14 +134,14 @@
               <div class="fig__step" aria-hidden="true"><span class="fig__step-num">Step 2 <span class="of">of 3</span></span><p class="fig__step-text">The rise was uneven. Kaposi sarcoma became about 60 times more common and several others roughly 5 to 17 times, while breast and prostate cancer, among the most common cancers, did not rise.</p></div>
               <div class="fig__step" aria-hidden="true"><span class="fig__step-num">Step 3 <span class="of">of 3</span></span><p class="fig__step-text">Grouped by cause, most of the biggest rises are in cancers driven by infections, whose cells display foreign peptides. A few others rise too, probably partly because of the drugs, closer medical checks or the disease that led to the transplant. Tap any row for details.</p></div>
             </div>
-          </figcaption>
+            <p>Selected cancers: 32 types were significantly raised, including some with no known infectious cause (for example salivary-gland and bile-duct cancers, and some leukemias). Common skin squamous-cell carcinomas are not recorded by US cancer registries; other studies find them tens of times more common in transplant recipients.</p></figcaption>
           <script type="application/json" class="fig-data">
             {
               "id": "ch07-evidence",
               "number": "7.1",
               "title": "Which cancers rise when immunity falls",
               "kind": "chart",
-              "stage": "light",
+              "stage": "focus",
               "steps": [
                 {
                   "title": "",
@@ -208,14 +205,14 @@
         <p>Immunoediting is natural selection under immune pressure. A tumor is a varied population of cells (<a href="06-cancer.html">Chapter 6</a>); the immune system removes those that display the most recognizable <a class="term" id="term-neoantigen" data-term="neoantigen" href="glossary.html#neoantigen">neoantigens</a>, so over years the population that reaches a doctor is selected for low visibility.</p>
         <p>Selection of this kind has been documented in a mouse tumor, in which a single mutation created a strongly recognized neoantigen; T cells eliminated the cells carrying it, and the tumor that grew out came from cells that never had it.⁠<sup class="cite"><a href="#src-10" id="ref-10" aria-label="Source 10">10</a></sup></p>
         <p>Nothing in this is planned: tumor cells do not decide to hide, and they do not learn. Random mutation creates variants, the immune system removes some, and the survivors multiply. Immune cells can also end up helping the tumor (see “Recruit suppressor cells” below).</p>
-        <figure class="fig fig--wide" id="fig-7-2" data-figure="ch07-immunoediting" data-stage="dark" data-kind="simulation" style="--fig-aspect: 1.7778; --fig-aspect-compact: 0.5774; --rsv-extra: 126px; --rsv-extra-c: 387px;" aria-labelledby="fig-7-2-title" aria-describedby="fig-7-2-desc">
+        <figure class="fig fig--wide" id="fig-7-2" data-figure="ch07-immunoediting" data-stage="focus" data-kind="simulation" style="--fig-aspect: 1.6; --fig-aspect-compact: 0.3248; --rsv-aspect-t: 0.6881; --rsv-hmax-t: 1308px; --rsv-hmax-c: 1515px; --rsv-extra: 96px; --rsv-extra-c: 314px; --rsv-extra-t: 170px;" aria-labelledby="fig-7-2-title" aria-describedby="fig-7-2-desc">
           <header class="fig__head">
             <span class="fig__label">Figure 7.2</span>
             <span class="fig__title" id="fig-7-2-title">Selection under immune pressure</span>
           </header>
-          <div class="fig__stage" data-stage="dark">
+          <div class="fig__stage" data-stage="focus">
             <div class="fig__fallback" id="fig-7-2-desc">
-              <p><span class="fig__fallback-note">Interactive figure unavailable · description</span>A simulation of a tumor whose cells vary in how many neoantigens they display. With immune pressure on, T cells first kill the most visible cells, the tumor then holds steady at a small size, and finally a population of faint or hidden cells grows out of control; charts show the tumor’s size over time and the share of easy-to-spot, faint and hidden cells. A transplant test shows that an edited tumor grows in a new host with a strong immune system, while an unedited tumor is sometimes rejected.</p>
+              <p><span class="fig__fallback-note">Interactive figure unavailable · description</span>A simulation of a tumor whose cells vary in how many neoantigens they display. With immune pressure on, T cells first kill the most visible cells, the tumor then holds steady at a small size, and finally a population of faint or hidden cells grows out of control; charts show the tumor’s size over time and the share of easy-to-spot, faint and hidden cells. A transplant test shows that an edited tumor grows in a fresh host with a working immune system, while an unedited tumor is sometimes rejected.</p>
             </div>
           </div>
           <div class="fig__controls"></div>
@@ -226,12 +223,12 @@
               "number": "7.2",
               "title": "Selection under immune pressure",
               "kind": "simulation",
-              "stage": "dark",
+              "stage": "focus",
               "steps": [
                 {
                   "title": "",
-                  "html": "Elimination. Killer T cells find and destroy the tumor cells displaying the most neoantigens. Often the process ends here, and no tumor ever becomes visible.",
-                  "text": "Elimination. Killer T cells find and destroy the tumor cells displaying the most neoantigens. Often the process ends here, and no tumor ever becomes visible."
+                  "html": "Elimination. Killer T cells find and destroy the tumor cells displaying the most neoantigens. If they destroy them all, no tumor ever becomes visible; this may be common in people, but it leaves no trace.",
+                  "text": "Elimination. Killer T cells find and destroy the tumor cells displaying the most neoantigens. If they destroy them all, no tumor ever becomes visible; this may be common in people, but it leaves no trace."
                 },
                 {
                   "title": "",
@@ -240,28 +237,28 @@
                 },
                 {
                   "title": "",
-                  "html": "Escape. Most remaining cells are now faint or hidden, and the tumor grows unchecked, made up of the cells the immune system could not see.",
-                  "text": "Escape. Most remaining cells are now faint or hidden, and the tumor grows unchecked, made up of the cells the immune system could not see."
+                  "html": "Escape. Most remaining cells are now faint or hidden, and the tumor grows unchecked, made up of the cells the immune system could barely see or not see at all.",
+                  "text": "Escape. Most remaining cells are now faint or hidden, and the tumor grows unchecked, made up of the cells the immune system could barely see or not see at all."
                 },
                 {
                   "title": "",
-                  "html": "The transplant test. This escaped tumor has been edited, so in a fresh host with a strong immune system it should grow anyway. For comparison, switch immune pressure off, grow a new tumor and transplant that one.",
-                  "text": "The transplant test. This escaped tumor has been edited, so in a fresh host with a strong immune system it should grow anyway. For comparison, switch immune pressure off, grow a new tumor and transplant that one."
+                  "html": "The transplant test. This escaped tumor has been edited, so in a fresh host with a working immune system it should grow anyway. For comparison, switch immune pressure off, grow a new tumor and transplant that one.",
+                  "text": "The transplant test. This escaped tumor has been edited, so in a fresh host with a working immune system it should grow anyway. For comparison, switch immune pressure off, grow a new tumor and transplant that one."
                 },
                 {
                   "title": "",
-                  "html": "Rejected. This tumor grew without immune pressure, so it was never edited and still had many easy-to-spot cells. In the 2001 mouse experiments, about 40% of unedited tumors were rejected like this, and none of the edited ones.",
-                  "text": "Rejected. This tumor grew without immune pressure, so it was never edited and still had many easy-to-spot cells. In the 2001 mouse experiments, about 40% of unedited tumors were rejected like this, and none of the edited ones."
+                  "html": "Rejected. This tumor grew without immune pressure, so it was never edited. Killing its many easy-to-spot cells drew in more T cells, which cleared its faint cells too; none of the 40 was hidden. In the 2001 mouse experiments, about 40% of unedited tumors were rejected like this, and none of the edited ones.",
+                  "text": "Rejected. This tumor grew without immune pressure, so it was never edited. Killing its many easy-to-spot cells drew in more T cells, which cleared its faint cells too; none of the 40 was hidden. In the 2001 mouse experiments, about 40% of unedited tumors were rejected like this, and none of the edited ones."
                 },
                 {
                   "title": "",
-                  "html": "This unedited tumor grew anyway, as most did in the 2001 experiments, where only about 40% were rejected. Try again; in those experiments, no edited tumor was rejected.",
-                  "text": "This unedited tumor grew anyway, as most did in the 2001 experiments, where only about 40% were rejected. Try again; in those experiments, no edited tumor was rejected."
+                  "html": "This unedited tumor grew anyway: the host’s T cells killed most of the 40 cells, but a few faint or hidden ones survived and grew out. Most unedited tumors grew in the 2001 experiments too; only about 40% were rejected. Try again; in those experiments, no edited tumor was rejected.",
+                  "text": "This unedited tumor grew anyway: the host’s T cells killed most of the 40 cells, but a few faint or hidden ones survived and grew out. Most unedited tumors grew in the 2001 experiments too; only about 40% were rejected. Try again; in those experiments, no edited tumor was rejected."
                 },
                 {
                   "title": "",
-                  "html": "Removing the T cells during equilibrium let the dormant tumor grow out quickly, as in the 2007 mouse experiments.",
-                  "text": "Removing the T cells during equilibrium let the dormant tumor grow out quickly, as in the 2007 mouse experiments."
+                  "html": "Removing the T cells during equilibrium let the dormant tumor grow out quickly. In the 2007 mouse experiments, removing T cells or blocking IFN-γ let many such dormant masses grow into tumors.",
+                  "text": "Removing the T cells during equilibrium let the dormant tumor grow out quickly. In the 2007 mouse experiments, removing T cells or blocking IFN-γ let many such dormant masses grow into tumors."
                 }
               ]
             }
@@ -298,7 +295,7 @@
           <li><strong>Release.</strong> Cancer cells die and spill their proteins, including neoantigens.</li>
           <li><strong>Presentation.</strong> <a class="term" id="term-dendritic-cell" data-term="dendritic-cell" href="glossary.html#dendritic-cell">Dendritic cells</a> in the tumor take up this debris (<a href="04-presentation.html">Chapter 4</a>). If danger signals are present, they mature and carry the antigens to a nearby <a class="term" id="term-lymph-node" data-term="lymph-node" href="glossary.html#lymph-node">lymph node</a>; without danger signals, they induce tolerance instead.</li>
           <li><strong><a class="term" id="term-priming" data-term="priming" href="glossary.html#priming">Priming</a>.</strong> In the lymph node, the rare T cells with matching receptors receive signals 1 and 2 and multiply into a large clone of effector cells (Chapters 4 and 5).</li>
-          <li><strong>Trafficking.</strong> The new killer T cells circulate throughout the body but leave the blood only where a vessel wall displays the right <a class="term" id="term-adhesion-molecule" data-term="adhesion-molecule" href="glossary.html#adhesion-molecule">adhesion molecules</a> (selectins and integrin ligands) and <a class="term" id="term-chemokine" data-term="chemokine" href="glossary.html#chemokine">chemokines</a>, as vessels in inflamed tissue do (Chapters 2 and 4).</li>
+          <li><strong>Trafficking.</strong> The new killer T cells circulate throughout the body but stop only where a vessel wall displays the right <a class="term" id="term-adhesion-molecule" data-term="adhesion-molecule" href="glossary.html#adhesion-molecule">adhesion molecules</a> (selectins and integrin ligands) and <a class="term" id="term-chemokine" data-term="chemokine" href="glossary.html#chemokine">chemokines</a>, as vessels in inflamed tissue do (Chapters 2 and 4).</li>
           <li><strong>Infiltration.</strong> They cross the vessel wall, a step called <a class="term" id="term-extravasation" data-term="extravasation" href="glossary.html#extravasation">extravasation</a>, and follow chemokine gradients through the tissue toward the cancer cells.</li>
           <li><strong>Recognition.</strong> Each T cell checks the peptides on cancer cells’ MHC class I molecules for its one target.</li>
           <li><strong>Killing.</strong> It kills matching cells with perforin and <a class="term" id="term-granzyme" data-term="granzyme" href="glossary.html#granzyme">granzymes</a> (<a href="05-t-cells.html">Chapter 5</a>).</li>
@@ -307,7 +304,7 @@
         <p>With no microbe involved, danger signals must come from the tumor itself. Tumors are often inflamed, but mostly in the wound-healing way that dampens immune attack (<a href="02-innate.html">Chapter 2</a>); the kind of signal that lets dendritic cells prime killer T cells is rarer but does occur. In mice, when dendritic cells take up dying cancer cells, the tumor DNA reaches a DNA-sensing pathway inside them (named after its key protein, STING), which triggers type I interferon and activates the dendritic cells so they can prime killer T cells; without this pathway, the T-cell responses that tumors often provoke on their own largely fail.⁠<sup class="cite"><a href="#src-13" id="ref-13" aria-label="Source 13">13</a></sup></p>
         <p>Killing restarts the cycle. Cells killed by T cells die by <a class="term" id="term-apoptosis" data-term="apoptosis" href="glossary.html#apoptosis">apoptosis</a>, which is fairly quiet (Chapter 5), but T cells also secrete IFN-γ and other cytokines that help keep nearby dendritic cells active. The debris can then be presented, recruiting T cells against new targets, a process called <a class="term" id="term-antigen-spreading" data-term="antigen-spreading" href="glossary.html#antigen-spreading">antigen spreading</a>.⁠<sup class="cite"><a href="#src-12" id="ref-12-2" aria-label="Source 12">12</a></sup></p>
         <p>The steps work in series: a strong T-cell response achieves nothing if the cells cannot enter the tumor, and a tumor full of T cells is safe if it displays nothing they recognize. The weakest step limits the whole response.</p>
-        <p>Each <a class="term" id="term-immunotherapy" data-term="immunotherapy" href="glossary.html#immunotherapy">immunotherapy</a> in Part III acts at one or more of these steps. Some repair a step: among the <a class="term" id="term-checkpoint" data-term="checkpoint" href="glossary.html#checkpoint">checkpoint</a> inhibitors, anti-CTLA-4 acts mainly at priming. Anti-PD-1 acts mainly at the last steps, freeing T cells in the tumor to recognize and kill, but it also replenishes the response from a reserve of stem-like T cells in lymph nodes and blood, feeding new rounds of priming and expansion (Chapters 5 and 8).⁠<sup class="cite"><a href="#src-14" id="ref-14" aria-label="Source 14">14</a></sup> Vaccines boost presentation and priming (<a href="11-vaccines.html">Chapter 11</a>).</p>
+        <p>Each <a class="term" id="term-immunotherapy" data-term="immunotherapy" href="glossary.html#immunotherapy">immunotherapy</a> in Part III acts at one or more of these steps. Some repair a step: among the <a class="term" id="term-checkpoint" data-term="checkpoint" href="glossary.html#checkpoint">checkpoint</a> inhibitors, anti-CTLA-4 acts mainly at priming. Anti-PD-1 acts mainly at the last step, freeing T cells in the tumor to kill, but it also replenishes the response from a reserve of stem-like T cells in lymph nodes and blood, feeding new rounds of priming and expansion (Chapters 5 and 8).⁠<sup class="cite"><a href="#src-14" id="ref-14" aria-label="Source 14">14</a></sup> Vaccines boost presentation and priming (<a href="11-vaccines.html">Chapter 11</a>).</p>
         <p>Other treatments make steps unnecessary. T cells engineered outside the body supply ready-made killer cells, and <a class="term" id="term-t-cell-engager" data-term="t-cell-engager" href="glossary.html#t-cell-engager">T-cell engagers</a>, antibodies that bridge any T cell to a cancer cell, let T cells kill without first being primed against the tumor; both skip the first three steps. The best-known engineered T cells, <a class="term" id="term-car-t" data-term="car-t" href="glossary.html#car-t">CAR-T cells</a>, carry a synthetic receptor, and they and most engagers also replace step 6: they bind a surface protein on the cancer cell without needing MHC class I. But all of them must still reach the tumor, get in and kill (Chapters 9 and 10).</p>
         <details class="deep-dive">
           <summary>
@@ -384,14 +381,14 @@
         <p>Researchers sequenced the regrown tumors of four melanoma patients whose cancer had first shrunk on a PD-1-blocking drug. Three of the four had a clear explanation: two had lost working JAK1 or JAK2 and no longer responded to IFN-γ, and one had lost B2M and, with it, all MHC class I display.⁠<sup class="cite"><a href="#src-25" id="ref-25" aria-label="Source 25">25</a></sup> <a href="12-frontier.html">Chapter 12</a> returns to these resistance mechanisms.</p>
         <p><em>Breaks steps 6 and 7.</em></p>
         <p>None of these defenses is planned; each spread because the cells that happened to have it survived. The non-cancer cells involved are mostly doing their ordinary jobs: Tregs, M2-like macrophages and fibroblasts calm inflammation and repair tissue, and to the body a tumor can look like a wound that needs healing.</p>
-        <figure class="fig fig--wide" id="fig-7-3" data-figure="ch07-cycle" data-stage="dark" data-kind="explorer" data-stepper style="--fig-aspect: 1.3089; --fig-aspect-compact: 0.6873; --rsv-extra: 79px; --rsv-extra-c: 297px; --rsv-side: 352px;" aria-labelledby="fig-7-3-title" aria-describedby="fig-7-3-desc">
+        <figure class="fig fig--wide" id="fig-7-3" data-figure="ch07-cycle" data-stage="focus" data-kind="explorer" data-stepper style="--fig-aspect: 1.8; --fig-aspect-compact: 0.4686; --rsv-aspect-t: 0.7177; --rsv-hmax-t: 1254px; --rsv-hmax-c: 1050px; --rsv-extra: 299px; --rsv-extra-c: 226px; --rsv-extra-t: 318px;" aria-labelledby="fig-7-3-title" aria-describedby="fig-7-3-desc">
           <header class="fig__head">
             <span class="fig__label">Figure 7.3</span>
             <span class="fig__title" id="fig-7-3-title">The cycle and where it breaks</span>
           </header>
-          <div class="fig__stage" data-stage="dark">
+          <div class="fig__stage" data-stage="focus">
             <div class="fig__fallback" id="fig-7-3-desc">
-              <p><span class="fig__fallback-note">Interactive figure unavailable · description</span>A wheel of the seven steps of the cancer-immunity cycle: release of cancer antigens, presentation by dendritic cells, priming of T cells in the lymph node, trafficking through the blood, infiltration into the tumor, recognition of cancer cells, and killing, which releases more antigens. Each step shows how tumors break it, and breaking any step stalls the cycle. Previews show where Part III treatments act: anti-CTLA-4 mainly at priming, anti-PD-1 mainly at recognition and killing and also at priming, and engineered killers joining at step 4 — they can skip the first three steps but still have to travel, get in and kill.</p>
+              <p><span class="fig__fallback-note">Interactive figure unavailable · description</span>A wheel of the seven steps of the cancer-immunity cycle: release of cancer antigens, presentation by dendritic cells, priming of T cells in the lymph node, trafficking through the blood, infiltration into the tumor, recognition of cancer cells, and killing, which releases more antigens. Each step shows how tumors break it, and breaking any step stalls the cycle. Previews show where Part III treatments act: anti-CTLA-4 mainly at priming, anti-PD-1 mainly at killing and also at priming, and engineered killers joining at step 4 — they can skip the first three steps but still have to travel, get in and kill.</p>
             </div>
           </div>
           <div class="fig__controls"></div>
@@ -403,9 +400,9 @@
               <div class="fig__step" aria-hidden="true"><span class="fig__step-num">Step 4 <span class="of">of 9</span></span><p class="fig__step-text">Step 3, Priming. Matching T cells are activated and multiply. Regulatory T cells, one kind of suppressor cell, can damp this step.</p></div>
               <div class="fig__step" aria-hidden="true"><span class="fig__step-num">Step 5 <span class="of">of 9</span></span><p class="fig__step-text">Step 4, Trafficking. T cells travel through the blood and stop at the tumor’s vessels. Some tumors suppress the chemokines and adhesion molecules that would make them stop.</p></div>
               <div class="fig__step" aria-hidden="true"><span class="fig__step-num">Step 6 <span class="of">of 9</span></span><p class="fig__step-text">Step 5, Infiltration. T cells push into the tumor. Barriers of fibroblasts and collagen can stop them at the edges.</p></div>
-              <div class="fig__step" aria-hidden="true"><span class="fig__step-num">Step 7 <span class="of">of 9</span></span><p class="fig__step-text">Step 6, Recognition. T cells check the cancer cells’ shop windows. Cells that hide display nothing for them to find.</p></div>
-              <div class="fig__step" aria-hidden="true"><span class="fig__step-num">Step 8 <span class="of">of 9</span></span><p class="fig__step-text">Step 7, Killing. T cells kill unless brakes, suppressor cells, suppressive molecules or cancer cells that ignore interferon stop them. Each kill releases antigen and starts the cycle again.</p></div>
-              <div class="fig__step" aria-hidden="true"><span class="fig__step-num">Step 9 <span class="of">of 9</span></span><p class="fig__step-text">Break any step and watch the whole cycle stall: one failed step is enough. Then open “Where Part III treatments act” to see which step each kind of treatment targets.</p></div>
+              <div class="fig__step" aria-hidden="true"><span class="fig__step-num">Step 7 <span class="of">of 9</span></span><p class="fig__step-text">Step 6, Recognition. T cells check the cancer cells’ shop windows. Cells that hide display little or nothing for them to find.</p></div>
+              <div class="fig__step" aria-hidden="true"><span class="fig__step-num">Step 8 <span class="of">of 9</span></span><p class="fig__step-text">Step 7, Killing. T cells kill unless brakes, suppressor cells or suppressive molecules stop them, and cancer cells that ignore interferon escape its growth-halting effects. Each kill releases antigen that can feed another round.</p></div>
+              <div class="fig__step" aria-hidden="true"><span class="fig__step-num">Step 9 <span class="of">of 9</span></span><p class="fig__step-text">Break any step and watch the whole cycle stall: one step that fails completely is enough. Then open “Where Part III treatments act” to see which step each kind of treatment targets.</p></div>
             </div>
           </figcaption>
           <script type="application/json" class="fig-data">
@@ -414,7 +411,7 @@
               "number": "7.3",
               "title": "The cycle and where it breaks",
               "kind": "explorer",
-              "stage": "dark",
+              "stage": "focus",
               "steps": [
                 {
                   "title": "",
@@ -448,18 +445,18 @@
                 },
                 {
                   "title": "",
-                  "html": "Step 6, Recognition. T cells check the cancer cells’ shop windows. Cells that hide display nothing for them to find.",
-                  "text": "Step 6, Recognition. T cells check the cancer cells’ shop windows. Cells that hide display nothing for them to find."
+                  "html": "Step 6, Recognition. T cells check the cancer cells’ shop windows. Cells that hide display little or nothing for them to find.",
+                  "text": "Step 6, Recognition. T cells check the cancer cells’ shop windows. Cells that hide display little or nothing for them to find."
                 },
                 {
                   "title": "",
-                  "html": "Step 7, Killing. T cells kill unless brakes, suppressor cells, suppressive molecules or cancer cells that ignore interferon stop them. Each kill releases antigen and starts the cycle again.",
-                  "text": "Step 7, Killing. T cells kill unless brakes, suppressor cells, suppressive molecules or cancer cells that ignore interferon stop them. Each kill releases antigen and starts the cycle again."
+                  "html": "Step 7, Killing. T cells kill unless brakes, suppressor cells or suppressive molecules stop them, and cancer cells that ignore interferon escape its growth-halting effects. Each kill releases antigen that can feed another round.",
+                  "text": "Step 7, Killing. T cells kill unless brakes, suppressor cells or suppressive molecules stop them, and cancer cells that ignore interferon escape its growth-halting effects. Each kill releases antigen that can feed another round."
                 },
                 {
                   "title": "",
-                  "html": "Break any step and watch the whole cycle stall: one failed step is enough. Then open “Where Part III treatments act” to see which step each kind of treatment targets.",
-                  "text": "Break any step and watch the whole cycle stall: one failed step is enough. Then open “Where Part III treatments act” to see which step each kind of treatment targets."
+                  "html": "Break any step and watch the whole cycle stall: one step that fails completely is enough. Then open “Where Part III treatments act” to see which step each kind of treatment targets.",
+                  "text": "Break any step and watch the whole cycle stall: one step that fails completely is enough. Then open “Where Part III treatments act” to see which step each kind of treatment targets."
                 }
               ]
             }
@@ -489,12 +486,12 @@
             </ul>
           </div>
         </details>
-        <figure class="fig fig--wide" id="fig-7-4" data-figure="ch07-tme" data-stage="dark" data-kind="explorer" style="--fig-aspect: 1.7143; --fig-aspect-compact: 0.7143; --rsv-extra: 286px; --rsv-extra-c: 401px; --rsv-side: 280px;" aria-labelledby="fig-7-4-title" aria-describedby="fig-7-4-desc">
+        <figure class="fig fig--wide" id="fig-7-4" data-figure="ch07-tme" data-stage="focus" data-kind="explorer" style="--fig-aspect: 1.6941; --fig-aspect-compact: 0.4481; --rsv-aspect-t: 1.1539; --rsv-hmax-t: 780px; --rsv-hmax-c: 1098px; --rsv-extra: 287px; --rsv-extra-c: 337px; --rsv-extra-t: 290px;" aria-labelledby="fig-7-4-title" aria-describedby="fig-7-4-desc">
           <header class="fig__head">
             <span class="fig__label">Figure 7.4</span>
             <span class="fig__title" id="fig-7-4-title">Inside the tumor microenvironment</span>
           </header>
-          <div class="fig__stage" data-stage="dark">
+          <div class="fig__stage" data-stage="focus">
             <div class="fig__fallback" id="fig-7-4-desc">
               <p><span class="fig__fallback-note">Interactive figure unavailable · description</span>A cross-section of a tumor that can be switched between three immune profiles. In the inflamed profile, killer T cells sit among the cancer cells, which display PD-L1 brakes near them; in the excluded profile, T cells are trapped in a thick ring of fibroblasts and collagen at the tumor’s edge; in the desert profile, there are almost no T cells. A PD-1-blocking drug helps mainly in the inflamed tumor; an optional layer shows hiding cells, brakes, suppressor cells, fibrous barriers and suppressive molecules.</p>
             </div>
@@ -507,7 +504,7 @@
               "number": "7.4",
               "title": "Inside the tumor microenvironment",
               "kind": "explorer",
-              "stage": "dark",
+              "stage": "focus",
               "steps": [
                 {
                   "title": "",
@@ -709,8 +706,8 @@
         <nav class="next-chapter" aria-label="Next chapter">
           <a class="next-card" href="interlude-history.html" rel="next">
             <div class="next-card__lens" aria-hidden="true">
-              <figure class="fig fig--hero fig--lens" data-figure="int-hero" data-stage="dark" aria-hidden="true">
-                <div class="fig__stage" data-stage="dark"></div>
+              <figure class="fig fig--hero fig--lens" data-figure="int-hero" data-stage="focus" data-ground="warm" aria-hidden="true">
+                <div class="fig__stage" data-stage="focus"></div>
               </figure>
             </div>
             <div class="next-card__body">
@@ -776,7 +773,7 @@
             <li id="src-49"><span class="src-num">49</span>Asrir A, Tardiveau C, Coudert J, et al. Tumor-associated high endothelial venules mediate lymphocyte entry into tumors and predict response to PD-1 plus CTLA-4 combination immunotherapy. <em>Cancer Cell</em> 2022;40:318–334. <a href="https://doi.org/10.1016/j.ccell.2022.01.002">doi:10.1016/j.ccell.2022.01.002</a> <a class="src-up" href="#ref-49" aria-label="Back to where source 49 is first cited">↩</a></li>
           </ol>
         </details>
-        <nav class="pager is-wide" aria-label="Chapters">
+        <nav class="pager" aria-label="Chapters">
           <a class="pager__card pager__card--prev" href="06-cancer.html" rel="prev">
             <span class="pager__dir"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Previous</span>
             <span class="pager__num">Chapter 6</span>
