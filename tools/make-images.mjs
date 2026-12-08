@@ -34,7 +34,7 @@ try {
     .home-hero { padding: 0 !important; }
     .home-hero__frame { height: 630px !important; border-radius: 0 !important; box-shadow: none !important; }
     .home-hero__text { left: 84px !important; width: 560px !important; }
-    .home-hero__title { font-size: 124px !important; }
+    .home-hero__title { font-size: 100px !important; }   /* Jost is wide: larger, and the title runs into the scene */
     .home-hero__sub { font-size: 27px !important; max-width: 30rem !important; }
     .home-hero__text > * { animation: none !important; opacity: 1 !important; transform: none !important; }
   ` });

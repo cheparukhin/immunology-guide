@@ -19,7 +19,7 @@ Rule of thumb: **use tokens, never raw values.** If you need a value that doesn'
 ## 1. Principles
 
 1. **Reading first.** The text column is sacred: about 68 characters per line, 18–20px serif, nothing animated next to it.
-2. **Figures are plates.** Every figure and chart is drawn in Focus on a cream plate with a hairline frame: flat shapes with one step of form shading, the Polychromie palette, Jost type. In each state the subject is deep and saturated and the context pale. A hero's plate is filled with a flat ground colour, and the home page's cover is the one deep plate (FIGURE-AUDIT §6). The figures not yet redrawn keep the dark or light stage (PLAN §4, Figure stages).
+2. **Figures are plates.** Every figure and chart is drawn in Focus on a cream plate with a hairline frame: flat shapes with one step of form shading, the Polychromie palette, Jost type. In each state the subject is deep and saturated and the context pale. A hero's plate is filled with a flat ground colour, and the home page's cover is the one deep plate and the one that is lit (FIGURE-AUDIT §6). The figures not yet redrawn keep the dark or light stage (PLAN §4, Figure stages).
 3. **One paper, one type.** The page speaks the plates' language: a ground two steps lighter than the plate in its hue, so a plate reads as a panel at a glance; panels a step toward the plate, square, held by the plate frame's hairline; no shadows, gradients, glows or blur. Jost, the figures' type, sets every heading and all interface text; Source Serif 4 sets the reading text. The one serif accent is the italic swash ampersand of the wordmark. Rules mark structure: a hairline over each figure, a short ink mark over each section. Colour lives on the plates; the accent, Prussian, marks only links, focus and the current state.
 4. **Calm motion.** Figures move when the reader acts (FIGURE-AUDIT §4 F; the mechanics are FIGURES.md §8).
 5. **Two themes, equal care.** Every component is designed for both. The Focus plate is identical in both themes.
@@ -327,7 +327,7 @@ The binding rules are FIGURE-AUDIT §4; how each part is drawn is in the kit's `
 ### Composition
 * One idea per figure. One subject per state, deep and saturated (`emph: 'subject'`); context pale (`'context'`); background faint (`'faint'`). To point at something, make it the subject: never a new hue, a glow or a flash.
 * Few objects. Stage the "why": show the mechanism, count the outcome, and name what changed where it changed.
-* Flat shapes with one step of form shading, lit from the upper left. No glow, blur, gradients, noise or fog.
+* Flat shapes with one step of form shading, lit from the upper left. No glow, blur, gradients, noise or fog; the cover's graded ground and halo are the one exception (FIGURE-AUDIT §6).
 * Leave air: about 6–8 % of the stage width round the subject. Fills that should reach the plate's edges (a cytoplasm wash, a membrane) run from `L.x0` to `L.x1`.
 * No faces or eyes on cells. A cell is known by its silhouette and nucleus, its tone, and its name.
 

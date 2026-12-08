@@ -1,14 +1,19 @@
 // home-hero (Focus): the cover of the guide, the plate behind and beside the title on the home page.
 //
-// A tissue at night, flat: the guide's one deep plate. Sand body cells recede in three planes (the
-// near cells, one mid cell with a T cell of its own, one far cell cut by a corner); each near or mid
-// cell displays its own fragments on MHC class I holders: small round beads. Killer T cells check them
-// by contact, pressing a square cup (the T-cell receptor) on each bead; a cup closes only on a fragment
-// that fits it, so on a bead it stops on the crown with its arms pushed wide open, nearly flat, far
-// from the holder, and the T cell moves on. One plum cancer cell, the subject, a step lighter than the
-// quieted sand cells, displays mostly its own round beads and three square, unfamiliar fragments:
-// there a cup closes all the way down onto the holder, and the recognition ring (cream, heavy: the T
-// cell's own line vanishes on this ground) marks the contact. Then the killer flattens on its target,
+// A tissue at night: the guide's one deep plate, and the one plate that is lit (FIGURE-AUDIT §6). The
+// ground is graded from a pool of lighter Prussian behind the cancer cell to a darker edge, the living
+// cancer cell stands in a soft halo of its own plum, which goes out as it dies, and behind the scene a
+// field of body cells recedes as tints of the ground. Every shape of the scene itself stays flat.
+//
+// Sand body cells recede in three planes (the near cells, one mid cell with a T cell of its own, one
+// far cell cut by a corner); each near or mid cell displays its own fragments on MHC class I holders:
+// small round beads. Killer T cells check them by contact, pressing a square cup (the T-cell receptor)
+// on each bead; a cup seats only over a fragment that fits it. A bead is wider than a cup's mouth, so
+// the cup stands on the bead's shoulders, empty, daylight between its base and the bead, far from the
+// holder, and the T cell moves on. One plum cancer cell, the subject, a step lighter than the quieted
+// sand cells, displays mostly its own round beads and three square, unfamiliar fragments: there the
+// same cup goes down over the square onto the holder, and the recognition ring (cream: the T cell's
+// own line vanishes on this ground) marks the contact. Then the killer flattens on its target,
 // its granules gather at the contact and two fuse with the membrane, releasing their contents as a
 // few dots that cross the gap inside the ring; it lets go whole, with four granules of six, and the
 // cancer cell shrinks, blebs and breaks into membrane-wrapped remains while the patrol goes on. Only
@@ -26,7 +31,8 @@
 // The picture is a function of one number, the story's time t (0..4): render(t) poses every part, so a
 // still, a cut and a frame of the play are the same drawing.
 //
-// Parts drawn here that the kit lacks (kit requests): the deep ground and its planes (toward, inkOn),
+// Parts drawn here that the kit lacks (kit requests): the deep ground, its light (POOL, HALO), its far
+// field (field) and its planes (toward, inkOn),
 // the dock of a square cup on a holder (dock, holder, the receptor), a killer T cell that can be posed
 // frame by frame (tRig), and a play timeline. Copied unchanged from built figures, each marked with its
 // source: ch04-hero's body cell, ch08-hero's cancer cell, ch05-kill's docked killer.
@@ -47,8 +53,8 @@ const LAYOUTS = {
 const STATES = ['patrol-hunter-approaches', 'still-recognition', 'recognition-ring', 'kill-apoptosis', 'clearance-fade'];
 const SEG = [3, 3.3, 3.3, 3.4];          // seconds from each moment to the next
 const SAY = [
-  'A killer T cell crawls on to the next cell it will touch, a cancer cell; another presses on a healthy cell’s own fragment and cannot close on it.',
-  'The T cell’s receptor has closed on an unfamiliar fragment displayed by the cancer cell.',
+  'A killer T cell crawls on to the next cell it will touch, a cancer cell; another presses on a healthy cell’s own fragment, which does not fit its receptor.',
+  'The T cell’s receptor fits an unfamiliar fragment displayed by the cancer cell.',
   'The T cell presses flat on the cancer cell and releases the contents of its granules into the gap at the contact.',
   'The T cell lets go unharmed. The cancer cell shrinks and dies by apoptosis.',
   'The cancer cell has broken into remains. The T cell checks the next cell and moves on.',
@@ -88,11 +94,19 @@ const STALK = F.tone('cd8').lit;                               // the receptor's
 // vermilion square
 const sandAt = (L, k) => { const [, a, b] = F.oklab(F.tone('healthy').nuc); return F.fromOklab([L, a * k, b * k]); };
 const OWN = { lit: sandAt(0.8, 1.25), sh: sandAt(0.74, 1.3), line: F.mix(F.ROLE.self.line, F.tone('healthy').nuc, 0.3) };
-// what is not the event steps back: the near healthy cells' bodies and the T cells checking them
-const QUIET = { cell: 0.18, t: 0.18 };
+// what is not the event steps back: the near healthy cells' bodies and the T cells checking them; the
+// healthy cell that is named and the T cell pressing on it (the counter-case) less than the bystanders
+const QUIET = { cell: 0.3, t: 0.24, pair: { cell: 0.2, t: 0.18 } };
 const OTHER = { lit: F.ROLE.hot.lit, sh: F.ROLE.hot.sh, line: F.ROLE.hot.line };
 // the dying cell's condensed chromatin in a deep plum, not near-black
 const PLUM_COND = { lit: F.tone('cancer').nuc, sh: F.tone('cancer').nucSh };
+
+// ================================================================== the light (the cover's own: FIGURE-AUDIT §6)
+const shade = (hex, dL, k = 1) => { const [L, a, b] = F.oklab(hex); return F.fromOklab([L + dL, a * k, b * k]); };
+// the ground, from the cancer cell's centre out to a layout's `light` radius: [offset, OKLab lightness step, chroma ×]
+const POOL = [[0, 0.09, 1.2], [0.2, 0.04, 1.1], [0.5, -0.03, 1], [1, -0.12, 0.85]];
+// the living cancer cell's halo, a blurred disc of its own plum under it: radius and blur × the cell's radius
+const HALO = { r: 1.3, blur: 0.3, alpha: 0.6, ink: shade(F.tone('cancer').lit, 0.06, 1.25) };
 
 // ================================================================== copied parts
 // ---- from ch04-hero.js (unchanged): fuller, outline, edgeOf, bodyCell
@@ -189,28 +203,27 @@ function dockedKiller(p, { x, y, r, on, pol, gap = GAP, emph = 'subject' }) {
  *   wf, wo       the block's half-width at its foot and at its top; top its height; wi the socket's
  *                inner half-width, floor its floor
  *   sq, headS    the square's half-side and its centre (it stands on the socket's floor)
- *   rb, headR    the round bead's radius (wider than the whole cup) and its centre: it rests on the
- *                socket's rim
+ *   rb, headR    the round bead's radius (1.2 u against the 0.87 u half-width of a cup's mouth, so that
+ *                it is plainly too wide to go into one) and its centre: it rests on the socket's rim
  *   cw, half     the cup's stroke and centre-line half-width; its inner edges line up with the socket's
  *   arm          the cup's depth from its base's centre line to the arms' tips
- *   open         how far (deg) each arm leans out on a receptor that is touching nothing
- *   openOff      how far each arm is pushed out while the cup presses on a bead: wide, nearly flat, so
- *                that a cup that has not closed cannot be taken for one that has (a cup closes only on
- *                a fragment that fits it)
- *   cupFit       where the cup's base stands when it has closed over a square: its arms' tips on the
+ *   open         how far (deg) each arm leans out on a receptor that is touching nothing; pressed on a
+ *                fragment the arms stand parallel, so the cup is the same square cup at every contact
+ *   cupFit       where the cup's base stands when it has seated over a square: its arms' tips on the
  *                socket's rim, so cup and holder enclose the square
- *   cupOff       where it stands when it presses on a bead: its base on the bead's crown, its arms
- *                still open, clear of the bead, far from the rim (touching, unable to close)
+ *   cupOff       where it stands when it presses on a bead: its arms' tips on the bead's shoulders (the
+ *                bead goes as far into the cup's mouth as into the holder's socket), the cup empty, far
+ *                from the holder (touching, unable to seat)
  *   ring         the recognition ring's radius round the square
  */
 function dock(u) {
   const sq = 0.8 * u, wi = sq + 0.07 * u, wo = wi + 0.3 * u, wf = 0.6 * u;
   const top = 1.05 * u, floor = top - 0.5 * u, headS = floor + sq;
-  const rb = 1.0 * u, h = Math.sqrt(rb * rb - wi * wi), headR = top + h;
+  const rb = 1.2 * u, h = Math.sqrt(rb * rb - wi * wi), headR = top + h;
   const cw = 0.3 * u, half = wi + cw / 2;
   const cupFit = headS + sq + 0.07 * u + cw / 2, arm = cupFit - top;
-  const cupOff = headR + rb + cw / 2 - 0.03 * u;
-  return { u, sq, wi, wo, wf, top, floor, headS, rb, headR, cw, half, arm, open: 40, openOff: 68, cupFit, cupOff, lw: Math.max(0.7, Math.min(1, u * 0.09)), ring: 3.2 * u };
+  const cupOff = headR + h + arm;
+  return { u, sq, wi, wo, wf, top, floor, headS, rb, headR, cw, half, arm, open: 40, cupFit, cupOff, lw: Math.max(0.7, Math.min(1, u * 0.09)), ring: 2.8 * u };
 }
 
 /** an MHC class I holder at the membrane point (x, y), facing ang, holding a round bead ('r') or a square ('s') → { grp, head } */
@@ -238,7 +251,6 @@ function holder(p, { x, y, ang, D, kind = 'r' }) {
  * moves and reshapes it in place (the kit's grammar: cellBody, solid; the light stays upper left):
  *   x, y, pol   its centre and the way it faces (deg: its front, or the cell it presses on)
  *   dk          0 crawling (receptors spread round it), 1 docked (one receptor along pol, full size)
- *   close       the docked receptor's cup: 0 open (on a bead, or crawling), 1 closed over a square
  *   flat, Rf    0 round (the kit's crawling outline), 1 the outline Rf (pressed flat on a target)
  *   g           its granules: 0 clustered behind the nucleus (not aimed at anything), 1 gathered at the face
  *   fuse, gone  two granules fused with the membrane as domes open to the gap, their contents dots
@@ -290,7 +302,7 @@ function tRig(p, { r, D, tLen, rec = true }) {
     const m = Math.hypot(tx, ty) || 1, nx = ty / m, ny = -tx / m;
     return [rr * Math.cos(a) + nx * out, rr * Math.sin(a) + ny * out, Math.atan2(ny, nx) / D2R];
   }
-  // the cup: its base across the stalk's end, its arms leaning out by `open` degrees (0: closed, parallel)
+  // the cup: its base across the stalk's end, its arms leaning out by `open` degrees (0: parallel, the square cup)
   function cup(rc, x, y, ang, len, k, open) {
     const [x2, y2] = F.polar(x, y, len, ang), half = D.half * k, arm = D.arm * k;
     const a1 = F.polar(x2, y2, half, ang - 90), a2 = F.polar(x2, y2, half, ang + 90);
@@ -343,7 +355,7 @@ function tRig(p, { r, D, tLen, rec = true }) {
         const [qx, qy, qn] = edgeAt(R, pol + o, -0.6);
         if (i === 0) {
           const ang = lerpAng(qn, pol, dk), k = lerp(0.74, 1, dk), len = lerp(tLen * 0.8, len0, dk);
-          cup(rc, qx, qy, ang, len, k, lerp(D.open, D.openOff, dk) * (1 - (pose.close ?? 0)));
+          cup(rc, qx, qy, ang, len, k, D.open * (1 - dk));
         } else cup(rc, qx, qy, qn, tLen * lerp(0.8, 1.2, f), 0.74, D.open);
       });
     }
@@ -379,23 +391,51 @@ const SHAPES = [
 const NUCS = [[-0.26, 0.2, 0.92, -30], [0.22, 0.18, 0.88, 40], [-0.14, -0.24, 0.9, 10], [0.24, -0.16, 0.86, -60]];
 const PLANE_T = { mid: 0.44, far: 0.8 };       // how far a plane's inks move toward the ground
 
+/**
+ * the far field: body cells behind the scene, each [x, y, r, shape, t], printed t of the way to the
+ * ground and in its hue, so that only a step of lightness is left; the smaller, the farther. They stand
+ * clear of the near cells, of the words and of every name at every moment of the story.
+ */
+function field(p, cells) {
+  for (const [x, y, r, sh, t] of [...cells].sort((a, b) => a[2] - b[2])) {
+    const g = F.g(p);
+    bodyCell(g, { x, y, r, shape: SHAPES[sh], nuc: NUCS[sh], lw: 1, buff: true });
+    toward(g, night, t, { hue: 1.12 });
+  }
+}
+
 /*
  * Per layout:
  *   near, mid, far  each plane's dock unit u, T-cell radius rt and receptor stalk tLen
- *   C               the cancer cell; cPins its holders [deg, 's' square | 'r' round]; dock the one T1 closes on
+ *   C               the cancer cell; cPins its holders [deg, 's' square | 'r' round]; dock the one T1's cup seats on
  *   cells           body cells: [plane, x, y, r, shape, holder angles]
  *   T               each T cell's plane and its poses at the five moments (and between them, keys at
  *                   t), each { on, ang, mode: 'off' | 'fit' | 'flat' } against a cell, { at: [x, y], pol }
  *                   crawling, or { off, ang, back, side, pol } (let go: `back` × r from where it was
  *                   docked, then moved by `side` [dx, dy])
  *   names           where each name stands (see place())
+ *   pair            the counter-case: the named healthy cell and the T cell that presses on it
+ *   light           how far the ground's light reaches from the cancer cell's centre (POOL)
+ *   field           the far field's cells (field()), out to the widest plate the layout is centred on
  */
 const GEO = {
   desktop: {
-    near: { u: 10.5, rt: 40, tLen: 12 }, mid: { u: 6.4, rt: 24, tLen: 7 }, far: { u: 4, rt: 15, tLen: 4.5 },
+    near: { u: 12.1, rt: 40, tLen: 12 }, mid: { u: 6.4, rt: 24, tLen: 7 }, far: { u: 4, rt: 15, tLen: 4.5 },
     C: { x: 850, y: 372, r: 100, seed: 5, nuc: [0.2, 0.16] },
     cPins: [[-152, 's'], [-114, 'r'], [-62, 'r'], [-8, 'r'], [30, 's'], [84, 'r'], [138, 's'], [174, 'r']],
     dock: -152, label: 30,
+    pair: ['H1', 'T2'], light: 960,
+    field: [
+      [-279, 15, 20, 3, 0.924], [-225, 674, 26, 2, 0.866], [-144, 50, 19, 3, 0.879], [-69, 651, 26, 3, 0.874],
+      [-57, 15, 20, 3, 0.924], [93, 97, 28, 1, 0.868], [133, 6, 26, 0, 0.892], [176, 623, 21, 0, 0.912],
+      [246, 96, 35, 3, 0.866], [299, 677, 32, 0, 0.892], [337, 59, 18, 0, 0.929], [432, 624, 17, 3, 0.897],
+      [504, 671, 14, 0, 0.866], [524, 99, 16, 1, 0.886], [573, 68, 15, 1, 0.891], [747, 47, 18, 1, 0.926],
+      [845, 644, 31, 2, 0.876], [864, -2, 13, 3, 0.896], [971, 564, 16, 3, 0.914], [1065, 3, 19, 0, 0.875],
+      [1127, 665, 16, 3, 0.86], [1141, 183, 13, 0, 0.88], [1187, 99, 20, 0, 0.88], [1207, 670, 33, 2, 0.887],
+      [1216, 37, 16, 3, 0.891], [1246, 345, 28, 2, 0.841], [1250, 183, 35, 3, 0.875], [1322, 588, 16, 2, 0.924],
+      [1346, 69, 34, 2, 0.875], [1386, 487, 16, 2, 0.909], [1421, 580, 37, 2, 0.897], [1441, 37, 16, 3, 0.891],
+      [1474, 345, 14, 2, 0.871], [1484, 183, 35, 3, 0.875],
+    ],
     cells: {
       H1: ['near', 1046, 138, 66, 3, [170, -128, -40, 40]],
       H2: ['near', 1150, 500, 84, 0, [-150, 160, 128]],
@@ -411,7 +451,7 @@ const GEO = {
         [2.08, { on: 'C', ang: -152, mode: 'flat' }], [2.55, { off: 'C', ang: -152, back: 0.5, side: [-24, 44], pol: 100 }],
         [3.1, { off: 'C', ang: -152, back: 0.5, side: [-24, 44], pol: 100 }], [3.85, { on: 'H3', ang: -100, mode: 'off' }],
       ] },
-      // it stays pressed on H1's own fragment, its cup open, from first to last: the counter-case stands
+      // it stays pressed on H1's own fragment, its cup stopped on the bead, from first to last: the counter-case stands
       // beside the event throughout, and no T cell crosses a name on its way elsewhere
       T2: { plane: 'near', keys: [
         [0, { on: 'H1', ang: 170, mode: 'off' }], [4, { on: 'H1', ang: 170, mode: 'off' }],
@@ -426,7 +466,7 @@ const GEO = {
     names: {
       cls: 'fk-name', lh: 18,
       T1: { dx: -4, dy: -12, anchor: 'middle' },
-      healthy: { at: [1050, 226], anchor: 'middle', own: { pin: ['H1', -128], at: [-38, -24], anchor: 'end' } },
+      healthy: { at: [1050, 226], anchor: 'middle', own: { pin: ['H1', 170], at: [8, -82], anchor: 'end', to: [0.25, -0.97] } },
       cancer: { dy: 30, anchor: 'middle' },
       other: { at: [32, 46], anchor: 'start' },
       remains: { at: [0, -80], anchor: 'middle' },
@@ -434,10 +474,16 @@ const GEO = {
   },
   // the scene in a band 600 × 400 over the words (from y 424)
   tablet: {
-    near: { u: 7, rt: 26, tLen: 8 }, mid: { u: 4.6, rt: 17, tLen: 5 }, far: { u: 3, rt: 11, tLen: 3.5 },
+    near: { u: 8, rt: 26, tLen: 8 }, mid: { u: 4.6, rt: 17, tLen: 5 }, far: { u: 3, rt: 11, tLen: 3.5 },
     C: { x: 336, y: 226, r: 66, seed: 5, nuc: [0.2, 0.16] },
     cPins: [[-152, 's'], [-114, 'r'], [-62, 'r'], [-8, 'r'], [30, 's'], [84, 'r'], [138, 's'], [174, 'r']],
     dock: -152, label: 30,
+    pair: ['H1', 'T2'], light: 922,
+    field: [
+      [-48, 392, 14, 0, 0.9], [-42, 84, 19, 2, 0.86], [71, 248, 13, 1, 0.86], [205, 372, 22, 0, 0.85],
+      [300, 8, 12, 1, 0.92], [470, 396, 15, 3, 0.9], [585, 165, 14, 2, 0.9], [648, 58, 20, 0, 0.85],
+      [662, 424, 21, 2, 0.87],
+    ],
     cells: {
       H1: ['near', 486, 74, 44, 3, [170, -128, -30, 35]],
       H2: ['near', 600, 318, 56, 0, [-150, 160, 136]],
@@ -466,7 +512,7 @@ const GEO = {
     names: {
       cls: 'fk-name', lh: 18,
       T1: { dx: -4, dy: -8, anchor: 'middle' },
-      healthy: { at: [488, 136], anchor: 'middle', own: { pin: ['H1', -128], at: [-30, -14], anchor: 'end' } },
+      healthy: { at: [488, 136], anchor: 'middle', own: { pin: ['H1', 170], at: [6, -56], anchor: 'end', to: [0.25, -0.97] } },
       cancer: { dy: 22, anchor: 'middle' },
       other: { at: [26, 36], anchor: 'start' },
       remains: { at: [0, -58], anchor: 'middle' },
@@ -477,10 +523,15 @@ const GEO = {
   // left of the cancer cell, a healthy cell cut by the left edge for T1's next check, a mid and a far
   // cell for depth, nothing piled at the top left
   compact: {
-    near: { u: 6.4, rt: 24, tLen: 7 }, mid: { u: 4.2, rt: 16, tLen: 5 }, far: { u: 3, rt: 11, tLen: 3.5 },
+    near: { u: 7.4, rt: 24, tLen: 7 }, mid: { u: 4.2, rt: 16, tLen: 5 }, far: { u: 3, rt: 11, tLen: 3.5 },
     C: { x: 214, y: 250, r: 58, seed: 5, nuc: [0.2, 0.16] },
     cPins: [[-152, 's'], [-114, 'r'], [-62, 'r'], [-8, 'r'], [30, 's'], [84, 'r'], [138, 's'], [174, 'r']],
     dock: -152, label: 30,
+    pair: ['H1', 'T2'], light: 768,
+    field: [
+      [-22, 262, 12, 2, 0.9], [21, 208, 17, 1, 0.9], [72, 68, 10, 2, 0.9], [112, 300, 13, 3, 0.88],
+      [312, 22, 12, 0, 0.9], [352, 60, 13, 3, 0.9],
+    ],
     cells: {
       H1: ['near', 252, 84, 38, 3, [180, -70, -10, 50]],
       H2: ['near', 8, 344, 46, 0, [-74, -30, 20]],
@@ -583,7 +634,7 @@ export default async function mount(fig, ctx) {
   });
   const mq = matchMedia('(prefers-reduced-motion: reduce)');
   ctx.on(mq, 'change', () => { if (mq.matches && tl) cut(Math.min(4, Math.ceil(T - 1e-6))); });
-  // on arrival, once: the patrol comes upon the cancer cell and the cup closes
+  // on arrival, once: the patrol comes upon the cancer cell and the cup seats over the square
   if (!ctx.reducedMotion) ctx.onceVisible(() => { if (!tl && T < 1) run(T, 1); });
   else paintButton();
 
@@ -602,6 +653,13 @@ export default async function mount(fig, ctx) {
 // ================================================================== the scene
 function build(root, L, G) {
   F.el('rect', { x: fx(L.x0), y: 0, width: fx(L.x1 - L.x0), height: L.h, fill: night, 'data-layer': 'ground', 'data-fk-ground': '', class: 'fk-ground' }, root);
+  // the light: the ground graded from the cancer cell out, over the flat night; then the far field
+  const defs = F.el('defs', {}, root), poolId = F.uid(root, 'pool'), haloId = F.uid(root, 'halo');
+  const pool = F.el('radialGradient', { id: poolId, gradientUnits: 'userSpaceOnUse', cx: G.C.x, cy: G.C.y, r: G.light }, defs);
+  for (const [o, dL, k] of POOL) F.el('stop', { offset: o, 'stop-color': shade(night, dL, k) }, pool);
+  F.el('feGaussianBlur', { stdDeviation: fx(G.C.r * HALO.blur) }, F.el('filter', { id: haloId, x: '-60%', y: '-60%', width: '220%', height: '220%' }, defs));
+  F.el('rect', { x: fx(L.x0), y: 0, width: fx(L.x1 - L.x0), height: L.h, fill: `url(#${poolId})`, 'data-fk-ground': '', class: 'fk-ground' }, root);
+  field(F.g(root, { class: 'hh-field' }), G.field);
   const layer = { far: F.g(root, { class: 'hh-far' }), mid: F.g(root, { class: 'hh-mid' }), near: F.g(root, { class: 'hh-near' }) };
   const tLayer = { far: F.g(root, { class: 'hh-far-t' }), mid: F.g(root, { class: 'hh-mid-t' }) };
   const cLayer = F.g(root, { class: 'hh-cancer' });
@@ -620,6 +678,8 @@ function build(root, L, G) {
   // ---- the cancer cell: alive (mostly its own round fragments, three squares), dying, remains
   const C = G.C, DN = D.near;
   const aliveG = F.g(cLayer, { class: 'hh-alive' });
+  // its halo, under it: it shrinks and fades with the living cell
+  F.el('circle', { cx: C.x, cy: C.y, r: fx(C.r * HALO.r), fill: HALO.ink, opacity: HALO.alpha, filter: `url(#${haloId})`, class: 'hh-halo' }, aliveG);
   // the subject a step lighter than a platform cell, so that on the deep ground it leads the sand cells
   const cc = lift(cancer(aliveG, C.x, C.y, C.r, C.seed, C.nuc), 0.11, 1);
   const cPins = G.cPins.map(([a, kind]) => { const [px, py, nd] = cc.edge(a, 0.4); return holder(aliveG, { x: px, y: py, ang: nd, D: DN, kind }); });
@@ -658,7 +718,7 @@ function build(root, L, G) {
 
   // ---- the ring round the contact (cream: on this ground the T cell's own line would vanish)
   const ringAt = cPins[G.cPins.findIndex(([a]) => a === G.dock)].head;
-  const ring = F.recognition(front, { x: ringAt[0], y: ringAt[1], r: DN.ring, line: RING_INK, lw: Math.max(1.8, G.near.u * 0.27), chip: false });
+  const ring = F.recognition(front, { x: ringAt[0], y: ringAt[1], r: DN.ring, line: RING_INK, lw: Math.max(1.8, G.near.u * 0.17), chip: false });
 
   // planes
   toward(layer.far, night, PLANE_T.far, { keep: 0.12 });
@@ -666,8 +726,9 @@ function build(root, L, G) {
   toward(layer.mid, night, PLANE_T.mid, { hue: 0.45 });
   toward(tLayer.mid, night, PLANE_T.mid, { hue: 0.45 });
   toward(layer.near, night, 0.08, { hue: 0 });
-  for (const c of Object.values(cells)) if (c.plane === 'near' && c !== cells.C) toward(c.grp, night, QUIET.cell, { hue: 0 });
-  for (const [id, t] of Object.entries(T)) if (id !== 'T1' && t.spec.plane === 'near') toward(t.rig.grp, night, QUIET.t, { hue: 0.3, skip: '.hh-tcr' });
+  const [pairCell, pairT] = G.pair;
+  for (const [id, c] of Object.entries(cells)) if (c.plane === 'near' && id !== 'C') toward(c.grp, night, id === pairCell ? QUIET.pair.cell : QUIET.cell, { hue: 0 });
+  for (const [id, t] of Object.entries(T)) if (id !== 'T1' && t.spec.plane === 'near') toward(t.rig.grp, night, id === pairT ? QUIET.pair.t : QUIET.t, { hue: 0.3, skip: '.hh-tcr' });
 
   const scene = { L, G, cells, pins, C, cc, cPins, deadPins, dead, aliveG, dyingG, remG, T, ring, ringAt, D, words };
   scene.names = names(scene);
@@ -681,18 +742,18 @@ function plum(node) {
 }
 
 // ---------------------------------------------------------------- poses
-/** a pose spec resolved to { x, y, pol, dk, flat, on, ang, reach } for T cell `id` */
+/** a pose spec resolved to { x, y, pol, dk, flat, on, ang, reach } for T cell `id` (reach: where its cup's base stands, seated or on a bead) */
 function resolve(S, id, spec) {
   const t = S.T[id], D = t.D, rt = t.pl.rt, front = t.rig.front;
-  if (spec.at) return { x: spec.at[0], y: spec.at[1], pol: spec.pol, dk: 0, flat: 0, close: 0 };
+  if (spec.at) return { x: spec.at[0], y: spec.at[1], pol: spec.pol, dk: 0, flat: 0 };
   if (spec.off) {
     const base = resolve(S, id, { on: spec.off, ang: spec.ang, mode: 'fit' });
     const n = (base.pol + 180) * D2R, b = rt * spec.back, [sx, sy] = spec.side ?? [0, 0];
-    return { x: base.x + Math.cos(n) * b + sx, y: base.y + Math.sin(n) * b + sy, pol: spec.pol, dk: 0, flat: 0, close: 0 };
+    return { x: base.x + Math.cos(n) * b + sx, y: base.y + Math.sin(n) * b + sy, pol: spec.pol, dk: 0, flat: 0 };
   }
-  if (spec.mode === 'flat') { const f = t.flat; return { x: f.x, y: f.y, pol: f.pol, dk: 1, flat: 1, close: 1, len: f.len, on: spec.on, ang: spec.ang }; }
-  const fit = spec.mode === 'fit', reach = fit ? D.cupFit : D.cupOff;
-  return { ...dockAt(S, spec.on, spec.ang, reach, t.pl.tLen, front), dk: 1, flat: 0, close: fit ? 1 : 0, on: spec.on, ang: spec.ang, reach };
+  if (spec.mode === 'flat') { const f = t.flat; return { x: f.x, y: f.y, pol: f.pol, dk: 1, flat: 1, len: f.len, on: spec.on, ang: spec.ang }; }
+  const reach = spec.mode === 'fit' ? D.cupFit : D.cupOff;
+  return { ...dockAt(S, spec.on, spec.ang, reach, t.pl.tLen, front), dk: 1, flat: 0, on: spec.on, ang: spec.ang, reach };
 }
 function dockAt(S, on, ang, reach, tLen, front) {
   const [px, py, nd] = S.cells[on].edge(ang, 0.4), d = reach + tLen + front - 0.6;
@@ -709,9 +770,9 @@ function poseAt(S, id, t) {
   const a = resolve(S, id, A), b = resolve(S, id, B);
   if (a.on && a.on === b.on && !a.flat && !b.flat) {
     const tt = S.T[id];
-    return { ...dockAt(S, a.on, lerpAng(a.ang, b.ang, u), lerp(a.reach, b.reach, u), tt.pl.tLen, tt.rig.front), dk: 1, flat: 0, close: lerp(a.close, b.close, u) };
+    return { ...dockAt(S, a.on, lerpAng(a.ang, b.ang, u), lerp(a.reach, b.reach, u), tt.pl.tLen, tt.rig.front), dk: 1, flat: 0 };
   }
-  return { x: lerp(a.x, b.x, u), y: lerp(a.y, b.y, u), pol: lerpAng(a.pol, b.pol, u), dk: lerp(a.dk, b.dk, u), flat: lerp(a.flat, b.flat, u), close: lerp(a.close, b.close, u), len: lerp(a.len ?? 1, b.len ?? 1, u) };
+  return { x: lerp(a.x, b.x, u), y: lerp(a.y, b.y, u), pol: lerpAng(a.pol, b.pol, u), dk: lerp(a.dk, b.dk, u), flat: lerp(a.flat, b.flat, u), len: lerp(a.len ?? 1, b.len ?? 1, u) };
 }
 /** a value keyed in time: [[t, v], ...], eased between keys */
 function keyed(keys, t) {
