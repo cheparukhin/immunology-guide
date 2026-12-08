@@ -201,4 +201,4 @@ The three priorities broadly hold, but no finding reaches high severity on check
 
 ## Edit
 
-This chapter has not been edited. Its editor, on Claude Opus 5.5, was stopped by the model's safeguards before it changed anything, and the task was not retried on another model. The findings above and their verdicts stand as the list of what to change.
+This chapter has not been edited. Two editors, on Claude Opus 5.5 and then on Claude Fable 5.2, were each stopped by the model's safeguards before changing anything. The findings above and their verdicts stand as the list of what to change.

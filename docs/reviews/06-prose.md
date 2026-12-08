@@ -213,4 +213,30 @@ The three priorities are real in substance but overrated: 'hits' is a low-severi
 
 ## Edit
 
-This chapter has not been edited. Its editor, on Claude Opus 5.5, was stopped by the model's safeguards before it changed anything, and the task was not retried on another model. The findings above and their verdicts stand as the list of what to change.
+The chapter was edited from the findings above as the Verification section ruled on them: 14 applied, 2 applied another way, 1 left as they were. The edit was then checked against the chapter's earlier text for added, lost or altered facts, read against the other chapters, and compared with the earlier text by blind judges. How that was done, and the result, is in [PROSE-REVIEW-NEON.md](../aggregate/PROSE-REVIEW-NEON.md).
+
+| Finding | Outcome | What changed |
+|---|---|---|
+| C06-01 | applied | 'such hits' became 'such drivers' in Evolution inside the body; clonal-evolution caption 7 now 'several rare drivers must arise in the same lineage'. |
+| C06-02 | applied | Frameshift paragraph rewritten: three-base reading frame explained, 'frameshift mutation' named and marked, protein stretch separated from peptides cut from it, 'enriched' replaced; 'usually', 'degrades', [^24] kept. |
+| C06-03 | applied | Trunk now 'the mutations already present in the cell that founds the cancer, including the drivers accumulated on the way'; branches 'arise later, as the cancer grows'. |
+| C06-04 | applied | TMB sentence: 'is called tumor mutational burden'; 'TMB differs about 150-fold between typical tumors of different kinds'. Optional parts too: 'a high TMB' as biomarker; 'clonal neoantigens' twice in the McGranahan paragraph. |
+| C06-05 | applied | Altered self: split the 58-word sentence after 'permit an attack'. 'Tumor antigen' and 'signal 2' left as the note allows. |
+| C06-06 | applied | Takeaway 6 only: 'broken DNA repair (MSI-high)' became 'broken mismatch repair (MSI-high)'. First-use form in the main text untouched. |
+| C06-07 | applied | Cancer-testis paragraph: 'engineered T cells, which are given a chosen receptor'; 'aimed at them' became 'aimed at these antigens' to keep the antecedent clear. |
+| C06-08 | applied | HLA-C*08:02 sentence split in two: allele named first, 'version' and 'class I gene' each once, frequency in its own sentence; [^22] on both. |
+| C06-09 | applied another way | Only the confirmed part: 'coding DNA' became 'protein-coding DNA, which at about 30 million bases is a small fraction of the genome' (Ch 1 box's wording, not '1%'). 'Silent' and 'primed' left. |
+| C06-10 | left as it was | Rejected in verification: checkpoint inhibitors were named in Chapter 5. |
+| C06-11 | applied another way | TMB chart caption: '(TCGA)' paired with The Cancer Genome Atlas. Exact method names (whole-exome sequencing, cBioPortal, mutation calls) kept, as the note says they belong there. |
+| C06-12 | applied | Takeaway 4 now ends 'No kind is at once tumor-specific, shared between patients and carried by most cancers', restoring the third property. |
+| C06-13 | applied | 'Weakened' became 'deleted or restrained' (Ch 5's terms) in the tumor-associated antigens paragraph and in target-map caption 4. |
+| C06-14 | applied | Per the note: dropped 'recognized' from takeaway 3; 'provisionally added' in the main text unchanged. No claim about later acceptance added. |
+| C06-15 | applied | 'six or so' became 'up to six' (hurdle 3); 'lost the chromosome copy' (Rosenberg case); quiz distractor now 'passenger mutations, never drivers like KRAS G12D'. |
+| C06-16 | applied | A society of cells: added '(epithelia)' after 'the sheets'. Sentence not split. |
+| C06-17 | applied | Hurdle 5: 'a receptor that fits, and the T cell carrying it must be primed'. KRAS sentence: second 'it' became 'that mutation'. |
+
+Changes that involve other chapters, from the arc review ([arc-prose.md](arc-prose.md)) and the supervisor's instructions:
+
+- **A-01** (applied). Frameshift tied to the three-base reading frame in the paragraph itself; the Chapter 1 pointer now sits on 'read three bases at a time, as codons' only.
+- **2** (applied). No Go-deeper box renamed.
+- **3** (applied). Chapter 10 not opened or searched; the engineered-T-cell gloss (C06-07) judged from Chapters 1 to 5, where the term appears only in boxes.

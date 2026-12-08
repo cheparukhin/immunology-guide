@@ -328,11 +328,11 @@ Of 20 findings checked, 9 are confirmed, 10 partly true and 1 rejected.
 
 ## Edit
 
-The arc findings were carried out through the edits of the chapters they touch. Each chapter's review file says what was changed; how the edit was checked and judged is in [PROSE-REVIEW-NEON.md](../aggregate/PROSE-REVIEW-NEON.md). Chapters 6, 10 and 11 have not been edited, so the parts that fall to them are open.
+The arc findings were carried out through the edits of the chapters they touch. Each chapter's review file says what was changed; how the edit was checked and judged is in [PROSE-REVIEW-NEON.md](../aggregate/PROSE-REVIEW-NEON.md). Chapters 10 and 11 have not been edited, so the parts that fall to them are open.
 
 | Finding | Outcome |
 |---|---|
-| A-01 | Chapter 12's two pointers now say that they lead to boxes in Chapters 2 and 7. Open: the frameshift pointer in Chapter 6 and the gloss of trained immunity in Chapter 11. |
+| A-01 | Chapter 12's two pointers now say that they lead to boxes in Chapters 2 and 7. Chapter 6 explains the shifted reading frame where it names frameshifts, and its pointer to Chapter 1 covers only what that chapter's main text says. Open: the gloss of trained immunity in Chapter 11. |
 | A-02 | Chapter 8's main text now defines overall survival, progression-free survival and surrogate endpoints, and names recurrence-free survival, event-free survival and pathologic response. Chapter 12 glosses "surrogate" where it uses it. Open: Chapter 11's pointer can now simply name Chapter 8. |
 | A-03 | The three pointers in Chapters 2, 3 and 5 now promise only what their targets deliver, and say where the target is a box. |
 | A-04 | Rejected; nothing changed. |
