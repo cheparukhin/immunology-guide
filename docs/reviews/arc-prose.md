@@ -332,15 +332,15 @@ The arc findings were carried out through the edits of the chapters they touch. 
 
 | Finding | Outcome |
 |---|---|
-| A-01 | Chapter 12's two pointers now say that they lead to boxes in Chapters 2 and 7. Chapter 6 explains the shifted reading frame where it names frameshifts, and its pointer to Chapter 1 covers only what that chapter's main text says. Open: the gloss of trained immunity in Chapter 11. |
-| A-02 | Chapter 8's main text now defines overall survival, progression-free survival and surrogate endpoints, and names recurrence-free survival, event-free survival and pathologic response. Chapter 12 glosses "surrogate" where it uses it. Open: Chapter 11's pointer can now simply name Chapter 8. |
+| A-01 | Chapter 12's two pointers now say that they lead to boxes in Chapters 2 and 7. Chapter 6 explains the shifted reading frame where it names frameshifts, and its pointer to Chapter 1 covers only what that chapter's main text says. Chapter 11 glosses trained immunity where it names it, and its pointer says that it leads to a box in Chapter 2. |
+| A-02 | Chapter 8's main text now defines overall survival, progression-free survival and surrogate endpoints, and names recurrence-free survival, event-free survival and pathologic response. Chapter 12 glosses "surrogate" where it uses it. Chapter 11's pointer now names Chapter 8, and its main text glosses recurrence-free survival where it first uses the term. |
 | A-03 | The three pointers in Chapters 2, 3 and 5 now promise only what their targets deliver, and say where the target is a box. |
 | A-04 | Rejected; nothing changed. |
 | A-05 | Chapter 7 says what "myeloid" means; Chapter 9 recalls that leukemia, lymphoma and myeloma are blood cancers. Nothing else was needed. |
 | A-06 | Left as it is. A pointer from Chapter 8 to the interlude was tried and taken out after a blind judge preferred the text without it. |
 | A-07 | Nothing changed. |
 | A-08 | Chapter 7's closing paragraph links the interlude. The interlude's ending stays. |
-| A-09 | Chapters 8 and 9 each say where their drugs act on the cycle. Open: Chapters 10 and 11. |
+| A-09 | Chapters 8, 9 and 11 each say where their treatments act on the cycle. Open: Chapter 10. |
 | A-10 | Nothing changed. |
 | A-11 | Chapter 7 tells the two senses of "inflamed" apart where the label is introduced. |
 | A-12 | Chapter 2 spells out MHC at first use and glosses cGAS–STING in its main text; Chapter 7 ties its STING passage to Chapter 2. PD-L1 stays in Chapter 2. |

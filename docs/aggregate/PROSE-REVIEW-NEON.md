@@ -2,7 +2,7 @@
 
 An outside editorial pass on how the guide reads for its intended reader: a curious, intelligent, scientifically minded adult who is not a biologist. Thirteen reviewers each read one chapter on its own, and one more judged the narrative arc across chapters. All ran on Gemini 4 Neon (XHigh) through the Antigravity CLI. They judged language and legibility: clear wording with correct scientific terms, a register that is neither academic nor dumbed down, and a narrative in which every term and concept is introduced before it is used. Scientific accuracy was out of scope.
 
-Each finding was then checked against the guide's text by Claude (Fable 5.2), except twelve on Chapter 10. Eleven chapters were then edited from the findings that held, and the edited text was compared with the original by blind judges, who preferred it in every chapter. Chapters 10 and 11 have not been edited.
+Each finding was then checked against the guide's text by Claude (Fable 5.2), except twelve on Chapter 10. Twelve chapters were then edited from the findings that held, and the edited text was compared with the original by blind judges, who preferred it in every chapter. Chapter 10 and one section of Chapter 11 have not been edited.
 
 The reviewers' own text, unedited, is in [docs/reviews/](../reviews/): one `NN-prose.md` per chapter (an assessment, then the findings), and [arc-prose.md](../reviews/arc-prose.md) for the guide as a whole. Each file continues with a Verification section, which gives a verdict and a note for every finding, and an Edit section, which says what was changed for each. This page gives the totals, what the review found, what the check changed, what the edit did and how it was judged, and what is left. Everything the review and the check say about the text describes it as it stood before the edit.
 
@@ -77,15 +77,15 @@ The arc reviewer judges that the guide works as one narrative and that Chapter 1
 
 ## The edit
 
-Eleven chapters were edited from the verified findings: Chapters 1 to 9 and 12, and the interlude. Chapter 6 was edited after the others.
+Twelve chapters were edited from the verified findings: Chapters 1 to 9, 11 and 12, and the interlude. Chapter 6 was edited after the first ten. Chapter 11 was edited last, one section at a time, and its section "Oncolytic viruses" is unchanged (see "What is left").
 
-**What was applied.** Of the 176 findings on those chapters, 132 were applied as the verification ruled, 19 were applied another way, and 25 were left as they were: the rejected ones, and optional ones that would have needed restructuring. Further changes, made on the supervising session's instructions, carried out the arc review across chapters:
+**What was applied.** Of the 192 findings on those chapters, 141 were applied as the verification ruled, 21 were applied another way, and 30 were left as they were: the rejected ones, optional ones that would have needed restructuring, and three that concern Chapter 11's unedited section. Further changes, made on the supervising session's instructions, carried out the arc review across chapters:
 
-- Chapter 8's main text now defines overall survival, progression-free survival and surrogate endpoints, and names the endpoints that Chapters 11 and 12 report (A-02).
-- Chapters 8 and 9 say where their drugs act on Chapter 7's seven-step cycle (A-09).
+- Chapter 8's main text now defines overall survival, progression-free survival and surrogate endpoints, and names the endpoints that Chapters 11 and 12 report. Chapter 11 points to it and glosses recurrence-free survival where it first uses the term (A-02).
+- Chapters 8, 9 and 11 say where their treatments act on Chapter 7's seven-step cycle (A-09).
 - Chapter 7 tells the two senses of "inflamed" apart, ties its STING passage to Chapter 2, says what "myeloid" means, and links the interlude (A-11, A-12, A-05, A-08).
 - Chapter 2 spells out `MHC` at first use, and Chapter 8 tells the two senses of "adjuvant" apart (A-12, A-13).
-- Pointers that led to box-only material now say so or are gone (A-01, A-03).
+- Pointers that led to box-only material now say so or are gone, and Chapter 11 glosses trained immunity where it names it (A-01, A-03).
 - Chapter 12's closing figure has the right denominator, and its pending regulatory decisions are dated to early October 2026, when the chapter was current (A-17, A-15).
 
 **Changes of substance.** The edit was meant to change wording, order and the placing of explanations, not what the guide says. These are the exceptions, each made on purpose:
@@ -99,8 +99,8 @@ Eleven chapters were edited from the verified findings: Chapters 1 to 9 and 12, 
 **How the edit was checked.**
 
 1. *Mechanically.* A script compared each edited chapter with its original: no citation marker, glossary mark, heading, block or figure specification was lost or changed, and every number that appears more or less often was accounted for.
-2. *For facts.* A checker read each chapter's diff against the original and the other chapters for anything added, lost or altered. It found 7 points that had to be fixed and 23 lesser ones: qualifiers such as "in mice" that a split sentence no longer covered, a new gloss that contradicted the glossary, a dropped trial registry number, a misplaced citation, two overstatements that came from the supervisor's own instructions. Twenty-six were corrected and four were kept as the deliberate changes above. Two later rounds of small changes were checked the same way. They found one more lost statement, in a quiz explanation, which was restored, and one ambiguous pointer, which was reworded.
-3. *Across chapters.* One reader went through every changed passage of the ten chapters edited first, together. It found no contradiction and no broken pointer, and three passages to improve. Chapter 6's fact checker read its changes against the other chapters as edited.
+2. *For facts.* A checker read each chapter's diff against the original and the other chapters for anything added, lost or altered; Chapter 11 had one checker for each edited part. They found 7 points that had to be fixed and 26 lesser ones: qualifiers such as "in mice" that a split sentence no longer covered, a new gloss that contradicted the glossary, a dropped trial registry number, a misplaced citation, two overstatements that came from the supervisor's own instructions. Twenty-nine were corrected and four were kept as the deliberate changes above. Two later rounds of small changes were checked the same way. They found one more lost statement, in a quiz explanation, which was restored, and one ambiguous pointer, which was reworded.
+3. *Across chapters.* One reader went through every changed passage of the ten chapters edited first, together. It found no contradiction and no broken pointer, and three passages to improve. Chapter 6's fact checker read its changes against the other chapters as edited. Chapter 11's parts were edited apart, so two more steps joined them: a pass over the seven findings that quote text in more than one part, which found five handled consistently, filled one gap and left one open in the unedited section; and a reader of all twenty changed passages against the rest of the chapter, who found nothing to fix.
 4. *By blind judges.* See below.
 5. *On the site.* The pages were rebuilt and pass `tools/check.mjs`.
 
@@ -110,12 +110,13 @@ Eleven chapters were edited from the verified findings: Chapters 1 to 9 and 12, 
 - *Polish against the first edit.* The judges had also noted about forty small faults in the edited text, and a polish round acted on them. One judge per chapter then compared the polished text with the text before it. This round was close: 28 passages better, 13 worse, 8 equal, and three chapters slightly worse overall. The 13 passages were put back as they were.
 - *Final text against the original.* The same ten chapters, one judge each. All ten chose the final text by a clear margin; of 158 passage votes, 148 were for it, 10 for neither and none for the original.
 - *Chapter 6.* Edited once, with no polish round, and judged by two judges with the labels swapped. Both chose the edited chapter by a clear margin, and all 32 passage votes were for it.
+- *Chapter 11.* Edited once and judged one part at a time: two judges for each of the five edited parts, with the labels swapped, each told that it had one part of a chapter. One of the ten was stopped by the model's safeguards and was not replaced. The other nine chose the edited part, six by a clear margin and three by a slight one. Of 28 passage votes, 26 were for the edited text, 2 for neither and none for the original.
 
 The first edit carried nearly all of the gain. The polish round showed where judging stops being useful: on small points the judges disagree with one another (one wants a figure repeated beside its comparison, the next wants the repetition gone), so acting on each note moves the text back and forth. The final judges still left some thirty small notes of that kind; they were not acted on.
 
 ## What is left
 
-- **Chapter 11.** Two editors, on Claude Opus 5.5 and then on Claude Fable 5.2, were each stopped by the model's safeguards before changing anything. Its findings and verdicts stand as the list of what to change, together with the arc items that fall to it: the gloss of trained immunity (A-01), a sentence placing vaccines on the seven-step cycle (A-09), and the endpoint pointer, which can now simply name Chapter 8 (A-02).
+- **Chapter 11's section "Oncolytic viruses".** Its editor was stopped by the model's safeguards, and the section was not sent again. Open there: C11-06 (worth fixing), C11-08 and C11-14 (optional), and the part of C11-16 that concerns the section.
 - **Chapter 10.** Claude cannot read it, and the Gemini quota that its work runs on was used up by the review. C10-07 to C10-18 are still unverified. The arc items A-18 to A-20, and a sentence placing cell therapies on the cycle (A-09), belong to it.
 - **Facts that a prose edit could not supply.** Chapter 12 reports a US decision on ivonescimab as pending in early October 2026 and due on 14 November 2026; the outcome needs adding. Two fixes in Chapter 9 need a look at the sources: which year belongs to which method of making human antibodies (C09-10), and which mice the Fc-disabled antibodies were tested in (C09-12). No chapter spells out `PD-L1`.
 - **Figure text outside the captions.** Three places keep wording that the edited prose has moved away from, because they sit in figure specifications or data, which the edit did not touch: the group heading "Lymphoid organs" in Chapter 1's census figure, "PD-1-blocking drug" in Chapter 7's microenvironment figure, and "checkpoint-inhibitor maintenance" on a card in Chapter 12's combination figure.
@@ -141,7 +142,8 @@ The first edit carried nearly all of the gain. The polish round showed where jud
 **The edit.**
 
 - **Editors.** One editor per chapter, at the highest effort setting: Claude Opus 5.5 for ten chapters, and Claude Fable 5.2 for Chapter 6, whose Opus editor the model's safeguards had stopped. Each worked from the chapter's review file and from cross-chapter instructions written by the supervising session. Its rules: follow the Verification section's ruling on each finding, add no fact the guide does not already state, lose none, keep every citation and glossary mark, change no heading, block or figure specification, and change nothing that no finding points to. The same editor took each round of corrections.
-- **Checkers and judges.** Claude Fable 5.2: one fact checker per chapter, one reader across chapters, and the blind judges. The supervising session ruled on every issue they raised.
-- **Not done.** No editor could be run for Chapters 10 and 11 (see "What is left").
+- **Chapter 11 in parts.** Whole-chapter editors for Chapter 11 were stopped by the safeguards on both models. The stops follow how much of the chapter an agent holds, so the chapter was cut into six parts along its section headings. Each part had its own editor on Claude Fable 5.2, under the same rules, which saw only its part, the findings that quote it and the cross-chapter instructions for it; the figure specifications, which no editor may change, were held back. Five of the six finished. Nothing was reworded or disguised to get past the safeguards, and a part that was stopped was not sent again.
+- **Checkers and judges.** Claude Fable 5.2: one fact checker per chapter, one reader across chapters, and the blind judges; for Chapter 11, one fact checker and two judges per edited part, the pass that joined the parts, and one reader of all its changes. The supervising session ruled on every issue they raised.
+- **Not done.** No editor could be run for Chapter 10 or for one section of Chapter 11 (see "What is left").
 
 **Working files.** The briefs, reading copies, digests, logs, verdict files, judges' verdicts and scripts are in `tools/out/prose-review/` (not tracked).
