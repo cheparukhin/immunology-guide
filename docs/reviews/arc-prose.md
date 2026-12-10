@@ -328,7 +328,7 @@ Of 20 findings checked, 9 are confirmed, 10 partly true and 1 rejected.
 
 ## Edit
 
-The arc findings were carried out through the edits of the chapters they touch. Each chapter's review file says what was changed; how the edit was checked and judged is in [PROSE-REVIEW-NEON.md](../aggregate/PROSE-REVIEW-NEON.md). Chapters 10 and 11 have not been edited, so the parts that fall to them are open.
+The arc findings were carried out through the edits of the chapters they touch. Each chapter's review file says what was changed; how the edit was checked and judged is in [PROSE-REVIEW-NEON.md](../aggregate/PROSE-REVIEW-NEON.md).
 
 | Finding | Outcome |
 |---|---|
@@ -340,7 +340,7 @@ The arc findings were carried out through the edits of the chapters they touch. 
 | A-06 | Left as it is. A pointer from Chapter 8 to the interlude was tried and taken out after a blind judge preferred the text without it. |
 | A-07 | Nothing changed. |
 | A-08 | Chapter 7's closing paragraph links the interlude. The interlude's ending stays. |
-| A-09 | Chapters 8, 9 and 11 each say where their treatments act on the cycle. Open: Chapter 10. |
+| A-09 | Chapters 8, 9, 10 and 11 each say where their treatments act on the cycle. |
 | A-10 | Nothing changed. |
 | A-11 | Chapter 7 tells the two senses of "inflamed" apart where the label is introduced. |
 | A-12 | Chapter 2 spells out MHC at first use and glosses cGAS–STING in its main text; Chapter 7 ties its STING passage to Chapter 2. PD-L1 stays in Chapter 2. |
@@ -349,4 +349,4 @@ The arc findings were carried out through the edits of the chapters they touch. 
 | A-15 | Chapter 12's pending decisions are dated to early October 2026. Company-reported results and their dates stay throughout. |
 | A-16 | Chapter 12 ties "cold" to Chapter 7's desert and excluded tumors. |
 | A-17 | Chapter 12's closing sentence gives one in five for all people with advanced cancer. |
-| A-18 to A-20 | Open: Chapter 10. |
+| A-18 to A-20 | Applied in Chapter 10's edit, which Gemini 4 Neon made; what changed is in the Edit section of [10-prose.md](10-prose.md). |

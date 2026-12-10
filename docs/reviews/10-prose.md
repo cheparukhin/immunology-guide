@@ -211,4 +211,34 @@ Of 18 findings checked, 11 are confirmed, 7 partly true and 0 rejected.
 
 ## Edit
 
-This chapter has not been edited. Claude's safeguards stop it from reading Chapter 10, so its edit has to run through another model. The findings above and their verdicts stand as the list of what to change.
+The chapter was edited from the findings above as the Verification section ruled on them: 10 applied, 4 applied another way, 4 left as they were. The chapter was edited by Gemini 4 Neon in a chat session, because Claude's safeguards stop it from reading this chapter. Gemini worked from the same brief as the other chapters' editors and returned exact find-and-replace pairs, which a script applied and checked. The edit was then checked against the chapter's earlier text for added, lost or altered facts, and compared with the earlier text by two blind judges, all in separate Gemini chat sessions. No Claude model read the chapter or the edit. How that was done, and the result, is in [PROSE-REVIEW-NEON.md](../aggregate/PROSE-REVIEW-NEON.md).
+
+| Finding | Outcome | What changed |
+|---|---|---|
+| C10-01 | applied | Paired long and short drug names in `The generations` box, `Three weeks at best`, and `Three things` box. |
+| C10-02 | applied | Bridged MHC to HLA in `Two other ways to arm a T cell` and aligned MHC/HLA wording in its comparison table. |
+| C10-03 | applied another way | Added the chromosomal-insertion explanation in `Toxicity`; left `boxed warning` unglossed because no definition is given. |
+| C10-04 | applied | Replaced `on accelerated terms`, `single-arm study`, and `indication` with plain terms and `accelerated approval` in `Two other ways`. |
+| C10-05 | left as it was | Explaining the trial stop and European withdrawal needs Sources 27 and 34 (not provided); cutting drops cited facts. |
+| C10-06 | applied | Moved the safety-switch sentence (with `{{apoptosis\|apoptosis}}` and `[^22]`) from the opening to the end of `Toxicity`. |
+| C10-07 | applied | Split the opening paragraph of `Three weeks at best`, explained why T cells are activated, and reused `autologous` in `Three bets`. |
+| C10-08 | applied another way | Added the mice-to-people caveat before `ch10-logic-gates` and trimmed the duplicate in `What is being tried`, avoiding `:::` edits. |
+| C10-09 | applied | Moved the liso-cel and axi-cel lymphoma label updates from `Toxicity`'s clinic box into `What the trials show`. |
+| C10-10 | applied | Rewrote the off-the-shelf opening in `Three bets on the future` to reuse `autologous` and contrast donor T cells with NK cells. |
+| C10-11 | left as it was | Adding the total patient count for the GD2-CAR glioma study in `What is being tried` requires Source 21, not provided. |
+| C10-12 | applied | Glossed `refractory` and `neurotoxicity` in `The generations` box, and glossed `IL-15` and used plain `responses` in `What is being tried`. |
+| C10-13 | applied another way | Moved the `claudin-18.2` gloss up and broadened the closing contrast in `Why solid tumors`, keeping `mesothelin` and `GD2` to lose no facts. |
+| C10-14 | applied another way | Identified Carl June as `of the Penn team` in `Toxicity` (without unverified `led`) and aligned drug names in `Three things` box. |
+| C10-15 | left as it was | Giving the CRS breakdown for the other five autoimmune patients in `CAR-T against the immune system itself` requires Source 29. |
+| C10-16 | applied | Replaced `randomized benefit`, `adverse event`, and `non-relapse death` with plain wording across `Why solid tumors`, `Two other ways`, `Three bets`, and takeaways. |
+| C10-17 | left as it was | Brief forbids renaming headings or putting headings in `find`, and other files are unavailable to check cross-chapter anchors. |
+| C10-18 | applied | Replaced `the type of lipid carrier` with `the type of tiny fatty-molecule carrier` in `Three bets on the future`. |
+
+Changes that involve other chapters, from the arc review ([arc-prose.md](arc-prose.md)) and the supervisor's instructions:
+
+- **A-18** (applied). Updated the Chapter 4 time-based filtering link in `Two other ways to arm a T cell` to note it appears in a box.
+- **A-19** (applied). Added the MHC-to-HLA reminder in `Two other ways to arm a T cell` and aligned MHC/HLA labels in the comparison table.
+- **A-20** (applied). Added an Interlude pointer to Eshhar's 1989 receptor in `An antibody's aim` and added the Chapter 7 cycle sentence.
+- **A-09** (applied). Added one cancer-immunity cycle sentence linking Chapter 7 in `Seeing without the shop window`, adjusting the next paragraph's opener.
+- **A-02** (left as it was). Chapter 10 has no pointer to Chapter 8's endpoints box and already states trial outcomes in plain language.
+- **A-15** (left as it was). All dated reports and company-announced datasets are preserved as written; no pending decision lacks a date.
