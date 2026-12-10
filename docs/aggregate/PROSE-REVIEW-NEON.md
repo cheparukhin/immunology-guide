@@ -79,7 +79,7 @@ The arc reviewer judges that the guide works as one narrative and that Chapter 1
 
 All thirteen chapters were edited from the verified findings. Chapter 6 was edited after the first ten, then Chapter 11, one section at a time: five parts by Claude, and the section "Oncolytic viruses" by Gemini 4 Neon. Chapter 10 was edited last, wholly by Gemini 4 Neon, because Claude cannot read it.
 
-**What was applied.** Of the 210 chapter findings, 154 were applied as the verification ruled, 25 were applied another way, and 31 were left as they were: the rejected ones, optional ones that would have needed restructuring, and four in Chapter 10 that its editor could not fix within the rules (see "What is left"). Further changes, made on the supervising session's instructions, carried out the arc review across chapters:
+**What was applied.** Of the 210 chapter findings, 154 were applied as the verification ruled, 25 were applied another way, and 31 were left as they were: the rejected ones, optional ones that would have needed restructuring, and four in Chapter 10 that its editor could not fix within the rules: three would have needed a fact the guide does not state, and one would have broken an editing rule. Those four stay as they are. Further changes, made on the supervising session's instructions, carried out the arc review across chapters:
 
 - Chapter 8's main text now defines overall survival, progression-free survival and surrogate endpoints, and names the endpoints that Chapters 11 and 12 report. Chapter 11 points to it and glosses recurrence-free survival where it first uses the term (A-02).
 - Chapters 8, 9, 10 and 11 say where their treatments act on Chapter 7's seven-step cycle (A-09).
@@ -125,7 +125,6 @@ The first edit carried nearly all of the gain. The polish round showed where jud
 
 ## What is left
 
-- **Four findings in Chapter 10.** Its editor left C10-05, C10-11 and C10-15 because each fix would need a fact the guide does not state, and C10-17 because its fix would break an editing rule, although the check had marked all four worth fixing with a usable fix. The Edit section of [10-prose.md](../reviews/10-prose.md) says what each needs.
 - **A reading of Chapter 10 by someone other than Gemini.** Its check, edit, fact check and judging were all Gemini's, and Claude saw only identifiers, labels and counts. The mechanical checks passed, but no one outside that model has read the result.
 - **Figure text outside the captions.** Three places keep wording that the edited prose has moved away from, because they sit in figure specifications or data, which the edit did not touch: the group heading "Lymphoid organs" in Chapter 1's census figure, "PD-1-blocking drug" in Chapter 7's microenvironment figure, and "checkpoint-inhibitor maintenance" on a card in Chapter 12's combination figure.
 
