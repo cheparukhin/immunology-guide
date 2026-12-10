@@ -367,7 +367,7 @@ Some mutations recur across thousands of patients, notably a handful in the {{on
 
 ## Oncolytic viruses
 
-Every approach so far requires knowing the target in advance. An {{oncolytic-virus|oncolytic virus}}, literally a cancer-dissolving virus, avoids that requirement by turning the tumor into its own vaccine.
+Every vaccine so far, BCG aside, requires knowing the target in advance. An {{oncolytic-virus|oncolytic virus}}, literally a cancer-dissolving virus, avoids that requirement by turning the tumor into its own vaccine.
 
 Healthy cells resist viruses with a type I {{interferon|interferon}} response ([Chapter 2](02-innate.html)): an infected cell shuts down protein synthesis and releases interferon, which puts neighboring cells into an antiviral state. Many cancer cells carry defects in this pathway. Engineers therefore delete the viral genes that counter it, so the attenuated (weakened) virus is shut down in healthy cells but still replicates in cancer cells whose interferon response is defective.[^24]
 
@@ -377,7 +377,7 @@ The first oncolytic virus licensed by the FDA and the European Medicines Agency,
 
 In its pivotal trial, 16% of patients had a durable response, meaning their tumors shrank substantially and stayed that way for at least six months, versus 2% with GM-CSF injections alone.[^26] Of the injected lesions, 64% shrank by at least half. Uninjected lesions, whose shrinkage points to a systemic immune response, did so less often: 34% of those in the skin and lymph nodes and 15% of those in internal organs, a real but modest effect.[^27] Adding T-VEC to pembrolizumab improved neither progression-free nor overall survival in a 692-patient trial.[^28]
 
-In August 2026, the FDA granted {{accelerated-approval|accelerated approval}} (provisional, pending proof of benefit) to a newer herpes-based virus, vusolimogene oderparepvec (RP1; Tudriqev), given with the checkpoint inhibitor nivolumab (Opdivo) for melanoma that had stopped responding to anti-PD-1 drugs. The FDA's analysis of its single-arm trial, IGNYTE, counted only the 91 patients with at least one uninjected lesion, in whom an effect beyond the injected tumors could show; their overall {{objective-response-rate|response rate}} was 24%.[^29] The investigators' published report, covering all 140 patients enrolled, gives 33%.[^48]
+In August 2026, the FDA granted {{accelerated-approval|accelerated approval}} (provisional, pending proof of benefit) to a newer herpes-based virus, vusolimogene oderparepvec (RP1; Tudriqev), given with the anti-PD-1 checkpoint inhibitor nivolumab (Opdivo) for melanoma that had stopped responding to anti-PD-1 drugs. The FDA's analysis of RP1's single-arm trial, IGNYTE, counted only the 91 patients with at least one uninjected lesion, in whom an effect beyond the injected tumors could show; their overall {{objective-response-rate|response rate}} was 24%.[^29] The investigators' published report, covering all 140 patients enrolled, gives 33%.[^48]
 
 :::figure ch11-oncolytic
 title: A virus that turns a tumor into a vaccine
@@ -425,7 +425,7 @@ T-VEC is herpes simplex virus type 1 with three changes.[^24][^26]
 - **Delete ICP47.** Herpes normally makes ICP47 to block {{tap-transporter|TAP}}, the transporter that supplies peptides for loading onto MHC class I. Without it, infected cells keep presenting peptides on class I, so killer T cells can still recognize them.
 - **Add GM-CSF.** Infected cells secrete this cytokine, which attracts dendritic cells and helps them mature; in situ vaccination depends on these cells.
 
-Other oncolytic viruses have been built from adenoviruses, poxviruses, reoviruses and others.[^24] Rigvir, an enterovirus that had not been genetically engineered, was registered in Latvia in 2004[^30] and withdrawn from sale there in 2019 after tests found less virus in samples than its maker declared.[^31]
+Oncolytic viruses have also been built from adenoviruses, poxviruses and reoviruses, among others.[^24] By contrast, the enterovirus Rigvir was not genetically engineered; it was registered in Latvia in 2004[^30] and withdrawn from sale there in 2019 after tests found less virus in samples than its maker declared.[^31]
 
 The main design problem is the immune response to the virus. Inflammation against the virus supplies the danger signals that alert the immune system to the dying tumor cells. But the same immunity clears the virus, sometimes before it has spread far, and antibodies against it, which many patients already carry from past cold sores and which each dose raises further, can neutralize it. An effective oncolytic virus must replicate fast enough to kill tumor cells and provoke just enough immune response to turn that killing into a vaccine.
 :::
