@@ -97,6 +97,13 @@ All thirteen chapters were edited from the verified findings. Chapter 6 was edit
 - Chapter 8 glosses two terms with definitions the guide gives nowhere else: gliomas as brain cancers, and the 18-gene signature as a score of how strongly the tumor expresses those genes (C08-14, C08-05).
 - Chapter 1's main text now counts NK cells among the lymphocytes, as the glossary does (C01-04).
 
+**Facts added from sources.** The editors could add no fact, so four that the text needed were looked up afterwards and added:
+
+- Chapter 12 reports the outcome of the US decision on ivonescimab, which the edit had left as pending: the FDA declined to approve the application as submitted, from the company's announcement of 15 November 2026 (a new source, 54).
+- Chapter 9 ties 2002 to phage display and 2006 to mice with human antibody genes, as its source 3 does (C09-10).
+- Chapter 9 says that the antibodies with disabled Fc regions failed in mice with intact Fc receptors, from the figure legends of its source 12 (C09-12).
+- Chapter 2 spells out `PD-L1` where the main text first uses it.
+
 **How the edit was checked.**
 
 1. *Mechanically.* A script compared each edited chapter with its original: no citation marker, glossary mark, heading, block or figure specification was lost or changed, and every number that appears more or less often was accounted for.
@@ -120,7 +127,6 @@ The first edit carried nearly all of the gain. The polish round showed where jud
 
 - **Four findings in Chapter 10.** Its editor left C10-05, C10-11 and C10-15 because each fix would need a fact the guide does not state, and C10-17 because its fix would break an editing rule, although the check had marked all four worth fixing with a usable fix. The Edit section of [10-prose.md](../reviews/10-prose.md) says what each needs.
 - **A reading of Chapter 10 by someone other than Gemini.** Its check, edit, fact check and judging were all Gemini's, and Claude saw only identifiers, labels and counts. The mechanical checks passed, but no one outside that model has read the result.
-- **Facts that a prose edit could not supply.** Chapter 12 reports a US decision on ivonescimab as pending in early October 2026 and due on 14 November 2026; the outcome needs adding. Two fixes in Chapter 9 need a look at the sources: which year belongs to which method of making human antibodies (C09-10), and which mice the Fc-disabled antibodies were tested in (C09-12). No chapter spells out `PD-L1`.
 - **Figure text outside the captions.** Three places keep wording that the edited prose has moved away from, because they sit in figure specifications or data, which the edit did not touch: the group heading "Lymphoid organs" in Chapter 1's census figure, "PD-1-blocking drug" in Chapter 7's microenvironment figure, and "checkpoint-inhibitor maintenance" on a card in Chapter 12's combination figure.
 
 ## How it was run

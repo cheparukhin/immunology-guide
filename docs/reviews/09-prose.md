@@ -201,9 +201,9 @@ The chapter was edited from the findings above as the Verification section ruled
 | C09-07 | applied | Kept the tebentafusp sentence, now 'a TCR-based engager (described below)'; naming box untouched, as the note rejects that part. |
 | C09-08 | applied | Expanded EGFR to epidermal growth factor receptor at first use in the Block section; VEGF and BCMA left unexpanded, as the note advises. |
 | C09-09 | applied | Opening: 'antibodies that do no damage themselves but bind the brakes', with the PD-L1 aside set off by dashes. |
-| C09-10 | applied | Phage display now explained as fragments displayed on viruses that infect bacteria (phages); 2002/2006 left unattributed (mapping not stated in the guide). |
+| C09-10 | applied | Phage display now explained as fragments displayed on viruses that infect bacteria (phages); 2002 now tied to phage display and 2006 to the mice, as source 3 states (adalimumab, phage display, 2002; panitumumab, transgenic mice, 2006). |
 | C09-11 | applied | Added 'on average' to the DAR definition; quiz stem now 'trastuzumab deruxtecan (T-DXd)'. Brand names and charge explanation untouched, per the note. |
-| C09-12 | applied | Split the Ravetch sentence so 'In these mice' no longer governs the Fc-engineered antibodies; did not name the mice they were tested in. |
+| C09-12 | applied | Split the Ravetch sentence so 'In these mice' no longer governs the Fc-engineered antibodies, which are now said to have failed 'even in mice with intact Fc receptors': Figure 4d of source 12 tests the mutant in athymic BALB/c nu/nu mice, the strain Figure 2 labels wild-type, so 'normal mice' would have been wrong. |
 | C09-13 | left as it was | Optional; no lighter subtitle keeps 'five' accurately, and the chapter itself is consistent. |
 | C09-14 | left as it was | Optional; cytotoxic granules were glossed in Chapter 5, and the gloss at the ADC is equally defensible per the note. |
 | C09-15 | applied | Field guide: 'to outlive it' now 'to beat it on survival'; 'treatment' kept. |
