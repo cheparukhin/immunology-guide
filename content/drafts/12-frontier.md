@@ -238,8 +238,8 @@ spec: |
      reported" and "not yet approved"), then ". The trial treated patients whose melanoma had been removed by surgery
      (Chapter 11)."
    Engineered killers + Anti-PD-1: "No CAR-T cell or T-cell engager is approved together with a PD-1 blocker. In
-     September 2026 the maker of tarlatamab, an engager, announced that adding it to checkpoint-inhibitor maintenance
-     lengthened survival in small-cell lung cancer (company-reported, not yet published; Chapter 9)."
+     September 2026 the maker of tarlatamab, an engager, announced that adding it to a checkpoint inhibitor given as
+     maintenance, once first-line chemotherapy is over, lengthened survival in small-cell lung cancer (company-reported, not yet published; Chapter 9)."
    Engineered killers (with anything): "They need a surface target that the cancer cells carry and vital healthy
      tissues lack. Several are approved for blood cancers, and a T-cell engager for small-cell lung cancer, a 'cold'
      tumor (Chapters 9 and 10). Getting them into other solid tumors is the hard part. One CAR-T, satri-cel, was

@@ -622,13 +622,13 @@ Some resistance comes from the same mutations that make a cell cancerous ([Chapt
 
 :::figure ch07-tme
 title: Inside the tumor microenvironment
-goal: After using this, the reader can tell inflamed, excluded and desert tumors apart by where the T cells are, and understands why a PD-1-blocking drug helps mainly when T cells are already inside the tumor.
+goal: After using this, the reader can tell inflamed, excluded and desert tumors apart by where the T cells are, and understands why an anti-PD-1 drug helps mainly when T cells are already inside the tumor.
 kind: explorer
 stage: focus
 spec: |
   A tumor in cross-section beside a panel. The section: one nest of 28 cancer cells, a stroma ring of cancer-associated fibroblasts and collagen with a blood vessel in it, two regulatory T cells, an MDSC, a tumor-associated macrophage and a dendritic cell. The panel: a loupe on the place the mechanism lives, a one-line statement, and the readout "Cancer cells destroyed" (one tile per cancer cell).
   PROFILES (Inflamed · Excluded · Desert above the stage; captions 1–3). Inflamed: ten killer T cells in the nest, each against a cancer cell; their interferon-gamma raises PD-L1 all round the cancer cells near them (their targets and a few neighbours), so PD-L1 is not confined to the contact. Excluded: the T cells sit in a thickened collagen barrier; one is inside the nest. Desert: two T cells, by the vessel. Three cancer cells display no MHC class I (no MHC at all, never empty MHC) and are no T cell's target.
-  DRUG ("Add a PD-1 blocker", then Reset; captions 4–6). Drug antibodies leave the vessel and cap PD-1 on every T cell; freed T cells kill the cancer cells they touch: 10 / 28 inflamed, 1 / 28 excluded, 0 / 28 desert. Badges: Partial response, Little response, No response. Outcomes are illustrative.
+  DRUG ("Add anti-PD-1", then Reset; captions 4–6). Drug antibodies leave the vessel and cap PD-1 on every T cell; freed T cells kill the cancer cells they touch: 10 / 28 inflamed, 1 / 28 excluded, 0 / 28 desert. Badges: Partial response, Little response, No response. Outcomes are illustrative.
   LOUPES. Inflamed: "PD-1 bound to PD-L1 is a brake. The T cell recognizes its target, but its granules mostly stay inside: few or no kills." With the drug: "Brake released: killing resumes." Excluded: "Collagen keeps the T cells out. Killer T cells pile up at the barrier; the cancer cells inside rarely meet them." With the drug: "Brakes released, barrier intact." Desert: "Almost no T cells arrived. The cancer cells may display mutated peptides, but almost no killer T cell comes to read them." With the drug: "Little for the drug to act on" (the drug: "no T cell here to bind").
   ESCAPE ROUTES (optional layer; each chip lights its cells and shows its card and a key):
   - Hiding: "Some cancer cells stop displaying MHC class I, so killer T cells cannot detect them. NK cells, which detect missing MHC class I, can still kill some of them."

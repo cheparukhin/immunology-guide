@@ -467,7 +467,7 @@ The bone marrow, lymph nodes, spleen and thymus are the lymphoid organs, where l
 
 :::figure ch01-census
 title: Where your immune cells live
-goal: After using this, the reader knows that the immune system is about 1.8 trillion cells and that most live in the bone marrow and lymphoid organs, with only ~2% in the blood. They also learn that neutrophils and T cells are the most numerous, while large macrophages dominate by weight.
+goal: After using this, the reader knows that the immune system is about 1.8 trillion cells and that most live in the bone marrow and the other lymphoid organs, with only ~2% in the blood. They also learn that neutrophils and T cells are the most numerous, while large macrophages dominate by weight.
 kind: chart
 stage: focus
 spec: |
@@ -484,7 +484,7 @@ spec: |
   1. By place (default): 10 location clusters, colored by cell group so composition is visible.
      Order: Bone marrow, Lymph nodes, Spleen, Thymus, Skin, Lungs, Gut, Liver, Elsewhere, Blood.
      Blood goes last and is set apart on a flat band, its value "only ~2%".
-     Group heads "Lymphoid organs · 39%" (Lymph nodes + Spleen + Thymus) and "Tissues · 19%".
+     Group heads "Other lymphoid organs · 39%" (Lymph nodes + Spleen + Thymus) and "Tissues · 19%".
      Each place is named left of its bar, its share at the bar's end ("Bone marrow … 40%").
   2. By type: the same 184 squares regroup into 9 bars, one per group, in descending order.
      Each is named left of its bar, with its count to two significant figures at its end ("≈ 660
@@ -519,7 +519,7 @@ spec: |
   rule 20): the state's subject deep (the cell's nucleus tone, outlined in its membrane line), the
   rest pale. Plasma cells: the B-cell tone with a diagonal hatch. Mast cells: their tone with indigo
   granules. Other cells: a neutral warm gray. The subject of each view, with nothing selected: the
-  bone marrow and lymphoid organs (place), neutrophils and T cells (type), macrophages (weight).
+  bone marrow and the other lymphoid organs (place), neutrophils and T cells (type), macrophages (weight).
 
   Each view states its finding top left. CAPTION under the chart: the caption for the active view (steps 1–3).
   Source line, always visible at the foot of the plate (12 px), including on phones: "Estimates for a

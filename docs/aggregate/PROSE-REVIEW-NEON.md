@@ -88,6 +88,7 @@ All thirteen chapters were edited from the verified findings. Chapter 6 was edit
 - Chapter 2 spells out `MHC` at first use, and Chapter 8 tells the two senses of "adjuvant" apart (A-12, A-13).
 - Pointers that led to box-only material now say so or are gone, and Chapter 11 glosses trained immunity where it names it (A-01, A-03).
 - Chapter 12's closing figure has the right denominator, and its pending regulatory decisions are dated to early October 2026, when the chapter was current (A-17, A-15).
+- Three figures were brought into line with the edited prose afterwards, since figure text other than captions was outside the editors' remit: Chapter 1's census figure heads its second group "Other lymphoid organs", now that the text counts the bone marrow among them; Chapter 7's microenvironment figure calls its drug anti-PD-1, as the chapter does; and the tarlatamab card in Chapter 12's combination figure explains maintenance as Chapter 9 does.
 
 **Changes of substance.** The edit was meant to change wording, order and the placing of explanations, not what the guide says. These are the exceptions, each made on purpose:
 
@@ -126,7 +127,6 @@ The first edit carried nearly all of the gain. The polish round showed where jud
 ## What is left
 
 - **A reading of Chapter 10 by someone other than Gemini.** Its check, edit, fact check and judging were all Gemini's, and Claude saw only identifiers, labels and counts. The mechanical checks passed, but no one outside that model has read the result.
-- **Figure text outside the captions.** Three places keep wording that the edited prose has moved away from, because they sit in figure specifications or data, which the edit did not touch: the group heading "Lymphoid organs" in Chapter 1's census figure, "PD-1-blocking drug" in Chapter 7's microenvironment figure, and "checkpoint-inhibitor maintenance" on a card in Chapter 12's combination figure.
 
 ## How it was run
 

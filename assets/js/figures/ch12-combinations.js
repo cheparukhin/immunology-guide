@@ -89,7 +89,7 @@ const CARDS = [
   { id: 'pd1-vaccine', title: 'Anti-PD-1 + Cancer vaccine', when: (s) => s.has('anti-pd1') && s.has('vaccine'),
     text: `${STATUS['mrna-vaccine'].text}. The trial treated patients whose melanoma had been removed by surgery (Chapter 11).` },
   { id: 'eng-pd1', title: 'Engineered killers + Anti-PD-1', when: (s) => s.has('engineered') && s.has('anti-pd1'),
-    text: 'No CAR-T cell or T-cell engager is approved together with a PD-1 blocker. In September 2026 the maker of tarlatamab, an engager, announced that adding it to checkpoint-inhibitor maintenance lengthened survival in small-cell lung cancer (company-reported, not yet published; Chapter 9).' },
+    text: 'No CAR-T cell or T-cell engager is approved together with a PD-1 blocker. In September 2026 the maker of tarlatamab, an engager, announced that adding it to a checkpoint inhibitor given as maintenance, once first-line chemotherapy is over, lengthened survival in small-cell lung cancer (company-reported, not yet published; Chapter 9).' },
   { id: 'engineered', title: 'Engineered killers', when: (s) => s.has('engineered'),
     text: `They need a surface target that the cancer cells carry and vital healthy tissues lack. Several are approved for blood cancers, and a T-cell engager for small-cell lung cancer, a ‘cold’ tumor (Chapters 9 and 10). Getting them into other solid tumors is the hard part. One CAR-T, satri-cel, was ${STATUS['satri-cel'].text}. CAR-T cells and most engagers need no MHC; tebentafusp, an engager for uveal melanoma, does (Chapter 9).` },
   { id: 'ido', title: 'IDO inhibitor', when: (s) => s.has('ido-inhib'),
