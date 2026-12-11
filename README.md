@@ -44,7 +44,6 @@ Writing follows `docs/STYLE.md`: plain, exact prose for an intelligent non-speci
 ## Notes
 
 - The site is deployed to GitHub Pages (https://cheparukhin.github.io/immunology-guide/) by `.github/workflows/pages.yml` on every push to `main`; only reader-facing files are published. If the public address changes, update `site.url` in `assets/data/chapters.json` and rebuild, so canonical links, social-share previews and `sitemap.xml` use it.
-- Unreleased work can be shown to a reviewer at https://cheparukhin.github.io/immunology-guide-review/, a second Pages site that `tools/publish-review.sh` fills from any branch; see `tools/README.md`.
 - Tested in Chromium and WebKit (Safari). Firefox has not been tested.
 - `tools/stage-artifact.sh <dir>` packages the site for publishing as a Claude Artifact.
 
