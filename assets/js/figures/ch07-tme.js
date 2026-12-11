@@ -6,7 +6,7 @@
 //   Profiles   Inflamed / Excluded / Desert: the same seeded tumor; T cells move, the barrier
 //              thickens, PD-L1 brakes appear all over the cancer cells near a T cell that has
 //              found its target (interferon-gamma raises PD-L1 on nearby cells).
-//   Drug       "Add a PD-1 blocker": drug antibodies leave the vessel and cap PD-1 on every T cell;
+//   Drug       "Add anti-PD-1": drug antibodies leave the vessel and cap PD-1 on every T cell;
 //              the freed T cells kill the cancer cells they touch (10 / 28, 1 / 28, 0 / 28). Reset.
 //   Escape routes (optional layer): five chips; each lights one group in the section and puts
 //              its card and a key in the panel.
@@ -272,7 +272,7 @@ export default async function mount(fig, ctx) {
   // ---- controls: drug, reset, outcome badge; captions; escape routes
   const row = h('div', { class: 'tme-row' });
   ctx.controls.append(row);
-  const drugBtn = ctx.ui.button({ label: 'Add a PD-1 blocker', parent: row, onClick: () => runDrug() });
+  const drugBtn = ctx.ui.button({ label: 'Add anti-PD-1', parent: row, onClick: () => runDrug() });
   drugBtn.el.classList.add('tme-drug');
   drugBtn.el.prepend(drugIcon());
   const resetBtn = ctx.ui.button({ label: 'Reset', icon: 'reset', variant: 'ghost', parent: row, onClick: () => reset() });
@@ -286,7 +286,7 @@ export default async function mount(fig, ctx) {
   ctx.controls.append(capBox, capLive);
   const capEls = [0, 1, 2, 3, 4, 5].map((i) => {
     const html = ctx.steps[i]?.html || '';
-    const el = h('p', { class: 'tme-cap', html: i < 3 ? html.replace(/^(\w+\.)/, '<b>$1</b>') : `<span class="k">With a PD-1 blocker · ${MODE_LABEL[MODES[i - 3]]}</span>${html}` });
+    const el = h('p', { class: 'tme-cap', html: i < 3 ? html.replace(/^(\w+\.)/, '<b>$1</b>') : `<span class="k">With anti-PD-1 · ${MODE_LABEL[MODES[i - 3]]}</span>${html}` });
     capBox.append(el);
     return el;
   });
@@ -1008,7 +1008,7 @@ export default async function mount(fig, ctx) {
   }
   function paintControls() {
     drugBtn.disabled = S.drug;
-    drugBtn.label = S.drug ? 'PD-1 blocker added' : 'Add a PD-1 blocker';
+    drugBtn.label = S.drug ? 'Anti-PD-1 added' : 'Add anti-PD-1';
     if (!drugBtn.el.querySelector('.tme-ab')) drugBtn.el.prepend(drugIcon());
     resetBtn.disabled = !S.drug;
     badgeBox.innerHTML = S.drug ? ctx.ui.badgeHTML(OUTCOME[S.mode].kind, OUTCOME[S.mode].label) : '';

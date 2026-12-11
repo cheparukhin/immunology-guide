@@ -97,7 +97,7 @@ const UNIT = {
 };
 // The one line each view's picture states (the captions carry the story).
 const FINDINGS = {
-  place: 'Four in five are in the bone marrow and lymphoid organs; 2% in blood',
+  place: 'Four in five are in bone marrow and other lymphoid organs; 2% in blood',
   type: 'Neutrophils and T cells are the most numerous',
   weight: 'Macrophages: a tenth of the cells, nearly half the weight',
 };
@@ -105,7 +105,7 @@ const FINDINGS = {
 // groups, the heaviest group.
 const LYMPHOID = 3;
 const SUBJECTS = { type: ['neutrophil', 'tcell'], weight: ['macrophage'] };
-const HEADS = [{ after: 'marrow', text: 'Lymphoid organs · 39%' }, { after: 'thymus', text: 'Tissues · 19%' }];
+const HEADS = [{ after: 'marrow', text: 'Other lymphoid organs · 39%' }, { after: 'thymus', text: 'Tissues · 19%' }];
 
 // ------------------------------------------------------------------ formatting
 /** Two significant figures, as words-friendly text: 591.8 → '590', 66.5 → '67', 8.5 → '8.5', 9.0 → '9'. */

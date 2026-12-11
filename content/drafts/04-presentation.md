@@ -44,7 +44,7 @@ A virus-infected cell makes plenty of viral protein, some of it faulty, so viral
 
 Some viruses counter this by blocking TAP or other steps of peptide loading, or by removing class I from the surface.[^9][^6] As Chapter 2 showed, missing class I is itself a signal: {{nk-cell|NK cells}} attack cells that lack it.
 
-Unlike a shop window, the class I display is not curated: it is the automatic result of degradation, transport and binding, so an infected cell cannot avoid displaying its virus. Nor can a healthy cell be implicated by mistake: viral debris on its outer surface does not enter its class I display, so killer T cells pass it by and attack the cells making the foreign protein.
+Unlike a shop window, the class I display is not curated: it is the automatic result of degradation, transport and binding, so an infected cell cannot avoid displaying its virus. Nor can a healthy cell be implicated by mistake: viral debris on its outer surface does not enter its class I display, so killer T cells pass it by and attack the cells making the foreign protein. Townsend's synthetic fragments were a laboratory exception: added to uninfected cells, they bound class I molecules already on the surface,[^2] whereas in the body class I almost always reaches the surface already loaded.[^6]
 
 :::figure ch04-mhc1-pathway
 title: The shop window
@@ -67,19 +67,19 @@ alt: A cross-section of a cell showing how it displays samples of its proteins. 
 :::
 
 :::deep-dive How class I is loaded
-**Loading from outside.** In Townsend's 1986 experiment, the added peptides bound to class I molecules already on the cell surface.[^2] Laboratories use this routinely to load cells with a chosen peptide, but in the body class I almost always reaches the surface already loaded, so the display remains almost entirely a sample of the cell's own interior.[^6]
+**Loading from outside.** Laboratories routinely load cells with a chosen peptide by adding it to them, as Townsend did in 1986, but in the body the display remains almost entirely a sample of the cell's own interior.[^6]
 
 **Ubiquitin.** Proteins bound for the proteasome are usually first marked by the attachment of a small protein called ubiquitin, which targets them for degradation.
 
-**The loading complex.** Around TAP sits the peptide-loading complex. One of its proteins, tapasin, working with calreticulin and ERp57, two proteins that assist folding throughout the ER, holds empty grooves open and favors peptides that bind tightly and dissociate slowly. An enzyme called ERAP1 trims peptides that arrive too long; it becomes active only when it binds a peptide longer than about eight or nine amino acids, so it tends to stop near the length class I prefers. Peptides that never find a groove are exported from the ER and degraded.[^6]
+**The loading complex.** Around TAP sits the peptide-loading complex. One of its proteins, tapasin, holds empty grooves open and favors peptides that bind tightly and dissociate slowly. It works with calreticulin and ERp57, two proteins that assist folding throughout the ER. An enzyme called ERAP1 trims peptides that arrive too long; it becomes active only when it binds a peptide longer than about eight or nine amino acids, so it tends to stop near the length class I prefers. Peptides that never find a groove are exported from the ER and degraded.[^6]
 
 **The immunoproteasome.** Interferons ([Chapter 2](02-innate.html)), above all IFN-γ, make cells assemble an *immunoproteasome*, a variant that cleaves at somewhat different sites and so produces a partly different set of peptides. Inflammation changes what is displayed as well as how much.[^6]
 :::
 
 :::deep-dive How viruses block class I
-The effort viruses spend disabling class I shows how much it matters. Herpes simplex virus, carried by most adults, makes a protein called ICP47 among its very first proteins, and ICP47 blocks TAP. Class I molecules then stay in the ER with empty grooves and never reach the surface, so the infected cell stops displaying new peptides on class I early in infection.[^9] Cytomegalovirus attacks the same pathway at other points, including by sending class I molecules to be degraded, and virologists have found nearly every step the cell can live without targeted by one virus or another.[^6]
+The effort viruses spend disabling class I shows how much it matters. Herpes simplex virus, carried by most adults, makes a protein called ICP47 among its very first proteins, and ICP47 blocks TAP. Class I molecules then stay in the ER with empty grooves and never reach the surface, so the infected cell stops displaying new peptides on class I early in infection.[^9] Cytomegalovirus attacks the same pathway at other points, including by sending class I molecules to be degraded, and virologists have found one virus or another targeting nearly every step the cell can live without.[^6]
 
-The cost, as described above, is that a cell without class I invites attack by NK cells. Tumors face the same trade-off, and their compromises — losing one HLA gene, or a component every class I molecule needs — are a theme of [Chapter 7](07-escape.html).
+The cost, as described above, is that a cell without class I invites attack by NK cells. Tumors face the same trade-off, and their compromises — losing one class I gene, or a component every class I molecule needs — are a theme of [Chapter 7](07-escape.html).
 :::
 
 ## Peptide plus groove
@@ -90,7 +90,7 @@ The T cells were recognizing not the virus alone but the virus *together with th
 
 Molecular structures later showed why. In 1987, Pamela Bjorkman and colleagues solved the first structure of a human class I molecule and found the groove, with something unidentified already lying in it.[^3] About a decade later, a structure of a {{tcr|T-cell receptor}} bound to its target showed it lying diagonally across the top, contacting the peptide in the middle and the walls of the groove on either side.[^5]
 
-Each T cell's single receptor specificity ([Chapter 3](03-adaptive.html)) is not for a shape but for *this peptide, in this groove*, a combination called the peptide–MHC complex; change either part and the T cell does not respond. The receptor makes this distinction through a low-affinity bond that lasts from about a second to a minute (see the box below).
+Each T cell's single receptor specificity ([Chapter 3](03-adaptive.html)) is not for a shape but for *this peptide, in this groove*, a combination called the peptide–MHC complex; change either part and the T cell does not respond. The receptor makes this distinction despite a low-affinity bond that lasts from about a second to a minute (see the box below).
 
 :::deep-dive How a weak bond makes a sharp decision
 [Chapter 1](01-cells.html) left a puzzle. A T-cell receptor binds its peptide–MHC complex a thousand to a million times more weakly than a mature antibody binds its target, and each contact lasts from about a second to about a minute.[^15] Yet T cells distinguish a foreign peptide from thousands of near-identical self peptides with high precision. Three mechanisms seem to combine.
@@ -101,7 +101,7 @@ Each T cell's single receptor specificity ([Chapter 3](03-adaptive.html)) is not
 
 **A co-receptor.** CD8 on killer T cells binds the side of the same MHC molecule while the T-cell receptor binds its top, stabilizing the contact and bringing signaling enzymes close to the receptor complex.
 
-The receptor's own antigen-binding chains have only very short tails inside the cell and cannot signal by themselves. The signal is relayed inward by {{cd3|CD3}}, a cluster of signaling chains bound to every T-cell receptor whatever its specificity; together they form the TCR–CD3 complex.[^29] Part III exploits this twice: the T-cell engagers of [Chapter 9](09-antibodies.html) bind CD3 to activate any T cell they attach to, and the CARs of [Chapter 10](10-cell-therapy.html) carry the signaling tail of one of its chains, CD3ζ.
+The receptor's own antigen-binding chains have only very short tails inside the cell and cannot signal by themselves. The signal is relayed inward by {{cd3|CD3}}, a cluster of signaling chains bound to every T-cell receptor whatever its specificity; together they form the TCR–CD3 complex.[^29] Part III exploits this twice. The T-cell engagers of [Chapter 9](09-antibodies.html), antibody-based drugs that bridge a T cell to a cancer cell, bind CD3 to activate any T cell they attach to. The CARs of [Chapter 10](10-cell-therapy.html), laboratory-made receptors given to T cells, carry the signaling tail of one of CD3's chains, CD3ζ (zeta).
 
 How the three mechanisms combine is still debated. One consequence matters later: a receptor engineered to bind far more tightly can lose its discrimination and react to the wrong targets (Chapter 10).[^15]
 :::
@@ -114,7 +114,7 @@ HLA genes are the most variable in the human genome, with a vast number of versi
 
 **Two people infected with the same virus display different fragments of it.** If a virus changes an anchor in one of its peptides, the peptide may disappear from one person's display and remain in another's.[^6] As a result, no single viral variant can escape everyone's T cells at once, even if it escapes some people's.
 
-**HLA variation also makes transplantation difficult.** A donated organ carries its donor's HLA. Across their many copies, the donor's HLA molecules hold thousands of different ordinary donor peptides, forming thousands of combined targets the recipient's T cells have never encountered, and T-cell receptors bind these much as they bind a foreign peptide in a self groove.[^43] Any single T cell is unlikely to fit any of them, but across millions of different receptors many do: around 7% of all T cells reacted in one mouse study, against roughly one in a hundred thousand for a typical viral peptide.[^12] That is why donors are matched as closely as possible, and why transplant recipients take drugs that suppress T cells.
+**HLA variation also makes transplantation difficult.** A donated organ carries its donor's HLA. Across their many copies, the donor's HLA molecules hold thousands of different ordinary donor peptides, forming thousands of combined targets the recipient's T cells have never encountered, and T-cell receptors bind these much as they bind a foreign peptide in a self groove.[^43] Any single T cell is unlikely to fit any particular one of them, but with thousands on offer, many T cells fit at least one: around 7% of all T cells reacted in one mouse study, against roughly one in a hundred thousand for a typical viral peptide.[^12] That is why donors are matched as closely as possible, and why transplant recipients take drugs that suppress T cells.
 
 **The same variation is why personalized cancer vaccines must be matched to each patient's HLA.** Predicting which fragment of a patient's mutated protein will be displayed requires knowing their HLA type ([Chapter 11](11-vaccines.html)).
 
@@ -145,7 +145,7 @@ The case became a model for genetic testing. In a randomized trial of 1,956 pati
 
 ## MHC class II
 
-Class I reports what a cell makes inside. Much of what the immune system deals with, though, was never inside a cell: bacteria in a wound, debris from a dying tumor, pollen.
+Class I reports what a cell makes inside. Much of what the immune system deals with, though, lies outside the body's cells: bacteria in a wound, debris from a dying tumor, pollen.
 
 For these there is a second display, {{mhc-class-ii|MHC class II}}, which is not on every cell. It belongs to **{{antigen-presenting-cell|professional antigen-presenting cells}}** — {{dendritic-cell|dendritic cells}}, {{macrophage|macrophages}} and {{b-cell|B cells}} — "professional" because presenting is part of their job, and because they can provide the confirmation signals described later. Some other cells start to express class II during inflammation.[^6]
 
@@ -166,7 +166,7 @@ CD8 and CD4 are {{co-receptor|co-receptors}}: molecules on the T cell's surface 
 :::deep-dive How class II is loaded
 A class II molecule is assembled in the ER alongside class I and could bind the same peptides. A placeholder protein, the **invariant chain**, blocks its groove and carries a sorting signal that sends the whole complex to the endosomes instead of straight to the surface. There, the proteases (protein-cleaving enzymes) that degrade ingested material also cleave the invariant chain down to a fragment called **CLIP**, which still occupies the groove. A dedicated exchange protein, **HLA-DM**, opens the groove, releases weakly bound peptides, and keeps doing so until a tightly binding one is in place; another molecule, HLA-DO, inhibits DM and so regulates where loading happens.[^6]
 
-Class II variants are among the strongest genetic risk factors for several autoimmune diseases, often because one groove can bind a particular peptide that others cannot. Celiac disease is the clearest case, although its peptide comes from food: HLA-DQ2 can display a chemically modified fragment of dietary gluten that activates helper T cells.[^6] Children born unable to make class II suffer overwhelming infections from infancy.[^6]
+Class II variants are among the strongest genetic risk factors for several autoimmune diseases, often because one groove can bind a particular peptide that others cannot. Celiac disease is the clearest case, although its peptide comes from food: HLA-DQ2, a class II variant, can display a chemically modified fragment of dietary gluten that activates helper T cells.[^6] Children born unable to make class II suffer overwhelming infections from infancy.[^6]
 :::
 
 :::deep-dive Limits of the two displays
@@ -194,7 +194,7 @@ A steady trickle of dendritic cells travels to the draining lymph node all the t
 
 ### Cross-presentation: how killer T cells are primed against tumors
 
-Dendritic cells display what they *take up* on class II, which helper T cells read. A killer T cell must be primed (activated for the first time) before it can attack an infected or cancerous cell, but it reads class I, which reports only on what a cell makes *inside itself*. That suffices when a virus infects the dendritic cell directly. A dendritic cell that has engulfed a dead tumor cell makes none of the tumor's proteins, so by the rules so far it cannot prime a killer T cell against the tumor.
+Dendritic cells display what they *take up* on class II, which helper T cells read. A killer T cell must be primed (activated for the first time) before it can attack an infected or cancerous cell, and priming needs the confirmation signals that dendritic cells provide and tumor cells lack. The killer T cell, however, reads class I, which reports only on what a cell makes *inside itself*. That suffices when a virus infects the dendritic cell directly. A dendritic cell that has engulfed a dead tumor cell makes none of the tumor's proteins, so by the rules so far it cannot prime a killer T cell against the tumor.
 
 In 1976, Michael Bevan injected mice with cells from a different mouse line and got a result the rules did not allow. The killer T cells that arose recognized the foreign proteins on the *host's* MHC molecules, which the injected cells did not carry, so host cells must have picked up the foreign material and displayed it on their own class I.[^21] This is **{{cross-presentation|cross-presentation}}**: certain dendritic cells route material they have taken up into the class I pathway, putting material from outside the cell in the shop window.[^6]
 
@@ -225,7 +225,7 @@ alt: A dendritic cell in a tumor engulfs debris from a tumor cell that burst as 
 :::
 
 :::key-idea
-Most tumors never infect dendritic cells, so cross-presentation is the main known route by which killer T cells can be primed against a tumor at all. That makes it a foundation of most cancer immunotherapy.
+Tumors do not infect dendritic cells, as a virus can, so cross-presentation is the main known route by which killer T cells can be primed against a tumor at all. That makes it a foundation of most cancer immunotherapy.
 :::
 
 :::deep-dive The cells that cross-present
@@ -286,7 +286,7 @@ Recognition alone would be a dangerous trigger: your own peptides are displayed 
 
 **Signal 2 is confirmation**, called {{costimulation|costimulation}}. A receptor on the T cell called {{cd28|CD28}} must also bind its ligands on the dendritic cell, molecules called {{b7|B7}}. An unalarmed dendritic cell expresses only a little B7, and maturation raises it many times over, so signal 2 indicates that the presenting cell has detected danger.
 
-The two factors come from two different cells, each checked in its own way. The T cell's receptor survived screening against self in the thymus; the dendritic cell's B7 rises mainly after its own pattern-recognition receptors have been triggered. Neither cell can start an adaptive response alone, which is a further benefit of T cells reading only what other cells present. For a killer T cell, a helper T cell often adds a third confirmation (Chapter 5).
+The two factors come from two different cells, each checked in its own way. The T cell's receptor survived screening against self in the thymus; the dendritic cell's B7 rises mainly after its own pattern-recognition receptors have been triggered. Neither cell can start an adaptive response alone, which is a further benefit of T cells reading only what other cells present. For a killer T cell, a helper T cell often adds another check (Chapter 5).
 
 Unlike a login, which checks each factor separately as pass or fail, the T cell combines the two signals, and signal 2 lowers the amount of signal 1 it needs: in lab-grown human T cells, costimulation cut the number of engaged receptors needed to respond from about 8,000 to about 1,500.[^39]
 
@@ -338,7 +338,7 @@ alt: An interactive contact in a lymph node, which holds a quiet and an alarmed 
 
 Every step in this chapter works by contact: cells display samples of their proteins, dendritic cells carry samples to a lymph node, a random search brings them to the rare T cell that can recognize them, and that cell activates only if recognition comes with confirmation.
 
-Within days, that T cell becomes thousands through {{clonal-expansion|clonal expansion}}, all carrying the same receptor. They leave the node, now able to stop at inflamed blood vessels and enter tissues. How a killer T cell destroys one infected cell without harming its neighbors, and what keeps thousands of activated T cells from attacking the body's own tissues, is the subject of [Chapter 5](05-t-cells.html).
+Within days, that T cell becomes thousands through {{clonal-expansion|clonal expansion}}, all carrying the same receptor. Activation has changed their adhesion molecules, the surface proteins that bind a white blood cell to a vessel wall ([Chapter 2](02-innate.html)),[^37] so they leave the node able to stop at inflamed blood vessels and enter tissues, which naive T cells seldom do. How a killer T cell destroys one infected cell without harming its neighbors, and what keeps thousands of activated T cells from attacking the body's own tissues, is the subject of [Chapter 5](05-t-cells.html).
 
 :::quiz
 Q: A skin cell is infected by a virus, and nearby a dendritic cell has engulfed a bacterium. Which pairing is right?
@@ -353,7 +353,7 @@ Q: Two friends are infected with the same virus, and the infected cells of both 
 - [x] The receptor reads the peptide and its HLA groove together, and B's HLA differs — right: B's grooves either don't bind that peptide or present it in a groove the receptor doesn't fit.
 - [ ] In friend B the peptide is displayed on class II rather than on class I — wrong: which class shows a fragment depends on where the protein came from, not on whose body it is in.
 
-Q: Most tumors never infect a dendritic cell. How can killer T cells still be primed against them?
+Q: Tumors do not infect dendritic cells, as a virus can. How can killer T cells still be primed against them?
 - [x] Specialist dendritic cells route engulfed tumor material onto their own class I — right: this is cross-presentation, and mice lacking these cells fail to reject tumors that normal mice reject.
 - [ ] Killer T cells are primed from MHC class II, which shows what the dendritic cell has engulfed — wrong: killer T cells read class I; class II is read by helper T cells.
 - [ ] Tumor cells travel to the lymph node and prime the naive T cells there themselves — wrong: tumor cells lack the confirmation signals needed to activate a naive T cell.

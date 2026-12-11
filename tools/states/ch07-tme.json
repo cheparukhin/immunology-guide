@@ -2,13 +2,13 @@
   {"name": "default", "actions": [], "wait": 1200},
   {"name": "excluded", "actions": [{"click": "Excluded"}], "wait": 1500},
   {"name": "desert", "actions": [{"click": "Desert"}], "wait": 1500},
-  {"name": "inflamed-drug", "actions": [{"click": "Add a PD-1 blocker", "wait": 600}], "wait": 1800},
-  {"name": "excluded-drug", "actions": [{"click": "Excluded", "wait": 600}, {"click": "Add a PD-1 blocker", "wait": 600}], "wait": 1800},
-  {"name": "desert-drug", "actions": [{"click": "Desert", "wait": 600}, {"click": "Add a PD-1 blocker", "wait": 600}], "wait": 1800},
-  {"name": "reset", "actions": [{"click": "Add a PD-1 blocker", "wait": 600}, {"click": "Reset", "wait": 600}], "wait": 1200},
-  {"name": "drug-then-switch", "actions": [{"click": "Add a PD-1 blocker", "wait": 600}, {"click": "Excluded", "wait": 600}], "wait": 1500},
+  {"name": "inflamed-drug", "actions": [{"click": "Add anti-PD-1", "wait": 600}], "wait": 1800},
+  {"name": "excluded-drug", "actions": [{"click": "Excluded", "wait": 600}, {"click": "Add anti-PD-1", "wait": 600}], "wait": 1800},
+  {"name": "desert-drug", "actions": [{"click": "Desert", "wait": 600}, {"click": "Add anti-PD-1", "wait": 600}], "wait": 1800},
+  {"name": "reset", "actions": [{"click": "Add anti-PD-1", "wait": 600}, {"click": "Reset", "wait": 600}], "wait": 1200},
+  {"name": "drug-then-switch", "actions": [{"click": "Add anti-PD-1", "wait": 600}, {"click": "Excluded", "wait": 600}], "wait": 1500},
   {"name": "hiding", "actions": [{"selector": ".tme-who__toggle", "wait": 300}, {"click": "Hiding"}], "wait": 1200},
-  {"name": "hiding-drug", "actions": [{"click": "Add a PD-1 blocker", "wait": 600}, {"selector": ".tme-who__toggle", "wait": 300}, {"click": "Hiding"}], "wait": 1200},
+  {"name": "hiding-drug", "actions": [{"click": "Add anti-PD-1", "wait": 600}, {"selector": ".tme-who__toggle", "wait": 300}, {"click": "Hiding"}], "wait": 1200},
   {"name": "brakes", "actions": [{"selector": ".tme-who__toggle", "wait": 300}, {"click": "Brakes"}], "wait": 1200},
   {"name": "guards", "actions": [{"selector": ".tme-who__toggle", "wait": 300}, {"click": "Suppressor cells"}], "wait": 1200},
   {"name": "walls", "actions": [{"selector": ".tme-who__toggle", "wait": 300}, {"click": "Barriers"}], "wait": 1200},
@@ -17,5 +17,5 @@
   {"name": "tap-tam", "actions": [{"eval": "fig.querySelector('[data-kind=\"tam\"]').dispatchEvent(new MouseEvent('click', { bubbles: true }))"}], "wait": 1000},
   {"name": "tap-tcell", "actions": [{"eval": "fig.querySelector('[data-kind=\"tcell\"]').dispatchEvent(new MouseEvent('click', { bubbles: true }))"}], "wait": 1000},
   {"name": "key-name-tcell", "actions": [{"key": "Enter", "focus": "[data-kind=\"tcell\"][tabindex]"}], "wait": 1000},
-  {"name": "excluded-drug-tap-tcell", "actions": [{"click": "Excluded", "wait": 600}, {"click": "Add a PD-1 blocker", "wait": 600}, {"eval": "fig.querySelector('[data-kind=\"tcell\"][tabindex]').dispatchEvent(new MouseEvent('click', { bubbles: true }))"}], "wait": 1000}
+  {"name": "excluded-drug-tap-tcell", "actions": [{"click": "Excluded", "wait": 600}, {"click": "Add anti-PD-1", "wait": 600}, {"eval": "fig.querySelector('[data-kind=\"tcell\"][tabindex]').dispatchEvent(new MouseEvent('click', { bubbles: true }))"}], "wait": 1000}
 ]
