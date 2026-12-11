@@ -184,6 +184,7 @@ The site is plain static files with relative paths: no build step at serve time,
   npx serve .                        # or any static server
   ```
 * **Deploy** to any static host (GitHub Pages, Netlify, Cloudflare Pages, S3, a plain web server), at the domain root or under a subpath (`/repo/` works as is). Before deploying: set `site.url` in `assets/data/chapters.json` and run `node tools/build-content.mjs`. The repo's own deploy is `.github/workflows/pages.yml`, whose `rsync` exclude list defines the published files; for another host, use the same list and also exclude untracked local folders (`explorations/`).
+* **Review copy**, for showing unreleased work to a reviewer: `tools/publish-review.sh [<git ref>]` publishes the committed files of a branch (default `HEAD`, never the working tree) to a second Pages site, https://cheparukhin.github.io/immunology-guide-review/. It takes its file list from the public deploy's exclude list, points canonical and share links at the review address, marks every page `noindex`, leaves out `sitemap.xml` and writes `version.txt` (branch, commit, commit date). The target is the public repo `cheparukhin/immunology-guide-review`, whose Pages setting is "deploy from a branch", root of `main`; `REVIEW_REPO=owner/name` picks another repo, which must exist with the same setting.
   Let the host gzip/brotli text files. Nothing is fingerprinted, so cache HTML, `assets/js/` and `assets/data/` briefly (or revalidate) and `assets/fonts/`, `assets/img/` and `assets/vendor/` for long.
 
 ## Files
@@ -202,6 +203,7 @@ tools/
   reading-copy.py     drafts → docs/aggregate/book-reading-copy*.md (git-ignored)
   amass.sh            Amass REST helper for fact checks (PLAN §2)
   stage-artifact.sh   packages the site as a Claude Artifact
+  publish-review.sh   publishes a branch as the review copy, on a second GitHub Pages site
   lib/template.mjs    page shell (header, footer, <head>); shared by the build
   lib/browser.mjs     the tools' browser: Playwright's Chromium, else the system Chrome
   lib/server.mjs      ephemeral static server, viewports, probes
