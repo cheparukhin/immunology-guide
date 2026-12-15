@@ -4,9 +4,9 @@ This plan redraws every figure stage in the Focus language (Polychromie palette,
 
 **The bar:** in blind judging, each figure is clearly more legible than the one it replaces, and is ranked ahead of it on looks as a picture on its own.
 
-The work is on the `focus-redraw` branch. `main`, which the live site is built from, is fast-forwarded to it whenever the user releases a batch. Every figure is built and has passed its judge; the pass closes with the steps under Before the merge. The kit is `assets/js/focus/` (API in its `README.md`; dev pages `_focus-kit.html`, `_focus-roster.html`, `_focus-sprites.html`). The builder brief is `docs/BUILD.md`. Working files are under `explorations/redraw/`, which is untracked.
+The work is on `main`, the repository's one branch, which the live site is built from: a push to GitHub releases it, so nothing is pushed unless the user asks. Every figure is built and has passed its judge; what is left is under Closing the pass. The kit is `assets/js/focus/` (API in its `README.md`; dev pages `_focus-kit.html`, `_focus-roster.html`, `_focus-sprites.html`). The builder brief is `docs/BUILD.md`. Working files are under `explorations/redraw/`, which git ignores.
 
-This is a working plan: it says what is built, what is next and how a batch runs. Its lasting rules are in `PLAN.md` §4, `DESIGN.md`, `ART.md`, `FIGURES.md`, `BUILD.md` and `FIGURE-AUDIT.md` §4. When the pass merges, this file is deleted.
+This is a working plan: it says what is built, what is next and how a batch runs. Its lasting rules are in `PLAN.md` §4, `DESIGN.md`, `ART.md`, `FIGURES.md`, `BUILD.md` and `FIGURE-AUDIT.md` §4. When the pass closes, this file is deleted.
 
 ## Decisions
 
@@ -40,9 +40,9 @@ Two kinds of figure cost about half again as much to build: canvas figures, whic
 
 Every figure is built and released to the live site, and the fixes that were owed on the ten figures Gemini built are done: the review by use of `ch09-bridge`, a polish of each of the ten on its judges' defects, and the prose colour pass of Chapters 6, 9, 10 and 11 (The figures Gemini builds, below). They are released too.
 
-What is left is **closing the pass** (Before the merge, below): the checks there that later changes have made due, then the clean-up listed under it, when the user decides on it. The Antigravity account's weekly Gemini limit, of which the user keeps a fifth in reserve, resets on 21 December at 19:05 UTC and has 4% left: the user released it in full twice this week, to finish Chapter 10's four figures and then for these fixes.
+What is left is **closing the pass** (the passage of that name, below): the checks there that later changes have made due, then the clean-up listed under it, when the user decides on it. The Antigravity account's weekly Gemini limit, of which the user keeps a fifth in reserve, resets on 21 December at 19:05 UTC and has 4% left: the user released it in full twice this week, to finish Chapter 10's four figures and then for these fixes.
 
-The faults listed under the Kit backlog are improvements to built figures, not conditions of the merge.
+The faults listed under the Kit backlog are improvements to built figures, not conditions of closing the pass.
 
 ## The figures Gemini builds
 
@@ -67,16 +67,15 @@ Three figures per batch, built in parallel; two or three batches may run side by
 
 **Running a batch** (the supervisor):
 1. Check usage (decision 4).
-2. Merge `main` into the branch. Where `main` changed a figure that is already redrawn, keep the Focus module and carry the fact or caption change into its draft block.
-3. Curate the kit for this batch: the parts its directions name. Fable does it. A part is copied into the kit as its figure draws it; the figure is switched to the kit's part only if none of its shots moves, and otherwise keeps its own copy. With Playwright's own Chromium, shots do not vary between runs and `cmp` serves; on the system Chrome fallback they differ by antialiasing, and `shot-diff.py` (Working files) compares them with a tolerance. A part whose look changes is a change to built figures (below).
-4. Run the per-figure pipeline for the three figures.
-5. For each figure: `tools/measure-figures.mjs` and a page rebuild, an entry in `tools/states/_sheet.json`, the "Done for a figure" checks, and the set sheet (`node tools/set-sheet.mjs`, colour and greyscale) compared with the last one.
-6. Commit, one commit per logical change, staging only the batch's own files. Never commit `explorations/` or `docs/aggregate/book-compare/`. Nothing is pushed unless the user asks.
-7. Amend this file: Scope, What is next, the kit backlog (builders' requests), and Budget if the batch's cost departed from it.
+2. Curate the kit for this batch: the parts its directions name. Fable does it. A part is copied into the kit as its figure draws it; the figure is switched to the kit's part only if none of its shots moves, and otherwise keeps its own copy. With Playwright's own Chromium, shots do not vary between runs and `cmp` serves; on the system Chrome fallback they differ by antialiasing, and `shot-diff.py` (Working files) compares them with a tolerance. A part whose look changes is a change to built figures (below).
+3. Run the per-figure pipeline for the three figures.
+4. For each figure: `tools/measure-figures.mjs` and a page rebuild, an entry in `tools/states/_sheet.json`, the "Done for a figure" checks, and the set sheet (`node tools/set-sheet.mjs`, colour and greyscale) compared with the last one.
+5. Commit, one commit per logical change, staging only the batch's own files. Never commit `explorations/` or `docs/aggregate/book-compare/`. Nothing is pushed unless the user asks.
+6. Amend this file: Scope, What is next, the kit backlog (builders' requests), and Budget if the batch's cost departed from it.
 
 **Agents:**
 - Pass model and effort on every agent call.
-- An agent in a worktree starts from `main` without `tools/node_modules` or `explorations/`: have it reset to `focus-redraw`, symlink `tools/node_modules` from the main checkout, and use `explorations/` by absolute path. Bring its commits over by cherry-pick.
+- An agent in a worktree starts from `main` without `tools/node_modules` or `explorations/`: name the commit to start from in its brief and have it reset to it, symlink `tools/node_modules` from the main checkout, and use `explorations/` by absolute path. Bring its commits over by cherry-pick.
 - No agent waits more than four minutes on one command (`BUILD.md`, Work cheaply).
 - A fix or polish goes to a fresh agent as one numbered list, with the module's path and the states to reshoot. It is told to expect one pass.
 
@@ -84,15 +83,15 @@ Three figures per batch, built in parallel; two or three batches may run side by
 
 **Prose colour pass:** once a chapter's figures are built, one agent corrects every place where the chapter's text names a colour or an effect the redrawn figures no longer show. It is done for every chapter and found three places in all; a chapter is passed again only if a later figure changes what its text describes. Gemini passed Chapters 6, 9, 10 and 11 after the figures it built (`pipeline.py colours ch<NN>-prose`): 68 places checked, none needing a change, five left as unsure in `explorations/redraw/ch<NN>-prose/reports/colours.md` (three in Chapter 6, one each in 10 and 11).
 
-**Before the merge.** These checks were run on the 58 figures built first; each is run again only for what changes after it:
+**Closing the pass.** These checks were run on the 58 figures built first; each is run again only for what changes after it:
 - full-site QA: `tools/check.mjs` and `tools/site-audit.mjs`, a look at every page in both themes at desktop and phone widths, and a pass on mount times (on a phone at four times CPU throttle none of the 58 takes more than about 380 ms). After the ten figures Gemini built and their polish, `check.mjs` was run on the whole site and every pass of the audit (accessibility, keyboard, lazy loading, performance, and WebKit and Firefox) on Chapters 6, 9, 10 and 11: clean, with no figure there taking more than about 200 ms to mount. The audit's browser pass was also run on every reader page in WebKit and Firefox: every figure mounts, with no console error and no overflow at phone width. The pages of Chapters 10 and 11 were checked by the tools only. The shots ran on the system Chrome fallback (`tools/README.md`); with Playwright's own Chromium installed, shots stop varying between runs;
 - a blind judge pair on a sample of eight figures across the chapters: every verdict ranked the build first on legibility, clearly, and first on looks;
 - the set sheet of every figure (`node tools/set-sheet.mjs`), in colour and greyscale, made again with all 68: a blind judge named the ten figures that sit worst in the set and the nine whose subject is hard to point to in greyscale, and none of Chapter 10's four is among either (`explorations/redraw/_final/sheets-68/verdict.txt`; its lists are candidates for a retrofit, not faults);
-- the documents checked against what was built, and a `codex-review` of the branch.
+- the documents checked against what was built, and a `codex-review` of the whole change.
 
 The page style was built after these checks. `tools/check.mjs` and `tools/site-audit.mjs` were run again on it, and every stage was compared with its shots from before: no stage changed, the old-style ones included (their default state only).
 
-Left for the merge itself:
+Left as the clean-up that closes it:
 - no figure of the guide is left on the old stages; the dev samples (`_sample.md`) are their only users. Once those are moved to the plate or dropped, move the Focus palette from `.fig[data-stage="focus"]` to `:root` in `tokens.css` (its comment says how), and delete what only the old stages use: their pins in `tokens.css`, the in-stage control rules in `figures.css`, and the Inter and full Fraunces font files (the one-glyph ampersand subset stays);
 - the open items of the Kit backlog and its faults moved to the kit's `README.md`, and this file deleted.
 
@@ -190,18 +189,17 @@ Within a batch, builds take 40–55% of the spend, accuracy reviews and fixes 15
 
 **Measured on batch 8's day** (one supervisor session; the two limits moved from 12% and 22% to 70% and 83%): eight directions with prototypes, eight builds with their reviews, fixes, one or two polish passes and judges, thirteen heroes and eight charts with their art direction, the drug-sign change, one retrofit, nineteen packets and the colour pass took about 58% of the all-models limit and about 61% of the Fable limit. A direction with its prototype is about 3–4% of the Fable limit; an art-direction pass for a set (heroes, charts, the drug sign) about 5–6%; a judge at high about 0.2%. A hero is about 0.5% of the all-models limit to build, and a chart restyle with its review, fix and judge about 1%.
 
-**Measured on the day after** (one supervisor session; both limits had just reset and ended at 43% and 57%): the home page's four figures and `int-timeline` from build to polish, three recompositions and one dropped retrofit, the kit's faults with a regression over every built figure, and the checks of Before the merge. Of those checks, the mount-time pass (about 840,000 agent tokens) and the page-level fixes that followed the look at every page (about 390,000) were the two large items; the page fixes moved the all-models limit by about 1%. Most of the Fable share on such a day is the supervisor's own context. The page style followed in the same session and moved the limits to 53% and 71%: two rounds of prototypes with eight blind judges, the build with a comparison of every stage against its earlier shots, two more judges and a round of small fixes. The one builder took about 870,000 tokens across the prototypes and the build, and a judge of eleven page shots a side about 110,000.
+**Measured on the day after** (one supervisor session; both limits had just reset and ended at 43% and 57%): the home page's four figures and `int-timeline` from build to polish, three recompositions and one dropped retrofit, the kit's faults with a regression over every built figure, and the checks of Closing the pass. Of those checks, the mount-time pass (about 840,000 agent tokens) and the page-level fixes that followed the look at every page (about 390,000) were the two large items; the page fixes moved the all-models limit by about 1%. Most of the Fable share on such a day is the supervisor's own context. The page style followed in the same session and moved the limits to 53% and 71%: two rounds of prototypes with eight blind judges, the build with a comparison of every stage against its earlier shots, two more judges and a round of small fixes. The one builder took about 870,000 tokens across the prototypes and the build, and a judge of eleven page shots a side about 110,000.
 
 **What remains** (estimates, shares of one weekly all-models limit):
 
 | Item | Share |
 |---|---|
 | A polish of a built figure by Opus, with its checks and a judge after each pass (two or three passes) | about 2.5% each |
-| What is left for the merge itself | under 1% |
+| The clean-up that closes the pass | under 1% |
 | The `tam` tone, if it is changed | about 7% |
 
 ## Risks
 
 - **Kit changes can break built figures.** The reshoot at each curation catches this.
 - **Consistency across about 40 builders** rests on one builder brief, the rule that the kit comes first, curation before each batch, and the supervisor looking at every figure.
-- **The branch drifts from `main`** if the prose or the live figures are edited there. `main` has not moved since the branch was cut; if it does, merging it before the next batch keeps the drift small.

@@ -14,5 +14,8 @@ docs/aggregate/book-reading-copy*.md
 # Private working material, not published
 docs/aggregate/book-compare/
 
+# Design explorations and working files of the redraw: large, kept out of git
+explorations/
+
 # Local Claude Code settings and hooks (personal workflow, not published)
 .claude/
