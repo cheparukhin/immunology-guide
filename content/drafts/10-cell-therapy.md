@@ -46,9 +46,9 @@ A chimeric antigen receptor joins an antibody's variable regions, as an scFv, to
 
 :::figure ch10-build-a-car
 title: One signal, or two
-goal: After using this, the reader sees that a CAR whose tail carries only signal 1 kills once and then fades, while a tail carrying signal 1 plus signal 2 kills and then divides and survives — the single change that made CAR-T therapy work in patients.
+goal: After using this, the reader sees that a CAR whose tail carries only signal 1 kills on contact, does not divide, and fades, while a tail carrying signal 1 plus signal 2 kills and then divides and survives — the single change that made CAR-T therapy work in patients.
 kind: explorer
-stage: dark
+stage: focus
 spec: |
   ONE idea only: what the signaling tail does. Everything else is scenery and should be quiet.
 
@@ -83,7 +83,7 @@ spec: |
   WRONG to show: the CAR binding a peptide held in an MHC cup; MHC as a requirement anywhere; the costimulatory piece outside the cell; a first-generation CAR containing CD28; signal 2 arriving from a second cell (it does not, and that is the chapter's point).
   Acceptable simplifications: one receptor instead of thousands; no ZAP-70/LAT cascade; no receptor dimerization; killing compressed into one beat.
   MOBILE: portrait viewBox, receptor centered, control as a full-width segmented bar below the stage, meters last. Keep in-SVG text to the four part labels and the two chips.
-alt: An interactive cross-section of a T cell's membrane with a chimeric antigen receptor standing in it, labeled with its four parts: the scFv, the hinge, the transmembrane domain and the intracellular signaling domains. The reader chooses which signaling domains the receptor carries and then sends in a cancer cell. With CD3ζ alone (signal 1) the cell kills once and then fades; adding a costimulatory domain makes it kill, divide and survive.
+alt: An interactive cross-section of a T cell's membrane with a chimeric antigen receptor standing in it, labeled with its four parts: the scFv, the hinge, the transmembrane domain and the intracellular signaling domains. The reader chooses which signaling domains the receptor carries and then sends in a cancer cell. With CD3ζ alone (signal 1) the cell kills on contact, does not divide, and fades; adding a costimulatory domain makes it kill, divide and survive.
 :::
 
 :::deep-dive The generations, and why "more" stopped helping
@@ -118,7 +118,7 @@ The manufacturing time matters, because people with {{refractory|refractory}} le
 title: Vein to vein
 goal: After using this, the reader understands that CAR-T is a manufacturing process wrapped around one person — as little as three weeks from blood draw to infusion, typically four to seven — and that the drug's real expansion happens inside the patient, not in the factory.
 kind: stepper
-stage: light
+stage: focus
 spec: |
   ONE idea: the timeline, and where the expansion actually happens.
 
@@ -144,14 +144,14 @@ spec: |
   MOBILE: vertical timeline, day counter pinned at the top, one vignette per screenful, swipe or buttons to advance; the day-8 chart renders full width.
 steps:
   1. Day −21. Blood is drawn from a vein and run through a machine that collects white cells and returns the rest. This is leukapheresis, and it usually takes three to four hours. The result is a bag of mixed white cells, the starting material.
-  2. Day −20. The bag travels cold to a manufacturing facility that may be on another continent. T cells are separated out and activated with artificial stimulation, because a resting T cell will not take up a new gene and a dividing one will.
+  2. Day −20. The bag travels cold to a manufacturing facility that may be on another continent. T cells are separated out and activated with artificial stimulation, because resting T cells resist gene uptake, whereas activated ones take up a new gene.
   3. Day −18. Transduction: the viral vector delivers the CAR gene, which integrates permanently into the T cells' DNA, so every daughter cell inherits it.
-  4. Days −17 to −6. The cells are expanded to hundreds of millions, then tested for sterility, for identity (that they are this patient's cells), for the fraction expressing the CAR and for killing. The batch is then frozen. A small percentage of batches never pass.
+  4. Days −17 to −6. The cells are expanded to hundreds of millions and frozen; before release, samples are tested for sterility, identity (that they are this patient's cells), the fraction carrying the CAR, and killing. A small percentage of batches never pass.
   5. Days −6 to −3. The frozen cells are flown back and stored at the hospital. Usually only after they arrive does the patient start lymphodepleting chemotherapy, typically fludarabine and cyclophosphamide.
-  6. Days −2 to −1. A short pause lets the chemotherapy clear from the body, so it will not harm the cells about to arrive.
+  6. Days −2 to −1. A short pause lets the chemotherapy clear from the body, so it will not harm the cells about to be infused.
   7. Day 0. The bag is thawed at the bedside and infused over a few minutes, a brief and undramatic procedure.
-  8. Days 3 to 14. Inside the patient, the CAR-T cells find their target and multiply a hundredfold or more, peaking around days 7 to 14 as the tumor shrinks. Most patients develop a fever in the first week. It shows the cells are active but does not measure how well the treatment will work.
-  9. Day 28 and beyond. Response is assessed at about a month. In some patients the engineered cells stay detectable for years. Normal B cells are usually gone for months; in most patients they eventually grow back, and the remission can outlast their absence.
+  8. Days 1 to 14. Inside the patient, the CAR-T cells find their target and multiply a hundredfold or more, peaking around days 7 to 14 as the tumor shrinks. Most patients develop a fever in the first week. It shows the cells are active but does not measure how well the treatment will work.
+  9. Day 28 and beyond. Response is assessed at about a month; lasting remission belongs to a minority of patients. In some patients the engineered cells stay detectable for years. In CD19-targeted therapy, normal B cells are usually gone for months while active CAR-T cells remain; in most patients they eventually grow back as activity fades, and remission can outlast their absence.
 alt: A step-by-step timeline of CAR-T treatment with a day counter. It runs from the blood draw, as little as three weeks and typically four to seven weeks before treatment, through transduction with a viral vector and cell expansion at a manufacturing facility, to lymphodepleting chemotherapy that makes room, the infusion itself, and the hundredfold expansion of the engineered cells inside the patient during the first two weeks.
 :::
 
@@ -195,7 +195,8 @@ The first evidence that this reaction could be interrupted came in 2012, with th
 title: Blocking the fever, not the therapy
 goal: After playing with this, the reader understands that the fever of cytokine release syndrome is made by the patient's own macrophages responding to CAR-T activity — which is why blocking the IL-6 receptor can break the fever without switching off the therapy.
 kind: simulation
-stage: dark
+stage: focus
+caption: Illustrative model, not to scale; molecules are enlarged for visibility. In mice, CAR-T cells trigger cytokine release syndrome (CRS) while the host's own macrophages and monocytes (circulating white blood cells that can become macrophages) supply most of the IL-6 (human data are consistent with this). CRS involves more than fever and can lower blood pressure and oxygen in severe cases. The IL-6 panel is normalized to the untreated high-burden peak. In patients, free IL-6 can surge orders of magnitude above a nonzero baseline and rises transiently — often several-fold — after tocilizumab blocks receptor-mediated clearance (removal of IL-6 through its receptor). Most body cells, including those lining blood vessels, lack membrane-bound IL-6Rα (the IL-6 receptor's binding subunit, found mainly on liver cells and some white blood cells). Instead, they respond through soluble (free-floating) IL-6R pairing with gp130, a membrane signaling subunit (*trans*-signaling). Tocilizumab blocks both membrane-bound and soluble IL-6R, not gp130. In the clinic, fever first triggers testing for infection, mild (grade 1) CRS is often observed before dosing, and fever settles over hours to days (non-IL-6 cytokines can blunt the response). The 0.3-day drop to the 37.0 °C baseline and the absence of visible live cancer cells at day 14 are illustrative, and patients without a fever can still enter remission. Corticosteroids (steroid drugs that broadly suppress immune cells, including CAR-T cells) also settle CRS, so they are reserved for severe or refractory CRS. They are used first for neurotoxicity alone, which responds poorly to IL-6-receptor blockade (with tocilizumab added if CRS also occurs).
 spec: |
   ONE idea: the fever comes from the host's macrophages, so it can be blocked without blocking the treatment.
 
@@ -216,7 +217,7 @@ spec: |
   A single footer line: "Steroids also settle this syndrome; because they act on T cells directly, they are used second for the fever and first for the neurological syndrome."
   WRONG to show: CAR-T cells as the main source of IL-6; the fever beginning before the CAR-T cells expand; IL-6 peaking after the CAR-T peak; tocilizumab killing CAR-T cells or binding IL-6 itself (it blocks the receptor); bigger fever implying better outcome.
   MOBILE: scene on top with a reduced cell count for performance, plots below at full width, controls in a sticky bar at the bottom.
-alt: A simulation of cytokine release syndrome. CAR-T cells kill cancer cells in a patch of bone marrow and release cytokines that activate the patient's own macrophages, which secrete large amounts of IL-6. Two plots track the engineered cells and the patient's IL-6 and temperature, and the reader can block the IL-6 receptor and watch the fever settle while the killing continues.
+alt: An interactive simulation of cytokine release syndrome. A three-compartment cross-section shows bone marrow (where CAR-T cells kill cancer cells, divide, and secrete the cytokines IFN-γ and TNF that activate the patient's own macrophages), a bloodstream channel carrying IL-6, and a body-cell membrane with five IL-6 receptors whose intracellular signal markers switch on when bound. Three plots track the fold expansion of CAR-T cells in the blood, relative free IL-6 (rising one day after CAR-T cells do), and the patient's temperature against the 38 °C clinical fever threshold from day 0 to day 14, and the reader can switch between low and high tumor burden or block the IL-6 receptors with tocilizumab so fever subsides while the killing continues.
 :::
 
 **Neurotoxicity.** Days after the fever, some patients become confused, lose the ability to write or find words, and in severe cases have seizures or, rarely, fatal brain swelling. This is {{icans|immune effector cell-associated neurotoxicity syndrome}} (ICANS), and how often it happens depends strongly on the product: neurological events affected 64% of patients given axi-cel and 40% of the children given tisa-cel, and were severe in roughly 7% to 30% across the approved products.[^7][^8][^20] It is usually fully reversible, and unlike cytokine release syndrome it responds poorly to IL-6 blockade, so {{corticosteroid|corticosteroids}}, steroid drugs that broadly suppress inflammation and immune cells, are used instead.
@@ -259,7 +260,8 @@ One possible answer to the first obstacle is a cell that requires two markers, A
 title: Giving a CAR-T cell a safety check
 goal: After playing with this, the reader understands why one surface marker is rarely safe enough in solid tumors, how requiring two markers at once could spare healthy tissue — and why the narrower rule makes it easier for the tumor to escape by dropping a marker.
 kind: simulation
-stage: dark
+stage: focus
+caption: Neither marker is unique to the tumor: healthy lung carries marker A at lower levels, and another vital organ carries marker B, so attacking B alone is unsafe. Under a synthetic Notch (synNotch) A AND B gate, a synNotch receptor binds A and induces expression of the CAR against B. A tumor cell that loses B escapes killing immediately, whereas losing A rescues tumor cells only if A disappears across the local priming niche (the surrounding tissue where CAR-T cells are primed). In cis AND gates, which require both markers on the same cell, losing either marker allows escape.
 spec: |
   ONE idea: requiring two markers buys safety and costs escape resistance.
 
@@ -281,7 +283,7 @@ spec: |
   A permanent footer chip: "Two-marker CAR-T cells are experimental. Every approved product today uses a single target."
   WRONG to show: two-marker logic as approved therapy; the second step as instantaneous; healthy cells spared because they are "healthy" rather than because of the specific markers they carry.
   MOBILE: portrait grid of about 36 cells; targeting rule as a full-width segmented control; meters stacked below.
-alt: A field of tumor cells carrying two surface markers and healthy lung cells carrying one of them. The reader chooses whether the engineered T cells attack any cell with the first marker, or only cells carrying both, and watches which cells die. A slider then removes the second marker from some tumor cells, showing how the tumor escapes the stricter rule.
+alt: A field of tumor cells carrying two surface markers and healthy lung cells carrying one of them. The reader chooses whether the engineered T cells attack cells with enough of the first marker, or first prime on it to induce expression of a receptor against the second and then attack cells carrying that second marker (including nearby cells carrying only that marker while the receptor persists), and watches which cells die. A slider then removes the second marker from some tumor cells, showing how the tumor escapes the stricter rule.
 :::
 
 :::deep-dive What is being tried in solid tumors

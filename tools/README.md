@@ -2,7 +2,7 @@
 
 Nothing here ships with the site. The site itself has no build step: plain HTML, CSS and ES modules. These tools generate chapter pages from drafts and check the result. Every tool starts its **own** static server on a free port, so any number of agents can run them at the same time.
 
-Setup (once): `cd tools && npm install && npx playwright install chromium`.
+Setup (once): `cd tools && npm install && npx playwright install chromium`. The audit's browser pass (`site-audit.mjs browsers`) also needs `npx playwright install webkit firefox`; without them it warns that the engine could not be launched and tests nothing.
 If Playwright's Chromium is missing (its cache under `~/Library/Caches/ms-playwright` was cleared), the tools fall back to the system's Google Chrome and say so on stderr (`lib/browser.mjs`); `SO_BROWSER_CHANNEL=chrome` picks it outright. Shots from the two browsers differ by a few antialiased pixels, so both sides of a byte-for-byte comparison must come from the same one.
 Run everything **from the repo root**.
 

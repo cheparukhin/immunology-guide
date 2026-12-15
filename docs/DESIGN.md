@@ -4,7 +4,7 @@ The site is a calm, editorial reading experience: warm paper, impeccable long-fo
 
 | File | Contents |
 |---|---|
-| `fonts.css` | `@font-face` for Jost with Didact Gothic (Greek only), Source Serif 4, Fraunces (the wordmark's ampersand, a one-glyph subset) and Inter, all self-hosted variable woff2. Fraunces and Inter otherwise serve only the stages not yet redrawn |
+| `fonts.css` | `@font-face` for Jost with Didact Gothic (Greek only), Source Serif 4, Fraunces (the wordmark's ampersand, a one-glyph subset) and Inter, all self-hosted variable woff2. Fraunces and Inter otherwise serve only the old stages of the dev samples |
 | `tokens.css` | every color, size, duration; dark theme; the Focus plate and palette; the values a stage keeps (pinned on `.fig__stage`) |
 | `base.css` | reset, body, long-form typography (`.prose`) |
 | `layout.css` | header, progress bar, chapter menu, hero, content grid, TOC, sources, pager, footer |
@@ -19,7 +19,7 @@ Rule of thumb: **use tokens, never raw values.** If you need a value that doesn'
 ## 1. Principles
 
 1. **Reading first.** The text column is sacred: about 68 characters per line, 18–20px serif, nothing animated next to it.
-2. **Figures are plates.** Every figure and chart is drawn in Focus on a cream plate with a hairline frame: flat shapes with one step of form shading, the Polychromie palette, Jost type. In each state the subject is deep and saturated and the context pale. A hero's plate is filled with a flat ground colour, and the home page's cover is the one deep plate and the one that is lit (FIGURE-AUDIT §6). The figures not yet redrawn keep the dark or light stage (PLAN §4, Figure stages).
+2. **Figures are plates.** Every figure and chart is drawn in Focus on a cream plate with a hairline frame: flat shapes with one step of form shading, the Polychromie palette, Jost type. In each state the subject is deep and saturated and the context pale. A hero's plate is filled with a flat ground colour, and the home page's cover is the one deep plate and the one that is lit (FIGURE-AUDIT §6).
 3. **One paper, one type.** The page speaks the plates' language: a ground two steps lighter than the plate in its hue, so a plate reads as a panel at a glance; panels a step toward the plate, square, held by the plate frame's hairline; no shadows, gradients, glows or blur. Jost, the figures' type, sets every heading and all interface text; Source Serif 4 sets the reading text. The one serif accent is the italic swash ampersand of the wordmark. Rules mark structure: a hairline over each figure, a short ink mark over each section. Colour lives on the plates; the accent, Prussian, marks only links, focus and the current state.
 4. **Calm motion.** Figures move when the reader acts (FIGURE-AUDIT §4 F; the mechanics are FIGURES.md §8).
 5. **Two themes, equal care.** Every component is designed for both. The Focus plate is identical in both themes.
@@ -62,7 +62,7 @@ Each has a `-deep` twin (e.g. `--c-cd4-deep #3D7281`): the identity tone darkene
 ### Stage tokens
 **The Focus plate** (the same in both themes; the kit's `INK` holds the same values): `--fk-plate #F4EDE2` (the plate), `--fk-paper #F8F4EA` (cream stock: loupe interiors, the gaps between cells), `--fk-frame #D5CCC1` (the hairline frame), `--fk-type #1D1C1A` (type, 14.6:1), `--fk-type-2 #4E4941` (glosses, 7.7:1), `--fk-type-3 #645E55` (context labels, 5.5:1), `--fk-lead #90847A` (leaders, rims, ticks).
 Inside any `.fig__stage` use the **stage-aware** variables: `--fg`, `--fg-2`, `--fg-3`, `--line`, `--grid`, `--halo` (a background-coloured outline for text), `--stage-focus`. On a Focus stage they are the `--fk-*` inks, and the page tokens a stage can read (ink, paper, surface, rule, accent, the outcome colours and the chart colours) are fixed to their light values, so nothing from the dark page theme lands on the cream.
-**A stage keeps the page values it was drawn with.** The last blocks of `tokens.css` pin on every `.fig__stage` what the page has since changed: the interface sizes (`--text-2xs` 12, `--text-xs` 13, `--text-ui` 15 px), `--tracking-caps`, `--font-display` (Fraunces), the shadows, the focus ring and the key colour. The stages not yet redrawn (`dark`, `light`) also keep the old page palette and Inter (`--font-legacy-ui`). Controls and prose details drawn inside a stage (a button, a chip, a segmented control, a slider, a list bullet) keep their old look too: `figures.css` stops the page's flat restyling of them at the stage's edge. Change a page token or component, and if a stage could read it, pin its old value there.
+**A stage keeps the page values it was drawn with.** The last blocks of `tokens.css` pin on every `.fig__stage` what the page has since changed: the interface sizes (`--text-2xs` 12, `--text-xs` 13, `--text-ui` 15 px), `--tracking-caps`, `--font-display` (Fraunces), the shadows, the focus ring and the key colour. The old stages (`dark`, `light`), which only the dev samples still use, also keep the old page palette and Inter (`--font-legacy-ui`). Controls and prose details drawn inside a stage (a button, a chip, a segmented control, a slider, a list bullet) keep their old look too: `figures.css` stops the page's flat restyling of them at the stage's edge. Change a page token or component, and if a stage could read it, pin its old value there.
 The dark stage's tokens (`--stage-dark-a`, `-b`, `-ink`, `-ink-2`, `-ink-3`, `-line`, `-grid`, `-border`) serve `stage: dark`.
 
 ### Type
@@ -73,7 +73,7 @@ The dark stage's tokens (`--stage-dark-a`, `-b`, `-ink`, `-ink-2`, `-ink-3`, `-l
 | `--font-ui` | Jost (`--font-focus`) | interface text, labels, controls, figure heads |
 | `--font-focus` | Jost, with Didact Gothic for Greek | everything above, and all type inside a Focus stage |
 | `--font-amp` | Fraunces (italic, a one-glyph subset) | the swash ampersand of the wordmark and the cover title |
-| `--font-legacy-display` / `--font-legacy-ui` | Fraunces / Inter | only inside the stages not yet redrawn (pinned there) |
+| `--font-legacy-display` / `--font-legacy-ui` | Fraunces / Inter | only inside the old stages (pinned there) |
 | `--text-body` | 18 → 20px | body |
 | `--text-lead` | 20 → 24px | first paragraph |
 | `--text-sm` | 16–17px | captions, notes, sources |
@@ -322,7 +322,7 @@ The binding rules are FIGURE-AUDIT §4; how each part is drawn is in the kit's `
 ### Stages
 * **The Focus plate** (`stage: focus`) holds every figure, chart and hero: `--fk-plate` cream, square corners, a 1 px hairline frame drawn above the drawing (so art that runs to the edge keeps it), no shadow, no dust. It is identical in both page themes. The kit draws into it with `focusStage`, and a hero with `focusHero`, which fills it with the hero's flat ground (the cover's is the deep one); the page paints that ground before the module loads (`data-ground`, which the build reads from the module), so a hero's plate never shows cream first.
 * One stage per figure: no panels of another stage inside it. Charts inside a scene sit on the same plate.
-* `figures.css` also styles `stage: dark` (deep navy, identical in both themes) and `stage: light` (white, follows the page theme), which the dev samples and the figures not yet redrawn use (PLAN §4, Figure stages). Those stages keep the old page palette, Fraunces and Inter (pinned in `tokens.css`), so they look as they did until they are redrawn.
+* `figures.css` also styles `stage: dark` (deep navy, identical in both themes) and `stage: light` (white, follows the page theme), which only the dev samples still use (PLAN §4, Figure stages). Those stages keep the old page palette, Fraunces and Inter (pinned in `tokens.css`).
 
 ### Composition
 * One idea per figure. One subject per state, deep and saturated (`emph: 'subject'`); context pale (`'context'`); background faint (`'faint'`). To point at something, make it the subject: never a new hue, a glow or a flash.

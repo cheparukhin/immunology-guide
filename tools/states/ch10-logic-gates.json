@@ -1,0 +1,94 @@
+[
+  { "name": "attack-a", "actions": [], "wait": 1200 },
+  { "name": "and-no-loss", "actions": [{ "click": "A AND B", "wait": 600 }], "wait": 1200 },
+  {
+    "name": "and-loss-20",
+    "actions": [
+      { "click": "A AND B", "wait": 600 },
+      { "eval": "const s = fig.querySelector('input[type=range]'); if (s.disabled) throw new Error('Antigen loss slider still disabled'); s.value = '20'; s.dispatchEvent(new Event('input', { bubbles: true })); s.dispatchEvent(new Event('change', { bubbles: true }));", "wait": 600 }
+    ],
+    "wait": 1200
+  },
+  {
+    "name": "and-loss-40",
+    "actions": [
+      { "click": "A AND B", "wait": 600 },
+      { "eval": "const s = fig.querySelector('input[type=range]'); if (s.disabled) throw new Error('Antigen loss slider still disabled'); s.value = '40'; s.dispatchEvent(new Event('input', { bubbles: true })); s.dispatchEvent(new Event('change', { bubbles: true }));", "wait": 600 }
+    ],
+    "wait": 1200
+  },
+  {
+    "name": "attack-a-loss-40",
+    "actions": [
+      { "click": "A AND B", "wait": 600 },
+      { "eval": "const s = fig.querySelector('input[type=range]'); if (s.disabled) throw new Error('Antigen loss slider still disabled'); s.value = '40'; s.dispatchEvent(new Event('input', { bubbles: true })); s.dispatchEvent(new Event('change', { bubbles: true }));", "wait": 600 },
+      { "click": "Attack A", "wait": 600 }
+    ],
+    "wait": 1200
+  },
+  {
+    "name": "back-and-to-attack-a",
+    "actions": [
+      { "click": "A AND B", "wait": 600 },
+      { "click": "Attack A", "wait": 600 }
+    ],
+    "wait": 1200
+  },
+  {
+    "name": "back-loss-40-to-0",
+    "actions": [
+      { "click": "A AND B", "wait": 600 },
+      { "eval": "const s = fig.querySelector('input[type=range]'); if (s.disabled) throw new Error('Antigen loss slider still disabled'); s.value = '40'; s.dispatchEvent(new Event('input', { bubbles: true })); s.dispatchEvent(new Event('change', { bubbles: true }));", "wait": 600 },
+      { "eval": "const s = fig.querySelector('input[type=range]'); s.value = '0'; s.dispatchEvent(new Event('input', { bubbles: true })); s.dispatchEvent(new Event('change', { bubbles: true }));", "wait": 600 }
+    ],
+    "wait": 1200
+  },
+  {
+    "name": "back-attack-a-to-and-loss-40",
+    "actions": [
+      { "click": "A AND B", "wait": 600 },
+      { "eval": "const s = fig.querySelector('input[type=range]'); if (s.disabled) throw new Error('Antigen loss slider still disabled'); s.value = '40'; s.dispatchEvent(new Event('input', { bubbles: true })); s.dispatchEvent(new Event('change', { bubbles: true }));", "wait": 600 },
+      { "click": "Attack A", "wait": 600 },
+      { "click": "A AND B", "wait": 600 }
+    ],
+    "wait": 1200
+  },
+  {
+    "name": "play-attack-a",
+    "actions": [
+      { "click": "Play", "wait": 600 }
+    ],
+    "wait": 1200
+  },
+  {
+    "name": "replay-attack-a",
+    "actions": [
+      { "click": "Replay", "wait": 600 }
+    ],
+    "wait": 1200
+  },
+  {
+    "name": "replay-and-loss-40",
+    "actions": [
+      { "click": "A AND B", "wait": 600 },
+      { "eval": "const s = fig.querySelector('input[type=range]'); if (s.disabled) throw new Error('Antigen loss slider still disabled'); s.value = '40'; s.dispatchEvent(new Event('input', { bubbles: true })); s.dispatchEvent(new Event('change', { bubbles: true }));", "wait": 600 },
+      { "click": "Replay", "wait": 600 }
+    ],
+    "wait": 1200
+  },
+  {
+    "name": "card-car-a",
+    "actions": [
+      { "eval": "fig.querySelector(\"[data-hit='carA'][tabindex]\")?.dispatchEvent(new MouseEvent('click', { bubbles: true }))", "wait": 600 }
+    ],
+    "wait": 600
+  },
+  {
+    "name": "card-sensor-and",
+    "actions": [
+      { "click": "A AND B", "wait": 600 },
+      { "eval": "fig.querySelector(\"[data-hit='sensor'][tabindex]\")?.dispatchEvent(new MouseEvent('click', { bubbles: true }))", "wait": 600 }
+    ],
+    "wait": 600
+  }
+]

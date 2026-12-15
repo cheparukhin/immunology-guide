@@ -156,7 +156,7 @@ async function runBrowsers() {
             const used = (sel) => { const el = document.querySelector(sel); return el ? getComputedStyle(el).fontFamily.split(',')[0].replace(/"/g, '').trim() : null; };
             return {
               loaded: Object.fromEntries(Object.entries(fams).map(([k, v]) => [k, v.filter((s) => s === 'loaded').length])),
-              check: { body: document.fonts.check('18px "Source Serif 4"'), display: document.fonts.check('40px Fraunces'), ui: document.fonts.check('15px Inter') },
+              check: { body: document.fonts.check('18px "Source Serif 4"'), display: document.fonts.check('40px Jost'), ui: document.fonts.check('15px Jost') },
               h1: used('h1'),
             };
           });

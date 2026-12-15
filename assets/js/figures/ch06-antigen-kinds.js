@@ -514,9 +514,54 @@ export default async function mount(fig, ctx) {
     stop() { freeTl?.kill(); freeTl = null; },
   });
 
+  // Name cards stay inside the content margins. The specimens leave no free place beside them, so a
+  // card may sit on the panel's secondary words: the size key and its rule, panel headings, context
+  // captions and the groove's part callouts (`fadeSet`). Those fade while the card is open instead
+  // of showing half-covered; every other label stays a keep-out. Keep-outs go to the namer as boxes:
+  // it measures an element by its children, so a plain one-line <text> would count as empty.
+  let cardFadeEls = [];
+  let marginBoxes = [];
+  const fadeSet = new Set();
+  const fadeable = (...els) => { for (const e of els) if (e) fadeSet.add(e); };
   const names = F.namer(ctx, {
-    keepOut: () => keepOutEls,
+    keepOut: () => [
+      ...keepOutEls.filter((e) => !fadeSet.has(e)).map(keepBox).filter(Boolean),
+      ...marginBoxes,
+    ],
+    onChange: () => fadeUnderCard(),
   });
+  function shownNow(node) {
+    for (let n = node; n && n !== ui.root; n = n.parentElement) {
+      const cs = getComputedStyle(n);
+      if (cs.display === 'none' || cs.visibility === 'hidden' || parseFloat(cs.opacity) < 0.05) return false;
+    }
+    return !!node?.isConnected;
+  }
+  function rootBoxOf(node) {
+    const R = ui.root.getBoundingClientRect();
+    const vb = ui.root.viewBox.baseVal;
+    const k = vb.width / R.width;
+    const r = node.getBoundingClientRect();
+    if (!r.width && !r.height) return null;
+    return { x0: vb.x + (r.left - R.left) * k, x1: vb.x + (r.right - R.left) * k, y0: vb.y + (r.top - R.top) * k, y1: vb.y + (r.bottom - R.top) * k };
+  }
+  function keepBox(node) {
+    if (!ui.root || !shownNow(node)) return null;
+    const b = rootBoxOf(node);
+    return b ? [b.x0, b.y0, b.x1 - b.x0, b.y1 - b.y0] : null;
+  }
+  function fadeUnderCard() {
+    for (const e of cardFadeEls) e.style.opacity = '';
+    if (!ui.root) return;
+    const plate = ui.root.querySelector('.fk-card .fk-card-plate');
+    if (!plate) return;
+    const c = rootBoxOf(plate);
+    if (!c) return;
+    for (const e of cardFadeEls) {
+      const b = rootBoxOf(e);
+      if (b && b.x0 < c.x1 && b.x1 > c.x0 && b.y0 < c.y1 && b.y1 > c.y0) e.style.opacity = '0';
+    }
+  }
 
   // ---------------------------------------------------------------- helpers for current logical state
   function stepShownSet(i = stepIdx) {
@@ -702,32 +747,35 @@ export default async function mount(fig, ctx) {
   /** Draws one twin-groove KRAS G12D block (matching vs mismatched HLA) with part callouts. */
   function drawKrasGrooves(parent, { x, y, w, u, compact = false, spacious = false }) {
     const grp = g(parent, { class: 'ak-grooves' });
-    const gx = x + (compact ? 70 : spacious ? 106 : 102);
-    const rx = x + (compact ? 148 : spacious ? 218 : 206);
-    const gy1 = y + (compact ? 42 : spacious ? 76 : 58);
-    const gy2 = gy1 + (compact ? 74 : spacious ? 130 : 104);
-    const lift = compact ? 25 : spacious ? 38 : 32;
+    // compact + spacious: the grooves alone fill the phone panel (free KRAS G12D)
+    const gx = x + (compact ? (spacious ? 78 : 70) : spacious ? 106 : 102);
+    const rx = x + (compact ? (spacious ? 166 : 148) : spacious ? 218 : 206);
+    const gy1 = y + (compact ? (spacious ? 58 : 42) : spacious ? 76 : 58);
+    const gy2 = gy1 + (compact ? (spacious ? 126 : 74) : spacious ? 130 : 104);
+    const lift = compact ? (spacious ? 34 : 25) : spacious ? 38 : 32;
 
     // Tiny direct part labels above groove 1 so the groove anatomy reads instantly (Judge B5)
-    const callY = gy1 - (compact ? 25 : 35);
+    const callY = gy1 - (compact ? (spacious ? 31 : 25) : 35);
     const mutX = gx - 2 * u;
     const wallX = gx + 2.6 * u;
     const wallY = gy1 - 0.93 * u;
-    const mutLab = text(grp, mutX - (compact ? 2 : 4), callY, compact ? 'Mutation' : 'Mutation (D)', 'fk-gloss', {
+    const callG = g(grp, { class: 'ak-callouts' });
+    text(callG, mutX - (compact ? 2 : 4), callY, compact ? 'Mutation' : 'Mutation (D)', 'fk-gloss', {
       anchor: 'end', fill: ROLE.hot.text,
     });
     el('line', {
       x1: mutX - 1, y1: callY + 4, x2: mutX, y2: gy1 - 0.38 * u,
       stroke: ROLE.hot.lit, 'stroke-width': 1,
-    }, grp);
-    const grvLab = text(grp, mutX + (compact ? 12 : 16), callY, 'HLA groove', 'fk-gloss', {
+    }, callG);
+    text(callG, mutX + (compact ? 12 : 16), callY, 'HLA groove', 'fk-gloss', {
       anchor: 'start', fill: INK.type2,
     });
     el('line', {
       x1: mutX + (compact ? 36 : 44), y1: callY + 4, x2: wallX, y2: wallY - 1,
       stroke: INK.lead, 'stroke-width': 1,
-    }, grp);
-    keepOutEls.push(mutLab, grvLab);
+    }, callG);
+    // the matching groove's own card restates these callouts, so it may sit on them (they fade)
+    fadeable(callG);
 
     // Row 1: Matching HLA (square + round pockets) -> KRAS G12D seated
     const g1Wrap = g(grp, { class: 'ak-groove-fit' });
@@ -738,6 +786,7 @@ export default async function mount(fig, ctx) {
       kind: 'groove-match', name: 'Matching HLA class I groove',
       gloss: 'Square and round pockets fit KRAS G12D anchors. Vermilion bead marks the G12D mutation.',
       fill: ROLE.ink.text,
+      keepOut: () => [grp.querySelector('.ak-groove-miss')],
     });
     verdictMark(grp, { x: rx, y: gy1 - 4, kind: 'yes', s: compact ? 10 : 11, color: ROLE.ink.text, w: 2 });
     const v1a = text(grp, rx + 14, gy1, 'Matching HLA', 'fk-name', { fill: ROLE.ink.text });
@@ -754,6 +803,7 @@ export default async function mount(fig, ctx) {
       kind: 'groove-miss', name: 'Mismatched HLA class I groove',
       gloss: 'Triangle pocket cannot fit the square anchor, so the mutation stays invisible to T cells.',
       fill: INK.type2,
+      keepOut: [g1Wrap],
     });
     verdictMark(grp, { x: rx, y: gy2 - 4, kind: 'no', s: compact ? 10 : 11, color: INK.type3, w: 2 });
     const v2a = text(grp, rx + 14, gy2, 'Mismatched HLA', 'fk-name', { fill: INK.type2 });
@@ -823,22 +873,23 @@ export default async function mount(fig, ctx) {
     // 1) intro (Step 1 & Show all)
     {
       const p = make('intro');
-      const r = compact ? 38 : tablet ? 38 : 52;
-      const cy = y + (compact ? 66 : tablet ? 68 : 106);
+      // compact: larger cells and looser spacing fill the phone panel down to the footnote
+      const r = compact ? 44 : tablet ? 38 : 52;
+      const cy = y + (compact ? 74 : tablet ? 68 : 106);
       const hd = caps(p, x, y, 'The specificity test', { fill: INK.type2 });
       const c1 = F.cancerCell(p, { x: cx1, y: cy, r, seed: 3, mhc: 6, neo: true, emph: 'subject' });
       const c2 = F.healthyCell(p, { x: cx2, y: cy, r, seed: 8, mhc: 6, emph: 'context' });
       names.add(c1.grp, { kind: 'intro-cancer', name: 'Cancer cell', gloss: 'Displays mutated or foreign peptides on MHC class I. An ideal target sits here only.', fill: tone('cancer').text });
       names.add(c2.grp, { kind: 'intro-healthy', name: 'Healthy cell', gloss: 'Displays only normal self peptides on MHC class I. Spared when a target is cancer-only.', fill: INK.type2 });
-      const ly = cy + r + (compact ? 32 : tablet ? 32 : 38);
+      const ly = cy + r + (compact ? 34 : tablet ? 32 : 38);
       const t1 = text(p, cx1, ly, 'Cancer cell', 'fk-name', { anchor: 'middle', fill: tone('cancer').text });
       const t2 = text(p, cx1, ly + 17, 'carries target', 'fk-gloss', { anchor: 'middle', fill: INK.type2 });
       const t3 = text(p, cx2, ly, 'Healthy cell', 'fk-name', { anchor: 'middle', fill: INK.type2 });
       const t4 = text(p, cx2, ly + 17, 'spared', 'fk-gloss', { anchor: 'middle', fill: INK.type3 });
-      const ruleY = ly + (compact ? 32 : tablet ? 34 : 40);
+      const ruleY = ly + (compact ? 36 : tablet ? 34 : 40);
       el('line', { x1: x, x2: x + w, y1: ruleY, y2: ruleY, stroke: INK.frame, 'stroke-width': 1 }, p);
       const tb = textBlock(p, {
-        x, y: ruleY + (compact ? 22 : 26), w, lh: compact ? 16 : 19, className: 'fk-gloss', fill: INK.type2,
+        x, y: ruleY + (compact ? 24 : 26), w, lh: compact ? 16 : 19, className: 'fk-gloss', fill: INK.type2,
         text: 'Ideal: cancer-only, shared by many patients, in most cancers.',
       });
       keepOutEls.push(hd, t1, t2, t3, t4, tb.el);
@@ -872,9 +923,11 @@ export default async function mount(fig, ctx) {
         const l1 = text(p, cx1, cy + r + 28, 'One patient’s tumor', 'fk-gloss', { anchor: 'middle', fill: tone('cancer').text });
         const l2 = text(p, cx2, cy + r + 28, 'Healthy cell · spared', 'fk-gloss', { anchor: 'middle', fill: INK.type3 });
         const dy = y + 136;
-        el('line', { x1: x, x2: x + w, y1: dy, y2: dy, stroke: INK.frame, 'stroke-width': 1 }, p);
+        const dRule = el('line', { x1: x, x2: x + w, y1: dy, y2: dy, stroke: INK.frame, 'stroke-width': 1 }, p);
         const hd2 = caps(p, x, dy + 22, 'KRAS G12D · same mutation, different HLA', { fill: INK.type2 });
         keepOutEls.push(hd1, l1, l2, hd2);
+        // context captions of the upper pair: the groove's card may sit on them (they fade)
+        fadeable(l1, l2, dRule);
         drawKrasGrooves(p, { x, y: dy + 38, w, u: 14.5, compact: false, spacious: false });
       }
     }
@@ -882,22 +935,23 @@ export default async function mount(fig, ctx) {
     // 3) neo (Free explore: Personal neoantigen alone)
     {
       const p = make('neo');
-      const r = compact ? 38 : tablet ? 38 : 52;
-      const cy = y + (compact ? 66 : tablet ? 68 : 106);
+      // compact: larger cells and looser spacing fill the phone panel down to the footnote
+      const r = compact ? 44 : tablet ? 38 : 52;
+      const cy = y + (compact ? 74 : tablet ? 68 : 106);
       const hd = caps(p, x, y, 'Personal neoantigen · cancer only', { fill: INK.type2 });
       const c1 = F.cancerCell(p, { x: cx1, y: cy, r, seed: 3, mhc: 6, neo: true, emph: 'subject' });
       const c2 = F.healthyCell(p, { x: cx2, y: cy, r, seed: 8, mhc: 6, emph: 'context' });
       names.add(c1.grp, { kind: 'neo-cancer', name: 'One patient’s tumor cell', gloss: 'Mutated peptides exist only in this tumor and require a matching HLA molecule.', fill: tone('cancer').text });
       names.add(c2.grp, { kind: 'neo-healthy', name: 'Healthy cell', gloss: 'Lacks the mutation and displays only normal self peptides.', fill: INK.type2 });
-      const ly = cy + r + (compact ? 32 : tablet ? 32 : 38);
+      const ly = cy + r + (compact ? 34 : tablet ? 32 : 38);
       const t1 = text(p, cx1, ly, 'One patient’s tumor', 'fk-name', { anchor: 'middle', fill: tone('cancer').text });
       const t2 = text(p, cx1, ly + 17, 'unique mutated peptide', 'fk-gloss', { anchor: 'middle', fill: INK.type2 });
       const t3 = text(p, cx2, ly, 'Healthy cell', 'fk-name', { anchor: 'middle', fill: INK.type2 });
       const t4 = text(p, cx2, ly + 17, 'spared', 'fk-gloss', { anchor: 'middle', fill: INK.type3 });
-      const ruleY = ly + (compact ? 32 : tablet ? 34 : 40);
+      const ruleY = ly + (compact ? 36 : tablet ? 34 : 40);
       el('line', { x1: x, x2: x + w, y1: ruleY, y2: ruleY, stroke: INK.frame, 'stroke-width': 1 }, p);
       const tb = textBlock(p, {
-        x, y: ruleY + (compact ? 22 : 26), w, lh: compact ? 16 : 19, className: 'fk-gloss', fill: INK.type2,
+        x, y: ruleY + (compact ? 24 : 26), w, lh: compact ? 16 : 19, className: 'fk-gloss', fill: INK.type2,
         text: 'Unique to one patient, and visible only when their HLA type can display it.',
       });
       keepOutEls.push(hd, t1, t2, t3, t4, tb.el);
@@ -910,8 +964,8 @@ export default async function mount(fig, ctx) {
       keepOutEls.push(hd);
       drawKrasGrooves(p, {
         x, y: y + (compact ? 22 : tablet ? 20 : 34), w,
-        u: compact ? 11.4 : tablet ? 12.8 : 15.5,
-        compact, spacious: !compact && !tablet,
+        u: compact ? 13.5 : tablet ? 12.8 : 15.5,
+        compact, spacious: !tablet,
       });
     }
 
@@ -963,7 +1017,10 @@ export default async function mount(fig, ctx) {
       const cSub = lines(p, m2x, subY + (compact ? 14 : 17), ['reactivated protein', 'often patchy'], 'fk-gloss', { anchor: 'middle', fill: INK.type2, lh: compact ? 14 : 16 });
       keepOutEls.push(vLab, vSub, cLab, cSub);
       if (!compact && !tablet) {
-        const footS3 = text(p, x + w / 2, subY + 54, 'T-cell receptor therapies need a matching HLA type.', 'fk-gloss', { anchor: 'middle', fill: INK.type2 });
+        // The panel's note sits under its own rule, as in the other panels, clear of the two label stacks
+        const ruleY = subY + 57;
+        el('line', { x1: x, x2: x + w, y1: ruleY, y2: ruleY, stroke: INK.frame, 'stroke-width': 1 }, p);
+        const footS3 = text(p, x, ruleY + 24, 'T-cell receptor therapies need a matching HLA type.', 'fk-gloss', { fill: INK.type2 });
         keepOutEls.push(footS3);
       }
     }
@@ -973,15 +1030,16 @@ export default async function mount(fig, ctx) {
       const p = make('hpv');
       const hd1 = caps(p, x, y, 'HPV E6/E7 · virus-driven cancers only', { fill: INK.type2 });
       keepOutEls.push(hd1);
+      // compact: a larger row and looser spacing fill the phone panel down to the footnote
       const rowBot = drawDistinctCancersRow(p, {
-        x, y: y + (compact ? 12 : 14), w,
-        r: compact ? 18 : tablet ? 19 : 26, targetRole: 'hot', posLabel: '1 cancer',
+        x, y: y + (compact ? 14 : 14), w,
+        r: compact ? 20 : tablet ? 19 : 26, targetRole: 'hot', posLabel: '1 cancer',
       });
-      const dy = rowBot + (compact ? 6 : tablet ? 8 : 12);
+      const dy = rowBot + (compact ? 10 : tablet ? 8 : 12);
       el('line', { x1: x, x2: x + w, y1: dy, y2: dy, stroke: INK.frame, 'stroke-width': 1 }, p);
-      const s = compact ? 6.4 : tablet ? 6.6 : 9.5;
+      const s = compact ? 7.0 : tablet ? 6.6 : 9.5;
       const th = F.SYN.th * s;
-      const my = dy + (compact ? 78 : tablet ? 82 : 126);
+      const my = dy + (compact ? 86 : tablet ? 82 : 126);
       const mcx = x + Math.round(w * 0.24);
       el('rect', { x: x + 4, y: my, width: Math.round(w * 0.44), height: 16, fill: tone('cancer', 'context').wash, class: 'fk-ground', 'data-fk-ground': '' }, p);
       F.membrane(p, x + 4, x + Math.round(w * 0.48), my, th, F.membraneTone('cancer', 'context'));
@@ -989,10 +1047,10 @@ export default async function mount(fig, ctx) {
       names.add(mv.grp, { kind: 'hpv-mhc', name: 'Viral peptide on MHC class I', gloss: 'Foreign HPV E6/E7 peptide, absent from uninfected cells.', fill: ROLE.hot.text });
       const tx = x + Math.round(w * 0.52), tw = w - Math.round(w * 0.52);
       const tb = textBlock(p, {
-        x: tx, y: dy + (compact ? 28 : 40), w: tw, lh: compact ? 16 : 18, className: 'fk-gloss', fill: INK.type,
+        x: tx, y: dy + (compact ? 32 : 40), w: tw, lh: compact ? 16 : 18, className: 'fk-gloss', fill: INK.type,
         text: [{ text: 'Foreign viral peptide. ', bold: true }, 'Spares uninfected cells; T-cell receptor therapies need a matching HLA type.'],
       });
-      const ml = text(p, mcx, my + (compact ? 26 : 30), 'MHC class I', 'fk-gloss', { anchor: 'middle', fill: INK.type2 });
+      const ml = text(p, mcx, my + (compact ? 28 : 30), 'MHC class I', 'fk-gloss', { anchor: 'middle', fill: INK.type2 });
       keepOutEls.push(tb.el, ml);
     }
 
@@ -1001,15 +1059,16 @@ export default async function mount(fig, ctx) {
       const p = make('ct');
       const hd1 = caps(p, x, y, 'Cancer-testis · only some cancers', { fill: INK.type2 });
       keepOutEls.push(hd1);
+      // compact: a larger row and looser spacing fill the phone panel down to the footnote
       const rowBot = drawDistinctCancersRow(p, {
-        x, y: y + (compact ? 12 : 14), w,
-        r: compact ? 18 : tablet ? 19 : 26, targetRole: 'plum', posLabel: '1 cancer',
+        x, y: y + (compact ? 14 : 14), w,
+        r: compact ? 20 : tablet ? 19 : 26, targetRole: 'plum', posLabel: '1 cancer',
       });
-      const dy = rowBot + (compact ? 6 : tablet ? 8 : 12);
+      const dy = rowBot + (compact ? 10 : tablet ? 8 : 12);
       el('line', { x1: x, x2: x + w, y1: dy, y2: dy, stroke: INK.frame, 'stroke-width': 1 }, p);
-      const s = compact ? 6.4 : tablet ? 6.6 : 9.5;
+      const s = compact ? 7.0 : tablet ? 6.6 : 9.5;
       const th = F.SYN.th * s;
-      const my = dy + (compact ? 78 : tablet ? 82 : 126);
+      const my = dy + (compact ? 86 : tablet ? 82 : 126);
       const mcx = x + Math.round(w * 0.24);
       el('rect', { x: x + 4, y: my, width: Math.round(w * 0.44), height: 16, fill: tone('cancer', 'context').wash, class: 'fk-ground', 'data-fk-ground': '' }, p);
       F.membrane(p, x + 4, x + Math.round(w * 0.48), my, th, F.membraneTone('cancer', 'context'));
@@ -1017,26 +1076,28 @@ export default async function mount(fig, ctx) {
       names.add(mc.grp, { kind: 'ct-mhc', name: 'Cancer-testis peptide on MHC class I', gloss: 'Reactivated human protein, silent in most adult tissues and often patchy.', fill: tone('cancer').text });
       const tx = x + Math.round(w * 0.52), tw = w - Math.round(w * 0.52);
       const tb = textBlock(p, {
-        x: tx, y: dy + (compact ? 28 : 40), w: tw, lh: compact ? 16 : 18, className: 'fk-gloss', fill: INK.type,
+        x: tx, y: dy + (compact ? 32 : 40), w: tw, lh: compact ? 16 : 18, className: 'fk-gloss', fill: INK.type,
         text: [{ text: 'Reactivated human protein. ', bold: true }, 'Often patchy in tumors; T-cell receptor therapies need a matching HLA type.'],
       });
-      const ml = text(p, mcx, my + (compact ? 26 : 30), 'MHC class I', 'fk-gloss', { anchor: 'middle', fill: INK.type2 });
+      const ml = text(p, mcx, my + (compact ? 28 : 30), 'MHC class I', 'fk-gloss', { anchor: 'middle', fill: INK.type2 });
       keepOutEls.push(tb.el, ml);
     }
 
     // 8) her2 (Step 4, Guess HER2, Free HER2): 16 cancer HER2 pins vs 2 healthy HER2 pins
     {
       const p = make('her2');
-      const r = compact ? 37 : tablet ? 38 : 52;
-      const cy = y + (compact ? 64 : tablet ? 66 : 106);
-      const pinLen = compact ? 7 : tablet ? 7.5 : 9;
-      const pinR = compact ? 3.8 : tablet ? 4.0 : 4.6;
+      // compact: larger cells and looser spacing fill the phone panel down to the footnote
+      const r = compact ? 45 : tablet ? 38 : 52;
+      const cy = y + (compact ? 76 : tablet ? 66 : 106);
+      const pinLen = compact ? 8 : tablet ? 7.5 : 9;
+      const pinR = compact ? 4.2 : tablet ? 4.0 : 4.6;
       const hd = caps(p, x, y, compact ? 'HER2 · on cancer and healthy cells' : 'HER2 · surface receptor', { fill: INK.type2 });
 
       const cWrap = g(p, { class: 'ak-her2-cancer' });
       const cancer = F.cancerCell(cWrap, { x: cx1, y: cy, r, seed: 5, mhc: 0, emph: 'subject' });
       addHer2Pins(cWrap, cancer, Array.from({ length: 16 }, (_, i) => i * 22.5 - 80), { len: pinLen, r: pinR });
       names.add(cWrap, {
+        keepOut: () => [p.querySelector('.ak-her2-healthy')],
         kind: 'her2-cancer', name: 'Cancer cell with excess HER2',
         gloss: 'Surface receptor amplified over 20-fold in some breast cancers. Bound by antibodies without HLA.',
         fill: tone('cancer').text,
@@ -1046,21 +1107,22 @@ export default async function mount(fig, ctx) {
       const healthy = F.healthyCell(hWrap, { x: cx2, y: cy, r, seed: 8, mhc: 0, emph: 'subject' });
       addHer2Pins(hWrap, healthy, [-125, 22], { len: pinLen, r: pinR });
       names.add(hWrap, {
+        keepOut: [cWrap],
         kind: 'her2-healthy', name: 'Healthy cell with low HER2',
         gloss: 'Identical HER2 receptor at low levels on lung, gut and heart cells. Attack risks healthy tissue.',
         fill: tone('healthy').text,
       });
 
-      const ly = cy + r + (compact ? 30 : tablet ? 30 : 38);
+      const ly = cy + r + (compact ? 32 : tablet ? 30 : 38);
       const t1 = text(p, cx1, ly, 'Cancer cell', 'fk-name', { anchor: 'middle', fill: tone('cancer').text });
       const t2 = text(p, cx1, ly + 16, 'excess HER2', 'fk-gloss', { anchor: 'middle', fill: INK.type2 });
       const t3 = text(p, cx2, ly, 'Healthy cell', 'fk-name', { anchor: 'middle', fill: tone('healthy').text });
       const t4 = text(p, cx2, ly + 16, 'low HER2 (lung, heart)', 'fk-gloss', { anchor: 'middle', fill: INK.type2 });
 
-      const ruleY = ly + (compact ? 29 : tablet ? 30 : 40);
+      const ruleY = ly + (compact ? 34 : tablet ? 30 : 40);
       el('line', { x1: x, x2: x + w, y1: ruleY, y2: ruleY, stroke: INK.frame, 'stroke-width': 1 }, p);
       const tb = textBlock(p, {
-        x, y: ruleY + (compact ? 19 : tablet ? 20 : 26), w, lh: compact ? 15.5 : tablet ? 16 : 19,
+        x, y: ruleY + (compact ? 22 : tablet ? 20 : 26), w, lh: compact ? 16 : tablet ? 16 : 19,
         className: 'fk-gloss', fill: INK.type2, text: HER2_NOTE,
       });
       keepOutEls.push(hd, t1, t2, t3, t4, tb.el);
@@ -1074,6 +1136,7 @@ export default async function mount(fig, ctx) {
   function draw(root, L) {
     curLayout = L.name;
     keepOutEls = [];
+    fadeSet.clear();
     const compact = L.name === 'compact';
     const tablet = L.name === 'tablet';
     const wide = L.name === 'desktop';
@@ -1099,11 +1162,12 @@ export default async function mount(fig, ctx) {
     keepOutEls.push(head.el);
 
     // Map geometry per layout
+    // Compact: the map starts low enough to clear a two-line guess feedback line under the headline.
     const map = wide
       ? { x0: 122, x1: 662, y0: 140, y1: 540, rBig: 29, rSmall: 18 }
       : tablet
         ? { x0: 96, x1: 568, y0: 128, y1: 448, rBig: 25, rSmall: 15.5 }
-        : { x0: 18, x1: 310, y0: 130, y1: 430, rBig: 21, rSmall: 13.5 };
+        : { x0: 18, x1: 310, y0: 140, y1: 440, rBig: 21, rSmall: 13.5 };
     const sx = scale({ domain: [0, 1], range: [map.x0, map.x1] });
     const sy = scale({ domain: [0, 1], range: [map.y1, map.y0] });
 
@@ -1160,7 +1224,14 @@ export default async function mount(fig, ctx) {
     });
     let iw = 96;
     try { iw = idealLabel.getComputedTextLength() || iw; } catch { /* fallback */ }
-    idealStar(axesG, { x: map.x1 - (compact ? 8 : 10) - iw - 11, y: map.y0 + (compact ? 13.5 : 15.5), r: compact ? 5.6 : 6.2 });
+    // The star's drawn extent (body and contour) is wider than its r: place it by its measured box,
+    // a clear gap left of the heading's first letter
+    const starG = g(axesG, { class: 'ak-ideal-star' });
+    idealStar(starG, { x: 0, y: map.y0 + (compact ? 13.5 : 15.5), r: compact ? 5.6 : 6.2 });
+    let sb = { x: -9, width: 18 };
+    try { sb = starG.getBBox(); } catch { /* fallback */ }
+    const starRight = map.x1 - (compact ? 8 : 10) - iw - 7;
+    starG.setAttribute('transform', `translate(${fx(starRight - (sb.x + sb.width))} 0)`);
     keepOutEls.push(idealLabel);
 
     // Axis titles & ends (never rotated)
@@ -1218,27 +1289,41 @@ export default async function mount(fig, ctx) {
       const haloRx = Math.max(r + (compact ? 5 : 11), (sx(t.rx[1]) - sx(t.rx[0])) / 2);
       const haloRy = Math.min(compact ? 24 : 34, Math.max(r + (compact ? 5 : 10), (sy(t.ry[0]) - sy(t.ry[1])) / 2));
       const lhKind = wide ? 18 : compact ? 14 : 16;
+      // Compact: a label clears the selected marker's halo (its range band, as drawn above, and the
+      // selection ring at r + 5) by 6 units
+      const clearX = Math.max(Math.max(r + 6, (sx(t.rx[1]) - sx(t.rx[0])) / 2), r + 5.9) + 6;
+      const clearY = Math.max(Math.min(25, Math.max(r + 6, (sy(t.ry[0]) - sy(t.ry[1])) / 2)), r + 5.9) + 6;
       let nameEl, kindEl;
 
       if (t.id === 'her2') {
-        const ly = Math.max(r + (compact ? 19 : 22), haloRy + (compact ? 14 : 18));
+        const ly = compact ? Math.ceil(clearY + 11) : Math.max(r + 22, haloRy + 18);
         const dx = compact ? -3 : 0;
         nameEl = text(labG, dx, ly, t.name, 'fk-name', { anchor: 'middle', fill: INK.type });
-        kindEl = text(labG, dx, ly + lhKind, t.kind, 'fk-gloss', { anchor: 'middle', fill: INK.type2 });
+        // Compact: the kind wraps so it stays clear of the gold quadrant's left edge
+        kindEl = compact
+          ? lines(labG, dx, ly + lhKind, ['Tumor-associated', 'antigen'], 'fk-gloss', { anchor: 'middle', fill: INK.type2, lh: lhKind })
+          : text(labG, dx, ly + lhKind, t.kind, 'fk-gloss', { anchor: 'middle', fill: INK.type2 });
       } else if (t.id === 'ct') {
-        // Centered below disc, 100% inside the gold [0.50..1.00, 0.50..1.00] quadrant on all 3 widths
-        const ly = compact ? r + 18.5 : tablet ? r + 17 : Math.max(r + 20, haloRy + 14);
-        const dx = compact ? 2 : 0;
+        // Centered below disc, 100% inside the gold [0.50..1.00, 0.50..1.00] quadrant on all 3 widths;
+        // compact sets the all-caps name a step smaller, centered on the quadrant, so it clears both edges
+        const ly = compact ? r + 18 : tablet ? r + 17 : Math.max(r + 20, haloRy + 14);
+        const dx = compact ? (sx(0.5) + map.x1) / 2 - mx : 0;
         nameEl = text(labG, dx, ly, t.name, 'fk-name', { anchor: 'middle', fill: INK.type });
-        kindEl = text(labG, dx, ly + (compact ? 13.5 : tablet ? 15 : 17), t.kind, 'fk-gloss', { anchor: 'middle', fill: INK.type2 });
+        if (compact) nameEl.style.fontSize = '14px';
+        kindEl = text(labG, dx, ly + (compact ? 13 : tablet ? 15 : 17), t.kind, 'fk-gloss', { anchor: 'middle', fill: INK.type2 });
       } else if (t.id === 'neo' && compact) {
-        const lx = -(haloRx + 6);
+        const lx = -clearX;
         nameEl = lines(labG, lx, -10, ['Personal', 'neoantigen'], 'fk-name', { anchor: 'end', fill: INK.type, lh: 14 });
         kindEl = text(labG, lx, 18, t.kind, 'fk-gloss', { anchor: 'end', fill: INK.type2 });
       } else {
-        const lx = compact ? -(r + (t.id === 'kras' ? 7.5 : 9)) : -(haloRx + 10);
+        const lx = compact ? -clearX : -(haloRx + 10);
         nameEl = text(labG, lx, -3, t.name, 'fk-name', { anchor: 'end', fill: INK.type });
-        kindEl = text(labG, lx, -3 + lhKind, t.kind, 'fk-gloss', { anchor: 'end', fill: INK.type2 });
+        // Compact: HPV's all-caps name is set a step smaller (as the cancer-testis name) to fit between
+        // the quadrant's edge and its halo; KRAS's kind wraps so it stays right of the quadrant line
+        if (compact && t.id === 'hpv') nameEl.style.fontSize = '14px';
+        kindEl = compact && t.id === 'kras'
+          ? lines(labG, lx, -3 + lhKind, ['Shared', 'neoantigen'], 'fk-gloss', { anchor: 'end', fill: INK.type2, lh: lhKind })
+          : text(labG, lx, -3 + lhKind, t.kind, 'fk-gloss', { anchor: 'end', fill: INK.type2 });
       }
       keepOutEls.push(labG);
 
@@ -1314,7 +1399,7 @@ export default async function mount(fig, ctx) {
       sourceLine(ck, { x: M, y: 638, w: 630, text: FOOT });
       el('line', { x1: 696, x2: 696, y1: 120, y2: 618, stroke: INK.frame, 'stroke-width': 1 }, ck);
       const keyBot = drawSizeKey(ck, { x: 728, y: 122, rBig: map.rBig, rSmall: map.rSmall, compact: false });
-      el('line', { x1: 728, x2: 1116, y1: keyBot + 18, y2: keyBot + 18, stroke: INK.frame, 'stroke-width': 1 }, ck);
+      fadeable(el('line', { x1: 728, x2: 1116, y1: keyBot + 18, y2: keyBot + 18, stroke: INK.frame, 'stroke-width': 1 }, ck));
       specLayer = g(ck, { class: 'ak-spec-layer' });
       specs = buildSpecimens(specLayer, { x: 728, y: keyBot + 42, w: 388, h: 382, layout: 'desktop' });
     } else if (tablet) {
@@ -1330,11 +1415,15 @@ export default async function mount(fig, ctx) {
       el('line', { x1: M, x2: L.w - M, y1: rule1, y2: rule1, stroke: INK.frame, 'stroke-width': 1 }, ck);
       const keyBot = drawSizeKey(ck, { x: M, y: rule1 + 20, rBig: map.rBig, rSmall: map.rSmall, compact: true });
       const rule2 = keyBot + 14;
-      el('line', { x1: M, x2: L.w - M, y1: rule2, y2: rule2, stroke: INK.frame, 'stroke-width': 1 }, ck);
+      fadeable(el('line', { x1: M, x2: L.w - M, y1: rule2, y2: rule2, stroke: INK.frame, 'stroke-width': 1 }, ck));
       specLayer = g(ck, { class: 'ak-spec-layer' });
       specs = buildSpecimens(specLayer, { x: M, y: rule2 + 20, w: L.w - 2 * M, h: 256, layout: 'compact' });
-      sourceLine(ck, { x: M, y: 868, w: L.w - 2 * M, text: FOOT });
+      sourceLine(ck, { x: M, y: 878, w: L.w - 2 * M, text: FOOT });
     }
+    fadeable(ck.querySelector('.ak-size-key'), ...specLayer.querySelectorAll('.fk-caps'));
+    cardFadeEls = [...fadeSet];
+    // with the namer's 3-unit margin round a keep-out, these end exactly at the content margins (M)
+    marginBoxes = [[-40, -40, M - 3 + 40, L.h + 80], [L.w - M + 3, -40, M + 40, L.h + 80]];
 
     ui = { root, ck, head, map, sx, sy, bands, emptyG, guessLayer, markers, specs, reticleG, ghostG, markersLayer };
   }

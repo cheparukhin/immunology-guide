@@ -335,10 +335,18 @@ function makeGeo(L) {
     lymphPts, lymphW: 12, lymphValves: [0.5],
     effPts, effW: 9, effValves: [0.5],
     bloodMain, bloodRight, bloodFork: [36, 474], effJoin: [55, 422], bloodW: 11,
-    loupe: { cx: 164, cy: 396, r: 92 },
+    // s2: the source ring encloses the tumor's lower-left quarter (defended and warned healthy cells, infected
+    // cancer cells), so both tethers run clear of the cells and the lens sits centred under it; the distant
+    // tumor slides down by s2DistDy while the node and vessels are away, so s2 fills the stage.
+    loupe: { cx: 172, cy: 432, r: 96 },
     syringe: { x: 56, y: 144, tip: [82, 157], ang: 24, s: 0.66 },
     dcR: 9.6, tR: 8.6, kr: 5.8, stalk: 2.4, pinLen: 3.0,
-    s2Src: [inj.cx - 4.4 * inj.R, inj.cy - 3.4 * inj.R, 21],
+    s2Src: [124, 230, 40],
+    s2DistDy: 38,
+    // s2's free virions and cancer-made interferon, fewer and set in the open (units of R): on a phone the
+    // whole-desktop set stacks on the infected cells and none reads
+    s2Vir: [[-7.5, -2.71], [-7.71, -0.62], [-1.04, -9.17]],
+    s2IfnC: [[-5.16, 2.86]],
   };
 }
 
@@ -481,7 +489,10 @@ function computeAgents(G, mode, step, p) {
   // ---- 2. Injected healthy cells (12)
   INJ_HEALTHY.forEach((uv, i) => {
     if (step === 4 && ov.injHealthyFocal.has(i)) return;
-    const [x, y] = cellPos(G.inj, uv);
+    // Working s5: the two healthy cells beside the killed cell stand a little aside, leaving the docked killer room
+    const aside = step === 4 && !broken && (i === 9 || i === 10) ? sm(seg(p, 0.2, 0.55)) : 0;
+    const shift = i === 9 ? [1.0, 0.8] : [-0.3, -0.2];
+    const [x, y] = cellPos(G.inj, aside ? [uv[0] + shift[0] * aside, uv[1] + shift[1] * aside] : uv);
     const defended = i === 0 || i === 1 || i === 3 || i === 11;
     const warned = i === 2 || i === 10;
     if (step === 0) {
@@ -503,17 +514,21 @@ function computeAgents(G, mode, step, p) {
 
   // ---- 3. Distant cancer (12) & healthy (6) — NEVER any virus here!
   if (!hideDistInTabletS2) {
+    // Compact s2: slide down by s2DistDy (and back up in s3), so each step's end state is exact
+    const distDy = !G.s2DistDy ? 0
+      : step === 1 ? G.s2DistDy * sm(seg(p, 0, 0.45))
+        : step === 2 ? G.s2DistDy * (1 - sm(seg(p, 0, 0.45))) : 0;
     DIST_CANCER.forEach((uv, i) => {
       if (step === 4 && ov.distFocalSvg.has(i) && p > 0.55) return;
       const [x, y] = cellPos(G.dist, uv);
       const e = step === 4 ? (broken ? 1.15 : 1.85) : distE;
-      agents.push({ kind: 'cDist', x, y, v: i % 3, e });
+      agents.push({ kind: 'cDist', x, y: y + distDy, v: i % 3, e });
     });
     DIST_HEALTHY.forEach((uv, i) => {
       if (step === 4 && ov.distHealthyFocal.has(i)) return;
       const [x, y] = cellPos(G.dist, uv);
       const e = step === 4 ? 0.85 : distE;
-      agents.push({ kind: 'hDist', x, y, v: i % 2, e });
+      agents.push({ kind: 'hDist', x, y: y + distDy, v: i % 2, e });
     });
   }
 
@@ -533,7 +548,7 @@ function computeAgents(G, mode, step, p) {
       agents.push({ kind: 'vir', x: lerp(tx0, x1, tp), y: lerp(ty0, y1, tp), v: 0, e: 2, alpha: Math.min(1, tp * 2.5) });
     });
   } else if (step === 1) {
-    const vPts = [
+    const vPts = G.s2Vir || [
       [-6.8, -1.6], [-4.8, -3.6], [-3.4, -1.6], [-2.2, -3.0],
       [-0.9, -4.4], [-3.1, 0.6],  [-1.9, 1.5],
     ];
@@ -543,7 +558,7 @@ function computeAgents(G, mode, step, p) {
       const hIfn = [[-4.1, -6.1], [-0.9, -7.3], [2.4, -6.6], [-6.5, -1.5], [-6.4, 3.5]];
       for (const [u, v] of hIfn) addPart('ifnH', u, v, 2, ifnA);
       if (!broken) {
-        const cIfn = [[-3.2, -2.2], [-2.1, -0.4], [-1.2, -2.5], [-3.4, 0.8]];
+        const cIfn = G.s2IfnC || [[-3.2, -2.2], [-2.1, -0.4], [-1.2, -2.5], [-3.4, 0.8]];
         for (const [u, v] of cIfn) addPart('ifnC', u, v, 2, ifnA);
       }
     }
@@ -768,6 +783,7 @@ function drawS2LoupeLayer(p, G, mode, names) {
     lp,
     healthyAt: [hx - 8 * sc, hy + hR * 0.88],
     ifnAt: [-46 * sc, -42 * sc],
+    ifnTopAt: [-38 * sc, -52 * sc],   // top of the rightmost interferon, for a leader from above
     cancerAt: [kx + 6 * sc, ky + kR * 0.85],
   };
 }
@@ -1137,9 +1153,11 @@ function drawS5AttackLayer(p, G, mode, vessels, names) {
     pts.distHealthyBot = drawFocalHealthy(G.dist, 3, [-145, -95], 'subject');
   } else {
     // ---- WORKING MODE (`working-s5-weak-patrol`): 22/25 injected, 12/12 distant untouched!
-    // 1 local apoptotic kill cleanly on bottom outer rim (INJ_BOT_OUTER)
-    const k1 = drawDockedKill(G.inj, INJ_BOT_OUTER, 'triangle', 102, { exemplar: true, tumorName: 'injected' });
+    // 1 local apoptotic kill cleanly on bottom outer rim (INJ_BOT_OUTER); the killer docks from the
+    // lower left, between two healthy cells (one stands aside: computeAgents), so it covers neither
+    const k1 = drawDockedKill(G.inj, INJ_BOT_OUTER, 'triangle', 140, { exemplar: true, tumorName: 'injected' });
     pts.workKill = k1.contact;
+    pts.workKiller = k1.killer;
     // 2 remaining weak killers in injected-bound blood branch (0 in distant branch; arc-length invariant!)
     const workDs = C ? [212, 268] : (T ? [325, 450] : [500, 635]);
     for (const bd of workDs) {
@@ -1184,10 +1202,11 @@ function drawStepLabels(p, G, mode, step, info) {
     F.caps(labs, 12, 96, 'Injected tumor', { fill: placeInk(meta.injEmph, 'cancer') });
     if (step !== 1) {
       F.caps(labs, G.node.cx, 354, 'Lymph node', { anchor: 'middle', fill: placeInk(meta.nodeEmph, 'lymph') });
-      F.caps(labs, 282, step === 3 ? 372 : 308, 'Lymph', { anchor: 'end', fill: placeInk(meta.lymphEmph, 'lymph') });
-      F.caps(labs, 38, 558, 'Blood', { fill: placeInk(meta.bloodEmph, 'rbc') });
+      F.caps(labs, 282, step === 3 ? 372 : (step === 4 && broken ? 322 : 308), 'Lymph', { anchor: 'end', fill: placeInk(meta.lymphEmph, 'lymph') });
+      F.caps(labs, 38, step === 4 && broken ? 550 : 558, 'Blood', { fill: placeInk(meta.bloodEmph, 'rbc') });
     }
-    F.text(labs, 178, 576, [
+    // s5 (broken) lifts the header a little, so "Healthy spared" can stand above-right of its cell
+    F.text(labs, 178, 576 + (step === 1 ? G.s2DistDy || 0 : 0) - (step === 4 && broken ? 6 : 0), [
       ['DISTANT TUMOR  ', 'fk-caps', placeInk(meta.distEmph, 'cancer')],
       ['not injected', 'fk-gloss', meta.distEmph === 'faint' ? INK.type3 : INK.type2],
     ], 'fk-caps', { anchor: 'middle', fill: INK.type2 });
@@ -1234,11 +1253,14 @@ function drawStepLabels(p, G, mode, step, info) {
       addLab({ x: 404, y: 576, name: 'Healthy cell', gloss: ['halts virus'], anchor: 'end', fill: tx('healthy'), to: L2.lp.map(...L2.healthyAt) });
       addLab({ x: 454, y: 576, name: 'Cancer cell', gloss: broken ? ['virus multiplies'] : ['halts virus too'], anchor: 'start', fill: tx('cancer'), to: L2.lp.map(...L2.cancerAt) });
     } else {
-      const pVir = cellPos(G.inj, [-4.8, -3.6]);
-      addLab({ x: 318, y: 96, name: 'Virus (enlarged)', anchor: 'end', fill: ROLE.virus.text, to: [pVir[0] + 6, pVir[1] - 5] });
-      addLab({ x: 12, y: 282, name: 'Interferon', gloss: ['warns neighbors'], fill: tx('healthy'), to: L2.lp.map(...L2.ifnAt) });
-      addLab({ x: 14, y: 512, name: 'Healthy cell', gloss: ['halts virus inside'], fill: tx('healthy'), to: L2.lp.map(...L2.healthyAt) });
-      addLab({ x: 314, y: 512, name: 'Cancer cell', gloss: broken ? ['interferon broken', 'virus multiplies'] : ['interferon working', 'halts virus too'], anchor: 'end', fill: tx('cancer'), to: L2.lp.map(...L2.cancerAt) });
+      // Compact: Interferon stands inside the cone above the lens, Healthy cell and Cancer cell under it;
+      // the virus label points at the free virion above the tumor (G.s2Vir), over no cell
+      const pVir = cellPos(G.inj, G.s2Vir[2]);
+      addLab({ x: 318, y: 96, name: 'Virus (enlarged)', anchor: 'end', fill: ROLE.virus.text, to: [pVir[0] + 6, pVir[1] - 1] });
+      const ifnTo = L2.lp.map(...L2.ifnTopAt);
+      addLab({ x: 144, y: 304, name: 'Interferon', gloss: ['warns neighbors'], anchor: 'middle', fill: tx('healthy'), to: ifnTo, via: [[ifnTo[0] + 15, ifnTo[1] - 20]] });
+      addLab({ x: 14, y: 556, name: 'Healthy cell', gloss: ['halts virus inside'], fill: tx('healthy'), to: L2.lp.map(...L2.healthyAt) });
+      addLab({ x: 314, y: 556, name: 'Cancer cell', gloss: broken ? ['interferon broken', 'virus multiplies'] : ['interferon working', 'halts virus too'], anchor: 'end', fill: tx('cancer'), to: L2.lp.map(...L2.cancerAt) });
     }
   } else if (step === 2) {
     // s3-lysis (Broken & Working)
@@ -1252,9 +1274,11 @@ function drawStepLabels(p, G, mode, step, info) {
         const pSrv = cellPos(G.inj, INJ_CANCER[23]);
         const pH   = cellPos(G.inj, INJ_HEALTHY[7]);
         // 3 left + 3 right disciplined horizontal columns — ZERO cell crossings, ZERO halo crossings!
-        addLab({ x: 22, y: 314, name: 'New virus', gloss: ['enlarged'], fill: ROLE.virus.text, to: [pVir[0] - 8, pVir[1]] });
-        addLab({ x: 22, y: 374, name: 'Tumor proteins', gloss: ['released on lysis'], fill: ROLE.hot.text, to: [pKey[0] - 8, pKey[1]] });
-        addLab({ x: 22, y: 526, name: 'Danger signals', fill: ROLE.alarm.text, to: [pDan[0] - 6, pDan[1] + 6] });
+        addLab({ x: 22, y: 306, name: 'New virus', gloss: ['enlarged'], fill: ROLE.virus.text, to: [pVir[0] - 8, pVir[1]] });
+        addLab({ x: 22, y: 350, name: 'Tumor proteins', gloss: ['released on lysis'], fill: ROLE.hot.text, to: [pKey[0] - 8, pKey[1]] });
+        // through the middle of the gap between the two healthy cells below the crater, clear of both
+        const pGap = cellPos(G.inj, [(INJ_HEALTHY[9][0] + INJ_HEALTHY[10][0]) / 2, (INJ_HEALTHY[9][1] + INJ_HEALTHY[10][1]) / 2]);
+        addLab({ x: 22, y: 526, name: 'Danger signals', fill: ROLE.alarm.text, to: [pDan[0] - 6, pDan[1] + 6], via: [[pGap[0], pGap[1] + 2]] });
         addLab({ x: 428, y: 286, name: 'Dendritic cells', gloss: ['take up proteins, sense danger'], fill: tx('dc'), to: [pDC[0] + 18, pDC[1] - 2] });
         addLab({ x: 428, y: 406, name: 'Surviving cancer cells', gloss: ['9 of 25 unreached'], fill: tx('cancer'), to: [pSrv[0] + 17, pSrv[1]] });
         addLab({ x: 428, y: 496, name: 'Healthy cells survive', fill: tx('healthy'), to: [pH[0] + 18, pH[1] + 2] });
@@ -1303,7 +1327,7 @@ function drawStepLabels(p, G, mode, step, info) {
         addLab({ x: 472, y: 344, name: 'Cross-presentation', gloss: ['peptide on MHC class I', 'fits matching receptor'], anchor: 'start', fill: ROLE.hot.text, to: [p.recLower[0] - 8, p.recLower[1] + 12] });
         addLab({ x: 1128, y: 102, name: 'Matching clones', gloss: ['divide into 8 killers'], anchor: 'end', fill: tx('cd8'), to: [p.div[0] + 24, p.div[1] - 12] });
         addLab({ x: 1128, y: 320, name: 'No fit', gloss: ['other clones stay resting'], anchor: 'end', fill: INK.type2, to: [p.unmatched[0] + 14, p.unmatched[1] + 4] });
-        F.note(labs, 896, 366, 'Illustrative: real matches are ~1 in 100,000 naive T cells.', { anchor: 'middle' });
+        F.note(labs, 912, 366, 'Illustrative: real matches are ~1 in 100,000 naive T cells.', { anchor: 'middle' });
       } else if (T) {
         addLab({ x: 164, y: 172, name: 'Dendritic cells', gloss: ['mature, in lymph'], anchor: 'middle', fill: tx('dc'), to: [p.transitDC[0] - 12, p.transitDC[1] - 4] });
         addLab({ x: 214, y: 312, name: 'Cross-presentation', gloss: ['peptide fits receptor'], fill: ROLE.hot.text, to: [p.recLower[0] - 4, p.recLower[1] + 10] });
@@ -1326,7 +1350,7 @@ function drawStepLabels(p, G, mode, step, info) {
         addLab({ x: 504, y: 132, name: '1 mature dendritic cell', gloss: ['few tumor peptides carried'], anchor: 'middle', fill: tx('dc'), to: [p.dc[0] - 16, p.dc[1] - 6] });
         addLab({ x: 1128, y: 108, name: '1 clone primed', gloss: ['divides into 3 killers'], anchor: 'end', fill: tx('cd8'), to: [p.div[0] + 22, p.div[1] - 10] });
         addLab({ x: 1128, y: 318, name: '5 clones stay resting', anchor: 'end', fill: INK.type2, to: [p.unmatched[0] + 14, p.unmatched[1] + 4] });
-        F.note(labs, 896, 366, 'Illustrative: real matches are ~1 in 100,000 naive T cells.', { anchor: 'middle' });
+        F.note(labs, 912, 366, 'Illustrative: real matches are ~1 in 100,000 naive T cells.', { anchor: 'middle' });
       } else if (T) {
         addLab({ x: 244, y: 122, name: '1 mature dendritic cell', anchor: 'middle', fill: tx('dc'), to: [p.dc[0] - 10, p.dc[1] - 6] });
         addLab({ x: 586, y: 112, name: '1 clone → 3 killers', anchor: 'end', fill: tx('cd8'), to: [p.div[0] + 14, p.div[1] - 6] });
@@ -1354,9 +1378,9 @@ function drawStepLabels(p, G, mode, step, info) {
         addLab({ x: 588, y: 598, name: '3 killed · 9 of 12 left', gloss: ['healthy cell spared'], anchor: 'end', fill: tx('cancer'), to: [p.distApop[0] + 12, p.distApop[1] + 6] });
       } else {
         // Compact s5: 5th blood killer rides upward arterial branch after fork
-        addLab({ x: 148, y: 288, name: '4 more killed', gloss: ['5 of 25 left'], fill: tx('cancer'), to: [p.injKillCompact[0] + 5, p.injKillCompact[1] + 8] });
+        addLab({ x: 146, y: 297, name: '4 more killed', gloss: ['5 of 25 left'], fill: tx('cancer'), to: [p.injKillCompact[0] + 5, p.injKillCompact[1] + 8] });
         addLab({ x: 46, y: 328, name: 'Killer T cells', gloss: ['via blood'], fill: tx('cd8'), to: [p.bloodKiller[0] + 11, p.bloodKiller[1] - 4] });
-        addLab({ x: 320, y: 604, name: 'Healthy spared', gloss: ['self peptide'], anchor: 'end', fill: tx('healthy'), to: [p.distHealthyTop.pos[0] + 11, p.distHealthyTop.pos[1]] });
+        addLab({ x: 318, y: 588, name: 'Healthy spared', gloss: ['self peptide'], anchor: 'end', fill: tx('healthy'), to: [p.distHealthyTop.pos[0] + 2, p.distHealthyTop.pos[1] - 10] });
         F.text(labs, 164, 744, 'No virus — killers match tumor peptides', 'fk-name', { anchor: 'middle', fill: tx('cd8') });
         F.text(labs, 164, 763, '3 killed · 9 of 12 left (modest effect)', 'fk-gloss', { anchor: 'middle', fill: INK.type2 });
       }
@@ -1366,20 +1390,21 @@ function drawStepLabels(p, G, mode, step, info) {
       if (G.name === 'desktop') {
         F.text(labs, G.inj.cx, 130, 'Interferon working: virus shut down', 'fk-name', { anchor: 'middle', fill: tx('cancer') });
         // Upper-left open margin → outer defended cancer cell through open healthy gap (ZERO cell overlap or halo crossing!)
-        addLab({ x: 20, y: 214, name: 'Cancer cells halt virus', gloss: ['only 2 of 25 lyse'], fill: tx('cancer'), to: [pDef[0] - 12, pDef[1] - 12] });
-        addLab({ x: 364, y: 556, name: 'Weak local attack', gloss: ['1 killed · 22 of 25 left'], fill: tx('cd8'), to: [p.workKill[0] + 14, p.workKill[1] + 12] });
+        const gapX = (cellPos(G.inj, INJ_HEALTHY[0])[0] + cellPos(G.inj, INJ_HEALTHY[1])[0]) / 2;
+        addLab({ x: 20, y: 214, name: 'Cancer cells halt virus', gloss: ['only 2 of 25 lyse'], fill: tx('cancer'), to: [gapX, pDef[1] - 12] });
+        addLab({ x: 40, y: 572, name: 'Weak local attack', gloss: ['1 killed · 22 of 25 left'], fill: tx('cd8'), to: [p.workKiller[0], p.workKiller[1] + 15] });
         addLab({ x: 544, y: 118, name: '1 dendritic cell', gloss: ['1 clone primed → 3 killers'], anchor: 'middle', fill: tx('dc'), to: [info.node.nodeDC[0] - 16, info.node.nodeDC[1] - 6] });
         addLab({ x: 640, y: 520, name: 'No killers arrive', gloss: ['12 of 12 untouched'], anchor: 'end', fill: INK.type2, to: [p.emptyBlood[0] - 8, p.emptyBlood[1]] });
       } else if (T) {
         F.text(labs, G.inj.cx, 116, 'Virus shut down', 'fk-name', { anchor: 'middle', fill: tx('cancer') });
         addLab({ x: 14, y: 204, name: 'Cancer halts virus', gloss: ['2 of 25 lyse'], fill: tx('cancer'), to: [pDef[0] - 10, pDef[1] - 10] });
-        addLab({ x: 244, y: 472, name: '1 local kill', gloss: ['22 of 25 left'], fill: tx('cd8'), to: [p.workKill[0] + 12, p.workKill[1] + 4] });
+        addLab({ x: 14, y: 484, name: '1 local kill', gloss: ['22 of 25 left'], fill: tx('cd8'), to: [p.workKiller[0], p.workKiller[1] + 11] });
         addLab({ x: 282, y: 120, name: '1 dendritic cell', gloss: ['1 clone → 3 killers'], anchor: 'middle', fill: tx('dc'), to: [info.node.nodeDC[0] - 10, info.node.nodeDC[1] - 4] });
         addLab({ x: 586, y: 598, name: 'No killers arrive', gloss: ['12 of 12 untouched'], anchor: 'end', fill: INK.type2, to: [p.emptyBlood[0] + 8, p.emptyBlood[1]] });
       } else {
         addLab({ x: 316, y: 96, name: 'Virus shut down', anchor: 'end', fill: tx('cancer') });
-        addLab({ x: 48, y: 312, name: '1 local kill · 22 of 25 left', gloss: ['only 2 lysed · antiviral defense held'], fill: tx('cd8'), to: [p.workKill[0] - 4, p.workKill[1] + 12] });
-        addLab({ x: 48, y: 498, name: '1 dendritic cell · 1 clone', gloss: ['3 killers · none reach distant tumor'], fill: tx('dc'), to: [info.node.nodeDC[0] - 10, info.node.nodeDC[1] + 12] });
+        addLab({ x: 48, y: 312, name: '1 local kill · 22 of 25 left', gloss: ['only 2 lysed · antiviral defense held'], fill: tx('cd8'), to: [p.workKiller[0], p.workKiller[1] + 10] });
+        addLab({ x: 48, y: 498, name: '1 dendritic cell · 1 clone', gloss: ['3 killers · none reach distant tumor'], fill: tx('dc'), to: [info.node.nodeDC[0] + 8, info.node.nodeDC[1] + 7], via: [[info.node.nodeDC[0] + 16, info.node.nodeDC[1] + 37]] });
         F.text(labs, 164, 744, 'No killers arrive at distant tumor', 'fk-name', { anchor: 'middle', fill: INK.type2 });
         F.text(labs, 164, 763, '12 of 12 cancer cells untouched', 'fk-gloss', { anchor: 'middle', fill: INK.type2 });
       }
@@ -1408,6 +1433,7 @@ export default async function mount(fig, ctx) {
   let G = null;           // current layout's geometry
   let agents = [];        // live crowd agents array
   let priming = false;    // suppress redundant canvas draws during GSAP timeline prime
+  let idle = null;        // the idle-time drawing of the step layers not drawn yet (F.later)
   const S = { step: 0, p: 1 };
 
   const names = F.namer(ctx, {
@@ -1502,82 +1528,98 @@ export default async function mount(fig, ctx) {
       keepOut.push({ x0: 0, y0: 0, x1: 230, y1: 82 });
     }
 
-    // 3. Build 5 step layers (each holds its places, focal SVG art, and labels, toggled cleanly by autoAlpha!)
+    // 3. Five step layers, toggled by the stepper's timeline. Their groups are made here, in drawing
+    // order, so the timeline can address every one. Their content is drawn in small pieces, in the same
+    // order as a whole draw, in idle time after the mount (layerPieces); a step that is shown before
+    // then has its layer and every earlier one drawn first (ensureLayer). So a mount draws only the
+    // step on screen, and the finished scene is the same whatever the reader did meanwhile.
     const stepLayers = [];
     for (let s = 0; s < 5; s++) {
       const layer = g(root, { class: `ov-step ov-step-${s}` });
-      const vessels = drawPlacesLayer(layer, G, mode, s, namesProxy);
-      const info = {};
-
-      // Invisible hit targets over canvas tissue regions for namer() (ruling 5: 16/25 halt, lysis vs apoptosis, distant tumor)
-      const hits = g(layer, { class: 'ov-tissue-hits' });
-      const injHit = el('circle', { cx: fx(G.inj.cx), cy: fx(G.inj.cy), r: fx(G.inj.R * 5.2), fill: 'transparent' }, hits);
-      if (s === 0) {
-        namesProxy.add(injHit, {
-          kind: 'inj-tumor', name: 'Injected tumor', fill: tx('cancer'),
-          gloss: ['25 cancer cells surrounded by 12 healthy', 'cells; receives the engineered virus', 'injection directly.'],
-        });
-      } else if (s === 2) {
-        const broken = mode === 'broken';
-        const rimX = G.inj.cx + G.inj.R * 2.2, rimY = G.inj.cy + G.inj.R * 1.8;
-        const rimHit = el('circle', { cx: fx(rimX), cy: fx(rimY), r: fx(G.inj.R * 3.1), fill: 'transparent' }, hits);
-        namesProxy.add(injHit, {
-          kind: 'lysis-crater', name: broken ? 'Lysed cancer cells (16 of 25)' : 'Few lysed cancer cells (2 of 25)', fill: tx('cancer'),
-          gloss: broken
-            ? ['Virus replication lyses (bursts) these', 'cells, spilling virus, tumor proteins and', 'danger signals — unlike neat apoptosis.']
-            : ['With working interferon defenses, most', 'cancer cells shut the virus down before', 'it can replicate and lyse them.'],
-        });
-        namesProxy.add(rimHit, {
-          kind: 'surviving-rim', name: broken ? 'Surviving cancer cells (9 of 25)' : 'Intact cancer cells (23 of 25)', fill: tx('cancer'),
-          gloss: broken
-            ? ['Viral spread stalls before clearing the mass:', 'antiviral immunity, neutralizing antibodies', 'and dense stroma stop the wave partway.']
-            : ['Protected by their working interferon', 'response and antiviral state; left intact', 'for the weak T-cell response that follows.'],
-        });
-      }
-
-      if (!(T && s === 1)) {
-        const distHit = el('circle', { cx: fx(G.dist.cx), cy: fx(G.dist.cy), r: fx(G.dist.R * 4.4), fill: 'transparent' }, hits);
-        namesProxy.add(distHit, {
-          kind: 'dist-tumor', name: 'Distant tumor (not injected)', fill: tx('cancer'),
-          gloss: ['No virus ever reaches this tumor. Any', 'shrinkage comes solely from circulating', 'killer T cells — a real but modest effect.'],
-        });
-      }
-
-      // Per-step focal SVG actors
-      let syr = null, focal = null;
-      if (s === 0) {
-        syr = syringe(layer, G.syringe);
-        namesProxy.add(syr, {
-          kind: 'virus-s1', name: 'Oncolytic virus injection', fill: ROLE.virus.text,
-          gloss: ['Engineered virus injected into one tumor', '(drawn enlarged: real viruses are ~100×', 'smaller than human cells).'],
-        });
-      }
-      const nodeOut = drawNodeActorsLayer(layer, G, mode, s, vessels.lc, namesProxy);
-      info.node = nodeOut.pts;
-      if (s === 1) {
-        info.s2 = drawS2LoupeLayer(layer, G, mode, namesProxy);
-        focal = info.s2.lp.grp;
-      }
-      if (s === 2) {
-        const dcOut = drawS3DCsLayer(layer, G, mode, namesProxy);
-        info.s3DCs = dcOut.pts;
-        focal = dcOut.grp;
-      }
-      if (s === 3) {
-        focal = nodeOut.grp;
-      }
-      if (s === 4) {
-        const s5Out = drawS5AttackLayer(layer, G, mode, vessels, namesProxy);
-        info.s5 = s5Out.pts;
-        focal = s5Out.grp;
-      }
-
+      const placesW = g(layer), hitsW = g(layer);
+      const syr = s === 0 ? g(layer) : null;
+      const nodeW = g(layer);
+      const focalW = s === 1 || s === 2 || s === 4 ? g(layer) : null;
       const labsWrap = g(layer, { class: 'ov-labs-hide' });
-      const labOut = drawStepLabels(labsWrap, G, mode, s, info);
-      stepLayers.push({ layer, syr, focal, labsWrap, labs: labOut.grp, boxes: labOut.boxes });
+      const labs = g(labsWrap);
+      stepLayers.push({ layer, syr, focal: s === 3 ? nodeW : focalW, labsWrap, labs, parts: { placesW, hitsW, nodeW, focalW } });
     }
 
-    E = { root, L, hud, cntInj, cntDist, stepLayers, keepOut };
+    idle?.cancel();
+    const queue = [0, 1, 2, 3, 4].flatMap((s) => layerPieces(stepLayers[s], s));
+    E = { root, L, hud, cntInj, cntDist, stepLayers, keepOut, queue };
+    ensureLayer(stepper ? stepper.index : 0);
+    idle = queue.length ? F.later(() => { queue.shift()?.run(); return !queue.length; }) : null;
+  }
+
+  /** Draw every piece of step layers 0..s that is not drawn yet, in drawing order. */
+  function ensureLayer(s) {
+    const q = E?.queue;
+    while (q?.length && q[0].s <= s) q.shift().run();
+  }
+
+  // ---- Step s's places, focal SVG art and labels, as pieces drawn into the groups draw() made for it
+  function layerPieces(sl, s) {
+    const { placesW, hitsW, nodeW, focalW } = sl.parts;
+    const T = G.name === 'tablet';
+    const info = {};
+    let vessels = null;
+    const piece = (run) => ({ s, run });
+    return [
+      piece(() => {
+        vessels = drawPlacesLayer(placesW, G, mode, s, namesProxy);
+
+        // Invisible hit targets over canvas tissue regions for namer() (ruling 5: 16/25 halt, lysis vs apoptosis, distant tumor)
+        const hits = g(hitsW, { class: 'ov-tissue-hits' });
+        const injHit = el('circle', { cx: fx(G.inj.cx), cy: fx(G.inj.cy), r: fx(G.inj.R * 5.2), fill: 'transparent' }, hits);
+        if (s === 0) {
+          namesProxy.add(injHit, {
+            kind: 'inj-tumor', name: 'Injected tumor', fill: tx('cancer'),
+            gloss: ['25 cancer cells surrounded by 12 healthy', 'cells; receives the engineered virus', 'injection directly.'],
+          });
+        } else if (s === 2) {
+          const broken = mode === 'broken';
+          const rimX = G.inj.cx + G.inj.R * 2.2, rimY = G.inj.cy + G.inj.R * 1.8;
+          const rimHit = el('circle', { cx: fx(rimX), cy: fx(rimY), r: fx(G.inj.R * 3.1), fill: 'transparent' }, hits);
+          namesProxy.add(injHit, {
+            kind: 'lysis-crater', name: broken ? 'Lysed cancer cells (16 of 25)' : 'Few lysed cancer cells (2 of 25)', fill: tx('cancer'),
+            gloss: broken
+              ? ['Virus replication lyses (bursts) these', 'cells, spilling virus, tumor proteins and', 'danger signals — unlike neat apoptosis.']
+              : ['With working interferon defenses, most', 'cancer cells shut the virus down before', 'it can replicate and lyse them.'],
+          });
+          namesProxy.add(rimHit, {
+            kind: 'surviving-rim', name: broken ? 'Surviving cancer cells (9 of 25)' : 'Intact cancer cells (23 of 25)', fill: tx('cancer'),
+            gloss: broken
+              ? ['Viral spread stalls before clearing the mass:', 'antiviral immunity, neutralizing antibodies', 'and dense stroma stop the wave partway.']
+              : ['Protected by their working interferon', 'response and antiviral state; left intact', 'for the weak T-cell response that follows.'],
+          });
+        }
+
+        if (!(T && s === 1)) {
+          const distHit = el('circle', { cx: fx(G.dist.cx), cy: fx(G.dist.cy + (s === 1 ? G.s2DistDy || 0 : 0)), r: fx(G.dist.R * 4.4), fill: 'transparent' }, hits);
+          namesProxy.add(distHit, {
+            kind: 'dist-tumor', name: 'Distant tumor (not injected)', fill: tx('cancer'),
+            gloss: ['No virus ever reaches this tumor. Any', 'shrinkage comes solely from circulating', 'killer T cells — a real but modest effect.'],
+          });
+        }
+
+        // Per-step focal SVG actors
+        if (s === 0) {
+          const syr = syringe(sl.syr, G.syringe);
+          namesProxy.add(syr, {
+            kind: 'virus-s1', name: 'Oncolytic virus injection', fill: ROLE.virus.text,
+            gloss: ['Engineered virus injected into one tumor', '(drawn enlarged: real viruses are ~100×', 'smaller than human cells).'],
+          });
+        }
+      }),
+      piece(() => { info.node = drawNodeActorsLayer(nodeW, G, mode, s, vessels.lc, namesProxy).pts; }),
+      piece(() => {
+        if (s === 1) info.s2 = drawS2LoupeLayer(focalW, G, mode, namesProxy);
+        if (s === 2) info.s3DCs = drawS3DCsLayer(focalW, G, mode, namesProxy).pts;
+        if (s === 4) info.s5 = drawS5AttackLayer(focalW, G, mode, vessels, namesProxy).pts;
+      }),
+      piece(() => { drawStepLabels(sl.labs, G, mode, s, info); }),
+    ];
   }
 
   // ---- Stepper reset & 5 step timelines (tl.set / tl.fromTo / tl.to ONLY!)
@@ -1656,6 +1698,7 @@ export default async function mount(fig, ctx) {
 
   function syncStateAfterStep() {
     const i = stepper ? stepper.index : 0;
+    ensureLayer(i);
     S.step = i;
     S.p = 1;
     render();
@@ -1685,6 +1728,9 @@ export default async function mount(fig, ctx) {
       steps: makeSteps(),
       reset,
       onChange(i, info) {
+        // a move to step i shows step i - 1's end state, then plays step i (stepper.js)
+        ensureLayer(i - 1);
+        ensureLayer(i);
         names.hide();
         syncCaptions(i);
         if (i === 4) { everEnded = true; noteEl.hidden = false; }
@@ -1746,6 +1792,7 @@ export default async function mount(fig, ctx) {
 
   return {
     destroy() {
+      idle?.cancel();
       names.hide();
       cr?.destroy();
     },

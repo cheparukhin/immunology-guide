@@ -64,7 +64,7 @@ Risk tags: **Sci** = scientific accuracy, **Mob** = phone layout, **Perf** = per
 | ch12-neoadjuvant | 12 | stepper | A tumor in place primes more clones | L | Two synced lanes; Mob: lane toggle |
 | ch12-ctdna | 12 | chart | ctDNA sees relapse months before scans, above a floor | M | 2025–26 card facts |
 
-**Mix:** 12 steppers, 12 simulations, 20 explorers, 7 charts. Ten of the 51 are drawn as charts (§4, Charts): the seven charts, int-timeline, ch06-antigen-kinds and ch08-side-effects. Every stage is the Focus plate (§4 rule 1), except the ten figures not yet redrawn (`PLAN.md` §4, Figure stages).
+**Mix:** 12 steppers, 12 simulations, 20 explorers, 7 charts. Ten of the 51 are drawn as charts (§4, Charts): the seven charts, int-timeline, ch06-antigen-kinds and ch08-side-effects. Every stage is the Focus plate (§4 rule 1).
 
 ---
 

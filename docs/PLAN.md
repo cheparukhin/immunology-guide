@@ -108,7 +108,7 @@ Each chapter may assume everything in earlier chapters. A brief recap with a lin
 
 ### Figure stages
 - **One stage: the Focus plate.** Cream with square corners and a 1 px hairline frame, type in near-black. Every figure and chart sits on it, and it looks the same in both page themes: on the dark page it stays cream at full strength, never dimmed. A chapter hero fills the plate with one flat ground colour (`warm` sand or `cool` lymph blue), and the home page's cover is the guide's one deep plate, deep Prussian with a graded ground and a halo round its subject (`FIGURE-AUDIT.md` §6).
-- Seven figures are not yet drawn in Focus. They keep the illustration library of `docs/ART.md` and the stages they were built on: `ch10-journey` the light stage, which follows the page theme; `ch06-typo-to-target`, `ch10-build-a-car`, `ch10-logic-gates`, `ch10-crs`, `ch11-personal-vaccine` and `ch11-oncolytic` the dark stage, deep navy in both themes. Their specs stand, and they move to the plate when they are redrawn.
+- The stages the figures were first built on (a dark one, deep navy in both themes, and a light one that follows the page theme) are used only by the dev samples (`_sample.md`) now, and go at the merge of the redraw (`FOCUS-PASS.md`, Before the merge).
 - Flat fills with one step of form shading, lit from the upper left. No glow, blur, gradients, noise or fog, except the cover's light.
 - Labels: Jost, horizontal, at least 12 px rendered at every width, with thin leaders. Keep in-stage text short; long explanations go in the HTML caption below the stage.
 
@@ -147,7 +147,7 @@ Motion is the reader's: nothing moves on its own, and nothing flashes. The rule,
 ### Typography
 - Headings, interface text and the figures (inside the stage, and in their heads, labels and controls): **Jost**, with **Didact Gothic** for Greek letters. The page and its figures read as one piece.
 - Body: **Source Serif 4** at 18–20 px, line-height 1.65, measure about 68ch.
-- One serif accent: the italic swash ampersand of **Fraunces** in the wordmark and the cover title. Fraunces and **Inter** otherwise serve only the stages not yet redrawn, until they are.
+- One serif accent: the italic swash ampersand of **Fraunces** in the wordmark and the cover title. Fraunces and **Inter** otherwise serve only the old stages of the dev samples, until those go.
 - Self-host fonts (woff2) under `assets/fonts/` so the site works offline.
 
 ---

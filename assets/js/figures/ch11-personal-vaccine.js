@@ -196,15 +196,22 @@ function hatchMark(p, x, y, r, kind, color, w = 1.35) {
   return grp;
 }
 
+/** The outline radius R(a) of cloneCell() for a seed and size (a ring can follow it exactly). */
+function cloneRadius(seed, r) {
+  const q = rng(seed * 7919 + 13);
+  const rot = q() * Math.PI;
+  return (a) => r * (1 + 0.065 * Math.sin(2 * (a - rot)) + 0.045 * Math.sin(3 * a + rot));
+}
+
 /** Subclone cancer cell in branch hue + lightness + hatch, with optional MHC class I pins. */
 function cloneCell(p, {
   x = 0, y = 0, r = 15, seed = 1, emph = 'subject', k = 0, lw = null,
   mhc = 0, mhcRole = 'pep', neo = false, foreign = 'square',
 }) {
   const q = rng(seed * 7919 + 13);
-  const rot = q() * Math.PI;
+  q();
   const nu = [q() - 0.5, q() - 0.5];
-  const R = (a) => r * (1 + 0.065 * Math.sin(2 * (a - rot)) + 0.045 * Math.sin(3 * a + rot));
+  const R = cloneRadius(seed, r);
   const t = cancerTone(emph, k);
   const grp = g(p, { class: 'fk-cancer' });
   const w = lw ?? (emph === 'faint' ? 0.9 : emph === 'context' ? 1.1 : 1.55);
@@ -629,22 +636,50 @@ function outcomeSummaryLines(o, compact) {
   };
 }
 
+// ------------------------------------------------------------------ phone step 4: vertical layout
+// The plate's height is held across steps (step 1's table needs it). The pick ledger holds one
+// position in every outcome, so it never jumps when the outcome changes: placed for the tallest
+// outcome (two rows of chips, a two-line result) so that its last line ends at lastBase. The tumor,
+// with its lower label, is centred between the top labels and the ledger.
+const S4C = { lastBase: 716.5, subStep: 16.5, rowPitch: 42, rowH: 36, headGap: 26, labDrop: 30 };
+
+/** Rows of pick chips on the phone: one chip a row for two picks or fewer, else two a row. */
+const compactChipRows = (n) => (n <= 2 ? n : Math.ceil(n / 2));
+
+/** Phone step 4: the ledger's top (its heading sits 12 below), the same in every outcome. */
+const COMPACT_LEDGER_Y = S4C.lastBase - 20 - S4C.subStep - S4C.headGap - (2 * S4C.rowPitch - (S4C.rowPitch - S4C.rowH)) - 20;
+
+/** Phone step 4: the tumor's centre, so its block (with the lower label) sits midway between the top
+ *  labels and the ledger's heading. */
+function compactTumorY(G) {
+  const T = G.tumor4;
+  const sites = makeTumorSites(T.cx, 0, T.ax, T.ay, T.pitch);
+  const pad = T.rCell * 1.42 + 1.5;
+  const top = Math.min(...sites.map((s) => s.y)) - pad;
+  const labBottom = T.ay + S4C.labDrop + 17 + 4;
+  const bot = Math.max(Math.max(...sites.map((s) => s.y)) + pad, labBottom);
+  const above = T.titleY + 28 + 17 + 4;
+  const below = COMPACT_LEDGER_Y + 3;
+  return above + (below - above - (bot - top)) / 2 - top;
+}
+
 // ------------------------------------------------------------------ layout geometry per tier
 function geomFor(name) {
   if (name === 'compact') {
     return {
       name, compact: true, w: 328, h: 748, pad: 12,
-      tag: [316, 22],
+      tag: [316, 24],   // on the tree heading's baseline
       tree: { x0: 12, y0: 12, w: 304, compact: true },
       tumor13: { cx: 164, cy: 266, ax: 112, ay: 80, pitch: 23.2, rCell: 10.2, titleX: 12, titleY: 160 },
-      tumor4: { cx: 164, cy: 342, ax: 120, ay: 94, pitch: 25.0, rCell: 11.2, tR: 12.8, titleX: 12, titleY: 164 },
+      // cy is set per outcome (compactTumorY); cx centres the lattice, which reaches 155.9 left, 139.1 right
+      tumor4: { cx: 172.4, cy: null, ax: 143.9, ay: 112.7, pitch: 29.98, rCell: 13.41, tR: 15.37, titleX: 12, titleY: 164 },
       benchX: 12, benchW: 304,
-      hlaY: 158,
-      tableY1: 378, tableY2: 282, rowH12: 37,
+      hlaY: 164,
+      tableY1: 378, tableY2: 298, rowH12: 37,
       s1SumY: 718,
-      mrnaY: 618,
+      mrnaY: 642,
       flowY3: 158, tableY3: 274, rowH3: 35, tallyY3: 590,
-      ledgerY4: 522,
+      // step 4's tumor and ledger heights: compactTumorY(), COMPACT_LEDGER_Y
     };
   }
   if (name === 'tablet') {
@@ -839,6 +874,18 @@ export default async function mount(fig, ctx) {
       gloss: 'Stopped displaying MHC class I (for example by losing B2M), hiding from killer T cells even though it carries the targeted mutation.',
       fill: cancerTone('subject', 1).text,
       at: () => V.s4BareAnchor,
+      // The card keeps off every cell of the step-4 tumor, so it never half-covers one. On the phone,
+      // where no place beside the survivor is free, it keeps off the whole span of cells and leaves
+      // clear air above the pick ledger, so it settles on bare ground clear of every cell.
+      keepOut: () => {
+        const cells = V.s4Cells || [];
+        if (!V.G.compact || !cells.length) return cells.map(([x, y, r]) => [x - r, y - r, 2 * r, 2 * r]);
+        const x0 = Math.min(...cells.map(([x, , r]) => x - r));
+        const x1 = Math.max(...cells.map(([x, , r]) => x + r));
+        const y0 = Math.min(...cells.map(([, y, r]) => y - r));
+        const y1 = Math.max(...cells.map(([, y, r]) => y + r));
+        return [[x0, y0, x1 - x0, y1 - y0], [0, COMPACT_LEDGER_Y - 8, V.G.w, V.G.h - COMPACT_LEDGER_Y + 8]];
+      },
     });
     names.add(V.s4KillWrap, {
       kind: 'killer-t',
@@ -886,10 +933,12 @@ export default async function mount(fig, ctx) {
 
     const yc = y0 + (compact ? 78 : tight ? 84 : 94);
     const rootR = compact ? 11.5 : tight ? 13.5 : 15.5;
-    const xr = x0 + rootR + 4;
-    const xF = x0 + w * (compact ? 0.43 : 0.49);
+    // Phone: the root sits far enough in that its two-line label starts at the margin, and the
+    // founder far enough right that the trunk heading clears the rising branch.
+    const xr = x0 + (compact ? 23 : rootR + 4);
+    const xF = x0 + w * (compact ? 0.445 : 0.49);
     const rF = compact ? 10.5 : tight ? 13 : 14.5;
-    const xN = x0 + w - (compact ? 56 : tight ? 78 : 84);
+    const xN = x0 + w - (compact ? 60.5 : tight ? 78 : 84);
     const rN = compact ? 11.5 : tight ? 14 : 16;
     const off = compact ? 37 : tight ? 42 : 47;
     const yB = yc - off;
@@ -925,7 +974,7 @@ export default async function mount(fig, ctx) {
     // Subtle passenger ticks (ch06-clonal-evolution vocabulary)
     const tSpan0 = xr + rootR + (compact ? 6 : 8);
     const tSpan1 = xF - rF - (compact ? 6 : 10);
-    const tSlots = [0.18, 0.5, 0.82].map((t) => tSpan0 + (tSpan1 - tSpan0) * t);
+    const tSlots = (compact ? [0.14, 0.5, 0.86] : [0.18, 0.5, 0.82]).map((t) => tSpan0 + (tSpan1 - tSpan0) * t);
     for (let i = 0; i < 6; i++) {
       const tx = tSpan0 + ((i + 0.5) / 6) * (tSpan1 - tSpan0);
       if (tSlots.every((s) => Math.abs(s - tx) > mr + 3)) {
@@ -965,7 +1014,12 @@ export default async function mount(fig, ctx) {
     const nodes = {};
     for (const bn of [{ key: 'B', k: 1, y: yB, pct: '55%', seed: 11 }, { key: 'C', k: 2, y: yC, pct: '45%', seed: 17 }]) {
       const wrap = g(grp);
-      const ring = el('circle', { cx: fx(xN), cy: fx(bn.y), r: fx(rN + 5.2), fill: 'none', stroke: ROLE.ink.lit, 'stroke-width': 2.4, opacity: 0 }, wrap);
+      // Step 4 "covered" ring: a true circle with an air gap round the cell. The branch letter
+      // (lx below) and the last mutation disc (bPadR) stand far enough off to clear it.
+      const ring = el('circle', {
+        cx: fx(xN), cy: fx(bn.y), r: fx(rN + (compact ? 4.4 : 5.2)),
+        fill: 'none', stroke: ROLE.ink.lit, 'stroke-width': compact ? 1.9 : 2.4, opacity: 0,
+      }, wrap);
       const subCell = cloneCell(wrap, { x: xN, y: bn.y, r: rN, seed: bn.seed, k: bn.k, emph: 'subject', lw: 1.5 });
       const ctxCell = cloneCell(wrap, { x: xN, y: bn.y, r: rN, seed: bn.seed, k: bn.k, emph: 'context', lw: 1.25 });
       F.setAutoAlpha(ctxCell.grp, 0);
@@ -977,14 +1031,15 @@ export default async function mount(fig, ctx) {
           : '27 of 60 cancer cells: carries trunk mutations 1–3 plus Branch C mutations 7–8.',
         fill: cancerTone('subject', bn.k).text,
       });
-      const lx = xN + rN + (compact ? 6 : 9);
+      const lx = xN + rN + (compact ? 10.5 : 12);
       const labelEl = F.text(grp, lx, bn.y + 4.5, [[bn.key, 'fk-name', cancerTone('subject', bn.k).text], [` ${bn.pct}`, 'fk-gloss', INK.type2]], 'fk-name');
       nodes[bn.key] = { wrap, ring, sub: subCell.grp, ctx: ctxCell.grp, labelEl };
     }
 
     // Candidate mutation discs 1..8
-    const bPadL = compact ? 9 : 12;
-    const bPadR = compact ? 16 : 20;
+    // Phone: the first branch disc sits at the end of the branch's bend, to space the discs out.
+    const bPadL = compact ? 4 : 12;
+    const bPadR = compact ? 20 : 26;
     const bA = xRun0 + bPadL;
     const bB = xN - rN - bPadR;
     const pos = {
@@ -1138,8 +1193,15 @@ export default async function mount(fig, ctx) {
     V.s4BareAnchor = null;
     V.s4KillAnchor = null;
     V.s4UncovAnchor = null;
+    V.s4Cells = [];
 
-    const T = G.tumor4;
+    const regrowC = o.cov.B && !o.cov.C;
+    const regrowB = !o.cov.B && o.cov.C;
+    const allCov = o.all;
+    const noneCov = o.none;
+
+    // On the phone the tumor's height on the plate depends on the outcome (compactTumorY).
+    const T = G.compact ? { ...G.tumor4, cy: compactTumorY(G) } : G.tumor4;
     const sites = makeTumorSites(T.cx, T.cy, T.ax, T.ay, T.pitch);
     const bCells = sites.filter((s) => s.br === 'B');
     const cCells = sites.filter((s) => s.br === 'C');
@@ -1150,11 +1212,6 @@ export default async function mount(fig, ctx) {
     F.caps(V.s4FootWrap, T.titleX, T.titleY, 'The tumor', { fill: INK.type });
     tumorFootprint(V.s4FootWrap, sites, T.rCell * 1.42);
 
-    const regrowC = o.cov.B && !o.cov.C;
-    const regrowB = !o.cov.B && o.cov.C;
-    const allCov = o.all;
-    const noneCov = o.none;
-
     // Match uncovered-cell naming card title colour to current outcome (ACCURACY.md MUST-FIX 2)
     if (V.s4UncovRec) {
       V.s4UncovRec.fill = cancerTone('subject', noneCov ? 0 : regrowC ? 2 : 1).text;
@@ -1163,6 +1220,7 @@ export default async function mount(fig, ctx) {
     // 1. Living / dividing uncovered cells — EVERY intact cell gets untargeted (pep) MHC class I pins
     // so only the 3 MHC-less survivors are bare (EARLY-ACCURACY SHOULD-FIX 1).
     let topDivide = null;
+    let badgeCell = null;   // the uncovered cell carrying the branch letter
     const occupied = [];
 
     if (noneCov) {
@@ -1175,15 +1233,16 @@ export default async function mount(fig, ctx) {
         });
       }
       const rimAngles = [-36, 34, 148, -144];
-      rimAngles.forEach((deg, idx) => {
+      const rimDivs = rimAngles.map((deg) => {
         const rad = (deg * Math.PI) / 180;
         const rx = T.cx + Math.cos(rad) * (T.ax * 1.03);
         const ry = T.cy + Math.sin(rad) * (T.ay * 1.03);
         const k = Math.cos(rad) < 0 ? 1 : 2;
         dividingCloneCell(V.s4UncovWrap, { x: rx, y: ry, r: T.rCell * 0.96, ang: deg, k, emph: 'subject', mhc: true });
-        if (idx === 0) topDivide = { x: rx, y: ry };
+        return { x: rx, y: ry, deg };
       });
-      if (topDivide) V.s4UncovAnchor = [topDivide.x, topDivide.y, T.rCell * 1.25];
+      topDivide = rimDivs[0];
+      V.s4UncovAnchor = [topDivide.x, topDivide.y, T.rCell * 1.25];
       const topLeftCell = sites.filter((s) => s.x < T.cx - T.rCell * 0.5).reduce((a, b) => (a.y < b.y ? a : b));
       const noneTopY = G.compact ? T.titleY + 26 : T.cy - T.ay - 22;
       const noneRightX = G.compact ? G.w - G.pad : G.tablet ? G.w - G.pad : T.cx + T.ax + 24;
@@ -1194,7 +1253,21 @@ export default async function mount(fig, ctx) {
         fill: cancerTone('subject', 0).text,
         to: [topLeftCell.x - T.rCell * 0.25, topLeftCell.y - T.rCell * 0.9],
       });
-      if (topDivide) {
+      if (G.compact) {
+        // Phone: under the tumor, pointing up into the outer lobe of the lower-right dividing cell,
+        // so the tumor sits between its two labels as in the other outcomes.
+        const dv = rimDivs[1];
+        const a = (dv.deg * Math.PI) / 180;
+        const lobe = T.rCell * 0.96 * 0.54;
+        F.label(V.s4Labs, {
+          x: noneRightX, y: T.cy + T.ay + S4C.labDrop,
+          name: 'Tumor keeps growing',
+          gloss: ['divides at rim'],
+          anchor: 'end',
+          fill: cancerTone('subject', 2).text,
+          to: [dv.x + Math.cos(a) * lobe, dv.y + Math.sin(a) * lobe + T.rCell * 0.2],
+        });
+      } else {
         F.label(V.s4Labs, {
           x: noneRightX, y: noneTopY,
           name: 'Tumor keeps growing',
@@ -1251,6 +1324,7 @@ export default async function mount(fig, ctx) {
         const corner = regrowC
           ? cCells.reduce((a, b) => (a.x + a.y > b.x + b.y ? a : b))
           : bCells.reduce((a, b) => (a.x + a.y < b.x + b.y ? a : b));
+        badgeCell = corner;
         numBadge(V.s4UncovWrap, corner.x + (regrowC ? -T.rCell * 0.32 : T.rCell * 0.32), corner.y + (regrowC ? -T.rCell * 0.32 : T.rCell * 0.32), regrowC ? 'C' : 'B', {
           r: G.compact ? 8.5 : 10.5, fill: cancerTone('subject', uncovK).line, stroke: INK.paper, textFill: INK.white, lw: 1.7,
         });
@@ -1425,11 +1499,22 @@ export default async function mount(fig, ctx) {
         F.killerT(V.s4KillWrap, { x: tc.x, y: tc.y, r: T.tR, state: 'activated', polarity: tc.pol, granules: 'rear', emph: 'subject' });
       }
 
+      // Every cell drawn, as [x, y, r]: what leaders must not cross, and what the bare survivor's
+      // name card keeps off.
+      const cellsAt = [
+        ...occupied.map((s) => [s.x, s.y, T.rCell * 1.3]),   // with their class I pins
+        ...survivors.map((s) => [s.x, s.y, T.rCell * 1.05]),
+        ...apopSpots.map((s) => [s.x, s.y, T.rCell * 0.9]),
+        ...(dockCell ? [[dockCell.x, dockCell.y, T.rCell * 1.05]] : []),
+        ...[...tCells, ...(dockT ? [dockT] : [])].map((s) => [s.x, s.y, T.tR * 1.3]),
+      ];
+      V.s4Cells = cellsAt;
+
       // 4. Exterior non-crossing labels
       const leftX = T.titleX;
       const rightX = G.compact ? G.w - G.pad : G.tablet ? G.w - G.pad : T.cx + T.ax + 24;
       const topLabY = G.compact ? T.titleY + 28 : T.cy - T.ay - 22;
-      const botLabY = T.cy + T.ay + (G.compact ? 30 : 28);
+      const botLabY = T.cy + T.ay + (G.compact ? S4C.labDrop : 28);
 
       if (allCov) {
         const labelSurv = survivors.reduce((a, b) => (a.x < b.x ? a : b));
@@ -1490,15 +1575,15 @@ export default async function mount(fig, ctx) {
         const labelSurv = survivors.reduce((a, b) => (a.x > b.x ? a : b));
         const allT = dockT ? [...tCells, dockT] : tCells;
         const botT = allT.reduce((a, b) => (a.y > b.y ? a : b));
-        if (topDivide) {
-          F.label(V.s4Labs, {
-            x: leftX, y: topLabY,
-            name: 'Branch B regrows',
-            gloss: ['no target · divides'],
-            fill: cancerTone('subject', 1).text,
-            to: [topDivide.x - T.rCell * 0.15, topDivide.y - T.rCell * 0.92],
-          });
-        }
+        // The regrowing branch's label ends inside the nearest Branch B cell its leader can reach
+        // without crossing another cell.
+        F.label(V.s4Labs, {
+          x: leftX, y: topLabY,
+          name: 'Branch B regrows',
+          gloss: ['no target · divides'],
+          fill: cancerTone('subject', 1).text,
+          to: F.nearestClear(occupied.filter((s) => s !== badgeCell).map((s) => [s.x, s.y, T.rCell * 0.45]), { blockers: cellsAt }),
+        });
         F.label(V.s4Labs, {
           x: rightX, y: topLabY,
           name: 'No MHC class I',
@@ -1507,14 +1592,33 @@ export default async function mount(fig, ctx) {
           fill: cancerTone('subject', 2).text,
           to: [labelSurv.x + T.rCell * 0.2, labelSurv.y - T.rCell * 0.9],
         });
-        F.label(V.s4Labs, {
-          x: rightX, y: botLabY,
-          name: 'Killer T cells',
-          gloss: [G.compact ? 'clear Branch C' : 'dock on class I · clear C'],
-          anchor: 'end',
-          fill: ROLE.ink.text,
-          to: [botT.x + T.tR * 0.2, botT.y + T.tR * 0.9],
-        });
+        // The killer T cells' label stands beside the lowest T cell, off the tumor's footprint, where
+        // it fits; else (phone) under the tumor's left, pointing at the nearest T cell it can reach clear.
+        const kName = 'Killer T cells';
+        const kGloss = [G.compact ? 'clear Branch C' : 'dock on class I · clear C'];
+        const kTo = F.nearestClear([[botT.x, botT.y, T.tR * 0.45]], { blockers: cellsAt });
+        const sideY = botT.y + T.tR * 0.5 + 6;
+        const kBox = F.measureLabel(V.s4Labs, { x: 0, y: sideY, name: kName, gloss: kGloss });
+        const rFoot = T.rCell * 1.42 + 1.5;
+        const footRight = Math.max(...sites.flatMap((s) => [kBox.y0, (kBox.y0 + kBox.y1) / 2, kBox.y1].map((yy) => {
+          const dy = Math.abs(s.y - yy);
+          return dy < rFoot ? s.x + Math.sqrt(rFoot * rFoot - dy * dy) : -Infinity;
+        })));
+        const sideX = Math.max(botT.x + T.tR * 1.45 + 14, footRight + 10);
+        const sideLim = G.compact || G.tablet ? G.w - G.pad : G.ledgerX4 - 24;
+        if (sideX + (kBox.x1 - kBox.x0) <= sideLim) {
+          F.label(V.s4Labs, { x: sideX, y: sideY, name: kName, gloss: kGloss, fill: ROLE.ink.text, to: kTo });
+        } else if (G.compact) {
+          F.label(V.s4Labs, {
+            x: leftX, y: botLabY, name: kName, gloss: kGloss, fill: ROLE.ink.text,
+            to: F.nearestClear(allT.map((t) => [t.x, t.y, T.tR * 0.45]), { blockers: cellsAt }),
+          });
+        } else {
+          F.label(V.s4Labs, {
+            x: rightX, y: botLabY, name: kName, gloss: kGloss, anchor: 'end', fill: ROLE.ink.text,
+            to: [botT.x + T.tR * 0.2, botT.y + T.tR * 0.9],
+          });
+        }
       }
     }
 
@@ -1534,9 +1638,9 @@ export default async function mount(fig, ctx) {
 
     if (G.compact) {
       V.hlaCompactCap = F.caps(hlaWrap, x, hy + 10, 'Patient 1 · 6 HLA class I grooves', { fill: INK.type });
-      const gw = 94, gh = 30, gapX = 11, gapY = 8;
+      const gw = 94, gh = 32, gapX = 11, gapY = 10;
       const gx0 = x + gw / 2;
-      const gy0 = hy + 34;
+      const gy0 = hy + 36;
       const grHit = g(hlaWrap);
       for (const pIdx of [0, 1]) {
         const pg = g(grHit);
@@ -1797,7 +1901,7 @@ export default async function mount(fig, ctx) {
       gloss: 'One mRNA molecule encoding your chosen mutations as stretches of ~25–34 amino acids, translated inside cells and trimmed for MHC display.',
       fill: ROLE.hot.text,
     });
-    V.mrnaNotice = F.text(mrnaG, x, vy + (G.compact ? 64 : 62), TXT.chooseHint, 'fk-gloss', { fill: INK.type2 });
+    V.mrnaNotice = F.text(mrnaG, x, vy + (G.compact ? 70 : 62), TXT.chooseHint, 'fk-gloss', { fill: INK.type2 });
     V.gStep2Mrna = mrnaG;
 
     return grp;
@@ -2022,19 +2126,22 @@ export default async function mount(fig, ctx) {
     if (G.compact) {
       const x = G.benchX;
       const w = G.benchW;
-      const sy = G.ledgerY4;
+      // Starts at one height in every outcome (COMPACT_LEDGER_Y); one chip a row for two picks or fewer.
+      const sy = COMPACT_LEDGER_Y;
+      const rows = compactChipRows(o.ids.length);
+      const perRow = rows === o.ids.length ? 1 : 2;
       F.caps(V.s4LedgerBody, x, sy + 12, `Vaccine picks · ${o.k} of ${o.n} responded`, { fill: INK.type2 });
-      const cellW = (w - 8) / 2;
+      const cellW = perRow === 1 ? w : (w - 8) / 2;
       o.ids.forEach((id, i) => {
         const m = BY_ID[id];
         const hit = m.resp[patient];
-        const col = i % 2;
-        const row = Math.floor(i / 2);
+        const col = i % perRow;
+        const row = Math.floor(i / perRow);
         const bx = x + col * (cellW + 8);
-        const by = sy + 20 + row * 36;
-        const bcy = by + 15;
+        const by = sy + 20 + row * S4C.rowPitch;
+        const bcy = by + S4C.rowH / 2;
         el('rect', {
-          x: fx(bx), y: fx(by), width: fx(cellW), height: 30, rx: 4,
+          x: fx(bx), y: fx(by), width: fx(cellW), height: S4C.rowH, rx: 4,
           fill: hit ? mix(ROLE.ink.lit, INK.paper, 0.9) : mix(INK.plate, INK.frame, 0.34),
           class: 'fk-ground', 'data-fk-ground': '',
         }, V.s4LedgerBody);
@@ -2050,7 +2157,7 @@ export default async function mount(fig, ctx) {
           verdictMark(V.s4LedgerBody, { x: bx + cellW - 14, y: bcy, kind: 'no', s: 6.8, color: INK.type2, w: 1.5 });
         }
       });
-      const oy = sy + 112;
+      const oy = sy + 20 + rows * S4C.rowPitch - (S4C.rowPitch - S4C.rowH) + S4C.headGap;
       F.text(V.s4LedgerBody, x, oy, sum.head, 'fk-name', { fill: INK.type });
       F.lines(V.s4LedgerBody, x, oy + 20, sum.sub, 'fk-gloss', { fill: INK.type2, lh: 16.5 });
       return;

@@ -1,0 +1,21 @@
+[
+  { "name": "s1-leukapheresis", "actions": [], "wait": 1200 },
+  { "name": "s2-activate", "actions": [{ "step": 2, "wait": 1200 }], "wait": 1000 },
+  { "name": "s3-transduce", "actions": [{ "step": 3, "wait": 1200 }], "wait": 1000 },
+  { "name": "s4-expand-test", "actions": [{ "step": 4, "wait": 1200 }], "wait": 1000 },
+  { "name": "s4-risks", "actions": [{ "step": 4, "wait": 1000 }, { "click": "What can go wrong", "wait": 1200 }], "wait": 1000 },
+  { "name": "s5-lymphodeplete", "actions": [{ "step": 5, "wait": 1200 }], "wait": 1000 },
+  { "name": "s5-risks", "actions": [{ "step": 5, "wait": 1000 }, { "click": "What can go wrong", "wait": 1200 }], "wait": 1000 },
+  { "name": "s6-washout", "actions": [{ "step": 6, "wait": 1200 }], "wait": 1000 },
+  { "name": "s7-infuse", "actions": [{ "step": 7, "wait": 1200 }], "wait": 1000 },
+  { "name": "s8-expand-in-vivo", "actions": [{ "step": 8, "wait": 1400 }], "wait": 1200 },
+  { "name": "s9-long-term", "actions": [{ "step": 9, "wait": 1400 }], "wait": 1200 },
+  { "name": "back-s2-to-s1", "actions": [{ "step": 2, "wait": 1000 }, { "step": 1, "wait": 1200 }], "wait": 1000 },
+  { "name": "back-s5-to-s4", "actions": [{ "step": 5, "wait": 1000 }, { "step": 4, "wait": 1200 }], "wait": 1000 },
+  { "name": "back-s6-to-s5", "actions": [{ "step": 6, "wait": 1000 }, { "step": 5, "wait": 1200 }], "wait": 1000 },
+  { "name": "back-s8-to-s7", "actions": [{ "step": 8, "wait": 1000 }, { "step": 7, "wait": 1200 }], "wait": 1000 },
+  { "name": "back-s9-to-s8", "actions": [{ "step": 9, "wait": 1000 }, { "step": 8, "wait": 1200 }], "wait": 1000 },
+  { "name": "back-s4-risks-off", "actions": [{ "step": 4, "wait": 1000 }, { "click": "What can go wrong", "wait": 1000 }, { "click": "What can go wrong", "wait": 1200 }], "wait": 1000 },
+  { "name": "card-s1-tcell", "actions": [{ "selector": "[data-jr=\"s1-cd8\"]", "wait": 800 }], "wait": 800 },
+  { "name": "card-s8-cart", "actions": [{ "step": 8, "wait": 1200 }, { "selector": "[data-jr=\"s8-cart\"]", "wait": 800 }], "wait": 800 }
+]

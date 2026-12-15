@@ -1,0 +1,115 @@
+[
+  {
+    "name": "high-untreated",
+    "actions": [],
+    "wait": 1200
+  },
+  {
+    "name": "high-blocked",
+    "actions": [
+      { "click": "Block", "wait": 800 }
+    ],
+    "wait": 1600
+  },
+  {
+    "name": "low-untreated",
+    "actions": [
+      { "click": "Low", "wait": 800 }
+    ],
+    "wait": 1200
+  },
+  {
+    "name": "low-blocked",
+    "actions": [
+      { "click": "Low", "wait": 600 },
+      { "click": "Block", "wait": 800 }
+    ],
+    "wait": 1600
+  },
+  {
+    "name": "high-untreated-day14",
+    "actions": [
+      { "click": "Play", "wait": 400 },
+      { "pause": 14500 }
+    ],
+    "wait": 800
+  },
+  {
+    "name": "high-blocked-day14",
+    "actions": [
+      { "click": "Block", "wait": 800 },
+      { "click": "Play", "wait": 400 },
+      { "pause": 14500 }
+    ],
+    "wait": 800
+  },
+  {
+    "name": "low-untreated-day14",
+    "actions": [
+      { "click": "Low", "wait": 600 },
+      { "click": "Play", "wait": 400 },
+      { "pause": 14500 }
+    ],
+    "wait": 800
+  },
+  {
+    "name": "play-paused",
+    "actions": [
+      { "click": "Play", "wait": 400 },
+      { "pause": 3000 },
+      { "click": "Pause", "wait": 400 }
+    ],
+    "wait": 800
+  },
+  {
+    "name": "replay-high",
+    "actions": [
+      { "click": "Play", "wait": 400 },
+      { "pause": 3000 },
+      { "click": "Replay", "wait": 400 },
+      { "click": "Pause", "wait": 400 }
+    ],
+    "wait": 800
+  },
+  {
+    "name": "back-blocked-to-untreated",
+    "actions": [
+      { "click": "Block", "wait": 800 },
+      { "click": "Do nothing", "wait": 800 }
+    ],
+    "wait": 1200
+  },
+  {
+    "name": "back-low-to-high",
+    "actions": [
+      { "click": "Low", "wait": 600 },
+      { "click": "High", "wait": 600 }
+    ],
+    "wait": 1200
+  },
+  {
+    "name": "back-low-blocked-to-high-untreated",
+    "actions": [
+      { "click": "Low", "wait": 600 },
+      { "click": "Block", "wait": 800 },
+      { "click": "Do nothing", "wait": 600 },
+      { "click": "High", "wait": 600 }
+    ],
+    "wait": 1200
+  },
+  {
+    "name": "name-macrophage",
+    "actions": [
+      { "selector": "[data-crs-name='macrophage'][data-crs-tier='big']", "wait": 500 }
+    ],
+    "wait": 800
+  },
+  {
+    "name": "name-tocilizumab",
+    "actions": [
+      { "click": "Block", "wait": 700 },
+      { "selector": "[data-crs-name='tocilizumab'][data-crs-toci='mid']", "wait": 500 }
+    ],
+    "wait": 800
+  }
+]

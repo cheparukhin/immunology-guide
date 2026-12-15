@@ -38,6 +38,8 @@ const LAYOUTS = {
 const REC = { triangle: 0.6, star: 0.58, diamond: 0.6, square: 0.6, pentagon: 0.58 };
 const NON_MATCH_KEYS = ['triangle', 'pentagon', 'square'];
 const sstep = (a, b, v) => { const t = clamp((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+const SIM_SECONDS = 18;   // the Play run's length
+const SIM_DT = 1 / 60;    // its fixed step, with motion and under reduced motion alike
 
 // ====================================================================== scoped CSS
 const CSS = `
@@ -639,6 +641,9 @@ export default async function mount(fig, ctx) {
   let simActive = false;
   let playBtn = null;
   let handApi = null;
+  // One edge-scroll loop for the figure; the live hands-on sets the step it runs during a drag
+  let edgeTick = null;
+  const edgeLoop = ctx.loop((dt) => { if (!edgeTick || !edgeTick(dt)) edgeLoop.pause(); }, { autoplay: false });
 
   // Caption, progressive-disclosure HLA button, and cited footnote
   const capP = ctx.h('p', { class: 'br-cap', 'aria-live': 'polite' });
@@ -789,11 +794,22 @@ export default async function mount(fig, ctx) {
         matchHalo(mw, tx, ty, subR, { compact, pad: compact ? 4.8 : 5.8 });
         const mt = F.killerT(mw, { x: tx, y: ty, r: subR, state: 'activated', polarity: norm + 180, granules: true, emph: 'subject', seed: 3 });
         tcrLock(mw, mt, { ang: norm + 180, shape: 'diamond', kr: compact ? 3.2 : 4.2, stalk: compact ? 2.4 : 3.5 });
-        F.recognition(mw, { x: gx, y: gy, r: compact ? 7 : 10, line: 'cd8', chip: true, chipR: compact ? 4.8 : 6.2, ang: -65 });
+        const recR = compact ? 7 : 10, chipR = compact ? 4.8 : 6.2;
+        F.recognition(mw, { x: gx, y: gy, r: recR, line: 'cd8', chip: true, chipR, ang: -65 });
         names.add(mw, NS.matchT);
         engagedZones.push([tx, ty, subR + 12]);
         matchingPos = [tx, ty, subR];
-        source = { x: (gx + tx) / 2 - 3, y: (gy + ty) / 2, r: compact ? 17 : tablet ? 20 : 24 };
+        // The close-up's source ring encloses the whole contact (the matching cell in its gold halo, the
+        // recognition ring and its plus chip), so the rings nest instead of crossing.
+        const parts = [
+          [tx, ty, subR + (compact ? 4.8 : 5.8) + 1.5],
+          [gx, gy, recR + 1],
+          [...polar(gx, gy, recR + chipR + 4, -65), chipR + 1],
+        ];
+        const x0 = Math.min(...parts.map((q) => q[0] - q[2])), x1 = Math.max(...parts.map((q) => q[0] + q[2]));
+        const y0 = Math.min(...parts.map((q) => q[1] - q[2])), y1 = Math.max(...parts.map((q) => q[1] + q[2]));
+        const scx = (x0 + x1) / 2, scy = (y0 + y1) / 2;
+        source = { x: scx, y: scy, r: Math.max(...parts.map((q) => Math.hypot(q[0] - scx, q[1] - scy) + q[2])) + 3 };
       } else {
         const [ex, ey, norm] = c5.cell.edge(14, 0);
         const [tx, ty] = polar(ex, ey, subR + (compact ? 15 : 24), norm);
@@ -813,7 +829,14 @@ export default async function mount(fig, ctx) {
         const targetPin = br.pin === 'gp100' ? dc.gp100Pin : (br.pin === 'ag2' ? dc.agBridgePin2 : dc.agBridgePin);
         if (!targetPin) return;
         const [px, py] = targetPin.tip;
-        const norm = targetPin.norm;
+        // The bridge leaves its pin along the pin's normal. On the phone, a killer that would reach the
+        // close-up box below the field (cell 7's downward gp100 pin) swings its arm toward the side.
+        let norm = targetPin.norm;
+        if (compact) {
+          const yMax = 264 - 7 - subR * 1.25;   // magnifier top (mgY) less a margin and the cell's reach
+          const side = Math.cos(norm * D2R) < 0 ? 1 : -1;
+          for (let k = 0; k < 16 && py + Math.sin(norm * D2R) * (bridgeLen + subR * 1.04) > yMax; k++) norm += side * 3;
+        }
         const [bx, by] = polar(px, py, bridgeLen, norm);
         const [tx, ty] = polar(bx, by, subR * 1.04, norm);
         const kw = g(grp, { 'data-hit': 'cd8' });
@@ -891,6 +914,7 @@ export default async function mount(fig, ctx) {
     });
 
     const bgG = g(grp, { class: 'br-bystanders' });
+    const bys = [];
     for (const b of bystanders) {
       const dist = Math.hypot(b.x - clusterCenter[0], b.y - clusterCenter[1]);
       const near = dist < (compact ? 104 : tablet ? 148 : 186);
@@ -903,9 +927,52 @@ export default async function mount(fig, ctx) {
         F.killerT(bw, { x: b.x, y: b.y, r: tR, state: 'resting', granules: false, emph: em });
         names.add(bw, NS.cd8);
       }
+      bys.push({ x: b.x, y: b.y, x0: b.x, y0: b.y, grp: bw });
     }
+    // what clearZoomLines() needs to move a bystander off the close-up's zoom lines
+    const clear = { bys, tR, box, keepRects, cells, zones: [...engagedZones, ...keepCircles], minDist: compact ? 23 : tablet ? 30 : 37 };
 
-    return { grp, drawnCells, source, matchingPos, topBridgedPos, floaterPos, box, keepRects, tR, subR, bridgeLen, bridgeH, totalT, helpers };
+    return { grp, drawnCells, source, matchingPos, topBridgedPos, floaterPos, box, keepRects, tR, subR, bridgeLen, bridgeH, totalT, helpers, clear };
+  }
+
+  /**
+   * The close-up's zoom lines (segs: [[a, b], ...]) and its source ring must not run through a bystander:
+   * each one they cross moves to the nearest clear spot (off the lines and ring, clear of cells, labels,
+   * the engaged contacts and the other bystanders, inside the field). No cell is removed.
+   */
+  function clearZoomLines(field, segs, ring) {
+    const C = field?.clear;
+    if (!C) return;
+    const { bys, tR, box } = C;
+    const need = tR + 5;
+    const segDist = (x, y, [a, b]) => {
+      const vx = b[0] - a[0], vy = b[1] - a[1];
+      const t = clamp(((x - a[0]) * vx + (y - a[1]) * vy) / (vx * vx + vy * vy || 1), 0, 1);
+      return Math.hypot(x - a[0] - t * vx, y - a[1] - t * vy);
+    };
+    const onLine = (x, y) => segs.some((s) => segDist(x, y, s) < need)
+      || (ring && Math.abs(Math.hypot(x - ring.x, y - ring.y) - ring.r) < need);
+    const blocked = (x, y, self) => {
+      if (x < box.x + tR || x > box.x + box.w - tR || y < box.y + tR || y > box.y + box.h - tR) return true;
+      if (onLine(x, y) || (ring && Math.hypot(x - ring.x, y - ring.y) < ring.r)) return true;
+      if (C.cells.some((c) => Math.hypot(x - c.x, y - c.y) < c.r + tR + 6)) return true;
+      if (C.zones.some(([zx, zy, zr]) => Math.hypot(x - zx, y - zy) < zr)) return true;
+      if (C.keepRects.some((k) => x > k.x - tR - 2 && x < k.x + k.w + tR + 2 && y > k.y - tR - 2 && y < k.y + k.h + tR + 2)) return true;
+      return bys.some((o) => o !== self && Math.hypot(x - o.x, y - o.y) < C.minDist * 0.8);
+    };
+    for (const b of bys) {
+      if (!onLine(b.x, b.y)) continue;
+      let to = null;
+      for (let d = 3; d <= 44 && !to; d += 1.5) {
+        for (let k = 0; k < 24; k++) {
+          const x = b.x + Math.cos(k * 15 * D2R) * d, y = b.y + Math.sin(k * 15 * D2R) * d;
+          if (!blocked(x, y, b)) { to = [x, y]; break; }
+        }
+      }
+      if (!to) continue;
+      b.x = to[0]; b.y = to[1];
+      b.grp.setAttribute('transform', `translate(${fx(b.x - b.x0)},${fx(b.y - b.y0)})`);
+    }
   }
 
   // ==================================================================== molecular synapse inside loupe / magnifier
@@ -1047,11 +1114,26 @@ export default async function mount(fig, ctx) {
     const ty = isDesk ? y + 19 : y + 12;
     const cell = isDesk ? 20 : isTab ? 16 : 16;
     const gap = isDesk ? 5 : 4;
+    // Filled: the cancer cells destroyed, which the heading counts, each drawn as the field draws them
+    // (the apoptotic cell's pale plum with its condensed, broken-up nucleus); open: those still alive.
+    const deadTone = tone('cancer', 'context');
     const tl = F.tally(grp, {
       x: tx, y: ty,
-      groups: [{ n: count, role: 'empty' }, { n: 8 - count, role: 'plum' }],
+      groups: [{ n: count, role: deadTone }, { n: 8 - count, role: 'empty' }],
       cols: 8, cell, gap, shape: 'tile', order: 'row',
     });
+    const fragG = g(grp, { class: 'br-tally-frags', 'pointer-events': 'none' });
+    const paintFrags = (k) => {
+      fragG.replaceChildren();
+      const h = cell / 2;
+      for (let i = 0; i < k; i++) {
+        const m = tl.mark(i);
+        for (const [dx, dy, rr] of [[-0.3, -0.18, 0.27], [0.26, 0.04, 0.23], [-0.04, 0.36, 0.19]]) {
+          F.solid(fragG, F.circleD(m.cx + dx * h, m.cy + dy * h, rr * h), 'cond', { size: rr * h * 2, e: Math.max(0.3, rr * h * 0.35) });
+        }
+      }
+    };
+    paintFrags(count);
     names.add(grp, getNS().readout);
 
     const setCount = (n) => {
@@ -1060,6 +1142,7 @@ export default async function mount(fig, ctx) {
       const nbw = numT.getBBox().width || 22;
       ofT.setAttribute('x', fx(x + nbw + 7));
       tl.set([k, 8 - k]);
+      paintFrags(k);
     };
     return { grp, numT, ofT, tally: tl, setCount };
   }
@@ -1174,6 +1257,10 @@ export default async function mount(fig, ctx) {
       from: field.source,
       k: 1, layout: 'desktop',
     });
+    if (field.source) {
+      const { x: sx, y: sy, r: sr } = field.source;
+      clearZoomLines(field, F.tangents(sx, sy, sr, lcx, lcy, lr), field.source);
+    }
     const syn = drawSynapseContent(lp.inner, { s: molS, halfW: lr, halfH: lr, layout: 'desktop', snap });
 
     // Inside-loupe cytoplasm caps positioned strictly clear of Own TCR (top), Kill signal (right) and MHC class I (bottom) leaders
@@ -1414,6 +1501,10 @@ export default async function mount(fig, ctx) {
       from: field.source,
       k: 1, layout: 'tablet',
     });
+    if (field.source) {
+      const { x: sx, y: sy, r: sr } = field.source;
+      clearZoomLines(field, F.tangents(sx, sy, sr, lcx, lcy, lr), field.source);
+    }
     const syn = drawSynapseContent(lp.inner, { s: molS, halfW: lr, halfH: lr, layout: 'tablet', snap });
 
     F.caps(lp.labels, lcx, lcy - lr + 26, snap.mode === 'none' ? 'Matching T cell' : 'Ordinary T cell', { anchor: 'middle', fill: tone('cd8', 'subject').text });
@@ -1464,6 +1555,10 @@ export default async function mount(fig, ctx) {
       el('line', { x1: fx(sx - sr * 0.72), y1: fx(sy + sr * 0.7), x2: fx(mgX + 18), y2: fx(mgY), stroke: INK.lead, 'stroke-width': 1, opacity: 0.7 }, root);
       el('line', { x1: fx(sx + sr * 0.72), y1: fx(sy + sr * 0.7), x2: fx(mgX + mgW - 18), y2: fx(mgY), stroke: INK.lead, 'stroke-width': 1, opacity: 0.7 }, root);
       el('circle', { cx: fx(sx), cy: fx(sy), r: fx(sr), fill: 'none', stroke: INK.lead, 'stroke-width': 1.4 }, root);
+      clearZoomLines(field, [
+        [[sx - sr * 0.72, sy + sr * 0.7], [mgX + 18, mgY]],
+        [[sx + sr * 0.72, sy + sr * 0.7], [mgX + mgW - 18, mgY]],
+      ], field.source);
     }
 
     const mg = F.magnifier(root, { x: mgX, y: mgY, w: mgW, h: mgH });
@@ -1613,18 +1708,25 @@ export default async function mount(fig, ctx) {
     const feedbackG = g(root, { class: 'br-feedback', style: 'pointer-events:none' });
     const recordG = g(bench.grp, { class: 'br-record' });
 
+    // input: the input of the current try ('key' | 'mouse' | 'touch' | 'pen'), for its own instructions.
+    // msg: a reason or result line is held on the stage and in the bench prompt until holdTimer lapses
+    // or the next pick-up. A seated piece stays until the reader releases it.
     const H = {
       x: bench.home[0], y: bench.home[1], rot: 0,
-      mode: 'home', via: null, ptype: 'mouse', slot: -1, sel: 0, t: 0,
-      holdLimit: 2.8, holdTimer: 0,
+      mode: 'home', via: null, ptype: 'mouse', input: 'mouse', slot: -1, sel: 0, t: 0,
+      holdTimer: 0, msg: false,
     };
+    // Flights (seat, miss, return) take about 0.3 s, slow enough to follow
     const SP = {
-      x: new F.Spring(H.x, 12, 0.85),
-      y: new F.Spring(H.y, 12, 0.85),
-      r: new F.Spring(0, 10, 0.85),
+      x: new F.Spring(H.x, 3.4, 0.92),
+      y: new F.Spring(H.y, 3.4, 0.92),
+      r: new F.Spring(0, 3.4, 0.92),
     };
     let drag = null, statusEl = null, missEl = null, destroyed = false;
     const say = (t) => ctx.announce(t);
+    const PULL_NEED = 28;   // stage units of pull before a seated piece comes free
+    const MSG_LIFE = 2.0;   // s a refusal reason stays up
+    const MISS_HOLD = MSG_LIFE;  // the refused piece rests askew at the wrong site, the try staged, as long
 
     const handG = g(dragLayer, { class: 'br-hand-wrap', tabindex: '0', role: 'button' });
     handG.style.outline = 'none';
@@ -1657,6 +1759,8 @@ export default async function mount(fig, ctx) {
         H.sel = i;
         chooseSlot(i);
       });
+      // a click on a site keeps focus on a keyboard-held piece, so the blur does not put it back
+      r.addEventListener('mousedown', (e) => e.preventDefault());
       return r;
     });
 
@@ -1666,6 +1770,11 @@ export default async function mount(fig, ctx) {
       transform: `rotate(${fx(sl.seatAng)} ${fx(sl.x)} ${fx(sl.y)})`,
     }, feedbackG));
 
+    // The dashed ring shows whenever the piece holds keyboard focus, and marks a tap- or click-held piece
+    const ring = () => {
+      const on = H.mode !== 'drag' && (handG.matches(':focus-visible') || (H.mode === 'picked' && H.via !== 'key'));
+      focusBox.setAttribute('visibility', on ? 'visible' : 'hidden');
+    };
     const place = () => handG.setAttribute('transform', `translate(${fx(H.x)},${fx(H.y)}) rotate(${fx(H.rot)})`);
     const snapSprings = (x = SP.x.t, y = SP.y.t, r = SP.r.t) => {
       SP.x.snap(x); SP.y.snap(y); SP.r.snap(r);
@@ -1695,6 +1804,16 @@ export default async function mount(fig, ctx) {
       syn.signalG.setAttribute('opacity', active && H.mode !== 'bridged' ? '0.25' : '1');
     }
 
+    function clearFeedback() {
+      statusEl?.remove(); statusEl = null;
+      H.holdTimer = 0; H.msg = false;
+    }
+    function restPrompt() {
+      if (H.msg) return;
+      bench.promptEl.textContent = idlePrompt();
+      bench.promptEl.style.fill = INK.type2;
+    }
+
     function showFeedback(text, color, life = 0, shortStage = text) {
       statusEl?.remove();
       missEl?.remove();
@@ -1709,13 +1828,17 @@ export default async function mount(fig, ctx) {
         fxPos = ox;
         fyPos = oy + syn.yBf + 31;
       } else {
-        fxPos = ox + 46; // cleanly right of MHC leader at x = ox - 38, well inside rim & above CANCER CELL
-        fyPos = oy + syn.yBf + 34;
+        // in the cancer cytoplasm: below the membrane band and the surface protein's stalk, above
+        // CANCER CELL, right of the MHC class I leader, inside the rim
+        fxPos = ox + 36;
+        fyPos = oy + syn.yBf + 52;
       }
       statusEl = F.text(feedbackG, fxPos, fyPos, shortStage, 'fk-gloss', { anchor, fill: color });
       bench.promptEl.textContent = text;
       bench.promptEl.style.fill = color;
       H.holdTimer = life;
+      H.msg = life > 0;
+      if (life > 0) wakeHand();
     }
 
     function renderRecord() {
@@ -1743,33 +1866,45 @@ export default async function mount(fig, ctx) {
     }
     renderRecord();
 
+    // A site's reach: half a pitch around its seat. A drop within it seats (or is refused there);
+    // farther out the piece goes back to the bench. The fit's pull and the misfit's tilt act within it.
+    const REACH = pitch * 0.5;
     function nearestSlot(x, y) {
-      const inBand = y > synTopY - 38 && y < synBotY + 38 && x > slots[0].x - pitch * 0.78 && x < slots[1].x + pitch * 0.78;
-      if (!inBand) return -1;
-      return Math.abs(x - slots[0].x) <= Math.abs(x - slots[1].x) ? 0 : 1;
+      const d = slots.map((sl) => Math.hypot(x - sl.x, y - sl.y));
+      const idx = d[0] <= d[1] ? 0 : 1;
+      return d[idx] <= REACH ? idx : -1;
     }
 
     /** Magnetic pull toward exact CD3–target endpoints on fit; zero pull + tilt on misfit */
-    function constrain(x, y) {
+    function constrain(x, y, skip = -1) {
       const idx = nearestSlot(x, y);
       let rot = 0;
       if (idx >= 0) {
         const sl = slots[idx];
         const d = Math.hypot(x - sl.x, y - sl.y);
-        if (sl.fits && d < pitch * 0.62) {
-          const pull = 1 - sstep(6, pitch * 0.62, d);
+        if (idx === skip) {
+          // just pulled out of this seat: no pull back into it until the piece has left its reach
+        } else if (sl.fits) {
+          const pull = 1 - sstep(6, REACH, d);
           x += (sl.x - x) * pull * 0.86;
           y += (sl.y - y) * pull * 0.86;
           rot = sl.seatAng * pull;
-        } else if (!sl.fits && d < pitch * 0.48) {
-          rot = 16 * (1 - sstep(8, pitch * 0.48, d));
+        } else {
+          rot = 16 * (1 - sstep(8, REACH, d));
         }
       }
       return { x, y, rot, idx };
     }
 
+    // Both sites are outlined from pick-up to drop; the one under the piece is drawn stronger.
+    // At rest only a seated site keeps its outline.
     function highlightSlot(idx) {
-      slotRings.forEach((r, i) => r.setAttribute('opacity', i === idx ? '0.85' : '0'));
+      const trying = H.mode === 'picked' || H.mode === 'drag';
+      slotRings.forEach((r, i) => {
+        const hot = i === idx;
+        r.setAttribute('opacity', hot ? (trying ? '0.9' : '0.85') : trying ? '0.5' : '0');
+        r.setAttribute('stroke-width', hot && trying ? '2' : '1.5');
+      });
     }
 
     function idlePrompt() {
@@ -1780,8 +1915,7 @@ export default async function mount(fig, ctx) {
       H.mode = 'return'; H.slot = -1; H.via = null;
       highlightSlot(-1);
       tapPads.forEach((r) => r.setAttribute('pointer-events', 'none'));
-      bench.promptEl.textContent = idlePrompt();
-      bench.promptEl.style.fill = INK.type2;
+      restPrompt();
       if (instant || RM()) {
         snapSprings(bench.home[0], bench.home[1], 0);
         H.mode = 'home';
@@ -1790,6 +1924,15 @@ export default async function mount(fig, ctx) {
       } else {
         aimTo(bench.home[0], bench.home[1], 0);
       }
+      ring();
+    }
+
+    /** the try's first move: the last result or reason goes, both sites are outlined */
+    function beginTry(input) {
+      clearFeedback();
+      restPrompt();
+      names.hide();
+      H.input = input;
     }
 
     function completeBridge() {
@@ -1798,24 +1941,27 @@ export default async function mount(fig, ctx) {
       syn.signalG.setAttribute('opacity', '1');
       record[skey] = 'yes';
       renderRecord();
-      // MUST-FIX 5: honest biological status without fake uncompressed 3.2 s kill clock
-      showFeedback('Bridged · Enter or pull to release', ROLE.go.text, 0, 'Bridged · kill signal on');
-      say(`Bridged ${sl.name} to CD3. Kill signal is on and granules dock. Binding is reversible; press Enter or pull to release.`);
+      // MUST-FIX 5: honest biological status without fake uncompressed 3.2 s kill clock.
+      // The seat holds until the reader releases it, each input with its own instruction.
+      const how = H.input === 'key' ? 'Enter' : H.input === 'touch' ? 'tap' : 'click';
+      showFeedback(`Bridged · ${how} or pull to release`, ROLE.go.text, 0, 'Bridged · kill signal on');
+      say(`Bridged ${sl.name} to CD3. Kill signal is on and granules dock. Binding is reversible; ${H.input === 'key' ? 'press Enter' : how} or pull to release.`);
       updateAria();
-      if (RM()) {
-        H.holdTimer = 0;
-      } else {
-        wakeHand();
-      }
+      ring();
     }
 
+    /** the reader lets go of the seat: Enter, a tap or click on it, or a pull past its give */
     function releaseBridge(pulled) {
+      showFeedback('Detached intact', INK.type, 1.8, 'Detached intact');
+      say('Engager released reversibly, freeing the killer T cell intact.');
       if (pulled) {
-        statusEl?.remove(); statusEl = null; H.holdTimer = 0;
-        say('Released from the cleft. Returning to the bench.');
-      } else {
-        showFeedback('Detached intact', INK.type, 1.8, 'Detached intact');
-        say('Engager released reversibly, freeing the killer T cell intact.');
+        // the piece stays in the hand: from here on it is an ordinary drag
+        H.mode = 'drag'; H.slot = -1; H.via = null;
+        syn.signalG.setAttribute('opacity', '0.25');
+        highlightSlot(-1);
+        updateAria();
+        ring();
+        return;
       }
       goHome();
       updateAria();
@@ -1823,7 +1969,6 @@ export default async function mount(fig, ctx) {
 
     function chooseSlot(idx) {
       tapPads.forEach((r) => r.setAttribute('pointer-events', 'none'));
-      focusBox.setAttribute('visibility', 'hidden');
       H.slot = idx;
       const sl = slots[idx];
       if (sl.fits) {
@@ -1838,15 +1983,17 @@ export default async function mount(fig, ctx) {
           record[skey] = 'no';
           renderRecord();
         }
-        showFeedback(sl.miss, ROLE.brake.text, 2.2, 'No bridge formed');
+        showFeedback(sl.miss, ROLE.brake.text, MSG_LIFE, 'No bridge formed');
         say(`No bridge at ${sl.name}: ${sl.miss}.`);
+        // it rests there (also under reduced motion) until the reason goes; a press takes it from there
         aimTo(sl.x + 8, sl.y - 6, 18);
-        if (RM()) goHome(true);
       }
+      updateAria();
+      ring();
     }
 
-    function dropPiece() {
-      const q = constrain(H.x, H.y);
+    function dropPiece(skip = -1) {
+      const q = constrain(H.x, H.y, skip);
       tapPads.forEach((r) => r.setAttribute('pointer-events', 'none'));
       if (q.idx < 0) {
         say('Dropped outside the cleft. Returning to the bench.');
@@ -1863,29 +2010,36 @@ export default async function mount(fig, ctx) {
     }
 
     function pickUp(via, ptype = H.ptype) {
-      statusEl?.remove(); statusEl = null; H.holdTimer = 0;
-      names.hide();
+      // a tap or click takes the piece where it rests: on the bench, or at a site that refused it
+      const at = H.mode === 'miss' ? [H.x, H.y] : bench.home;
+      beginTry(via === 'key' ? 'key' : ptype);
       H.mode = 'picked'; H.via = via; H.ptype = ptype;
       H.sel = snap.mode === 'antibody' ? 1 : 0;
       setTryStaging(true);
       tapPads.forEach((r) => r.setAttribute('pointer-events', 'all'));
       if (via === 'key') {
         bench.promptEl.textContent = 'Left/Right choose; Enter drops';
+        bench.promptEl.style.fill = INK.type2;
         hoverSlot();
         say(`Picked up. Over ${slots[H.sel].name}. Left and Right switch targets, Enter drops, Escape returns.`);
       } else {
         const verb = ptype === 'mouse' ? 'Click' : 'Tap';
         bench.promptEl.textContent = `${verb} a cleft site to bridge`;
-        aimTo(bench.home[0], bench.home[1] - 10, -6);
-        focusBox.setAttribute('visibility', 'visible');
+        bench.promptEl.style.fill = INK.type2;
+        aimTo(at[0], at[1] - 10, -6);
+        highlightSlot(-1);
         say(`Picked up. ${verb} a cleft target to test binding, or ${verb.toLowerCase()} elsewhere to put back.`);
       }
       updateAria();
+      ring();
     }
 
     // Spring-driven frame loop registered cleanly through ctx.loop
     const handLoop = ctx.loop((dt) => {
       if (destroyed) { handLoop.pause(); return; }
+      // A pointer pressed on the piece (not yet a drag) holds it where it is: no flight moves it and no
+      // timer runs on (a refused piece's return, a return under way), until the press ends or drags.
+      if (drag && (H.mode === 'miss' || H.mode === 'return' || H.mode === 'home')) return;
       const n = Math.max(1, Math.ceil(dt / (1 / 240)));
       for (const sp of [SP.x, SP.y, SP.r]) for (let k = 0; k < n; k++) sp.step(dt / n);
       if (H.mode !== 'drag') {
@@ -1896,46 +2050,85 @@ export default async function mount(fig, ctx) {
         const sl = slots[H.slot];
         snapSprings(sl.x, sl.y, sl.seatAng);
         completeBridge();
-      } else if (H.mode === 'bridged' && !RM()) {
-        H.t += dt;
-        if (H.t >= H.holdLimit) releaseBridge(false);
       } else if (H.mode === 'miss') {
         H.t += dt;
-        if (H.t >= 0.65) goHome();
+        if (H.t >= MISS_HOLD) { clearFeedback(); goHome(); }
       } else if (H.mode === 'return' && near) {
         snapSprings(bench.home[0], bench.home[1], 0);
         H.mode = 'home';
         setTryStaging(false);
         updateAria();
+        ring();
       }
+      // a held reason or result lapses after its life (also under reduced motion: no movement, only text)
       if (H.holdTimer > 0) {
         H.holdTimer -= dt;
         if (H.holdTimer <= 0 && H.mode !== 'bridged') {
-          statusEl?.remove(); statusEl = null;
+          clearFeedback();
+          if (H.mode === 'home' || H.mode === 'return') restPrompt();
         }
       }
       place();
       const moving = ![SP.x, SP.y, SP.r].every((sp) => sp.settled(0.03));
-      const busy = moving || ['seating', 'miss'].includes(H.mode) || (H.mode === 'bridged' && !RM()) || (H.mode === 'return' && !near) || H.holdTimer > 0;
+      const busy = moving || ['seating', 'miss'].includes(H.mode) || (H.mode === 'return' && !near) || H.holdTimer > 0;
       if (!busy) handLoop.pause();
     }, { autoplay: false });
-    const wakeHand = () => { if (!destroyed && !RM()) handLoop.play(); };
+    const wakeHand = () => { if (!destroyed) handLoop.play(); };
 
     // Pointer: mouse, touch (34 px offset above finger, scroll locked), pen
     const toStage = (e) => {
       const pt = new DOMPoint(e.clientX, e.clientY).matrixTransform(root.getScreenCTM().inverse());
       return [pt.x, pt.y];
     };
+    /** the held piece follows the hand (constrained by the sites' pull); skip: the seat it was just pulled from */
+    function dragTo(px, py) {
+      // a piece pulled out of its seat by touch rises to ride above the finger gradually (liftAt)
+      const x = px + drag.ox, y = py + drag.oy + drag.lift * (1 - liftAt(drag));
+      if (drag.skip >= 0) {
+        const sl = slots[drag.skip];
+        if (Math.hypot(x - sl.x, y - sl.y) > REACH) drag.skip = -1;
+      }
+      const q = constrain(x, y, drag.skip);
+      snapSprings(q.x, q.y, q.rot);
+      highlightSlot(q.idx);
+    }
+
+    // Edge scroll: a dragged piece held near the top or bottom of the window scrolls the page toward the
+    // part of the stage out of view (the page cannot scroll under a held piece), so a site above or
+    // below the window can still be reached.
+    // share of the touch lift applied: all of it for a piece taken from the bench, and for one pulled
+    // from its seat a share that grows with the pull, so the lift never cancels the seat's give
+    const liftAt = (d) => (d.from === 'bridged' ? sstep(0, PULL_NEED + 40, d.moved) : 1);
+
+    const EDGE = 64, EDGE_V = 640;
+    const edgeOf = (cy) => {
+      const vh = window.innerHeight;
+      const r = root.getBoundingClientRect();
+      if (cy < EDGE && r.top < EDGE) return -(1 - Math.max(0, cy) / EDGE);
+      if (cy > vh - EDGE && r.bottom > vh - EDGE) return Math.min(1, (cy - (vh - EDGE)) / EDGE);
+      return 0;
+    };
+    const edgeStep = (dt) => {
+      if (destroyed || !drag || H.mode !== 'drag' || !drag.last) return false;
+      const v = edgeOf(drag.last[1]);
+      if (!v) return false;
+      window.scrollBy(0, v * EDGE_V * dt);
+      dragTo(...toStage({ clientX: drag.last[0], clientY: drag.last[1] }));
+      return true;
+    };
+
     pad.addEventListener('touchstart', (e) => e.preventDefault(), { passive: false });
     pad.addEventListener('pointerdown', (e) => {
-      if (e.button > 0 || H.mode === 'seating' || H.mode === 'miss') return;
+      if (e.button > 0 || H.mode === 'seating') return;
       names.hide();
       const [px, py] = toStage(e);
       try { pad.setPointerCapture(e.pointerId); } catch { /* synthetic event */ }
+      const lift = e.pointerType === 'touch' ? 34 : 0;
       drag = {
         id: e.pointerId,
         ox: H.x - px,
-        oy: H.y - py - (e.pointerType === 'touch' ? 34 : 0),
+        oy: H.y - py - lift,
+        lift, skip: -1, last: null,
         sx: px, sy: py, moved: 0, from: H.mode, ptype: e.pointerType || 'mouse',
       };
       pad.style.cursor = 'grabbing';
@@ -1944,72 +2137,98 @@ export default async function mount(fig, ctx) {
     pad.addEventListener('pointermove', (e) => {
       if (!drag || e.pointerId !== drag.id) return;
       const [px, py] = toStage(e);
-      drag.moved = Math.max(drag.moved, Math.hypot(px - drag.sx, py - drag.sy));
+      drag.last = [e.clientX, e.clientY];
+      const dx = px - drag.sx, dy = py - drag.sy, pull = Math.hypot(dx, dy);
+      drag.moved = Math.max(drag.moved, pull);
       if (drag.from === 'bridged' && H.mode === 'bridged') {
-        const pull = Math.hypot(px - drag.sx, py - drag.sy);
-        if (pull < 24) {
-          const sl = slots[H.slot];
-          H.x = sl.x + (px - drag.sx) * 0.24;
-          H.y = sl.y + (py - drag.sy) * 0.24;
-          place();
+        const sl = slots[H.slot];
+        if (pull < PULL_NEED) {
+          // The seat gives from the first pixel against the hold of the fit, and comes free with the
+          // piece exactly where the hand holds it, so nothing jumps at the moment it lets go.
+          const k = sstep(0, PULL_NEED, pull);
+          const give = 0.3 + 0.7 * k;
+          snapSprings(sl.x + dx * give, sl.y + dy * give - drag.lift * liftAt(drag), sl.seatAng * (1 - k));
           return;
         }
+        drag.skip = H.slot;
         releaseBridge(true);
-        drag.from = 'drag';
       }
       if (drag.moved < 4 && H.mode !== 'drag') return;
-      H.mode = 'drag';
-      focusBox.setAttribute('visibility', 'hidden');
-      setTryStaging(true);
-      const q = constrain(px + drag.ox, py + drag.oy);
-      H.x = q.x; H.y = q.y; H.rot = q.rot;
-      SP.x.snap(q.x); SP.y.snap(q.y); SP.r.snap(q.rot);
-      highlightSlot(q.idx);
-      place();
+      if (H.mode !== 'drag') {
+        beginTry(drag.ptype);
+        H.mode = 'drag'; H.via = null;
+        tapPads.forEach((r) => r.setAttribute('pointer-events', 'none'));
+        setTryStaging(true);
+        ring();
+      }
+      dragTo(px, py);
+      if (edgeOf(e.clientY)) { edgeTick = edgeStep; edgeLoop.play(); }
     });
     const onUp = (e) => {
       if (!drag || e.pointerId !== drag.id) return;
       const d = drag; drag = null; pad.style.cursor = 'grab';
-      if (H.mode === 'drag') dropPiece();
+      if (H.mode === 'drag') dropPiece(d.skip);
+      else if (H.mode === 'bridged') {
+        if (d.moved < 4) releaseBridge(false);   // a tap or click on the seated piece releases it
+        else {
+          const sl = slots[H.slot];               // let go short of free: it springs back into its seat
+          aimTo(sl.x, sl.y, sl.seatAng);
+        }
+      } else if (d.moved < 4 && (H.mode === 'home' || H.mode === 'return' || H.mode === 'miss')) pickUp('tap', d.ptype);
+      else if (d.moved < 4 && H.mode === 'picked') { say('Returned to the bench.'); goHome(); }
+    };
+    // A cancelled gesture (touchcancel, lost capture) commits nothing: a held piece goes back
+    const onCancel = (e) => {
+      if (!drag || e.pointerId !== drag.id) return;
+      drag = null; pad.style.cursor = 'grab';
+      if (H.mode === 'drag') { say('Returned to the bench.'); goHome(); }
       else if (H.mode === 'bridged') {
         const sl = slots[H.slot];
         aimTo(sl.x, sl.y, sl.seatAng);
-      } else if (d.moved < 4 && (H.mode === 'home' || H.mode === 'return')) pickUp('tap', d.ptype);
-      else if (d.moved < 4 && H.mode === 'picked') goHome();
+      }
     };
     pad.addEventListener('pointerup', onUp);
-    pad.addEventListener('pointercancel', onUp);
+    pad.addEventListener('pointercancel', onCancel);
 
     // Keyboard: Enter/Space pick & drop, Left/Right switch slots, Escape return
     handG.addEventListener('keydown', (e) => {
       if (e.key === 'Enter' || e.key === ' ') {
         e.preventDefault(); e.stopPropagation();
-        if (H.mode === 'home' || H.mode === 'return') pickUp('key');
+        if (H.mode === 'home' || H.mode === 'return' || H.mode === 'miss') pickUp('key');
         else if (H.mode === 'picked') {
           if (H.via !== 'key') { pickUp('key'); return; }
           chooseSlot(H.sel);
-        } else if (H.mode === 'bridged') releaseBridge(true);
+        } else if (H.mode === 'bridged') releaseBridge(false);
       } else if ((e.key === 'ArrowLeft' || e.key === 'ArrowRight') && H.mode === 'picked') {
         e.preventDefault(); e.stopPropagation();
         if (H.via !== 'key') { pickUp('key'); return; }
         H.sel = e.key === 'ArrowLeft' ? 0 : 1;
         hoverSlot(); updateAria();
         say(`Over ${slots[H.sel].name}.`);
+      } else if ((e.key === 'ArrowUp' || e.key === 'ArrowDown') && H.mode === 'picked' && H.via === 'key') {
+        e.preventDefault(); e.stopPropagation();   // a held piece keeps the page still
       } else if (e.key === 'Escape' && (H.mode === 'picked' || H.mode === 'bridged')) {
         e.preventDefault(); e.stopPropagation();
-        if (H.mode === 'bridged') releaseBridge(true);
+        if (H.mode === 'bridged') releaseBridge(false);
         else { say('Returned to the bench.'); goHome(); }
       }
     });
-    handG.addEventListener('focus', () => { if (handG.matches(':focus-visible')) focusBox.setAttribute('visibility', 'visible'); });
-    handG.addEventListener('blur', () => { if (!(H.mode === 'picked' && H.via !== 'key')) focusBox.setAttribute('visibility', 'hidden'); });
+    handG.addEventListener('focus', ring);
+    // A keyboard-held piece goes back when focus leaves it (Tab away, a click elsewhere)
+    handG.addEventListener('blur', () => {
+      if (H.mode === 'picked' && H.via === 'key') { say('Returned to the bench.'); goHome(); }
+      ring();
+    });
 
+    // A tap- or click-held piece goes back on a tap or click elsewhere; a touch that scrolls the page
+    // makes no click, so the piece stays held while the reader scrolls to the close-up.
     const cancelDoc = (e) => {
       if (H.mode !== 'picked' || H.via === 'key') return;
-      if (e.target === pad || tapPads.includes(e.target) || e.target === handG) return;
+      if (e.target === pad || tapPads.includes(e.target) || handG.contains(e.target)) return;
+      say('Returned to the bench.');
       goHome();
     };
-    document.addEventListener('pointerdown', cancelDoc, true);
+    document.addEventListener('click', cancelDoc, true);
 
     place();
     return {
@@ -2017,11 +2236,12 @@ export default async function mount(fig, ctx) {
       destroy() {
         destroyed = true;
         handLoop.pause();
-        document.removeEventListener('pointerdown', cancelDoc, true);
+        if (edgeTick === edgeStep) edgeTick = null;
+        document.removeEventListener('click', cancelDoc, true);
       },
       cancel() {
         drag = null;
-        statusEl?.remove(); statusEl = null; H.holdTimer = 0;
+        clearFeedback();
         goHome(true);
       },
     };
@@ -2033,7 +2253,6 @@ export default async function mount(fig, ctx) {
     const { field, layout } = drawn;
     const snap = SNAPSHOTS[stateKeyOf(state)];
     const cells = CLUSTERS[layout];
-    const rand = F.rng((layout === 'compact' ? 307 : layout === 'tablet' ? 601 : 907) + state.seed * 131);
     const { box, keepRects, tR, subR, bridgeLen, bridgeH, totalT, helpers } = field;
 
     const simG = g(null, { class: 'br-sim-field' });
@@ -2076,7 +2295,6 @@ export default async function mount(fig, ctx) {
       const isMatch = i === helpers; // first CD8 is the 1 matching T cell
       const kind = i < helpers ? 'cd4' : 'cd8';
       const r = isMatch ? subR * 0.92 : tR;
-      const ang = rand() * Math.PI * 2;
       const wg = g(tLayer, { transform: `translate(${fx(pt.x)},${fx(pt.y)})` });
       if (kind === 'cd4') {
         F.helperT(wg, { x: 0, y: 0, r, state: 'resting', emph: 'context' });
@@ -2087,23 +2305,67 @@ export default async function mount(fig, ctx) {
       }
       return {
         i, kind, isMatch, r, x: pt.x, y: pt.y,
-        vx: Math.cos(ang) * speed, vy: Math.sin(ang) * speed,
+        vx: 0, vy: 0, rand: null, // heading and walk: set by startWalk()
         state: 'roam', // 'roam' | 'dock'
         target: null, pin: null, dockT: 0, cool: 0,
         wg, bridgeEl: null,
       };
     });
 
-    return {
-      t: 0, duration: 18, killed: 0, rand, speed, box, keepRects,
-      cancers: simCancers, ts: simTs, bridgeLayer, snap, layout, bridgeLen, bridgeH,
+    const S = {
+      t: 0, duration: SIM_SECONDS, killed: 0, target: snap.destroyed, speed, box, keepRects,
+      cancers: simCancers, ts: simTs, bridgeLayer, snap, layout, bridgeLen, bridgeH, dry: false,
     };
+    pickWalk(S);
+    return S;
   }
 
-  function stepLiveSim(dt) {
-    if (!sim) return;
-    sim.t += dt;
-    const { box, keepRects, rand, speed, cancers, ts, snap, bridgeLayer, bridgeH, layout } = sim;
+  // The run ends on the resting state's tally: it stops at that count, and of the seeded walks (all
+  // equal and unbiased) it plays the first that reaches the count within the run's time. Each T cell
+  // walks on its own seeded stream and T cells never meet, so a walk is tried as a dry run of the same
+  // step with only the cells that can dock, without drawing. Motion and reduced motion step alike.
+  function startWalk(S, seed) {
+    for (const T of S.ts) {
+      T.rand = F.rng(seed + 101 * (T.i + 1));
+      const a = T.rand() * Math.PI * 2;
+      T.vx = Math.cos(a) * S.speed; T.vy = Math.sin(a) * S.speed;
+    }
+  }
+  const canDockKind = (S, T) => T.kind === 'cd8' && (S.snap.mode !== 'none' || T.isMatch);
+  function cloneSim(S) {
+    return {
+      ...S, dry: true, t: 0, killed: 0,
+      cancers: S.cancers.map((c) => ({
+        idx: c.idx, spec: c.spec, alive: c.alive, dying: false, hp: 1, dockedBy: null,
+        targets: { ag: c.targets.ag.map((p) => ({ ...p })), gp100: c.targets.gp100.map((p) => ({ ...p })) },
+      })),
+      ts: S.ts.filter((T) => canDockKind(S, T)).map((T) => ({ ...T, target: null, pin: null, bridgeEl: null })),
+    };
+  }
+  const simDone = (S) => S.t >= S.duration - 1e-9 || (S.target > 0 && S.killed >= S.target);
+  function pickWalk(S) {
+    const base = (S.layout === 'compact' ? 5101 : S.layout === 'tablet' ? 6101 : 7101) + state.seed * 977;
+    const seedOf = (k) => base + k * 7919;
+    if (!S.target) { startWalk(S, seedOf(0)); return; }
+    const t0 = performance.now();
+    for (let k = 0; k < 600 && (k < 4 || performance.now() - t0 < 120); k++) {
+      startWalk(S, seedOf(k));
+      const D = cloneSim(S);
+      while (!simDone(D)) stepSim(D, SIM_DT);
+      if (D.killed >= S.target) { startWalk(S, seedOf(k)); return; }
+    }
+    // none within the run's time: play the first walk for as long as it takes to reach the count
+    startWalk(S, seedOf(0));
+    const D = cloneSim(S);
+    D.duration = 120;
+    while (!simDone(D)) stepSim(D, SIM_DT);
+    S.duration = Math.max(SIM_SECONDS, D.t + 0.5);
+    startWalk(S, seedOf(0));
+  }
+
+  function stepSim(S, dt) {
+    S.t += dt;
+    const { box, keepRects, speed, cancers, ts, snap, bridgeLayer, bridgeH, layout, dry } = S;
 
     for (const T of ts) {
       if (T.cool > 0) T.cool = Math.max(0, T.cool - dt);
@@ -2111,24 +2373,26 @@ export default async function mount(fig, ctx) {
         T.dockT += dt;
         const c = T.target;
         if (!c || !c.alive) {
-          releaseSimT(T);
+          releaseSimT(S, T);
           continue;
         }
         const killDur = snap.mode === 'antibody' ? 1.85 : 2.1;
-        if (T.dockT >= killDur) {
+        if (T.dockT >= killDur && !(S.target > 0 && S.killed >= S.target)) {
           // Target dies by apoptosis; killer detaches intact!
           c.alive = false;
-          c.holder.replaceChildren();
-          drawClusterCell(c.holder, c.spec, c.idx, layout, snap, { aliveOverride: false });
-          sim.killed++;
-          drawn?.readout?.setCount(sim.killed);
-          releaseSimT(T);
+          S.killed++;
+          if (!dry) {
+            c.holder.replaceChildren();
+            drawClusterCell(c.holder, c.spec, c.idx, layout, snap, { aliveOverride: false });
+            drawn?.readout?.setCount(S.killed);
+          }
+          releaseSimT(S, T);
         }
         continue;
       }
 
       // Equal unbiased random walk for ALL T cells (Accuracy ruling 8)
-      const turn = (rand() - 0.5) * 4.2 * dt;
+      const turn = (T.rand() - 0.5) * 4.2 * dt;
       const curA = Math.atan2(T.vy, T.vx) + turn;
       T.vx = Math.cos(curA) * speed;
       T.vy = Math.sin(curA) * speed;
@@ -2181,10 +2445,11 @@ export default async function mount(fig, ctx) {
             if (canDock && pin) {
               T.state = 'dock'; T.target = c; T.pin = pin; T.dockT = 0;
               c.dockedBy = T; pin.busy = true;
-              const gap = snap.mode === 'none' ? T.r + 6 : sim.bridgeLen + T.r;
+              const gap = snap.mode === 'none' ? T.r + 6 : S.bridgeLen + T.r;
               const [tx, ty] = polar(pin.x, pin.y, gap, pin.norm);
               T.x = clamp(tx, box.x + T.r, box.x + box.w - T.r);
               T.y = clamp(ty, box.y + T.r, box.y + box.h - T.r);
+              if (dry) break;
               // Upgrade T cell to deep active subject look while killing
               T.wg.replaceChildren();
               if (T.isMatch) matchHalo(T.wg, 0, 0, T.r * 1.15, { compact: layout === 'compact', pad: layout === 'compact' ? 4.8 : 5.8 });
@@ -2202,28 +2467,33 @@ export default async function mount(fig, ctx) {
           }
         }
       }
-      T.wg.setAttribute('transform', `translate(${fx(T.x)},${fx(T.y)})`);
+      if (!dry) T.wg.setAttribute('transform', `translate(${fx(T.x)},${fx(T.y)})`);
     }
+  }
 
-    if (sim.t >= sim.duration || sim.killed >= 8) {
+  function stepLiveSim(dt) {
+    if (!sim || simDone(sim)) return;
+    stepSim(sim, dt);
+    if (simDone(sim)) {
       pauseSim(true);
       ctx.announce(`Simulation finished. ${sim.killed} of 8 cancer cells destroyed.`);
     }
   }
 
-  function releaseSimT(T) {
+  function releaseSimT(S, T) {
     if (T.target && T.target.dockedBy === T) T.target.dockedBy = null;
     if (T.pin) T.pin.busy = false;
-    T.bridgeEl?.remove(); T.bridgeEl = null;
     T.state = 'roam'; T.target = null; T.pin = null; T.dockT = 0; T.cool = 0.9;
+    if (S.dry) return;
+    T.bridgeEl?.remove(); T.bridgeEl = null;
     T.wg.replaceChildren();
-    if (T.isMatch) matchHalo(T.wg, 0, 0, T.r, { compact: sim.layout === 'compact' });
+    if (T.isMatch) matchHalo(T.wg, 0, 0, T.r, { compact: S.layout === 'compact' });
     const kt = F.killerT(T.wg, { x: 0, y: 0, r: T.r, state: 'resting', granules: T.isMatch, emph: T.isMatch ? 'subject' : 'context', seed: 10 + (T.i % 7) });
-    if (T.isMatch) tcrLock(T.wg, kt, { ang: 0, shape: 'diamond', kr: sim.layout === 'compact' ? 2.7 : 3.5, stalk: 2.3 });
+    if (T.isMatch) tcrLock(T.wg, kt, { ang: 0, shape: 'diamond', kr: S.layout === 'compact' ? 2.7 : 3.5, stalk: 2.3 });
     T.wg.setAttribute('transform', `translate(${fx(T.x)},${fx(T.y)})`);
   }
 
-  const advanceSim = fixedStep(stepLiveSim, { dt: 1 / 60, max: 4 });
+  const advanceSim = fixedStep(stepLiveSim, { dt: SIM_DT, max: 4 });
   const simLoop = ctx.loop((dt) => {
     if (!simActive || !sim) { simLoop.pause(); return; }
     advanceSim(dt);
@@ -2235,8 +2505,8 @@ export default async function mount(fig, ctx) {
     sim = buildLiveSim();
     drawn?.readout?.setCount(0);
     if (RM()) {
-      // Reduced motion: advance synchronously to end state still
-      for (let k = 0; k < 18 * 30 && sim && sim.killed < 8; k++) stepLiveSim(1 / 30);
+      // Reduced motion: advance synchronously to the end state, in the same steps as the run with motion
+      while (sim && !simDone(sim)) stepSim(sim, SIM_DT);
       simActive = false;
       simLoop.pause();
       playBtn?.set(false);
@@ -2299,7 +2569,7 @@ export default async function mount(fig, ctx) {
     playing: false,
     onChange: (on) => {
       if (on) {
-        if (sim && sim.t < sim.duration && sim.killed < 8 && !RM()) {
+        if (sim && !simDone(sim) && !RM()) {
           handApi?.cancel();
           simActive = true;
           simLoop.play();

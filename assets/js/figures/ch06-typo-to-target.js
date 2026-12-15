@@ -542,7 +542,24 @@ function grooveMini(p, {
       attrs: { style: `fill:${lost ? ROLE.brake.text : highlight ? INK.type : INK.type2};font-weight:${highlight || lost ? 650 : 500}` },
     });
   }
-  return { grp, box: { x0: x - w / 2, x1: x + w / 2, y0: y - h / 2, y1: y + h / 2 } };
+  return { grp, box: { x0: x - w / 2, x1: x + w / 2, y0: y - h / 2, y1: y + h / 2 }, mark: [x + w / 2 - 2, y - h / 2 + 1] };
+}
+
+/**
+ * Dashed carmine ring round the mini groove that the hero groove enlarges. The groove's own
+ * verdict mark sits on the ring's path at its top-right corner, so the ring is cut round it
+ * (a `clear`-radius gap) and never touches it.
+ */
+function zoomRing(p, { x, y, w, h, sw = 1.5, dash = '4 3', mark, clear = 10 }) {
+  const id = F.uid(p, 'zr');
+  const pad = clear + sw;
+  const mk = el('mask', { id, maskUnits: 'userSpaceOnUse', x: fx(x - w / 2 - pad), y: fx(y - h / 2 - pad), width: fx(w + 2 * pad), height: fx(h + 2 * pad) }, p);
+  el('rect', { x: fx(x - w / 2 - pad), y: fx(y - h / 2 - pad), width: fx(w + 2 * pad), height: fx(h + 2 * pad), fill: '#fff' }, mk);
+  el('circle', { cx: fx(mark[0]), cy: fx(mark[1]), r: clear, fill: '#000' }, mk);
+  return el('rect', {
+    x: fx(x - w / 2), y: fx(y - h / 2), width: fx(w), height: fx(h), rx: fx(h / 2),
+    fill: 'none', stroke: ROLE.brake.lit, 'stroke-width': sw, 'stroke-dasharray': dash, mask: `url(#${id})`,
+  }, p);
 }
 
 /** Longitudinal side cutaway of the class I groove for Part B Gate 4 ("Hidden in the groove"). */
@@ -1277,17 +1294,14 @@ export default async function mount(fig, ctx) {
       grooves.forEach((pk, i) => {
         const isHit = isA && i === 5;
         const isZoomedFail = (isB && i === 1) || (isNoHold && i === 0);
-        grooveMini(miniWrap, {
+        const mini = grooveMini(miniWrap, {
           x: gxs[i], y: rowY, w: 96, h: 42, pockets: pk,
           status: isHit ? 'yes' : 'no',
           highlight: isHit,
           label: isHit ? 'HLA-C*08:02' : null,
         });
         if (isZoomedFail) {
-          el('rect', {
-            x: fx(gxs[i] - 52), y: fx(rowY - 25), width: 104, height: 50, rx: 25,
-            fill: 'none', stroke: ROLE.brake.lit, 'stroke-width': 1.5, 'stroke-dasharray': '4 3',
-          }, miniWrap);
+          zoomRing(miniWrap, { x: gxs[i], y: rowY, w: 104, h: 50, mark: mini.mark });
           el('path', {
             d: `M${fx(gxs[i])},${fx(rowY - 26)}C${fx(gxs[i])},${fx(rowY - 76)} ${fx(gt.at.box.x0 + 26)},${fx(gt.at.box.y1 + 56)} ${fx(gt.at.box.x0 + 44)},${fx(gt.at.box.y1 + 6)}`,
             fill: 'none', stroke: INK.lead, 'stroke-width': 1.2, 'stroke-dasharray': '3 3',
@@ -1384,8 +1398,8 @@ export default async function mount(fig, ctx) {
         const col = i % 3, row = Math.floor(i / 3);
         const isHit = isA && i === 5;
         const isZF = (isB && i === 1) || (isNoHold && i === 0);
-        grooveMini(miniWrap, { x: cxs[col], y: cys[row], w: 112, h: 40, pockets: pk, status: isHit ? 'yes' : 'no', highlight: isHit, label: isHit ? 'HLA-C*08:02' : null });
-        if (isZF) el('rect', { x: fx(cxs[col] - 60), y: fx(cys[row] - 24), width: 120, height: 48, rx: 24, fill: 'none', stroke: ROLE.brake.lit, 'stroke-width': 1.5, 'stroke-dasharray': '4 3' }, miniWrap);
+        const mini = grooveMini(miniWrap, { x: cxs[col], y: cys[row], w: 112, h: 40, pockets: pk, status: isHit ? 'yes' : 'no', highlight: isHit, label: isHit ? 'HLA-C*08:02' : null });
+        if (isZF) zoomRing(miniWrap, { x: cxs[col], y: cys[row], w: 120, h: 48, mark: mini.mark });
       });
       F.text(miniWrap, 524, cys[0] + 4, 'Parent 1', 'fk-gloss', { fill: INK.type2 });
       F.text(miniWrap, 524, cys[1] + 4, 'Parent 2', 'fk-gloss', { fill: INK.type2 });
@@ -1447,8 +1461,8 @@ export default async function mount(fig, ctx) {
       const col = i % 3, row = Math.floor(i / 3);
       const isHit = isA && i === 5;
       const isZF = (isB && i === 1) || (isNoHold && i === 0);
-      grooveMini(miniWrap, { x: cxs[col], y: cys[row], w: 86, h: 36, pockets: pk, status: isHit ? 'yes' : 'no', highlight: isHit, label: isHit ? 'HLA-C*08:02' : null });
-      if (isZF) el('rect', { x: fx(cxs[col] - 47), y: fx(cys[row] - 22), width: 94, height: 44, rx: 22, fill: 'none', stroke: ROLE.brake.lit, 'stroke-width': 1.4, 'stroke-dasharray': '3 3' }, miniWrap);
+      const mini = grooveMini(miniWrap, { x: cxs[col], y: cys[row], w: 86, h: 36, pockets: pk, status: isHit ? 'yes' : 'no', highlight: isHit, label: isHit ? 'HLA-C*08:02' : null });
+      if (isZF) zoomRing(miniWrap, { x: cxs[col], y: cys[row], w: 94, h: 44, sw: 1.4, dash: '3 3', mark: mini.mark });
     });
     names.add(miniWrap, { kind: `grooves-6-${mode}`, name: 'Inherited class I grooves', fill: INK.type, gloss: 'Up to six grooves (three genes from each parent).' });
 
@@ -1590,27 +1604,30 @@ export default async function mount(fig, ctx) {
 
     if (isD || isT) {
       const labX = isD ? lcx + lr + 22 : 356;
-      F.label(lp.labels, {
-        x: labX, y: lcy - (isD ? 108 : 84),
-        name: 'Recognized',
-        gloss: ['activating signal'],
-        fill: ROLE.go.text,
-        to: lp.map(chipX + 12, chipY),
-      });
-      F.label(lp.labels, {
-        x: labX, y: lcy - (isD ? 14 : 8),
-        name: 'T-cell receptor',
-        gloss: ['loops contact displayed', 'peptide–HLA surface'],
-        fill: tone('cd8').text,
-        to: lp.map(tcr.at.beta[0] + 12, tcr.at.beta[1]),
-      });
-      F.label(lp.labels, {
-        x: labX, y: lcy + (isD ? 82 : 68),
-        name: 'GADGVGKSA',
-        gloss: ['on HLA-C*08:02;', 'looks new vs self'],
-        fill: ROLE.hot.text,
-        to: lp.map(mhc.at.top[0] + 22, mhc.at.top[1] + 8),
-      });
+      // One measuring pass for the three blocks (F.labels draws them as three label() calls would)
+      F.labels([
+        [lp.labels, {
+          x: labX, y: lcy - (isD ? 108 : 84),
+          name: 'Recognized',
+          gloss: ['activating signal'],
+          fill: ROLE.go.text,
+          to: lp.map(chipX + 12, chipY),
+        }],
+        [lp.labels, {
+          x: labX, y: lcy - (isD ? 14 : 8),
+          name: 'T-cell receptor',
+          gloss: ['loops contact displayed', 'peptide–HLA surface'],
+          fill: tone('cd8').text,
+          to: lp.map(tcr.at.beta[0] + 12, tcr.at.beta[1]),
+        }],
+        [lp.labels, {
+          x: labX, y: lcy + (isD ? 82 : 68),
+          name: 'GADGVGKSA',
+          gloss: ['on HLA-C*08:02;', 'looks new vs self'],
+          fill: ROLE.hot.text,
+          to: lp.map(mhc.at.top[0] + 22, mhc.at.top[1] + 8),
+        }],
+      ]);
       const noteY = isD ? lcy + lr + 34 : 758;
       const noteX = isD ? lcx : 300;
       F.text(grp, noteX, noteY, 'Hurdle 5 also requires a matching T cell to exist and be primed.', 'fk-gloss', {
@@ -2202,7 +2219,7 @@ export default async function mount(fig, ctx) {
 
   // ------------------------------------------------------------------ full scene draw (called on mount & layout change)
   function draw(root, L) {
-    const sc = { L, partALayer: g(root), rails: [], wbs: [], steps: [], ovs: {} };
+    const sc = { L, partALayer: g(root), rails: [], wbs: [], steps: [], ovs: {}, ovSlots: {} };
 
     // Build Part A: 6 synchronized rail+workbench step layers (stepper fades cleanly between them)
     STEP_RAILS.forEach((rc, i) => {
@@ -2221,25 +2238,33 @@ export default async function mount(fig, ctx) {
     sc.steps = [s1, s2, s3, s4, s5, s6];
     sc.wbs = sc.steps.map((s) => s.grp);
 
-    // Build Overlays (Patient B + 5 Part B typos), completely isolated from stepper timeline
+    // Overlays (Patient B + 5 Part B typos), completely isolated from stepper timeline. Each one is
+    // drawn into its slot the first time it is shown (overlay()), so the mount draws only Part A.
     const ovRoot = g(root);
-    const ovDefs = [
-      ['patientB', (p) => drawGrooveExport(p, L, 'B')],
-      ['silent', (p) => drawPartBSilent(p, L)],
-      ['off', (p) => drawPartBOff(p, L)],
-      ['nohold', (p) => drawGrooveExport(p, L, 'nohold')],
-      ['hidden', (p) => drawPartBHidden(p, L)],
-      ['frameshift', (p) => drawPartBFrameshift(p, L)],
-    ];
-    for (const [key, fn] of ovDefs) {
-      const og = g(ovRoot);
-      hurdleRail(og, { layout: L.name, ...OV_RAILS[key] });
-      const parts = fn(og);
-      setAutoAlpha(og, 0);
-      sc.ovs[key] = { grp: og, parts };
-    }
+    for (const key of Object.keys(OV_DRAW)) sc.ovSlots[key] = g(ovRoot);
 
     S = sc;
+  }
+
+  const OV_DRAW = {
+    patientB: (p, L) => drawGrooveExport(p, L, 'B'),
+    silent: (p, L) => drawPartBSilent(p, L),
+    off: (p, L) => drawPartBOff(p, L),
+    nohold: (p, L) => drawGrooveExport(p, L, 'nohold'),
+    hidden: (p, L) => drawPartBHidden(p, L),
+    frameshift: (p, L) => drawPartBFrameshift(p, L),
+  };
+
+  /** The overlay `key` of the current scene, drawn (hidden) on first use. */
+  function overlay(key) {
+    if (!S.ovs[key]) {
+      const og = S.ovSlots[key];
+      hurdleRail(og, { layout: S.L.name, ...OV_RAILS[key] });
+      const parts = OV_DRAW[key](og, S.L);
+      setAutoAlpha(og, 0);
+      S.ovs[key] = { grp: og, parts };
+    }
+    return S.ovs[key];
   }
 
   // ------------------------------------------------------------------ stepper reset & transitions
@@ -2344,7 +2369,8 @@ export default async function mount(fig, ctx) {
   ctx.track(overlayTracker);
 
   function showOverlay(key, { instant = false } = {}) {
-    if (!S || !S.ovs[key]) return;
+    if (!S || !OV_DRAW[key]) return;
+    const ov = overlay(key);
     names.hide();
     if (overlayTl) { overlayTl.kill(); overlayTl = null; }
     const prev = activeOverlay;
@@ -2357,7 +2383,7 @@ export default async function mount(fig, ctx) {
     } else {
       fade(tl, S.partALayer, 0, 0, DUR.quick);
     }
-    fade(tl, S.ovs[key].grp, 1, 0.08, DUR.fade);
+    fade(tl, ov.grp, 1, 0.08, DUR.fade);
     overlayTl = tl;
 
     if (instant || ctx.reducedMotion || !ctx.visible) {

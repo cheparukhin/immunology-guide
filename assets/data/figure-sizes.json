@@ -310,11 +310,11 @@
   "ch06-antigen-kinds": {
     "desktop": {
       "aspect": 1.7143,
-      "extra": 158
+      "extra": 184
     },
     "mobile": {
       "aspect": 0.3661,
-      "extra": 294
+      "extra": 319
     },
     "tablet": {
       "aspect": 0.7177,
@@ -533,58 +533,58 @@
   },
   "ch10-build-a-car": {
     "desktop": {
-      "aspect": 1.7778,
+      "aspect": 1.8113,
       "extra": 54
     },
     "mobile": {
-      "aspect": 0.625,
+      "aspect": 0.4659,
       "extra": 150
     },
     "tablet": {
-      "aspect": 1.7778,
+      "aspect": 0.7772,
       "extra": 120
     }
   },
   "ch10-crs": {
     "desktop": {
-      "aspect": 1.7778,
-      "extra": 141
+      "aspect": 1.7455,
+      "extra": 64
     },
     "mobile": {
-      "aspect": 0.5797,
-      "extra": 349
+      "aspect": 0.3508,
+      "extra": 176
     },
     "tablet": {
-      "aspect": 1.7778,
-      "extra": 239
+      "aspect": 0.6356,
+      "extra": 128
     }
   },
   "ch10-journey": {
     "desktop": {
-      "aspect": 1.7518,
+      "aspect": 1.7455,
       "extra": 166
     },
     "mobile": {
-      "aspect": 0.5333,
+      "aspect": 0.402,
       "extra": 162
     },
     "tablet": {
-      "aspect": 1.7518,
+      "aspect": 0.8333,
       "extra": 213
     }
   },
   "ch10-logic-gates": {
     "desktop": {
-      "aspect": 1.7778,
-      "extra": 149
+      "aspect": 1.7143,
+      "extra": 146
     },
     "mobile": {
-      "aspect": 0.5181,
-      "extra": 344
+      "aspect": 0.4205,
+      "extra": 360
     },
     "tablet": {
-      "aspect": 1.7778,
-      "extra": 212
+      "aspect": 0.8523,
+      "extra": 246
     }
   },
   "ch11-four-fixes": {
@@ -593,7 +593,7 @@
       "extra": 384
     },
     "mobile": {
-      "aspect": 0.4633,
+      "aspect": 0.4506,
       "extra": 694
     },
     "tablet": {

@@ -1,0 +1,139 @@
+[
+  {
+    "name": "rest-cd28",
+    "actions": [],
+    "wait": 1200
+  },
+  {
+    "name": "rest-cd3z",
+    "actions": [
+      { "click": "CD3ζ only", "wait": 500 }
+    ],
+    "wait": 1000
+  },
+  {
+    "name": "rest-41bb",
+    "actions": [
+      { "click": "4-1BB + CD3ζ", "wait": 500 }
+    ],
+    "wait": 1000
+  },
+  {
+    "name": "run-cd28",
+    "actions": [
+      { "click": "Meet a target cell", "wait": 800 }
+    ],
+    "wait": 1200
+  },
+  {
+    "name": "run-cd3z",
+    "actions": [
+      { "click": "CD3ζ only", "wait": 500 },
+      { "click": "Meet a target cell", "wait": 800 }
+    ],
+    "wait": 1200
+  },
+  {
+    "name": "run-41bb",
+    "actions": [
+      { "click": "4-1BB + CD3ζ", "wait": 500 },
+      { "click": "Meet a target cell", "wait": 800 }
+    ],
+    "wait": 1200
+  },
+  {
+    "name": "compare-cd3z-after-cd28",
+    "actions": [
+      { "click": "Meet a target cell", "wait": 900 },
+      { "click": "CD3ζ only", "wait": 500 },
+      { "click": "Meet a target cell", "wait": 800 }
+    ],
+    "wait": 1200
+  },
+  {
+    "name": "compare-cd28-after-cd3z",
+    "actions": [
+      { "click": "CD3ζ only", "wait": 500 },
+      { "click": "Meet a target cell", "wait": 900 },
+      { "click": "CD28 + CD3ζ", "wait": 500 },
+      { "click": "Meet a target cell", "wait": 800 }
+    ],
+    "wait": 1200
+  },
+  {
+    "name": "compare-41bb-after-cd28",
+    "actions": [
+      { "click": "Meet a target cell", "wait": 900 },
+      { "click": "4-1BB + CD3ζ", "wait": 500 },
+      { "click": "Meet a target cell", "wait": 800 }
+    ],
+    "wait": 1200
+  },
+  {
+    "name": "back-reset-to-cd3z",
+    "actions": [
+      { "click": "Meet a target cell", "wait": 900 },
+      { "click": "CD3ζ only", "wait": 500 }
+    ],
+    "wait": 1000
+  },
+  {
+    "name": "back-reset-to-cd28",
+    "actions": [
+      { "click": "CD3ζ only", "wait": 500 },
+      { "click": "Meet a target cell", "wait": 900 },
+      { "click": "CD28 + CD3ζ", "wait": 500 }
+    ],
+    "wait": 1000
+  },
+  {
+    "name": "back-41bb-to-cd28",
+    "actions": [
+      { "click": "4-1BB + CD3ζ", "wait": 500 },
+      { "click": "Meet a target cell", "wait": 900 },
+      { "click": "CD28 + CD3ζ", "wait": 500 }
+    ],
+    "wait": 1000
+  },
+  {
+    "name": "card-scfv",
+    "actions": [
+      { "eval": "fig.querySelector(\"[data-hit='scfv'][tabindex]\")?.dispatchEvent(new MouseEvent('click', { bubbles: true }))", "wait": 600 }
+    ],
+    "wait": 600
+  },
+  {
+    "name": "card-costim-run",
+    "actions": [
+      { "click": "Meet a target cell", "wait": 800 },
+      { "eval": "fig.querySelector(\"[data-hit='costim'][tabindex]\")?.dispatchEvent(new MouseEvent('click', { bubbles: true }))", "wait": 600 }
+    ],
+    "wait": 600
+  },
+  {
+    "name": "card-41bb-run",
+    "actions": [
+      { "click": "4-1BB + CD3ζ", "wait": 500 },
+      { "click": "Meet a target cell", "wait": 800 },
+      { "eval": "fig.querySelector(\"[data-hit='costim'][tabindex]\")?.dispatchEvent(new MouseEvent('click', { bubbles: true }))", "wait": 600 }
+    ],
+    "wait": 600
+  },
+  {
+    "name": "hands-key-swap",
+    "actions": [
+      { "eval": "const p=fig.querySelector(\"[data-play='41bb']\");if(p){p.focus();p.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true,cancelable:true}))}", "wait": 400 },
+      { "eval": "const p=fig.querySelector(\"[data-play='41bb']\");if(p){p.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true,cancelable:true}))}", "wait": 500 }
+    ],
+    "wait": 600
+  },
+  {
+    "name": "hands-key-refuse-outside",
+    "actions": [
+      { "eval": "const p=fig.querySelector(\"[data-play='41bb']\");if(p){p.focus();p.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true,cancelable:true}))}", "wait": 300 },
+      { "eval": "const p=fig.querySelector(\"[data-play='41bb']\");if(p){p.dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowRight',bubbles:true,cancelable:true}))}", "wait": 300 },
+      { "eval": "const p=fig.querySelector(\"[data-play='41bb']\");if(p){p.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true,cancelable:true}))}", "wait": 300 }
+    ],
+    "wait": 300
+  }
+]

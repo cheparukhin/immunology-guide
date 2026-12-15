@@ -9,7 +9,7 @@
 //   RIGHT / BOT   Tumor: the attack (large growing mass with bare MHC-less hiding cells, or
 //                 6 scattered cells after surgery; PD-1/PD-L1 braking vs anti-PD-1 release)
 //   BOTTOM        T cells primed (8-dot tally), Affinity (MHC-I/TCR + Low/High), Vaccine effect
-//                 (cartoon) (verdict disc + verbatim tier text)
+//                 (cartoon) (verdict disc + verbatim tier text); on compact the verdict comes first
 //
 // Model parity: P = target + alarm, K = size + brakes, tier = min(P, K), primed = 1 / 3 / 3 / 8.
 // Every entity is named on hover, tap or keyboard with F.namer(). Places, bridge arrow and
@@ -24,7 +24,7 @@ const { INK, ROLE, el, g, fx, polar, tone } = F;
 const LAYOUTS = {
   desktop: { w: 1152, h: 652 },
   tablet: { w: 600, h: 752 },
-  compact: { w: 328, h: 708 },
+  compact: { w: 328, h: 728 },
 };
 
 // ------------------------------------------------------------------ verbatim copy (synced with 11-vaccines.md)
@@ -251,6 +251,82 @@ function affinityGlyph(p, { x, y, s = 3.8, high = false }) {
   return grp;
 }
 
+// ------------------------------------------------------------------ leaders that end beside what they name
+/** a mark a leader names, as points and segments padded by r (a ring or chip: its centre and radius) */
+const ringMark = (x, y, r) => ({ c: [x, y], pts: [[x, y]], segs: [], r });
+/** the same for a yPin (from its hinge and stem tip: the stem, the two arms, the stroke) */
+function yMark(pin) {
+  const [hx, hy] = pin.at.hinge;
+  const [tx, ty] = pin.at.tip;
+  const L = Math.hypot(tx - hx, ty - hy) || 1;
+  const s = L / 7;
+  const ux = (tx - hx) / L;
+  const uy = (ty - hy) / L;
+  const arm = (k) => [hx - 6 * s * ux - k * 5.5 * s * uy, hy - 6 * s * uy + k * 5.5 * s * ux];
+  const pts = [[hx, hy], [tx, ty], arm(1), arm(-1)];
+  return { c: [hx + 0.5 * s * ux, hy + 0.5 * s * uy], pts, segs: pts.slice(1).map((q) => [pts[0], q]), r: 2.3 * s };
+}
+const segDist = (a, b, c) => {
+  const vx = b[0] - a[0];
+  const vy = b[1] - a[1];
+  const t = Math.min(1, Math.max(0, ((c[0] - a[0]) * vx + (c[1] - a[1]) * vy) / (vx * vx + vy * vy || 1)));
+  return Math.hypot(a[0] + vx * t - c[0], a[1] + vy * t - c[1]);
+};
+const markDist = (m, q) => (m.segs.length
+  ? Math.min(...m.segs.map(([a, b]) => segDist(a, b, q)))
+  : Math.hypot(q[0] - m.c[0], q[1] - m.c[1])) - m.r;
+
+/** where a leader to t leaves its label: F.leaderFrom, except that a leader going up out of the block
+ *  starts just above the name's capitals, so that the stub joins its label */
+function leaderStart(box, t) {
+  const s = F.leaderFrom(box, t);
+  return s[1] === box.y0 - 4 ? [s[0], box.nameY - 14] : s;
+}
+
+/** a label whose leader ends just outside the mark it names (its dot never covers the mark), on the
+ *  first side, from the one facing the label and then `angles`, whose straight run is clear of the mark
+ *  and of the cells in `blockers` ([x, y, r]); if none is, on the side facing the label (on a ring's rim
+ *  with `rim`, which leaves what the ring holds in view) */
+function labelBeside(p, o, m, { blockers = [], angles = [], gap = 4.5, clear = 4, minLen = 12, rim = false } = {}) {
+  const box = F.measureLabel(p, o);
+  const s0 = F.leaderFrom(box, m.c);
+  const tries = [ang(m.c[0], m.c[1], s0[0], s0[1]), ...angles];
+  const endAt = (a, off = gap) => {
+    const ux = Math.cos((a * Math.PI) / 180);
+    const uy = Math.sin((a * Math.PI) / 180);
+    const ext = Math.max(...m.pts.map(([x, y]) => (x - m.c[0]) * ux + (y - m.c[1]) * uy)) + m.r + off;
+    return [m.c[0] + ux * ext, m.c[1] + uy * ext];
+  };
+  const clearRun = (s, t) => {
+    if (Math.hypot(t[0] - s[0], t[1] - s[1]) < minLen) return false;
+    for (let i = 0; i <= 24; i++) {
+      const q = [s[0] + ((t[0] - s[0]) * i) / 24, s[1] + ((t[1] - s[1]) * i) / 24];
+      if (markDist(m, q) < gap - 0.5) return false;
+      if (blockers.some(([bx, by, br]) => Math.hypot(q[0] - bx, q[1] - by) < br + clear)) return false;
+    }
+    return true;
+  };
+  for (const a of tries) {
+    const t = endAt(a);
+    const s = leaderStart(box, t);
+    if (clearRun(s, t)) return F.label(p, { ...o, to: t, from: s });
+  }
+  const t = endAt(tries[0], rim ? 0 : gap);
+  return F.label(p, { ...o, to: t, from: leaderStart(box, t) });
+}
+
+/** a point inside a cell's body, k of the way from its centre to its outline at `deg`: a leader's dot
+ *  there reads as the leader's end, not as one of the cell's own knobbed pins */
+const inside = (cell, deg, k = 0.55) => {
+  const [ex, ey] = cell.edge(deg);
+  return [cell.x + (ex - cell.x) * k, cell.y + (ey - cell.y) * k];
+};
+/** F.label with its leader joined to the block (see leaderStart), unless it runs through `via` */
+function labelTo(p, o) {
+  if (o.via) return F.label(p, o);
+  return F.label(p, { ...o, from: leaderStart(F.measureLabel(p, o), o.to) });
+}
+
 // ------------------------------------------------------------------ shared scene primitives
 /** docked naive CD8 T cell on the dendritic cell along radial angle `deg`.
  *  `costim`: 'full' (strong alarm: B7/CD28 + solid '+' chip), 'sparse' (weak alarm weakly-primed:
@@ -320,16 +396,17 @@ function dockNaiveT(art, fxLayer, dc, deg, {
     });
 
   // Signal 1 recognition ring: crisp for high-affinity active, muted for low-affinity, faint on anergic cells
+  const ringR = anergic ? (compact ? 6.0 : 8.2) : neo ? (compact ? 6.6 : 9.0) : (compact ? 6.2 : 8.4);
   if (anergic) {
     el('circle', {
-      cx: mhc.head[0], cy: mhc.head[1], r: compact ? 6.0 : 8.2,
+      cx: mhc.head[0], cy: mhc.head[1], r: ringR,
       fill: 'none', stroke: tone('cd8', 'context').line, 'stroke-width': 1.1, opacity: 0.42,
     }, fxLayer);
   } else if (neo) {
-    F.recognition(fxLayer, { x: mhc.head[0], y: mhc.head[1], r: compact ? 6.6 : 9.0, line: 'cd8', lw: 1.5, chip: false });
+    F.recognition(fxLayer, { x: mhc.head[0], y: mhc.head[1], r: ringR, line: 'cd8', lw: 1.5, chip: false });
   } else {
     el('circle', {
-      cx: mhc.head[0], cy: mhc.head[1], r: compact ? 6.2 : 8.4,
+      cx: mhc.head[0], cy: mhc.head[1], r: ringR,
       fill: 'none', stroke: tone('cd8', 'context').line, 'stroke-width': 1.2, opacity: 0.48,
     }, fxLayer);
   }
@@ -380,7 +457,7 @@ function dockNaiveT(art, fxLayer, dc, deg, {
     });
   }
 
-  return { tc, mhc, chipPos, tWrap };
+  return { tc, mhc, chipPos, chipR, ringR, tWrap };
 }
 
 /** draws a T cell interacting with a target cancer cell in the tumor panel.
@@ -634,16 +711,18 @@ function layoutGeom(name) {
   return {
     name: 'compact', compact: true, pad: 14,
     node: { cx: 164, cy: 144, rx: 150, ry: 84, hilum: 90, dcX: 76, dcY: 144, dcR: [20, 22], rT: 9.2, rDiv: 11, rExit: 9, rNaive: 7 },
-    bridge: { pts: [[164, 232], [164, 266]], labelAt: [176, 264], anchor: 'start' },
-    tumor: { x: 14, y: 286, w: 300, h: 248, rx: 18, cx: 174, cy: 416, nCore: 14, nRim: 12, coreStep: 9.8, rimRx: 47, rimRy: 43, rBase: 10, rT: 9.2, rMicroC: 14.5, rMicroT: 9.8 },
+    bridge: { pts: [[164, 232], [164, 284]], labelAt: [176, 276], anchor: 'start' },
+    tumor: { x: 14, y: 306, w: 300, h: 248, rx: 18, cx: 174, cy: 436, nCore: 14, nRim: 12, coreStep: 9.8, rimRx: 47, rimRy: 43, rBase: 10, rT: 9.2, rMicroC: 14.5, rMicroT: 9.8 },
+    // compact: the verdict comes first under the rule (its heading at one place in every state) and
+    // the tally row closes the plate; the gap above the tally row is sized for the three-line verdict
     readout: {
-      ruleY: 544,
-      tallyCap: [14, 566], tallyAt: [14, 580], tallyCell: 17, tallyGap: 4,
-      affCap: [192, 566], affGlyph: [228, 591, 2.7], affText: [274, 596, 'fk-name'],
-      outCap: [14, 628], outDisc: [26, 656, 11.5], outText: [44, 652, 661, 45, 'fk-zone is-on', 18],
+      ruleY: 564,
+      outCap: [14, 586], outDisc: [26, 614, 11.5], outText: [44, 610, 619, 45, 'fk-zone is-on', 18],
+      tallyCap: [14, 678], tallyAt: [14, 692], tallyCell: 17, tallyGap: 4,
+      affCap: [192, 678], affGlyph: [228, 703, 2.7], affText: [274, 708, 'fk-name'],
     },
     caps: {
-      node: [14, 20], tumor: [14, 278], illus: [314, 20], headerH: 30,
+      node: [14, 20], tumor: [14, 298], illus: [314, 20], headerH: 30,
     },
   };
 }
@@ -676,6 +755,7 @@ function drawNodeScene(parent, G, cfg, reg) {
       ? [[196, 80], [236, 88], [268, 108], [286, 138], [272, 170]]
       : [[196, 80], [236, 88], [268, 108], [286, 138], [244, 122], [274, 172], [244, 194]];
   }
+  const cellsHere = naivePts.map(([nx, ny]) => [nx, ny, N.rNaive]); // what the scene's leaders must clear
   for (const [nx, ny] of naivePts) {
     const nw = g(art);
     F.tCell(nw, { x: nx, y: ny, r: N.rNaive, kind: 'cd8', state: 'naive', emph: 'context', granules: false, opacity: 0.85 });
@@ -746,6 +826,7 @@ function drawNodeScene(parent, G, cfg, reg) {
   const addDiv = (x, y, a, emph) => {
     const dw = g(exitGroup);
     F.tCell(dw, { x, y, r: N.rDiv, kind: 'cd8', state: 'dividing', ang: a, emph });
+    cellsHere.push([x, y, N.rDiv * 1.3]);
     reg(dw, {
       kind: 'dividing-t',
       name: 'Dividing T cell',
@@ -756,6 +837,7 @@ function drawNodeScene(parent, G, cfg, reg) {
   const addExit = (x, y, pol, emph, granules) => {
     const ew = g(exitGroup);
     F.tCell(ew, { x, y, r: N.rExit, kind: 'cd8', state: 'activated', polarity: pol, emph, granules });
+    cellsHere.push([x, y, N.rExit * 1.2]);
     reg(ew, {
       kind: 'primed-t',
       name: STRONG ? 'Primed killer T cell' : 'Weakly primed T cell',
@@ -827,7 +909,26 @@ function drawNodeScene(parent, G, cfg, reg) {
   // Labels inside the lymph node (MHC label points directly to a DOCKED MHC–TCR contact: MUST-FIX 3!)
   const dcTop = dc.edge(-108);
   const bottomDocked = docked[docked.length - 1];
-  const mhcLabelTarget = bottomDocked.mhc.head;
+  // the MHC and No-signal-2 leaders end beside the ring or chip they name, clear of the cells
+  const blockers = [
+    ...cellsHere,
+    [dc.x, dc.y, dcR * 1.15],
+    // the dendritic cell's arms, as runs of small discs out to each tip
+    ...dc.at.tips.flatMap(([ax, ay]) => [0.5, 0.58, 0.66, 0.74, 0.82, 0.9, 0.97]
+      .map((f) => [dc.x + (ax - dc.x) * f, dc.y + (ay - dc.y) * f, dcR * (STRONG ? 0.19 : 0.3)])),
+    ...docked.map((d) => [d.tc.x, d.tc.y, d.tc.r * 1.1]),
+    ...docked.filter((d) => d !== bottomDocked).flatMap((d) => [[d.mhc.head[0], d.mhc.head[1], d.ringR], [d.chipPos[0], d.chipPos[1], d.chipR]]),
+  ];
+  const ringOf = (d) => ringMark(d.mhc.head[0], d.mhc.head[1], d.ringR);
+  const chipOf = (d) => ringMark(d.chipPos[0], d.chipPos[1], d.chipR);
+  const mhcSides = {
+    blockers: [...blockers, [bottomDocked.chipPos[0], bottomDocked.chipPos[1], bottomDocked.chipR]],
+    angles: [120, 60, 135, 45, 150, 30, 180, 0], clear: 2.5, rim: true,
+  };
+  const sig2Sides = {
+    blockers: [...blockers, [bottomDocked.mhc.head[0], bottomDocked.mhc.head[1], bottomDocked.ringR]],
+    angles: [45, 90, 0, 135], clear: 2.5, rim: true,
+  };
 
   if (G.name === 'desktop') {
     F.label(labs, {
@@ -837,21 +938,19 @@ function drawNodeScene(parent, G, cfg, reg) {
       fill: tone('dc').text,
       to: [dcTop[0], dcTop[1]],
     });
-    F.label(labs, {
+    labelBeside(labs, {
       x: 118, y: 414,
       name: NEO ? 'Neoantigen in MHC' : 'Self peptide in MHC',
       gloss: NEO ? ['high TCR affinity'] : ['low TCR affinity'],
       fill: NEO ? ROLE.hot.text : ROLE.self.text,
-      to: mhcLabelTarget,
-    });
+    }, ringOf(bottomDocked), mhcSides);
     if (!STRONG) {
-      F.label(labs, {
+      labelBeside(labs, {
         x: 228, y: 374,
         name: 'No signal 2',
         gloss: ['stalls; few multiply'],
         fill: INK.type2,
-        to: [bottomDocked.chipPos[0] + 6, bottomDocked.chipPos[1] + 5],
-      });
+      }, chipOf(bottomDocked), sig2Sides);
     }
   } else if (G.name === 'tablet') {
     F.label(labs, {
@@ -861,21 +960,19 @@ function drawNodeScene(parent, G, cfg, reg) {
       fill: tone('dc').text,
       to: [dcTop[0], dcTop[1]],
     });
-    F.label(labs, {
+    labelBeside(labs, {
       x: 20, y: 266,
       name: NEO ? 'Neoantigen in MHC' : 'Self peptide in MHC',
       gloss: NEO ? ['high TCR affinity'] : ['low TCR affinity'],
       fill: NEO ? ROLE.hot.text : ROLE.self.text,
-      to: mhcLabelTarget,
-    });
+    }, ringOf(bottomDocked), mhcSides);
     if (!STRONG) {
-      F.label(labs, {
+      labelBeside(labs, {
         x: 358, y: 214,
         name: 'No signal 2',
         gloss: ['stalls; few multiply'],
         fill: INK.type2,
-        to: [bottomDocked.chipPos[0] + 5, bottomDocked.chipPos[1] + 4],
-      });
+      }, chipOf(bottomDocked), sig2Sides);
     }
   } else {
     // compact: DC label cleanly above upper-left curve; MHC & No signal 2 below lower curves (zero rim or cell touch!)
@@ -886,19 +983,17 @@ function drawNodeScene(parent, G, cfg, reg) {
       fill: tone('dc').text,
       to: [dcTop[0], dcTop[1]],
     });
-    F.label(labs, {
-      x: 14, y: 248,
+    labelBeside(labs, {
+      x: 14, y: 252,
       name: NEO ? 'Neoantigen in MHC' : 'Self peptide in MHC',
       fill: NEO ? ROLE.hot.text : ROLE.self.text,
-      to: mhcLabelTarget,
-    });
+    }, ringOf(bottomDocked), mhcSides);
     if (!STRONG) {
-      F.label(labs, {
-        x: 314, y: 244, anchor: 'end',
+      labelBeside(labs, {
+        x: 314, y: 252, anchor: 'end',
         name: 'No signal 2',
         fill: INK.type2,
-        to: [bottomDocked.chipPos[0] + 4, bottomDocked.chipPos[1] + 3],
-      });
+      }, chipOf(bottomDocked), sig2Sides);
     }
   }
 
@@ -1102,6 +1197,16 @@ function drawTumorScene(parent, G, cfg, reg) {
       return { ...att, c, rec, isKill, isHiding };
     });
 
+    // Leaders end beside the marks they name and keep clear of the cells
+    const tumSides = {
+      blockers: [
+        ...core.map((c) => [c.x, c.y, c.r]),
+        ...[...drawn.values()].map((d) => [d.x, d.y, d.r]),
+        ...attackers.map((a) => [a.tc.x, a.tc.y, a.tc.r * (a.isKill ? 1.3 : 1.1)]),
+      ],
+      angles: [180, -90, -135, -45, 0],
+    };
+
     // Labels on Large Tumor (clean, minimal, non-crossing)
     if (!RELEASED) {
       const topA = PRIMED === 1
@@ -1110,29 +1215,26 @@ function drawTumorScene(parent, G, cfg, reg) {
           ? (compact ? attackers[0] : attackers[1])
           : (attackers[2] || attackers[0]);
       if (G.name === 'desktop') {
-        F.label(labs, {
+        labelBeside(labs, {
           x: 538, y: PRIMED === 1 ? 150 : 102,
           name: 'PD-1 / PD-L1 brake',
           gloss: [PRIMED === 1 ? 'halts T cell' : `halts all ${PRIMED}`],
           fill: ROLE.brake.text,
-          to: topA.minusAt,
-        });
+        }, ringMark(topA.minusAt[0], topA.minusAt[1], compact ? 6.2 : 8.0), tumSides);
       } else if (G.name === 'tablet') {
-        F.label(labs, {
+        labelBeside(labs, {
           x: 34, y: 356,
           name: 'PD-1 / PD-L1 brake',
           gloss: [PRIMED === 1 ? 'halts T cell' : `halts all ${PRIMED}`],
           fill: ROLE.brake.text,
-          to: topA.minusAt,
-        });
+        }, ringMark(topA.minusAt[0], topA.minusAt[1], compact ? 6.2 : 8.0), tumSides);
       } else {
-        F.label(labs, {
-          x: 24, y: 306,
+        labelBeside(labs, {
+          x: 24, y: 326,
           name: 'PD-1 / PD-L1 brake',
           gloss: [PRIMED === 1 ? 'halts T cell' : `halts all ${PRIMED}`],
           fill: ROLE.brake.text,
-          to: topA.minusAt,
-        });
+        }, ringMark(topA.minusAt[0], topA.minusAt[1], compact ? 6.2 : 8.0), tumSides);
       }
     } else {
       const topA = PRIMED === 8 ? attackers[1] : attackers[0];
@@ -1141,13 +1243,12 @@ function drawTumorScene(parent, G, cfg, reg) {
       const bareCell = bareShowcase || evadingAtt?.c;
 
       if (G.name === 'desktop') {
-        F.label(labs, {
+        labelBeside(labs, {
           x: 538, y: 98,
           name: 'Anti-PD-1',
           gloss: ['blocks PD-1 brake'],
           fill: ROLE.drug.text,
-          to: topA.drugPin.at.stem,
-        });
+        }, yMark(topA.drugPin), tumSides);
         if (killedLow) {
           // Route cleanly through the wide open gap between the 162° and 138° killers to the apoptotic cell!
           F.label(labs, {
@@ -1156,7 +1257,7 @@ function drawTumorScene(parent, G, cfg, reg) {
             gloss: ['edge only'],
             fill: tone('cd8').text,
             via: [[740, 362]],
-            to: [killedLow.rec.x - 10, killedLow.rec.y + 6],
+            to: inside(killedLow.rec.cell, 150, 0.7),
           });
         }
         if (bareCell) {
@@ -1170,13 +1271,12 @@ function drawTumorScene(parent, G, cfg, reg) {
           });
         }
       } else if (G.name === 'tablet') {
-        F.label(labs, {
+        labelBeside(labs, {
           x: 34, y: 356,
           name: 'Anti-PD-1',
           gloss: ['blocks PD-1 brake'],
           fill: ROLE.drug.text,
-          to: topA.drugPin.at.stem,
-        });
+        }, yMark(topA.drugPin), tumSides);
         if (killedLow) {
           F.label(labs, {
             x: 34, y: 562,
@@ -1184,7 +1284,7 @@ function drawTumorScene(parent, G, cfg, reg) {
             gloss: ['edge only'],
             fill: tone('cd8').text,
             via: [[266, 562]],
-            to: [killedLow.rec.x + 8, killedLow.rec.y + 11],
+            to: inside(killedLow.rec.cell, 55, 0.7),
           });
         }
         if (bareCell) {
@@ -1198,26 +1298,25 @@ function drawTumorScene(parent, G, cfg, reg) {
           });
         }
       } else {
-        F.label(labs, {
-          x: 24, y: 306,
+        labelBeside(labs, {
+          x: 24, y: 326,
           name: 'Anti-PD-1',
           gloss: ['blocks brake'],
           fill: ROLE.drug.text,
-          to: topA.drugPin.at.stem,
-        });
+        }, yMark(topA.drugPin), tumSides);
         if (killedLow) {
           F.label(labs, {
-            x: 24, y: 518,
+            x: 24, y: 538,
             name: '2 killed (edge)',
             fill: tone('cd8').text,
-            via: [[160, 514]],
-            to: [killedLow.rec.x + 7, killedLow.rec.y + 8],
+            via: [[160, 534]],
+            to: inside(killedLow.rec.cell, 50, 0.7),
           });
         }
         if (bareCell) {
           const pt = drawn.get(bareCell.i).cell.edge(-55);
           F.label(labs, {
-            x: 304, y: 306, anchor: 'end',
+            x: 304, y: 326, anchor: 'end',
             name: 'No MHC class I',
             fill: tone('cancer').text,
             to: [pt[0], pt[1]],
@@ -1228,11 +1327,13 @@ function drawTumorScene(parent, G, cfg, reg) {
 
     if (TIER === 0 && divTargets.length) {
       const topDiv = divTargets[0];
-      const botDiv = divTargets[divTargets.length - 1];
+      // a label under the tumor names its lowest dividing cell, so that its leader stays short and clear
+      const botDiv = divTargets.reduce((a, b) => (drawn.get(b.i).y > drawn.get(a.i).y ? b : a));
       if (G.name === 'desktop') {
         const useBot = RELEASED;
-        const pt = drawn.get((useBot ? botDiv : topDiv).i).cell.edge(useBot ? 55 : -35);
-        F.label(labs, {
+        const divCell = drawn.get((useBot ? botDiv : topDiv).i).cell;
+        const pt = useBot ? inside(divCell, 55) : divCell.edge(-35);
+        labelTo(labs, {
           x: 1096, y: useBot ? 454 : 102, anchor: 'end',
           name: 'Tumor keeps growing',
           gloss: ['dividing cancer cells'],
@@ -1241,8 +1342,9 @@ function drawTumorScene(parent, G, cfg, reg) {
         });
       } else if (G.name === 'tablet') {
         const useBot = RELEASED;
-        const pt = drawn.get((useBot ? botDiv : topDiv).i).cell.edge(useBot ? 55 : -35);
-        F.label(labs, {
+        const divCell = drawn.get((useBot ? botDiv : topDiv).i).cell;
+        const pt = useBot ? inside(divCell, 55) : divCell.edge(-35);
+        labelTo(labs, {
           x: 564, y: useBot ? 562 : 356, anchor: 'end',
           name: 'Tumor keeps growing',
           gloss: ['dividing cells'],
@@ -1250,9 +1352,9 @@ function drawTumorScene(parent, G, cfg, reg) {
           to: [pt[0], pt[1]],
         });
       } else {
-        const pt = drawn.get(botDiv.i).cell.edge(55);
-        F.label(labs, {
-          x: 304, y: 518, anchor: 'end',
+        const pt = inside(drawn.get(botDiv.i).cell, 55);
+        labelTo(labs, {
+          x: 304, y: 538, anchor: 'end',
           name: 'Tumor keeps growing',
           fill: tone('cancer').text,
           to: [pt[0], pt[1]],
@@ -1274,7 +1376,7 @@ function drawTumorScene(parent, G, cfg, reg) {
       ];
     } else {
       spots = [
-        [82, 382], [88, 466], [178, 372], [182, 462], [260, 388], [262, 472],
+        [82, 402], [88, 486], [178, 392], [182, 482], [260, 408], [262, 492],
       ];
     }
 
@@ -1397,24 +1499,32 @@ function drawTumorScene(parent, G, cfg, reg) {
       return { ...att, pl, target };
     });
 
+    // Leaders end beside the marks they name and keep clear of the cells
+    const tumSides = {
+      blockers: [
+        ...cells.map((c) => [c.x, c.y, c.r * 1.1]),
+        ...attackers.map((a) => [a.tc.x, a.tc.y, a.tc.r * (a.pl.role === 'kill' ? 1.3 : 1.1)]),
+      ],
+      angles: [180, -90, -135, -45, 0],
+    };
+
     // Labels on Microscopic Tumor
     const brakedAtt = attackers.find((a) => a.pl.role === 'brake');
     const drugAtt = attackers.find((a) => a.drugPin);
 
     if (RELEASED && drugAtt) {
-      F.label(labs, {
+      labelBeside(labs, {
         x: G.name === 'desktop' ? 538 : G.name === 'tablet' ? 34 : 24,
-        y: G.name === 'desktop' ? 92 : G.name === 'tablet' ? 354 : 306,
+        y: G.name === 'desktop' ? 92 : G.name === 'tablet' ? 354 : 326,
         name: 'Anti-PD-1',
         gloss: [compact ? 'blocks brake' : 'blocks PD-1 brake'],
         fill: ROLE.drug.text,
-        to: drugAtt.drugPin.at.stem,
-      });
+      }, yMark(drugAtt.drugPin), tumSides);
     } else if (!RELEASED && brakedAtt) {
       const nBraked = attackers.filter((a) => a.pl.role === 'brake').length;
-      F.label(labs, {
+      labelBeside(labs, {
         x: G.name === 'desktop' ? 538 : G.name === 'tablet' ? 34 : 24,
-        y: G.name === 'desktop' ? 92 : G.name === 'tablet' ? 354 : 306,
+        y: G.name === 'desktop' ? 92 : G.name === 'tablet' ? 354 : 326,
         name: 'PD-1 / PD-L1 brake',
         gloss: [
           PRIMED === 1
@@ -1424,27 +1534,26 @@ function drawTumorScene(parent, G, cfg, reg) {
               : (compact ? `halts ${nBraked} T cells` : `halts ${nBraked} on cells with PD-L1`),
         ],
         fill: ROLE.brake.text,
-        to: brakedAtt.minusAt,
-      });
+      }, ringMark(brakedAtt.minusAt[0], brakedAtt.minusAt[1], compact ? 6.2 : 8.0), tumSides);
     }
 
     if (kills > 0) {
       const deadC = cells[1];
-      F.label(labs, {
+      labelTo(labs, {
         x: G.name === 'desktop' ? 626 : G.name === 'tablet' ? 34 : 24,
-        y: G.name === 'desktop' ? 462 : G.name === 'tablet' ? 566 : 518,
+        y: G.name === 'desktop' ? 462 : G.name === 'tablet' ? 566 : 538,
         name: `${kills} of 6 killed`,
         gloss: compact ? [] : [kills === 2 ? '4 cancer cells remain' : 'most residual cells killed'],
         fill: tone('cd8').text,
         via: G.name === 'tablet' ? [[228, 566]] : null,
-        to: [deadC.x + (compact ? -2 : 10), deadC.y + (compact ? 13 : 15)],
+        to: inside(deadC.cell, compact ? 100 : 60, 0.7),
       });
     } else if (budInMicro) {
       const divC = cells[5];
-      const pt = divC.cell.edge(60);
-      F.label(labs, {
+      const pt = inside(divC.cell, 60);
+      labelTo(labs, {
         x: G.name === 'desktop' ? 1096 : G.name === 'tablet' ? 564 : 304,
-        y: G.name === 'desktop' ? 454 : G.name === 'tablet' ? 566 : 518,
+        y: G.name === 'desktop' ? 454 : G.name === 'tablet' ? 566 : 538,
         anchor: 'end',
         name: 'Tumor keeps growing',
         gloss: compact ? [] : ['dividing cancer cells'],
@@ -1454,10 +1563,10 @@ function drawTumorScene(parent, G, cfg, reg) {
     } else {
       // [0,0,1,1]: 6 intact, no budding (Ruling 1)
       const intactC = cells[5];
-      const pt = intactC.cell.edge(65);
-      F.label(labs, {
+      const pt = inside(intactC.cell, 45);
+      labelTo(labs, {
         x: G.name === 'desktop' ? 1096 : G.name === 'tablet' ? 564 : 304,
-        y: G.name === 'desktop' ? 454 : G.name === 'tablet' ? 566 : 518,
+        y: G.name === 'desktop' ? 454 : G.name === 'tablet' ? 566 : 538,
         anchor: 'end',
         name: '6 intact',
         gloss: compact ? [] : ['weak priming'],
@@ -1468,10 +1577,10 @@ function drawTumorScene(parent, G, cfg, reg) {
 
     if (kills === 5) {
       const surv = cells[5];
-      const pt = surv.cell.edge(compact ? 115 : 65);
-      F.label(labs, {
+      const pt = inside(surv.cell, 45);
+      labelTo(labs, {
         x: G.name === 'desktop' ? 1096 : G.name === 'tablet' ? 564 : 304,
-        y: G.name === 'desktop' ? 454 : G.name === 'tablet' ? 566 : 518,
+        y: G.name === 'desktop' ? 454 : G.name === 'tablet' ? 566 : 538,
         anchor: 'end',
         name: '1 survivor',
         gloss: compact ? [] : ['not all cleared'],
