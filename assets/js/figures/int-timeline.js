@@ -3,18 +3,22 @@
 // A chart of real dates (FIGURE-AUDIT §4, Charts; docs/shared/chart.md §0a). Time is drawn to scale and
 // never compressed: each of five lanes is a string that begins at its first milestone, each milestone is
 // a mark on it shaped by its type (ring: finding, result or prize; diamond: US approval; slashed ring:
-// setback; dotted ring: company-reported), and each era carries its count over its true width (3, 11,
-// 14). One lane is the subject, in the first series ink: a chosen lane, else the open card's lane, else
+// setback), and each era carries its count over its true width (3, 11, 14). One lane is the subject, in the first series ink: a chosen lane, else the open card's lane, else
 // Checkpoint inhibitors. The others are context, told apart by position and name: lanes take no series
 // inks, because shape already carries the milestone's type (rule 20's exception, recorded in the
 // figure's direction).
 //
+// Each lane is headed by a drawing of what it works with: a killer T cell on a cancer cell (the idea that immunity
+// recognizes cancer), bacteria, an antibody, a T cell with a drug on its brake, a CAR T cell. In the lists it stands,
+// small, beside the lane's name in each of its rows: on the tablet before it, on the row's second line; on the phone,
+// where a milestone takes one line, after it at the row's right end.
+//
 // Desktop: the time line. A chosen lane opens and repeats its marks in an evenly spaced row, each joined
 // to its date by a hairline; "1975–2026" spreads the dense years and names all 25 marks since 1975, the
-// three earlier ones folded behind an axis break. A mark's card stands in the plate under the axis, in
-// room the plate keeps from the start, so opening it never moves the page.
+// three earlier ones folded behind an axis break. A mark's card takes the head of the plate,
+// the place of the finding and the eras, so opening it never moves the page.
 // Tablet and phone: one brick per milestone, stacked by decade on a time line to scale, then every
-// milestone as a row; a row's card opens across the foot of the plate (tablet) or under the row (phone).
+// milestone as a row; a row's card opens under the row.
 // Hover, focus or a tap names a mark (namer); a click, a tap, Enter or Space opens its card; the arrow
 // keys move between marks and an open card follows; Esc closes it. The draft's block has no captions.
 import * as F from '../focus/index.js';
@@ -62,9 +66,9 @@ const DATA = {
      "chapter": "11-vaccines", "sources": [5, 8]},
     {"id": "il2-1984", "date": "1984-11", "lane": "microbes", "type": "finding", "tag": "Clinical trial",
      "title": "First IL-2 responder", "short": "IL-2 works",
-     "what": "At the US National Cancer Institute, a 33-year-old woman with widespread melanoma responds to very high doses of interleukin-2, a cytokine that makes T cells multiply. Her tumors disappear within months, and nearly 30 years later she was still disease-free.",
+     "what": "At the US National Cancer Institute, a 33-year-old woman with widespread melanoma responds to very high doses of interleukin-2, a cytokine that makes T cells multiply, given with her own lab-stimulated lymphocytes. Her tumors disappear within months, and nearly 30 years later she was still disease-free.",
      "why": "An immune-only treatment could erase large tumors, at the cost of severe toxicity. IL-2 was approved for kidney cancer (1992) and melanoma (1998); roughly 5–10% of patients respond completely.",
-     "chapter": "12-frontier", "sources": [6]},
+     "chapter": "12-frontier", "sources": [6, 25]},
     {"id": "ctla4-1987", "date": "1987", "lane": "checkpoints", "type": "finding", "tag": "Lab finding",
      "title": "CTLA-4 found", "short": "CTLA-4 found",
      "what": "Pierre Golstein's lab in Marseille finds CTLA-4, a T-cell molecule of unknown function. In 1994–95 two groups show that it is an inhibitory receptor, a brake on T-cell activation.",
@@ -128,7 +132,7 @@ const DATA = {
     {"id": "tvec-2015", "date": "2015-10-27", "lane": "microbes", "type": "approval", "tag": "Approval",
      "title": "A cancer-killing virus", "short": "Cancer-killing virus",
      "what": "Talimogene laherparepvec (T-VEC, Imlygic) is approved for melanoma and is injected directly into tumors. It is a herpes virus engineered to infect and lyse (burst) cancer cells and to make them secrete an immune-attracting cytokine.",
-     "why": "The first oncolytic virus approved in the US. It turns the injected tumor into its own vaccine.",
+     "why": "The first oncolytic virus approved in the US. The aim is to turn the injected tumor into its own vaccine, but the effect is mostly local: 16% of patients had a lasting response, and it has not been shown to lengthen life.",
      "chapter": "11-vaccines", "sources": [8]},
     {"id": "msi-2017", "date": "2017-05-23", "lane": "checkpoints", "type": "approval", "tag": "Approval",
      "title": "One drug, any organ", "short": "Tissue-agnostic",
@@ -146,9 +150,9 @@ const DATA = {
      "why": "It recognized the brakes, and the idea of releasing them, as a new pillar of cancer treatment.",
      "chapter": "08-checkpoints", "sources": [2]},
     {"id": "tdxd-2019", "date": "2019-12-20", "lane": "antibodies", "type": "approval", "tag": "Approval",
-     "title": "An antibody that delivers a drug", "short": "Antibody–drug conjugate",
-     "what": "Trastuzumab deruxtecan (Enhertu), an antibody that carries a potent cytotoxic drug into cancer cells bearing HER2, is approved for HER2-positive breast cancer. In 2022 it becomes the first drug approved in the US for 'HER2-low' breast cancer.",
-     "why": "It showed that a well-designed antibody–drug conjugate can work even when tumors carry only modest amounts of the target.",
+     "title": "Trastuzumab deruxtecan, an antibody–drug conjugate", "short": "Trastuzumab deruxtecan",
+     "what": "Trastuzumab deruxtecan (Enhertu), an antibody that carries a potent cytotoxic drug into cancer cells bearing HER2, is approved for HER2-positive breast cancer. In 2022 it becomes the first drug approved in the US specifically for 'HER2-low' breast cancer.",
+     "why": "Not the first antibody–drug conjugate (that was gemtuzumab ozogamicin, in 2000), but its 2022 approval showed that a well-designed one can work even when tumors carry only modest amounts of the target.",
      "chapter": "09-antibodies", "sources": [8]},
     {"id": "lifileucel-2024", "date": "2024-02-16", "lane": "cells", "type": "approval", "tag": "Approval",
      "title": "TIL therapy approved", "short": "First TIL approval",
@@ -162,18 +166,18 @@ const DATA = {
      "chapter": "09-antibodies", "sources": [8]},
     {"id": "nadina-2024", "date": "2024-06", "lane": "checkpoints", "type": "finding", "tag": "Clinical trial",
      "title": "Treat before surgery", "short": "Before surgery",
-     "what": "In a large trial in stage III melanoma, giving ipilimumab plus nivolumab before surgery clearly beats surgery followed by standard treatment.",
+     "what": "In a 423-patient trial in stage III melanoma, giving ipilimumab plus nivolumab before surgery left 84% of patients free of progression, recurrence or death at one year, versus 57% with surgery first and nivolumab afterward. Whether they live longer is not yet known.",
      "why": "Strong evidence that timing matters: immunotherapy may work best while the tumor is still in place. Chapter 12 has the details.",
      "chapter": "12-frontier", "sources": [17]},
     {"id": "afamicel-2024", "date": "2024-08-02", "lane": "cells", "type": "approval", "tag": "Approval",
      "title": "Engineered T-cell receptors", "short": "First TCR-T",
      "what": "Afamitresgene autoleucel (Tecelra) is approved for synovial sarcoma, a soft-tissue cancer, in patients with a matching tissue type; 43% responded. It consists of T cells engineered with a receptor that recognizes a peptide from the MAGE-A4 protein.",
-     "why": "The first engineered T-cell receptor therapy approved in the US. Unlike a CAR, it can target proteins made inside the cell.",
+     "why": "The first therapy approved in the US that is made of T cells engineered with a new T-cell receptor. Unlike a CAR, it can target proteins made inside the cell.",
      "chapter": "10-cell-therapy", "sources": [8]},
-    {"id": "interpath-2026", "date": "2026-08-19", "lane": "microbes", "type": "finding", "tag": "Company-reported, not yet approved",
+    {"id": "interpath-2026", "date": "2026-08-19", "lane": "microbes", "type": "finding", "tag": "Clinical trial, not yet approved",
      "title": "Personalized mRNA vaccine, phase 3", "short": "mRNA vaccine trial",
-     "what": "A personalized mRNA vaccine with pembrolizumab met its main goal in a phase 3 melanoma trial, according to its makers in 2026 (company-reported); full results are awaited, and it is not yet approved (Chapter 11).",
-     "why": "After decades of disappointing cancer vaccines, its makers called it the first positive phase 3 result for a vaccine built from each patient's own tumor mutations.",
+     "what": "A personalized mRNA vaccine added to pembrolizumab after surgery reduced recurrences in a phase 3 melanoma trial (2026): at two years 82% of patients were alive without a recurrence, versus 70% on pembrolizumab alone; not yet approved.",
+     "why": "After decades of disappointing cancer vaccines, its makers announced in August 2026 what they called the first positive phase 3 result for a vaccine built from each patient's own tumor mutations. The figures followed in October.",
      "chapter": "11-vaccines", "sources": [18, 19]}
   ]
 };
@@ -189,15 +193,16 @@ function parseDate(str) {
 // typographic quotes for display (the data keeps the draft's ASCII quotes)
 const smart = (s) => String(s)
   .replace(/(^|[\s([{—–-])'/g, '$1‘').replace(/'/g, '’')
-  .replace(/(^|[\s([{—–-])"/g, '$1“').replace(/"/g, '”');
+  .replace(/(^|[\s([{—–-])"/g, '$1“').replace(/"/g, '”')
+  .replace(/\bphase (\d)/g, 'phase\u00a0$1');   // (a phase keeps its number)
 
 const LANES = DATA.lanes.map((l, i) => ({ ...l, index: i }));
 const LANE = Object.fromEntries(LANES.map((l) => [l.id, l]));
 const MS = DATA.milestones.map((m) => ({ ...m, ...parseDate(m.date) })).sort((a, b) => a.t - b.t);
 const BY = Object.fromEntries(MS.map((m) => [m.id, m]));
 
-// The personalized-vaccine card takes the one shared status string (FIGURE-AUDIT §7.2), and its mark is
-// the dotted ring: a company report, not a peer-reviewed result, and never "approved".
+// The personalized-vaccine card takes the one shared status string (FIGURE-AUDIT §7.2). Its mark is a
+// finding's ring, never the approval's diamond.
 function statusFor(m) {
   if (m.id !== 'interpath-2026') return null;
   const st = STATUS['mrna-vaccine'];
@@ -205,9 +210,8 @@ function statusFor(m) {
 }
 const tagOf = (m) => statusFor(m)?.tag ?? m.tag;
 const whatOf = (m) => statusFor(m)?.what ?? m.what;
-const kindOf = (m) => (statusFor(m) ? 'provisional' : m.type);
-const TYPE_WORD = { finding: 'finding', approval: 'approval', setback: 'setback', provisional: 'company-reported' };
-const ariaOf = (m) => `${m.label}, ${LANE[m.lane].label}, ${TYPE_WORD[kindOf(m)]}: ${smart(m.title)}`;
+const TYPE_WORD = { finding: 'finding', approval: 'approval', setback: 'setback' };
+const ariaOf = (m) => `${m.label}, ${LANE[m.lane].label}, ${TYPE_WORD[m.type]}: ${smart(m.title)}`;
 const nameOf = (m) => `${m.label} · ${smart(m.short)}`;
 
 // Eras, as the chapter tells them. `start` is where each era's count is measured from and where its head
@@ -231,7 +235,7 @@ const FINDING = {
 // a chosen lane's finding: what its own marks show (the unit line under it names the lane)
 const LANE_FINDING = {
   ideas: 'A theory in 1957, a setback in 1974, a Nobel Prize in 2018',
-  microbes: 'The oldest lane, from 1891 to a company-reported result in 2026',
+  microbes: 'The oldest lane, from 1891 to a positive phase 3 vaccine trial in 2026',
   antibodies: 'A lab method in 1975, the first US approval for cancer in 1997',
   checkpoints: 'Two molecules found by 1992, later shown to be brakes; one failed trial; approvals from 2011',
   cells: 'From the first TIL trial in 1988 to the first TIL approval, more than 35 years later, in 2024',
@@ -245,16 +249,15 @@ const UNIT = {
 const cite = (n) => ({ text: `[${n}]`, href: `#src-${n}`, label: `Source ${n}` });
 const sourcesOf = (m) => [m.sources.length > 1 ? 'Sources ' : 'Source ', ...m.sources.map(cite)];
 const SOURCE = ['Dates: FDA approval records and published papers; see ', { text: 'Sources', href: '#sources', label: 'Sources' }, ' below.'];
-const KEY = [['finding', 'finding, result or prize'], ['approval', 'US approval'], ['setback', 'setback'], ['provisional', 'company-reported']];
-// lane tags in the list rows: short, and none names a member of the lane it doesn't fit (the
-// microbes lane holds cytokines and vaccines too)
-const LANE_TAG = { ideas: 'Ideas', microbes: 'Immune stimulants', antibodies: 'Antibodies', checkpoints: 'Checkpoints', cells: 'Cells' };
+const KEY = [['finding', 'finding, result or prize'], ['approval', 'US approval'], ['setback', 'setback']];
 // the overview's names: where each stands (R right, L left, A above), and whether it carries its year
 const OVERVIEW_NAMES = [
   ['coley-1891', 'R', true], ['surveillance-1957', 'L', true], ['nude-1974', 'R', true], ['hybridoma-1975', 'L'],
   ['bcg-1976', 'L'], ['il2-1984', 'R'], ['ctla4-1987', 'L'], ['til-1988', 'L'], ['car-1989', 'R'],
   ['rituximab-1997', 'R'], ['nobel-2018', 'L'],
 ];
+// the zoomed view's names that stand under their marks: over them, each would read on into the name beside it
+const ZOOM_UNDER = ['treme-2008', 'pembro-2014', 'kymriah-2017'];
 const HINT_ID = 'ipilimumab-2011';
 // the label of the dashed link from the 1975 method to ipilimumab (small-molecule PD-L1 blockers are in trials)
 const LINK = ['Monoclonal antibodies, 1975', ': every approved checkpoint drug is one'];
@@ -265,19 +268,21 @@ const SPAN_1974 = { id: 'nude-1974', years: 25, text: ['immunosurveillance out o
 // The list layouts' plates grow by an open card, under its row (BASE_H keeps the literal heights).
 const LAYOUTS = {
   desktop: { w: 1152, h: 662 },
-  tablet: { w: 600, h: 736 },
-  compact: { w: 328, h: 1133 },
+  tablet: { w: 600, h: 848 },
+  compact: { w: 328, h: 1301 },
 };
 const BASE_H = Object.fromEntries(Object.entries(LAYOUTS).map(([k, v]) => [k, v.h]));
 const GEO = {
-  // x0–x1 the plot; zx0 where the zoomed scale starts; lanes of laneH from lanesTop (a chosen lane opens
+  // rowH: a list's rows, one under another with no gap between them to miss; icon: the size of the lane's drawing in a row (1: 20 px tall);
+  // tagRight: a row is one line, the lane's name at its right end (in two short lines where one would run into the milestone's name)
+  // x0–x1 the plot; nameX where the lanes' names start, past their drawings (centred on iconX); zx0 where the zoomed scale starts, past the folded marks, which begin where the names do; lanes of laneH from lanesTop (a chosen lane opens
   // to `open`, the others close to `shut`); an open card takes the head of the plate, its first line at cardTop
-  desktop: { x0: 36, x1: 1116, headY: 54, headW: 1000, eraY: 140, numY: 182, lanesTop: 214, laneH: 66, open: 186, shut: 36, cardTop: 36,
-    zx0: 152, fold: { 'coley-1891': 58, 'surveillance-1957': 84, 'nude-1974': 110 }, breakX: 132 },
+  desktop: { x0: 36, x1: 1116, nameX: 104, iconX: 63, headY: 54, headW: 1000, eraY: 140, numY: 182, lanesTop: 214, laneH: 66, open: 186, shut: 36, cardTop: 36,
+    zx0: 168, fold: { 'coley-1891': 110, 'surveillance-1957': 120, 'nude-1974': 137 }, breakX: 151 },
   tablet: { x0: 14, x1: 586, headY: 40, headW: 572, headLines: 2, stripBase: 214, brick: 10, gap: 2,
-    listY: 242, rowH: 26, cols: 2, colGap: 18 },
+    listY: 242, rowH: 34, icon: 0.9, cols: 2, colGap: 22 },
   compact: { x0: 14, x1: 314, headY: 30, headW: 300, headLines: 3, stripBase: 218, brick: 8, gap: 2,
-    listY: 244, rowH: 24, cols: 1 },
+    listY: 244, rowH: 30, icon: 1, cols: 1, tagRight: true },
 };
 
 const CSS = `
@@ -307,12 +312,47 @@ function drawMark(p, kind, { r = MARK.point.subject, color = C.context, w = 2 } 
     F.el('path', { d: markerPath('diamond', r), style: `fill:${color};stroke:${C.surface};stroke-width:1.6px;paint-order:stroke fill` }, p);
     return;
   }
-  const dash = kind === 'provisional' ? `;stroke-dasharray:${F.fx((Math.PI * 2 * r) / 16)} ${F.fx((Math.PI * 2 * r) / 16)}` : '';
-  F.el('circle', { r, style: `fill:${C.surface};stroke:${color};stroke-width:${w}px${dash}` }, p);
+  F.el('circle', { r, style: `fill:${C.surface};stroke:${color};stroke-width:${w}px` }, p);
   if (kind === 'setback') {
     const q = r * 0.72;
     F.el('path', { d: `M${F.fx(-q)},${F.fx(q)}L${F.fx(q)},${F.fx(-q)}`, style: `fill:none;stroke:${color};stroke-width:${w}px;stroke-linecap:round` }, p);
   }
+}
+
+/** drawLane's k for a drawing 20 px tall, small enough to stand between the years of two rows */
+const ROW_K = { ideas: 0.45, microbes: 0.52, antibodies: 0.42, checkpoints: 0.4, cells: 0.46 };
+/** What a lane works with, drawn about (x, y), 40 px tall at k = 1; v, a row's own number, gives each drawing its seeds and its lean. */
+function drawLane(p, id, x, y, k, emph, v = 0) {
+  const g = F.g(p, { class: 'tl-lane-icon', transform: `translate(${F.fx(x)} ${F.fx(y)})` });
+  const lean = v ? [7, -6, 3, -9, 9, -3][v % 6] : 0;
+  if (id === 'ideas') {
+    const c = F.cancerCell(g, { x: 7 * k, y: 6 * k, r: 12.5 * k, seed: 5 + v, emph });
+    const [tx, ty] = F.polar(7 * k, 6 * k, 22.3 * k, 222 + lean);
+    F.killerT(g, { x: tx, y: ty, r: 9.5 * k, seed: 3 + v, on: c, gap: 1.6 * k, emph });
+  } else if (id === 'microbes') {
+    // (at a lane's head they keep to the left and high: this lane's first mark, 1891, stands just past them)
+    const bx = (v ? 0 : -9) * k, by = (v ? 3.5 : 0) * k;
+    F.bacterium(g, { x: bx, y: by - 11 * k, len: 29 * k, w: 11.5 * k, ang: -24 + lean, flagella: 0, seed: 2 + v, emph });
+    F.bacterium(g, { x: bx, y: by + 4 * k, len: 24 * k, w: 11.5 * k, ang: 9 - lean, flagella: 0, seed: 5 + v, emph });
+  } else if (id === 'antibodies') {
+    F.yPin(g, { x: 0, y: -0.5 * k, ang: 90 + lean, size: 19.5 * k, variant: 'drug', lobed: true, emph });
+  } else if (id === 'checkpoints') {
+    // the drug, an upright Y as in the lane above, its stem away from the cell, holds the brake (PD-1) by one arm; small,
+    // it is drawn a little larger beside its cell, so that its lobes can still be seen
+    const m = k > 0.8 ? 1 : 1.1, at = -132.5 + lean / 2, t = F.killerT(g, { x: 7.6 * k, y: 9.4 * k, r: (k > 0.8 ? 11 : 10.4) * k, seed: 8 + v, emph }), back = F.g(null);
+    g.insertBefore(back, g.firstChild);
+    for (const deg of [at, 6 + lean, 98 - lean]) {
+      const [px, py, ang] = t.edge(deg, -0.3), pin = F.pd1Pin(back, { x: px, y: py, ang: deg === at ? at : ang, len: 3.4 * k, r: 2.7 * k, emph });
+      if (deg === at) F.yPin(back, { tip: pin.tip, ang: at, size: 10.6 * k * m, variant: 'drug', lobed: true, arm: 2, emph });
+    }
+  } else if (k > 0.6) F.carT(g, { x: 0, y: 0, r: 13.4 * k, seed: 4 + v, emph });
+  else {
+    // (in a row, five receptors for eight, and shorter: more of them would close round so small a cell)
+    const t = F.killerT(g, { x: 0, y: 0, r: 13.4 * k, seed: 4 + v, emph }), back = F.g(null);
+    g.insertBefore(back, g.firstChild);
+    for (const deg of [-102, -28, 34, 100, 171]) { const [px, py, ang] = t.edge(deg + lean, -0.4); F.carPin(back, { x: px, y: py, ang, size: 9.6 * k, emph }); }
+  }
+  return g;
 }
 
 // ================================================================== mount
@@ -426,6 +466,11 @@ export default async function mount(fig, ctx) {
     widths.set(k, w);
     return w;
   }
+  /** a name in two lines, as even as its words allow; an “&” begins the second, never ends the first */
+  function halves(text) {
+    const q = text.split(' '), cuts = q.map((_, i) => [q.slice(0, i).join(' '), q.slice(i).join(' ')]).filter(([a]) => a && !a.endsWith('&'));
+    return cuts.sort((a, b) => Math.max(...a.map((s) => s.length)) - Math.max(...b.map((s) => s.length)))[0] || [text];
+  }
   /** words of `text` in lines no wider than w */
   function wrapTo(text, w, cls) {
     const out = [];
@@ -439,7 +484,19 @@ export default async function mount(fig, ctx) {
   }
 
   // ---------------------------------------------------------------- drawing helpers
-  const names = F.namer(ctx);
+  const names = F.namer(ctx, { onChange: noteUnder });
+  /** On the time line the note of a mark in the last lane hangs under the axis, where it hides no lane's marks (not over
+   *  the key, and not under the row of that lane, opened) */
+  function noteUnder(rec) {
+    const m = rec && BY[rec.kind], layer = m && L.name === 'desktop' && E.root.querySelector('.fk-card'), plate = layer && layer.querySelector('.fk-card-plate');
+    if (!plate || m.lane !== LANES[LANES.length - 1].id || fanLane() === m.lane || +plate.getAttribute('x') < E.keyEnd + 12) return;
+    const ring = layer.firstElementChild, words = plate.nextElementSibling, x = E.pos[m.id].x, y = E.axisY + 10;
+    words.setAttribute('transform', `translate(0,${F.fx(y - plate.getAttribute('y'))}) ${words.getAttribute('transform')}`);
+    plate.setAttribute('y', F.fx(y));
+    layer.querySelector('.fk-lead')?.remove();
+    // (an open card's own pointer stands under the axis at this mark: the leader stops at the axis)
+    F.leader(layer, [[x, m.id === openId ? E.axisY : y], [x, +ring.getAttribute('cy') + +ring.getAttribute('r')]], { dot: false });
+  }
   const hair = (p, d, color, w = 1, extra = '') => F.el('path', { d, style: `fill:none;stroke:${color};stroke-width:${w}px${extra}` }, p);
   /** a key: data-k names an element across redraws, so a change can move it (move), retrace it (path)
    *  or fade it in (anything new) */
@@ -476,6 +533,7 @@ export default async function mount(fig, ctx) {
       F.text(p, at[0] + 19, at[1], word, 'fk-gloss', { fill: F.INK.type2 });
       cx += 19 + tw(word, 'fk-gloss') + gap;
     });
+    E.keyEnd = cx - gap;
     return cols ? y + Math.ceil(KEY.length / cols.length - 1) * 20 : y;
   }
   const markInk = (lane) => { const e = emphOf(lane); return e === 'subject' ? C.s1 : e === 'faint' ? C.muted : C.context; };
@@ -490,6 +548,7 @@ export default async function mount(fig, ctx) {
     const fan = fanLane();
     const axisY = G.lanesTop + 5 * G.laneH + 14;
     E.X = X;
+    E.axisY = axisY;
 
     // one flat band over the crowded years
     const bx = X(2010);
@@ -497,6 +556,7 @@ export default async function mount(fig, ctx) {
 
     // ---- the head of the plate: the finding and the eras, or, while a card is open, the card
     // (it opens in the plate's own room, so nothing under the plate moves)
+    const eraText = [];   // the eras' names and counts
     if (!openId) {
       const hg = F.g(ck, { class: 'tl-head' });
       keyed(hg, `head-${zoom ? 'z' : 'f'}`);
@@ -513,9 +573,9 @@ export default async function mount(fig, ctx) {
         const ls = wrapTo(e.label.toUpperCase(), x1 + 4 - tx, 'fk-caps');
         const top = G.eraY - (ls.length - 1) * 15;
         F.el('line', { x1: F.fx(rx), x2: F.fx(rx), y1: top - 12, y2: G.numY + 3, style: `stroke:${C.axis};stroke-width:1px` }, hg);
-        ls.forEach((s, i) => F.text(hg, tx, top + i * 15, s, 'fk-caps', { fill: F.INK.type2 }));
-        F.text(hg, tx, G.numY, String(e.n), 'fk-read', { fill: F.INK.type });
-        F.text(hg, tx + tw(String(e.n), 'fk-read') + 8, G.numY, `in ${e.years} years`, 'fk-gloss', { fill: F.INK.type2 });
+        eraText.push(...ls.map((s, i) => F.text(hg, tx, top + i * 15, s, 'fk-caps', { fill: F.INK.type2 })),
+          F.text(hg, tx, G.numY, String(e.n), 'fk-read', { fill: e.id === 'burst' ? F.INK.type : F.INK.type3 }),   // (the crowd is the subject)
+          F.text(hg, tx + tw(String(e.n), 'fk-read') + 8, G.numY, `in ${e.years} years`, 'fk-gloss', { fill: F.INK.type2 }));
       }
     }
 
@@ -540,8 +600,11 @@ export default async function mount(fig, ctx) {
       const nm = F.g(lanesG);
       keyed(nm, `lane-${l.id}`, 'move', 0, g.nameY);
       const mv = F.g(nm);
-      F.caps(mv, x0, g.nameY, l.label, { fill: e === 'subject' ? C.s1 : e === 'faint' ? F.INK.type3 : F.INK.type2 });
-      boxes.push([x0 - 2, g.nameY - 12, x0 + tw(l.label.toUpperCase(), 'fk-caps') + 6, g.nameY + 4]);
+      F.caps(mv, G.nameX, g.nameY, l.label, { fill: e === 'subject' ? C.s1 : e === 'faint' ? F.INK.type3 : F.INK.type2 });
+      // the lane's drawing, whole in a lane of the common height, small where a lane is shut
+      const small = fan && l.id !== fan, k = small ? 0.7 : l.id === 'microbes' ? 1.12 : l.id === 'checkpoints' ? 1.2 : 1.36;
+      drawLane(mv, l.id, G.iconX, g.nameY + (small ? 3 : 17), k, e);
+      boxes.push([x0 - 2, g.nameY - 12, G.nameX + tw(l.label.toUpperCase(), 'fk-caps') + 6, g.nameY + 4]);
     }
 
     // ---- marks: where each stands; two marks closer than a mark's width share the string, one above, one below
@@ -556,6 +619,10 @@ export default async function mount(fig, ctx) {
     }
     E.pos = pos;
     const marksG = F.g(ck, { class: 'tl-marks' });
+    // a note of the top lane stays level with its string or above it, off the era counts (or the open card's
+    // buttons) and the names of its neighbours
+    const topRoom = (rec) => [...eraText, ...ck.querySelectorAll('.tl-btn'), [x0, lanes[LANES[0].id].yc + 40, x1 - x0, axisY],
+      ...MS.filter((m) => m.lane === LANES[0].id && m.id !== rec.kind).map((m) => ck.querySelector(`[data-fk-label="name-${m.id}"] text`))];
     for (const m of MS) {
       const p = pos[m.id];
       const e = emphOf(m.lane), ghost = early(m), isOpen = m.id === openId;
@@ -563,13 +630,13 @@ export default async function mount(fig, ctx) {
         transform: `translate(${F.fx(p.x)} ${F.fx(p.y)})` });
       keyed(g, `m-${m.id}`, 'move', p.x, p.y);
       const mv = F.g(g, { class: 'tl-mv' });
-      drawMark(mv, kindOf(m), {
+      drawMark(mv, m.type, {
         r: ghost ? 4 : MARK.point.subject * (isOpen ? 1.2 : 1),
         color: ghost ? C.muted : markInk(m.lane),
         w: ghost ? 1.5 : e === 'subject' ? 2.4 : 2,
       });
       if (!ghost) {
-        names.add(g, { kind: m.id, name: nameOf(m), gloss: `${LANE[m.lane].label} · ${tagOf(m)}`, label: ariaOf(m), pad: 5 });
+        names.add(g, { kind: m.id, name: nameOf(m), gloss: `${LANE[m.lane].label} · ${tagOf(m)}`, label: ariaOf(m), pad: 5, keepOut: m.lane === LANES[0].id ? topRoom : null });
         boxes.push([p.x - 8, p.y - 8, p.x + 8, p.y + 8]);
       }
     }
@@ -627,7 +694,7 @@ export default async function mount(fig, ctx) {
       return {
         box, side,
         draw() {
-          const lg = F.g(labelsG, { 'data-fk-label': `name-${m.id}` });
+          const lg = F.g(labelsG, { class: 'fk-label', 'data-fk-label': `name-${m.id}` });   // (under a note it goes with its break: the string runs whole)
           keyed(lg, `name-${m.id}-${Math.round(x)}-${Math.round(y)}`);
           // a name set on the string breaks it: the plate shows through behind the name
           if (side === 'R' || side === 'L') F.el('rect', { x: F.fx(xl - 4), y: F.fx(p.y - 3), width: F.fx(w + 8), height: 6, style: `fill:${C.surface}` }, lg);
@@ -693,7 +760,7 @@ export default async function mount(fig, ctx) {
       for (const m of MS) {
         if (early(m) || m.id === openId) continue;
         const p = pos[m.id], ly = lanes[m.lane].yc;
-        const order = p.y < ly ? ['A', 'L', 'R'] : p.y > ly ? ['B', 'R', 'L'] : ['R', 'L', 'A', 'B'];
+        const order = ZOOM_UNDER.includes(m.id) ? ['B', 'A', 'L', 'R'] : p.y < ly ? ['A', 'L', 'R'] : p.y > ly ? ['B', 'R', 'L'] : ['R', 'L', 'A', 'B'];
         if (!place(m, order)) console.warn(`[${ID}] no room for the name of ${m.id}`);
       }
     } else if (!fan) {
@@ -724,7 +791,7 @@ export default async function mount(fig, ctx) {
         const rg = F.g(rowG, { class: 'tl-rep', 'data-act': 'open', 'data-rep': m.id, 'aria-hidden': 'true' });
         F.el('rect', { x: F.fx(sx - step / 2 + 4), y: sy - 14, width: F.fx(step - 8), height: 58, fill: 'transparent' }, rg);
         const mg = F.g(rg, { transform: `translate(${F.fx(sx)} ${sy})` });
-        drawMark(mg, kindOf(m), { r: MARK.point.subject * (m.id === openId ? 1.2 : 1), color: C.s1, w: 2.4 });
+        drawMark(mg, m.type, { r: MARK.point.subject * (m.id === openId ? 1.2 : 1), color: C.s1, w: 2.4 });
         F.text(rg, sx, sy + 25, smart(m.short), 'fk-zone is-on', { anchor: 'middle', fill: F.INK.type });
         F.text(rg, sx, sy + 42, String(m.y), 'fk-gloss fk-num', { anchor: 'middle', fill: F.INK.type2 });
       });
@@ -753,7 +820,7 @@ export default async function mount(fig, ctx) {
     F.text(axG, x1, axisY + 20, '2026', 'fk-gloss fk-num', { anchor: 'end', fill: F.INK.type });
     if (zoom) {
       axisBreak(axG, { x: G.breakX, y: axisY, size: 7 });
-      F.text(axG, x0, axisY + 20, '1891–1974', 'fk-gloss fk-num', { fill: F.INK.type3 });
+      F.text(axG, G.breakX - 14, axisY + 20, '1891–1974', 'fk-gloss fk-num', { anchor: 'end', fill: F.INK.type3 });
     }
 
     // ---- the open card: its date on the axis
@@ -770,19 +837,20 @@ export default async function mount(fig, ctx) {
     sourceLine(ck, { x: x0, y: fy + 24, w: 900, text: SOURCE });
   }
 
-  /** the card, in the head of the plate: a caret on its lower rule points down to the mark */
+  /** the card, in the head of the plate: a caret on its lower rule points down to the mark; the rule runs on to the edge of
+   *  the band under it, so that it goes on past the caret of the last mark too */
   function drawCardWide(p, m, mx) {
     const G = GEO.desktop;
     const { x0, x1 } = G;
     const g = F.g(p, { class: 'tl-card', role: 'group', 'aria-label': `${m.label}: ${smart(m.title)}` });
     keyed(g, `card-${m.id}`);
     const bot = G.lanesTop - 22;
-    hair(g, `M${x0} ${bot}H${F.fx(mx - 7)}L${F.fx(mx)} ${bot + 7}L${F.fx(mx + 7)} ${bot}H${x1}`, C.axis);
+    hair(g, `M${x0} ${bot}H${F.fx(mx - 5)}L${F.fx(mx)} ${bot + 6}L${F.fx(mx + 5)} ${bot}H${x1 + 8}`, C.axis);
     const y0 = G.cardTop;
     // column A: when, which lane and kind, what it is called (and, for ipilimumab, its two medians)
     const aw = 250;
     const mg = F.g(g, { transform: `translate(${x0 + 6} ${y0 - 5})` });
-    drawMark(mg, kindOf(m), { r: 5.5, color: markInk(m.lane), w: 2.2 });
+    drawMark(mg, m.type, { r: 5.5, color: markInk(m.lane), w: 2.2 });
     F.text(g, x0 + 20, y0, m.label, 'fk-name fk-num', { fill: F.INK.type });
     const tag = textBlock(g, { x: x0, y: y0 + 22, w: aw, text: `${LANE[m.lane].label} · ${tagOf(m)}`, className: 'fk-gloss', fill: F.INK.type2, lh: 17 });
     const ttl = textBlock(g, { x: x0, y: tag.bottom + 28, w: aw, text: smart(m.title), className: 'fk-head', lh: 21 });
@@ -871,17 +939,17 @@ export default async function mount(fig, ctx) {
     const yticks = zoom ? (tab ? [1990, 2010] : [2000]) : [1900, 1950, 2000];
     for (const y of yticks) {
       hair(ck, `M${F.fx(SX(y))} ${sb}v4`, C.axis);
-      F.text(ck, SX(y), sb + 18, String(y), 'fk-gloss fk-num', { anchor: 'middle', fill: F.INK.type2 });
+      F.text(ck, SX(y), sb + 21, String(y), 'fk-gloss fk-num', { anchor: 'middle', fill: F.INK.type2 });
     }
     hair(ck, `M${x1} ${sb}v4`, C.axis);
-    F.text(ck, x1, sb + 18, '2026', 'fk-gloss fk-num', { anchor: 'end', fill: F.INK.type });
+    F.text(ck, x1, sb + 21, '2026', 'fk-gloss fk-num', { anchor: 'end', fill: F.INK.type });
     if (zoom) {
       axisBreak(ck, { x: x0 + fold + 3, y: sb, size: 6 });
-      F.text(ck, x0, sb + 18, '1891–1974', 'fk-gloss fk-num', { fill: F.INK.type3 });
+      F.text(ck, x0, sb + 21, '1891–1974', 'fk-gloss fk-num', { fill: F.INK.type3 });
     } else {
       // the two long gaps, as lengths between the milestones that bound them
       for (const [a, b, s] of [['coley-1891', 'surveillance-1957'], ['surveillance-1957', 'nude-1974']].map(([p, q]) => [BY[p], BY[q], `${BY[q].y - BY[p].y} years`])) {
-        const xa = SX(a.t) + 1, xb = SX(b.t) - 1, y = sb - 34;
+        const xa = SX(a.t) + 1, xb = SX(b.t) - 1, y = sb - (stack[1970] || 0) * (bh + bg) - 8;   // (its end stands over the bricks of the 1970s)
         hair(ck, `M${F.fx(xa)} ${y}H${F.fx(xb)}M${F.fx(xa)} ${y - 4}v8M${F.fx(xb)} ${y - 4}v8`, C.ink3);
         F.text(ck, (xa + xb) / 2, y - 8, s, 'fk-gloss fk-num', { anchor: 'middle', fill: F.INK.type2 });
       }
@@ -922,6 +990,31 @@ export default async function mount(fig, ctx) {
     if (!openId && Math.abs(E.bottom - BASE_H[L.name]) > 1) console.warn(`[${ID}] ${L.name} plate ${BASE_H[L.name]}, content ${E.bottom}`);
   }
 
+  // a row's drawing is made once for each emphasis, in the browser's idle moments, and kept over redraws; until the one
+  // asked for is made, the row shows the one it has. Each stands under an id root of its own, so its clip paths stay unique.
+  const icons = new Map();
+  let iconQueue = [], iconWork = null;
+  function rowIcon(slot, m, emph) {
+    const k = `${L.name}-${m.id}`, have = icons.get(k) || {};
+    const show = have[emph] || Object.values(have)[0];
+    if (show) slot.append(show);
+    if (!have[emph]) iconQueue.push({ slot, m, emph, k, size: GEO[L.name].icon * ROW_K[m.lane] });
+  }
+  function drawIcons() {
+    iconWork?.cancel();
+    iconWork = iconQueue.length ? F.later(() => {
+      const q = iconQueue.shift();
+      if (q) {
+        const g = F.g(null, { 'data-fk-ids': `${ID}-${q.k}-${q.emph}` });
+        q.slot.append(g);
+        drawLane(g, q.m.lane, 0, 0, q.size, q.emph, MS.indexOf(q.m) + 1);
+        q.slot.replaceChildren(g);
+        icons.set(q.k, { ...icons.get(q.k), [q.emph]: g });
+      }
+      return !iconQueue.length;
+    }) : null;
+  }
+
   function drawRow(p, m, x, w, y, subj) {
     const G = GEO[L.name];
     const ghost = zoom && m.t < ZOOM_FROM;
@@ -937,13 +1030,22 @@ export default async function mount(fig, ctx) {
     keyed(rg, `row-${m.id}`, 'move', 0, y);
     const mv = F.g(rg, { class: 'tl-mv' });
     F.el('rect', { class: 'tl-row__band', x: x - 6, y: 0, width: w + 12, height: G.rowH, 'data-fk-ground': '' }, mv);
-    const cy = G.rowH / 2;
-    const mg = F.g(mv, { transform: `translate(${x + 7} ${F.fx(cy)})` });
-    drawMark(mg, kindOf(m), { r: 5.5, color: ghost ? C.muted : markInk(m.lane), w: sub ? 2.4 : 1.9 });
-    const ink = faint ? F.INK.type3 : F.INK.type;
-    F.text(mv, x + 20, cy + 4.5, String(m.y), 'fk-gloss fk-num', { fill: faint ? F.INK.type3 : F.INK.type2 });
-    F.text(mv, x + 56, cy + 4.5, smart(m.short), sub ? 'fk-zone is-on' : 'fk-zone', { fill: ink });
-    F.text(mv, x + w, cy + 4.5, LANE_TAG[m.lane], 'fk-note', { anchor: 'end', fill: sub ? C.s1 : F.INK.type3 });
+    const cy = G.rowH / 2, y1 = G.tagRight ? cy + 4.5 : cy - 4.5, xn = x + (G.tagRight ? 54 : 56);
+    const mg = F.g(mv, { transform: `translate(${x + 7} ${F.fx(y1 - 4.5)})` });
+    drawMark(mg, m.type, { r: 5.5, color: ghost ? C.muted : markInk(m.lane), w: sub ? 2.4 : 1.9 });
+    const ink = faint ? F.INK.type3 : F.INK.type, name = smart(m.short), nameCls = sub ? 'fk-zone is-on' : 'fk-zone', lane = LANE[m.lane].label, laneInk = { fill: sub ? C.s1 : F.INK.type3 };
+    F.text(mv, x + 20, y1, String(m.y), 'fk-gloss fk-num', { fill: faint ? F.INK.type3 : F.INK.type2 });
+    F.text(mv, xn, y1, name, nameCls, { fill: ink });
+    let at;   // the lane's drawing: by the lane's name, so that it is read with that and not with the milestone
+    if (G.tagRight) {
+      const xr = x + w - 25, room = xr - xn - tw(name, nameCls) - 5, ls = tw(lane, 'fk-note') <= room ? [lane] : halves(lane);
+      ls.forEach((s, i) => F.text(mv, xr, y1 - 0.5 + (i - (ls.length - 1) / 2) * 12.5, s, 'fk-note', { anchor: 'end', ...laneInk }));
+      at = [x + w - 10, cy];
+    } else {
+      F.text(mv, xn, cy + 11.5, lane, 'fk-note', laneInk);
+      at = [x + 38, y1 + cy - 5.8];
+    }
+    rowIcon(F.g(mv, { transform: `translate(${F.fx(at[0])} ${F.fx(at[1])})` }), m, sub ? 'subject' : faint ? 'faint' : 'context');
     E.rows[m.id] = rg;
   }
 
@@ -978,7 +1080,9 @@ export default async function mount(fig, ctx) {
     E = { root };
     const ck = chartRoot(root, { plate: true });
     E.ck = ck;
+    iconQueue = [];
     if (L.name === 'desktop') drawWide(ck); else drawList(ck);
+    drawIcons();
   }
   /** after every draw: keyboard stops (the namer gives every shown mark one; faint and folded marks get
    *  none, as the arrows skip them) and the open state */
@@ -1028,11 +1132,14 @@ export default async function mount(fig, ctx) {
     }
   }
 
-  /** the list layouts' plate takes the height of what draw() made (a card under its row lengthens it) */
+  /** the list layouts' plate takes the height of what draw() made (a card under its row lengthens it); measured again
+   *  after the redraw, since a paragraph may wrap otherwise at its first measure */
   function fitList() {
-    if (L.name === 'desktop' || !E.bottom || Math.abs(E.bottom - LAYOUTS[L.name].h) <= 1) return;
-    LAYOUTS[L.name].h = E.bottom;
-    st.redraw();
+    for (let i = 0; i < 3; i++) {
+      if (L.name === 'desktop' || !E.bottom || Math.abs(E.bottom - LAYOUTS[L.name].h) <= 1) return;
+      LAYOUTS[L.name].h = E.bottom;
+      st.redraw();
+    }
   }
   /** redraw for the current state, moving what moved and fading in what is new */
   function apply() {
@@ -1167,5 +1274,5 @@ export default async function mount(fig, ctx) {
     if (hint && e.target.closest?.('.tl-m, .tl-rep, .chip, .segmented__opt')) { hint = false; E.hint?.forEach((n) => n?.remove()); }
   });
 
-  return { destroy() { motion.stop(); names.hide(); } };
+  return { destroy() { motion.stop(); iconWork?.cancel(); names.hide(); } };
 }

@@ -2,6 +2,7 @@
 id: 07-escape
 title: Immune Surveillance and Tumor Escape
 subtitle: Your immune system may already have destroyed cancers you never knew you had. The tumors that reach a doctor are the ones that survived it, and they carry the marks of that selection.
+description: The tumors that reach a doctor are the ones that survived the immune system, and they carry the marks of that selection.
 part: II
 reading_time: 28
 hero: ch07-hero
@@ -16,7 +17,7 @@ The woman who received one kidney died in 2000. For the man who received the oth
 
 For sixteen years, living melanoma cells had persisted in the donor without forming a tumor anyone noticed; something held them in check. In bodies whose immune defenses were deliberately suppressed, they grew rapidly. (The cells were foreign to the recipients, so part of what happened in their bodies is ordinary transplant rejection; the sixteen years in the donor are what need explaining.)
 
-The likeliest explanation is her immune system, and the case raises two questions: if the immune system can hold a cancer in check for sixteen years, why does anyone get cancer, and how do tumors escape?
+The likeliest explanation is her immune system, although cancer cells can also lie dormant because they have stopped dividing or lack a blood supply.[^50] The case raises two questions: if the immune system can hold a cancer in check for sixteen years, why does anyone get cancer, and how do tumors escape?
 
 ## A patrol for rogue cells
 
@@ -61,73 +62,47 @@ kind: chart
 stage: focus
 caption: Selected cancers: 32 types were significantly raised, including some with no known infectious cause (for example salivary-gland and bile-duct cancers, and some leukemias). Common skin squamous-cell carcinomas are not recorded by US cancer registries; other studies find them tens of times more common in transplant recipients.
 spec: |
-  FOCUS CHART STYLE (FIGURE-AUDIT §4, Charts): drawn on the cream plate. Where the layout notes below differ, the
-  style rules win: the finding and the unit stand top left in place of an axis title, each mark has a stem from the
-  1× line and its value beside it at every width (a value just under 1× is set clear of the 1× line), the key sits in
-  the plate (at the head of the right column on wide stages, beside the rows; under the plot on narrow ones), and the
-  details of a row appear in the plate's right column on wide stages and in the info card under the stage on narrow
-  ones. With no row chosen, the right column reads out the step's own row (All cancers, then Kaposi sarcoma, then
-  Liver), its range drawn on the chart. Phone rows are ~30 px so the figure stays short.
+  PURPOSE. Real data from one large study (Engels et al. 2011, JAMA): how many times more common selected cancers were
+  in US organ-transplant recipients than in the general population. Three steps show the overall number, the uneven
+  spread and the pattern by cause; then the reader explores the rows.
 
-  ROUND 2 CHANGES (for the builder already working from the round-1 spec): (a) marker colors follow FIGURE-AUDIT §4.20
-  — the infection group and the artifact row use the chart token --chart-1 instead of the virus entity color (shapes
-  unchanged: filled circle; dashed hollow circle); (b) the row card is ctx.ui.infoCard (beside the stage on desktop,
-  inline under it on phones), not a bottom sheet; (c) each card ends with its source ("Source: Engels 2011, Table 2",
-  plus "; Jin 2024" when the note cites it) — per-mark sources, §4.19; (d) Back/Next via ctx.ui.stepper, unlocking
-  free play after step 3 (§4.21). No data changes.
+  THE CHART. A horizontal dot chart on the cream plate (shared/chart.js), one row per cancer, "All cancers" first in
+  semibold over a thin rule. The scale is logarithmic, 0.5 to 100, its multiples on top (½×, 1×, 2×, 5×, 10×, 20×, 50×,
+  100×; on phones ½×, 1×, 10×, 100×, every gridline kept), with a heavier line at 1× marked "no change" and, under the
+  plot, "Each gridline to the right is a bigger multiple." Each mark has a stem from the 1× line and its value beside it
+  at every width: one decimal below 10, whole numbers from 10. Top left stand the step's finding ("Cancer overall: about
+  twice as common", "The rise is uneven: from none to about 60 times", "The biggest rises are mostly in cancers linked to
+  infections") and the unit, "Cancers in organ-transplant recipients: times as common as in the general population".
+  Foot of the plate: "Data: Engels et al., JAMA 2011 — 175,732 US organ transplants, 1987–2008." Which cancers were
+  selected is said in the caption under the figure.
 
-  PURPOSE. A three-step "reveal" chart of real data from one large study (Engels et al. 2011, JAMA): how many times
-  more common selected cancers were in US organ-transplant recipients than in the general population. The reader
-  first sees the overall number, then the uneven spread, then the pattern by cause. Then they can tap rows.
+  MARKS BY CAUSE (step 3; shape and color together, never color alone):
+  - "Linked to a known infection": a vermilion virus capsid (an icosahedron) on a dark red stem.
+  - "No established infectious cause": a hollow umber diamond on a grey-brown stem.
+  - Liver, mostly a recording artifact: a hollow dashed red circle on a dotted stem, its value in italics with "†"; last
+    in the infection group. Key: "† mostly cancers found in the removed liver — tap for details".
+  - "All cancers": a filled black square, in every step.
 
-  LAYOUT (desktop, ~760 x 520 px, light stage = paper/surface background, ink lines).
-  - Horizontal dot chart. One row per cancer (14 rows including "All cancers"), row height ~30 px.
-  - Left column (~170 px): cancer name, right-aligned, Inter 14 px, ink. "All cancers" row in semibold, separated
-    from the others by a thin rule.
-  - Plot area: x axis is a LOG scale from 0.5 to 100. Ticks and labels at 0.5, 1, 2, 5, 10, 20, 50, 100, labeled
-    "½×", "1×", "2×", "5×", "10×", "20×", "50×", "100×". Axis title: "Times as common as in the general population".
-    Under the axis, a small permanent note (ink-3, 12 px): "Each gridline to the right is a bigger multiple."
-  - A heavier vertical reference line at 1× with a small label at the top: "no change".
-  - Each row: a dot (r = 5 px) at the value. Right of the dot, a value label in ink-2, 12 px: one decimal below 10
-    ("2.1×", "0.9×"), whole numbers at 10 and above ("61×").
-  - The uncertainty range (95% confidence interval) is NOT drawn by default. When a row is selected, draw it as a
-    thin horizontal whisker with end caps, and show it in the card as "likely range a–b×".
-  - Source line at the foot of the plate (type-3, 12 px), verbatim: "Data: Engels et al., JAMA 2011 — 175,732 US organ
-    transplants, 1987–2008." The note on which cancers were selected is the figure's caption (the `caption:` above),
-    shown under the figure at every width.
+  STEPS.
+  - 1: only "All cancers" has its mark; the other names are pale, with a "?" by the 1× line. The scale's multiples appear
+    one after another, left to right.
+  - 2: the marks slide out from the 1× line to their values, all as the same dark dot, sorted by value. Prostate and
+    Breast lie on a band, with "did not rise".
+  - 3: the marks take their cause, and the rows regroup under two headings, each sorted by value. "Sort: By size | By
+    cause" (default by cause) appears.
 
-  ENCODING BY CAUSE (step 3 onward; never color alone):
-  - "Linked to a known infection": filled circle in chart token --chart-1 (≥3:1 contrast on the light stage).
-  - "No established infectious cause": hollow diamond, 1.5 px stroke in ink-2 (#4A5163).
-  - "Mostly a recording artifact" (the Liver row only): hollow --chart-1 circle with a dashed outline, and the value
-    label in italics with a small "†" mark. It sorts to the bottom of the infection group. Legend entry:
-    "† mostly cancers found in the removed liver — tap for details".
-  - "All cancers": filled square in ink.
-  - Legend at top right (on mobile: above the chart, full width) with each shape and its text label.
-
-  STEPS (ctx.ui.stepper; Back/Next and step dots; captions below are verbatim; free play unlocks after step 3):
-  - Step 1: only the "All cancers" row at full opacity (dot at 2.10). Other rows show their names at 30% opacity and
-    a small gray "?" where the dot will be. Briefly pulse the gridlines left to right (1× → 2× → 5× → 10×) once, to
-    teach the multiplying scale.
-  - Step 2: all dots animate in, sliding from the 1× line to their values (600 ms, staggered 30 ms, ease-out). All
-    rows use the same neutral marker (filled circle, ink-2), sorted by value, highest at top. Briefly highlight the
-    Breast and Prostate rows (soft band behind the row, 1 s).
-  - Step 3: markers morph into the cause encoding; rows then re-sort into two labeled blocks — "Linked to a known
-    infection" (top) and "No established infectious cause" (bottom) — each sorted by value, with a group header row.
-    Animate the re-sort with a 700 ms vertical slide so the reader can follow rows.
-  - After step 3, a small toggle appears above the chart: "Sort: by size | by cause" (default "by cause").
-
-  INTERACTION (after step 1): hovering or tapping anywhere on a row band selects it, draws its range whisker and opens
-  an infoCard: cancer name (bold); "About N× as common (likely range a–b×)"; "Cause:" text; optional "Note:"; source
-  line. Rows are focusable (Tab / arrow keys move; Enter opens; Escape closes). On desktop the card sits beside the
-  stage, never covering the dot; on phones it appears inline under the stage.
-
-  MOBILE (< 600 px): label column 104 px (names may wrap to two lines; row height ~36 px); tick labels only at ½×, 1×,
-  10× and 100× (keep all gridlines); hide per-row value labels (values appear in the card).
+  ROWS. Hover previews a row, a tap or Enter selects it (from step 2; in step 1 only "All cancers"); arrow keys move,
+  Escape closes. The row gets a band and its 95% confidence interval as a capped line, under the mark where the mark
+  would cover it. Its details: the name, "About N× as common", "likely range a–b×", cause, note and source. On desktop
+  they fill the plate's right column, with the virus drawn beside the number (a herpesvirus in its spiked envelope, a
+  papillomavirus's bare knobbed shell, the two hepatitis viruses for Liver); with no row chosen the column reads out the
+  step's own row: All cancers, Kaposi sarcoma, Liver. On tablets and phones they are in the info card under the stage.
+  The key heads the right column on desktop and stands under the plot on narrower stages; before step 3 its place holds
+  the hint "Hover over or tap any row to see its likely range, its cause and notes."
 
   SCIENTIFIC CARE. These are standardized incidence ratios (observed ÷ expected cases), not personal risks; never label
   the axis "risk %". Do not imply that every case of an infection-linked cancer is caused by that infection (the cause
-  text says "many cases" where appropriate). Reduced motion: no slides or pulses; jump to each step's end state.
+  text says "many cases" where appropriate). Reduced motion: each step lands on its end state.
 steps:
   1. Transplant recipients take drugs that suppress their T cells for life. Across about 176,000 US transplants, cancer overall was about twice as common as in the general population. On this scale, each gridline to the right is a bigger multiple.
   2. The rise was uneven. Kaposi sarcoma became about 60 times more common and several others roughly 5 to 17 times, while breast and prostate cancer, among the most common cancers, did not rise.
@@ -142,7 +117,7 @@ data: |
   Non-Hodgkin lymphoma | 7.54 | 7.17–7.93 | infection | Epstein–Barr virus (many cases) | The most common cancer with a raised rate. Highest in lung-transplant recipients (about 19×), who typically receive the strongest immunosuppression.
   Anus | 5.84 | 4.70–7.18 | infection | Human papillomavirus (HPV) | —
   Cervix | 1.03 | 0.75–1.38 | infection | Human papillomavirus (HPV) | Not raised in this study, possibly because recipients are regularly screened and precancers treated early. A 2024 meta-analysis of 67 transplant studies did find a raised rate (Jin 2024).
-  Liver † | 11.56 | 10.83–12.33 | artifact | Hepatitis B and C viruses (many cases) | Mostly cancers already present in the diseased liver that was removed at transplant, recorded in the first months afterwards. Not raised in kidney or heart recipients; after the first 6 months, liver recipients' rate was about 2×.
+  Liver † | 11.56 | 10.83–12.33 | artifact | Hepatitis B and C viruses (many cases) | Mostly cancers already present in the diseased liver that was removed at transplant, recorded in the first months afterward. Not raised in kidney or heart recipients; after the first 6 months, liver recipients' rate was about 2×.
   Lip | 16.78 | 14.02–19.92 | none | No established infectious cause (sun-exposed skin) | Behaves much like sun-induced skin cancer; some transplant drugs (azathioprine, cyclosporine) are themselves known causes of skin squamous-cell carcinoma (Jin 2024).
   Kidney | 4.65 | 4.32–4.99 | none | No established infectious cause | Highest in kidney-transplant recipients (about 6.7×). Closer medical checks may explain part of the rise.
   Melanoma | 2.38 | 2.14–2.63 | none | No established infectious cause (mostly sunlight) | Not raised in people living with HIV (Jin 2024). Closer skin checks and the drugs may explain part of the rise.
@@ -150,7 +125,7 @@ data: |
   Colorectum | 1.24 | 1.15–1.34 | none | No established infectious cause | Raised in transplant recipients but not in people living with HIV, which points to the drugs rather than weakened immunity (Jin 2024).
   Prostate | 0.92 | 0.87–0.98 | none | No established infectious cause | Slightly below 1×, partly because people are screened for cancer before a transplant. Not raised in people living with HIV either (Jin 2024).
   Breast | 0.85 | 0.77–0.93 | none | No established infectious cause | Slightly below 1×, partly because people are screened for cancer before a transplant. Not raised in people living with HIV either (Jin 2024).
-alt: A dot chart of how many times more common 13 cancers were in about 176,000 US organ-transplant recipients than in the general population, on a multiplying scale. Cancer overall was about 2.1 times as common. The largest rises were mostly in infection-driven cancers such as Kaposi sarcoma (about 61 times), non-Hodgkin lymphoma and HPV-related cancers; breast and prostate cancer were not increased. A high figure for liver cancer is flagged as mostly a recording artifact.
+alt: A dot chart of how many times more common 13 cancers were in about 176,000 US organ-transplant recipients than in the general population, on a multiplying scale. Cancer overall was about 2.1 times as common. The largest rises were mostly in infection-driven cancers such as Kaposi sarcoma (about 61 times), non-Hodgkin lymphoma and the HPV-related cancers of the vulva and anus; cervical, breast and prostate cancer were not increased. A high figure for liver cancer is flagged as mostly a recording artifact.
 :::
 
 :::deep-dive Reading the human evidence carefully
@@ -199,7 +174,7 @@ Immunoediting is natural selection under immune pressure. A tumor is a varied po
 
 Selection of this kind has been documented in a mouse tumor, in which a single mutation created a strongly recognized neoantigen; T cells eliminated the cells carrying it, and the tumor that grew out came from cells that never had it.[^10]
 
-Nothing in this is planned: tumor cells do not decide to hide, and they do not learn. Random mutation creates variants, the immune system removes some, and the survivors multiply.
+Nothing in this is planned: tumor cells do not decide to hide, and they do not learn. Random mutations, and heritable changes in which genes a cell expresses, create variants; the immune system removes some, and the survivors multiply.[^45]
 
 :::figure ch07-immunoediting
 title: Selection under immune pressure
@@ -207,121 +182,84 @@ goal: After using this, the reader understands that immune attack on a varied tu
 kind: simulation
 stage: focus
 spec: |
-  ROUND 2 CHANGES (FIGURE-AUDIT §4): (a) build on shared/agents.js's seeded helpers (rng, fixedStep, spatialHash,
-  walk, relax), draw the crowd with the Focus kit's crowd() and both charts with shared/chart.js on the plate (§4.1);
-  (b) stage tags top right: "Illustrative" and "Time compressed" (§4.17), replacing the round-1 axis note; (c) a
-  cell's visibility is 0–4 MHC class I pins carrying a neoantigen (the kit's mhcPin, hot role); "hidden" = no MHC
-  pins at all plus a hatch (§4.3, §4.15); (d) the meters are keyed by the drawn cells (§4.20).
-  FOCUS REDRAW: the legend reads "Red pins: neoantigens shown on MHC class I. More pins, easier for T cells to
-  spot." The footnote adds that NK cells, which can kill cells that lose MHC class I, are not shown. The model is
-  retuned (b = 0.25; On 11 T cells, Strong 17; each kill draws in 0.8 more, up to 2.5×) so that equilibrium is held by
-  killing and its cells stay mostly visible (faint) until escape. A miss is a contact that fails to trigger: only
-  a T cell that kills holds back division near it. 0 pins is absorbing (lost MHC does not come back). About one
-  founder in 140 is hidden already (pre-existing clones, Matsushita 2012). The transplant recipient keeps the
-  Strong T-cell count and is called a fresh host, not a strong one. A transplant is a contest: kills of the many
-  easy-to-spot cells draw in more T cells, which clear the faint cells in about half the samples that hold no hidden
-  cell; a sample holding a hidden cell always grows, since 0-pin cells are never killed. The phase chips show no
-  choice during a transplant or a run without T cells, and Immune pressure shows none during a transplant.
+  PURPOSE. A live simulation: a small, varied tumor grows in a patch of tissue while killer T cells patrol it. The reader
+  watches its size and make-up change, then runs a "transplant test" that mirrors the 2001 mouse experiment.
 
-  PURPOSE. A live simulation: a small, varied tumor grows in a patch of tissue while killer T cells patrol it. The
-  reader watches the tumor's size over time and the shift in its make-up toward hidden cells, then runs a
-  "transplant test" that mirrors the 2001 mouse experiment. Keep the first view simple: one guided run, three
-  controls.
+  SCENE. A patch of pale healthy tissue with a venule (red cells inside) along its left edge; T cells leave its wall. The
+  tumor cells form one cluster. The view draws back as the tumor grows, so that a small tumor's pins can be counted.
+  Stamps: "Illustrative", "Time compressed". Top left: the phase and the number of tumor cells (in a transplant also
+  "Moved into a fresh mouse with a working immune system.").
+  - Tumor cell: plum, with 0–4 pins, each an MHC class I molecule (tan) with a neoantigen (a red cap; in the loupe, grey with one red bead). 3–4 pins: "Easy to spot";
+    1–2: "Faint"; none: "Hidden", much deeper in tone and hatched. A dividing cell is a pinched pair; a killed one shrinks
+    and breaks up.
+  - Killer T cell: blue, about two thirds of a tumor cell's width, its granules trailing behind the nucleus.
+  - Loupe: one tumor cell and the T cell that meets it, joined by lines to a dashed ring on its source. Easy to spot: a
+    receptor closed on a pin, ringed, with a "+" and the granules at the contact. Faint: the T cell beside it, unbound
+    ("often missed"). Hidden: free receptors, no pins ("Nothing to recognize"). The loupe shows no kind of cell that the
+    count says is absent.
+  Labels on the stage name the T cells, one cell of each kind that matters in the phase, and the killed; hover, tap or
+  keyboard names any cell.
 
-  LAYOUT (desktop): left, a square Canvas 2D stage (~460 x 460 px, dark stage gradient #0B1024 → #131B36, soft
-  vignette); right, a column (~280 px) with (1) a small line chart "Tumor cells over time" and (2) a three-bar chart
-  "Who is left?". Under the stage: the controls, then the caption (verbatim from steps) in an aria-live region.
-  A permanent legend line under the stage (Inter 13 px): "Pink dots = neoantigens on display. More dots, easier for
-  T cells to spot." A footnote under the charts (ink-3, 12 px): "'Hidden' stands for several real tricks — fewer
-  neoantigens, or a shuttered shop window (lost MHC)."
-  MOBILE (< 600 px): stage full width (square, max 360 px); the two charts side by side below it (~150 px tall
-  each); controls as one row of large buttons (44 px tap targets); caption below. Cap cell count at 400 on mobile.
+  LAYOUT. Desktop: the tissue on the left, the column on the right. Tablet and phone: the tissue on top, the column's
+  parts below it. The column holds:
+  - "Tumor cells over time": one line on a log scale (10, 100, the cap; 0 below a break), over tinted bands named
+    Elimination, Equilibrium, Escape (or "No T cells"), the plateau's size written on it. Time axis: "time → (in people,
+    often years)"; in a transplant, "time → (in mice, weeks)".
+  - "Who is left?", share of living tumor cells: three bars with counts, keyed by a drawn cell of each kind, under "Red
+    pins: neoantigens shown on MHC class I. More pins, easier for T cells to spot." In a transplant it is "The 40 cells
+    moved in": the 40 drawn one by one, crossed out when none of their descendants is left.
+  - Killed against New cells, two bars with counts, since the start, since the plateau began, since the T cells were
+    removed or in the new host, and what they mean ("about equal: the tumor holds its size").
+  - The note: "“Hidden” stands for several real changes: fewer neoantigens, or loss of MHC class I. NK cells, which can kill
+    cells that lose MHC class I, are not shown."
 
-  CONTROLS (progressive disclosure — only three visible at first):
-  1. Primary button "Play guided run" (becomes Pause / Resume while running).
-  2. Toggle "Immune pressure: Off | On" (default On). On = the Medium setting below.
-  3. "Transplant test" button — hidden until the Escape phase is detected or N > 100; then it fades in.
-  A small "…" menu holds everything else: "New random tumor", "Replay this run", "Speed 1× / 2× / 4×", and
-  "Strong immune pressure" (the High setting). No other controls.
+  CONTROLS. "Play guided run" (Pause, Resume); phase chips Elimination, Equilibrium, Escape, which follow the run and
+  jump a fresh guided run to that phase; Speed 1×, 2×, 4×; "Immune pressure: Off | On"; "Transplant test", shown from the
+  escape or past 100 cells; and "More": New random tumor, Replay, Strong immune pressure. No phase chip is chosen in a
+  transplant or a run without T cells, and no pressure in a transplant. "Try again" after a transplant caption draws a
+  new sample of 40.
 
-  ELEMENTS ON THE STAGE.
-  - Background: faint sand (#E9C9A1 at ~12% opacity) outlines of healthy cells, static. A soft-edged band along the
-    left edge stands for a blood vessel; T cells enter from it.
-  - Cancer cells: violet-magenta #B65FD8 lumpy circles, radius ~6 px (5 px on mobile). Each has a VISIBILITY value v
-    in [0, 1] shown by ONE encoding: the number of small glowing hot-pink #FF3D7F dots on its rim,
-    dots = round(v x 4), so 0–4 dots. Cells with 0 dots ("hidden") get a slightly dimmer, matte outline. No MHC cups
-    are drawn at this scale.
-  - Killer T cells: electric blue #4C8DFF, radius ~4 px (real T cells are smaller than most tumor cells), fine fuzz.
-  - Kill animation: the cancer cell shrinks and breaks into 4–6 tiny violet specks that fade over ~0.6 s; the T cell
-    pauses briefly, then moves on.
+  MODEL (createSim; rates per simulated second at 1×).
+  - Start: 40 cells; visibility v from uniform[0.4, 1] for 70%, uniform[0.25, 0.45] for 30%, and about one founder in 140
+    hidden already (pre-existing clones, Matsushita 2012). Pins = round(4v).
+  - Division: 0.25 × (1 − N/K), K = 600 (400 on phones). A daughter inherits v with Normal(0, 0.035) drift and, with
+    probability 0.002, a large loss (0.1 × v). 0 pins is absorbing: lost MHC or neoantigens do not come back.
+  - T cells: Off 0, On 11, Strong 17. A contact triggers with probability 0.9 × v^2.2, never on a 0-pin cell. A triggered
+    T cell kills, pauses 0.8 s and holds back division near it for a while (IFN-γ); a miss does neither. Each kill draws in
+    0.8 more T cells, up to 2.5× the base count, decaying.
+  - Phases, on N smoothed over 2 s: equilibrium once N has fallen and then stays flat (between 5 and 150 cells) for more
+    than 4 s; escape once N is above 200 and rising for 3 s. At N = 0 the run stops with "Eliminated — no tumor ever becomes
+    visible".
 
-  MODEL (agent-based; rates per simulated second at 1× speed; a dev-only tuning panel behind a URL flag is
-  recommended).
-  - Start: N0 = 40 cancer cells near the center. Initial visibility: 70% of cells from uniform[0.4, 1.0], 30% from
-    uniform[0.05, 0.4] (the tumor is varied from the start, Chapter 6).
-  - Division: probability per second p = b x (1 − N/K), b = 0.25, K = 600 (400 on mobile). A cell within ~15 px of a
-    T cell divides at half that rate (T cells also slow growth, not just kill). Daughter visibility =
-    clamp(parent v + Normal(0, 0.04), 0, 1); with probability 0.003 per division a "big loss" sets v' = 0.1 x v
-    (standing for a lost shop window or a lost dominant neoantigen). The daughter appears touching the parent; push
-    neighbors apart with a simple relaxation step.
-  - T cells: count by pressure: Off = 0, On (Medium) = 12, Strong (High) = 20. They move at ~40 px/s with a random
-    walk biased toward the nearest cancer cell within ~80 px (otherwise toward the tumor's center of mass). On
-    contact, kill with probability q = 0.9 x v². After a kill, pause 0.8 s; after a miss, move on. A cell with v = 0 can
-    never be killed.
-  - Optional, if it helps produce a visible plateau: each kill adds +0.25 T cell up to 2× the base count, decaying back
-    at 5% per second.
-  - Seeded random number generator (so "Replay this run" reproduces it) and a spatial hash for contact checks.
+  TRANSPLANT TEST. 40 random living cells keep their v and go into fresh tissue with the Strong T-cell count (called a
+  fresh mouse, not a strong one). It ends at N = 0 ("Rejected by the new host") or above 200 (grew). Nothing is scripted:
+  kills of the many easy-to-spot cells of an unedited tumor draw in more T cells, which clear its faint cells in about half
+  the samples without a hidden cell; a sample holding a hidden cell always grows.
 
-  CHARTS.
-  - Line chart: x = time (no units; axis title "time → (in people, often years)"); y = number of
-    cancer cells on a log scale (10, 100, the cap; 0 on the baseline below a break), so the fall and the plateau of
-    a few dozen cells stand clear of the floor. One line only. Phase bands shade behind the line as phases are detected, with tiny
-    labels "Elimination", "Equilibrium", "Escape".
-  - "Who is left?": three bars showing the share of living cells that are "Easy to spot" (3–4 dots), "Faint"
-    (1–2 dots) and "Hidden" (0 dots); each bar labeled with its dot glyphs. Update about 4 times per second.
-  - Phase detection (smoothed N over 2 s): Elimination = from the start while N falls or stays below N0;
-    Equilibrium = |dN/dt| < 1 cell/s for > 4 s with 5 < N < 150; Escape = N > 200 and rising for 3 s. If N reaches 0,
-    show a centered banner "Eliminated — no tumor ever becomes visible" and stop.
+  CAPTIONS (steps). 1–3 as each phase is reached. 4 while an edited tumor (mean v below 0.3) is transplanted and after it. 5
+  when a tumor grown without pressure is rejected, 6 when it grows. 7 when pressure is switched off during equilibrium and
+  the tumor has grown out.
 
-  TRANSPLANT TEST. Takes 40 random living cells (keeping their v), resets to a fresh tissue patch, seeds them, sets
-  pressure to Strong, and runs. A label at the top of the stage: "Moved into a fresh host whose immune system has never
-  been dampened." The outcome must emerge from the model, not be scripted. Show caption 4 when the test starts on an
-  edited tumor (mean v < 0.3), and caption 5 or 6 when a test on an unedited tumor ends. A "Try again" link reruns the
-  test with a new random sample. A test on an unedited tumor "ends" when N reaches 0 (rejected: caption 5) or N passes 200
-  (grew: caption 6). After any transplant test, pressing Play or changing the pressure toggle starts a fresh default
-  tumor with the chosen pressure, so the reader can grow an unedited tumor (pressure Off) and test it.
+  TUNING TARGETS.
+  - Off: the cap, with the make-up unchanged. On: a fall, a plateau of roughly 10–60 cells held by killing (kills ≈ new
+    cells), its cells mostly faint, then growth in which hidden and faint cells make up nearly all of the tumor.
+  - Transplants of unedited tumors: about 40% rejected. Of edited tumors: at least 9 in 10 grow.
 
-  GUIDED RUN. A preset seed with pressure On that reliably shows all three phases. Captions 1–3 appear as each phase
-  is detected; at the end the Transplant test button pulses gently once. If the reader switches pressure Off while the
-  Equilibrium band is active, show caption 7.
-
-  TUNING TARGETS (adjust b, q, speeds and counts until these hold; they matter more than the exact numbers):
-  - Off: the tumor reaches the cap within ~20 s, with its make-up unchanged.
-  - On: the typical run shows a fall in N, then a plateau of roughly 10–60 cells lasting 10–30 s, then growth to the
-    cap, with "Hidden" + "Faint" cells making up most of the tumor at the end (mean v below ~0.2).
-  - Strong, from the default start: eliminated in roughly 6 of 10 random runs.
-  - Transplant test on an UNEDITED tumor (grown with pressure Off): rejected (N → 0) in roughly 4–6 of 10 runs.
-  - Transplant test on an EDITED tumor (after Escape with pressure On): grows in at least 9 of 10 runs.
-
-  SCIENTIFIC CARE (what the builder must not get wrong).
-  - "Visibility" stands for how strongly a cell displays neoantigens on MHC class I. Cells never change their own
-    visibility in response to attack; change happens only through random inheritance at division plus selection.
-  - T cells must sometimes touch a visible cell and fail to kill it, and must never kill a 0-dot cell.
-  - Do not show T cells "learning" to see hidden cells. NK cells, brakes and suppressive cells are not modeled.
-  - In the one direct mouse study, cells in equilibrium were still highly visible and became edited only at escape;
-    this model compresses that into gradual editing. Captions are worded accordingly — do not add claims.
-  - Performance: pause the loop when off-screen or when the tab is hidden. Reduced motion: no kill animations or
-    drifting; redraw at about 4 frames per second, and offer the guided run as three selectable snapshots
-    (Elimination / Equilibrium / Escape) instead of auto-play.
+  SCIENTIFIC CARE.
+  - Cells never change their own visibility in response to attack; change comes only from random inheritance at division
+    plus selection. T cells do not learn to see hidden cells. NK cells, brakes and suppressive cells are not modeled.
+  - In the one direct mouse study, cells in equilibrium were still highly visible and became edited only at escape; this
+    model edits gradually during equilibrium. The captions are worded accordingly; do not add claims.
+  - Reduced motion: no animation; the phase chips show three computed stills, and the other controls compute theirs.
 steps:
   1. Elimination. Killer T cells find and destroy the tumor cells displaying the most neoantigens. If they destroy them all, no tumor ever becomes visible; this may be common in people, but it leaves no trace.
   2. Equilibrium. The tumor neither grows nor disappears: T cells kill some cells and hold back the growth of others about as fast as new ones appear, in people possibly for years. Meanwhile, selection favors the less visible cells.
   3. Escape. Most remaining cells are now faint or hidden, and the tumor grows unchecked, made up of the cells the immune system could barely see or not see at all.
-  4. The transplant test. This escaped tumor has been edited, so in a fresh host with a working immune system it should grow anyway. For comparison, switch immune pressure off, grow a new tumor and transplant that one.
+  4. The transplant test. This escaped tumor has been edited, so in a fresh mouse with a working immune system it should grow anyway. For comparison, switch immune pressure off, grow a new tumor and transplant that one.
   5. Rejected. This tumor grew without immune pressure, so it was never edited. Killing its many easy-to-spot cells drew in more T cells, which cleared its faint cells too; none of the 40 was hidden. In the 2001 mouse experiments, about 40% of unedited tumors were rejected like this, and none of the edited ones.
   6. This unedited tumor grew anyway: the host's T cells killed most of the 40 cells, but a few faint or hidden ones survived and grew out. Most unedited tumors grew in the 2001 experiments too; only about 40% were rejected. Try again; in those experiments, no edited tumor was rejected.
   7. Removing the T cells during equilibrium let the dormant tumor grow out quickly. In the 2007 mouse experiments, removing T cells or blocking IFN-γ let many such dormant masses grow into tumors.
-alt: A simulation of a tumor whose cells vary in how many neoantigens they display. With immune pressure on, T cells first kill the most visible cells, the tumor then holds steady at a small size, and finally a population of faint or hidden cells grows out of control; charts show the tumor's size over time and the share of easy-to-spot, faint and hidden cells. A transplant test shows that an edited tumor grows in a fresh host with a working immune system, while an unedited tumor is sometimes rejected.
+alt: A simulation of a small tumor beside a blood vessel, patrolled by killer T cells; each tumor cell carries between zero and four red-tipped pins, the neoantigens it displays on MHC class I. With immune pressure on, T cells first kill the most visible cells, the tumor then holds steady at a small size, and finally a population of faint or hidden cells grows out of control; charts show the tumor's size over time and the share of easy-to-spot, faint and hidden cells. A transplant test shows that an edited tumor grows in a fresh mouse with a working immune system, while an unedited tumor is sometimes rejected.
 :::
 
 :::deep-dive Immunoediting observed directly
@@ -404,7 +342,7 @@ One of the T-cell brakes from [Chapter 5](05-t-cells.html) is the inhibitory rec
 
 When T cells recognize a target, they secrete IFN-γ, which among other effects makes nearby cells express more PD-L1, a response that normally protects healthy tissue from excessive inflammation. In a study of melanomas and other pigment-cell growths, T cells were nearby in 98% of samples with PD-L1 but only 28% of those without, and PD-L1 was found where T cells and IFN-γ were.[^17]
 
-This is called {{adaptive-resistance|adaptive resistance}}; "adaptive" refers to the tumor adapting to the attack, not to adaptive immunity. It also means that a tumor using this brake has already been found by the immune system; releasing the brake is what the drugs in [Chapter 8](08-checkpoints.html) do.
+This is called {{adaptive-resistance|adaptive resistance}}; "adaptive" refers to the tumor adapting to the attack, not to adaptive immunity. PD-L1 raised in this way is a sign that the immune system has already found the tumor. PD-L1 alone does not prove it, because some tumors express the protein, attacked or not, as a result of changes to their own genes, such as extra copies of the PD-L1 gene.[^52] Releasing the brake is what the drugs in [Chapter 8](08-checkpoints.html) do.
 
 *Breaks step 7, killing.*
 
@@ -413,7 +351,7 @@ This is called {{adaptive-resistance|adaptive resistance}}; "adaptive" refers to
 Tumors accumulate immune cells that suppress rather than attack.[^18]
 
 - {{regulatory-t-cell|Regulatory T cells}} (Tregs), whose normal job is to prevent autoimmunity (Chapter 5), are drawn into many tumors, where they inhibit killer T cells; in lymph nodes they also dampen priming.
-- {{mdsc|Myeloid-derived suppressor cells}} (MDSCs) are immature relatives of neutrophils and monocytes (the blood-borne precursors of macrophages), and like them are {{myeloid-cell|myeloid}} cells, which make up the branch of white blood cells that also includes most dendritic cells. The bone marrow releases MDSCs in large numbers during cancer, and they disable T cells, for example by depleting arginine, an amino acid T cells need, and by producing reactive oxygen species, unstable oxygen-containing molecules that damage them.[^19]
+- {{mdsc|Myeloid-derived suppressor cells}} (MDSCs) are neutrophils and monocytes (the blood-borne precursors of macrophages), mostly immature, that long-lasting signals from the tumor have driven into a state that suppresses T cells.[^53] They belong to the {{myeloid-cell|myeloid}} branch of white blood cells, which also includes most dendritic cells. The bone marrow releases them in large numbers during cancer, and they disable T cells, for example by depleting arginine, an amino acid T cells need, and by producing reactive oxygen species, unstable oxygen-containing molecules that damage them.[^19]
 - {{tumor-associated-macrophage|Tumor-associated macrophages}} often shift toward the wound-healing, "M2-like" state described in Chapter 2. They clear debris, promote blood-vessel growth and secrete anti-inflammatory cytokines, which help repair a wound but also help a tumor grow. (Real tumor macrophages usually mix M1 and M2 features, the fight mode and repair mode of Chapter 2.)
 
 Macrophages and related cells make up a large share of the immune cells in many solid tumors, and their effects go both ways: they can also present antigen and, guided by antibody drugs, engulf cancer cells ([Chapter 9](09-antibodies.html)).
@@ -424,7 +362,9 @@ Macrophages and related cells make up a large share of the immune cells in many 
 
 Around many tumors, {{cancer-associated-fibroblast|cancer-associated fibroblasts}}, connective-tissue cells recruited and reprogrammed by the tumor, deposit dense {{collagen|collagen}}, the main structural protein of connective tissue. Together with abnormal blood vessels, this fibrous tissue, called {{stroma|stroma}}, forms a barrier that T cells struggle to cross. Inside the tumor, T cells migrate along collagen fibers, and fibers that encircle a nest of cancer cells steer them around it.[^46]
 
-In a large study of advanced bladder (urothelial) cancer treated with an anti-PD-L1 drug, many non-responders had killer T cells trapped in the stroma, along with signs of {{tgf-beta|TGF-β}}, a cytokine that drives scarring (fibrosis), acting on the fibroblasts. In mice with similar tumors, blocking TGF-β along with PD-L1 let T cells enter the tumor's center, and the tumors shrank.[^20] This has proved hard to translate into people. When a drug that blocks both TGF-β and PD-L1 was compared with a standard anti-PD-1 drug in a large lung-cancer trial, it did no better. The cancer progressed somewhat sooner on average (a gap that could have been chance), severe side effects were three times as common, and the trial was stopped early.[^21]
+In a large study of advanced bladder (urothelial) cancer treated with an anti-PD-L1 drug, many non-responders had killer T cells trapped in the stroma, along with signs of {{tgf-beta|TGF-β}}, a cytokine that drives scarring (fibrosis), acting on the fibroblasts. In mice with similar tumors, blocking TGF-β along with PD-L1 let T cells enter the tumor's center, and the tumors shrank.[^20]
+
+This approach has proved hard to translate into people. When a drug that blocks both TGF-β and PD-L1 was compared with a standard anti-PD-1 drug in a large lung-cancer trial, it did no better. The cancer progressed somewhat sooner on average (a gap that could have been chance), severe side effects were three times as common, and the trial was stopped early.[^21] A second drug of the same design, retlirafusp alfa, lengthened survival when added to chemotherapy for advanced stomach cancer (a median of 15.8 months, against 11.2), and in January 2026 China approved it for tumors that express PD-L1. The trial compared it with chemotherapy alone, not with chemotherapy plus an anti-PD-1 drug, so how much blocking TGF-β contributes is unknown.[^51]
 
 Not every barrier is made of collagen. A tumor's vessels can lack the adhesion molecules T cells need to stop. Some tumor vessels also carry {{fas|Fas ligand}}, which triggers apoptosis in cells bearing its receptor, Fas (Chapter 5), and so kills arriving killer T cells while sparing Tregs.[^44] Other tumors silence chemokines, such as CXCL9 and CXCL10, that help draw T cells in and keep them active.[^45] Often the problem is access: the right T cells exist but cannot get in.
 
@@ -464,126 +404,66 @@ Researchers sequenced the regrown tumors of four melanoma patients whose cancer 
 
 None of these defenses is planned; each spread because the cells that happened to have it survived. The non-cancer cells involved are mostly doing their ordinary jobs: Tregs, M2-like macrophages and fibroblasts calm inflammation and repair tissue, and to the body a tumor can look like a wound that needs healing.
 
+The six routes act from step 3 onward, but the cycle can also fail at its start. Some tumors have few neoantigens to release; in others, cancer cells die without danger signals, or dendritic cells are kept out. In each case, few T cells are ever primed.[^15][^27]
+
 :::figure ch07-cycle
 title: The cycle and where it breaks
 goal: After using this, the reader can name the seven steps of an anti-tumor immune response, sees that breaking any one step stalls the whole cycle, and knows where on the wheel each kind of Part III treatment acts — including that engineered killers can skip the first three steps but never travel, entry or killing.
 kind: explorer
 stage: focus
 spec: |
-  ROUND 2 CHANGES (for the builder already working from the round-1 spec; everything below is updated to match):
-  (a) Data and wheel come from the shared modules: assets/js/figures/shared/cycle-wheel.js and
-      shared/cycle-data.js (FIGURE-AUDIT §2B) — not a ch07-specific data file. Reader-facing status text comes only
-      from cycle-data STATUS (one string per claim, FIGURE-AUDIT §7).
-  (b) Anti-PD-1 / PD-L1 mapping: acts (main site) at 7; also (secondary site) at 3 (Chen & Mellman place it at
-      killing). One-line
-      how: "Releases the PD-1 brake on T cells in the tumor, and refuels the response from a reserve of stem-like T
-      cells in lymph nodes and blood." Anti-CTLA-4 stays acts 3 ("mainly during priming"). (SCIENCE-REVIEW M1.)
-  (c) Explore mode no longer has a repair game (EDITOR Ch 7 #4; that game belongs to ch12-combinations). Treatment
-      chips are display-only previews tagged "Part III": tapping one shows WHERE it acts (tagged steps), never whether it
-      fixes a broken step. Breaking a step remains, to teach the stall. Tour caption 9 is rewritten.
-  (d) Step 6 glyph and the "Hide" state use the shared "empty window" rendering (absent MHC cups, never empty cups;
-      EDITOR figure note 6, FIGURE-AUDIT §4.3).
-  (e) Phone panels use ctx.ui.infoCard (inline under the stage), not a bottom sheet.
-  (f) CAR-T status text: use cycle-data STATUS['car-t'] verbatim (supervisor-confirmed: approved in China, June 2026 —
-      a regular NMPA approval, not conditional).
+  PURPOSE. The seven-step cancer-immunity cycle (Chen & Mellman 2013), after the chapter's six escape routes. The reader
+  takes a short tour, breaks a step and watches the cycle stall, and previews where the Part III treatments act. Chapter 12
+  reuses the wheel for diagnosis (ch12-resistance) and for prescribing (ch12-combinations); only there are breaks repaired.
 
-  PURPOSE AND REUSE. An interactive wheel of the seven-step cancer-immunity cycle (Chen & Mellman 2013), shown after
-  the chapter's six escape routes. In Chapter 7 ("explore" mode) the reader (1) takes a short tour, (2) taps a step to
-  read what happens there and how tumors break it, (3) breaks a step and watches the cycle stall, and (4) previews
-  where the Part III treatments act. Keep this mode calm. Chapter 12 reuses the same shared wheel for diagnosis
-  (ch12-resistance) and for prescribing (ch12-combinations); only ch12-combinations lets the reader fix things.
-  - mount(el, options): { mode: 'explore' | 'combine' (default 'explore'), initialStep: null | 1–7, enableBreak: true,
-    enableTour: true, therapyIds: null (null = therapies flagged ch07 in explore mode), chapterLinks: true }.
+  DATA. Every string about a step, a treatment or its regulatory status comes verbatim from
+  assets/js/figures/shared/cycle-data.js (STEPS, THERAPIES, STATUS, FAMILIES); do not retype it.
 
-  LAYOUT (desktop ~900 x 560 px): left, the wheel (SVG, ~520 x 520); right, a detail panel (~340 px). Above the wheel:
-  a "Take the tour" button. MOBILE (< 700 px): wheel on top (square, full width, max 360 px); the panel is an infoCard
-  inline under the stage. No horizontal page scroll.
+  THE WHEEL (the overview and "Your turn"). Seven round plates on a ring, clockwise from step 1 at the top, joined by
+  arrows, 7 back to 1. Each has its number badge and its name beside it. The ring is colored by place: TUMOR (plum; steps
+  5, 6, 7, 1 and the first half of 2), LYMPH NODE (pale blue; the second half of 2, and 3), BLOOD (rose; 4). In the
+  middle: "Cycle running", "One turn: antigen in, killers out; kills can feed another round" (on phones the second line
+  is under the wheel). Stamp: "Not to scale". Each plate is a scene:
+  1 Release: a cancer cell bursts and spills proteins, some with one red, mutated residue, and gold danger signals.
+  2 Presentation: a green dendritic cell shows tumor peptides; a lymph capillary leads to a lymph node.
+  3 Priming: a T cell docked on a dendritic cell, signals 1 and 2, and its clone.
+  4 Trafficking: a T cell carried in a vessel, another stopped on adhesion molecules and chemokines at its wall.
+  5 Infiltration: a T cell squeezed through the vessel wall, another on the chemokine trail to the cancer cells.
+  6 Recognition: a T-cell receptor closed on a neoantigen on MHC class I, ringed, with a "+".
+  7 Killing: granules emptied onto a dying cancer cell, and the antigen it releases.
 
-  THE WHEEL.
-  - Seven step nodes evenly spaced on a circle (radius ~190 in a 520 viewBox), step 1 at 12 o'clock, proceeding
-    CLOCKWISE. Each node: a 56 px circular badge (dark fill, 1.5 px light outline) with the step number and a simple
-    glyph; a one-word label outside the ring (Inter 14 px; 12 px on mobile): 1 Release, 2 Presentation, 3 Priming,
-    4 Trafficking, 5 Infiltration, 6 Recognition, 7 Killing.
-    Glyphs: 1 = violet cancer cell breaking into pink specks with pale-gold danger sparks; 2 = green star-shaped
-    dendritic cell holding a pink bead; 3 = blue T cell with a small "×2" copy mark; 4 = blue T cell in a short
-    vessel segment with a flow arrow; 5 = blue T cell squeezing through a gap in a wall; 6 = T-cell receptor meeting
-    an MHC cup that holds a pink bead (cups ≥14 px); 7 = cancer cell with small pore marks.
-  - Curved arrows connect consecutive nodes (k → k+1, and 7 → 1).
-  - Three very soft location bands behind the ring, small-caps labels outside: "TUMOR" (steps 5, 6, 7, 1 and the first
-    half of 2), "LYMPH NODE" (second half of 2, and 3), "BLOOD" (4).
-  - Flow: when the cycle is intact, small glowing dots travel clockwise. Center text (Inter 16 px): "Cycle running".
-  - Selected step: node scales to 1.12, outline brightens.
+  A STEP. The wheel shrinks to a small locator (left on desktop, above on tablets and phones) in which the chosen step
+  keeps its plate and the others are number badges; beside or under it the step's plate is enlarged and labeled. The
+  status stands with the locator. The card under the stage gives the step's place and name, "What happens", "How tumors
+  break it" (dotted terms open tooltips) and "Break this step".
 
-  DETAIL PANEL (verbatim text from STEPS): "Step N — <name>", a location line, then "What happens" and "How tumors
-  break it". Terms marked [[like this]] render as dotted-underline tooltips. Then a button "Break this step" (crimson
-  ⊣ icon plus text; never color alone).
+  BROKEN. One step at a time; "Restore" clears it. The plate shows how tumors break the step: 1 a quiet death with few
+  neoantigens; 2 an immature dendritic cell; 3 a regulatory T cell whose CTLA-4 holds the B7, no clone; 4 a bare vessel
+  wall that T cells pass; 5 T cells stopped at a wall of collagen and fibroblasts; 6 a cancer cell with no MHC class I at
+  all (never empty MHC); 7 PD-L1 on PD-1, "−" against the "+", no kill. On the locator a crimson ⊣ bars the ring after the
+  step, its badge turns crimson over "broken", the rest pales, and the status reads "Stalled at step N: <name>".
 
-  BREAK. A broken step shows the ⊣ icon and a crimson outline; dots pile up before it; the nodes after it fade to 40%;
-  center text: "Stalled at step N: <name>". One broken step at a time (breaking another restores the first); a
-  "Restore" link clears it. Breaking does NOT open the treatments.
+  TREATMENTS. "Where Part III treatments act", a tray that opens at the end of the tour or when tapped: seven chips in
+  four families, one shown at a time: Radiation, Cancer vaccines; Anti-CTLA-4, Anti-PD-1 / PD-L1; TGF-β blockers; CAR-T
+  cells, T-cell engagers. A chip only shows where the treatment acts; it never clears a break or predicts an outcome.
+  - Repairers: the badge of each step it acts on turns brown, with "acts here" under the name, or "also acts here" for a
+    secondary site. Radiation 1; vaccines 2 and 3; anti-CTLA-4 3; TGF-β blockers 5; anti-PD-1 7, also 3.
+  - Ready-made or redirected killers: the CAR-T cell or the engager is drawn joining at step 4 ("joins here"); steps 1–3
+    pale with "not needed", step 6 says "no MHC needed", and 4, 5 and 7 stay, with "Still to do: travel, get in and kill".
+  - The panel shows the drug on its target. Molecular lenses on one contact: anti-PD-1 on PD-1 and PD-L1 unbound;
+    anti-CTLA-4 on CTLA-4 and CD28 on B7; a CAR on a surface protein; an engager between CD3 and a surface protein. Step
+    plates: radiation, vaccine antigens, TGF-β blockers at the collagen wall. The card gives the one-line how, the status
+  and the chapter link.
+  A break and a treatment can show together. With step 4, 5 or 7 broken, the plate shows the same block stopping the
+  ready-made killers; with step 1, 2 or 3 broken, they still join at step 4, after it.
+  RULE: no treatment skips or replaces steps 4, 5 or 7. Tebentafusp (Chapter 9) still requires HLA display; if ever added,
+  it replaces nothing.
 
-  TREATMENT PREVIEWS (explore mode; display-only). A collapsed row headed "Where Part III treatments act" with a small
-  "Part III" tag; it opens after the tour ends or when tapped. Seven chips in four labeled families (cycle-data
-  FAMILIES): Start the cycle: Radiation · Cancer vaccines | Release the brakes: Anti-CTLA-4 · Anti-PD-1 / PD-L1 |
-  Lower the walls: TGF-β blockers | Ready-made or redirected killers: CAR-T cells · T-cell engagers.
-  Tapping a chip (one at a time) only SHOWS where it acts; it never clears a break:
-  - Repairers: the number badge of each "acts" step turns the drug colour with "acts here" under the step's name, each
-    "also" step the same with "also acts here"; panel line "<label>: <how>".
-  - Ready-made or redirected killers: the engineered cell drawn joining at step 4, labeled "joins here"; steps 1–3 dim with a "not needed" tag; step 6
-    gets a small "no MHC needed" badge (CAR-T, T-cell engagers); steps 4, 5 and 7 stay bright with the line "Its
-    killers still have to travel, get in and kill." Panel line: cycle-data `bypass` text.
-  - Each chip's panel row shows its STATUS tag and a "→ Chapter X" link.
-  If a step is broken while a chip is shown, both displays coexist; no outcome is computed.
+  TOUR. Nine steps through the site stepper: overview, steps 1–7, "Your turn". A tap or Enter on a plate or badge jumps
+  there. On phones the names of tagged steps are listed under the status, and the panel's labels are a numbered key.
 
-  TOUR. "Take the tour" plays captions 1–9 (verbatim), one per Next press (ctx.ui.stepper; free play unlocks at the
-  end): caption 1 shows the whole wheel; captions 2–8 select steps 1–7; caption 9 returns to the whole wheel.
-
-  ACCESSIBILITY. Nodes are buttons in tab order 1→7 (aria-label "Step 1, Release: <what happens>"). Chips are toggle
-  buttons (aria-pressed). Status text and captions sit in an aria-live polite region. Reduced motion: no flowing dots
-  (static dotted arrows); a stall is shown by the ⊣ icon and faded nodes only.
-
-  DATA — STEPS (verbatim; ids are stable for Chapter 12):
-  1 release — "Release of cancer antigens" — Location: tumor.
-    What happens: Cancer cells die and spill their contents, including neoantigens. Death that comes with danger signals alerts the immune system; quiet death does not.
-    How tumors break it: Some tumors have few distinctive antigens to spill ([[a low mutation count|Fewer mutations means fewer neoantigens; Chapter 6]]), and their cells die quietly, without danger signals.
-  2 presentation — "Antigen presentation" — Location: tumor, then lymph node.
-    What happens: Dendritic cells collect the debris, mature in response to danger signals, and carry the antigens to a nearby lymph node.
-    How tumors break it: Some tumors keep the key dendritic cells out ([[in some melanomas|Through an overactive cancer-driving signal called WNT/β-catenin]]), or keep them too immature to sound the alarm, so they teach tolerance instead of attack.
-  3 priming — "Priming and activation" — Location: lymph node.
-    What happens: The rare T cells whose receptors fit the displayed antigen get signal 1 and signal 2, then multiply into an army of killers.
-    How tumors break it: Regulatory T cells damp priming. And T cells that react strongly to self-like tumor antigens were often removed in the thymus long ago.
-  4 trafficking — "Trafficking to the tumor" — Location: blood.
-    What happens: Activated T cells leave the lymph node, ride the blood, and stop where the tumor's vessel walls display the right grip molecules and chemical signals.
-    How tumors break it: Some tumors silence the [[chemokines|Chemical signals that tell passing T cells where to stop, then guide them through the tissue]] that would call T cells in, strip their vessel walls of the grip molecules T cells need to stop, and grow leaky, chaotic vessels that are hard to cross.
-  5 infiltration — "Infiltration into the tumor" — Location: tumor.
-    What happens: T cells squeeze out of the tumor's blood vessels and follow chemical trails through the surrounding tissue.
-    How tumors break it: Walls. Fibroblasts lay down dense collagen, and the signal [[TGF-β|A scarring signal that also calms immune cells]] helps keep T cells stuck at the edges.
-  6 recognition — "Recognition of cancer cells" — Location: tumor.
-    What happens: Each T cell checks the cancer cells' shop windows for its one target peptide.
-    How tumors break it: Hiding. Cancer cells shutter their shop windows ([[for example by losing B2M|A small partner protein that MHC class I needs to reach the surface]]), or lose the mutations that made them visible.
-  7 killing — "Killing of cancer cells" — Location: tumor.
-    What happens: T cells kill matching cancer cells, releasing more antigen and turning the cycle again.
-    How tumors break it: Brakes and poisons. PD-L1 dampens T cells, suppressive cells and molecules wear them down, and some cancer cells go [[deaf|They lose JAK1 or JAK2 and stop responding to interferon-gamma]].
-
-  DATA — THERAPIES (canonical copy: shared/cycle-data.js; this table must match it)
-  (id | label | ch07 | acts | also | skips | replaces | entersAt | one-line how | status key | chapter)
-  radiation | Radiation | true | 1 | — | — | — | — | Kills cancer cells in a way that can release antigens along with danger signals. | radiation | Ch 12
-  chemo-icd | Some chemotherapies | false | 1 | — | — | — | — | Certain drugs kill cancer cells in a way that can alert the immune system, at least in laboratory studies. | chemo-icd | Ch 12
-  oncolytic | Oncolytic viruses | false | 1, 2 | — | — | — | — | Viruses that infect and burst cancer cells, releasing antigens and danger signals at once. | oncolytic | Ch 11
-  vaccine | Cancer vaccines | true | 2, 3 | — | — | — | — | Deliver chosen tumor antigens, with immune stimulants, to dendritic cells. | vaccine (company-reported 2026 phase 3; not yet approved) | Ch 11
-  innate-agonist | Innate immune stimulants | false | 2 | — | — | — | — | Molecules that mimic danger signals to mature dendritic cells. | innate-agonist | Ch 11, Ch 12
-  anti-ctla4 | Anti-CTLA-4 | true | 3 | — | — | — | — | Releases a brake that acts mainly during priming in the lymph node. | anti-ctla4 | Ch 8
-  il2 | Interleukin-2 | false | 3 | — | — | — | — | A growth signal that drives T cells to multiply. | il2 | Ch 12
-  anti-vegf | Anti-VEGF drugs | false | 4, 5 | — | — | — | — | Can calm the tumor's chaotic blood vessels, which may help T cells find and cross them. | anti-vegf | Ch 12
-  tgfb-block | TGF-β blockers | true | 5 | — | — | — | — | Aim to lower the walls by blocking the signal that helps keep T cells out. | tgfb-block ("In trials; early attempts failed") | Ch 12
-  anti-pd1 | Anti-PD-1 / PD-L1 | true | 7 | 3 | — | — | — | Releases the PD-1 brake on T cells in the tumor, and refuels the response from a reserve of stem-like T cells in lymph nodes and blood. | anti-pd1 | Ch 8
-  anti-lag3 | Anti-LAG-3 | false | 7 | — | — | — | — | Releases a second brake, used together with anti-PD-1. | anti-lag3 | Ch 8
-  ido-inhib | IDO inhibitors | false | 7 | — | — | — | — | Block an enzyme that starves T cells of tryptophan. | ido-inhib ("Failed in a phase 3 trial") | Ch 8
-  car-t | CAR-T cells | true | — | — | 1, 2, 3 | 6 | 4 | Ready-made T cells with a synthetic receptor that recognizes a surface protein without needing MHC. They still have to travel, get in and kill. | car-t | Ch 10
-  til-tcrt | TIL and TCR-T cells | false | — | — | 1, 2, 3 | — | 4 | Large numbers of tumor-reactive T cells grown or engineered outside the body. They still need the cancer cell's MHC display. | til-tcrt | Ch 10
-  bispecific | T-cell engagers | true | — | — | 1, 2, 3 | 6 | 4 | Antibodies that bridge a T cell to a cancer cell, so any T cell that reaches the tumor can kill it — no priming or MHC display needed. | bispecific | Ch 9
-  RULE: no therapy has steps 4, 5 or 7 in "skips" or "replaces". Tebentafusp (Chapter 9) still requires HLA display; if
-  ever added, give it replaces = none.
+  ACCESSIBILITY. Steps are buttons in order 1 to 7; hover, tap or keyboard names any cell or molecule in the panel;
+  status, card and captions are announced. Reduced motion lands on end states.
 steps:
   1. Each turn of this cycle is one round of an anti-tumor response. Every step must succeed, and the weakest one limits the rest. Press Next to go around the wheel and see where tumors break it.
   2. Step 1, Release. Dying cancer cells spill their neoantigens. Tumors with few mutations have little to spill, and cells that die quietly produce no danger signals.
@@ -593,8 +473,8 @@ steps:
   6. Step 5, Infiltration. T cells push into the tumor. Barriers of fibroblasts and collagen can stop them at the edges.
   7. Step 6, Recognition. T cells check the cancer cells' shop windows. Cells that hide display little or nothing for them to find.
   8. Step 7, Killing. T cells kill unless brakes, suppressor cells or suppressive molecules stop them, and cancer cells that ignore interferon escape its growth-halting effects. Each kill releases antigen that can feed another round.
-  9. Break any step and watch the whole cycle stall: one step that fails completely is enough. Then open "Where Part III treatments act" to see which step each kind of treatment targets.
-alt: A wheel of the seven steps of the cancer-immunity cycle: release of cancer antigens, presentation by dendritic cells, priming of T cells in the lymph node, trafficking through the blood, infiltration into the tumor, recognition of cancer cells, and killing, which releases more antigens. Each step shows how tumors break it, and breaking any step stalls the cycle. Previews show where Part III treatments act: anti-CTLA-4 mainly at priming, anti-PD-1 mainly at killing and also at priming, and engineered killers joining at step 4 — they can skip the first three steps but still have to travel, get in and kill.
+  9. Break any step and watch the whole cycle stall: one step that fails completely is enough. Then choose a treatment under "Where Part III treatments act" to see which steps it acts on or makes unnecessary.
+alt: Seven round scenes, one for each step of the cancer-immunity cycle, joined by arrows into a wheel that runs through the tumor, a lymph node and the blood: release of cancer antigens, presentation by dendritic cells, priming of T cells in the lymph node, trafficking through the blood, infiltration into the tumor, recognition of cancer cells, and killing, which releases more antigens. Choosing a step enlarges its scene; breaking it shows how tumors do so, and the whole cycle stalls. Previews show where Part III treatments act: radiation at release, cancer vaccines at presentation and priming, anti-CTLA-4 mainly at priming, TGF-β blockers at infiltration, anti-PD-1 mainly at killing and also at priming, and CAR-T cells and T-cell engagers joining at step 4 — they can skip the first three steps but still have to travel, get in and kill.
 :::
 
 
@@ -626,26 +506,26 @@ goal: After using this, the reader can tell inflamed, excluded and desert tumors
 kind: explorer
 stage: focus
 spec: |
-  A tumor in cross-section beside a panel. The section: one nest of 28 cancer cells, a stroma ring of cancer-associated fibroblasts and collagen with a blood vessel in it, two regulatory T cells, an MDSC, a tumor-associated macrophage and a dendritic cell. The panel: a loupe on the place the mechanism lives, a one-line statement, and the readout "Cancer cells destroyed" (one tile per cancer cell).
-  PROFILES (Inflamed · Excluded · Desert above the stage; captions 1–3). Inflamed: ten killer T cells in the nest, each against a cancer cell; their interferon-gamma raises PD-L1 all round the cancer cells near them (their targets and a few neighbours), so PD-L1 is not confined to the contact. Excluded: the T cells sit in a thickened collagen barrier; one is inside the nest. Desert: two T cells, by the vessel. Three cancer cells display no MHC class I (no MHC at all, never empty MHC) and are no T cell's target.
-  DRUG ("Add anti-PD-1", then Reset; captions 4–6). Drug antibodies leave the vessel and cap PD-1 on every T cell; freed T cells kill the cancer cells they touch: 10 / 28 inflamed, 1 / 28 excluded, 0 / 28 desert. Badges: Partial response, Little response, No response. Outcomes are illustrative.
-  LOUPES. Inflamed: "PD-1 bound to PD-L1 is a brake. The T cell recognizes its target, but its granules mostly stay inside: few or no kills." With the drug: "Brake released: killing resumes." Excluded: "Collagen keeps the T cells out. Killer T cells pile up at the barrier; the cancer cells inside rarely meet them." With the drug: "Brakes released, barrier intact." Desert: "Almost no T cells arrived. The cancer cells may display mutated peptides, but almost no killer T cell comes to read them." With the drug: "Little for the drug to act on" (the drug: "no T cell here to bind").
-  ESCAPE ROUTES (optional layer; each chip lights its cells and shows its card and a key):
-  - Hiding: "Some cancer cells stop displaying MHC class I, so killer T cells cannot detect them. NK cells, which detect missing MHC class I, can still kill some of them."
+  A tumor in cross-section beside a panel (on phones, above it). The section: one nest of 28 plum cancer cells packed edge to edge; round it pale stroma with cancer-associated fibroblasts and collagen, a blood vessel at the upper right and a dendritic cell; two regulatory T cells (lilac), an MDSC (olive, at the nest's edge) and a tumor-associated macrophage (orange, ruffled, in the nest). The panel: a loupe on the place the mechanism lives, joined by lines to a dashed ring on the section, a one-line statement, and the readout "Cancer cells destroyed" (n / 28, with one tile per cancer cell).
+  PROFILES (Inflamed · Excluded · Desert above the stage; captions 1–3). Inflamed: ten killer T cells (blue) in the nest, each against a cancer cell, and two by the vessel; their interferon-gamma raises PD-L1 (crimson pins) all round the cancer cells near them (their targets and a few neighbors), so PD-L1 is not confined to the contact. Excluded: a dense woven ring of collagen and fibroblasts closes round the nest; the killer T cells are pressed against its outer face, a few under its outer strands, and one is inside the nest, with PD-L1 on the cells near it. Desert: two killer T cells, by the vessel, and none in the nest. The regulatory T cells are among the cancer cells when inflamed and in the stroma otherwise. The macrophage carries PD-L1 in all three. Three cancer cells display no MHC class I (no MHC at all, never empty MHC), which shows in the Hiding route; none is a T cell's target.
+  DRUG ("Add anti-PD-1", then Reset; captions 4–6). Drug antibodies (gold) leave the vessel and cap PD-1 on every killer T cell; freed T cells kill the cancer cells they touch, which shrink and break up: 10 / 28 inflamed, 1 / 28 excluded, 0 / 28 desert, where most of the antibodies lie loose in the stroma. Badges: Partial response, Little response, No response. Outcomes are illustrative.
+  LOUPES. Inflamed, one contact: a T-cell receptor on a mutated peptide on MHC class I beside PD-1 bound to PD-L1, a "−" and the granules held back, interferon-γ crossing to the cancer cell. "PD-1 bound to PD-L1 is a brake. The T cell recognizes its target, but its granules mostly stay inside: few or no kills." With the drug, an antibody on PD-1, PD-L1 unbound and a granule emptying perforin and granzymes: "Brake released: killing resumes. PD-1 is capped, so PD-L1 has nothing to bind. A granule empties onto the cancer cell." Excluded, the barrier: T cells heaped on collagen, fibroblasts and TGF-β, cancer cells below. "Collagen keeps the T cells out. Killer T cells pile up at the barrier; the cancer cells inside rarely meet them." With the drug: "Brakes released, barrier intact. The drug reaches the T cells at the barrier, but it does not clear the collagen." Desert, the tumor surface: MHC class I with self peptides and one mutated peptide, and no T cell. "Almost no T cells arrived. The cancer cells may display mutated peptides, but almost no killer T cell comes to read them." With the drug: "Little for the drug to act on. The drug frees T cells from their brakes, and there are almost none here." (the drug: "no T cell here to bind").
+  ESCAPE ROUTES (optional layer; each chip lights its parts, pales the rest, and replaces the loupe with its card and a drawn key):
+  - Hiding: "Some cancer cells stop displaying MHC class I, so killer T cells cannot detect them. NK cells, which detect missing MHC class I, can still kill some of them." The other cancer cells show class I pins, some with a red, mutated peptide; the three hiding cells are bare and deeper in tone.
   - Brakes: "Cancer cells and macrophages express PD-L1, which inhibits T cells that express PD-1. Much of it appears only after T cells arrive and secrete interferon-gamma, so brakes are often a sign that an attack was underway."
-  - Suppressor cells: "Regulatory T cells, myeloid-derived suppressor cells (MDSCs) and wound-healing macrophages suppress the immune response. Regulatory T cells and wound-healing macrophages are doing their normal jobs; MDSCs are immature white blood cells that the bone marrow releases in large numbers during cancer. The tumor exploits them all."
+  - Suppressor cells: "Regulatory T cells, myeloid-derived suppressor cells (MDSCs) and wound-healing macrophages suppress the immune response. Regulatory T cells and wound-healing macrophages are doing their normal jobs; MDSCs are mostly immature neutrophils and monocytes that the tumor's signals turn suppressive. The tumor exploits them all."
   - Barriers: "Cancer-associated fibroblasts deposit dense collagen, and TGF-β helps keep T cells out. In excluded tumors, T cells pile up at these barriers."
-  - Suppressive molecules: "Low oxygen, lactic acid, adenosine and TGF-β make the tumor a hostile place for T cells."
+  - Suppressive molecules: "Low oxygen, lactic acid, adenosine and TGF-β make the tumor a hostile place for T cells." Low oxygen is a dotted zone in the nest, far from the vessel.
   In the keys, TGF-β "drives fibroblasts to lay down collagen and also suppresses T cells", and the tumor-associated macrophage is "often in a wound-healing state" (never labeled M2). Under the chips: "The sixth escape route, ignoring interferon, happens inside cancer cells and can't be seen at this scale."
-  Hover, tap or keyboard names any cell, by state (a braked T cell "recognizes the cancer cell it touches, but PD-L1 brakes it"). PD-1 is on T cells only. Relative sizes: macrophages > cancer cells > MDSCs > T cells; "Not to scale; illustrative" on the stage.
+  Hover, tap or keyboard names any cell, by state (a braked T cell "recognizes the cancer cell it touches, but PD-L1 brakes it"). PD-1 is drawn on killer T cells only. Relative sizes: macrophages and cancer cells > MDSCs > T cells. Stamps at the top right: "Not to scale", "Illustrative".
 steps:
   1. Inflamed. Killer T cells are inside, among the cancer cells, but the cancer cells express PD-L1 and other brakes, often in direct response to their attack. Tumors like this are the most likely to respond to checkpoint inhibitors.
   2. Excluded. T cells arrived but are stuck at the edges, held back by dense collagen and the fibroblasts that deposit it. Inside, the cancer cells meet almost no T cells.
   3. Desert. Hardly any T cells anywhere. The cycle barely started: too little antigen, too few active dendritic cells, or no priming in the lymph node.
   4. The drug released the brakes on T cells that were already in place, and they resumed killing. Responses like this are most common in inflamed tumors, but even here not every patient responds.
-  5. The drug reached the T cells at the barrier, but releasing brakes does not remove a barrier. The cancer cells inside are still out of reach.
+  5. The drug reached the T cells at the barrier, but releasing brakes does not remove a barrier. Nearly all the cancer cells inside are still out of reach.
   6. There were almost no T cells for the drug to act on. A tumor like this needs the cycle started first, the subject of Part III.
-alt: A cross-section of a tumor that can be switched between three immune profiles. In the inflamed profile, killer T cells sit among the cancer cells, which display PD-L1 brakes near them; in the excluded profile, T cells are trapped in a thick ring of fibroblasts and collagen at the tumor's edge; in the desert profile, there are almost no T cells. An anti-PD-1 drug helps mainly in the inflamed tumor; an optional layer shows hiding cells, brakes, suppressor cells, fibrous barriers and suppressive molecules.
+alt: A cross-section of a tumor that can be switched between three immune profiles. In the inflamed profile, killer T cells sit among the cancer cells, which display PD-L1 brakes near them; in the excluded profile, a thick ring of collagen and fibroblasts surrounds the cancer cells and nearly all the killer T cells are held against its outer side; in the desert profile, there are only two killer T cells, near a blood vessel. An anti-PD-1 drug helps mainly in the inflamed tumor, where 10 of 28 cancer cells are destroyed, against one in the excluded tumor and none in the desert; an optional layer shows hiding cells, brakes, suppressor cells, fibrous barriers and suppressive molecules.
 :::
 
 :::deep-dive Tertiary lymphoid structures: a lymph node inside the tumor
@@ -664,9 +544,9 @@ Where the T cells sit — inside the tumor, stuck at its edges, or nowhere — h
 
 ## From escape routes to treatments
 
-The kidney donor's melanoma cells were in equilibrium: alive but held in check. In the recipients, immunosuppressive drugs removed that control, and the cells escaped. In the man who survived, doctors let his immune defenses return and removed the tumor-bearing kidney.
+The kidney donor's melanoma cells were probably in equilibrium: alive but held in check by her immune system. The transplants moved them into people whose own immune systems were suppressed by drugs, and they grew. In the man who survived, doctors let his immune defenses return and removed the tumor-bearing kidney. Those defenses had an easier target than most tumors offer, because the cells were foreign to him.
 
-Modern immunotherapy works on the same principle. Rather than only removing or destroying cancer with surgery, radiation or chemotherapy, it acts on the immune response: releasing brakes, breaking down barriers, making hidden cancer cells visible again, or supplying new T cells. Each escape route is also a potential target.
+Modern immunotherapy tries to get a similar response against a patient's own cancer cells. Rather than only removing or destroying cancer with surgery, radiation or chemotherapy, it acts on the immune response: releasing brakes, breaking down barriers, making hidden cancer cells visible again, or supplying new T cells. Each escape route is also a potential target.
 
 The immune system probably held one melanoma in check for sixteen years, yet medicine took more than a century to learn how to strengthen that kind of control; [the history that follows](interlude-history.html) explains why. [Chapter 8](08-checkpoints.html) then turns to the drugs that first made the approach work for many patients: checkpoint inhibitors.
 
@@ -747,7 +627,7 @@ Q: A melanoma loses both working copies of its B2M gene. Which step of the cance
 - pd-l1 | PD-L1 | The main ligand of PD-1. Many cells express it, especially during inflammation, and many tumors use it to dampen T cells.
 - adaptive-resistance | Adaptive resistance | A tumor's response to immune attack, in which signals from T cells (especially IFN-γ) cause the tumor to raise brakes such as PD-L1. "Adaptive" refers to the tumor adapting, not to adaptive immunity.
 - regulatory-t-cell | Regulatory T cell (Treg) | A T cell whose job is to calm immune responses and prevent autoimmunity; tumors often recruit them.
-- mdsc | Myeloid-derived suppressor cell (MDSC) | An immature myeloid cell, related to neutrophils and monocytes, that accumulates in cancer and suppresses T cells, for example by depleting nutrients they need.
+- mdsc | Myeloid-derived suppressor cell (MDSC) | A neutrophil or monocyte, usually immature, that long-lasting signals (from a tumor, for example) have activated abnormally. It suppresses T cells, for instance by depleting nutrients they need.
 - tumor-associated-macrophage | Tumor-associated macrophage (TAM) | A macrophage living in a tumor, often in a wound-healing ("M2-like") state that helps the tumor build blood vessels and calms immune attack.
 - cancer-associated-fibroblast | Cancer-associated fibroblast (CAF) | A connective-tissue cell recruited and reprogrammed by a tumor; CAFs deposit dense collagen and secrete signals that can keep T cells out.
 - collagen | Collagen | The body's main structural protein: tough fibers that give skin, tendons and scar tissue their strength.
@@ -815,3 +695,7 @@ Q: A melanoma loses both working copies of its B2M gene. Which step of the cance
 47. Zelenay S, van der Veen AG, Böttcher JP, et al. Cyclooxygenase-dependent tumor growth through evasion of immunity. *Cell* 2015;162:1257–1270. doi:10.1016/j.cell.2015.08.015 — and: Böttcher JP, Bonavita E, Chakravarty P, et al. NK cells stimulate recruitment of cDC1 into the tumor microenvironment promoting cancer immune control. *Cell* 2018;172:1022–1037. doi:10.1016/j.cell.2018.01.004
 48. Ahmadzadeh M, Pasetto A, Jia L, et al. Tumor-infiltrating human CD4+ regulatory T cells display a distinct TCR repertoire and exhibit tumor and neoantigen reactivity. *Sci Immunol* 2019;4:eaao4310. doi:10.1126/sciimmunol.aao4310
 49. Asrir A, Tardiveau C, Coudert J, et al. Tumor-associated high endothelial venules mediate lymphocyte entry into tumors and predict response to PD-1 plus CTLA-4 combination immunotherapy. *Cancer Cell* 2022;40:318–334. doi:10.1016/j.ccell.2022.01.002
+50. Aguirre-Ghiso JA. Models, mechanisms and clinical evidence for cancer dormancy. *Nat Rev Cancer* 2007;7:834–846. doi:10.1038/nrc2256
+51. Peng Z, Wang J, Zhang Y, et al. First-line retlirafusp alfa plus chemotherapy for human epidermal growth factor receptor 2-negative gastric or gastroesophageal junction adenocarcinoma: a randomized, double-blind, phase III study (RELIGHT). *J Clin Oncol* 2026;44:3015–3025. doi:10.1200/JCO-25-02933 — and: Keam SJ. Retlirafusp alfa: first approval. *Drugs* 2026;86:769–775. doi:10.1007/s40265-026-02305-1
+52. Green MR, Monti S, Rodig SJ, et al. Integrative analysis reveals selective 9p24.1 amplification, increased PD-1 ligand expression, and further induction via JAK2 in nodular sclerosing Hodgkin lymphoma and primary mediastinal large B-cell lymphoma. *Blood* 2010;116:3268–3277. doi:10.1182/blood-2010-05-282780 (extra copies of the PD-L1 and PD-L2 genes) — and: Kataoka K, Shiraishi Y, Takeda Y, et al. Aberrant PD-L1 expression through 3′-UTR disruption in multiple cancers. *Nature* 2016;534:402–406. doi:10.1038/nature18294 (a second genetic route: loss of the end of the gene's transcript, which stabilizes it)
+53. Veglia F, Sanseviero E, Gabrilovich DI. Myeloid-derived suppressor cells in the era of increasing myeloid cell diversity. *Nat Rev Immunol* 2021;21:485–498. doi:10.1038/s41577-020-00490-y

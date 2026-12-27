@@ -1,11 +1,19 @@
+//# allFunctionsCalledOnLoad
 // Focus kit · the stage: one root <svg class="fk-svg"> per figure, a fixed layout per stage width
 // (designed at 1 user unit = 1 CSS px at the narrowest stage it serves), redrawn when the layout
 // changes, and fitted to the stage so that it is never drawn below scale 1 (text keeps its px size).
 import { resetIds } from './svg.js';
 import { audit } from './audit.js';
+import { heroOf, inHero } from './tokens.js';
+import { holdLabels, settleLabels } from './labels.js';
+import { breathe } from './motion.js';
 
 /** Fitting defaults: a layout grows with its stage up to `max` (×), then stays at that scale, centred. */
 export const FIT = { max: 1.5, widest: 1600 };
+/** ms of small steps done in one go while a figure mounts */
+const SLICE = 12;
+/** the clip that keeps a stage out of sight until its figure is mounted */
+export const UNSEEN = 'inset(50%)';
 
 /**
  * await focusStage(ctx, { layouts, draw, onLayout, pick, setAspect = true, svg, names })
@@ -17,7 +25,11 @@ export const FIT = { max: 1.5, widest: 1600 };
  *            root. x0..x1 is the widest band of user units the plate can show for this layout (it
  *            is wider than 0..w when the layout is centred on a wide plate): full-bleed fills draw
  *            from x0 to x1. scale is the stage px per unit at draw time (it can change later
- *            without a redraw; st.view has the current value).
+ *            without a redraw; st.view has the current value). In a figure set on a hero ground (the cover's
+ *            data-ground) it runs inside inHero(): tone() then gives that ground's tones.
+ *            It may be a generator (`*draw(root, L, st) { ...; yield; ... }`): while the figure mounts the page
+ *            gets a turn at every `yield`, so that a large scene does not hold up scrolling; a redraw runs it through.
+ *            Nothing of the scene shows before the figure is mounted.
  *   onLayout (L) => void: called after draw() on every later layout change (not the first draw)
  *   pick     ({ width, compact, layouts }) => layout name; default: see pickLayout()
  *   setAspect  true: the kit sets the stage's aspect to the picked layout's (fitted) shape on every
@@ -52,7 +64,8 @@ export async function focusStage(ctx, { layouts, draw, onLayout = null, pick = n
   const root = ctx.createSVG({ viewBox: `0 0 ${first.w} ${first.h}`, className: 'fk-svg', interactive, label: svg.label });
   root.dataset.fkIds = ctx.uid('fk');
   await fontsReady();
-  let current = null, view = null, ratio = 0;
+  let current = null, view = null, ratio = 0, drawnAt = 0;
+  const render = (force) => { for (const part of rendering(force)) void part; };
   const st = {
     root,
     names,
@@ -63,8 +76,9 @@ export async function focusStage(ctx, { layouts, draw, onLayout = null, pick = n
     audit: (o) => audit(root, o),
   };
   names?.mount(root, st);
-  function render(force) {
-    const W = ctx.width;
+  // a render in parts: at a `yield` the page may have a turn (the mount), or the next part follows at once
+  function* rendering(force) {
+    const W = drawnAt = ctx.width;
     const name = choose({ width: W, compact: ctx.compact, layouts });
     const L = layouts[name];
     const f = fit(L, W);
@@ -85,8 +99,14 @@ export async function focusStage(ctx, { layouts, draw, onLayout = null, pick = n
       resetIds(root);
       names?.reset();
       const [bx0, bx1] = bleed(L);
-      draw(root, { name, ...L, x0: Math.min(bx0, x0), x1: Math.max(bx1, x0 + f.vw), scale: f.s }, st);
-      names?.sync();
+      const paint = () => draw(root, { name, ...L, x0: Math.min(bx0, x0), x1: Math.max(bx1, x0 + f.vw), scale: f.s }, st);
+      const hero = heroOf(root), part = (fn) => holdLabels(() => (hero ? inHero(fn, hero) : fn()));
+      const parts = part(paint);
+      if (typeof parts?.next === 'function') while (!part(() => parts.next()).done) { yield; settleLabels(); }
+      yield;
+      settleLabels();
+      yield;
+      if (names) yield* names.fitting();
     } else names?.refresh();
     if (setAspect) {
       const r = f.vw / L.h;
@@ -95,11 +115,23 @@ export async function focusStage(ctx, { layouts, draw, onLayout = null, pick = n
     ctx.refreshTextScale();
     if (changed && onLayout) onLayout({ name, ...L });
   }
-  render(true);
-  // ctx.onResize calls its handler at once, at the width just drawn at: that call would change nothing
+  // The first draw. While a figure mounts, the page has a turn between its parts; a half-drawn scene, or one the figure has
+  // not set its state on, is kept out of sight till it is mounted (by a clip: the namer reads opacity and visibility),
+  // and with it a crowd's canvas (sprites.js). A stage made later draws at once.
+  const fig = root.closest('figure.is-loading');
+  if (fig) {
+    root.style.clipPath = UNSEEN;
+    fig.addEventListener('so:figure-mounted', () => { for (const n of root.parentNode?.children || []) if (n.style?.clipPath === UNSEEN) n.style.removeProperty('clip-path'); }, { once: true });
+    for (let t = 0, r = rendering(true); ;) {
+      const t0 = performance.now(), p = r.next(); t += performance.now() - t0;
+      if (p.done) break;
+      if (p.value !== 'small' || t > SLICE) { t = 0; await breathe(); }
+    }
+  } else render(true);
+  // ctx.onResize calls its handler at once, mostly at the width just drawn at: that call would change nothing
   // (the same layout, viewBox, shape and text scale) and only lay the page out again, so it is skipped
   let now = true;
-  ctx.onResize(() => { if (now) return; render(false); });
+  ctx.onResize(() => { if (now && ctx.width === drawnAt) return; render(false); });
   now = false;
   window.__fk = Object.assign(window.__fk || {}, { audit });
   return st;

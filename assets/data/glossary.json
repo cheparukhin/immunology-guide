@@ -386,7 +386,7 @@
   },
   "bone-marrow": {
     "term": "Bone marrow",
-    "def": "The soft tissue inside bones where blood cells are made, including the ancestors of all immune cells. B cells mature there, and it holds about 40% of the body’s immune cells.",
+    "def": "The soft tissue inside bones where blood cells are made, including the ancestors of almost all immune cells. B cells mature there, and it holds about 40% of the body’s immune cells.",
     "chapter": "01",
     "chapterLabel": "Chapter 1",
     "chapterTitle": "Cells, Proteins and Molecular Recognition",
@@ -1216,7 +1216,7 @@
   },
   "hematopoietic-stem-cell": {
     "term": "Hematopoietic (blood-forming) stem cell",
-    "def": "A rare cell in the bone marrow that can produce every type of blood cell throughout life: red cells, platelets and the ancestors of all immune cells.",
+    "def": "A rare cell in the bone marrow that can produce every type of blood cell throughout life: red cells, platelets and the ancestors of almost all immune cells.",
     "chapter": "01",
     "chapterLabel": "Chapter 1",
     "chapterTitle": "Cells, Proteins and Molecular Recognition",
@@ -1257,7 +1257,7 @@
   },
   "hla": {
     "term": "HLA (human leukocyte antigen)",
-    "def": "The human name for MHC molecules and the genes that encode them. HLA genes are the most variable in the human genome, and each person inherits one set from each parent, so people differ in which peptides their cells can present; this is why transplants must be matched.",
+    "def": "The human name for MHC molecules and the genes that encode them. HLA genes are the most variable in the human genome, and each person inherits one set from each parent, so people differ in which peptides their cells can present; this is why transplants can be rejected.",
     "chapter": "04",
     "chapterLabel": "Chapter 4",
     "chapterTitle": "Antigen Presentation",
@@ -1745,7 +1745,7 @@
   },
   "mdsc": {
     "term": "Myeloid-derived suppressor cell (MDSC)",
-    "def": "An immature myeloid cell, related to neutrophils and monocytes, that accumulates in cancer and suppresses T cells, for example by depleting nutrients they need.",
+    "def": "A neutrophil or monocyte, usually immature, that long-lasting signals (from a tumor, for example) have activated abnormally. It suppresses T cells, for instance by depleting nutrients they need.",
     "chapter": "07",
     "chapterLabel": "Chapter 7",
     "chapterTitle": "Immune Surveillance and Tumor Escape",

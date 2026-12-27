@@ -1,8 +1,8 @@
 # `shared/chart.js`: the chart kit
 
-Lightweight SVG primitives for every data chart on the site: the chart figures (ch01-census, ch03-numbers, ch06-antigen-kinds, ch06-tmb, ch07-evidence, int-timeline, ch08-tail, ch08-side-effects, ch11-hpv, ch12-ctdna) and the charts inside illustrated figures (ch03-clonal-selection, ch05-exhaustion, ch06-typo-to-target, ch07-immunoediting, ch10-crs, ch10-journey, ch10-logic-gates, ch11-four-fixes). Owner: **P3**. Unit grids ("out of 100") live in [`unit-grid.md`](unit-grid.md).
+Lightweight SVG primitives for every data chart on the site: the chart figures (ch01-census, ch03-numbers, ch06-antigen-kinds, ch06-tmb, ch07-evidence, int-timeline, ch08-tail, ch08-side-effects, ch11-hpv, ch12-ctdna) and the charts inside illustrated figures (ch03-clonal-selection, ch05-exhaustion, ch07-immunoediting, ch10-crs, ch10-journey, ch10-logic-gates). Unit grids ("out of 100") live in [`unit-grid.md`](unit-grid.md).
 
-Reference users, both in the Focus chart style (§0a): `assets/js/figures/ch07-evidence.js` (rows on a log scale: stems, a stepper, a re-sort, details in the plate) and `assets/js/figures/ch08-tail.js` (lines over time: the series order, line-end names, a time marker that reads each line, a unit grid). `assets/js/figures/ch06-tmb.js` shows quantile dot strips on the plate (29 rows, show-all, sort and filter).
+Reference users, both in the plate style (§0a): `assets/js/figures/ch07-evidence.js` (rows on a log scale: stems, a stepper, a re-sort, details in the plate) and `assets/js/figures/ch08-tail.js` (lines over time: the series order, line-end names, a time marker that reads each line, a hundred people). `assets/js/figures/ch06-tmb.js` shows quantile dot strips on the plate (29 rows, show-all, sort and filter).
 
 ```js
 import {
@@ -19,7 +19,7 @@ The kit does **not** own the stage, the stepper or the controls: you still call 
 
 * **Geometry is in SVG user units (px of your viewBox).** Primitives never guess a scale: map data with `scale()` and pass pixels. Only `axis` and `cursor` take a scale, because they need ticks / inversion.
 * **Colors are CSS custom properties**, so a light-stage chart follows the page theme with no redraw, and the same code draws dark-native on a dark stage. Use the `C` tokens (below) or any CSS color string. Never `ctx.colors.*` hex values inside kit marks (they would freeze the theme).
-* **Text.** In the Focus chart style (§0a) text is Jost in the kit's `fk-*` classes and the kit's own `ck-finding`, `ck-unit`, `ck-val` and `ck-src`, all 12 px or more at 1 unit = 1 CSS px. A root without `plate` (a chart inside an illustrated figure, or on a dark or light stage) uses the site classes (`t-label`, `t-small`, `t-caps`, `t-num` …), which never render below ~13 px on phones; on a Focus stage they render in Jost and take the plate's inks (`docs/DESIGN.md` §8). Never rotate text.
+* **Text.** In the plate style (§0a) text is Jost in the kit's `fk-*` classes and the kit's own `ck-finding`, `ck-unit`, `ck-val` and `ck-src`, all 12 px or more at 1 unit = 1 CSS px. A root without `plate` (a chart inside an illustrated figure, or on a dark or light stage) uses the site classes (`t-label`, `t-small`, `t-caps`, `t-num` …), which never render below ~13 px on phones; on a Focus stage they render in Jost and take the plate's inks (`docs/DESIGN.md` §8). Never rotate text.
 * **Animation.** Every method that moves or reveals something takes `{ tl, at, duration, ease, delay }`:
   * `tl` given → the tween is **appended to that GSAP timeline** at position `at` (stepper-safe: it uses `tl.to`/`tl.fromTo` only, no `call()` state);
   * no `tl`, `duration > 0` → a standalone tween (instant under `prefers-reduced-motion`);
@@ -46,12 +46,12 @@ The kit does **not** own the stage, the stepper or the controls: you still call 
 
 Entity names are the palette keys in kebab case (`cd8`, `virus`, `neo-peptide`, …). FIGURE-AUDIT §4.20: series use `C.s1…5` unless the series *is* an entity.
 
-**On a Focus stage** (every chart in the guide but those of the ten figures not yet redrawn, PLAN §4), `'auto'` gives `'light'`. The plate fixes the tokens these resolve to (`--fg*`, `--grid`, `--halo`, `--accent`, and `--chart-*` as print inks for the cream) to the same values in both page themes, `C.fill` reads the Focus palette, and the `.t-*` text classes render in Jost. So a chart on the plate looks the same in both themes.
+**On a Focus stage** (every chart in the guide), `'auto'` gives `'light'`. The plate fixes the tokens these resolve to (`--fg*`, `--grid`, `--halo`, `--accent`, and `--chart-*` as print inks for the cream) to the same values in both page themes, `C.fill` reads the Focus palette, and the `.t-*` text classes render in Jost. So a chart on the plate looks the same in both themes.
 
 If you also draw with `ctx.colors` (canvas, gradients), redraw in `ctx.onThemeChange`. Kit marks themselves need no redraw.
 
-### 0a. The Focus chart style: `chartRoot(root, { plate: true })`
-Every redrawn chart figure is drawn this way (the rules are in FIGURE-AUDIT §4, Charts). The chart lives in the kit's stage, so the label audit reads it and the layouts are the kit's three:
+### 0a. The plate style: `chartRoot(root, { plate: true })`
+Every chart figure is drawn this way (the rules are in FIGURE-AUDIT §4, Charts). The chart lives in the kit's stage, so the label audit reads it and the layouts are the kit's three:
 
 ```js
 import * as F from '../focus/index.js';
@@ -128,7 +128,7 @@ s.copy({ range })  // same scale, new options
 ## 2. Root and axis
 
 ```js
-chartRoot(parent, { theme = 'auto', plate = false, className }) → <g class="ck …">     // plate: the Focus chart style (§0a)
+chartRoot(parent, { theme = 'auto', plate = false, className }) → <g class="ck …">     // plate: the plate style (§0a)
 
 axis(g, {
   scale, orient = 'bottom',      // 'bottom' | 'top' | 'left' | 'right'
@@ -306,7 +306,7 @@ The kit's animation switch, exported for your own marks: `tweenTo(el, { opacity:
 ---
 
 ## Example: a minimal log-scale dot chart with a stepper
-This example uses `chartFrame`, for a chart still on the old light stage. On the plate the same marks are drawn inside `focusStage`'s `draw()` (§0a): `ch07-evidence.js` is this chart in the Focus chart style.
+This example uses `chartFrame`, for a chart on the light stage. On the plate the same marks are drawn inside `focusStage`'s `draw()` (§0a): `ch07-evidence.js` is this chart in the Focus chart style.
 
 ```js
 import { C, fmt, scale, chartRoot, axis, threshold, marker, rows, chartFrame, tweenTo } from './shared/chart.js';

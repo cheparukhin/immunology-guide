@@ -1,6 +1,6 @@
 # Self & Other
 
-An illustrated, interactive guide to the immune system and cancer immunotherapy, written for curious adults without a biology background. It has twelve chapters and a history interlude, more than 50 interactive figures, a glossary and full source lists. The content is current as of October 2026.
+An illustrated, interactive guide to the immune system and cancer immunotherapy, written for curious adults without a biology background. It has twelve chapters and a history interlude, more than 50 interactive figures, a glossary and full source lists. The content is current as of November 2026.
 
 **Contents:** cells and molecular recognition · innate immunity · adaptive immunity · antigen presentation · T-cell selection, killing and regulation · cancer cells and tumor antigens · immune surveillance and tumor escape · a history of immunotherapy · checkpoint inhibitors · therapeutic antibodies · cell therapies · cancer vaccines and oncolytic viruses · resistance and new directions.
 
@@ -8,7 +8,7 @@ An illustrated, interactive guide to the immune system and cancer immunotherapy,
 
 ## Read it locally
 
-The site is static: plain HTML, CSS and ES modules, with no build step needed to view it. ES modules must be served over HTTP:
+The repository is the site: plain HTML, CSS and ES modules, served as they are, with no build step. ES modules must be served over HTTP:
 
 ```bash
 python3 -m http.server 8000
@@ -24,27 +24,29 @@ Then open http://localhost:8000. Or read it online at https://cheparukhin.github
 | `content/drafts/*.md` | The chapter text: Markdown plus directives for figures, "Go deeper" boxes, quizzes, glossary entries and sources. Edit these. |
 | `content/glossary.md` | Canonical glossary definitions (they override the chapter drafts). |
 | `assets/js/figures/*.js` | One module per interactive figure. `shared/` holds charts, unit grids and shared data. |
-| `assets/js/focus/` | The Focus kit, which draws the guide's figures: cells, molecules, labels, readouts, motion. See its `README.md`. |
-| `assets/js/art/` | The earlier illustration library, for dark and light stages. `art-gallery.html` shows every piece. |
+| `assets/js/focus/` | The drawing kit of the guide's figures: cells, molecules, tissue, labels, readouts, motion. See its `README.md`. |
+| `assets/js/art/` | An illustration library that only the dev samples use. `art-gallery.html` shows every piece. |
 | `assets/js/site.js`, `assets/js/ui/`, `assets/css/` | Site shell, components and design system. |
-| `docs/` | Plan, style guide (`STYLE.md`), design system, figure contract (`FIGURES.md`), figure builder brief (`BUILD.md`), art library (`ART.md`), and the review and QA reports from the build (`docs/reviews`, `docs/aggregate`). |
+| `assets/data/`, `assets/vendor/gsap/`, `assets/fonts/` | The site map (`chapters.json`), figure sizes, and the generated glossary and sources; GSAP; self-hosted fonts. |
+| `docs/` | `PLAN.md` (audience, scope, how the guide looks, architecture), `STYLE.md` (language), `DESIGN.md` (the page), `BUILD.md` (how a figure is drawn and judged), `FIGURES.md` (the module contract), `aggregate/FIGURE-AUDIT.md` (what each figure owns and what its signs mean), `shared/` (the charts and other shared modules), `ART.md` (the dev samples' illustration library). The rest of `aggregate/` and `reviews/` records past reviews; of these only "Global decisions" in `aggregate/EDITOR-REVIEW.md` (terms, numbers, who tells what) still binds. |
 | `tools/` | Dev-only tooling. See `tools/README.md`. |
 
 ## Editing workflow
 
 ```bash
-cd tools && npm install && cd ..   # once: dev tooling (Playwright, marked)
-node tools/build-content.mjs       # regenerate pages from content/drafts
+(cd tools && npm install && npx playwright install chromium)   # once: dev tooling
+node tools/build-content.mjs       # regenerate pages from content/drafts (--only 05: one chapter)
 node tools/check.mjs               # site-wide check: errors, links, glossary, overflow
 node tools/shot.mjs --page 05-t-cells.html --figure ch05-kill --viewport desktop,mobile
 ```
 
-Writing follows `docs/STYLE.md`: plain, exact prose for an intelligent non-specialist, with correct scientific terms explained at first use.
+- **To correct or edit text,** change the draft as `docs/STYLE.md` says (Editing an existing chapter), rebuild its page and check it.
+- **To draw or mend a figure,** start from `docs/BUILD.md`, which says what else to read.
 
 ## Notes
 
-- The site is deployed to GitHub Pages (https://cheparukhin.github.io/immunology-guide/) by `.github/workflows/pages.yml` on every push to `main`; only reader-facing files are published. If the public address changes, update `site.url` in `assets/data/chapters.json` and rebuild, so canonical links, social-share previews and `sitemap.xml` use it.
-- Tested in Chromium and WebKit (Safari). Firefox has not been tested.
+- The site is deployed to GitHub Pages (https://cheparukhin.github.io/immunology-guide/) by `.github/workflows/pages.yml` on every push to `main`. It copies the reader-facing files and compresses the scripts of that copy (`tools/minify-site.sh`: no comments, short names, the same files); the repository's own code stays as written. If the public address changes, update `site.url` in `assets/data/chapters.json` and rebuild, so canonical links, social-share previews and `sitemap.xml` use it.
+- Tested in Chromium, WebKit (Safari) and Firefox (`tools/site-audit.mjs browsers`).
 - `tools/stage-artifact.sh <dir>` packages the site for publishing as a Claude Artifact.
 
 ## License

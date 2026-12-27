@@ -1,6 +1,6 @@
 # `shared/cell-actions.js`: the cell kit (contact, recognize, kill, divide, signal)
 
-Owner: **P4**. The animation grammar every SVG cell figure uses (FIGURE-AUDIT §2E, §4 rules 5–13). The reference figure is **`ch05-kill`**: copy its grammar for every later kill. Live sandbox of every action, with a seek-consistency test: `/_kit-demo.html` (dev only).
+The contact and kill grammar (FIGURE-AUDIT §2E, §4 rules 5–13) for art-library cells. Dev samples only: the guide's figures build it from the kit's cells and motion, with `ch05-kill` as the reference. Live sandbox of every action, with a seek-consistency test: `/_kit-demo.html` (dev only).
 
 Every action is a **stepper-safe builder**: it *appends* tweens to a timeline you pass (a `ctx.ui.stepper` step's `tl`, or any GSAP timeline). Rendering is a pure function of timeline time (explicit from→to values, no state in `call()`), so Back, dot jumps, Replay and reduced motion all land in identical frames. Each builder also has a **free-running twin** under `run.*` that returns a playing GSAP timeline for ambient use (heroes, sims).
 

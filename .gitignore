@@ -19,3 +19,4 @@ explorations/
 
 # Local Claude Code settings and hooks (personal workflow, not published)
 .claude/
+__pycache__/

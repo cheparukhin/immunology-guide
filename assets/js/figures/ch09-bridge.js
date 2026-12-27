@@ -1,42 +1,34 @@
 // ch09-bridge · Figure 9.4 "Bridging T cells to a tumor", on the Focus kit (assets/js/focus/).
 //
 // Two linked views on the Focus plate:
-//   - Tissue field: 8 cancer cells amid patrolling experienced T cells (~42 desktop, ~34 tablet,
-//     ~22 compact; ~85% CD8 killers, ~15% CD4 helpers; 1 matching CD8) over an 8-tile destroyed
-//     readout. At load / mode switch, shows a deterministic snapshot; Play runs an 18 s seeded
-//     simulation (equal unbiased walk, reversible serial CD8 kills; Replay reseeds).
-//   - Molecular close-up (circular loupe on desktop/tablet, rectangular magnifier on compact):
-//     zooms onto one contact. Cancer membrane keeps two fixed sites — MHC class I left (absent
-//     when lost; stepped/mismatched groove with sand peptide in other HLA) and surface protein
-//     right — facing the T cell's αβ TCR (lift = 0, outside the bilayer) flanked by CD3.
-//   - Hands-on ("bridging drag"): in engager modes, the reader's engager waits on a bench to
-//     drag (mouse/pen/touch, riding 34 px above finger), tap-then-tap, or place by keyboard
-//     (Enter, Left/Right, Escape) into the cleft, feeling magnetic pull onto exact CD3–target
-//     endpoints for a fit, zero pull + tilt on misfit, and pull-out resistance on reversible release.
+//   - Tissue field: 8 cancer cells amid patrolling experienced T cells (42 desktop, 34 tablet, 22 phone; about
+//     85% CD8 killers, 15% CD4 helpers; 1 matching CD8) over a count of the 8. At load and on a change of mode it
+//     shows a fixed snapshot; Play runs an 18 s seeded simulation (equal unbiased walk, reversible serial CD8
+//     kills; Replay reseeds).
+//   - Close-up at molecular scale (a lens on desktop and tablet, a window on the phone) of one contact. The cancer
+//     cell's two targets keep their places in every state (PLACE): MHC class I left (its dashed outline when lost; another
+//     groove holding another peptide on another HLA type), the surface protein right, the T cell's receptor and CD3
+//     between. While the signal is on, a lytic granule lies open to the cleft on the side the drug leaves free.
+//   - Hands-on ("bridging drag"): the drug in the cleft is the reader's to take out and put back (drag with mouse, pen or
+//     touch, riding 34 px above the finger; tap then tap; or keyboard: Enter, Left/Right, Escape). Its tray under the
+//     close-up shows its empty outline while it is out. The site it fits pulls it in; one that it does not fit turns it
+//     away. Until it bridges, the whole figure is as it was without a bridge: living cancer cells, no signal, 0 of 8.
+//     Where nothing can bridge it lies loose beside the site it would fit, and is taken out and put back from there.
 //
-// Captions live in content/drafts/09-antibodies.md (ctx.steps, verbatim).
-// Shared parts from ch12-neoadjuvant / ch08-two-brakes: keyMark, pepKeyPin, keyLock, tcrLock.
-// Local kit requests: otherHlaPin, tebentafuspBridge, cappedEngager, mhc1Gp100, mhc1OtherHla,
-//   tcrWithCd3, tebentafuspMol, antibodyEngagerMol.
+// Captions come from the draft's steps (ctx.steps, verbatim).
 import * as F from '../focus/index.js';
 import { fixedStep } from './shared/agents.js';
 
 const ID = 'ch09-bridge';
-const {
-  el, g, fx, polar, polyD, rrect, D2R, INK, ROLE, KNOT, IG, SYN,
-  mix, solid, dot, igDomain, helix, chain, loop, loopPath, shapeD, cloneKey,
-  emphOpacity, tone, membraneTone, clamp, lerp,
-} = F;
+const { el, g, fx, polar, polyD, D2R, INK, ROLE, KNOT, SYN, mix, tone, clamp } = F;
 
 // Literal LAYOUTS read by tools/build-content.mjs to reserve stage aspect before mount
 const LAYOUTS = {
   desktop: { w: 1152, h: 680 },
   tablet: { w: 600, h: 760 },
-  compact: { w: 328, h: 768 },
+  compact: { w: 328, h: 800 },
 };
 
-const REC = { triangle: 0.6, star: 0.58, diamond: 0.6, square: 0.6, pentagon: 0.58 };
-const NON_MATCH_KEYS = ['triangle', 'pentagon', 'square'];
 const sstep = (a, b, v) => { const t = clamp((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
 const SIM_SECONDS = 18;   // the Play run's length
 const SIM_DT = 1 / 60;    // its fixed step, with motion and under reduced motion alike
@@ -47,9 +39,7 @@ const CSS = `
 [data-figure="${ID}"] .br-foot { font-family: var(--font-ui); font-size: var(--text-xs); color: var(--ink-3); margin-top: 0.35rem; }
 [data-figure="${ID}"] .br-hla { min-height: 2.75rem; margin-top: 0.25rem; }
 [data-figure="${ID}"] .br-hla[hidden] { display: none; }
-[data-figure="${ID}"] .br-labels { transition: opacity 0.18s ease-out; }
-[data-figure="${ID}"] .br-labels.is-off { opacity: 0; }
-@media (prefers-reduced-motion: reduce) { [data-figure="${ID}"] .br-labels { transition: none; } }
+[data-figure="${ID}"] .br-under { opacity: 0; }
 [data-figure="${ID}"].is-compact .br-engager .segmented__track { flex-direction: column; border-radius: var(--r-md); width: 100%; }
 [data-figure="${ID}"].is-compact .br-engager { width: 100%; }
 [data-figure="${ID}"].is-compact .br-engager .segmented__opt { height: auto; min-height: 2.75rem; white-space: normal; text-align: left; line-height: 1.25; padding: 0.45rem 0.9rem; border-radius: var(--r-md); }
@@ -87,9 +77,9 @@ const SNAPSHOTS = {
     aliveIdx: [2, 5],
     contactIdx: 5,
     bridges: [
-      { idx: 2, pin: 'ag', key: 'pentagon', seed: 20 },
-      { idx: 5, pin: 'ag', key: 'triangle', seed: 21, primary: true },
-      { idx: 5, pin: 'ag2', key: 'square', seed: 22 },
+      { idx: 2, pin: 'ag', key: 'bell', seed: 20 },
+      { idx: 5, pin: 'ag', key: 'finger', seed: 21, primary: true },
+      { idx: 5, pin: 'ag2', key: 'slab', seed: 22, sideBelow: -1 },
     ],
   },
   'antibody-class1-lost': {
@@ -99,9 +89,9 @@ const SNAPSHOTS = {
     aliveIdx: [2, 5],
     contactIdx: 5,
     bridges: [
-      { idx: 2, pin: 'ag', key: 'pentagon', seed: 20 },
-      { idx: 5, pin: 'ag', key: 'triangle', seed: 21, primary: true },
-      { idx: 5, pin: 'ag2', key: 'square', seed: 22 },
+      { idx: 2, pin: 'ag', key: 'bell', seed: 20 },
+      { idx: 5, pin: 'ag', key: 'finger', seed: 21, primary: true },
+      { idx: 5, pin: 'ag2', key: 'slab', seed: 22, sideBelow: -1 },
     ],
   },
   'tcr': {
@@ -111,9 +101,9 @@ const SNAPSHOTS = {
     aliveIdx: [1, 2, 5, 7],
     contactIdx: 5,
     bridges: [
-      { idx: 2, pin: 'gp100', key: 'pentagon', seed: 20 },
-      { idx: 5, pin: 'gp100', key: 'triangle', seed: 21, primary: true },
-      { idx: 7, pin: 'gp100', key: 'square', seed: 22 },
+      { idx: 2, pin: 'gp100', key: 'bell', seed: 20, side: -1 },
+      { idx: 5, pin: 'gp100', key: 'finger', seed: 21, primary: true },
+      { idx: 7, pin: 'gp100', key: 'slab', seed: 22, side: -1 },
     ],
   },
   'tcr-other-hla': {
@@ -134,12 +124,15 @@ const SNAPSHOTS = {
   },
 };
 
+const NO_BRIDGE = 'No bridge yet';   // the headline while the reader's drug is out of its seat
+
+// the reader's tries, each with its result's mark before it
 const SHORT_REC = {
-  'antibody': 'Antibody · class I on',
-  'antibody-class1-lost': 'Antibody · no class I',
-  'tcr': 'Tebentafusp · A*02:01',
-  'tcr-other-hla': 'Tebentafusp · other HLA',
-  'tcr-class1-lost': 'Tebentafusp · no class I',
+  'antibody': 'Antibody engager, class I present',
+  'antibody-class1-lost': 'Antibody engager, class I lost',
+  'tcr': 'Tebentafusp, HLA-A*02:01',
+  'tcr-other-hla': 'Tebentafusp, other HLA type',
+  'tcr-class1-lost': 'Tebentafusp, class I lost',
 };
 
 function stateKeyOf(S) {
@@ -156,353 +149,295 @@ function capIndexOf(S) {
   return S.hla === 'other' ? 5 : 3;
 }
 
-// ====================================================================== shared parts (ch12-neoadjuvant / ch08-two-brakes)
-function keyMark(p, x, y, shape, r, a = -90, role = 'gold') {
-  return solid(p, shapeD(shape, x, y, r, a), role, { size: 2 * r, e: Math.max(0.8, r * 0.22), line: true, lw: 0.9 });
+// ====================================================================== the molecules, at molecular scale
+// Where they stand, in nm: x from the middle of the close-up, y down from the T cell's face (the cancer
+// cell's face is SYN.gap below it). One place for each molecule in every state; only the matching receptor
+// stands over class I instead of in the middle.
+const PLACE = Object.freeze({ mhc: -10, tcr: 1.2, ag: 12.8 });
+/**
+ * The two drugs as the reader finds them at rest, in the tray and in the hand: one drawing, about `at`, its
+ * middle when both its arms hold. w, h: its extent; cd3, target: where its two arms end; seat: the site it bridges
+ * (0 class I, 1 the surface protein). Poses are [x, y, turn]: hover, held off the site it fits with both arms
+ * clear; loose, free in the cleft on the class I side; refused, at the site it does not fit, touching nothing.
+ */
+const DRUG = Object.freeze({
+  antibody: Object.freeze({ at: [8.6, 8.175], w: 7.6, h: 7.7, seat: 1, hover: [12.1, 5.5, -12], refused: [-11, 5.2, -20], cd3: [5.3, 5.75], target: [11.9, 10.6], rim: [7.95, 5.75] }),
+  tcr: Object.freeze({ at: [-7.275, 7.07], w: 11.3, h: 8.3, seat: 0, hover: [-11, 5.6, -5], loose: [-11.6, 5.1, -8], refused: [13.9, 4.35, -13], cd3: [-3.3, 5.7], target: [-10, 10.2], turn: 26, rim: [-12.5, 5] }),
+});
+const FV = ['l2', 'l1', 'l3', 'VL', 'h3', 'h1', 'h2', 'VH'];
+const FV_K = 0.82, FV_TIP = 7.45;   // an engager's scFv: its scale beside the receptors, and (nm) its loops' end above its foot
+
+/** parts of a traced molecule laid where a kit molecule has them: match(it) → [the point there, the same point here] */
+function tracedOnto(p, key, o, match) {
+  const h = g(p), D = F.traced(h, key, { x: 0, y: 0, links: false, ...o }), [to, from] = match(D);
+  h.setAttribute('transform', `translate(${fx(to[0] - from[0], 2)},${fx(to[1] - from[1], 2)})`);
+  return h;
+}
+/** a clip for a group already in the stage: the polygons it may show in (px) */
+function clipTo(grp, polys) {
+  const id = F.uid(grp, 'br');
+  const cp = el('clipPath', { id }, grp);
+  for (const pts of polys) el('path', { d: polyD(pts, true) }, cp);
+  return `url(#${id})`;
 }
 
-function pepKeyPin(p, { x, y, a, len = 6, kr = 3.5, shape = 'diamond', role = 'hot' }) {
-  const grp = g(p);
-  const [hx, hy] = polar(x, y, len, a);
-  el('line', { x1: fx(x), y1: fx(y), x2: fx(hx), y2: fx(hy), stroke: ROLE.self.line, 'stroke-width': Math.max(1.2, kr * 0.38) }, grp);
-  const [kx, ky] = polar(x, y, len + kr * 0.9, a);
-  keyMark(grp, kx, ky, shape, kr, a + 180, role);
-  return { grp, head: [kx, ky], tip: polar(x, y, len + 2 * kr, a) };
-}
-
-function keyLock(p, { x, y, r, shape, ang = -90, opacity = 1 }) {
-  const grp = g(p, { class: 'br-lock', opacity: opacity < 1 ? opacity : null });
-  cloneKey(grp, { x, y, r, shape, role: 'gold', ang });
-  el('path', { d: shapeD(shape, x, y, r * (REC[shape] || 0.6), ang), fill: INK.paper, stroke: ROLE.gold.line, 'stroke-width': 0.8, 'stroke-linejoin': 'round' }, grp);
-  return grp;
-}
-
-function tcrLock(p, cell, { ang, shape = 'diamond', kr = 4.2, stalk = 3.6, opacity = 1 }) {
-  const grp = g(p, { opacity: opacity < 1 ? opacity : null });
-  const [ex, ey] = cell.edge(ang, 0);
-  const c = polar(ex, ey, stalk + kr * 1.05, ang);
-  el('line', { x1: fx(ex), y1: fx(ey), x2: fx(c[0]), y2: fx(c[1]), stroke: ROLE.ink.lit, 'stroke-width': 1.7 }, grp);
-  keyLock(grp, { x: c[0], y: c[1], r: kr, shape, ang });
-  return { grp, head: c, tip: polar(ex, ey, stalk + kr * 2.1, ang) };
-}
-
-/** Distinct gold halo ring around the one matching T cell (matches the legend swatch; distinct from the grey loupe zoom ring). */
-function matchHalo(p, x, y, r, { compact = false, pad = null, opacity = 1 } = {}) {
-  const dr = pad != null ? pad : (compact ? 3.4 : 4.2);
-  return el('circle', {
-    cx: fx(x), cy: fx(y), r: fx(r + dr),
-    fill: 'none', stroke: ROLE.gold.line,
-    'stroke-width': compact ? 2.0 : 2.3,
-    ...(opacity < 1 ? { opacity } : {}),
-    class: 'br-match-halo',
-  }, p);
-}
-
-// ====================================================================== local kit-request parts
-/** Cell-scale alternate HLA pin: visibly stepped/squared notch holding a sand peptide */
-function otherHlaPin(p, { x, y, ang, len = 5.6, r = 2.9 }) {
-  const grp = g(p);
-  const [x2, y2] = polar(x, y, len, ang);
-  const hlaLine = mix(ROLE.self.line, ROLE.linker.line, 0.42);
-  el('line', { x1: fx(x), y1: fx(y), x2: fx(x2), y2: fx(y2), stroke: hlaLine, 'stroke-width': Math.max(1.3, r * 0.44) }, grp);
-  // Asymmetric stepped bracket indicating a distinct HLA groove + flat sand peptide
-  const [a1, b1] = polar(x2, y2, r * 1.2, ang - 90), [a2, b2] = polar(x2, y2, r * 1.2, ang + 90);
-  const [c1, d1] = polar(a1, b1, r * 1.35, ang), [c2, d2] = polar(a2, b2, r * 0.65, ang);
-  el('path', { d: polyD([[c1, d1], [a1, b1], [a2, b2], [c2, d2]]), fill: 'none', stroke: hlaLine, 'stroke-width': 1.5, 'stroke-linejoin': 'miter' }, grp);
-  const [bx, by] = polar(x, y, len + r * 0.68, ang);
-  dot(grp, bx, by, r * 0.84, 'pep');
-  return { grp, head: [bx, by], tip: polar(x, y, len + r * 1.85, ang) };
-}
-
-/** Cell-scale tebentafusp bridge (anti-CD3 ochre scFv + dark knot linker + steel-blue TCR end with ochre CDR bar) */
-function tebentafuspBridge(p, { x1, y1, x2, y2, h = 8.6, opacity = null }) {
-  const grp = g(p, { class: 'fk-engager br-teb', ...(opacity != null && opacity < 1 ? { opacity } : {}) });
-  const ang = Math.atan2(y2 - y1, x2 - x1) / D2R;
-  const L = Math.hypot(x2 - x1, y2 - y1), bw = Math.max(h * 0.85, L * 0.39);
-  el('line', { x1: fx(x1), y1: fx(y1), x2: fx(x2), y2: fx(y2), stroke: ROLE.knot.lit, 'stroke-width': KNOT.link(h), 'stroke-linecap': 'round', class: 'fk-knot' }, grp);
-  const c1x = x1 + (x2 - x1) * 0.22, c1y = y1 + (y2 - y1) * 0.22;
-  el('path', { d: rrect(c1x, c1y, bw, h, h * 0.42), fill: ROLE.drugL.lit, stroke: INK.type, 'stroke-width': 1.15, transform: `rotate(${fx(ang)} ${fx(c1x)} ${fx(c1y)})` }, grp);
-  const c2x = x1 + (x2 - x1) * 0.77, c2y = y1 + (y2 - y1) * 0.77;
-  el('path', { d: rrect(c2x, c2y, bw * 1.05, h, h * 0.34), fill: ROLE.tint.lit, stroke: ROLE.ink.line, 'stroke-width': 1.2, transform: `rotate(${fx(ang)} ${fx(c2x)} ${fx(c2y)})` }, grp);
-  const [tx, ty] = polar(c2x, c2y, bw * 0.45, ang);
-  const [l1, l2] = polar(tx, ty, h * 0.36, ang - 90), [r1, r2] = polar(tx, ty, h * 0.36, ang + 90);
-  el('line', { x1: fx(l1), y1: fx(l2), x2: fx(r1), y2: fx(r2), stroke: ROLE.gold.lit, 'stroke-width': 2.2, 'stroke-linecap': 'round' }, grp);
-  return grp;
-}
-
-/** Cell-scale engager perched on a target pin or floating unbound */
-function cappedEngager(p, { x, y, ang, kind = 'antibody', len = 15, h = 6.2, opacity = null }) {
-  const [x1, y1] = polar(x, y, len, ang);
-  if (kind === 'tcr') return tebentafuspBridge(p, { x1, y1, x2: x, y2: y, h, opacity });
-  const grp = F.engagerBridge(p, { x1, y1, x2: x, y2: y, h });
-  if (opacity != null && opacity < 1) grp.setAttribute('opacity', opacity);
-  return grp;
-}
-
-function molFrame({ x, y, s = 9.0, dir = -1, th = SYN.th }) {
-  return { X: (n) => x + n * s, Y: (u) => y + dir * u * s, s, dir, th, lw: Math.max(1, Math.min(1.5, 0.1 * s)), cw: IG.chain * s };
-}
-const molWrap = (parent, opacity, emph = null) => {
-  const o = emphOpacity(emph, opacity);
-  return g(parent, o != null && o < 1 ? { opacity: o } : {});
-};
-const stalk = (p, Ff, xn, u0, u1, color, w = Ff.cw) => chain(p, Ff.X(xn), Ff.Y(u0), Ff.X(xn), Ff.Y(u1), color, w);
-
-/** HLA-A*02:01 presenting a flush vermilion peptide (no 2 nm stalk: 6 CDR loops contact BOTH peptide and α1–α2 helices). */
-function mhc1Gp100(p, { x, y, s = 9.0, dir = -1, th = SYN.th, tm = true, labels = false, emph = 'subject', opacity = null }) {
-  const grp = molWrap(p, opacity, emph);
-  const M = F.mhc1(grp, { x, y, s, dir, th, tm, labels, peptide: 'foreign', shape: 'circle' });
-  // Flush central vermilion diamond epitope seated directly in the peptide backbone (contacts helices too)
-  const cx = x, cy = y + dir * 7.65 * s;
-  const dr = 0.62 * s;
-  solid(grp, shapeD('diamond', cx, cy, dr, dir < 0 ? -90 : 90), 'hot', { size: 2 * dr, e: Math.max(0.9, dr * 0.25), line: true, lw: Math.max(0.9, 0.09 * s) });
-  const top = [cx, y + dir * 8.1 * s];
-  return { grp, at: { ...M.at, top, epitope: [cx, cy] } };
-}
-
-/** Other HLA class I allele: visibly asymmetric stepped/notched α1–α2 wall blocking tebentafusp's CDR arch,
- *  holding a flat buried sand peptide (different peptide shape and hue, no vermilion peak). */
-function mhc1OtherHla(p, { x, y, s = 9.0, dir = -1, th = SYN.th, tm = true, labels = false, emph = 'subject', opacity = null }) {
-  const Ff = molFrame({ x, y, s, dir, th });
-  const grp = molWrap(p, opacity, emph);
-  const { X, Y, lw } = Ff;
-  const otherRole = {
-    lit: mix(ROLE.self.lit, ROLE.linker.lit, 0.34),
-    sh: mix(ROLE.self.sh, ROLE.linker.sh, 0.40),
-    line: mix(ROLE.self.line, ROLE.linker.line, 0.38),
-  };
-  if (tm) stalk(grp, Ff, -1.35, -Ff.th - 0.2, 0.5, otherRole.line);
-  else stalk(grp, Ff, -1.35, 0, 0.5, otherRole.line);
-  stalk(grp, Ff, -1.35, 4.6, 4.95, otherRole.line);
-  igDomain(grp, { cx: X(-1.35), cy: (Y(0.5) + Y(4.6)) / 2, w: IG.w * s, h: Math.abs(Y(4.6) - Y(0.5)), role: otherRole, line: true, lw, label: labels ? 'α3' : null });
-  igDomain(grp, { cx: X(1.35), cy: (Y(0.8) + Y(4.3)) / 2, w: IG.w * s, h: Math.abs(Y(4.3) - Y(0.8)), role: otherRole, line: true, lw, label: labels ? 'β2m' : null });
-
-  // Asymmetric stepped/walled α1–α2 groove: squared left ridge (u = 8.2, matching natural HLA height) + recessed right trough (u = 6.15)
-  const wallPts = [
-    [X(-3.95), Y(4.95)], [X(3.95), Y(4.95)],
-    [X(3.95), Y(6.85)], [X(2.45), Y(6.85)], [X(2.45), Y(6.15)],
-    [X(-1.35), Y(6.15)], [X(-1.35), Y(8.2)], [X(-3.95), Y(8.2)],
-  ];
-  solid(grp, polyD(wallPts, true), otherRole, { size: 2.6 * s, line: true, lw });
-  // Back helix + flat blocky sand peptide sitting low in the stepped trough (NO vermilion peak)
-  helix(grp, X(-1.2), X(2.5), Y(6.75), 0.85 * s, { role: otherRole, lw: lw * 0.88 });
-  // Flat rectangular sand peptide segments (visibly different silhouette from gp100's rounded/diamond peptide)
-  const py = Y(6.85);
-  el('line', { x1: X(-1.1), y1: py, x2: X(2.3), y2: py, stroke: ROLE.pep.sh, 'stroke-width': 0.34 * s }, grp);
-  for (let i = 0; i < 5; i++) {
-    const px = X(-0.9 + i * 0.78);
-    solid(grp, rrect(px, py, 0.62 * s, 0.52 * s, 0.1 * s), 'pep', { size: 0.6 * s, line: true, lw: 0.7 });
+/**
+ * One drug, drawn about its own middle at s px per nm.
+ *   antibody  the kit's engager: two scFvs on the dark linker
+ *   tcr       tebentafusp: a soluble T-cell receptor (the receptor's own ectodomain and six loops, no stalks), and
+ *             tied to the side of its beta chain by the dark linker an scFv that reaches back up to CD3
+ * → { grp, rim }: rim a point on its outline, for a leader
+ */
+function drugPiece(p, kind, s, { contour = true } = {}) {
+  const K = DRUG[kind], grp = g(p, { class: 'br-drug' });
+  const P = ([x, y]) => [(x - K.at[0]) * s, (y - K.at[1]) * s];
+  if (kind === 'antibody') {
+    F.engager(grp, { top: P(K.cd3), bot: P(K.target), s });
+    if (contour) contourOf(grp, s);
+    return { grp, rim: P(K.rim) };
   }
-  // Low notched front lip across the trough
-  helix(grp, X(-1.2), X(2.5), Y(6.0), 0.85 * s, { role: otherRole, lw: lw * 0.88 });
-
-  return {
-    grp,
-    at: {
-      foot: [X(-1.35), Y(0)],
-      a3: [X(-1.35), Y(2.55)],
-      b2m: [X(1.35), Y(2.55)],
-      groove: [X(0.6), Y(6.85)],
-      ridge: [X(-2.65), Y(8.2)],
-      top: [X(0), Y(7.8)],
-    },
-  };
+  // the receptor end stands on its peptide as the T cell's own would: that receptor's loops, and its four domains
+  // without their stalks
+  const X = PLACE.mhc, foot = P([X, 0]), end = g(grp, { class: 'br-loops' });
+  end.setAttribute('clip-path', clipTo(grp, [[[X - 5, 8.8], [X + 5, 8.8], [X + 5, 14], [X - 5, 14]].map(P)]));
+  const T = F.tcr(end, { x: foot[0], y: foot[1], s, dir: 1, tm: false, cd3: false, labels: false });
+  tracedOnto(grp, 'tcr', { s, only: ['Vb', 'Ca', 'Cb', 'Va'] }, (D) => [T.at.ca, D.at('Ca')]);
+  const a = K.turn * D2R, up = FV_TIP * FV_K;
+  const o = P([K.cd3[0] - Math.sin(a) * up, K.cd3[1] + Math.cos(a) * up]);
+  F.traced(grp, 'fab', { x: o[0], y: o[1], s: s * FV_K, rot: K.turn, only: FV, links: false });
+  const d = `M${P([X + 1.95, 8.35]).map((v) => fx(v)).join(',')}C${[[X + 2.9, 9.75], [X + 4.3, 10.05], [X + 5.2, 8.15]].map((q) => P(q).map((v) => fx(v)).join(',')).join(' ')}`;
+  const knot = g(grp, { class: 'fk-knot' }), w = KNOT.strand(s);
+  for (const [stroke, sw] of [[INK.pen, w + 1.8], [ROLE.knot.lit, w]]) el('path', { d, fill: 'none', stroke, 'stroke-width': fx(sw), 'stroke-linecap': 'round' }, knot);
+  if (contour) contourOf(grp, s);
+  return { grp, rim: P(K.rim) };
+}
+/** a heavier outer contour for a drawn piece, so that it leads among its neighbours: its own shapes once more behind it, all pen */
+function contourOf(grp, s) {
+  const under = grp.cloneNode(true), w = clamp(0.27 * s, 1.9, 3);
+  under.querySelector('.br-loops')?.remove();   // (its loops stand on the peptide, which the heavy line would hide)
+  for (const n of under.querySelectorAll('clipPath, defs')) n.remove();
+  for (const n of under.querySelectorAll('path, circle, ellipse')) {
+    n.removeAttribute('style');
+    if (n.getAttribute('fill') === 'none') { if (!n.closest('.fk-knot')) n.remove(); continue; }
+    for (const [k, v] of Object.entries({ fill: INK.pen, stroke: INK.pen, 'stroke-width': fx(w), 'stroke-linejoin': 'round', 'vector-effect': 'non-scaling-stroke', opacity: 1 })) n.setAttribute(k, v);
+  }
+  under.setAttribute('class', 'br-contour');
+  grp.prepend(under);
+}
+/** the empty place of a drug: its outline, dashed, about its own middle */
+function drugGhost(p, kind, s) {
+  const grp = g(p, { class: 'br-ghost' });
+  for (const edge of [true, false]) {   // every part once with a dashed edge, then all of them again without: the outer edge stays
+    const G = drugPiece(grp, kind, s, { contour: false }).grp;
+    for (const n of G.querySelectorAll('path, circle, ellipse')) {
+      if (n.closest('clipPath')) continue;
+      const line = n.getAttribute('fill') === 'none';
+      n.removeAttribute('style');
+      if (!line) n.setAttribute('fill', INK.plate);
+      n.setAttribute('stroke', edge ? INK.type3 : line ? INK.plate : 'none');
+      if (edge && !line) { n.setAttribute('stroke-width', '2.6'); n.setAttribute('stroke-dasharray', '3.4 3'); n.setAttribute('vector-effect', 'non-scaling-stroke'); }
+    }
+  }
+  return grp;
+}
+/** a pose ([x, y, turn], nm from the middle of the close-up) in px about the middle of the cleft */
+const poseAt = ([x, y, r = 0], s) => ({ x: x * s, y: (y - SYN.gap / 2) * s, r });
+/** a point of the piece, in px about the middle of the cleft, when it lies in a pose */
+function pointIn(pose, pt) {
+  const c = Math.cos(pose.r * D2R), n = Math.sin(pose.r * D2R);
+  return [pose.x + pt[0] * c - pt[1] * n, pose.y + pt[0] * n + pt[1] * c];
 }
 
-/** T-cell receptor + CD3 complex with lift = 0 always (Cα/Cβ stand cleanly outside the membrane bilayer).
- *  activeCd3: null | 'left' | 'right' (drawn in ROLE.corec at full subject contrast when bridged). */
-function tcrWithCd3(p, { x, y, s = 9.0, dir = 1, th = SYN.th, tm = true, tcrEmph = 'subject', activeCd3 = null, keyShape = null, labels = false }) {
-  const Ff = molFrame({ x, y, s, dir, th });
-  const { X, Y, lw } = Ff;
+/** The receptor with its CD3. lit: the pair of CD3 that a drug holds (null | 'left' | 'right'), laid over the pale
+ *  complex in full tones and a deeper grey, so that the grip shows. → { grp, outer, cd3, lit } */
+function receptorComplex(p, { x, y, s, own, lit = null }) {
+  const o = { x, y, s, dir: 1, labels: false };
   const grp = g(p, { class: 'br-tcr-complex' });
-  const at = { foot: [X(0), Y(0)] };
-
-  const drawCd3Pair = (xs, isActive, side) => {
-    const role = isActive ? 'corec' : 'rcpt';
-    const C = ROLE[role];
-    const pg = molWrap(grp, null, isActive ? 'subject' : 'context');
-    pg.setAttribute('data-hit', `cd3-${side}`);
-    for (const xn of xs) {
-      stalk(pg, Ff, xn, tm ? -Ff.th - 0.2 : 0, 0.75, C.line, Ff.cw * (isActive ? 0.85 : 0.7));
-      solid(pg, rrect(X(xn), Y(1.75), 1.48 * s, 2.05 * s, 0.55 * s), role, { size: 1.48 * s, line: true, lw: isActive ? lw * 1.15 : lw * 0.8 });
-    }
-    return pg;
-  };
-  const cd3Left = drawCd3Pair([-4.85, -3.35], activeCd3 === 'left', 'left');
-  const cd3Right = drawCd3Pair([3.35, 4.85], activeCd3 === 'right', 'right');
-  at.cd3L = [X(-4.1), Y(1.75)];
-  at.cd3LFace = [X(-4.1), Y(2.8)];
-  at.cd3R = [X(4.1), Y(1.75)];
-  at.cd3RFace = [X(4.1), Y(2.8)];
-
-  // CD3ζζ intracellular signaling tails directly under TCR center
-  const zetaOn = !!activeCd3 || tcrEmph === 'subject';
-  if (tm) {
-    const zRole = zetaOn ? ROLE.ink.line : ROLE.rcpt.line;
-    const zg = molWrap(grp, null, zetaOn ? 'subject' : 'context');
-    for (const xn of [-0.45, 0.45]) stalk(zg, Ff, xn, -Ff.th - 2.3, -Ff.th + 0.2, zRole, Ff.cw * 0.75);
+  const T = F.tcr(grp, { ...o, emph: own ? 0.4 : 'subject' });
+  let litG = null;
+  if (lit) {
+    litG = g(T.grp, { class: 'br-cd3-on' });
+    T.grp.insertBefore(litG, T.cd3.nextSibling);
+    // the pair's stalks and helices: the receptor drawn once more, cut to this side of it, for its CD3 alone
+    const cut = g(litG), spare = g(p), U = F.tcr(spare, o);
+    const side = lit === 'left' ? [[-9, -7], [-1.28, -7], [-1.28, 3], [-9, 3]] : [[9, -7], [0.5, -7], [0.5, 3], [9, 3]];
+    cut.setAttribute('clip-path', clipTo(litG, [side.map(([u, v]) => [x + u * s, y + v * s])]));
+    cut.append(U.cd3);
+    spare.remove();
+    const pair = lit === 'left' ? ['cd3e2', 'cd3d'] : ['cd3g', 'cd3e1'];
+    tracedOnto(litG, 'tcr_cd3', { s, only: pair, tones: () => HELD }, (D) => {
+      const [a, b] = pair.map((id) => D.at(id));
+      return [lit === 'left' ? T.at.cd3 : T.at.cd3R, [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]];
+    });
   }
-
-  // Own TCR (lift = 0 ALWAYS — Cα/Cβ stand completely outside the bilayer!)
-  const tcrG = molWrap(grp, null, tcrEmph);
-  tcrG.setAttribute('data-hit', 'tcr');
-  const T = F.tcr(tcrG, { x, y, s, dir, th, tm, cd3: false, lift: 0, labels });
-  at.tcr = T.at;
-  at.tip = T.at.tip;
-
-  if (keyShape && keyShape !== 'diamond') {
-    const [tx, ty] = T.at.tip;
-    const kr = 0.55 * s;
-    keyLock(tcrG, { x: tx, y: ty - dir * 0.35 * s, r: kr, shape: keyShape, ang: dir > 0 ? 90 : -90 });
-  }
-
-  return { grp, cd3Left, cd3Right, tcrG, at };
+  return { grp, outer: T.outer, cd3: T.cd3, lit: litG };
 }
+// CD3 in a drug's grip: its own grey, taken deeper, so that it stays apart from the receptor's blues
+const HELD = (() => { const a = F.MOL.cd3, b = F.MOL.linker; return F.T(mix(a.base, b.base, 0.5), mix(a.deep, b.deep, 0.5), b.core, a.base); })();
 
-/** Molecular-scale tebentafusp (MUST-FIX 3):
- *  Upper: anti-CD3 scFv (VH + VL in drug ochre, ink outline).
- *  Middle: dark umber drug-sign linker (ROLE.knot, KNOT.strand(s)).
- *  Lower: full 4-domain engineered soluble αβ TCR (Cα + Vα in tint, Cβ + Vβ in ink) + 6 ochre CDR loops
- *  that contact BOTH the flush gp100 peptide AND HLA-A*02:01 α1–α2 helices. */
-function tebentafuspMol(p, { top, bot, s = 9.0, tilt = 0, emph = 'subject', opacity = null }) {
-  const grp = molWrap(p, opacity, emph);
-  const mid = [(top[0] + bot[0]) / 2, (top[1] + bot[1]) / 2];
-  const dx = bot[0] - top[0], dy = bot[1] - top[1];
-  const dist = Math.max(6.2 * s, Math.hypot(dx, dy) || 8.3 * s);
-  const baseAng = Math.atan2(dy, dx) / D2R - 90;
-  const rot = baseAng + tilt;
-  const inner = g(grp, { class: 'br-teb-mol', transform: `translate(${fx(mid[0])},${fx(mid[1])}) rotate(${fx(rot)})` });
-
-  const lw = Math.max(0.95, Math.min(1.45, 0.095 * s));
-  const half = dist / 2;
-  const k = clamp(dist / (8.4 * s), 0.78, 1.06);
-  const scfvH = 2.05 * s * k;
-  const cH = 1.88 * s * k;
-  const vH = 1.96 * s * k;
-  const gapCV = 0.22 * s * k;
-  const loopH = 0.85 * s * k;
-  const dw = IG.w * 0.68 * s;
-  const lat = dw / 2 + 0.07 * s;
-
-  const upperY = -half + scfvH / 2;
-  const vBottom = half - loopH;
-  const vY = vBottom - vH / 2;
-  const cY = vBottom - vH - gapCV - cH / 2;
-
-  // Dark umber drug-sign linker (ROLE.knot, FIGURE-AUDIT §4 rule 9)
-  const knot = el('line', {
-    x1: 0, y1: fx(upperY + scfvH / 2 - 1),
-    x2: 0, y2: fx(cY - cH / 2 + 1),
-    stroke: ROLE.knot.lit, 'stroke-width': KNOT.strand(s), 'stroke-linecap': 'round', class: 'fk-knot',
-  }, inner);
-
-  // Upper anti-CD3 scFv (drug + drugL)
-  igDomain(inner, { cx: -lat, cy: upperY, w: dw, h: scfvH, role: 'drug', line: true, lw, turn: rot });
-  igDomain(inner, { cx: lat, cy: upperY, w: dw, h: scfvH, role: 'drugL', line: true, lw, turn: rot });
-
-  // Inter-domain stalks between Cα/Vα and Cβ/Vβ
-  chain(inner, -lat, cY + cH / 2 - 0.5, -lat, vY - vH / 2 + 0.5, ROLE.tint.lit, IG.chain * s * 0.85);
-  chain(inner, lat, cY + cH / 2 - 0.5, lat, vY - vH / 2 + 0.5, ROLE.ink.lit, IG.chain * s * 0.85);
-
-  // Lower 4-domain soluble αβ TCR (Cα + Vα in tint, Cβ + Vβ in ink)
-  igDomain(inner, { cx: -lat, cy: cY, w: dw, h: cH, role: 'tint', line: true, lw, turn: rot });
-  igDomain(inner, { cx: lat, cy: cY, w: dw, h: cH, role: 'ink', line: true, lw, turn: rot });
-  igDomain(inner, { cx: -lat, cy: vY, w: dw, h: vH, role: 'tint', line: true, lw, turn: rot });
-  igDomain(inner, { cx: lat, cy: vY, w: dw, h: vH, role: 'ink', line: true, lw, turn: rot });
-
-  // 6 CDR loops (3 per chain, matching F.tcr) contacting BOTH gp100 peptide and HLA-A*02:01 α1–α2 helices
-  for (const [cx, role] of [[-lat, 'tint'], [lat, 'ink']]) {
-    for (const off of [-0.54 * s, 0, 0.54 * s]) {
-      loop(inner, loopPath(cx + off, vBottom - 0.4, 0.27 * s, loopH, 1, 0.21 * s), 0.14 * s, role);
-    }
-  }
-
-  // Linker midpoint in parent coords (where drug label's leader ends)
-  const knotLocalY = (upperY + scfvH / 2 + cY - cH / 2) / 2;
-  const rad = rot * D2R;
-  const knotAt = [mid[0] - Math.sin(rad) * knotLocalY, mid[1] + Math.cos(rad) * knotLocalY];
-  return { grp, inner, knot, at: { upper: top, lower: bot, mid: knotAt } };
+// Two peptides of the body's own, each the same in the close-up and on the pins: gp100's, which marks the tumour and
+// which the matching receptor and tebentafusp read, plum all through, as is its name; and what another HLA type's
+// groove, brown, holds instead, the pale grey of self
+const GP100 = 'plum', GP100_NAMES = /(gp100|tumor peptide)/;
+const OTHER_GROOVE = F.MHC_OTHER;
+const OTHER_PEPTIDE = F.T(mix(F.MOL.self.base, F.MOL.self.paper, 0.62), F.MOL.self.base, F.MOL.self.core);
+/** every word under `root` that names gp100's peptide takes the peptide's plum */
+function plumNames(root) {
+  const walk = root ? document.createTreeWalker(root, NodeFilter.SHOW_TEXT) : null, hits = [];
+  while (walk?.nextNode()) { const n = walk.currentNode; if (GP100_NAMES.test(n.data) && n.parentNode.closest('text') && !n.parentNode.closest('.br-gp100')) hits.push(n); }
+  for (const n of hits) n.replaceWith(...n.data.split(GP100_NAMES).filter(Boolean).map((w) => (GP100_NAMES.test(w) ? el('tspan', { class: 'br-gp100', style: { fill: ROLE.plum.lit }, text: w }) : w)));
 }
-
-/** Rotatable molecular antibody-based engager (matches F.engager's two scFvs + dark drug-sign linker). */
-function antibodyEngagerMol(p, { top, bot, s = 9.0, tilt = 0, emph = 'subject', opacity = null }) {
-  const grp = molWrap(p, opacity, emph);
-  const mid = [(top[0] + bot[0]) / 2, (top[1] + bot[1]) / 2];
-  const dx = bot[0] - top[0], dy = bot[1] - top[1];
-  const dist = Math.hypot(dx, dy) || 7.6 * s;
-  const baseAng = Math.atan2(dy, dx) / D2R - 90;
-  const rot = baseAng + tilt;
-  const inner = g(grp, { class: 'br-ab-mol', transform: `translate(${fx(mid[0])},${fx(mid[1])}) rotate(${fx(rot)})` });
-
-  const lw = Math.max(1, Math.min(1.5, 0.1 * s));
-  const dw = IG.w * 0.78 * s;
-  const dh = IG.h * 0.74 * s;
-  const half = dist / 2;
-  const upperY = -half + dh / 2;
-  const lowerY = half - dh / 2;
-  const lat = dw / 2 + 0.05 * s;
-
-  const knot = el('line', {
-    x1: 0, y1: fx(upperY + dh / 2 - 1),
-    x2: 0, y2: fx(lowerY - dh / 2 + 1),
-    stroke: ROLE.knot.lit, 'stroke-width': KNOT.strand(s), 'stroke-linecap': 'round', class: 'fk-knot',
-  }, inner);
-
-  igDomain(inner, { cx: -lat, cy: upperY, w: dw, h: dh, role: 'drug', line: true, lw, turn: rot });
-  igDomain(inner, { cx: lat, cy: upperY, w: dw, h: dh, role: 'drugL', line: true, lw, turn: rot });
-  igDomain(inner, { cx: -lat, cy: lowerY, w: dw, h: dh, role: 'drugL', line: true, lw, turn: rot });
-  igDomain(inner, { cx: lat, cy: lowerY, w: dw, h: dh, role: 'drug', line: true, lw, turn: rot });
-
-  return { grp, inner, knot, at: { upper: top, lower: bot, mid } };
+// ====================================================================== the same things at cell scale
+/** sizes by layout: a clone's key and socket, the stalks, a surface protein's head, a self peptide; the radii of a
+ *  killer at work and of a T cell on patrol; an engager's arms; how far each drug holds the killer off its pin */
+const SIZE = {
+  desktop: { key: 3.6, stalk: 5.4, ag: 3.3, mhc: 2.9, lock: 3, sub: 17, t: 11.8, h: 10, antibody: 24, tcr: 31, halo: 5.4 },
+  tablet: { key: 3.2, stalk: 4.9, ag: 2.9, mhc: 2.6, lock: 2.7, sub: 14.6, t: 10.2, h: 8.8, antibody: 21, tcr: 27, halo: 4.8 },
+  compact: { key: 2.8, stalk: 4.4, ag: 2.6, mhc: 2.3, lock: 2.4, sub: 12.6, t: 8.6, h: 7.8, antibody: 18, tcr: 23.5, halo: 4.2 },
+};
+/** a T cell's receptor pin on its outline, cut to its clone's shape. own: one that matches nothing here, in the paler
+ *  of the receptor's two blues */
+function clonePinOn(p, cell, { ang, shape = 'hook', r, len = 3, emph = 'subject', floor = true, own = false }) {
+  const [x, y] = cell.edge(ang, -0.5), role = own ? F.MOL.tcra : F.MOL.tcrb;
+  return F.clonePin(p, { x, y, ang, len, r, shape, role, emph, floor });
 }
+/** The gold ring round the one matching T cell (the legend's swatch; the close-up's source ring is dashed), under the
+ *  cell and pad px off its outline all the way round. idle: a thin pale one, for the states that do not need the match. */
+function matchHalo(cell, { pad, compact = false, idle = false }) {
+  const N = 48, far = Array.from({ length: N }, (_, i) => { const [x, y] = cell.edge((i * 360) / N, 0); return Math.hypot(x - cell.x, y - cell.y); });
+  const pts = far.map((_, i) => {
+    let d = 0;
+    for (let k = -2; k <= 2; k++) d += far[(i + k + N) % N] / 5;
+    return polar(cell.x, cell.y, d + pad, (i * 360) / N);
+  });
+  const ring = el('path', {
+    d: F.I.toD(F.I.spline(pts, true, 0.5), 2), fill: 'none', class: 'br-match-halo',
+    stroke: idle ? mix(ROLE.gold.line, INK.plate, 0.45) : ROLE.gold.line, 'stroke-width': compact ? (idle ? 1.3 : 1.7) : idle ? 1.3 : 2,
+  });
+  cell.grp.parentNode.insertBefore(ring, cell.grp);
+  return ring;
+}
+/** a killer T cell that has been given no signal: round, its nucleus to one side, and no granules on the move */
+const AT_REST = { state: 'resting', granules: false, hof: 205, nucleus: { at: [0.06, 0.02], k: 0.92 } };
+/** tebentafusp on a cell's outline: an engager whose far arm is a T-cell receptor's, a blue cup cut to gp100's knob and
+ *  lined in gold. (x1, y1) the T cell's end, (x2, y2) the knob's middle; open: nothing seated in the tip. */
+function tebentafuspPin(p, { x1, y1, x2, y2, h, r, open = false }) {
+  const grp = g(p, { class: 'fk-engager br-teb' });
+  const ang = Math.atan2(y2 - y1, x2 - x1) / D2R;
+  const tip = F.cloneSocket(grp, { x: x2, y: y2, r, shape: 'hook', role: F.MOL.tcrb, lined: true, ang, floor: open });
+  F.engagerBridge(grp, { x1, y1, x2: tip.back[0], y2: tip.back[1], h, tones: [F.MOL.heavy, F.MOL.tcrb] });
+  grp.append(tip.grp);
+  return grp;
+}
+/** class I of another HLA type at cell scale: the close-up's stone, holding one of the cell's own peptides */
+function otherHlaPin(p, o) {
+  const pin = F.mhcPin(p, { ...o, role: OTHER_PEPTIDE });
+  pin.grp.firstChild.setAttribute('fill', OTHER_GROOVE.base);
+  return pin;
+}
+/** the signal's plus beside the place where the matching receptor closes on its peptide → [x, y, r] */
+function contactPlus(p, x, y, norm, Z, compact) {
+  const r = compact ? 4.8 : 6.2, at = polar(x, y, Z.key * 2.1 + r + 1.5, norm - 100);
+  F.chip(p, { x: at[0], y: at[1], r, sign: 1, state: 'on' });
+  return [...at, r];
+}
+/** a drug from a T cell's edge to its target, at cell scale */
+const drugPin = (p, kind, Z, a, b, open = false) => (kind === 'tcr'
+  ? tebentafuspPin(p, { x1: a[0], y1: a[1], x2: b[0], y2: b[1], h: Z.h, r: Z.key, open })
+  : F.engagerBridge(p, { x1: a[0], y1: a[1], x2: b[0], y2: b[1], h: Z.h }));
 
 // ====================================================================== cluster & pin geometry
-// Every cell's agTargetAngle and gp100Angle are separated by >= 62 deg (SHOULD-FIX 3).
-const CELL_PIN_ANGLES = [
-  { ag: [-148, -86, -24, 66, 134], mhc: [-116, 40, 100, 170] },   // 0
-  { ag: [-148, -86, -24, 66, 134], mhc: [-116, 40, 100, 170] },   // 1
-  { ag: [-148, -94, -38, 62, 134], mhc: [-120, 26, 98, 170] },    // 2 (top-right: ag -38, gp100 +26 = 64 deg)
-  { ag: [-148, -86, -24, 66, 134], mhc: [-116, 40, 100, 170] },   // 3
-  { ag: [-148, -86, -24, 66, 134], mhc: [-116, 40, 100, 170] },   // 4
-  { ag: [-150, -88, -22, 86, 152], mhc: [-118, 40, 122, -56] },   // 5 (contact cell: ag -22, gp100 +40 = 62 deg; ag2 +86)
-  { ag: [-148, -86, -24, 66, 134], mhc: [-116, 40, 100, 170] },   // 6
-  { ag: [-144, -84, 2, 148, -32], mhc: [-114, 110, 62, 174] },     // 7 (bot-right: ag +2, gp100 +110 = 108 deg; clear of cell #5 killer & compact magnifier!)
+// Where each cancer cell's pins stand (screen degrees). ag[2], ag[3]: the surface proteins an engager bridges from;
+// mhc[1]: the one class I molecule that shows gp100, on a side with room for a killer.
+const PINS = [
+  { ag: [-170, -92, -30, 48, 110], mhc: [-60, -130, 12, 150] },
+  { ag: [-128, -42, 10, 80, 170], mhc: [-160, -85, 45, 120] },
+  { ag: [-128, -80, -38, 100, 150], mhc: [-104, 10, 58, 176] },
+  { ag: [-140, -62, -20, 60, 146], mhc: [-100, 176, 102, 20] },
+  { ag: [-150, -95, -10, 40, 85], mhc: [-50, 143, 112, 176] },
+  { ag: [-150, -72, -15, 66, 150], mhc: [-108, 28, 112, -43] },
+  { ag: [-164, -100, -20, 60, 118], mhc: [-132, 150, 90, 20] },
+  { ag: [-150, -60, 5, 60, 140], mhc: [-26, 110, 32, -105] },
 ];
+// On the tablet and the phone the close-up lies below the field, so the contact faces down and to the right, and the
+// close-up's two lines run over open ground.
+const OWN_PINS = {
+  tablet: {
+    2: { ag: [-128, -88, -46, 100, 150], mhc: [-104, 10, 58, 176] },
+    5: { ag: [-150, -84, 48, -20, 96], mhc: [-52, 12, 134, 170] },
+  },
+  compact: {
+    2: { ag: [-128, -80, -20, 62, 150], mhc: [-50, 10, 100, 176] },
+    5: { ag: [-150, -84, 52, -22, 96], mhc: [-52, 12, 134, 170] },
+    7: { ag: [-164, -100, -30, 60, 172], mhc: [-64, 128, 90, 20] },
+  },
+};
+/** Which of those pins are drawn: one whose tip would touch another cell or another pin is left out, the same ones in
+ *  every state. The bridged ones come first. → per cell { ag: [bool], mhc: [bool] } */
+const pinPlans = new Map();
+function pinPlan(layout) {
+  let plan = pinPlans.get(layout);
+  if (plan) return plan;
+  const Z = SIZE[layout], cells = CLUSTERS[layout], tips = [];
+  const all = cells.map((_, i) => pinsOf(i, layout));
+  plan = all.map((a) => ({ ag: a.ag.map(() => false), mhc: a.mhc.map(() => false) }));
+  const place = (i, kind, k) => {
+    const c = cells[i], r = Z[kind], [x, y] = polar(c.x, c.y, c.r + Z.stalk + r, all[i][kind][k]);
+    if (cells.some((o) => o !== c && Math.hypot(o.x - x, o.y - y) < o.r + r + 2)) return;
+    if (tips.some(([tx, ty, tr]) => Math.hypot(tx - x, ty - y) < tr + r + 2.5)) return;
+    plan[i][kind][k] = true;
+    tips.push([x, y, r]);
+  };
+  for (const first of [true, false]) {
+    cells.forEach((_, i) => {
+      all[i].mhc.forEach((__, k) => { if ((k === 1) === first) place(i, 'mhc', k); });
+      all[i].ag.forEach((__, k) => { if ((k === 2 || (k === 3 && i === 5)) === first) place(i, 'ag', k); });
+    });
+  }
+  pinPlans.set(layout, plan);
+  return plan;
+}
+const pinsOf = (idx, layout) => (OWN_PINS[layout] && OWN_PINS[layout][idx]) || PINS[idx];
+
+/** where on the contact cell's outline an unbound T cell stands off (screen degrees) */
+const UNBOUND_AT = 8;
 
 const CLUSTERS = {
   desktop: [
-    { x: 178, y: 204, r: 30, seed: 11 }, // 0 top-left
-    { x: 248, y: 192, r: 31, seed: 12 }, // 1 top-mid
-    { x: 316, y: 214, r: 30, seed: 13 }, // 2 top-right
-    { x: 140, y: 278, r: 30, seed: 14 }, // 3 mid-left
-    { x: 216, y: 274, r: 31, seed: 15 }, // 4 center
-    { x: 298, y: 294, r: 33, seed: 16 }, // 5 mid-right (contact cell)
-    { x: 188, y: 356, r: 30, seed: 17 }, // 6 bot-left
-    { x: 264, y: 368, r: 31, seed: 18 }, // 7 bot-right
+    { x: 166, y: 204, r: 30, seed: 11 }, // 0 top-left
+    { x: 236, y: 190, r: 31, seed: 12 }, // 1 top-mid
+    { x: 306, y: 212, r: 30, seed: 13 }, // 2 top-right
+    { x: 126, y: 278, r: 30, seed: 14 }, // 3 mid-left
+    { x: 203, y: 274, r: 31, seed: 15 }, // 4 center
+    { x: 286, y: 294, r: 33, seed: 16 }, // 5 mid-right (contact cell)
+    { x: 174, y: 356, r: 30, seed: 17 }, // 6 bot-left
+    { x: 250, y: 370, r: 31, seed: 18 }, // 7 bot-right
   ],
   tablet: [
-    { x: 186, y: 146, r: 24, seed: 11 }, // 0
-    { x: 242, y: 136, r: 25, seed: 12 }, // 1
-    { x: 298, y: 152, r: 24, seed: 13 }, // 2
-    { x: 154, y: 204, r: 24, seed: 14 }, // 3
-    { x: 216, y: 200, r: 25, seed: 15 }, // 4
-    { x: 282, y: 214, r: 26, seed: 16 }, // 5 (contact cell)
-    { x: 194, y: 264, r: 24, seed: 17 }, // 6
-    { x: 256, y: 272, r: 25, seed: 18 }, // 7
+    { x: 176, y: 146, r: 24, seed: 11 },
+    { x: 233, y: 136, r: 25, seed: 12 },
+    { x: 290, y: 152, r: 24, seed: 13 },
+    { x: 144, y: 204, r: 24, seed: 14 },
+    { x: 206, y: 200, r: 25, seed: 15 },
+    { x: 272, y: 214, r: 26, seed: 16 },
+    { x: 184, y: 264, r: 24, seed: 17 },
+    { x: 246, y: 272, r: 25, seed: 18 },
   ],
   compact: [
-    { x: 100, y: 112, r: 18, seed: 11 }, // 0
-    { x: 146, y: 105, r: 19, seed: 12 }, // 1
-    { x: 194, y: 114, r: 18, seed: 13 }, // 2
-    { x: 82,  y: 156, r: 18, seed: 14 }, // 3
-    { x: 130, y: 152, r: 19, seed: 15 }, // 4
-    { x: 180, y: 160, r: 20, seed: 16 }, // 5 (contact cell)
-    { x: 108, y: 198, r: 18, seed: 17 }, // 6
-    { x: 158, y: 200, r: 19, seed: 18 }, // 7
+    { x: 110, y: 104, r: 18, seed: 11 },
+    { x: 154, y: 97, r: 19, seed: 12 },
+    { x: 200, y: 108, r: 18, seed: 13 },
+    { x: 150, y: 186, r: 18, seed: 14 },
+    { x: 137, y: 143, r: 19, seed: 15 },
+    { x: 190, y: 164, r: 20, seed: 16 },
+    { x: 105, y: 188, r: 18, seed: 17 },
+    { x: 92, y: 149, r: 19, seed: 18 },
   ],
 };
 
-function placeBystanders({ count, helpers, box, cells, keepCircles, keepRects, minDist, r, seed }) {
+/** T cells on patrol, strewn as cells are: here two almost touch, there the ground is open. They keep clear of the
+ *  cluster and of what stands on its cells (reach px out), of what is happening at it and of the labels. */
+function placeBystanders({ count, helpers, box, cells, reach = 15, keepCircles, keepRects, minDist, r, seed }) {
   const rand = F.rng(seed);
   const pts = [];
   let tries = 0;
@@ -510,8 +445,8 @@ function placeBystanders({ count, helpers, box, cells, keepCircles, keepRects, m
     const x = box.x + r + rand() * (box.w - 2 * r);
     const y = box.y + r + rand() * (box.h - 2 * r);
     if (pts.some((p) => Math.hypot(p.x - x, p.y - y) < minDist)) continue;
-    if (cells.some((c) => Math.hypot(c.x - x, c.y - y) < c.r + r + 15)) continue;
-    if (keepCircles.some(([cx, cy, cr]) => Math.hypot(cx - x, cy - y) < cr + r + 10)) continue;
+    if (cells.some((c) => Math.hypot(c.x - x, c.y - y) < c.r + r + reach)) continue;
+    if (keepCircles.some(([cx, cy, cr]) => Math.hypot(cx - x, cy - y) < cr + r + 6)) continue;
     if (keepRects.some((k) => x > k.x - r - 6 && x < k.x + k.w + r + 6 && y > k.y - r - 6 && y < k.y + k.h + r + 6)) continue;
     pts.push({
       x, y,
@@ -522,26 +457,17 @@ function placeBystanders({ count, helpers, box, cells, keepCircles, keepRects, m
   return pts;
 }
 
-function tissueGround(p, w, h, layout) {
-  const grp = g(p, { class: 'fk-ground br-tissue', 'data-fk-ground': '' });
-  const arcs = layout === 'compact'
-    ? [
-      `M10,120Q164,96 318,128`,
-      `M10,224Q154,244 318,214`,
-    ]
-    : layout === 'tablet'
-      ? [
-        `M16,120Q296,92 584,132`,
-        `M16,280Q276,308 584,268`,
-      ]
-      : [
-        `M20,120Q256,84 510,148`,
-        `M20,390Q236,432 500,368`,
-        `M20,492Q280,520 520,478`,
-      ];
-  for (const d of arcs) el('path', { d, fill: 'none', stroke: INK.frame, 'stroke-width': 1, opacity: 0.45 }, grp);
-  return grp;
+/** The field's ground: the tumour's own tint under the cluster, and the loose collagen of the tissue round it. */
+function fieldGround(p, box, cells, layout) {
+  const compact = layout === 'compact';
+  F.tissueGround(p, { kind: 'stroma', cx: box.x + box.w / 2, cy: box.y + box.h / 2, rx: box.w / 2 + 4, ry: box.h / 2, wobble: 0.03, cell: compact ? 20 : 30, seed: 5, emph: 'faint', fill: INK.plate });
+  const x = cells.reduce((a, c) => a + c.x, 0) / cells.length, y = cells.reduce((a, c) => a + c.y, 0) / cells.length;
+  const rx = Math.max(...cells.map((c) => Math.abs(c.x - x) + c.r)), ry = Math.max(...cells.map((c) => Math.abs(c.y - y) + c.r));
+  const back = compact ? 2.5 : 0;   // on the phone its left edge stands back from the matching cell's words
+  F.tissueGround(p, { kind: 'tumour', cx: x + back, cy: y, rx: rx + (compact ? 9 : 14) - back, ry: ry + (compact ? 7 : 12), wobble: 0.05, seed: 3, emph: 'faint' });
 }
+
+const MHC_TEXT = ROLE.self.text;   // class I's name, in its own stone
 
 // ====================================================================== name card copy (all accuracy glosses)
 function nameSpecs(S, getTotalT = () => 42) {
@@ -575,7 +501,7 @@ function nameSpecs(S, getTotalT = () => 42) {
       gloss: () => 'Also carries a non-matching TCR and CD3, so engagers bind it too; helper T cells mainly secrete cytokines (driving inflammation and CRS) rather than killing rapidly.',
     },
     mhc: {
-      kind: 'mhc', fill: otherHla ? INK.type : ROLE.hot.text,
+      kind: 'mhc', fill: MHC_TEXT,
       name: () => (S.mode !== 'tcr' ? 'MHC class I' : otherHla ? 'Other HLA class I' : 'HLA-A*02:01 + gp100'),
       gloss: () => (S.mode !== 'tcr'
         ? 'Displays short peptides from proteins inside the cell, including a tumor peptide here. Absent when the tumor loses class I.'
@@ -614,10 +540,13 @@ function nameSpecs(S, getTotalT = () => 42) {
     },
     signal: {
       kind: 'signal', fill: ROLE.go.text,
-      name: () => (SNAPSHOTS[key].signalOn ? 'Kill signal (+)' : 'No kill signal'),
-      gloss: () => (SNAPSHOTS[key].signalOn
-        ? 'Activating signal from CD3 moves cytotoxic granules (perforin and granzymes) to the contact.'
-        : 'No receptor or CD3 bridge has formed, so cytotoxic granules do not move to the contact.'),
+      name: () => 'Kill signal (+)',
+      gloss: () => 'Activating signal from CD3 moves cytotoxic granules (perforin and granzymes) to the contact, where they open.',
+    },
+    noSignal: {
+      kind: 'signal', fill: INK.type,
+      name: () => 'No kill signal',
+      gloss: () => 'No receptor or CD3 bridge has formed, so cytotoxic granules do not move to the contact.',
     },
     readout: {
       kind: 'readout', fill: INK.type,
@@ -648,10 +577,13 @@ export default async function mount(fig, ctx) {
   // Caption, progressive-disclosure HLA button, and cited footnote
   const capP = ctx.h('p', { class: 'br-cap', 'aria-live': 'polite' });
   const hlaBtn = ctx.h('button', { type: 'button', class: 'btn btn--ghost btn--sm br-hla', hidden: true }, 'What if the patient has a different HLA type?');
+  const footN = ctx.h('span', {}, '42');   // the T cells the field holds at this width (drawScene)
   const footP = ctx.h(
     'p',
     { class: 'br-foot' },
-    'One matching T cell in about 40 is shown so you can find it. In reality, about one naive T cell in 10,000 to a million matches a given target, usually toward the rare end (Alanio et al., 2010; Jenkins & Moon, 2012), while most T cells patrolling a tumor are unrelated bystanders.',
+    'One matching T cell in ',
+    footN,
+    ' is shown so you can find it. In reality, about one naive T cell in 10,000 to a million matches a given target, usually toward the rare end (Alanio et al., 2010; Jenkins & Moon, 2012), while most T cells patrolling a tumor are unrelated bystanders.',
   );
   ctx.caption.append(capP, hlaBtn, footP);
   if ((ctx.steps?.length || 0) < 6) {
@@ -671,272 +603,293 @@ export default async function mount(fig, ctx) {
   const names = F.namer(ctx, {
     order: ['abEngager', 'tcrEngager', 'tcr', 'cd3', 'mhc', 'antigen', 'signal', 'matchT', 'cd8', 'cancer', 'apoptotic', 'cd4', 'readout'],
     keepOut: () => (drawn?.keepOut || []),
+    // the namer hides the texts under a card; a label whose leader alone runs under it goes too
     onChange: (rec) => {
-      if (drawn?.labelLayer) drawn.labelLayer.classList.toggle('is-off', !!rec);
+      plumNames(fig.querySelector('.fk-card'));
+      if (rec) fitCard(rec);
+      drawn?.keyG?.classList.toggle('br-under', !!rec && inKeysPlace(rec));
+      const card = fig.querySelector('.fk-card-plate')?.getBoundingClientRect();
+      for (const l of drawn?.lensLabels || []) {
+        const under = !!card && [...l.querySelectorAll('.fk-lead')].some((n) => { const b = n.getBoundingClientRect(); return b.left < card.right && b.right > card.left && b.top < card.bottom && b.bottom > card.top; });
+        l.classList.toggle('br-under', under);
+      }
     },
   });
 
   // ==================================================================== drawing helpers
-  const getNS = () => nameSpecs(state, () => drawn?.field?.totalT ?? 42);
+  /** The entities' names and glosses. On the phone a gloss is set as wide as its card: the full width for what the cleft
+   *  holds (WIDE), whose card takes the key's place; else at least as wide as the name over it. */
+  const WIDE = ['abEngager', 'tcrEngager', 'mhc', 'antigen'];
+  const getNS = () => {
+    const specs = nameSpecs(state, () => drawn?.field?.totalT ?? 42);
+    for (const sp of Object.values(specs)) {
+      const { gloss } = sp;
+      sp.gloss = () => (drawn?.layout !== 'compact' ? gloss() : F.wrap(gloss(), WIDE.includes(sp.kind) ? 44 : Math.max(30, Math.floor(sp.name().length * 1.28))));
+    }
+    return specs;
+  };
+  /** on the phone, whether the card of this entity stands under the close-up, in place of the key: the close-up stays whole */
+  const inKeysPlace = (rec) => !!drawn?.cardAt && WIDE.includes(rec.kind) && drawn.mg.grp.contains(rec.node);
+  /** the open card, finished: its ring broken round the numbered discs it meets, and on the phone its place (inKeysPlace) */
+  function fitCard(rec) {
+    const layer = fig.querySelector('.fk-card'), plate = layer?.querySelector('.fk-card-plate'), ring = layer?.firstElementChild;
+    if (!plate || !ring || ring === plate) return;
+    const m = layer.getScreenCTM().inverse(), id = F.uid(layer, 'br'), { L } = drawn;
+    const mask = el('mask', { id, maskUnits: 'userSpaceOnUse', x: 0, y: 0, width: L.w, height: L.h });
+    el('rect', { x: 0, y: 0, width: L.w, height: L.h, fill: INK.white }, mask);
+    for (const n of fig.querySelectorAll('.fk-badge circle')) {
+      if (getComputedStyle(n).visibility === 'hidden') continue;
+      const b = n.getBoundingClientRect(), c = new DOMPoint(b.left + b.width / 2, b.top + b.height / 2).matrixTransform(m);
+      el('circle', { cx: fx(c.x), cy: fx(c.y), r: fx(+n.getAttribute('r') + 2.5), fill: INK.pen }, mask);
+    }
+    layer.append(mask);
+    ring.setAttribute('mask', `url(#${id})`);
+    if (!inKeysPlace(rec)) return;
+    const { x, y, w, lanes } = drawn.cardAt, words = plate.nextElementSibling, at = (k) => +plate.getAttribute(k);
+    words.setAttribute('transform', `translate(${fx(x - at('x'))},${fx(y - at('y'))}) ${words.getAttribute('transform')}`);
+    for (const [k, v] of Object.entries({ x, y, width: w })) plate.setAttribute(k, fx(v));
+    // its leader rises between the molecules to the ring's near side
+    const b = ring.getBBox(), cx = b.x + b.width / 2, cy = b.y + b.height / 2, r = b.width / 2;
+    const lane = lanes.reduce((p, q) => (Math.abs(q - cx) < Math.abs(p - cx) ? q : p)), d = clamp(lane - cx, -0.82 * r, 0.82 * r);
+    const to = ring.tagName === 'circle' ? [cx + d, cy + Math.sqrt(r * r - d * d)] : [clamp(lane, b.x, b.x + b.width), b.y + b.height - (Math.abs(lane - cx) < r - 6 ? 0 : 8)];
+    layer.querySelector('.fk-lead')?.remove();
+    el('path', { d: polyD([[lane, y], to]), class: 'fk-lead' }, layer);
+  }
 
-  function drawClusterCell(p, spec, idx, layout, snap, { aliveOverride = null, skipPins = [] } = {}) {
+  /**
+   * One cancer cell with its pins, on its free sides only (pinPlan). others: the cluster's other cells. busy: the
+   * places [x, y, r] of the cells and drugs that bridge. caps: drugs that hold a pin here and nothing yet at their
+   * other end, drawn where that end is clear of every cell and bridge and (open) in the field.
+   */
+  function drawClusterCell(p, spec, idx, layout, snap, { aliveOverride = null, skipPins = [], others = [], busy = [], open = () => true } = {}) {
     const alive = aliveOverride != null ? aliveOverride : snap.aliveIdx.includes(idx);
-    const isContact = idx === snap.contactIdx;
-    const emph = alive ? 'subject' : 'context';
+    const Z = SIZE[layout];
     const wrap = g(p, { class: 'br-cancer-wrap', 'data-hit': alive ? 'cancer' : 'apoptotic' });
     const cell = F.cancerCell(wrap, {
       x: spec.x, y: spec.y, r: spec.r, seed: spec.seed,
       state: alive ? 'alive' : 'apoptotic',
-      mhc: 0, emph,
+      mhc: 0, emph: alive ? 'subject' : 'context',
     });
     const NS = getNS();
     names.add(wrap, alive ? NS.cancer : NS.apoptotic);
-    if (!alive) return { wrap, cell, alive: false, agPins: [], agBridgePin: null, agBridgePin2: null, gp100Pin: null };
+    if (!alive) return { wrap, cell, alive: false, agPins: [], gp100Pin: null, caps: [] };
 
     const pinG = g(wrap, { class: 'br-cell-pins' });
-    const compact = layout === 'compact';
-    const tablet = layout === 'tablet';
-    const angles = CELL_PIN_ANGLES[idx];
-    const agAngles = compact ? angles.ag.slice(0, 4) : angles.ag;
-    const mhcAngles = compact ? angles.mhc.slice(0, 3) : angles.mhc;
+    const { ag, mhc } = pinsOf(idx, layout), plan = pinPlan(layout)[idx];
+    const clear = (pt, r) => others.every((c) => Math.hypot(pt[0] - c.x, pt[1] - c.y) > c.r + r)
+      && busy.every(([bx, by, br]) => Math.hypot(pt[0] - bx, pt[1] - by) > br + r);
+    const caps = [];
+    const cap = (kind, pin, seat) => {
+      const far = polar(seat[0], seat[1], Z[kind], pin.norm);
+      const mid = polar(seat[0], seat[1], Z[kind] / 2, pin.norm);
+      if (!clear(far, 8) || !clear(mid, 8) || !open(far)) return null;
+      const grp = g(pinG);
+      drugPin(grp, kind, Z, far, seat);
+      caps.push([mid[0], mid[1], Z[kind] / 2]);
+      return grp;
+    };
 
-    const pinLen = compact ? 4.4 : tablet ? 5.2 : 6.0;
-    const agR = compact ? 2.5 : tablet ? 2.9 : 3.3;
-    const mhcR = compact ? 2.2 : tablet ? 2.5 : 2.8;
-    const agPins = [];
-
-    // (a) Surface proteins (always present, even when class I is lost)
-    agAngles.forEach((deg, k) => {
-      const [ex, ey, norm] = cell.edge(deg, 0.3);
-      const pin = F.antigenPin(pinG, { x: ex, y: ey, ang: norm, len: pinLen, r: agR, shape: 'circle' });
-      agPins.push({ deg, norm, k, ...pin });
-      // Cap exposed outer surface proteins with bold engagers (skip pins actively bridged or facing cell #5's zoomed killer)
-      const isBridgedPin = (k === 2 && skipPins.includes('ag')) || (k === 3 && skipPins.includes('ag2'));
-      const crowdedPin = idx === 2 && k === 3;
-      const capThis = snap.mode === 'antibody' && !isBridgedPin && !crowdedPin && (k === 2 || k === 3 || k === 0);
-      if (capThis) {
-        cappedEngager(pinG, {
-          x: pin.tip[0], y: pin.tip[1], ang: norm, kind: 'antibody',
-          len: compact ? 10.5 : tablet ? 12.5 : 14.5,
-          h: compact ? 5.0 : tablet ? 5.6 : 6.4,
-          opacity: isContact ? 0.96 : 0.84,
-        });
-      }
+    // surface proteins, there whether or not class I is
+    const agPins = ag.map((deg, k) => {
+      const [x, y, norm] = cell.edge(deg, 0.3);
+      if (!plan.ag[k]) return null;
+      const pin = { deg, norm, k, cap: null, ...F.antigenPin(pinG, { x, y, ang: norm, len: Z.stalk, r: Z.ag, shape: 'circle' }) };
+      const bridged = (k === 2 && skipPins.includes('ag')) || (k === 3 && skipPins.includes('ag2'));
+      if (snap.mode === 'antibody' && !bridged && k !== 1 && k !== 4) pin.cap = cap('antibody', pin, pin.tip);
+      return pin;
     });
 
-    // (b) MHC class I pins (completely absent when hidden; stepped sand in other-HLA; 1 scarce gp100 diamond + self peptides in A*02:01)
+    // class I: none when the tumour has lost it; one molecule in four shows gp100 (told by its plum and by the cut
+    // that the matching receptor and tebentafusp close on), the rest the cell's other peptides; on another HLA type, only
+    // other peptides (a pale knob each)
     let gp100Pin = null;
     if (snap.class1) {
-      mhcAngles.forEach((deg, k) => {
-        const [ex, ey, norm] = cell.edge(deg, 0.3);
-        if (snap.otherHla) {
-          otherHlaPin(pinG, { x: ex, y: ey, ang: norm, len: pinLen, r: mhcR });
-        } else if (k === 1) {
-          const gp = pepKeyPin(pinG, { x: ex, y: ey, a: norm, len: pinLen + 0.5, kr: compact ? 2.7 : tablet ? 3.2 : 3.6, shape: 'diamond', role: 'hot' });
-          gp100Pin = { deg, norm, ...gp };
-          if (snap.mode === 'tcr' && !skipPins.includes('gp100')) {
-            cappedEngager(pinG, {
-              x: gp.tip[0], y: gp.tip[1], ang: norm, kind: 'tcr',
-              len: compact ? 11 : tablet ? 13 : 15,
-              h: compact ? 5.2 : tablet ? 5.8 : 6.6,
-              opacity: 0.92,
-            });
-          }
-        } else {
-          F.mhcPin(pinG, { x: ex, y: ey, ang: norm, len: pinLen, r: mhcR, role: 'pep' });
+      mhc.forEach((deg, k) => {
+        const [x, y, norm] = cell.edge(deg, 0.3);
+        if (!plan.mhc[k]) return;
+        if (snap.otherHla) otherHlaPin(pinG, { x, y, ang: norm, len: Z.stalk, r: Z.mhc });
+        else if (k !== 1) F.mhcPin(pinG, { x, y, ang: norm, len: Z.stalk, r: Z.mhc, role: 'pep' });
+        else {
+          const pin = F.keyPin(pinG, { x, y, ang: norm, len: Z.stalk, r: Z.key, shape: 'hook', role: GP100 });
+          gp100Pin = { deg, norm, cap: null, ...pin };
+          if (snap.mode === 'tcr' && !skipPins.includes('gp100')) gp100Pin.cap = cap('tcr', gp100Pin, pin.head);
         }
       });
     }
-
-    return {
-      wrap, cell, alive: true, agPins,
-      agBridgePin: agPins[2] || agPins[0],
-      agBridgePin2: agPins[3] || agPins[1],
-      gp100Pin,
-    };
+    return { wrap, cell, alive: true, agPins, gp100Pin, caps };
   }
 
-  function drawFieldSnapshot(p, { cells, layout, box, keepCircles, keepRects, totalT, helpers, snap }) {
+  /** a test for a point well inside the field and off its labels */
+  const openIn = (box, rects) => ([x, y]) => x > box.x + 4 && x < box.x + box.w - 4 && y > box.y + 6 && y < box.y + box.h - 4
+    && !rects.some((k) => x > k.x - 4 && x < k.x + k.w + 4 && y > k.y - 4 && y < k.y + k.h + 4);
+
+  /** the smallest circle (near enough) round circles [x, y, r]: the ring round a close-up's source */
+  function ringRound(parts) {
+    let x = parts.reduce((a, q) => a + q[0], 0) / parts.length, y = parts.reduce((a, q) => a + q[1], 0) / parts.length;
+    const far = () => parts.reduce((b, q) => { const d = Math.hypot(q[0] - x, q[1] - y) + q[2]; return d > b.d ? { d, q } : b; }, { d: 0, q: parts[0] });
+    for (let i = 0, k = 0.5; i < 60; i++, k *= 0.92) { const { q } = far(); x += (q[0] - x) * k * 0.4; y += (q[1] - y) * k * 0.4; }
+    return { x, y, r: far().d };
+  }
+
+  /** The field at rest. of: another field, to draw the same tissue as it was before the drug bridged: every cancer cell
+   *  alive, each killer of the bridges at rest in its place, no drug, the patrol where `of` has it. */
+  function drawFieldSnapshot(p, { cells, layout, box, keepRects, totalT, helpers, snap, of = null }) {
+    if (!of) fieldGround(p, box, cells, layout);
     const grp = g(p, { class: 'br-field' });
     const NS = getNS();
     const compact = layout === 'compact';
-    const tablet = layout === 'tablet';
+    const Z = SIZE[layout];
+    const { sub: subR, t: tR } = Z;
 
-    // Determine which pins are actively bridged on each cell
+    // which pins are bridged on each cell
     const skipByCell = new Map();
-    for (const br of snap.bridges) {
-      const list = skipByCell.get(br.idx) || [];
-      list.push(br.pin);
-      skipByCell.set(br.idx, list);
-    }
+    for (const br of snap.bridges) skipByCell.set(br.idx, [...(skipByCell.get(br.idx) || []), br.pin]);
+    const open = openIn(box, keepRects);
+    const busy = snap.bridges.flatMap((br) => {
+      const c = cells[br.idx], pins = pinsOf(br.idx, layout), gp = br.pin === 'gp100';
+      const deg = gp ? pins.mhc[1] : pins.ag[br.pin === 'ag2' ? 3 : 2], foot = c.r + Z.stalk + 2 * (gp ? Z.key : Z.ag), L = Z[snap.mode];
+      return [[...polar(c.x, c.y, foot + L / 2, deg), L / 2], [...polar(c.x, c.y, foot + L + subR, deg), subR * 1.2]];
+    });
+    const shown = of ? { ...snap, mode: 'before', aliveIdx: cells.map((_, i) => i) } : snap;
+    const drawnCells = cells.map((spec, idx) => drawClusterCell(grp, spec, idx, layout, shown, { skipPins: skipByCell.get(idx) || [], others: cells.filter((c) => c !== spec), busy, open }));
 
-    const drawnCells = cells.map((spec, idx) => drawClusterCell(grp, spec, idx, layout, snap, { skipPins: skipByCell.get(idx) || [] }));
-    const tR = compact ? 8.6 : tablet ? 10.2 : 11.8;
-    const subR = compact ? 10.5 : tablet ? 12.6 : 14.6;
-    const bridgeLen = compact ? 14.5 : tablet ? 17.5 : 20.5;
-    const bridgeH = compact ? 7.2 : tablet ? 8.4 : 9.4;
-
-    const engagedZones = [];
-    let source = null;
-    let matchingPos = null;
-    let topBridgedPos = null;
-    let floaterPos = null;
-
+    const engagedZones = drawnCells.flatMap((c) => c.caps.map(([x, y, r]) => [x, y, r + 2]));
+    let source = null, matchingPos = null, topBridgedPos = null, floaterPos = null, idleMatch = null;
     const c5 = drawnCells[snap.contactIdx];
-    const clusterCenter = compact ? [140, 164] : tablet ? [226, 200] : [236, 282];
+
+    /** the one matching T cell on patrol, away from the contact */
+    const matchOnPatrol = () => {
+      const [x, y] = compact ? [26, 79] : layout === 'tablet' ? [66, 274] : [72, 424];
+      const mw = g(grp, { 'data-hit': 'matchT' });
+      const mt = F.killerT(mw, { x, y, r: tR, state: 'resting', granules: false, emph: 'context', seed: 3 });
+      matchHalo(mt, { compact, pad: compact ? 3 : 4, idle: true });
+      clonePinOn(mw, mt, { ang: -35, r: Z.lock, len: 2.4, emph: 'context' });
+      names.add(mw, NS.matchT);
+      engagedZones.push([x, y, tR + 12]);
+      idleMatch = [x, y];
+    };
+
+    /** where a killer with no bridge stands: off the pins of every cancer cell (the ones that die are whole here) and off its fellows */
+    const standOff = (x, y) => {
+      const near = [...cells.map((c) => [c.x, c.y, c.r + Z.stalk + 2 * Z.ag + 9]), ...of.clear.bys.map((b) => [b.x, b.y, tR + 3])];
+      for (let i = 0; i < 40; i++) {
+        for (const [nx, ny, nr] of near) {
+          const d = Math.hypot(x - nx, y - ny) || 1, lack = nr + subR - d;
+          if (lack > 0) { x += ((x - nx) / d) * lack * 0.5; y += ((y - ny) / d) * lack * 0.5; }
+        }
+      }
+      return [x, y];
+    };
 
     if (snap.mode === 'none') {
-      if (snap.class1 && c5.gp100Pin) {
-        const [gx, gy] = c5.gp100Pin.tip;
-        const norm = c5.gp100Pin.norm;
-        const [tx, ty] = polar(gx, gy, subR + (compact ? 6.5 : 9), norm);
-        const mw = g(grp, { 'data-hit': 'matchT' });
-        matchHalo(mw, tx, ty, subR, { compact, pad: compact ? 4.8 : 5.8 });
-        const mt = F.killerT(mw, { x: tx, y: ty, r: subR, state: 'activated', polarity: norm + 180, granules: true, emph: 'subject', seed: 3 });
-        tcrLock(mw, mt, { ang: norm + 180, shape: 'diamond', kr: compact ? 3.2 : 4.2, stalk: compact ? 2.4 : 3.5 });
-        const recR = compact ? 7 : 10, chipR = compact ? 4.8 : 6.2;
-        F.recognition(mw, { x: gx, y: gy, r: recR, line: 'cd8', chip: true, chipR, ang: -65 });
-        names.add(mw, NS.matchT);
-        engagedZones.push([tx, ty, subR + 12]);
-        matchingPos = [tx, ty, subR];
-        // The close-up's source ring encloses the whole contact (the matching cell in its gold halo, the
-        // recognition ring and its plus chip), so the rings nest instead of crossing.
-        const parts = [
-          [tx, ty, subR + (compact ? 4.8 : 5.8) + 1.5],
-          [gx, gy, recR + 1],
-          [...polar(gx, gy, recR + chipR + 4, -65), chipR + 1],
-        ];
-        const x0 = Math.min(...parts.map((q) => q[0] - q[2])), x1 = Math.max(...parts.map((q) => q[0] + q[2]));
-        const y0 = Math.min(...parts.map((q) => q[1] - q[2])), y1 = Math.max(...parts.map((q) => q[1] + q[2]));
-        const scx = (x0 + x1) / 2, scy = (y0 + y1) / 2;
-        source = { x: scx, y: scy, r: Math.max(...parts.map((q) => Math.hypot(q[0] - scx, q[1] - scy) + q[2])) + 3 };
-      } else {
-        const [ex, ey, norm] = c5.cell.edge(14, 0);
-        const [tx, ty] = polar(ex, ey, subR + (compact ? 15 : 24), norm);
-        const mw = g(grp, { 'data-hit': 'matchT' });
-        matchHalo(mw, tx, ty, subR, { compact });
-        const mt = F.killerT(mw, { x: tx, y: ty, r: subR, state: 'resting', granules: true, emph: 'subject', seed: 3 });
-        tcrLock(mw, mt, { ang: norm + 180, shape: 'diamond', kr: compact ? 3.2 : 4.2, stalk: compact ? 2.4 : 3.5 });
-        names.add(mw, NS.matchT);
-        engagedZones.push([tx, ty, subR + 14]);
-        matchingPos = [tx, ty, subR];
-        source = { x: (ex + tx) / 2, y: (ey + ty) / 2, r: compact ? 17 : tablet ? 20 : 24 };
-      }
+      const mw = g(grp, { 'data-hit': 'matchT' });
+      const pin = c5.gp100Pin, lock = { r: Z.key, len: 2.6 };
+      const [ex, ey, norm] = pin ? [...pin.head, pin.norm] : c5.cell.edge(14, 0);
+      // seated: the socket closes on gp100's knob; with no class I it hangs open, well off the bare membrane
+      const off = lock.len - 0.5 + 2.6 * lock.r + (pin ? 0 : compact ? 11 : 20);
+      const drawAt = ([x, y]) => F.killerT(mw, { x, y, r: subR, emph: 'subject', seed: 3, ...(pin ? { state: 'activated', polarity: norm + 180, granules: true } : AT_REST) });
+      const probe = drawAt([ex, ey]), front = probe.edge(norm + 180, 0);   // how far its front lies from its middle
+      probe.grp.remove();
+      const [tx, ty] = polar(ex, ey, off + Math.hypot(front[0] - ex, front[1] - ey), norm);
+      const mt = drawAt([tx, ty]);
+      matchHalo(mt, { compact, pad: Z.halo });
+      clonePinOn(mw, mt, { ang: norm + 180, ...lock, floor: !pin });
+      const rimAt = (deg) => mt.edge(deg, Z.halo).slice(0, 2);
+      const parts = [[tx, ty, subR + Z.halo + 1.5], ...(pin ? [-40, 0, 40].map((a) => [...rimAt(norm + a), 1.5]) : [])];
+      if (pin) {
+        const [px, py, pr] = contactPlus(mw, ex, ey, norm, Z, compact);
+        parts.push([ex, ey, Z.key * 2], [px, py, pr + 1]);
+      } else parts.push([ex, ey, 2]);
+      names.add(mw, NS.matchT);
+      engagedZones.push([tx, ty, subR + 14]);
+      matchingPos = rimAt;
+      source = ringRound(parts);
+      source.r += 3;
     } else if (snap.bridges.length > 0) {
-      snap.bridges.forEach((br, bi) => {
+      snap.bridges.forEach((br) => {
         const dc = drawnCells[br.idx];
-        if (!dc.alive) return;
-        const targetPin = br.pin === 'gp100' ? dc.gp100Pin : (br.pin === 'ag2' ? dc.agBridgePin2 : dc.agBridgePin);
-        if (!targetPin) return;
-        const [px, py] = targetPin.tip;
-        // The bridge leaves its pin along the pin's normal. On the phone, a killer that would reach the
-        // close-up box below the field (cell 7's downward gp100 pin) swings its arm toward the side.
-        let norm = targetPin.norm;
-        if (compact) {
-          const yMax = 264 - 7 - subR * 1.25;   // magnifier top (mgY) less a margin and the cell's reach
-          const side = Math.cos(norm * D2R) < 0 ? 1 : -1;
-          for (let k = 0; k < 16 && py + Math.sin(norm * D2R) * (bridgeLen + subR * 1.04) > yMax; k++) norm += side * 3;
-        }
-        const [bx, by] = polar(px, py, bridgeLen, norm);
-        const [tx, ty] = polar(bx, by, subR * 1.04, norm);
+        const pin = br.pin === 'gp100' ? dc.gp100Pin : dc.agPins[br.pin === 'ag2' ? 3 : 2];
+        if (!dc.alive || !pin) return;
+        const seat = br.pin === 'gp100' ? pin.head : pin.tip, norm = pin.norm;
+        let [tx, ty] = polar(seat[0], seat[1], Z[snap.mode] + subR * 1.06, norm);
+        if (of) [tx, ty] = standOff(tx, ty);
         const kw = g(grp, { 'data-hit': 'cd8' });
-        const kt = F.killerT(kw, { x: tx, y: ty, r: subR, state: 'activated', polarity: norm + 180, granules: true, emph: 'subject', seed: br.seed });
-        // Clear non-matching TCR lock turned away from the bridge toward open space
-        const lockSide = br.primary ? 52 : (bi % 2 ? -52 : 52);
-        tcrLock(kw, kt, { ang: norm + 180 + lockSide, shape: br.key, kr: compact ? 3.0 : 3.9, stalk: 2.6, opacity: 0.82 });
+        const kt = F.killerT(kw, { x: tx, y: ty, r: subR, emph: 'subject', seed: br.seed, ...(of ? AT_REST : { state: 'activated', polarity: norm + 180, granules: true }) });
+        // its own receptor, cut for another peptide, hangs free beside the bridge
+        const own = clonePinOn(kw, kt, { ang: norm + 180 + ((layout !== 'desktop' && br.sideBelow) || br.side || 1) * 74, r: Z.lock, len: 2.4, shape: br.key, own: true });
         names.add(kw, NS.cd8);
-        const [teX, teY] = kt.edge(norm + 180, 0);
-        const bgWrap = g(grp, { 'data-hit': snap.mode === 'antibody' ? 'abEngager' : 'tcrEngager' });
-        if (snap.mode === 'antibody') F.engagerBridge(bgWrap, { x1: teX, y1: teY, x2: px, y2: py, h: bridgeH });
-        else tebentafuspBridge(bgWrap, { x1: teX, y1: teY, x2: px, y2: py, h: bridgeH });
-        names.add(bgWrap, snap.mode === 'antibody' ? NS.abEngager : NS.tcrEngager);
-        engagedZones.push([tx, ty, subR + 12]);
-        if (br.idx === 2) topBridgedPos = [tx, ty, subR];
+        const edge = kt.edge(norm + 180, 0);
+        if (!of) {
+          const bw = g(grp, { 'data-hit': snap.mode === 'antibody' ? 'abEngager' : 'tcrEngager' });
+          drugPin(bw, snap.mode, Z, edge, seat);
+          names.add(bw, snap.mode === 'antibody' ? NS.abEngager : NS.tcrEngager);
+        }
+        engagedZones.push([tx, ty, subR * 1.2 + 8], [(edge[0] + seat[0]) / 2, (edge[1] + seat[1]) / 2, 12]);
+        engagedZones.push([...own.seat, Z.lock * 1.7 + 2]);
+        if (br.idx === 2) topBridgedPos = (deg) => kt.edge(deg, 0).slice(0, 2);
         if (br.primary) {
-          source = { x: (px + teX) / 2, y: (py + teY) / 2, r: compact ? 17 : tablet ? 20 : 24 };
+          source = ringRound([[tx, ty, subR * 1.2], [...polar(tx, ty, subR * 1.36, norm), 1], [...polar(seat[0], seat[1], -9, norm), 2]]);
+          source.r += 2;
         }
       });
-      // The 1 matching killer T cell still patrols in the crowd (lower-left, context emphasis)
-      const [mx, my] = compact ? [42, 224] : tablet ? [72, 274] : [88, 418];
-      const mw = g(grp, { 'data-hit': 'matchT' });
-      matchHalo(mw, mx, my, tR, { compact, opacity: 0.95 });
-      const mt = F.killerT(mw, { x: mx, y: my, r: tR, state: 'resting', granules: false, emph: 'context', seed: 3 });
-      tcrLock(mw, mt, { ang: -35, shape: 'diamond', kr: compact ? 2.6 : 3.3, stalk: 2.3, opacity: 0.72 });
-      names.add(mw, NS.matchT);
-      engagedZones.push([mx, my, tR + 10]);
-      matchingPos = [mx, my, tR];
+      matchOnPatrol();
     } else {
-      // Unbound tebentafusp (tcr-other-hla or tcr-class1-lost)
-      const [ex, ey, norm] = c5.cell.edge(14, 0);
-      const [tx, ty] = polar(ex, ey, subR + (compact ? 15 : 24), norm);
+      // tebentafusp with nothing to hold: loose among the cells, one of them in the gap that the close-up shows
+      const [ex, ey, norm] = c5.cell.edge(UNBOUND_AT, 0);
+      const gap = Z.tcr * 1.42;
+      const [tx, ty] = polar(ex, ey, subR + gap, norm);
       const pw = g(grp, { 'data-hit': 'cd8' });
-      const pt = F.killerT(pw, { x: tx, y: ty, r: subR, state: 'resting', granules: true, emph: 'context', seed: 21 });
-      tcrLock(pw, pt, { ang: norm + 180 + 36, shape: 'triangle', kr: compact ? 2.8 : 3.6, stalk: 2.5, opacity: 0.72 });
+      const pt = F.killerT(pw, { x: tx, y: ty, r: subR, emph: 'subject', seed: 21, ...AT_REST });
+      clonePinOn(pw, pt, { ang: norm + 180 + 74, r: Z.lock, len: 2.4, shape: 'finger', own: true });
       names.add(pw, NS.cd8);
-      engagedZones.push([tx, ty, subR + 14]);
-      source = { x: (ex + tx) / 2, y: (ey + ty) / 2, r: compact ? 17 : tablet ? 20 : 24 };
-
-      const floaters = compact
-        ? [[242, 108, -34], [244, 158, 18], [234, 212, 54], [52, 114, -120]]
-        : tablet
-          ? [[362, 134, -28], [374, 198, 22], [352, 274, 48], [108, 148, -110]]
-          : [[368, 168, -32], [380, 248, 22], [354, 362, 48], [126, 178, -110], [234, 428, 72]];
-      floaterPos = [floaters[0][0], floaters[0][1]];
-      for (const [fx0, fy0, ang] of floaters) {
+      engagedZones.push([tx, ty, subR + 10]);
+      const inGap = polar(ex, ey, gap * 0.64, norm);
+      source = ringRound([[tx, ty, subR + 1], [ex, ey, 6]]);
+      source.r += 2;
+      const floaters = [
+        [...inGap, norm - 82],
+        ...(compact ? [[252, 112, -34], [262, 226, 64], [40, 196, -120]]
+          : layout === 'tablet' ? [[352, 130, -28], [378, 296, 48], [92, 132, -112]]
+            : [[362, 160, -32], [354, 400, 52], [104, 176, -112], [220, 440, 76]]),
+      ];
+      floaterPos = polar(floaters[1][0], floaters[1][1], Z.tcr * 0.54, floaters[1][2]);
+      for (const [x, y, ang] of floaters) {
         const fw = g(grp, { 'data-hit': 'tcrEngager' });
-        cappedEngager(fw, { x: fx0, y: fy0, ang, kind: 'tcr', len: compact ? 11.5 : 15.5, h: compact ? 5.2 : 6.6, opacity: 0.94 });
+        const L = Z.tcr * 0.92, a = polar(x, y, L * 0.58, ang), b = polar(x, y, -L * 0.42, ang);
+        drugPin(fw, 'tcr', Z, a, b, true);
         names.add(fw, NS.tcrEngager);
-        engagedZones.push([fx0, fy0, 16]);
+        engagedZones.push([x, y, L * 0.6 + 2]);
       }
-      const [mx, my] = compact ? [42, 224] : tablet ? [72, 274] : [88, 418];
-      const mw = g(grp, { 'data-hit': 'matchT' });
-      matchHalo(mw, mx, my, tR, { compact, opacity: 0.95 });
-      const mt = F.killerT(mw, { x: mx, y: my, r: tR, state: 'resting', granules: false, emph: 'context', seed: 3 });
-      tcrLock(mw, mt, { ang: -35, shape: 'diamond', kr: compact ? 2.6 : 3.3, stalk: 2.3, opacity: 0.72 });
-      names.add(mw, NS.matchT);
-      engagedZones.push([mx, my, tR + 10]);
-      matchingPos = [mx, my, tR];
+      matchOnPatrol();
     }
 
-    // Patrolling bystander T cells: radial emphasis (context near tumor, faint outer margin);
-    // clean kit glyphs with NO tiny yellow crumbs (Judge Flaw #5 & SHOULD-FIX 5 symmetry!)
-    const usedT = snap.mode === 'none' ? 1 : (snap.bridges.length || 1) + 1;
-    const bystanders = placeBystanders({
-      count: Math.max(0, totalT - usedT),
-      helpers,
-      box,
-      cells,
-      keepCircles: [...engagedZones, ...keepCircles],
-      keepRects,
-      minDist: compact ? 23 : tablet ? 30 : 37,
-      r: tR,
-      seed: (compact ? 409 : tablet ? 613 : 904) + (state.seed - 1) * 97,
+    // T cells on patrol: quiet beside the contact, fainter toward the field's edge; no two alike
+    const cx = cells.reduce((a, c) => a + c.x, 0) / cells.length, cy = cells.reduce((a, c) => a + c.y, 0) / cells.length;
+    const used = snap.mode === 'none' ? 1 : (snap.bridges.length || 1) + 1;
+    const minDist = 2 * tR + (compact ? 3 : 4), reach = Math.max(15, Z.stalk + 2.3 * Z.key + 3.5);
+    const spots = of ? of.clear.bys : placeBystanders({
+      count: Math.max(0, totalT - used), helpers, box, cells,
+      keepCircles: [...engagedZones, [source.x, source.y, source.r]],
+      keepRects, minDist, r: tR, reach,
+      seed: (compact ? 409 : layout === 'tablet' ? 613 : 904) + (state.seed - 1) * 97,
     });
-
     const bgG = g(grp, { class: 'br-bystanders' });
-    const bys = [];
-    for (const b of bystanders) {
-      const dist = Math.hypot(b.x - clusterCenter[0], b.y - clusterCenter[1]);
-      const near = dist < (compact ? 104 : tablet ? 148 : 186);
-      const em = near ? 'context' : 'faint';
+    const bys = spots.map((b, i) => {
+      const emph = Math.hypot(b.x - cx, b.y - cy) < (compact ? 104 : layout === 'tablet' ? 148 : 186) ? 'context' : 'faint';
       const bw = g(bgG, { 'data-hit': b.kind });
-      if (b.kind === 'cd4') {
-        F.helperT(bw, { x: b.x, y: b.y, r: tR, state: 'resting', emph: em });
-        names.add(bw, NS.cd4);
-      } else {
-        F.killerT(bw, { x: b.x, y: b.y, r: tR, state: 'resting', granules: false, emph: em });
-        names.add(bw, NS.cd8);
-      }
-      bys.push({ x: b.x, y: b.y, x0: b.x, y0: b.y, grp: bw });
-    }
+      const o = { x: b.x, y: b.y, r: tR * [0.92, 1, 1.07][i % 3], seed: 1 + ((i * 5) % 7), state: 'resting', emph };
+      if (b.kind === 'cd4') F.helperT(bw, o); else F.killerT(bw, { ...o, granules: false });
+      names.add(bw, b.kind === 'cd4' ? NS.cd4 : NS.cd8);
+      return { kind: b.kind, x: b.x, y: b.y, x0: b.x, y0: b.y, grp: bw };
+    });
     // what clearZoomLines() needs to move a bystander off the close-up's zoom lines
-    const clear = { bys, tR, box, keepRects, cells, zones: [...engagedZones, ...keepCircles], minDist: compact ? 23 : tablet ? 30 : 37 };
+    const clear = { bys, tR, box, keepRects, cells, zones: engagedZones, minDist, reach };
 
-    return { grp, drawnCells, source, matchingPos, topBridgedPos, floaterPos, box, keepRects, tR, subR, bridgeLen, bridgeH, totalT, helpers, clear };
+    return { grp, drawnCells, source, matchingPos, topBridgedPos, floaterPos, idleMatch, box, keepRects, tR, subR, totalT, helpers, clear };
   }
 
   /**
-   * The close-up's zoom lines (segs: [[a, b], ...]) and its source ring must not run through a bystander:
+   * The close-up's zoom lines, the field labels' leaders (segs: [[a, b], ...]) and the source ring must not run through a bystander:
    * each one they cross moves to the nearest clear spot (off the lines and ring, clear of cells, labels,
    * the engaged contacts and the other bystanders, inside the field). No cell is removed.
    */
@@ -952,21 +905,23 @@ export default async function mount(fig, ctx) {
     };
     const onLine = (x, y) => segs.some((s) => segDist(x, y, s) < need)
       || (ring && Math.abs(Math.hypot(x - ring.x, y - ring.y) - ring.r) < need);
-    const blocked = (x, y, self) => {
+    const blocked = (x, y, self, apart) => {
       if (x < box.x + tR || x > box.x + box.w - tR || y < box.y + tR || y > box.y + box.h - tR) return true;
       if (onLine(x, y) || (ring && Math.hypot(x - ring.x, y - ring.y) < ring.r)) return true;
-      if (C.cells.some((c) => Math.hypot(x - c.x, y - c.y) < c.r + tR + 6)) return true;
-      if (C.zones.some(([zx, zy, zr]) => Math.hypot(x - zx, y - zy) < zr)) return true;
+      if (C.cells.some((c) => Math.hypot(x - c.x, y - c.y) < c.r + tR + C.reach)) return true;
+      if (C.zones.some(([zx, zy, zr]) => Math.hypot(x - zx, y - zy) < zr + tR - 3)) return true;
       if (C.keepRects.some((k) => x > k.x - tR - 2 && x < k.x + k.w + tR + 2 && y > k.y - tR - 2 && y < k.y + k.h + tR + 2)) return true;
-      return bys.some((o) => o !== self && Math.hypot(x - o.x, y - o.y) < C.minDist * 0.8);
+      return bys.some((o) => o !== self && Math.hypot(x - o.x, y - o.y) < C.minDist * apart);
     };
     for (const b of bys) {
       if (!onLine(b.x, b.y)) continue;
       let to = null;
-      for (let d = 3; d <= 44 && !to; d += 1.5) {
-        for (let k = 0; k < 24; k++) {
-          const x = b.x + Math.cos(k * 15 * D2R) * d, y = b.y + Math.sin(k * 15 * D2R) * d;
-          if (!blocked(x, y, b)) { to = [x, y]; break; }
+      for (const apart of [0.92, 0.8]) {   // clear of its fellows; where there is no such place, close against one
+        for (let d = 3; d <= 80 && !to; d += 1.5) {
+          for (let k = 0; k < 24; k++) {
+            const x = b.x + Math.cos(k * 15 * D2R) * d, y = b.y + Math.sin(k * 15 * D2R) * d;
+            if (!blocked(x, y, b, apart)) { to = [x, y]; break; }
+          }
         }
       }
       if (!to) continue;
@@ -975,201 +930,227 @@ export default async function mount(fig, ctx) {
     }
   }
 
-  // ==================================================================== molecular synapse inside loupe / magnifier
-  function drawSynapseContent(inner, { s, halfW, halfH, layout, snap }) {
+  // ==================================================================== the close-up, at molecular scale
+  /** Draws the contact into a lens or a window centred on (0, 0). R: a lens's radius; halfW, halfH: a window's; drop: how far
+   *  under its middle the cleft lies, to leave the T cell room for an open granule. What the returned places are in: a
+   *  frame about the middle of the cleft. */
+  function drawSynapseContent(inner, { s, R = null, halfW = R, halfH = R, drop, layout, snap }) {
     const NS = getNS();
-    const isCompact = layout === 'compact';
-    const gapNm = 18.6;
-    const th = SYN.th * s;
-    const yTf = -(gapNm * s) / 2;
-    const yBf = (gapNm * s) / 2;
-    const yT = yTf - th / 2;
-    const yB = yBf + th / 2;
-    const yChip = yT - th / 2 - (isCompact ? 2.55 * s : 2.9 * s);
+    const compact = layout === 'compact', desk = layout === 'desktop';
+    inner = g(inner, { transform: `translate(0,${drop})` });
+    const G = F.contactGround(inner, {
+      box: [-halfW, -halfH - drop, halfW, halfH - drop], y: 0, s, over: 2, ...(R ? { round: R } : {}),
+      top: { entity: 'cd8', emph: 'context' }, bottom: { entity: 'cancer', emph: 'context' },
+    });
+    const { yTf, yBf } = G;
+    const inside = yTf - SYN.th * s;                    // the inner face of the T cell's membrane
+    const bound = snap.signalOn;
+    const xMhc = PLACE.mhc * s, xAg = PLACE.ag * s, xTcr = snap.mode === 'none' ? xMhc : PLACE.tcr * s;
+    const sacG = g(null, { 'data-hit': 'signal' });     // the open granule, over the T cell's membrane and under its molecules
+    G.top.grp.after(sacG);
 
-    // Cytoplasm washes (fk-ground)
-    el('rect', { x: -halfW - 10, y: -halfH - 10, width: (halfW + 10) * 2, height: halfH + 10 + yT - th / 2, fill: tone('cd8', 'context').wash, class: 'fk-ground' }, inner);
-    el('rect', { x: -halfW - 10, y: yB + th / 2, width: (halfW + 10) * 2, height: halfH + 10 - (yB + th / 2), fill: tone('cancer', 'context').wash, class: 'fk-ground' }, inner);
-
-    // Bilayer membranes
-    F.membrane(inner, -halfW - 10, halfW + 10, yT, th, membraneTone('cd8', 'context'));
-    F.membrane(inner, -halfW - 10, halfW + 10, yB, th, membraneTone('cancer', 'context'));
-
-    const xMhc = isCompact ? -60 : layout === 'tablet' ? -48 : -58;
-    const xAg = isCompact ? 60 : layout === 'tablet' ? 48 : 58;
-    const xTcr = snap.mode === 'none' ? xMhc : 0;
-
-    // Cancer membrane molecules (fixed x across every state)
-    const mhcEmph = snap.mode === 'antibody' ? 'context' : 'subject';
-    const agEmph = snap.mode === 'antibody' ? 'subject' : 'context';
-
-    let mhcObj = null;
-    if (snap.class1) {
-      const mhcW = g(inner, { 'data-hit': 'mhc' });
-      mhcObj = snap.otherHla
-        ? mhc1OtherHla(mhcW, { x: xMhc, y: yBf, s, dir: -1, emph: mhcEmph })
-        : mhc1Gp100(mhcW, { x: xMhc, y: yBf, s, dir: -1, emph: mhcEmph });
-      names.add(mhcW, NS.mhc);
+    // on the cancer cell, the same places in every state; class I that is lost leaves its dashed outline
+    const mhcW = g(inner, { 'data-hit': 'mhc' });
+    const o = { x: xMhc, y: yBf, s, dir: -1 };
+    const held = { ...o, labels: false, peptide: 'self', ...(snap.otherHla ? { allele: 'other', form: 'self3', peptideRole: OTHER_PEPTIDE } : { form: 'self1', peptideRole: GP100 }) };
+    const mhcObj = snap.class1 ? F.mhc1(mhcW, { ...held, emph: snap.mode === 'antibody' ? 'context' : 'subject' }) : F.mhc1(mhcW, { ...o, absent: true });
+    if (snap.class1 && snap.mode === 'antibody') {   // the molecule stands back; its peptide keeps its colour
+      const spare = g(mhcW);
+      mhcObj.pep.replaceWith(F.mhc1(spare, held).pep);
+      spare.remove();
     }
+    if (snap.class1) names.add(mhcW, NS.mhc);
     const agW = g(inner, { 'data-hit': 'antigen' });
-    const agObj = F.antigen(agW, { x: xAg, y: yBf, s, dir: -1, shape: 'circle', emph: agEmph });
+    const agObj = F.antigen(agW, { x: xAg, y: yBf, s, dir: -1, shape: 'circle', labels: false, emph: snap.mode === 'antibody' ? 'subject' : 'context' });
     names.add(agW, NS.antigen);
 
-    // T-cell membrane molecules: TCR (lift = 0!) + CD3
-    const activeCd3 = snap.mode === 'antibody' ? 'right'
-      : (snap.mode === 'tcr' && snap.class1 && !snap.otherHla ? 'left' : null);
-
-    const primaryKey = snap.bridges.find((b) => b.primary)?.key || 'triangle';
-    const tcrObj = tcrWithCd3(inner, {
-      x: xTcr, y: yTf, s, dir: 1,
-      tcrEmph: snap.mode === 'none' ? 'subject' : 'context',
-      activeCd3,
-      keyShape: snap.mode === 'none' ? 'diamond' : primaryKey,
+    // on the T cell: its receptor, and the CD3 that a drug takes hold of
+    const tcrObj = receptorComplex(inner, {
+      x: xTcr, y: yTf, s, own: snap.mode !== 'none',
+      lit: snap.mode === 'antibody' ? 'right' : snap.mode === 'tcr' && bound ? 'left' : null,
     });
-    names.add(tcrObj.tcrG, NS.tcr);
-    names.add(tcrObj.cd3Left, NS.cd3);
-    names.add(tcrObj.cd3Right, NS.cd3);
+    names.add(tcrObj.outer, NS.tcr);
+    names.add(tcrObj.cd3, NS.cd3);
+    if (tcrObj.lit) names.add(tcrObj.lit, NS.cd3);
 
-    // Exact bridging endpoints (also used by hands-on drag for SHOULD-FIX 4!)
-    const abEndpoints = {
-      top: [tcrObj.at.cd3RFace[0], tcrObj.at.cd3RFace[1] - 1],
-      bot: [agObj.at.face[0], agObj.at.face[1] + 1.5],
-    };
-    const tcrEndpoints = mhcObj ? {
-      top: [tcrObj.at.cd3LFace[0], tcrObj.at.cd3LFace[1] - 1],
-      bot: [mhcObj.at.top[0], mhcObj.at.top[1] + 0.5],
-    } : {
-      top: [tcrObj.at.cd3LFace[0], tcrObj.at.cd3LFace[1] - 1],
-      bot: [xMhc, yBf - 7.8 * s],
-    };
-
-    // Active bridge / recognition in the cleft
+    // what lies in the cleft
     const bridgeG = g(inner, { class: 'br-syn-bridge' });
-    let bridgeObj = null;
-
-    if (snap.mode === 'none') {
-      if (snap.class1 && mhcObj) {
-        F.recognition(bridgeG, { x: xMhc, y: mhcObj.at.top[1] - 1, r: 2.35 * s, line: 'cd8', lw: 1.7, chip: false });
-      }
-    } else if (snap.mode === 'antibody') {
-      const bw = g(bridgeG, { 'data-hit': 'abEngager' });
-      bridgeObj = F.engager(bw, { top: abEndpoints.top, bot: abEndpoints.bot, s });
-      names.add(bw, NS.abEngager);
-    } else if (snap.mode === 'tcr') {
-      const bw = g(bridgeG, { 'data-hit': 'tcrEngager' });
-      if (snap.class1 && !snap.otherHla && mhcObj) {
-        bridgeObj = tebentafuspMol(bw, { top: tcrEndpoints.top, bot: tcrEndpoints.bot, s, tilt: 0 });
-      } else if (snap.otherHla && mhcObj) {
-        // Clearly detached from BOTH left CD3 and the stepped Other HLA ridge, tilted away into open cleft
-        const halfL = 3.55 * s;
-        const mx = xMhc - 0.2 * s;
-        const my = -3.65 * s;
-        bridgeObj = tebentafuspMol(bw, { top: [mx, my - halfL], bot: [mx, my + halfL], s, tilt: -24 });
-      } else {
-        // Bare membrane (class I lost): floating clearly detached & tilted away from left CD3 in open cleft
-        const halfL = 3.55 * s;
-        const mx = xMhc - 0.2 * s;
-        const my = -3.4 * s;
-        bridgeObj = tebentafuspMol(bw, { top: [mx, my - halfL], bot: [mx, my + halfL], s, tilt: -24 });
-      }
-      names.add(bw, NS.tcrEngager);
+    let drugRim = null, drugG = null;
+    if (snap.mode !== 'none') {
+      const K = DRUG[snap.mode], pose = poseAt(bound ? K.at : K.loose, s);
+      drugG = g(bridgeG, { 'data-hit': snap.mode === 'antibody' ? 'abEngager' : 'tcrEngager', transform: `translate(${fx(pose.x)},${fx(pose.y)})${pose.r ? ` rotate(${fx(pose.r)})` : ''}` });
+      drugRim = pointIn(pose, drugPiece(drugG, snap.mode, s).rim);
+      names.add(drugG, snap.mode === 'antibody' ? NS.abEngager : NS.tcrEngager);
     }
 
-    // Intracellular kill signal (+) chip centered over CD3ζζ (x = xTcr: biological & prevents label jumping!)
-    const signalG = g(inner, { class: 'br-syn-signal', 'data-hit': 'signal' });
-    const chipX = xTcr;
-    const chipR = isCompact ? 8.0 : layout === 'tablet' ? 9.2 : 10.6;
-    F.chip(signalG, { x: chipX, y: yChip, r: chipR, sign: 1, state: snap.signalOn ? 'on' : 'off' });
-
-    if (snap.signalOn) {
-      const gBaseX = snap.mode === 'antibody' ? xAg - 8 : (snap.mode === 'tcr' ? xMhc + 6 : xMhc + 26);
-      const gY = yT - th / 2 - 1;
-      const gr = isCompact ? 4.8 : layout === 'tablet' ? 5.6 : 6.6;
-      F.granule(signalG, { x: gBaseX, y: gY, r: gr, docked: true, dir: 1 });
-      F.granule(signalG, { x: gBaseX + gr * 2.4, y: gY - gr * 1.3, r: gr * 0.82, docked: false });
-      if (!isCompact) F.granule(signalG, { x: gBaseX - gr * 2.4, y: gY - gr * 1.15, r: gr * 0.78, docked: false });
+    // inside the T cell: the signal at the ends of the receptor's zeta tails, on or off, and with it the open granule on
+    // the side that the drug leaves free
+    const onG = g(inner, { class: 'br-syn-signal', 'data-hit': 'signal' }), offG = g(inner, { class: 'br-syn-signal', 'data-hit': 'signal' });
+    const chipR = desk ? 10.6 : 8, chipX = xTcr, yChip = inside - (desk ? 1.3 * s + chipR + 2 : chipR + 1.5);
+    el('circle', { cx: fx(chipX), cy: fx(yChip), r: chipR, fill: tone('cd8').wash }, offG);
+    F.chip(offG, { x: chipX, y: yChip, r: chipR, sign: 1, state: 'off' });
+    names.add(offG, NS.noSignal);
+    let sac = null;
+    if (bound) {
+      F.chip(onG, { x: chipX, y: yChip, r: chipR, sign: 1, state: 'on' });
+      names.add(onG, NS.signal);
+      // keep: the whole membrane lies under it, for when the drug is out and the granule is not there. It is what the
+      // bridge brings about, so it is a step quieter than the bridge
+      sac = F.fusedGranule(sacG, { band: G.top, keep: true, emph: 0.62, x: (snap.mode === 'antibody' ? -10.1 : 11.8) * s, rx: 2.4 * s, ry: 1.5 * s, neck: 0, held: 6, s: 0.22 * s, run: (snap.mode === 'antibody' ? 7 : 7.6) * s, spread: 1.6 * s });
+      names.add(sac.inside, NS.signal);
     }
-    names.add(signalG, NS.signal);
 
-    return {
-      yTf, yBf, yT, yB, yChip, xMhc, xAg, xTcr, chipX, chipR,
-      mhcObj, agObj, tcrObj, bridgeG, bridgeObj, signalG,
-      abEndpoints, tcrEndpoints,
+    const agRim = [xAg + 1.34 * s, yBf - 3.5 * s];
+    const syn = { s, yTf, yBf, inside, yChip, xMhc, xAg, xTcr, chipX, chipR, mhcObj, agObj, tcrObj, bridgeG, drugG, drugRim, agRim, sac, whenOn: [onG, sacG], whenOff: [offG] };
+    /** the signal, and all that holds only while the drug does (whenOn), or only while it does not (whenOff) */
+    syn.setOn = (on) => {
+      for (const n of syn.whenOn) n.setAttribute('visibility', on ? 'visible' : 'hidden');
+      for (const n of syn.whenOff) n.setAttribute('visibility', on ? 'hidden' : 'visible');
+      tcrObj.lit?.setAttribute('visibility', on ? 'visible' : 'hidden');
     };
+    return syn;
   }
 
-  // ==================================================================== count readout + 8-tile tally
+  /** The signal's name beside its chip, on the side the granule leaves free, for the signal on and off. The words stand in the
+   *  T cell's cytoplasm. map: from the close-up's frame to the stage */
+  function signalLabels(parent, map, syn, snap, { desk = false } = {}) {
+    const left = snap.mode === 'tcr', [x, y] = map(syn.chipX + (left ? -1 : 1) * (syn.chipR + (desk ? 9 : 6) + (left ? 5 : 0)), syn.yChip);   // the receptor's tails curl out to the left
+    const at = { x, y: y + 4.5, anchor: left ? 'end' : null };
+    const say = (bound) => (desk
+      ? F.label(parent, { ...at, y: y - (bound && snap.mode !== 'none' ? 21 : 6), name: bound ? 'Kill signal (+)' : 'No kill signal',
+        gloss: bound ? [...(snap.mode === 'none' ? [] : ['via CD3; bypasses TCR']), 'a granule opens'] : [snap.mode === 'none' ? 'no binding' : 'no bridge formed'],
+        fill: bound ? ROLE.go.text : INK.type2 }).grp
+      : F.text(parent, at.x, at.y, bound ? 'Kill signal (+)' : 'No kill signal', 'fk-gloss', { anchor: at.anchor, fill: bound ? ROLE.go.text : INK.type2 }));
+    if (snap.signalOn) syn.whenOn.push(say(true));
+    if (!snap.signalOn || snap.mode !== 'none') syn.whenOff.push(say(false));
+    syn.setOn(snap.signalOn);
+  }
+
+  /** perforin and granzymes, each named beside one of those that have left the granule, on the side away from the bridge */
+  function looseLabels(parent, map, syn, snap) {
+    const items = syn.sac?.loose?.items || [], left = snap.mode === 'antibody', xs = items.map((q) => q.x), x = (left ? Math.min(...xs) : Math.max(...xs)) + (left ? -1 : 1) * 1.5 * syn.s;
+    for (const [kind, name] of [['pf', 'perforin'], ['gz', 'granzymes']]) {
+      const q = items.filter((o) => o.kind === kind).pop();
+      if (q) syn.whenOn.push(F.text(parent, ...map(x, q.y + 4), name, 'fk-gloss', { anchor: left ? 'end' : 'start', fill: ROLE.pay.text }));
+    }
+  }
+
+  /** the headline, in one or two lines → set(lines) */
+  function headline(root, x, y, ls) {
+    const grp = g(root);
+    const set = (to) => { grp.replaceChildren(); F.lines(grp, x, y, to, 'fk-head', { lh: 19, fill: INK.type }); plumNames(grp); };
+    set(ls);
+    return { grp, set };
+  }
+
+  /** The field and its labels, and (before(), drawn when it is first asked for) the same tissue before the drug bridged.
+   *  sides: the labels' places, as fieldLabels() takes them → { field, labs, leads, before, after }: before and after are the groups to show and hide */
+  function fieldWithLabels(root, opts, sides) {
+    const host = g(root), field = drawFieldSnapshot(host, opts);
+    const layer = g(root, { class: 'br-labels', style: 'pointer-events:none' }), labs = g(layer);
+    const leads = fieldLabels(labs, field, opts.snap, sides);
+    let old = null;
+    const before = () => {
+      if (old) return old;
+      const f = drawFieldSnapshot(host, { ...opts, of: field }), l = g(layer);
+      const more = fieldLabels(l, f, opts.snap, { ...sides, before: true });
+      clearZoomLines(f, more, null);
+      old = [f.grp, l];
+      names.sync();
+      return old;
+    };
+    return { field, labs, leads, before, after: [field.grp, labs] };
+  }
+
+  // ==================================================================== the count: eight cells, the destroyed ones first
   function drawReadout(root, { x, y, layout, count }) {
     const grp = g(root, { class: 'br-readout', 'data-hit': 'readout' });
     const isDesk = layout === 'desktop';
-    const isTab = layout === 'tablet';
     F.caps(grp, x, y, 'Cancer cells destroyed', { fill: INK.type2 });
     const numY = y + (isDesk ? 44 : 32);
     const numT = F.text(grp, x, numY, String(count), isDesk ? 'fk-read fk-num' : 'fk-head fk-num', { fill: INK.type });
     if (!isDesk) numT.style.fontSize = '26px';
-    const bw = numT.getBBox().width || 22;
-    const ofT = F.text(grp, x + bw + 7, numY, 'of 8', 'fk-name', { fill: INK.type2 });
+    const ofT = F.text(grp, x, numY, 'of 8', 'fk-name', { fill: INK.type2 });
 
-    const tx = isDesk ? x + 122 : isTab ? x + 98 : x + 114;
-    const ty = isDesk ? y + 19 : y + 12;
-    const cell = isDesk ? 20 : isTab ? 16 : 16;
-    const gap = isDesk ? 5 : 4;
-    // Filled: the cancer cells destroyed, which the heading counts, each drawn as the field draws them
-    // (the apoptotic cell's pale plum with its condensed, broken-up nucleus); open: those still alive.
-    const deadTone = tone('cancer', 'context');
-    const tl = F.tally(grp, {
-      x: tx, y: ty,
-      groups: [{ n: count, role: deadTone }, { n: 8 - count, role: 'empty' }],
-      cols: 8, cell, gap, shape: 'tile', order: 'row',
-    });
-    const fragG = g(grp, { class: 'br-tally-frags', 'pointer-events': 'none' });
-    const paintFrags = (k) => {
-      fragG.replaceChildren();
-      const h = cell / 2;
-      for (let i = 0; i < k; i++) {
-        const m = tl.mark(i);
-        for (const [dx, dy, rr] of [[-0.3, -0.18, 0.27], [0.26, 0.04, 0.23], [-0.04, 0.36, 0.19]]) {
-          F.solid(fragG, F.circleD(m.cx + dx * h, m.cy + dy * h, rr * h), 'cond', { size: rr * h * 2, e: Math.max(0.3, rr * h * 0.35) });
-        }
+    // Filled: the cells destroyed, which the heading counts, each a small dying cell; open: those still alive.
+    const r = isDesk ? 11 : layout === 'tablet' ? 9 : 9.4, step = isDesk ? 28 : layout === 'tablet' ? 22 : 24;
+    const tx = x + (isDesk ? 122 : layout === 'tablet' ? 98 : 104) + r, ty = numY - (isDesk ? 14 : 9);
+    const marks = g(grp, { class: 'br-tally' });
+    const paint = (k) => {
+      marks.replaceChildren();
+      for (let i = 0; i < 8; i++) {
+        const cx = tx + i * step;
+        if (i < k) F.dyingCell(marks, { x: cx, y: ty, r: r * 1.12, entity: 'cancer', seed: 3 + i * 4, bodies: 0, dL: -0.14, emph: 'subject' });
+        else el('circle', { cx: fx(cx), cy: fx(ty), r: fx(r * 0.86), fill: 'none', stroke: mix(tone('cancer', 'context').line, INK.plate, 0.3), 'stroke-width': 1.2 }, marks);
       }
     };
-    paintFrags(count);
-    names.add(grp, getNS().readout);
-
     const setCount = (n) => {
       const k = clamp(Math.round(n), 0, 8);
       numT.textContent = String(k);
-      const nbw = numT.getBBox().width || 22;
-      ofT.setAttribute('x', fx(x + nbw + 7));
-      tl.set([k, 8 - k]);
-      paintFrags(k);
+      ofT.setAttribute('x', fx(x + (numT.getBBox().width || 22) + 7));
+      paint(k);
     };
-    return { grp, numT, ofT, tally: tl, setCount };
+    setCount(count);
+    names.add(grp, getNS().readout);
+    return { grp, numT, ofT, setCount };
   }
 
-  // ==================================================================== hands-on bench
-  function drawBench(root, { x, y, s, layout, snap }) {
+  // ==================================================================== the reader's own drug, under the close-up
+  /** The tray: the reader's own drug, or its empty outline while it is out. (x, y): the left end and the middle of the row;
+   *  right: where its text must end */
+  function drawBench(root, { x, y, s, right, snap }) {
     if (snap.mode === 'none') return null;
     const grp = g(root, { class: 'br-bench' });
-    const compact = layout === 'compact';
-    const tablet = layout === 'tablet';
-    const pieceG = g(grp, { class: 'br-hand' });
-    const px = x + (compact ? 24 : tablet ? 24 : 32);
-    const py = y + (compact ? 30 : tablet ? 32 : 36);
-    const len = s * (snap.mode === 'tcr' ? 7.8 : 7.0);
-    const top = [px, py - len / 2];
-    const bot = [px, py + len / 2];
+    const w = DRUG.tcr.w * s, home = [x + w / 2, y], lx = x + w + 14;   // both drugs' names start at one place
+    const ghost = g(grp, { transform: `translate(${fx(home[0])},${fx(home[1])})` });
+    drugGhost(ghost, snap.mode, s);
+    F.text(grp, lx, y - 9, snap.mode === 'antibody' ? 'Your antibody engager' : 'Your tebentafusp', 'fk-name', { fill: ROLE.drug.text });
+    const promptEl = g(grp);
+    /** the line under the name, broken where it is long; or its lines */
+    const setPrompt = (str, color = INK.type2) => {
+      promptEl.replaceChildren();
+      let ls = str;
+      if (!Array.isArray(str)) {   // as few lines as it takes, near to equal
+        let k = Math.min(34, Math.floor((right - lx) / 5.7));
+        ls = F.wrap(str, k);
+        while (ls.length > 1 && F.wrap(str, k - 1).length === ls.length) ls = F.wrap(str, --k);
+      }
+      F.lines(promptEl, lx, y + 9, ls, 'fk-gloss', { lh: 16, fill: color });
+    };
+    const h = DRUG[snap.mode].h * s + 8;
+    const pad = el('rect', { x: fx(x - 4), y: fx(y - h / 2), width: fx(right - x + 4), height: fx(h), fill: 'transparent', style: 'cursor: pointer;' }, grp);
+    return { grp, ghost, pad, home, s, lx, y, setPrompt };
+  }
 
-    if (snap.mode === 'antibody') antibodyEngagerMol(pieceG, { top, bot, s });
-    else tebentafuspMol(pieceG, { top, bot, s });
-
-    const lx = x + (compact ? 58 : tablet ? 56 : 74);
-    const name = snap.mode === 'antibody' ? 'Your antibody engager' : 'Your tebentafusp';
-    const prompt = compact ? 'Drag or tap into close-up' : 'Drag into the cleft';
-    F.text(grp, lx, y + (compact ? 25 : 28), name, 'fk-name', { fill: ROLE.drug.text });
-    const promptEl = F.text(grp, lx, y + (compact ? 43 : 47), prompt, 'fk-gloss', { fill: INK.type2 });
-
-    return { grp, pieceG, home: [px, py], len, s, promptEl, lx, y };
+  /** the field's labels: its cancer cells, the T cells or the drug that the state is about (left, right: their places; the
+   *  phone has room for neither), and under the one matching T cell, where an engager does without it, why it is ringed
+   *  (`idle`: the words' left end; chars: how many to a line) → their leaders, each [start, end] */
+  function fieldLabels(layer, field, snap, { left = null, right, idle = 0, chars = 16, anchor = null, before = false }) {
+    if (field.idleMatch) {
+      const why = !snap.class1 || snap.otherHla ? 'nothing to\u00A0bind' : before ? `1\u00A0of\u00A0${field.totalT} here` : 'not needed', small = !left;
+      F.lines(g(layer, { class: 'br-idle' }), idle, field.idleMatch[1] + (small ? 25 : 32), F.wrap(`Matching T\u00A0cell: ${why}`, chars), 'fk-gloss', { lh: small ? 13.5 : 15, fill: INK.type2 });
+    }
+    if (!left) return [];
+    const c0 = field.drawnCells[0];
+    const alive = c0.alive;
+    const out = [[layer, {
+      ...left,
+      name: alive ? 'Cancer cells' : 'Apoptotic cells',
+      gloss: !alive ? 'shrink and fragment'
+        : !snap.class1 ? 'MHC class I lost'
+          : snap.otherHla ? 'other HLA type' : 'display MHC class I',
+      fill: tone('cancer', 'subject').text,
+      to: c0.cell.edge(-118, -1).slice(0, 2),
+    }]];
+    const rimOf = (rim) => rim(anchor === 'end' ? -28 : -82);
+    const base = { ...right, anchor };
+    if (snap.mode === 'none') out.push([layer, { ...base, name: 'Matching T cell', gloss: `1 of ${field.totalT} here`, fill: tone('cd8', 'subject').text, to: rimOf(field.matchingPos) }]);
+    else if (field.topBridgedPos) out.push([layer, { ...base, name: 'Ordinary T cells', gloss: before ? 'not yet bridged' : 'bridged via CD3', fill: tone('cd8', 'subject').text, to: rimOf(field.topBridgedPos) }]);
+    else if (field.floaterPos) out.push([layer, { ...base, name: 'Unbound tebentafusp', gloss: snap.otherHla ? 'cannot bind other HLA' : 'no MHC class I', fill: ROLE.drug.text, to: field.floaterPos }]);
+    return F.labels(out).flatMap((l) => l.leaders.map(({ path }) => {
+      const v = path.getAttribute('d').match(/-?[\d.]+/g).map(Number);
+      return [v.slice(0, 2), v.slice(-2)];
+    }));
   }
 
   // ==================================================================== DESKTOP (1152 × 680)
@@ -1177,530 +1158,309 @@ export default async function mount(fig, ctx) {
     F.caps(root, 28, 30, 'Tissue field', { fill: INK.type2 });
     F.caps(root, L.w - 24, 28, 'Not to scale', { anchor: 'end', fill: INK.type2 });
     F.caps(root, L.w - 24, 44, 'Illustrative', { anchor: 'end', fill: INK.type2 });
+    const head = headline(root, 28, 55, [snap.headline]);
 
-    tissueGround(root, 540, 520, 'desktop');
-
-    const headEl = F.text(root, 588, 44, snap.headline, 'fk-head', { fill: INK.type });
-
-    const fieldKeepRects = [
-      { x: 16, y: 12, w: 148, h: 42 },
-      { x: 24, y: 64, w: 196, h: 52 },
-      { x: 356, y: 64, w: 164, h: 64 },
-      ...(snap.mode === 'none' ? [{ x: 364, y: 122, w: 46, h: 148 }] : []),
-      { x: 16, y: 506, w: 470, h: 170 },
-    ];
-    const field = drawFieldSnapshot(root, {
+    const lcx = 768, lcy = 300, lr = 236, molS = 11, drop = 34, lx = lcx - lr - 8;   // lx: where the labels left of the lens end
+    const FL = fieldWithLabels(root, {
       cells: CLUSTERS.desktop,
       layout: 'desktop',
-      box: { x: 28, y: 58, w: 486, h: 446 },
-      keepCircles: [[358, 294, 48]],
-      keepRects: fieldKeepRects,
+      box: { x: 28, y: 70, w: 486, h: 446 },
+      keepRects: [
+        { x: 16, y: 12, w: 440, h: 54 },
+        { x: 24, y: 72, w: 140, h: 52 },
+        { x: 354, y: 72, w: 154, h: 50 },
+        ...(snap.mode === 'none' ? [{ x: 348, y: 122, w: 14, h: 182 }] : []),
+        ...(snap.mode === 'antibody' ? [] : [{ x: 404, y: 280, w: 124, h: 60 }]),
+        { x: 416, y: 340, w: 112, h: snap.otherHla ? 62 : 46 },
+        ...(snap.mode === 'none' ? [] : [{ x: 34, y: 445, w: 88, h: 30 }]),
+        { x: 16, y: 520, w: 470, h: 156 },
+      ],
       totalT: 42,
       helpers: 6,
       snap,
-    });
+    }, { left: { x: 34, y: 96 }, right: { x: 362, y: 96 }, idle: 34 });
+    const { field } = FL;
 
-    const labelLayer = g(root, { class: 'br-labels', style: 'pointer-events:none' });
+    const lp = F.loupe(root, { cx: lcx, cy: lcy, r: lr, from: field.source, k: 1, layout: 'desktop' });
+    clearZoomLines(field, [...linesOf(lp.source), ...FL.leads], field.source);
+    const syn = drawSynapseContent(lp.inner, { s: molS, R: lr, drop, layout: 'desktop', snap });
+    const map = (x, y) => lp.map(x, y + drop);
+    const nm = ([x, y]) => map(x * molS, (y - SYN.gap / 2) * molS);   // a place in nm (PLACE's frame) on the stage
 
-    // Field labels (kept well left of x = 510 -> >= 130 px clear of loupe labels!)
-    if (snap.mode === 'none') {
-      if (field.matchingPos) {
-        F.label(labelLayer, {
-          x: 374, y: 88,
-          name: 'Matching T cell',
-          gloss: '1 of 42 here',
-          fill: tone('cd8', 'subject').text,
-          to: [field.matchingPos[0] + 4, field.matchingPos[1] - field.matchingPos[2] - 6],
-        });
-      }
-      F.label(labelLayer, {
-        x: 34, y: 88,
-        name: 'Cancer cells',
-        gloss: snap.class1 ? 'display MHC class I' : 'MHC class I lost',
-        fill: tone('cancer', 'subject').text,
-        to: [CLUSTERS.desktop[0].x - 16, CLUSTERS.desktop[0].y - 24],
-      });
-    } else {
-      if (field.topBridgedPos) {
-        F.label(labelLayer, {
-          x: 374, y: 88,
-          name: 'Ordinary T cells',
-          gloss: 'bridged via CD3',
-          fill: tone('cd8', 'subject').text,
-          to: [field.topBridgedPos[0] + 2, field.topBridgedPos[1] - field.topBridgedPos[2]],
-        });
-      } else if (field.floaterPos) {
-        F.label(labelLayer, {
-          x: 368, y: 88,
-          name: 'Unbound tebentafusp',
-          gloss: snap.otherHla ? 'cannot bind other HLA' : 'no MHC class I',
-          fill: ROLE.drug.text,
-          to: [field.floaterPos[0], field.floaterPos[1] - 6],
-        });
-      }
-      const leftAlive = snap.aliveIdx.includes(0);
-      F.label(labelLayer, {
-        x: 34, y: 88,
-        name: leftAlive ? 'Cancer cells' : 'Apoptotic cells',
-        gloss: leftAlive
-          ? (snap.otherHla ? 'other HLA type' : 'MHC class I lost')
-          : 'shrink and fragment',
-        fill: tone('cancer', 'subject').text,
-        to: [CLUSTERS.desktop[0].x - 14, CLUSTERS.desktop[0].y - 22],
-      });
-    }
+    const nameX = snap.mode === 'antibody' ? 46 : snap.mode === 'tcr' ? -34 : -26;
+    F.caps(lp.labels, lcx + nameX, lcy - lr + 40, snap.mode === 'none' ? 'Matching T cell' : 'Ordinary T cell', { anchor: 'middle', fill: tone('cd8', 'subject').text });
+    F.caps(lp.labels, lcx, lcy + lr - 20, 'Cancer cell', { anchor: 'middle', fill: tone('cancer', 'subject').text });
 
-    // Circular molecular loupe (cx 776, cy 306, r 178) — zoom cone hits rim near (712, 140) & (709, 471)
-    const lcx = 776, lcy = 306, lr = 178, molS = 8.6;
-    const lp = F.loupe(root, {
-      cx: lcx, cy: lcy, r: lr,
-      from: field.source,
-      k: 1, layout: 'desktop',
-    });
-    if (field.source) {
-      const { x: sx, y: sy, r: sr } = field.source;
-      clearZoomLines(field, F.tangents(sx, sy, sr, lcx, lcy, lr), field.source);
-    }
-    const syn = drawSynapseContent(lp.inner, { s: molS, halfW: lr, halfH: lr, layout: 'desktop', snap });
-
-    // Inside-loupe cytoplasm caps positioned strictly clear of Own TCR (top), Kill signal (right) and MHC class I (bottom) leaders
-    if (snap.mode === 'none') {
-      F.caps(lp.labels, lcx, lcy - lr + 24, 'Matching T cell', { anchor: 'middle', fill: tone('cd8', 'subject').text });
-    } else {
-      F.caps(lp.labels, lcx - 6, lcy - lr + 27, 'Ordinary T cell', { anchor: 'start', fill: tone('cd8', 'subject').text });
-    }
-    F.caps(lp.labels, lcx + 28, lcy + lr - 22, 'Cancer cell', { anchor: 'middle', fill: tone('cancer', 'subject').text });
-
-    if (!snap.class1) {
-      const [bx, by] = lp.map(syn.xMhc, syn.yBf - 32);
-      F.text(lp.labels, bx, by, 'No MHC class I', 'fk-name', { anchor: 'middle', fill: INK.type2 });
-    }
-
-    // Outer loupe labels in fixed, consistent positions across EVERY state:
-    //   - Kill signal ALWAYS top-right (974, 168) — horizontal leader cleanly below Ordinary T cell cap!
-    //   - Own TCR ALWAYS top (732, 84, anchor end — leader enters strictly right of top tangent!)
-    //   - Engager / Tebentafusp ALWAYS mid-right (974, 288)
-    //   - Surface protein ALWAYS lower-right (974, 368)
-    //   - MHC class I / HLA ALWAYS bottom (734, 512, anchor start — leader enters strictly right of bottom tangent!)
+    // Labels keep their places from state to state: what holds class I (tebentafusp, the matching receptor) and class I
+    // itself left of the lens, each level with what it names; CD3, the antibody engager and the surface protein right of it; the signal beside its chip;
+    // the T cell's own receptor under its loops.
     const loupeLabs = g(lp.labels, { class: 'br-labels', style: 'pointer-events:none' });
-    const rx = 974;
-
-    // 1. Kill signal (ALWAYS top-right, horizontal leader clear of cap)
-    F.label(loupeLabs, {
-      x: rx, y: 168,
-      name: snap.signalOn ? 'Kill signal (+)' : 'No kill signal',
-      gloss: snap.signalOn
-        ? (snap.mode === 'none' ? 'granules dock' : 'via CD3; bypasses TCR')
-        : (snap.mode === 'none' ? 'no binding' : 'no bridge formed'),
-      fill: snap.signalOn ? ROLE.go.text : INK.type2,
-      to: lp.map(syn.chipX + syn.chipR + 3, syn.yChip),
-    });
-
+    const rx = lcx + lr + 12, muted = INK.type2;
+    looseLabels(loupeLabs, map, syn, snap);
+    signalLabels(loupeLabs, map, syn, snap, { desk: true });
+    const labs = [
+      { x: rx, y: 392, name: 'Surface protein',
+        gloss: snap.mode !== 'antibody' ? 'untouched' : snap.class1 ? 'engager target' : 'still present',
+        fill: ROLE.antigen.text, to: map(...syn.agRim) },
+    ];
     if (snap.mode === 'none') {
-      F.label(loupeLabs, {
-        x: rx, y: 248,
-        name: 'Matching TCR',
-        gloss: snap.class1 ? 'binds tumor peptide' : 'faces bare membrane',
-        fill: ROLE.ink.text,
-        to: lp.map(syn.xMhc + 22, syn.yTf + 5.2 * molS),
-      });
-      F.label(loupeLabs, {
-        x: rx, y: 368,
-        name: 'Surface protein',
-        gloss: 'untouched',
-        fill: ROLE.antigen.text,
-        to: lp.map(syn.xAg + 14, syn.yBf - 5.9 * molS),
-      });
-      if (snap.class1) {
-        F.label(loupeLabs, {
-          x: 734, y: 512,
-          name: 'MHC class I',
-          gloss: 'tumor peptide',
-          fill: ROLE.hot.text,
-          from: [740, 494],
-          to: lp.map(syn.xMhc + 14, syn.yBf - 2.6 * molS),
-        });
-      }
-    } else if (snap.mode === 'antibody') {
-      F.label(loupeLabs, {
-        x: 732, y: 84,
-        name: 'Own TCR',
-        gloss: 'does not match',
-        anchor: 'end',
-        fill: INK.type2,
-        from: [738, 100],
-        to: lp.map(-14, syn.yTf + 3.2 * molS),
-      });
-      F.label(loupeLabs, {
-        x: rx, y: 230,
-        name: 'CD3',
-        gloss: 'on every T cell',
-        fill: ROLE.ink.text,
-        to: lp.map(syn.tcrObj.at.cd3R[0] + 13, syn.tcrObj.at.cd3R[1]),
-      });
-      F.label(loupeLabs, {
-        x: rx, y: 292,
-        name: 'Antibody engager',
-        gloss: 'two binding ends',
-        fill: ROLE.drug.text,
-        to: lp.map(syn.bridgeObj.at.mid[0] + 4, syn.bridgeObj.at.mid[1]),
-      });
-      F.label(loupeLabs, {
-        x: rx, y: 368,
-        name: 'Surface protein',
-        gloss: snap.class1 ? 'engager target' : 'still present',
-        fill: ROLE.antigen.text,
-        to: lp.map(syn.xAg + 14, syn.yBf - 5.9 * molS),
-      });
-      if (snap.class1) {
-        F.label(loupeLabs, {
-          x: 734, y: 512,
-          name: 'MHC class I',
-          gloss: 'ignored',
-          fill: INK.type2,
-          from: [740, 494],
-          to: lp.map(syn.xMhc + 14, syn.yBf - 2.6 * molS),
-        });
-      }
+      const [tx, ty] = nm([PLACE.mhc - 1.9, 6.9]);
+      labs.push({ x: lx, y: ty + 4, anchor: 'end', from: [lx + 5, ty], name: 'Matching TCR', gloss: snap.class1 ? 'binds tumor peptide' : 'faces bare membrane', fill: ROLE.ink.text, to: [tx, ty] });
     } else {
-      const bound = snap.class1 && !snap.otherHla;
-      F.label(loupeLabs, {
-        x: 732, y: 84,
-        name: 'Own TCR',
-        gloss: 'does not match',
-        anchor: 'end',
-        fill: INK.type2,
-        from: [738, 100],
-        to: lp.map(-14, syn.yTf + 3.2 * molS),
-      });
-      F.label(loupeLabs, {
-        x: rx, y: 280,
-        name: 'Tebentafusp',
-        gloss: bound ? 'TCR end + anti-CD3' : 'cannot bind here',
-        fill: ROLE.drug.text,
-        via: [lp.map(36, 16), lp.map(-26, 16)],
-        to: lp.map(syn.bridgeObj.at.mid[0] + 5, syn.bridgeObj.at.mid[1]),
-      });
-      F.label(loupeLabs, {
-        x: rx, y: 368,
-        name: 'Surface protein',
-        gloss: 'untouched',
-        fill: ROLE.antigen.text,
-        to: lp.map(syn.xAg + 14, syn.yBf - 5.9 * molS),
-      });
-      if (snap.class1) {
-        F.label(loupeLabs, {
-          x: 734, y: 512,
-          name: snap.otherHla ? 'Other HLA' : 'HLA-A*02:01',
-          gloss: snap.otherHla ? 'displays other peptides' : 'displays gp100',
-          fill: snap.otherHla ? INK.type2 : ROLE.hot.text,
-          from: [740, 494],
-          to: lp.map(syn.xMhc + 14, syn.yBf - 2.6 * molS),
-        });
-      }
+      F.label(loupeLabs, { x: lcx + PLACE.tcr * molS, y: nm([0, 12.9])[1], anchor: 'middle', name: 'Own TCR', gloss: 'does not match', fill: muted });
     }
+    if (snap.mode === 'antibody') {
+      labs.push(
+        { x: rx, y: 222, name: 'CD3', gloss: 'on every T cell', fill: ROLE.ink.text, to: nm([PLACE.tcr + 3.95, 2.8]) },   // its leader passes over a drug held at the site
+        { x: rx, y: 312, name: 'Antibody engager', gloss: 'two binding ends', fill: ROLE.drug.text, to: map(...syn.drugRim), whileHeld: true },
+      );
+    } else if (snap.mode === 'tcr') {
+      const [tx, ty] = map(...syn.drugRim);
+      if (snap.signalOn) {
+        const [cx, cy] = nm([PLACE.tcr - 6.6, 1.85]);
+        labs.push({ x: cx, y: cy + 4, anchor: 'end', from: [cx + 4, cy], name: 'CD3', fill: ROLE.ink.text, to: nm([PLACE.tcr - 4.75, 3.05]), whileHeld: true });
+      }
+      labs.push({ x: lx, y: ty + 4, anchor: 'end', from: [lx + 5, ty], name: 'Tebentafusp', gloss: snap.signalOn ? 'TCR end + anti-CD3' : 'cannot bind here', fill: ROLE.drug.text, to: [tx, ty], whileHeld: true });
+    }
+    const teb = snap.mode === 'tcr', [mx, my] = nm(snap.class1 ? [PLACE.mhc - 2.05, 11.9] : [PLACE.mhc - 2.6, 12]), my0 = snap.mode === 'antibody' ? 354 : 364;
+    labs.push({ x: lx, y: my0, anchor: 'end', from: [lx + 5, my0 - 4], to: [mx, my],
+      name: !snap.class1 ? 'No MHC class I' : !teb ? 'MHC class I' : snap.otherHla ? 'Other HLA' : 'HLA-A*02:01',
+      gloss: !snap.class1 ? 'lost' : !teb ? (snap.mode === 'none' ? 'tumor peptide' : 'ignored') : snap.otherHla ? ['displays other', 'peptides'] : 'displays gp100',
+      fill: snap.class1 ? MHC_TEXT : muted });
+    const made = F.labels(labs.map((o) => [loupeLabs, o]));
+    plumNames(loupeLabs);
+    // what the drug's label says holds only while the drug is in place: a try hides it
+    syn.whenOn.push(...made.filter((_, i) => labs[i].whileHeld && snap.signalOn).map((l) => l.grp));
+    syn.whenLoose = made.filter((_, i) => labs[i].whileHeld && !snap.signalOn).map((l) => l.grp);
 
-    const readout = drawReadout(root, { x: 28, y: 558, layout: 'desktop', count: snap.destroyed });
-    const bench = drawBench(root, { x: 588, y: 566, s: molS, layout: 'desktop', snap });
+    const readout = drawReadout(root, { x: 28, y: 566, layout: 'desktop', count: snap.destroyed });
+    const bench = drawBench(root, { x: 580, y: 612, s: molS, right: 906, snap });
 
-    // Combine fade layers for namer
-    const combinedLabels = {
-      classList: {
-        toggle(cls, on) {
-          labelLayer.classList.toggle(cls, on);
-          loupeLabs.classList.toggle(cls, on);
-        },
-      },
-    };
     return {
-      layout: 'desktop', L, field, lp, syn, readout, bench,
-      synOrigin: [lcx, lcy], molS,
-      labelLayer: combinedLabels,
-      keepOut: [headEl, readout.grp],
+      layout: 'desktop', L, field, FL, lp, syn, readout, bench, head,
+      headLines: [snap.headline], synOrigin: [lcx, lcy + drop], molS, sourceG: lp.source.grp,
+      messageAt: [lcx, lcy + lr + 19, 'middle'],
+      lensLabels: loupeLabs.querySelectorAll('.fk-label'),
+      keepOut: [head.grp, readout.grp],
     };
+  }
+
+  /** the two lines from a close-up's source to its window, as [[a, b], [a, b]] */
+  function linesOf(source) {
+    return source.lines.map((ln) => { const v = (k) => +ln.getAttribute(k); return [[v('x1'), v('y1')], [v('x2'), v('y2')]]; });
   }
 
   // ==================================================================== TABLET (600 × 760)
   function drawTablet(root, L, snap) {
     F.caps(root, 18, 24, 'Tissue field', { fill: INK.type2 });
-    F.caps(root, L.w - 18, 24, 'Not to scale · Illustrative', { anchor: 'end', fill: INK.type2 });
-    const headEl = F.text(root, 18, 50, snap.headline, 'fk-head', { fill: INK.type });
+    F.caps(root, L.w - 18, 22, 'Not to scale', { anchor: 'end', fill: INK.type2 });
+    F.caps(root, L.w - 18, 37, 'Illustrative', { anchor: 'end', fill: INK.type2 });
+    const head = headline(root, 18, 50, [snap.headline]);
 
-    tissueGround(root, L.w, 326, 'tablet');
-
-    const fieldKeepRects = [
-      { x: 10, y: 62, w: 174, h: 48 },
-      { x: 404, y: 62, w: 186, h: 52 },
-    ];
-    const field = drawFieldSnapshot(root, {
+    const FL = fieldWithLabels(root, {
       cells: CLUSTERS.tablet,
       layout: 'tablet',
-      box: { x: 18, y: 66, w: 564, h: 254 },
-      keepCircles: [[332, 206, 38]],
-      keepRects: fieldKeepRects,
+      box: { x: 18, y: 66, w: 564, h: 268 },
+      keepRects: [
+        { x: 10, y: 62, w: 144, h: 48 },
+        { x: 404, y: 62, w: 186, h: 52 },
+        ...(snap.mode === 'none' ? [] : [{ x: 24, y: 295, w: 88, h: 30 }]),
+      ],
       totalT: 34,
       helpers: 5,
       snap,
-    });
+    }, { left: { x: 18, y: 86 }, right: { x: 580, y: 86 }, idle: 24, anchor: 'end' });
+    const { field } = FL;
 
-    const labelLayer = g(root, { class: 'br-labels', style: 'pointer-events:none' });
-    if (snap.mode === 'none') {
-      if (field.matchingPos) {
-        F.label(labelLayer, {
-          x: 580, y: 86,
-          name: 'Matching T cell',
-          gloss: '1 of 34 here',
-          anchor: 'end',
-          fill: tone('cd8', 'subject').text,
-          to: [field.matchingPos[0] + field.matchingPos[2] + 6, field.matchingPos[1] - 4],
-        });
-      }
-      F.label(labelLayer, {
-        x: 18, y: 86,
-        name: 'Cancer cells',
-        gloss: snap.class1 ? 'display MHC class I' : 'MHC class I lost',
-        fill: tone('cancer', 'subject').text,
-        to: [CLUSTERS.tablet[0].x - 14, CLUSTERS.tablet[0].y - 18],
-      });
-    } else {
-      if (field.topBridgedPos) {
-        F.label(labelLayer, {
-          x: 580, y: 86,
-          name: 'Ordinary T cells',
-          gloss: 'bridged via CD3',
-          anchor: 'end',
-          fill: tone('cd8', 'subject').text,
-          to: [field.topBridgedPos[0] + field.topBridgedPos[2], field.topBridgedPos[1] - 4],
-        });
-      } else if (field.floaterPos) {
-        F.label(labelLayer, {
-          x: 580, y: 86,
-          name: 'Unbound tebentafusp',
-          gloss: snap.otherHla ? 'cannot bind other HLA' : 'no MHC class I',
-          anchor: 'end',
-          fill: ROLE.drug.text,
-          to: [field.floaterPos[0] + 6, field.floaterPos[1] - 4],
-        });
-      }
-      const leftAlive = snap.aliveIdx.includes(0);
-      F.label(labelLayer, {
-        x: 18, y: 86,
-        name: leftAlive ? 'Cancer cells' : 'Apoptotic cells',
-        gloss: leftAlive
-          ? (snap.otherHla ? 'other HLA type' : 'MHC class I lost')
-          : 'shrink and fragment',
-        fill: tone('cancer', 'subject').text,
-        to: [CLUSTERS.tablet[0].x - 14, CLUSTERS.tablet[0].y - 18],
-      });
-    }
+    // The lens stands under the contact, on the right, so that its two lines run down over open ground;
+    // the key to its numbers on the left.
+    const lcx = 430, lcy = 496, lr = 150, molS = 7, drop = 24;
+    const lp = F.loupe(root, { cx: lcx, cy: lcy, r: lr, from: field.source, k: 1, layout: 'tablet' });
+    clearZoomLines(field, [...linesOf(lp.source), ...FL.leads], field.source);
+    const syn = drawSynapseContent(lp.inner, { s: molS, R: lr, drop, layout: 'tablet', snap });
+    const map = (x, y) => lp.map(x, y + drop);
 
-    // Circular loupe middle-left (cx 174, cy 502, r 132) + numbered badges + right-column key (zero tangent crossings!)
-    const lcx = 174, lcy = 502, lr = 132, molS = 6.6;
-    const lp = F.loupe(root, {
-      cx: lcx, cy: lcy, r: lr,
-      from: field.source,
-      k: 1, layout: 'tablet',
-    });
-    if (field.source) {
-      const { x: sx, y: sy, r: sr } = field.source;
-      clearZoomLines(field, F.tangents(sx, sy, sr, lcx, lcy, lr), field.source);
-    }
-    const syn = drawSynapseContent(lp.inner, { s: molS, halfW: lr, halfH: lr, layout: 'tablet', snap });
+    [snap.mode === 'none' ? 'Matching' : 'Ordinary', 'T cell'].forEach((w, i) => F.caps(lp.labels, lcx + (snap.mode === 'antibody' ? 36 : -22), lcy - lr + 34 + 14 * i, w, { anchor: 'middle', fill: tone('cd8', 'subject').text }));
+    F.caps(lp.labels, lcx, lcy + lr - 15, 'Cancer cell', { anchor: 'middle', fill: tone('cancer', 'subject').text });
+    signalLabels(lp.labels, map, syn, snap);
 
-    F.caps(lp.labels, lcx, lcy - lr + 26, snap.mode === 'none' ? 'Matching T cell' : 'Ordinary T cell', { anchor: 'middle', fill: tone('cd8', 'subject').text });
-    F.caps(lp.labels, lcx, lcy + lr - 18, 'Cancer cell', { anchor: 'middle', fill: tone('cancer', 'subject').text });
-    if (!snap.class1) {
-      const [bx, by] = lp.map(syn.xMhc, syn.yBf - 26);
-      F.text(lp.labels, bx, by, 'No MHC class I', 'fk-name', { anchor: 'middle', fill: INK.type2 });
-    }
+    placeBadges(lp.labels, map, syn, snap, molS, 'tablet');
+    const keyG = g(root), setKey = (loose) => keyInto(keyG, 18, 392, keyItems(snap, 'tablet', loose), { chars: 38, gap: 12 });
+    setKey(!snap.signalOn);
 
-    const keyItems = placeBadgesAndKey(lp.labels, lp.map, syn, snap, molS, 'tablet');
-    F.key(root, 344, 396, keyItems, { chars: 29, gap: 10 });
-
-    const readout = drawReadout(root, { x: 18, y: 668, layout: 'tablet', count: snap.destroyed });
-    const bench = drawBench(root, { x: 322, y: 668, s: molS, layout: 'tablet', snap });
+    const readout = drawReadout(root, { x: 18, y: 672, layout: 'tablet', count: snap.destroyed });
+    const bench = drawBench(root, { x: 318, y: 704, s: molS, right: L.w - 14, snap });
 
     return {
-      layout: 'tablet', L, field, lp, syn, readout, bench,
-      synOrigin: [lcx, lcy], molS,
-      labelLayer,
-      keepOut: [headEl, readout.grp],
+      layout: 'tablet', L, field, FL, lp, syn, readout, bench, head, setKey,
+      headLines: [snap.headline], synOrigin: [lcx, lcy + drop], molS, sourceG: lp.source.grp,
+      messageAt: [lcx, lcy + lr + 18, 'middle'],
+      keepOut: [head.grp, readout.grp],
     };
   }
 
-  // ==================================================================== COMPACT / PHONE (328 × 768)
+  // ==================================================================== COMPACT / PHONE (328 × 800)
   function drawCompact(root, L, snap) {
     F.caps(root, 14, 18, 'Tissue', { fill: INK.type2 });
-    F.caps(root, L.w - 14, 18, 'Not to scale · Illustrative', { anchor: 'end', fill: INK.type2 });
+    F.caps(root, L.w - 14, 18, 'Not to scale', { anchor: 'end', fill: INK.type2 });
+    F.caps(root, L.w - 14, 32, 'Illustrative', { anchor: 'end', fill: INK.type2 });
+    const head = headline(root, 14, 39, snap.headlineCompact);
 
-    const headEl = F.lines(root, 14, 39, snap.headlineCompact, 'fk-head', { lh: 19, fill: INK.type });
-
-    tissueGround(root, L.w, 250, 'compact');
-
-    const field = drawFieldSnapshot(root, {
+    const FL = fieldWithLabels(root, {
       cells: CLUSTERS.compact,
       layout: 'compact',
-      box: { x: 10, y: 68, w: 308, h: 176 },
-      keepCircles: [],
-      keepRects: [],
+      box: { x: 10, y: 66, w: 308, h: 178 },
+      keepRects: snap.mode === 'none' ? [] : [{ x: 8, y: 94, w: 68, h: 54 }],
       totalT: 22,
       helpers: 4,
       snap,
-    });
+    }, { idle: 14, chars: 9 });
+    const { field } = FL;
 
-    // Source ring in the phone field + two clean hairline zoom lines straight into the magnifier top rim (Judge Flaw #6!)
-    const mgX = 14, mgY = 264, mgW = 300, mgH = 212, molS = 6.3;
-    if (field.source) {
-      const { x: sx, y: sy, r: sr } = field.source;
-      el('line', { x1: fx(sx - sr * 0.72), y1: fx(sy + sr * 0.7), x2: fx(mgX + 18), y2: fx(mgY), stroke: INK.lead, 'stroke-width': 1, opacity: 0.7 }, root);
-      el('line', { x1: fx(sx + sr * 0.72), y1: fx(sy + sr * 0.7), x2: fx(mgX + mgW - 18), y2: fx(mgY), stroke: INK.lead, 'stroke-width': 1, opacity: 0.7 }, root);
-      el('circle', { cx: fx(sx), cy: fx(sy), r: fx(sr), fill: 'none', stroke: INK.lead, 'stroke-width': 1.4 }, root);
-      clearZoomLines(field, [
-        [[sx - sr * 0.72, sy + sr * 0.7], [mgX + 18, mgY]],
-        [[sx + sr * 0.72, sy + sr * 0.7], [mgX + mgW - 18, mgY]],
-      ], field.source);
-    }
-
+    // The window lies under the field: its two lines leave the source's ring below, toward its upper corners, over
+    // open ground.
+    const mgX = 14, mgY = 258, mgW = 300, mgH = 268, molS = 6.9, drop = 25;
+    const { x: sx, y: sy, r: sr } = field.source;
+    const zoom = [[polar(sx, sy, sr, 128), [mgX, mgY]], [polar(sx, sy, sr, 52), [mgX + mgW, mgY]]];
+    const { grp: sourceG } = F.sourceRing(root, { x: sx, y: sy, r: sr });
+    for (const [a, b] of zoom) el('line', { x1: fx(a[0]), y1: fx(a[1]), x2: fx(b[0]), y2: fx(b[1]), stroke: F.INK2, 'stroke-width': 0.75 }, sourceG);
+    clearZoomLines(field, zoom, field.source);
     const mg = F.magnifier(root, { x: mgX, y: mgY, w: mgW, h: mgH });
     const cx = mgX + mgW / 2, cy = mgY + mgH / 2;
     const synWrap = g(mg.inner, { transform: `translate(${fx(cx)},${fx(cy)})` });
-    const syn = drawSynapseContent(synWrap, { s: molS, halfW: mgW / 2, halfH: mgH / 2, layout: 'compact', snap });
+    const syn = drawSynapseContent(synWrap, { s: molS, halfW: mgW / 2, halfH: mgH / 2, drop, layout: 'compact', snap });
+    const map = (lx, ly) => [cx + lx, cy + drop + ly];
 
-    const tCapCompactX = snap.mode === 'none' ? mgX + mgW - 10 : mgX + 10;
-    const tCapCompactAnchor = snap.mode === 'none' ? 'end' : 'start';
-    F.caps(root, tCapCompactX, mgY + 17, snap.mode === 'none' ? 'Matching T cell' : 'Ordinary T cell', { anchor: tCapCompactAnchor, fill: tone('cd8', 'subject').text });
-    F.caps(root, mgX + 10, mgY + mgH - 10, 'Cancer cell', { fill: tone('cancer', 'subject').text });
-    if (!snap.class1) {
-      F.text(root, cx + syn.xMhc, cy + syn.yBf - 24, 'No MHC class I', 'fk-name', { anchor: 'middle', fill: INK.type2 });
+    // the T cell's name on the side away from its granule
+    const right = snap.mode === 'antibody';
+    F.caps(root, right ? mgX + mgW - 8 : mgX + 8, mgY + 17, snap.mode === 'none' ? 'Matching T cell' : 'Ordinary T cell', { anchor: right ? 'end' : 'start', fill: tone('cd8', 'subject').text });
+    F.caps(root, mgX + 8, mgY + mgH - 6, 'Cancer cell', { fill: tone('cancer', 'subject').text });
+    signalLabels(root, map, syn, snap);
+    // (the antibody engager's key has no number for it; in the other states the key names it, or its outline)
+    if (snap.mode === 'antibody') {
+      const ex = map(syn.xMhc - 3.4 * molS, 0)[0], ey = map(0, 3.6 * molS)[1], put = (x, y, ls, fill) => F.lines(root, x, y, ls, 'fk-gloss', { anchor: 'end', lh: 15, fill });
+      if (snap.class1) { put(ex - 5, ey - 8.5, ['MHC', 'class I'], MHC_TEXT); put(ex - 5, ey + 21.5, ['ignored'], INK.type2); } else put(ex, ey, ['No MHC', 'class I'], INK.type2);
     }
 
-    const map = (lx, ly) => [cx + lx, cy + ly];
-    const keyItems = placeBadgesAndKey(root, map, syn, snap, molS, 'compact');
-    const afterKey = F.key(root, 14, mgY + mgH + 18, keyItems, { chars: 38, gap: 4 });
+    // (tebentafusp's key has no number for it)
+    if (snap.mode === 'tcr') { const [ax, ay] = map(...syn.agRim); F.lines(root, ax + 5, ay - 3, ['Surface', 'protein'], 'fk-gloss', { lh: 14, fill: ROLE.antigen.text }); }
 
-    const readoutY = Math.max(afterKey + 14, 622);
+    placeBadges(root, map, syn, snap, molS, 'compact');
+    const keyG = g(root), setKey = (loose) => keyInto(keyG, 14, mgY + mgH + 20, keyItems(snap, 'compact', loose), { chars: 42, gap: snap.mode === 'none' ? 11 : 4 });
+    const afterKey = setKey(!snap.signalOn);
+
+    // with no drug there is no tray, and the count stands in the middle of the room
+    const readoutY = snap.mode === 'none' ? (afterKey + L.h) / 2 - 24 : afterKey + 6;
     const readout = drawReadout(root, { x: 14, y: readoutY, layout: 'compact', count: snap.destroyed });
-    const bench = drawBench(root, { x: 14, y: readoutY + 56, s: 6.4, layout: 'compact', snap });
+    const bench = drawBench(root, { x: 14, y: readoutY + 72, s: molS, right: L.w - 8, snap });
 
     return {
-      layout: 'compact', L, field, mg, syn, readout, bench,
-      synOrigin: [cx, cy], molS,
-      labelLayer: null,
-      keepOut: [headEl, readout.grp],
+      layout: 'compact', L, field, FL, mg, syn, readout, bench, head, keyG, setKey,
+      cardAt: { x: mgX, y: mgY + mgH + 7, w: mgW, lanes: [-3.5, 6].map((v) => map(v * molS, 0)[0]) },
+      headLines: snap.headlineCompact, synOrigin: [cx, cy + drop], molS, sourceG,
+      messageAt: [mgX + mgW - 8, mgY + mgH - 6, 'end'],
+      keepOut: [head.grp, readout.grp],
     };
   }
 
-  /** Shared numbered badges + key items for tablet & compact close-ups (strictly in open paper cleft space). */
-  function placeBadgesAndKey(parent, map, syn, snap, molS, layout) {
-    const r = layout === 'compact' ? 8.5 : 9;
+  // Numbered discs beside the close-up's molecules, in open cleft, and the key's items, for tablet and phone. One number
+  // for one molecule in all states of a mode; the tablet, with more room, names a fourth.
+  const BADGE = { antibody: [12.6, 6.2], tcr: [-15, 6.4], loose: [-19.1, 4.7], mhc: [-14.9, 13.6], ag: [16.3, 13.6], own: [PLACE.tcr, 12.8], match: [-5.4, 8.7] };
+  function placeBadges(parent, map, syn, snap, molS, layout) {
+    const r = layout === 'compact' ? 8.5 : 9, more = layout === 'tablet';
+    const put = (n, at, fill) => { const [bx, by] = map(at[0] * molS, (at[1] - SYN.gap / 2) * molS); return F.badge(parent, bx, by, n, { fill, r }); };
+    const mhcFill = snap.class1 ? MHC_TEXT : INK.type2;
     if (snap.mode === 'antibody') {
-      const b1 = map(syn.xAg + (layout === 'compact' ? 36 : 30), -14);
-      const b2 = map(syn.xAg + (layout === 'compact' ? 36 : 30), syn.yBf - 5.6 * molS);
-      const b3 = map(-34, syn.yTf + 6.6 * molS);
-      F.badge(parent, b1[0], b1[1], 1, { fill: ROLE.drug.text, r });
-      F.badge(parent, b2[0], b2[1], 2, { fill: ROLE.antigen.text, r });
-      F.badge(parent, b3[0], b3[1], 3, { fill: INK.type2, r });
+      syn.whenOn.push(put(1, BADGE.antibody, ROLE.drug.text));
+      put(2, BADGE.ag, ROLE.antigen.text);
+      put(3, BADGE.own, INK.type2);
+      if (more) put(4, BADGE.mhc, mhcFill);
+    } else if (snap.mode === 'tcr') {
+      const one = put(1, snap.signalOn ? BADGE.tcr : BADGE.loose, ROLE.drug.text);
+      if (snap.signalOn) syn.whenOn.push(one); else syn.whenLoose = [one];
+      put(2, BADGE.mhc, mhcFill);
+      put(3, BADGE.own, INK.type2);
+      if (more) put(4, BADGE.ag, ROLE.antigen.text);
+    } else {
+      put(1, BADGE.match, ROLE.ink.text);
+      put(2, BADGE.ag, ROLE.antigen.text);
+      put(3, BADGE.mhc, mhcFill);
+    }
+  }
+  /** the key written anew into its group → the y under it */
+  function keyInto(grp, x, y, items, opts) {
+    grp.replaceChildren();
+    const end = F.key(grp, x, y, items, opts);
+    plumNames(grp);
+    return end;
+  }
+  /** loose: the drug holds nothing */
+  function keyItems(snap, layout, loose) {
+    const more = layout === 'tablet', own = INK.type2, agFill = ROLE.antigen.text, drugFill = ROLE.drug.text;
+    const item = (n, name, gloss, fill, nameFill = fill) => ({ n, name, gloss, fill, nameFill });
+    const bypassed = 'Bypassed; CD3 activates T\u00A0cell';
+    const lost = (n, gloss) => item(n, 'No MHC class I', gloss, own, INK.type);
+    if (snap.mode === 'antibody') {
       return [
-        { n: 1, name: 'Antibody engager → CD3', gloss: 'Two ends; kill signal (+) on', fill: ROLE.drug.text, nameFill: ROLE.drug.text },
-        { n: 2, name: 'Surface protein', gloss: snap.class1 ? 'Engager target (class I ignored)' : 'Still present', fill: ROLE.antigen.text, nameFill: ROLE.antigen.text },
-        { n: 3, name: 'Own TCR (unmatched)', gloss: 'Bypassed; CD3 activates T\u00A0cell', fill: INK.type2, nameFill: INK.type },
+        loose ? item(1, 'Antibody engager', 'Two ends; not yet bound', drugFill) : item(1, 'Antibody engager → CD3', 'Two ends; kill signal (+) on', drugFill),
+        item(2, 'Surface protein', !snap.class1 ? 'Still present' : 'Engager target', agFill),
+        item(3, 'Own TCR (unmatched)', loose ? 'Unmatched; no kill signal' : bypassed, own, INK.type),
+        ...(!more ? [] : [snap.class1 ? item(4, 'MHC class I', 'Ignored', MHC_TEXT) : lost(4, 'Not needed here')]),
       ];
     }
     if (snap.mode === 'tcr') {
-      const bound = snap.class1 && !snap.otherHla;
-      const b1 = map(syn.xMhc - (layout === 'compact' ? 38 : 35), -16);
-      const b2 = map(syn.xMhc - (layout === 'compact' ? 38 : 35), syn.yBf - 5.2 * molS);
-      const b3 = map(34, syn.yTf + 6.6 * molS);
-      F.badge(parent, b1[0], b1[1], 1, { fill: ROLE.drug.text, r });
-      if (snap.class1) F.badge(parent, b2[0], b2[1], 2, { fill: snap.otherHla ? INK.type2 : ROLE.hot.text, r });
-      F.badge(parent, b3[0], b3[1], snap.class1 ? 3 : 2, { fill: INK.type2, r });
-      const items = [
-        {
-          n: 1,
-          name: bound ? 'Tebentafusp → CD3' : 'Tebentafusp (unbound)',
-          gloss: bound
-            ? 'TCR end + anti-CD3; kill signal (+)'
-            : (snap.otherHla ? 'TCR end cannot bind other HLA; no bridge' : 'No class I for TCR end; no bridge'),
-          fill: ROLE.drug.text,
-          nameFill: ROLE.drug.text,
-        },
+      return [
+        !loose ? item(1, 'Tebentafusp → CD3', 'TCR end + anti-CD3; kill signal (+)', drugFill)
+          : item(1, 'Tebentafusp (unbound)', !snap.class1 ? 'No class I for TCR end; no bridge' : snap.otherHla ? 'TCR end cannot bind other HLA; no\u00A0bridge' : 'TCR end + anti-CD3; not yet bound', drugFill),
+        !snap.class1 ? lost(2, 'Lost: tebentafusp has nothing to bind')
+          : snap.otherHla ? item(2, 'Other HLA', 'Different groove; other peptides', MHC_TEXT)
+            : item(2, 'HLA-A*02:01 + gp100', more ? 'Required' : 'Required; surface protein untouched', MHC_TEXT),
+        item(3, 'Own TCR (unmatched)', loose ? 'Unmatched; no kill signal' : bypassed, own, INK.type),
+        ...(more ? [item(4, 'Surface protein', 'Untouched', agFill)] : []),
       ];
-      if (snap.class1) {
-        items.push({
-          n: 2,
-          name: snap.otherHla ? 'Other HLA' : 'HLA-A*02:01 + gp100',
-          gloss: snap.otherHla ? 'Different groove; other peptides' : 'Required; surface protein untouched',
-          fill: snap.otherHla ? INK.type2 : ROLE.hot.text,
-          nameFill: snap.otherHla ? INK.type : ROLE.hot.text,
-        });
-      }
-      items.push({
-        n: snap.class1 ? 3 : 2,
-        name: 'Own TCR (unmatched)',
-        gloss: bound ? 'Bypassed; CD3 activates T\u00A0cell' : 'Unmatched; no kill signal',
-        fill: INK.type2, nameFill: INK.type,
-      });
-      return items;
     }
-    // mode === 'none'
-    const b1 = map(syn.xMhc - (layout === 'compact' ? 38 : 30), -12);
-    const b2 = map(syn.xAg + (layout === 'compact' ? 36 : 30), syn.yBf - 5.6 * molS);
-    F.badge(parent, b1[0], b1[1], 1, { fill: ROLE.ink.text, r });
-    F.badge(parent, b2[0], b2[1], 2, { fill: ROLE.antigen.text, r });
     return [
-      { n: 1, name: 'Matching TCR', gloss: snap.class1 ? 'Binds tumor peptide in class I (+)' : 'Faces bare membrane; no signal', fill: ROLE.ink.text, nameFill: ROLE.ink.text },
-      { n: 2, name: 'Surface protein', gloss: 'Untouched without engager', fill: ROLE.antigen.text, nameFill: ROLE.antigen.text },
+      item(1, 'Matching TCR', snap.class1 ? 'Binds tumor peptide in class I (+)' : 'Faces bare membrane; no signal', ROLE.ink.text),
+      item(2, 'Surface protein', 'Untouched without engager', agFill),
+      snap.class1 ? item(3, 'MHC class I', 'Displays the tumor peptide', MHC_TEXT) : lost(3, 'Lost: nothing for the TCR to bind'),
     ];
   }
 
   // ==================================================================== hands-on bridging drag
   function attachHandsOn(root, D, snap) {
-    const { bench, syn, synOrigin, molS, field } = D;
+    const { bench, syn, synOrigin, molS } = D;
     if (!bench) return null;
 
     const [ox, oy] = synOrigin;
     const skey = stateKeyOf(state);
-    const abTop = [ox + syn.abEndpoints.top[0], oy + syn.abEndpoints.top[1]];
-    const abBot = [ox + syn.abEndpoints.bot[0], oy + syn.abEndpoints.bot[1]];
-    const tcrTop = [ox + syn.tcrEndpoints.top[0], oy + syn.tcrEndpoints.top[1]];
-    const tcrBot = [ox + syn.tcrEndpoints.bot[0], oy + syn.tcrEndpoints.bot[1]];
+    const K = DRUG[snap.mode];
+    const held = (pose) => { const q = poseAt(pose, molS); return { x: ox + q.x, y: oy + q.y, r: q.r }; };
 
-    const angleOf = (top, bot) => Math.atan2(bot[1] - top[1], bot[0] - top[0]) / D2R - 90;
-    const midOf = (top, bot) => [(top[0] + bot[0]) / 2, (top[1] + bot[1]) / 2];
-
-    // Two cleft target slots: 0 = left (MHC class I), 1 = right (Surface protein)
-    // Exact CD3-to-target midpoint + angle so seated engagers lock cleanly onto BOTH partners (SHOULD-FIX 4!)
-    const tcrMid = midOf(tcrTop, tcrBot);
-    const abMid = midOf(abTop, abBot);
+    // The two sites: 0 class I (left), 1 the surface protein (right). x, y, r: where the piece lies there: seated
+    // with both arms on their partners (r 0), or, at a site it does not fit, askew and touching nothing.
+    const canFit = (i) => i === K.seat && (snap.mode === 'antibody' || (snap.class1 && !snap.otherHla));
+    const siteOf = (i) => (canFit(i)
+      ? { fits: true, ...held(K.at), hover: held(K.hover) }
+      : { fits: false, ...held(i === K.seat ? K.loose : K.refused), hover: held(i === K.seat ? K.loose : K.refused) });
     const slots = [
       {
-        id: 'mhc',
+        ...siteOf(0),
+        site: held(DRUG.tcr.at),
         name: !snap.class1
           ? 'bare membrane (no MHC class I)'
           : (snap.otherHla ? 'other HLA' : (snap.mode === 'tcr' ? 'HLA-A*02:01 with gp100' : 'MHC class I with tumor peptide')),
-        x: tcrMid[0],
-        y: tcrMid[1],
-        seatAng: angleOf(tcrTop, tcrBot),
-        top: tcrTop,
-        bot: tcrBot,
-        fits: snap.mode === 'tcr' && snap.class1 && !snap.otherHla,
         miss: snap.mode === 'antibody'
           ? 'Binds surface protein, not MHC class I'
           : (!snap.class1 ? 'No MHC class I to bind' : 'Wrong peptide–HLA match'),
       },
       {
-        id: 'antigen',
+        ...siteOf(1),
+        site: held(DRUG.antibody.at),
         name: 'tumor surface protein',
-        x: abMid[0],
-        y: abMid[1],
-        seatAng: angleOf(abTop, abBot),
-        top: abTop,
-        bot: abBot,
-        fits: snap.mode === 'antibody',
-        miss: 'Tebentafusp reads peptide–HLA, not surface proteins',
+        miss: 'Reads peptide–HLA, not surface proteins',
       },
     ];
-    const pitch = Math.abs(slots[1].x - slots[0].x);
+    const pitch = Math.abs(slots[1].site.x - slots[0].site.x);
     const synTopY = oy + syn.yTf - 12;
     const synBotY = oy + syn.yBf + 12;
 
@@ -1708,14 +1468,18 @@ export default async function mount(fig, ctx) {
     const feedbackG = g(root, { class: 'br-feedback', style: 'pointer-events:none' });
     const recordG = g(bench.grp, { class: 'br-record' });
 
+    // The drug is in the cleft from the start and in the close-up's own drawing: seated where it bridges, else loose beside
+    // the site it would fit. mode: 'bridged' | 'loose' | 'home' (in the tray) | 'picked' | 'drag' | 'seating' | 'miss' | 'return'.
     // input: the input of the current try ('key' | 'mouse' | 'touch' | 'pen'), for its own instructions.
     // msg: a reason or result line is held on the stage and in the bench prompt until holdTimer lapses
-    // or the next pick-up. A seated piece stays until the reader releases it.
+    // or the next pick-up. A piece at rest in the cleft stays until the reader takes it out.
+    const seatOf = slots.findIndex((sl) => sl.fits), REST = seatOf >= 0 ? 'bridged' : 'loose';
     const H = {
-      x: bench.home[0], y: bench.home[1], rot: 0,
-      mode: 'home', via: null, ptype: 'mouse', input: 'mouse', slot: -1, sel: 0, t: 0,
+      x: slots[K.seat].x, y: slots[K.seat].y, rot: slots[K.seat].r,
+      mode: REST, via: null, ptype: 'mouse', input: 'mouse', slot: K.seat, sel: 0, t: 0,
       holdTimer: 0, msg: false,
     };
+    const inCleft = () => H.mode === 'bridged' || H.mode === 'loose';
     // Flights (seat, miss, return) take about 0.3 s, slow enough to follow
     const SP = {
       x: new F.Spring(H.x, 3.4, 0.92),
@@ -1731,26 +1495,23 @@ export default async function mount(fig, ctx) {
     const handG = g(dragLayer, { class: 'br-hand-wrap', tabindex: '0', role: 'button' });
     handG.style.outline = 'none';
     const pieceInner = g(handG);
-    const seatLen = snap.mode === 'antibody'
-      ? Math.hypot(abBot[0] - abTop[0], abBot[1] - abTop[1])
-      : Math.hypot(tcrBot[0] - tcrTop[0], tcrBot[1] - tcrTop[1]);
-    if (snap.mode === 'antibody') {
-      antibodyEngagerMol(pieceInner, { top: [0, -seatLen / 2], bot: [0, seatLen / 2], s: molS });
-    } else {
-      tebentafuspMol(pieceInner, { top: [0, -seatLen / 2], bot: [0, seatLen / 2], s: molS });
-    }
-    bench.pieceG.remove();
-
-    // Generous >= 48 px hit target + visible keyboard focus box
-    const pw = Math.max(48, molS * 5.2);
-    const ph = Math.max(52, seatLen + 14);
-    const focusBox = el('rect', { x: -pw / 2, y: -ph / 2, width: pw, height: ph, rx: 4, fill: 'none', stroke: INK.type, 'stroke-width': 1.8, 'stroke-dasharray': '4 3', visibility: 'hidden', 'pointer-events': 'none' }, handG);
-    const pad = el('rect', { x: -pw / 2, y: -ph / 2, width: pw, height: ph, fill: 'transparent', 'pointer-events': 'all', class: 'br-grab', style: 'cursor: grab; touch-action: none;' }, handG);
+    drugPiece(pieceInner, snap.mode, molS);
+    // the key's number rides beside the piece while it is out (tablet and phone)
+    const rides = D.setKey ? F.badge(dragLayer, 0, 0, 1, { fill: ROLE.drug.text, r: D.layout === 'compact' ? 8.5 : 9 }) : null;
+    const rideAt = snap.mode === 'antibody' ? BADGE.antibody : [K.at[0] + 3.5, K.at[1] + 4.1];   // tebentafusp's: under its scFv, clear of the linker and of the molecules on either side
+    rides?.setAttribute('pointer-events', 'none');
+    // the visible keyboard focus box, and a hit target over the piece itself, 44 px across or more, so that in the seat it
+    // leaves the molecules beside it to their own names
+    const pw = Math.max(48, molS * K.w + 12);
+    const ph = Math.max(52, molS * K.h + 10);
+    const focusBox = el('rect', { x: -pw / 2, y: -ph / 2, width: pw, height: ph, rx: 8, fill: 'none', stroke: INK.type, 'stroke-width': 1.8, 'stroke-dasharray': '4 3', visibility: 'hidden', 'pointer-events': 'none' }, handG);
+    const [pa, pb] = snap.mode === 'antibody' ? [[6.2, 6.4], [11, 9.95]] : [[-9.9, 6.6], [-4.8, 7.7]], rel = ([x, y]) => `${fx((x - K.at[0]) * molS)},${fx((y - K.at[1]) * molS)}`;
+    const pad = el('path', { d: `M${rel(pa)}L${rel(pb)}`, fill: 'none', stroke: 'transparent', 'stroke-linecap': 'round', 'stroke-width': fx(Math.max(44, molS * (snap.mode === 'antibody' ? 4.2 : 6))), 'pointer-events': 'stroke', class: 'br-grab', style: 'cursor: grab;' }, handG);
 
     // Tap-then-tap target pads over the two cleft sites
     const tapPads = slots.map((sl, i) => {
       const r = el('rect', {
-        x: sl.x - pitch / 2, y: synTopY, width: pitch, height: synBotY - synTopY,
+        x: sl.site.x - pitch / 2, y: synTopY, width: pitch, height: synBotY - synTopY,
         fill: 'transparent', 'pointer-events': 'none', class: 'br-slot-pad', style: 'cursor: pointer;',
       }, dragLayer);
       r.addEventListener('click', (e) => {
@@ -1764,18 +1525,30 @@ export default async function mount(fig, ctx) {
       return r;
     });
 
-    const slotRings = slots.map((sl) => el('rect', {
-      x: sl.x - molS * 2.5, y: sl.y - seatLen * 0.54, width: molS * 5.0, height: seatLen * 1.08, rx: 6,
-      fill: 'none', stroke: ROLE.drug.text, 'stroke-width': 1.5, 'stroke-dasharray': '4 3', opacity: 0,
-      transform: `rotate(${fx(sl.seatAng)} ${fx(sl.x)} ${fx(sl.y)})`,
-    }, feedbackG));
+    // each site's outline: a dashed oval from the CD3 above to the target below, under the piece
+    const siteG = g(null, { style: 'pointer-events:none' });
+    root.insertBefore(siteG, dragLayer);
+    const slotRings = [DRUG.tcr, DRUG.antibody].map(({ cd3, target }) => {
+      const a = held(cd3), b = held(target), x = (a.x + b.x) / 2, y = (a.y + b.y) / 2;
+      return el('ellipse', {
+        cx: fx(x), cy: fx(y), rx: fx(Math.hypot(b.x - a.x, b.y - a.y) / 2 + molS * 1.3), ry: fx(molS * 2.9),
+        transform: `rotate(${fx(Math.atan2(b.y - a.y, b.x - a.x) / D2R)} ${fx(x)} ${fx(y)})`,
+        fill: 'none', stroke: ROLE.drug.text, 'stroke-width': 1.4, 'stroke-dasharray': '4 3.4', opacity: 0,
+      }, siteG);
+    });
 
     // The dashed ring shows whenever the piece holds keyboard focus, and marks a tap- or click-held piece
     const ring = () => {
       const on = H.mode !== 'drag' && (handG.matches(':focus-visible') || (H.mode === 'picked' && H.via !== 'key'));
       focusBox.setAttribute('visibility', on ? 'visible' : 'hidden');
     };
-    const place = () => handG.setAttribute('transform', `translate(${fx(H.x)},${fx(H.y)}) rotate(${fx(H.rot)})`);
+    const place = () => {
+      handG.setAttribute('transform', `translate(${fx(H.x)},${fx(H.y)}) rotate(${fx(H.rot)})`);
+      if (!rides) return;
+      // (its place turns with the piece, so that it stays off the binding ends)
+      rides.setAttribute('transform', `translate(${pointIn({ x: H.x, y: H.y, r: H.rot }, rideAt.map((v, i) => (v - K.at[i]) * molS)).map((v) => fx(v)).join(',')})`);
+      rides.setAttribute('visibility', ['home', 'return', 'bridged', 'loose'].includes(H.mode) ? 'hidden' : 'visible');
+    };
     const snapSprings = (x = SP.x.t, y = SP.y.t, r = SP.r.t) => {
       SP.x.snap(x); SP.y.snap(y); SP.r.snap(r);
       H.x = x; H.y = y; H.rot = r;
@@ -1790,18 +1563,43 @@ export default async function mount(fig, ctx) {
       const nm = snap.mode === 'antibody' ? 'Your antibody engager' : 'Your tebentafusp';
       handG.setAttribute('aria-label',
         H.mode === 'bridged'
-          ? `${nm}, bridging ${slots[H.slot].name} to CD3. Enter releases it.`
+          ? `${nm}, bridging ${slots[H.slot].name} to CD3. Enter lifts it out.`
+          : H.mode === 'loose'
+            ? `${nm}, loose in the cleft: it cannot bind here. Enter lifts it out.`
           : H.mode === 'picked'
             ? `${nm}, held over ${slots[H.sel].name}. Left and Right switch targets, Enter drops, Escape returns.`
             : `${nm}. Drag into the cleft to bridge a target to CD3, or press Enter to pick up.`);
     };
     updateAria();
 
-    function setTryStaging(active) {
-      if (active) pauseSim();
-      field.grp.setAttribute('opacity', active ? '0.32' : '1');
-      syn.bridgeG.setAttribute('opacity', active ? '0' : '1');
-      syn.signalG.setAttribute('opacity', active && H.mode !== 'bridged' ? '0.25' : '1');
+    /**
+     * The whole figure follows the reader's drug. Seated: the bridge at rest, in the close-up's own drawing. Out: the
+     * piece, no signal and no granule, and in the field, the headline, the count and the key, the tissue before a bridge.
+     * Where nothing can bridge, only the close-up's loose drug and its label go.
+     */
+    let out = null;
+    function setStaging() {
+      const on = !inCleft(), still = !on && !H.give;
+      pieceInner.setAttribute('visibility', still ? 'hidden' : 'visible');
+      syn.bridgeG.setAttribute('visibility', still ? 'visible' : 'hidden');
+      if (seatOf < 0) for (const n of syn.whenLoose || []) n.setAttribute('visibility', on ? 'hidden' : 'visible');
+      bench.ghost.setAttribute('visibility', H.mode === 'home' ? 'hidden' : 'visible');
+      bench.pad.setAttribute('pointer-events', on ? 'none' : 'all');
+      // at rest in the cleft, the piece lets a finger scroll the page past it; to the side it comes along
+      pad.style.touchAction = on ? 'none' : 'pan-y';
+      if (on === out) return;
+      if (on) pauseSim();
+      if (seatOf < 0) { out = on; return; }
+      if (on || out) {
+        for (const n of D.FL.before()) n.setAttribute('visibility', on ? 'visible' : 'hidden');
+        for (const n of D.FL.after) n.setAttribute('visibility', on ? 'hidden' : 'visible');
+        syn.setOn(!on);
+        D.head.set(on ? [NO_BRIDGE] : D.headLines);
+        D.setKey?.(on);
+        D.readout.setCount(on ? 0 : sim ? sim.killed : snap.destroyed);
+        names.sync();
+      }
+      out = on;
     }
 
     function clearFeedback() {
@@ -1810,32 +1608,17 @@ export default async function mount(fig, ctx) {
     }
     function restPrompt() {
       if (H.msg) return;
-      bench.promptEl.textContent = idlePrompt();
-      bench.promptEl.style.fill = INK.type2;
+      bench.setPrompt(idlePrompt());
     }
 
     function showFeedback(text, color, life = 0, shortStage = text) {
       statusEl?.remove();
       missEl?.remove();
       statusEl = null; missEl = null;
-      // Place crisp status directly on open fk-ground wash (zero extra rect, zero leader or label collisions)
-      let fxPos, fyPos, anchor = 'middle';
-      if (D.layout === 'compact') {
-        fxPos = ox + 140; // mgX + mgW - 10 (right side of cancer wash, clear of CANCER CELL on left)
-        fyPos = oy + 96;  // mgY + mgH - 10
-        anchor = 'end';
-      } else if (D.layout === 'tablet') {
-        fxPos = ox;
-        fyPos = oy + syn.yBf + 31;
-      } else {
-        // in the cancer cytoplasm: below the membrane band and the surface protein's stalk, above
-        // CANCER CELL, right of the MHC class I leader, inside the rim
-        fxPos = ox + 36;
-        fyPos = oy + syn.yBf + 52;
-      }
-      statusEl = F.text(feedbackG, fxPos, fyPos, shortStage, 'fk-gloss', { anchor, fill: color });
-      bench.promptEl.textContent = text;
-      bench.promptEl.style.fill = color;
+      // The message stands close under the lens; on the phone in the window, at the right end of the cancer cell's cytoplasm
+      const [mx, my, anchor] = D.messageAt;
+      statusEl = F.text(feedbackG, mx, my, shortStage, 'fk-gloss', { anchor, fill: color });
+      bench.setPrompt(text, color);
       H.holdTimer = life;
       H.msg = life > 0;
       if (life > 0) wakeHand();
@@ -1846,22 +1629,19 @@ export default async function mount(fig, ctx) {
       const keys = Object.keys(SHORT_REC).filter((k) => record[k]);
       if (!keys.length) return;
       if (D.layout === 'desktop') {
-        const x = 918, y0 = bench.home[1] - 20;
+        const x = 924, y0 = bench.home[1] - 9;
+        F.text(recordG, x, y0, 'Your tries', 'fk-gloss', { fill: INK.type2 });
         keys.slice(-3).forEach((k, i) => {
-          const ok = record[k] === 'yes';
-          F.verdictMark(recordG, { x: x + 6, y: y0 + i * 18 - 4, kind: ok ? 'yes' : 'no', s: 9, color: ok ? ROLE.go.text : INK.type3 });
-          F.text(recordG, x + 18, y0 + i * 18, SHORT_REC[k], 'fk-gloss', { fill: k === skey ? INK.type : INK.type2 });
+          const ok = record[k] === 'yes', y = y0 + (i + 1) * 18;
+          F.verdictMark(recordG, { x: x + 5, y: y - 4, kind: ok ? 'yes' : 'no', s: 9, color: ok ? ROLE.go.text : INK.type3 });
+          F.text(recordG, x + 16, y, SHORT_REC[k], 'fk-gloss', { fill: k === skey ? INK.type : INK.type2 });
         });
-      } else if (D.layout === 'tablet') {
-        const k = keys[keys.length - 1];
-        const ok = record[k] === 'yes';
-        F.verdictMark(recordG, { x: bench.lx + 5, y: bench.y + 62, kind: ok ? 'yes' : 'no', s: 8.5, color: ok ? ROLE.go.text : INK.type3 });
-        F.text(recordG, bench.lx + 16, bench.y + 66, SHORT_REC[k], 'fk-gloss', { fill: INK.type2 });
       } else {
         const k = keys[keys.length - 1];
-        const ok = record[k] === 'yes';
-        F.verdictMark(recordG, { x: bench.lx + 5, y: bench.y + 57, kind: ok ? 'yes' : 'no', s: 8.5, color: ok ? ROLE.go.text : INK.type3 });
-        F.text(recordG, bench.lx + 16, bench.y + 61, SHORT_REC[k], 'fk-gloss', { fill: INK.type2 });
+        const ok = record[k] === 'yes', y = bench.y + (D.layout === 'tablet' ? 46 : 42);
+        const x = bench.lx, words = F.text(recordG, x + 16, y, SHORT_REC[k], 'fk-gloss', { fill: INK.type2 });
+        if (x + 16 + words.getBBox().width > D.L.w - 14) words.textContent = SHORT_REC[k].replace('Antibody engager', 'Engager');   // the tablet's column is narrow
+        F.verdictMark(recordG, { x: x + 5, y: y - 4, kind: ok ? 'yes' : 'no', s: 8.5, color: ok ? ROLE.go.text : INK.type3 });
       }
     }
     renderRecord();
@@ -1875,7 +1655,7 @@ export default async function mount(fig, ctx) {
       return d[idx] <= REACH ? idx : -1;
     }
 
-    /** Magnetic pull toward exact CD3–target endpoints on fit; zero pull + tilt on misfit */
+    /** The fit's pull into its seat; at a site that does not fit no pull, and the piece turns askew */
     function constrain(x, y, skip = -1) {
       const idx = nearestSlot(x, y);
       let rot = 0;
@@ -1888,26 +1668,28 @@ export default async function mount(fig, ctx) {
           const pull = 1 - sstep(6, REACH, d);
           x += (sl.x - x) * pull * 0.86;
           y += (sl.y - y) * pull * 0.86;
-          rot = sl.seatAng * pull;
         } else {
-          rot = 16 * (1 - sstep(8, REACH, d));
+          rot = sl.r * (1 - sstep(8, REACH, d));
         }
       }
       return { x, y, rot, idx };
     }
 
     // Both sites are outlined from pick-up to drop; the one under the piece is drawn stronger.
-    // At rest only a seated site keeps its outline.
+    // A piece on its way into its seat keeps that site's outline until the bridge forms.
     function highlightSlot(idx) {
       const trying = H.mode === 'picked' || H.mode === 'drag';
       slotRings.forEach((r, i) => {
         const hot = i === idx;
-        r.setAttribute('opacity', hot ? (trying ? '0.9' : '0.85') : trying ? '0.5' : '0');
-        r.setAttribute('stroke-width', hot && trying ? '2' : '1.5');
+        r.setAttribute('opacity', hot ? (trying ? '0.9' : '0.45') : trying ? '0.5' : '0');
+        r.setAttribute('stroke-width', hot && trying ? '2' : '1.4');
       });
     }
 
-    function idlePrompt() {
+    function idlePrompt(so = 'In place') {
+      const again = H.input === 'key' ? 'Enter lifts it out to try again' : 'Drag it out to try again';
+      if (H.mode === 'bridged') return D.layout === 'compact' ? `${so}. Tap here to take it out` : [`${so}.`, again];
+      if (H.mode === 'loose') return D.layout === 'compact' ? ['Placed; cannot bind.', 'Tap here to take it out'] : ['Placed. It cannot bind here.', again];
       return D.layout === 'compact' ? 'Drag or tap into close-up' : 'Drag into the cleft';
     }
 
@@ -1917,13 +1699,13 @@ export default async function mount(fig, ctx) {
       tapPads.forEach((r) => r.setAttribute('pointer-events', 'none'));
       restPrompt();
       if (instant || RM()) {
-        snapSprings(bench.home[0], bench.home[1], 0);
         H.mode = 'home';
-        setTryStaging(false);
-        updateAria();
+        snapSprings(bench.home[0], bench.home[1], 0);
       } else {
         aimTo(bench.home[0], bench.home[1], 0);
       }
+      setStaging();
+      updateAria();
       ring();
     }
 
@@ -1938,33 +1720,41 @@ export default async function mount(fig, ctx) {
     function completeBridge() {
       const sl = slots[H.slot];
       H.mode = 'bridged'; H.t = 0;
-      syn.signalG.setAttribute('opacity', '1');
+      highlightSlot(-1);
+      place();
+      setStaging();
       record[skey] = 'yes';
       renderRecord();
-      // MUST-FIX 5: honest biological status without fake uncompressed 3.2 s kill clock.
-      // The seat holds until the reader releases it, each input with its own instruction.
-      const how = H.input === 'key' ? 'Enter' : H.input === 'touch' ? 'tap' : 'click';
-      showFeedback(`Bridged · ${how} or pull to release`, ROLE.go.text, 0, 'Bridged · kill signal on');
-      say(`Bridged ${sl.name} to CD3. Kill signal is on and granules dock. Binding is reversible; ${H.input === 'key' ? 'press Enter' : how} or pull to release.`);
+      // The seat holds until the reader takes the piece out, each input with its own instruction.
+      showFeedback(idlePrompt('Bridged'), ROLE.go.text, 0, 'Bridged · kill signal on');
+      say(`Bridged ${sl.name} to CD3. Kill signal is on and a granule opens. ${snap.destroyed} of 8 cancer cells destroyed. Binding is reversible; ${H.input === 'key' ? 'press Enter to lift the engager out' : 'pull the engager out, or tap its tray, to release it'}.`);
       updateAria();
       ring();
     }
 
-    /** the reader lets go of the seat: Enter, a tap or click on it, or a pull past its give */
+    /** the reader takes the piece out of its seat: a pull past its give, Escape, or a tap or click on its tray */
     function releaseBridge(pulled) {
       showFeedback('Detached intact', INK.type, 1.8, 'Detached intact');
       say('Engager released reversibly, freeing the killer T cell intact.');
       if (pulled) {
         // the piece stays in the hand: from here on it is an ordinary drag
         H.mode = 'drag'; H.slot = -1; H.via = null;
-        syn.signalG.setAttribute('opacity', '0.25');
+        setStaging();
         highlightSlot(-1);
         updateAria();
         ring();
         return;
       }
       goHome();
+    }
+
+    /** a drug that its site refused stays there, loose, until the reader takes it out */
+    function lieLoose() {
+      H.mode = 'loose'; H.slot = K.seat; H.via = null;
+      restPrompt();
+      setStaging();
       updateAria();
+      ring();
     }
 
     function chooseSlot(idx) {
@@ -1974,7 +1764,7 @@ export default async function mount(fig, ctx) {
       if (sl.fits) {
         H.mode = 'seating';
         highlightSlot(idx);
-        aimTo(sl.x, sl.y, sl.seatAng);
+        aimTo(sl.x, sl.y, 0);
         if (RM()) completeBridge();
       } else {
         H.mode = 'miss'; H.t = 0;
@@ -1986,7 +1776,7 @@ export default async function mount(fig, ctx) {
         showFeedback(sl.miss, ROLE.brake.text, MSG_LIFE, 'No bridge formed');
         say(`No bridge at ${sl.name}: ${sl.miss}.`);
         // it rests there (also under reduced motion) until the reason goes; a press takes it from there
-        aimTo(sl.x + 8, sl.y - 6, 18);
+        aimTo(sl.x, sl.y, sl.r);
       }
       updateAria();
       ring();
@@ -2004,28 +1794,28 @@ export default async function mount(fig, ctx) {
     }
 
     function hoverSlot() {
-      const sl = slots[H.sel];
-      aimTo(sl.x, sl.y - 10, sl.fits ? sl.seatAng * 0.5 : 12);
+      const { hover } = slots[H.sel];
+      aimTo(hover.x, hover.y, hover.r);
       highlightSlot(H.sel);
     }
 
     function pickUp(via, ptype = H.ptype) {
       // a tap or click takes the piece where it rests: on the bench, or at a site that refused it
       const at = H.mode === 'miss' ? [H.x, H.y] : bench.home;
+      // by key straight out of the cleft: from there it rises to hover over the same site
+      if (inCleft()) snapSprings(slots[H.slot].x, slots[H.slot].y, slots[H.slot].r);
       beginTry(via === 'key' ? 'key' : ptype);
       H.mode = 'picked'; H.via = via; H.ptype = ptype;
       H.sel = snap.mode === 'antibody' ? 1 : 0;
-      setTryStaging(true);
+      setStaging();
       tapPads.forEach((r) => r.setAttribute('pointer-events', 'all'));
       if (via === 'key') {
-        bench.promptEl.textContent = 'Left/Right choose; Enter drops';
-        bench.promptEl.style.fill = INK.type2;
+        bench.setPrompt('Left/Right choose; Enter drops');
         hoverSlot();
         say(`Picked up. Over ${slots[H.sel].name}. Left and Right switch targets, Enter drops, Escape returns.`);
       } else {
         const verb = ptype === 'mouse' ? 'Click' : 'Tap';
-        bench.promptEl.textContent = `${verb} a cleft site to bridge`;
-        bench.promptEl.style.fill = INK.type2;
+        bench.setPrompt(`${verb} a cleft site to bridge`);
         aimTo(at[0], at[1] - 10, -6);
         highlightSlot(-1);
         say(`Picked up. ${verb} a cleft target to test binding, or ${verb.toLowerCase()} elsewhere to put back.`);
@@ -2048,15 +1838,15 @@ export default async function mount(fig, ctx) {
       const near = Math.hypot(SP.x.t - H.x, SP.y.t - H.y) < 0.9;
       if (H.mode === 'seating' && near) {
         const sl = slots[H.slot];
-        snapSprings(sl.x, sl.y, sl.seatAng);
+        snapSprings(sl.x, sl.y, 0);
         completeBridge();
       } else if (H.mode === 'miss') {
         H.t += dt;
-        if (H.t >= MISS_HOLD) { clearFeedback(); goHome(); }
+        if (H.t >= MISS_HOLD) { clearFeedback(); if (seatOf < 0 && H.slot === K.seat) lieLoose(); else goHome(); }
       } else if (H.mode === 'return' && near) {
-        snapSprings(bench.home[0], bench.home[1], 0);
         H.mode = 'home';
-        setTryStaging(false);
+        snapSprings(bench.home[0], bench.home[1], 0);
+        setStaging();
         updateAria();
         ring();
       }
@@ -2070,6 +1860,7 @@ export default async function mount(fig, ctx) {
       }
       place();
       const moving = ![SP.x, SP.y, SP.r].every((sp) => sp.settled(0.03));
+      if (H.give && !drag && !moving) { H.give = false; setStaging(); }   // back in its seat: the close-up's own drawing again
       const busy = moving || ['seating', 'miss'].includes(H.mode) || (H.mode === 'return' && !near) || H.holdTimer > 0;
       if (!busy) handLoop.pause();
     }, { autoplay: false });
@@ -2097,8 +1888,8 @@ export default async function mount(fig, ctx) {
     // part of the stage out of view (the page cannot scroll under a held piece), so a site above or
     // below the window can still be reached.
     // share of the touch lift applied: all of it for a piece taken from the bench, and for one pulled
-    // from its seat a share that grows with the pull, so the lift never cancels the seat's give
-    const liftAt = (d) => (d.from === 'bridged' ? sstep(0, PULL_NEED + 40, d.moved) : 1);
+    // from the cleft a share that grows with the pull, so the lift never cancels a seat's give
+    const liftAt = (d) => (d.from === 'bridged' || d.from === 'loose' ? sstep(0, PULL_NEED + 40, d.moved) : 1);
 
     const EDGE = 64, EDGE_V = 640;
     const edgeOf = (cy) => {
@@ -2117,9 +1908,29 @@ export default async function mount(fig, ctx) {
       return true;
     };
 
-    pad.addEventListener('touchstart', (e) => e.preventDefault(), { passive: false });
+    pad.addEventListener('touchstart', (e) => { if (!inCleft()) e.preventDefault(); }, { passive: false });
+    // at rest in the cleft the piece lies over the close-up's drug and answers for its name card: a hover shows it, a tap or click pins it
+    const naming = () => inCleft() && !drag;
+    let wasPinned = false;
+    for (const type of ['pointerover', 'pointerout', 'pointermove']) pad.addEventListener(type, (e) => { if (naming()) e.stopPropagation(); });
+    pad.addEventListener('pointerenter', (e) => { if (naming() && e.pointerType === 'mouse' && !names.pinned) names.show(syn.drugG); });
+    pad.addEventListener('pointerleave', () => { if (naming() && !names.pinned) names.hide(); });
+    pad.addEventListener('click', (e) => {
+      if (!inCleft()) return;
+      e.stopPropagation();
+      if (tapped && !wasPinned) names.show(syn.drugG, { pin: true, say: true });
+    });
+    let tapped = false;
+    /** by Escape, or a tap or click on the tray: the piece goes back to the tray */
+    const takeOut = () => {
+      if (H.mode === 'bridged') { releaseBridge(false); return; }
+      say('Taken out of the cleft.');
+      goHome();
+    };
+    bench.pad.addEventListener('click', (e) => { if (inCleft()) { e.stopPropagation(); names.hide(); takeOut(); } });
     pad.addEventListener('pointerdown', (e) => {
       if (e.button > 0 || H.mode === 'seating') return;
+      wasPinned = !!names.pinned; tapped = false;
       names.hide();
       const [px, py] = toStage(e);
       try { pad.setPointerCapture(e.pointerId); } catch { /* synthetic event */ }
@@ -2147,34 +1958,40 @@ export default async function mount(fig, ctx) {
           // piece exactly where the hand holds it, so nothing jumps at the moment it lets go.
           const k = sstep(0, PULL_NEED, pull);
           const give = 0.3 + 0.7 * k;
-          snapSprings(sl.x + dx * give, sl.y + dy * give - drag.lift * liftAt(drag), sl.seatAng * (1 - k));
+          if (!H.give) { H.give = true; setStaging(); }
+          snapSprings(sl.x + dx * give, sl.y + dy * give - drag.lift * liftAt(drag), 0);
           return;
         }
         drag.skip = H.slot;
+        H.give = false;
         releaseBridge(true);
       }
       if (drag.moved < 4 && H.mode !== 'drag') return;
       if (H.mode !== 'drag') {
-        beginTry(drag.ptype);
         H.mode = 'drag'; H.via = null;
+        beginTry(drag.ptype);
         tapPads.forEach((r) => r.setAttribute('pointer-events', 'none'));
-        setTryStaging(true);
+        setStaging();
         ring();
       }
       dragTo(px, py);
       if (edgeOf(e.clientY)) { edgeTick = edgeStep; edgeLoop.play(); }
     });
+    /** let go short of free, the piece springs back into its seat */
+    const settleBack = () => {
+      const sl = slots[H.slot];
+      aimTo(sl.x, sl.y, 0);
+      if (RM() && H.give) { H.give = false; setStaging(); }
+    };
     const onUp = (e) => {
       if (!drag || e.pointerId !== drag.id) return;
       const d = drag; drag = null; pad.style.cursor = 'grab';
       if (H.mode === 'drag') dropPiece(d.skip);
       else if (H.mode === 'bridged') {
-        if (d.moved < 4) releaseBridge(false);   // a tap or click on the seated piece releases it
-        else {
-          const sl = slots[H.slot];               // let go short of free: it springs back into its seat
-          aimTo(sl.x, sl.y, sl.seatAng);
-        }
-      } else if (d.moved < 4 && (H.mode === 'home' || H.mode === 'return' || H.mode === 'miss')) pickUp('tap', d.ptype);
+        tapped = d.moved < 4;                     // a tap or click on a piece in the cleft names it
+        settleBack();
+      } else if (H.mode === 'loose') tapped = d.moved < 4;
+      else if (d.moved < 4 && (H.mode === 'home' || H.mode === 'return' || H.mode === 'miss')) pickUp('tap', d.ptype);
       else if (d.moved < 4 && H.mode === 'picked') { say('Returned to the bench.'); goHome(); }
     };
     // A cancelled gesture (touchcancel, lost capture) commits nothing: a held piece goes back
@@ -2182,10 +1999,7 @@ export default async function mount(fig, ctx) {
       if (!drag || e.pointerId !== drag.id) return;
       drag = null; pad.style.cursor = 'grab';
       if (H.mode === 'drag') { say('Returned to the bench.'); goHome(); }
-      else if (H.mode === 'bridged') {
-        const sl = slots[H.slot];
-        aimTo(sl.x, sl.y, sl.seatAng);
-      }
+      else if (H.mode === 'bridged') settleBack();
     };
     pad.addEventListener('pointerup', onUp);
     pad.addEventListener('pointercancel', onCancel);
@@ -2198,7 +2012,7 @@ export default async function mount(fig, ctx) {
         else if (H.mode === 'picked') {
           if (H.via !== 'key') { pickUp('key'); return; }
           chooseSlot(H.sel);
-        } else if (H.mode === 'bridged') releaseBridge(false);
+        } else if (inCleft()) pickUp('key');
       } else if ((e.key === 'ArrowLeft' || e.key === 'ArrowRight') && H.mode === 'picked') {
         e.preventDefault(); e.stopPropagation();
         if (H.via !== 'key') { pickUp('key'); return; }
@@ -2207,9 +2021,9 @@ export default async function mount(fig, ctx) {
         say(`Over ${slots[H.sel].name}.`);
       } else if ((e.key === 'ArrowUp' || e.key === 'ArrowDown') && H.mode === 'picked' && H.via === 'key') {
         e.preventDefault(); e.stopPropagation();   // a held piece keeps the page still
-      } else if (e.key === 'Escape' && (H.mode === 'picked' || H.mode === 'bridged')) {
+      } else if (e.key === 'Escape' && (H.mode === 'picked' || inCleft())) {
         e.preventDefault(); e.stopPropagation();
-        if (H.mode === 'bridged') releaseBridge(false);
+        if (inCleft()) takeOut();
         else { say('Returned to the bench.'); goHome(); }
       }
     });
@@ -2230,7 +2044,9 @@ export default async function mount(fig, ctx) {
     };
     document.addEventListener('click', cancelDoc, true);
 
-    place();
+    snapSprings(H.x, H.y, H.rot);
+    bench.setPrompt(idlePrompt());
+    setStaging();
     return {
       H, slots,
       destroy() {
@@ -2239,10 +2055,19 @@ export default async function mount(fig, ctx) {
         if (edgeTick === edgeStep) edgeTick = null;
         document.removeEventListener('click', cancelDoc, true);
       },
+      /** back to rest at once: the drug in the cleft, in its seat where it has one */
       cancel() {
         drag = null;
+        H.give = false;
         clearFeedback();
-        goHome(true);
+        H.mode = REST; H.slot = K.seat; H.via = null;
+        highlightSlot(-1);
+        tapPads.forEach((r) => r.setAttribute('pointer-events', 'none'));
+        snapSprings(slots[K.seat].x, slots[K.seat].y, slots[K.seat].r);
+        setStaging();
+        restPrompt();
+        updateAria();
+        ring();
       },
     };
   }
@@ -2253,7 +2078,9 @@ export default async function mount(fig, ctx) {
     const { field, layout } = drawn;
     const snap = SNAPSHOTS[stateKeyOf(state)];
     const cells = CLUSTERS[layout];
-    const { box, keepRects, tR, subR, bridgeLen, bridgeH, totalT, helpers } = field;
+    const { box, tR, subR, totalT, helpers } = field;
+    const keepRects = layout === 'compact' ? [] : field.keepRects;   // the phone's one label goes while the cells move
+    const Z = SIZE[layout];
 
     const simG = g(null, { class: 'br-sim-field' });
     field.grp.replaceChildren();
@@ -2266,13 +2093,13 @@ export default async function mount(fig, ctx) {
     // Build all 8 cancer cells alive at t = 0
     const simCancers = cells.map((spec, idx) => {
       const holder = g(cancerLayer);
-      const dc = drawClusterCell(holder, spec, idx, layout, snap, { aliveOverride: true });
+      const dc = drawClusterCell(holder, spec, idx, layout, snap, { aliveOverride: true, others: cells.filter((c) => c !== spec), open: openIn(box, keepRects) });
       return {
         idx, spec, holder, dc, alive: true, dying: false,
         hp: 1.0, dockedBy: null,
         targets: {
-          ag: dc.agPins.map((pin) => ({ x: pin.tip[0], y: pin.tip[1], norm: pin.norm, busy: false })),
-          gp100: dc.gp100Pin ? [{ x: dc.gp100Pin.tip[0], y: dc.gp100Pin.tip[1], norm: dc.gp100Pin.norm, busy: false }] : [],
+          ag: dc.agPins.filter(Boolean).map((pin) => ({ x: pin.tip[0], y: pin.tip[1], norm: pin.norm, cap: pin.cap, busy: false })),
+          gp100: dc.gp100Pin ? [{ x: dc.gp100Pin.head[0], y: dc.gp100Pin.head[1], norm: dc.gp100Pin.norm, cap: dc.gp100Pin.cap, busy: false }] : [],
         },
       };
     });
@@ -2295,35 +2122,49 @@ export default async function mount(fig, ctx) {
       const isMatch = i === helpers; // first CD8 is the 1 matching T cell
       const kind = i < helpers ? 'cd4' : 'cd8';
       const r = isMatch ? subR * 0.92 : tR;
-      const wg = g(tLayer, { transform: `translate(${fx(pt.x)},${fx(pt.y)})` });
-      if (kind === 'cd4') {
-        F.helperT(wg, { x: 0, y: 0, r, state: 'resting', emph: 'context' });
-      } else {
-        if (isMatch) matchHalo(wg, 0, 0, r, { compact: layout === 'compact' });
-        const kt = F.killerT(wg, { x: 0, y: 0, r, state: 'resting', granules: isMatch, emph: isMatch ? 'subject' : 'context', seed: 10 + (i % 7) });
-        if (isMatch) tcrLock(wg, kt, { ang: 0, shape: 'diamond', kr: layout === 'compact' ? 2.7 : 3.5, stalk: 2.3 });
-      }
+      const T = { i, kind, isMatch, r, wg: g(tLayer, { transform: `translate(${fx(pt.x)},${fx(pt.y)})` }) };
+      drawSimT(T, layout);
       return {
-        i, kind, isMatch, r, x: pt.x, y: pt.y,
+        ...T, x: pt.x, y: pt.y,
         vx: 0, vy: 0, rand: null, // heading and walk: set by startWalk()
         state: 'roam', // 'roam' | 'dock'
         target: null, pin: null, dockT: 0, cool: 0,
-        wg, bridgeEl: null,
+        bridgeEl: null,
       };
     });
 
     const S = {
       t: 0, duration: SIM_SECONDS, killed: 0, target: snap.destroyed, speed, box, keepRects,
-      cancers: simCancers, ts: simTs, bridgeLayer, snap, layout, bridgeLen, bridgeH, dry: false,
+      cancers: simCancers, ts: simTs, bridgeLayer, snap, layout, Z, dry: false,
     };
     pickWalk(S);
     return S;
   }
 
+  /** a T cell of the run about its own place: at rest, or (pin) at work on a target, crawling to it */
+  function drawSimT(T, layout, pin = null, mode = null) {
+    const Z = SIZE[layout], compact = layout === 'compact', { wg, r, isMatch } = T;
+    wg.replaceChildren();
+    const seed = 1 + ((T.i * 5) % 7), R = pin ? r * 1.15 : r;
+    if (T.kind === 'cd4') { F.helperT(wg, { x: 0, y: 0, r, state: 'resting', emph: 'context', seed }); return null; }
+    const atWork = ([x, y]) => F.killerT(wg, { x, y, r: R, state: 'activated', polarity: pin.norm + 180, granules: true, emph: 'subject', seed });
+    let at = [0, 0];
+    if (pin && mode === 'none') {   // set back or forward so that the receptor closes on the knob whatever the cell's outline
+      const probe = atWork(at), front = probe.edge(pin.norm + 180, 0);
+      probe.grp.remove();
+      at = polar(0, 0, Math.hypot(front[0], front[1]) - 1.2 * r - 0.5, pin.norm);
+    }
+    const cell = pin ? atWork(at)
+      : F.killerT(wg, { x: 0, y: 0, r, seed, ...(isMatch ? { ...AT_REST, emph: 'subject' } : { state: 'resting', granules: false, emph: 'context' }) });
+    if (isMatch) matchHalo(cell, { compact, pad: pin ? Z.halo : compact ? 3 : 4, idle: state.mode !== 'none' });
+    if (isMatch) clonePinOn(wg, cell, pin && mode === 'none' ? { ang: pin.norm + 180, r: Z.key, len: 2.6, floor: false } : { ang: pin ? pin.norm + 110 : 0, r: Z.lock, len: 2.4 });
+    return cell;
+  }
+
   // The run ends on the resting state's tally: it stops at that count, and of the seeded walks (all
   // equal and unbiased) it plays the first that reaches the count within the run's time. Each T cell
-  // walks on its own seeded stream and T cells never meet, so a walk is tried as a dry run of the same
-  // step with only the cells that can dock, without drawing. Motion and reduced motion step alike.
+  // walks on its own seeded stream, so a walk is tried as a dry run of the same step with only the cells
+  // that can dock, without drawing. Motion and reduced motion step alike.
   function startWalk(S, seed) {
     for (const T of S.ts) {
       T.rand = F.rng(seed + 101 * (T.i + 1));
@@ -2365,7 +2206,7 @@ export default async function mount(fig, ctx) {
 
   function stepSim(S, dt) {
     S.t += dt;
-    const { box, keepRects, speed, cancers, ts, snap, bridgeLayer, bridgeH, layout, dry } = S;
+    const { box, keepRects, speed, cancers, ts, snap, bridgeLayer, Z, layout, dry } = S;
 
     for (const T of ts) {
       if (T.cool > 0) T.cool = Math.max(0, T.cool - dt);
@@ -2391,7 +2232,7 @@ export default async function mount(fig, ctx) {
         continue;
       }
 
-      // Equal unbiased random walk for ALL T cells (Accuracy ruling 8)
+      // Equal unbiased random walk for ALL T cells
       const turn = (T.rand() - 0.5) * 4.2 * dt;
       const curA = Math.atan2(T.vy, T.vx) + turn;
       T.vx = Math.cos(curA) * speed;
@@ -2400,10 +2241,11 @@ export default async function mount(fig, ctx) {
       T.y += T.vy * dt;
 
       // Stay inside field box
-      if (T.x < box.x + T.r) { T.x = box.x + T.r; T.vx = Math.abs(T.vx); }
-      if (T.x > box.x + box.w - T.r) { T.x = box.x + box.w - T.r; T.vx = -Math.abs(T.vx); }
-      if (T.y < box.y + T.r) { T.y = box.y + T.r; T.vy = Math.abs(T.vy); }
-      if (T.y > box.y + box.h - T.r) { T.y = box.y + box.h - T.r; T.vy = -Math.abs(T.vy); }
+      const m = T.isMatch ? T.r + 3.4 * Z.lock : T.r;   // the matching one with its receptor
+      if (T.x < box.x + m) { T.x = box.x + m; T.vx = Math.abs(T.vx); }
+      if (T.x > box.x + box.w - m) { T.x = box.x + box.w - m; T.vx = -Math.abs(T.vx); }
+      if (T.y < box.y + m) { T.y = box.y + m; T.vy = Math.abs(T.vy); }
+      if (T.y > box.y + box.h - m) { T.y = box.y + box.h - m; T.vy = -Math.abs(T.vy); }
 
       // Keep clear of field label keep-out rects so audit stays clean mid-sim!
       for (const k of keepRects) {
@@ -2429,7 +2271,7 @@ export default async function mount(fig, ctx) {
           const vn = T.vx * nx + T.vy * ny;
           if (vn < 0) { T.vx -= 1.8 * vn * nx; T.vy -= 1.8 * vn * ny; }
 
-          // Only experienced CD8s rapidly kill (CD4s patrol/carry CD3 without rapid lysis: Accuracy ruling 1)
+          // Only experienced CD8s rapidly kill (CD4s patrol/carry CD3 without rapid lysis)
           if (c.alive && T.kind === 'cd8' && T.cool <= 0 && !c.dockedBy) {
             let canDock = false, pin = null;
             if (snap.mode === 'none' && snap.class1 && T.isMatch) {
@@ -2445,30 +2287,60 @@ export default async function mount(fig, ctx) {
             if (canDock && pin) {
               T.state = 'dock'; T.target = c; T.pin = pin; T.dockT = 0;
               c.dockedBy = T; pin.busy = true;
-              const gap = snap.mode === 'none' ? T.r + 6 : S.bridgeLen + T.r;
+              const gap = T.r * 1.2 + (snap.mode === 'none' ? 2.6 + 2.6 * Z.key : Z[snap.mode]);
               const [tx, ty] = polar(pin.x, pin.y, gap, pin.norm);
               T.x = clamp(tx, box.x + T.r, box.x + box.w - T.r);
               T.y = clamp(ty, box.y + T.r, box.y + box.h - T.r);
               if (dry) break;
-              // Upgrade T cell to deep active subject look while killing
-              T.wg.replaceChildren();
-              if (T.isMatch) matchHalo(T.wg, 0, 0, T.r * 1.15, { compact: layout === 'compact', pad: layout === 'compact' ? 4.8 : 5.8 });
-              F.killerT(T.wg, { x: 0, y: 0, r: T.r * 1.15, state: 'activated', polarity: pin.norm + 180, granules: true, emph: 'subject', seed: 10 + (T.i % 7) });
+              const kt = drawSimT(T, layout, pin, snap.mode);
+              pin.cap?.setAttribute('visibility', 'hidden');   // the drug that waited on this pin is the one that bridges
               if (snap.mode === 'none') {
-                T.bridgeEl = F.recognition(bridgeLayer, { x: pin.x, y: pin.y, r: layout === 'compact' ? 7 : 9.5, line: 'cd8', chip: true, chipR: layout === 'compact' ? 4.5 : 5.8, ang: -65 }).grp;
+                contactPlus(T.bridgeEl = g(bridgeLayer), pin.x, pin.y, pin.norm, Z, layout === 'compact');
               } else {
-                const [ex, ey] = polar(T.x, T.y, T.r * 1.1, pin.norm + 180);
-                T.bridgeEl = snap.mode === 'antibody'
-                  ? F.engagerBridge(bridgeLayer, { x1: ex, y1: ey, x2: pin.x, y2: pin.y, h: bridgeH })
-                  : tebentafuspBridge(bridgeLayer, { x1: ex, y1: ey, x2: pin.x, y2: pin.y, h: bridgeH });
+                const [ex, ey] = kt.edge(pin.norm + 180, 0);
+                T.bridgeEl = drugPin(bridgeLayer, snap.mode, Z, [T.x + ex, T.y + ey], [pin.x, pin.y]);
               }
               break;
             }
           }
         }
       }
-      if (!dry) T.wg.setAttribute('transform', `translate(${fx(T.x)},${fx(T.y)})`);
     }
+
+    // T cells give way to one another, so that none hides another. One that can dock yields only to its like (and a
+    // docked one to nobody), so its walk is the same in the dry run, which leaves the others out.
+    const can = (T) => canDockKind(S, T);
+    // the room a cell takes: a docked one is drawn larger and longer, the match with its ring
+    const room = (T) => (T.state === 'dock' ? T.r * 1.35 + (T.isMatch ? Z.halo : 0) : T.r + (T.isMatch ? 5 : 0));
+    for (let i = 0; i < ts.length; i++) {
+      for (let j = i + 1; j < ts.length; j++) {
+        const A = ts[i], B = ts[j], dx = B.x - A.x, dy = B.y - A.y, need = room(A) + room(B) + 2;
+        if (Math.abs(dx) > need || Math.abs(dy) > need) continue;
+        const d = Math.hypot(dx, dy) || 0.01;
+        if (d >= need) continue;
+        const fa = A.state === 'dock' ? 0 : can(A) === can(B) ? 1 : can(A) ? 0 : 2;
+        const fb = B.state === 'dock' ? 0 : can(A) === can(B) ? 1 : can(B) ? 0 : 2;
+        const push = Math.min(speed * dt * 1.2, (need - d) / 2) / d;
+        A.x = clamp(A.x - dx * push * fa, box.x + A.r, box.x + box.w - A.r);
+        A.y = clamp(A.y - dy * push * fa, box.y + A.r, box.y + box.h - A.r);
+        B.x = clamp(B.x + dx * push * fb, box.x + B.r, box.x + box.w - B.r);
+        B.y = clamp(B.y + dy * push * fb, box.y + B.r, box.y + box.h - B.r);
+      }
+    }
+    // and to a bridge: none walks over the drug between a docked cell and its target
+    for (const D of ts) {
+      if (D.state !== 'dock') continue;
+      const mx = (D.x + D.pin.x) / 2, my = (D.y + D.pin.y) / 2;
+      for (const T of ts) {
+        if (T.state === 'dock') continue;
+        const dx = T.x - mx, dy = T.y - my, need = T.r + 0.45 * Z.sub + 3, d = Math.hypot(dx, dy) || 0.01;
+        if (d >= need) continue;
+        const push = Math.min(speed * dt * 2, need - d) / d;
+        T.x = clamp(T.x + dx * push, box.x + T.r, box.x + box.w - T.r);
+        T.y = clamp(T.y + dy * push, box.y + T.r, box.y + box.h - T.r);
+      }
+    }
+    if (!dry) for (const T of ts) T.wg.setAttribute('transform', `translate(${fx(T.x)},${fx(T.y)})`);
   }
 
   function stepLiveSim(dt) {
@@ -2482,14 +2354,11 @@ export default async function mount(fig, ctx) {
 
   function releaseSimT(S, T) {
     if (T.target && T.target.dockedBy === T) T.target.dockedBy = null;
-    if (T.pin) T.pin.busy = false;
+    if (T.pin) { T.pin.busy = false; if (!S.dry) T.pin.cap?.setAttribute('visibility', 'visible'); }
     T.state = 'roam'; T.target = null; T.pin = null; T.dockT = 0; T.cool = 0.9;
     if (S.dry) return;
     T.bridgeEl?.remove(); T.bridgeEl = null;
-    T.wg.replaceChildren();
-    if (T.isMatch) matchHalo(T.wg, 0, 0, T.r, { compact: S.layout === 'compact' });
-    const kt = F.killerT(T.wg, { x: 0, y: 0, r: T.r, state: 'resting', granules: T.isMatch, emph: T.isMatch ? 'subject' : 'context', seed: 10 + (T.i % 7) });
-    if (T.isMatch) tcrLock(T.wg, kt, { ang: 0, shape: 'diamond', kr: S.layout === 'compact' ? 2.7 : 3.5, stalk: 2.3 });
+    drawSimT(T, S.layout);
     T.wg.setAttribute('transform', `translate(${fx(T.x)},${fx(T.y)})`);
   }
 
@@ -2504,6 +2373,10 @@ export default async function mount(fig, ctx) {
     names.hide();
     sim = buildLiveSim();
     drawn?.readout?.setCount(0);
+    // the cells that the labels' leaders and the close-up's lines led to are on the move: the lines go, the words stay
+    drawn?.sourceG?.setAttribute('visibility', 'hidden');
+    // (and with them the words that only stand under a cell)
+    if (drawn) for (const n of drawn.FL.labs.querySelectorAll('.fk-lead, .fk-lead-dot, .br-idle')) n.setAttribute('visibility', 'hidden');
     if (RM()) {
       // Reduced motion: advance synchronously to the end state, in the same steps as the run with motion
       while (sim && !simDone(sim)) stepSim(sim, SIM_DT);
@@ -2539,6 +2412,7 @@ export default async function mount(fig, ctx) {
     if (L.name === 'compact') drawn = drawCompact(root, L, snap);
     else if (L.name === 'tablet') drawn = drawTablet(root, L, snap);
     else drawn = drawDesktop(root, L, snap);
+    footN.textContent = String(drawn.field?.totalT ?? 42);
     handApi = attachHandsOn(root, drawn, snap);
     names.sync();
   }

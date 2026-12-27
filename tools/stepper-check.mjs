@@ -50,6 +50,7 @@ const snapshotFn = (sel) => {
       if (['id', 'class', 'aria-hidden', 'role', 'focusable', 'data-hit', 'style', 'data-ambient', 'aria-labelledby', 'aria-describedby', 'aria-controls', 'for'].includes(a.name)) continue;
       // Generated ids (uniqueId: "rg-1a", "seg-4"…) depend on mount order: normalize references.
       attrs[a.name] = round(a.value).replace(/#([a-z]+)-[0-9a-z]+\b/g, '#$1-N');
+      if (a.name === 'transform' && /^translate\(0(?:[ ,]+0)?\)$/.test(attrs.transform)) delete attrs.transform;   // moved back home, or never moved: the same place
     }
     const cs = el.style && el.style.cssText ? round(el.style.cssText) : '';
     if (cs) attrs.style = cs;

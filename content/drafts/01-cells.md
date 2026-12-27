@@ -18,15 +18,15 @@ The central question of this chapter is **how anything in your body can recogniz
 
 Cells are the smallest units of life: self-contained compartments of chemistry, each enclosed by a thin membrane. A typical human cell is 10 to 20 micrometers (µm, thousandths of a millimeter) across,[^2] and your body contains about 30 trillion of them, of many specialized kinds, organized into {{tissue|tissues}} such as muscle and skin.[^3] {{lymphocyte|Lymphocytes}}, the family of immune cells that includes {{t-cell|T cells}} and {{b-cell|B cells}}, are about 7 µm across when resting (not activated);[^4] a bacterium such as *E. coli*, a complete but far simpler cell, is a rod about 2 µm long.[^2]
 
-A virus is not a cell. It is a small amount of genetic material in a coat of {{protein|protein}}, the kind of molecule that does most of the work in cells. Many viruses are also wrapped in an envelope of membrane taken from the last cell they left. A virus can copy itself only inside a living cell, which it uses to build new virus particles. The coronavirus behind COVID-19 is roughly 90–100 nanometers (nm, millionths of a millimeter) wide.[^5] An antibody, the Y-shaped protein your immune system makes to bind specific targets, spans about 10–15 nm,[^6] and each of its building blocks, small molecules called {{amino-acid|amino acids}}, is well under 1 nm.
+A virus is not a cell. It is a small amount of genetic material in a coat of {{protein|protein}}, the kind of molecule that does most of the work in cells. Many viruses are also wrapped in an envelope of membrane taken from the last cell they left. A virus can copy itself only inside a living cell, which it uses to build new virus particles. The coronavirus behind COVID-19 is roughly 90–100 nanometers (nm, millionths of a millimeter) wide.[^5] An antibody, the Y-shaped protein your immune system makes to bind specific targets, spans about 15 nm,[^6] and each of its building blocks, small molecules called {{amino-acid|amino acids}}, is well under 1 nm.
 
 :::figure ch01-scale
 title: Seven powers of ten
-goal: After using this, the reader has a felt sense of the size ladder (tissue → cell, ~10 µm → bacterium, ~1–2 µm → a typical virus, ~100 nm → antibody, ~10–15 nm → amino acid, under 1 nm) and understands that decisions made by whole immune cells rest on contacts between molecules a few nanometers across.
+goal: After using this, the reader has a felt sense of the size ladder (tissue → cell, ~10 µm → bacterium, ~1–2 µm → a typical virus, ~100 nm → antibody, ~15 nm → amino acid, under 1 nm) and understands that decisions made by whole immune cells rest on contacts between molecules a few nanometers across.
 kind: explorer
 stage: focus
 spec: |
-  Drawn in Focus on the kit. A "Powers of Ten" zoom: one zoom value z from 0 to 7, width of view
+  Drawn on the kit. A "Powers of Ten" zoom: one zoom value z from 0 to 7, width of view
   10 cm × 10^(−z), eight stops at whole values (10 cm, 1 cm, 1 mm, 100 µm, 10 µm, 1 µm, 100 nm, 10 nm).
   Every stop is a drawing to scale on the cream plate, standing on one ruler of ten divisions under the
   view. A dashed frame, the next view in the plate's proportions, stands on exactly one division, which is
@@ -37,19 +37,27 @@ spec: |
   last third of the approach (the fingertip-to-section step dissolves earlier: a change of viewpoint). The
   ruler and the readout run continuously: old divisions spread apart while tenths appear between them.
 
-  STOPS. 1 · a hand (fingers, thumb, palm), the index finger deep, the frame on its pad. 2 · the pad's
-  ridges, 0.5 mm apart round a whorl, with sweat pores; the fingertip's edge crosses the view. 3 · the
-  skin cut across: dead outer layer, a mosaic of living cells, dermal papillae with a capillary loop in
-  each, a vessel beneath. 4 · the papilla's top: the capillary loop with red cells in single file, the
-  basement membrane close over it with skin cells packed edge to edge above it (stop 3's mosaic, ten
-  times larger), a resident macrophage and the T cell in the dermis. 5 · the T cell (7 divisions, nucleus 83 % of its width, microvilli) measured by a bracket
-  outside it, a 2 µm bacterium (envelope 35 nm), virus specks in the frame. 6 · four particles above the
-  T cell's edge (a low horizon), not touching it; envelope, 6–10 irregular tilted spikes, RNA and protein
-  inside, no capsid; on the deep one two antibodies each hold a spike by one arm tip. 7 · the top of that
-  particle: three spikes (stalks through both leaflets), antibodies on two by one arm tip, stem away; one
-  bare; the antibody's arm tips 14 nm apart. 8 · the arm tip (two V domains packed side by side, one from
-  each chain, told apart by tone; the arm narrows where they end) on the spike head as amino-acid beads
-  0.6 nm across; six touching beads of each protein drawn deep.
+  STOPS. 1 · part of a hand, palm side: the index finger with its fingerprint, the thumb with its nail and
+  the finger beside it (on phones the hand stands upright, with the palm); the frame on the index's tip.
+  2 · that fingertip, its edge crossing the view: ridges 0.5 mm apart that fork and end, a row of sweat
+  pores along each. 3 · the skin cut across: the dead outer layer, a sweat duct that winds through it to a
+  pore on a ridge, a mosaic of living cells with a darker row at its base, and in each fold of the dermis a
+  capillary loop, fed and drained by two vessels beneath. 4 · the top of one fold: the capillary loop with
+  red cells in single file, dimpled discs at several angles, some bent by the tube; the basement membrane
+  over it with skin cells packed edge to edge above (stop 3's mosaic, ten times larger); in the dermis an
+  orange, ruffled macrophage and, in the frame, the blue T cell with a green bacterium. 5 · the T cell
+  (7 divisions, mostly nucleus, with microvilli except under the frame) measured by a line outside it, whole
+  on phones and cut by the plate elsewhere; a 2 µm bacterium with its loop of DNA and flagella; virus specks,
+  pale red, in and beside the frame. 6 · four particles over the T cell's edge, a low horizon with short
+  surface proteins, none touching it; each has an envelope, about ten tilted spikes and a thread of RNA and protein
+  inside, no capsid; on the deep one two antibodies (one on phones) each hold a spike by one arm
+  tip. 7 · the top of that particle: the envelope as a double layer of lipids, drawn one by one; the beaded RNA thread under it; three
+  spikes (three-stranded stalks through both leaflets, lobed heads), the middle one deep with its antibody,
+  one pale with an antibody, one bare (phones: the deep one and the bare one). Each antibody holds on by one
+  arm tip, its stem away, its free tip's binding loops orange; its arm tips are 14 nm apart. 8 · the arm tip
+  (two domains side by side, one from each chain, told apart by tone) on the spike's head, both as amino-acid
+  beads about 0.6 nm across; six touching beads of each protein drawn deep. On tablets and phones the arm
+  comes in from the upper right.
 
   CONTROLS. Play all / Pause (a tour to stop 8; any input stops it), zoom out / in one step, a slider that
   moves continuously and settles on the nearest stop on release, a button for each stop, a horizontal
@@ -64,7 +72,7 @@ steps:
   4. Individual cells, most of them 10–20 micrometers across. Red blood cells squeeze through a capillary, and two kinds of immune cell, a large macrophage and a small T cell, sit in the tissue.
   5. A T cell, about 7 micrometers wide, beside a bacterium about 2 micrometers long. Bacteria are complete living cells, far smaller and simpler than ours. The red specks are viruses.
   6. Viruses beside a T cell. Each is about 100 nanometers across, so some seventy would fit across a T cell. A virus is not a cell but genetic material packed with protein, here wrapped in a membrane envelope studded with spikes: an enveloped virus, drawn with a coronavirus's dimensions.
-  7. Part of a single virus. Its spike proteins stand about 25 nanometers tall. Y-shaped antibodies, each about 10–15 nanometers across, have bound the spike heads with the binding sites at the tips of their arms.
+  7. Part of a single virus. Its spike proteins stand about 25 nanometers tall. Y-shaped antibodies, each about 15 nanometers across, bind spike heads with the binding sites at the tips of their two arms; here each holds on by one tip, and one spike is bare.
   8. The tip of one antibody arm bound to the head of one spike. Each bead is a single amino acid, less than a nanometer wide, and each protein's chain of amino acids is folded into a compact shape. Recognition happens in this contact patch, a few nanometers across, where some 15 to 20 amino acids on each side touch.
 data: |
   Sizes used (all approximate; nature varies):
@@ -85,7 +93,7 @@ data: |
   - stop 6: Each virus particle would be the size of a grape (~2.5 cm).
   - stop 7: Each antibody would be the size of a sesame seed (~3 mm).
   - stop 8: Each amino acid would be about the size of the finest grains of sand (~0.15 mm).
-alt: An interactive zoom from a human hand down to single molecules, in eight steps of ten. It passes through fingerprint ridges, a slice of skin, individual cells about 10–20 micrometers wide, a 7-micrometer T cell beside a 2-micrometer bacterium, enveloped viruses about 100 nanometers wide with sparse spikes, Y-shaped antibodies 10–15 nanometers across bound to the spike heads, and finally the amino acids where an antibody's arm tip touches its target. A ruler of ten divisions under each view, a readout of the width of view and captions give the size at each step.
+alt: An interactive zoom from a human hand down to single molecules, in eight views, each a tenth as wide as the one before. It passes through fingerprint ridges, a slice of skin, individual cells about 10–20 micrometers wide, a 7-micrometer T cell beside a 2-micrometer bacterium, enveloped viruses about 100 nanometers wide with sparse spikes, Y-shaped antibodies about 15 nanometers across, each holding a spike head by one arm tip, and finally the amino acids where an antibody's arm tip touches its target. A ruler of ten divisions under each view, a readout of the width of view and captions give the size at each step.
 :::
 
 So an immune cell hundreds of times wider than an antibody decides whether to kill or spare another cell on the basis of contacts between molecules a few nanometers across.
@@ -128,7 +136,7 @@ As the chain moves about in the watery cell, its hydrophobic amino acids pack in
 
 **Proteins are machines made of shape.** {{enzyme|Enzymes}} have pockets that bind particular molecules and cut or join them. {{hemoglobin|Hemoglobin}}, which fills red blood cells, is shaped to pick up oxygen in the lungs and release it in the tissues. Antibodies are shaped to bind one particular target. {{receptor|Receptors}}, described below, are shaped to detect what is happening outside the cell.
 
-Proteins are not rigid. They flex, and many change shape when something binds to them, which is how a signal can pass from the outside of a cell to the inside. When immunologists say a cell "senses" or "recognizes" something, they almost always mean that one of its proteins has bound it.
+Proteins are not rigid. They flex, and many change shape when something binds to them, which is one way a signal can pass from the outside of a cell to the inside. When immunologists say a cell "senses" or "recognizes" something, they almost always mean that one of its proteins has bound it.
 
 :::deep-dive How a chain finds its shape
 In the late 1950s and early 1960s, the biochemist Christian Anfinsen unfolded a small enzyme, ribonuclease, with harsh chemicals, turning it into a limp, inactive chain. When he gently removed the chemicals, the chain refolded by itself and the enzyme worked again. The conclusion, that the information needed to fold a protein is contained in its amino-acid sequence, earned him a share of the 1972 Nobel Prize in Chemistry.[^9]
@@ -144,7 +152,7 @@ Because shape follows sequence, and sequence follows DNA, a change in a single D
 
 The classic example is the sickle-cell change in hemoglobin, which is built from four protein chains: two "alpha" and two "beta." In 1957, the biochemist Vernon Ingram showed that the hemoglobin of people with sickle-cell disease differs from normal hemoglobin by a single amino acid.[^11] The difference is at position 6 of each beta chain, where glutamic acid, which carries a negative charge, is replaced by valine, which is hydrophobic. The cause is a change in a single DNA base that turns the codon GAG into GTG (GUG in the mRNA copy).
 
-The valine sits on the protein's surface, forming a hydrophobic patch exposed to water, and hydrophobic surfaces in water tend to bind one another. When oxygen runs low, the patch lets hemoglobin molecules bind to their neighbors and stack into long, stiff fibers, which bend the red blood cell into a rigid crescent, or sickle.
+The valine sits on the protein's surface, forming a hydrophobic patch exposed to water, and hydrophobic surfaces in water tend to bind one another. When oxygen runs low, hemoglobin gives up the oxygen it carries and changes shape, and in the new shape the valine fits a hydrophobic pocket on a neighboring molecule. The molecules stack into long, stiff fibers, which bend the red blood cell into a rigid crescent, or sickle. Hemoglobin with its oxygen still bound does not form these fibers.[^22]
 
 The disease develops mainly in people who inherit the change from both parents. Their sickled cells break apart early and clog small blood vessels, causing anemia, severe pain and organ damage. Hundreds of thousands of babies are born with it each year, most of them in sub-Saharan Africa.[^12]
 
@@ -170,78 +178,85 @@ spec: |
   (Val = 1 ... Lys = 8). This matches standard hemoglobin numbering, because the starting methionine
   is trimmed off as the chain is made. So the sickle position is codon "6", the first GAG.
 
-  LAYOUT. Build the steps with ctx.ui.stepper; the last step unlocks the sandbox (guided, then
-  free). A small "Skip to the sandbox" text link sits above the stage and jumps to step 6. "Not to
-  scale" stage tag. The stage is one magnified window across the edge of a developing red cell's
-  nucleus (bone marrow): the nucleus above its envelope (one pore), the cytoplasm below. DNA, the
-  mRNA copy and the amino acids lie in rows on one column grid, so a column reads DNA base → mRNA
-  base → amino acid. A base is a letter tile whose far end is shaped (A a point and T/U its notch,
-  G a knob and C its socket), in DNA, mRNA and tRNA anticodons alike, so a pair visibly fits. A band
-  under the window holds the larger view: the pairing rule, the cell, the protein and, in the
-  sandbox, what the change does. Desktop shows all 27 letters; tablets and phones show five or three
-  codons that pan to what is working, with the SEQUENCE STRIP (all 27 letters, codon numbers and
-  amino-acid codes) under the band. Each letter carries its letter, never colour alone.
-  AMINO-ACID BEADS. Three visual classes, carried by color AND shape/glyph, with a 3-item legend on
-  the stage:
-    hydrophobic (G A V L I M F W P): round bead, ochre, no glyph
+  LAYOUT. Six steps (ctx.ui.stepper); the last is the sandbox. A small "Skip to the sandbox" text link sits
+  above the stage and jumps to step 6. Tag "Not to scale". The stage is one magnified window across the edge
+  of a developing red cell's nucleus (bone marrow): the nucleus above its envelope (one pore), the cytoplasm
+  below. DNA (brown), the mRNA copy (violet) and the amino acids lie in rows on one column grid, so a column
+  reads DNA base → mRNA base → amino acid; codon numbers stand over the columns. At both ends of the stretch
+  the two DNA strands run on as the double helix (on phones they end in a break mark). A base is a
+  letter tile rooted in its strand's backbone, its far end shaped (A a point and T/U its notch, G a knob and C its socket), in DNA, mRNA and tRNA
+  anticodons alike, so a pair visibly fits. A band under the window holds the larger view: the pairing rule
+  ("Only partners fit") and the developing red cell, a dashed ring on its nucleus marking the window
+  (steps 1–4); the protein (step 5); what the change does (step 6).
+  The row that works is deep, the rest pale. Each base carries its letter, never colour alone.
+  Desktop shows all 27 letters. Tablets and phones show five or three codons, panned to what is working, in
+  steps 1–4 only as much of the band as fits (step 2 the pairing rule alone, step 4 the cell alone),
+  and under the band the SEQUENCE STRIP: all 27 letters with codon numbers and amino acids.
+  AMINO-ACID BEADS. Three classes, carried by colour AND shape or sign, with a 3-item key on the stage from
+  step 4:
+    hydrophobic (G A V L I M F W P): round orange bead, no sign
     charged (K R positive; D E negative): round blue bead with a drawn "+" or "−" (one colour
       for the class; the sign tells the charge)
-    other (S T C Y N Q H): rounded square, green. Histidine is mostly uncharged at body pH, so
+    other (S T C Y N Q H): green square. Histidine is mostly uncharged at body pH, so
       it is drawn as "other".
 
-  STEP STATES (Next/Back buttons plus a step dot indicator; each transition is a 1–2 s GSAP tween):
-  1. DNA helix in the nucleus. The 27-letter segment is highlighted, and the strip shows the DNA
-     letters. A label reads "HBB gene (beta-globin)".
-  2. The helix unzips locally. An mRNA strand (single backbone, distinct color) grows letter by
-     letter along the TEMPLATE strand. Complementary pairing: mRNA A pairs with DNA T, U with A, G
-     with C, C with G. The resulting mRNA sequence equals the coding strand with U for T. The strip
-     morphs T→U.
-  3. The mRNA slides out through the nuclear pore to the ribosome in the cytoplasm. The DNA re-zips
-     and stays in the nucleus.
-  4. The ribosome clamps onto the mRNA and steps codon by codon (~0.4 s per codon). At each codon,
-     the matching bead flies in and joins the growing chain. The amino-acid label appears under that
-     codon in the strip. After codon 8, a counter reads "+ 138 more amino acids", and the chain
-     lengthens quickly offscreen; the finished beta chain has 146. The STOP codon itself (TAA, at
-     the end of the real gene) is not shown in the strip; only mention it in the caption.
-  5. The chain folds into ONE compact globular blob, with hydrophobic beads moving inward and charged beads
-     facing outward. Beside it, hemoglobin ("Four chains, two of them like this one") and a mature
-     red blood cell, named "Red blood cell, no nucleus". The start methionine is drawn trimmed from
-     here on.
+  STEP STATES (a cross-fade between layers, with the parts that carry the story moving):
+  1. The DNA in the nucleus, both strands named, a bracket over the 27 letters: "HBB gene (beta-globin)". A
+     ribosome waits in the cytoplasm.
+  2. RNA polymerase, a large teal protein, holds four codons of DNA open; the DNA is closed on both sides of
+     it. The newest eight mRNA bases are paired to the TEMPLATE strand, a ninth is arriving, and the finished
+     part of the copy peels off and runs back in its own lane below. Pairing: mRNA A with DNA T, U with A, G
+     with C, C with G, so the copy reads as the coding strand with U for T.
+  3. The mRNA has threaded the pore, its first codons at the ribosome, its tail still in the nucleus ("the
+     rest of the message follows"). The DNA is closed and stays. The small cell in the band shows the same
+     path.
+  4. The ribosome stands over codons 7 and 8, a tRNA fitted to each by its three bases and carrying its
+     amino acid; the chain is about to pass from one to the other (dashed arrow). The amino acids made so far
+     lie in their row, one under each codon, with their names. "+ 138 more": the finished beta chain has 146.
+     The gene's own STOP codon (TAA) is not shown; only the caption mentions it.
+  5. The start methionine is pale, "trimmed", from here on. In the band: the chain folded into one compact
+     body, hydrophobic beads inside and charged ones at the surface → hemoglobin ("Four chains, two of them
+     like this one": two dark, two light) → a mature red blood cell, a dimpled disc, "no nucleus".
   6. SANDBOX: "Change one letter." The PRIMARY path is four "Try this" chips under the stage
      (ctx.ui.chips), each applying one change in a tap: "A silent change" (codon 6 GAG→GAA),
      "The sickle-cell change" (codon 6 GAG→GTG), "Hemoglobin C" (codon 6 GAG→AAG) and "A stop"
-     (codon 6 GAG→TAG). SECONDARY: the coding-strand letters (the strip on tablets and phones) also
-     become tappable (hover/focus states); tapping a letter shows its 3 alternative letters (beside it
-     on the stage on wider stages, in the info card under the stage on phones). The START codon is
-     locked; its
-     note reads "Changing the start signal would stop the protein being made at all." Only ONE
-     letter may differ from the original at a time: choosing a new change reverts the previous one.
-     A "Reset" button restores the original. On each change a paper column lights the codon from
-     DNA to amino acid: the codon is re-translated using the standard genetic code (table below), its
-     tRNA (or, for a stop, a release factor) sits under it, the bead at that position swaps
-     class/glyph, and a VERDICT CARD (text below, shown verbatim) appears. The band under the window
-     shows what the change does: for the sickle case, hemoglobin molecules joined knob-in-pocket into
-     a fiber ("Both copies changed, low oxygen: the molecules chain into a fiber") and a sickled cell;
-     for hemoglobin C and the silent change, molecules that stay apart ("Low oxygen: no fibers form"
-     for hemoglobin C, which can still crystallize) and "The red cell does not sickle"; for a stop,
-     the released fragment against the full chain.
+     (codon 6 GAG→TAG). SECONDARY: the coding-strand letters (the window's tiles on desktop, the strip on
+     tablets and phones) are buttons; tapping one shows its 3 alternative letters beside it, on phones in the
+     info card under the stage. The START codon is locked; its note reads "Changing the start signal would
+     stop the protein being made at all." Only ONE letter may differ from the original at a time: a new
+     change reverts the previous one. "Reset" restores the original. On each change a light paper column marks
+     the codon from DNA to amino acid: the changed base pair deep, the codon re-translated by the standard
+     genetic code (table below), its tRNA under it, the bead swapped ("was Glu"), and a VERDICT CARD (text
+     below, shown verbatim) under the stage. The band shows what the change does:
+     · before any change, pale, and for the silent change at codon 6: two hemoglobin molecules, each with the
+       charged bead of residue 6 standing out on one side and a hydrophobic pocket in the other ("Low oxygen:
+       the molecules stay apart"), and a round red cell;
+     · sickle: three molecules (two on phones) joined valine-in-pocket ("Both copies changed, low oxygen: the
+       molecules chain into a fiber") and a crescent, the sickled red cell;
+     · hemoglobin C: molecules apart ("Low oxygen: no fibers form"; they can still crystallize), "The red
+       cell does not sickle";
+     · a stop: a release factor (olive) sits on the stop codon in the ribosome where a tRNA would, the later
+       codons are "not read", and the short released chain stands beside the full folded one, with the count
+       ("5 of 146 amino acids");
+     · a silent change elsewhere: step 5's row, "Same amino acid: the protein is unchanged"; any other swap:
+       the old amino acid → the new, each with its class.
 
   VERDICT CARD TEXT (pick by rule; fill in amino-acid names):
   • Same amino acid (synonymous): "Silent. GAG→GAA still means glutamic acid: several codons can
     stand for the same amino acid. The protein is unchanged." (Substitute the actual codons and
     amino acid.)
   • Codon 6, GAG→GTG: "This is the sickle-cell mutation. Valine, a hydrophobic amino acid, replaces
-    glutamic acid, a charged one, on the protein's surface. When oxygen is low, the altered hemoglobin
-    molecules bind to one another and stack into long fibers that bend red blood cells into rigid
-    sickles. The disease develops mainly when both copies of the gene, one from each parent, carry
-    this change."
+    glutamic acid, a charged one, on the protein's surface. When oxygen is low, hemoglobin changes
+    shape, and the valine fits a hydrophobic pocket on the next molecule; the molecules stack into long
+    fibers that bend red blood cells into rigid sickles. The disease develops mainly when both copies
+    of the gene, one from each parent, carry this change."
   • Codon 6, GAG→AAG: "Same position, another real variant: lysine instead of glutamic acid. This is
     hemoglobin C. Lysine is charged (positively, where glutamic acid is negative), not hydrophobic, so
     hemoglobin C does not form sickle fibers. It is less soluble than normal hemoglobin, though,
     and can form crystals inside red cells. One copy causes no symptoms; two usually cause only
     mild anemia. Inherited together with the sickle-cell change from the other parent, it causes a
     form of sickle-cell disease (HbSC)."
-  • New codon is TAA, TAG or TGA (possible at codons 6, 7 and 8): "Stop! The ribosome halts here, so
+  • New codon is TAA, TAG or TGA (possible at codons 6, 7 and 8): "Stop codon. The ribosome halts here, so
     the chain ends after [n] amino acids instead of 146. No working beta-globin can be made from this
     copy of the gene." (n = codon number − 1.)
   • Any other amino-acid change: "One amino acid swapped: [Old] → [New]. Whether this matters depends
@@ -257,24 +272,24 @@ spec: |
   In captions and cards, use full amino-acid names (glutamic acid, valine ...) and 3-letter codes
   only in the strip.
 
-  PHONES. The strip wraps into 3 rows of 3 codons with 44 px pads; the letter choices open in the
-  info card under the stage (three large buttons), then the verdict card. On wider stages a tapped
-  letter opens its choices beside it on the stage. The "Try this" chips wrap.
+  STRIP. Tablets: three rows of three codons, the amino-acid key on the heading's line. Phones: the START
+  codon and the key in the first row, then two codons to a row, each letter a pad of about 44 × 40 px; the
+  letter choices open in the info card under the stage (three large buttons), then the verdict card. The
+  "Try this" chips wrap.
   ACCESSIBILITY. Every tile is a button with an aria-label ("codon 6, letter 2, A"). The verdict card
-  is an aria-live polite region. Reduced motion: transitions become instant state swaps, and the
-  sickling morph becomes a crossfade.
+  is an aria-live polite region. Reduced motion: transitions become instant state swaps.
 steps:
   1. A short stretch of DNA: the start of the protein-coding part of the gene for beta-globin, the beta chain of hemoglobin. Its bases are written as four letters, A, C, G and T.
   2. To use a gene, the cell first copies it. The two DNA strands part, a short stretch at a time, and a matching strand of messenger RNA is built base by base. The copy reads like the gene, except that RNA uses U (uracil) where DNA uses T (thymine).
   3. The mRNA copy leaves the nucleus through a pore and travels to a ribosome, the cell's protein-building machine. The DNA stays in the nucleus.
   4. The ribosome reads the mRNA three bases at a time. Each codon specifies one amino acid or a stop: AUG means "start" (methionine), GUG means valine, CAU means histidine, and so on. The chain grows one amino acid at a time until a "stop" codon ends it.
   5. As it grows, the chain folds into a compact shape: hydrophobic amino acids pack into the interior, and charged ones face the surrounding water. Four chains, two of them like this one, make a hemoglobin molecule, the oxygen carrier that fills red blood cells.
-  6. Change one base: tap any letter and pick a replacement, or start with one of the suggestions, and see what happens to the amino acid and the protein.
+  6. Change one base: tap any letter after the start codon and pick a replacement, or start with one of the suggestions, and see what happens to the amino acid and the protein.
 data: |
   Sequence: Homo sapiens HBB, NCBI RefSeq NM_000518.5, CDS positions 1–27 (ATG GTG CAT CTG ACT CCT GAG GAG AAG). Mature beta chain = 146 amino acids.
   Sickle mutation: codon 6 GAG→GTG, Glu→Val [11, 12].
   Hemoglobin C: codon 6 GAG→AAG, Glu→Lys; less soluble than normal hemoglobin; carriers (AC) asymptomatic, CC mild chronic hemolysis; SC is a sickle-cell disease genotype [12, 13].
-alt: A step-by-step animation of how a cell makes a protein chain of hemoglobin. A stretch of DNA from the beta-globin gene is copied into messenger RNA, the copy leaves the nucleus, and a ribosome reads it three bases at a time, adding one amino acid per codon. The chain folds into a compact shape. In the final step the reader can change any single DNA base. Some changes are silent, some swap one amino acid, and some stop the chain early. The real sickle-cell change (GAG to GTG) makes hemoglobin molecules bind to one another and bends red blood cells into sickles, while the hemoglobin C change at the same spot does not.
+alt: A step-by-step animation of how a cell makes a protein chain of hemoglobin, seen in a window across the edge of a developing red cell's nucleus. A stretch of the beta-globin gene, its bases drawn as lettered tiles that fit only their partners, is copied into messenger RNA; the copy leaves the nucleus through a pore, and a ribosome reads it three bases at a time, adding one amino acid per codon to a chain that folds into a compact shape. In the last step the reader can change any one DNA base after the start codon: some changes are silent, some swap one amino acid, and some stop the chain early. The real sickle-cell change (GAG to GTG) makes hemoglobin molecules join into a fiber when oxygen is low and bends the red blood cell into a crescent, while the hemoglobin C change at the same spot does neither.
 :::
 
 :::deep-dive Reading the genetic code
@@ -297,7 +312,7 @@ The edit does not correct the mutation. It restores production of fetal hemoglob
 
 Because a cell is sealed inside its membrane, it detects what is outside (nutrients, a neighbor in trouble, an invader) through receptors: proteins that typically span the membrane, with one end outside the cell and one inside.
 
-The outer end carries a binding site, a pocket or patch of surface shaped to fit one particular kind of molecule, called its {{ligand|ligand}} (from the Latin *ligare*, "to bind"). When the ligand binds, the receptor changes shape slightly. The change passes through the membrane to the inner end, which sets off a cascade of chemical reactions inside the cell, called a signal. Insulin works this way: when it binds receptors on muscle and fat cells, those cells take up sugar from the blood.
+The outer end carries a binding site, a pocket or patch of surface shaped to fit one particular kind of molecule, called its {{ligand|ligand}} (from the Latin *ligare*, "to bind"). In some receptors, binding the ligand changes the receptor's shape slightly, and the change passes through the membrane to the inner end. In others, including most receptors for growth factors (proteins that tell cells to grow and divide), the ligand draws two or more receptor molecules together, and enzymes at their inner ends activate one another.[^23] Either way, the inner ends set off a cascade of chemical reactions inside the cell, called a signal. The insulin receptor works in the first way.[^23] When insulin binds it on muscle and fat cells, those cells take up sugar from the blood.
 
 The ligand does not need to enter the cell; only the signal crosses the membrane. And sensing is not all-or-nothing. A cell carries many copies of each receptor, often thousands, and responds to how many are occupied, and for how long.
 
@@ -315,7 +330,7 @@ Unlike a key in a lock, **molecules never stay bound for good.** Buffeted by the
 
 Two consequences recur throughout this guide:
 
-- **What a cell senses is a fraction.** At any moment, some receptors are occupied and some are empty. The fraction depends on affinity *and* on how many ligand molecules are around, so a weak binder at high concentration can match a strong binder at low concentration.
+- **What a cell senses is usually a fraction.** At any moment, some receptors are occupied and some are empty. The fraction depends on affinity *and* on how many ligand molecules are around, so a weak binder at high concentration can match a strong binder at low concentration. The receptors of T cells are an exception: they signal well only when a single binding lasts long enough, so many brief bindings are a poor substitute for a few long ones ([Chapter 4](04-presentation.html)).[^24][^25]
 - **Recognition is a matter of degree.** A receptor tuned to one target will usually also bind close look-alikes, just more weakly. This property, called {{cross-reactivity|cross-reactivity}}, is both useful (one receptor can cover several threats) and dangerous (a receptor can bind one of your own molecules that resembles its target).
 
 :::figure ch01-binding
@@ -324,34 +339,36 @@ goal: After using this, the reader understands that molecules recognize each oth
 kind: simulation
 stage: focus
 spec: |
-  Drawn in Focus on the kit. One membrane row of receptors (12; 8 on phones) at grabbing size, so the fit
-  is read in the main view: each is the kit's receptor({ profile: 'notch' }), a squared-off notch with one
-  "−" charge under its right half (never MHC-like). Ligands (vermilion) above: Snug, the kit's notch
-  ligand, its knob filling the notch with its "+" over the "−"; Look-alike, half the knob, so a gap stays
+  Drawn on the kit. A cell's membrane bows across the plate with receptors standing in it (12; 8 on phones),
+  each with its own lean, height and spacing, at grabbing size, so the fit is read in the main view: each is
+  the kit's receptor({ profile: 'notch' }), blue, a lobed head with a soft-cornered pocket in its top and one
+  "−" charge under the pocket's right half (never MHC-like). Ligands (vermilion) above: Snug, the kit's notch
+  ligand, its knob filling the pocket with its "+" over the "−"; Look-alike, half the knob, so a gap stays
   over the "−" and its "+" sits beside it; Wrong shape, a flat face with no charge, which can only rest on
   the rim. Charges are bare strokes on the molecules, never discs. Free ligands stand scattered and turned
-  (seeded places, clear of the words, the bench and the close-up, never over a receptor). Inside the cell
-  each receptor's tail carries the kit's "+" signal chip ('on' while bound, the dashed 'off' ring when
-  empty), and under it a neutral bar of how long its present binding has lasted: "Bound for: this binding,
-  so far", from a zero line at the lane's top, a line every 5 s to 20 s (no state shows a longer binding),
-  the scale between the middle bars; on phones the heading stands above its bars. A close-up at every width
-  shows one ligand over one pocket at 17 px per nm and names the fit ("knob fills the pocket; + meets −",
-  "half the knob: a gap over the −, + beside it", "flat face cannot enter; no charge"), with a ring round
-  the pair it shows. Below: "Receptors occupied: k of 12" and "Signal inside the cell", a bar with None /
-  Weak / Medium / Strong tiers broken between whole counts. Bound pairs are deep, the rest pale; the
-  receptors, bench and readouts never move. Stage tags: "Illustrative", "Time compressed".
+  (seeded places, clear of the words, the bench and the lens, never over a receptor). Inside the cell each
+  receptor's tail ends in the signal, a green bead while bound, an empty dashed ring when not; from the bead
+  hangs a green thread as long as the present binding has lasted. The signals all sit on one level, so the threads start from one straight 0 s line and are read against faint level lines every 5 s, to 20 s (no still shows a longer binding), the scale between the middle threads.
+  A small bead with its thread is the key to both: "Signal: on while bound", "Bound for: this binding, so
+  far" (left of the lines; on tablets and phones below them). A round lens at the upper right shows one ringed
+  pair at more than twice its size and says how it stands: seated ("knob fills the pocket; + meets −", "half
+  the knob: a gap over the −, + beside it", "flat face cannot enter; no charge"), above the pocket, going in,
+  being pulled free, let go, or the empty pocket. Below: "Receptors occupied: k of 12" and "Signal inside the
+  cell", a green bar with None / Weak / Medium / Strong tiers broken between whole counts. Bound pairs are
+  deep, the rest pale; the receptors, bench and readouts never move. Stage tags: "Illustrative", "Time
+  compressed".
 
   STATES. Each step is a seeded still of the model; nothing moves on its own. Step 1: Snug at the set
-  amount, bars of mixed length. Step 2: the same 5 s on: one ligand of the field is timed over its pocket
-  ("This one: bound 5 s"; on phones under the close-up); most bars have grown; some bindings have turned
-  over and the pocket refilled; one neighbour, labelled, has let go and drifts off, its pocket empty; the
-  rest pale. The reader's own ligand stays on the bench, ready to drag. Step 3: Look-alike, fewer pockets
-  full and every bar a stub; at the top amount nearly (not quite) as many full as Snug at the default.
-  Step 4: Wrong shape, flat ligands touching the rims askew at a middle strength, the touched receptors
-  and tails pale, the signal bar empty ("None"). Changes of state move only the ligands whose pocket
-  changes; Fit morphs ligands in place.
+  amount, threads of mixed length. Step 2: the same 5 s on: one ligand of the field, deep, is timed over its
+  pocket ("This one: bound 5 s"; on phones under the lens); most threads have grown; some bindings have
+  turned over and the pocket refilled; one neighbour, labelled "Let go", drifts off, its pocket empty; the
+  other pairs at middle strength. Step 3: Look-alike, fewer pockets full and every thread a stub; at the top
+  amount nearly (not quite) as many full as Snug at the default. Step 4: Wrong shape, one flat ligand (more
+  at the top amount) touching a rim askew at a middle strength, every receptor pale, no signal ("None").
+  Changes of state move only the ligands whose pocket changes; Fit morphs ligands in place.
 
-  HANDS-ON. One deep ligand on a bench is the reader's own (named for the current fit). Drag it (mouse,
+  HANDS-ON. One deep ligand on a bench, top left, is the reader's own (named for the current fit);
+  until the first try a dotted path leads from it to an empty pocket where there is room. Drag it (mouse,
   touch with the ligand riding above the finger, pen), tap or click it and then a pocket (the bench then
   reads "now tap a pocket"; a tap anywhere else puts it back), or press Enter, choose a pocket with Left
   and Right and press Enter again (the bench reads "Left and Right choose a pocket; Enter lets go"). Each
@@ -362,10 +379,10 @@ spec: |
   why on the bench ("no pocket in reach", "that pocket is taken") and the ligand goes home. The try is
   staged: while the reader's ligand holds a pocket the rest of the field stays still and pale (Play
   pauses), the bench reads "rest of the field paused", and the reader's pair is the one deep pair, its
-  clock over its pocket ("Yours: bound … s"; on phones under the close-up, which shows the reader's pair
-  live), its bar growing, the count the still's plus its own. The hold is an exponential draw from the
+  clock over its pocket ("Yours: bound … s"; on phones under the lens, which shows the reader's pair
+  live), its thread growing, the count the still's plus its own. The hold is an exponential draw from the
   fit's dwell, redrawn until it falls within 0.3–2.5 τ. When it ends the field returns to full strength,
-  the signal is painted from the count, and the reader's bar stays as a ghost with its length until the
+  the signal is painted from the count, and the reader's thread stays as a dashed ghost with its length until the
   next try or a control change. Wrong shape rests askew on the rims, pale receptor, and reports the time
   it rested ("Touched 0.6 s, not held"). The bench keeps one row per fit tried, each with its last hold
   and the tries ("each hold is random; fit sets the average"). A seated ligand that is pulled stretches
@@ -393,15 +410,15 @@ spec: |
 steps:
   1. Receptors sit in a cell's membrane while ligand molecules drift by at random. The better a ligand's shape and charges match the binding site, the more firmly it binds; while bound, the receptor's inner tail signals inside.
   2. Even a snug-fitting ligand eventually dissociates. Each receptor cycles between bound and free, and the snugger the fit (the higher the affinity), the longer each binding tends to last. Drag your own ligand into a pocket and time it.
-  3. Switch to the look-alike: it binds with lower affinity, so fewer receptors are occupied at any moment. This is how one receptor can respond to several similar targets, sometimes including the wrong one. Adding more ligand molecules raises occupancy, so many weak binders can do much of what a few strong ones do.
+  3. Switch to the look-alike: it binds with lower affinity, so fewer receptors are occupied at any moment. This is how one receptor can respond to several similar targets, sometimes including the wrong one. Adding more ligand molecules raises occupancy, so, for most receptors, many weak binders can do much of what a few strong ones do.
   4. Try the wrong shape: almost nothing binds, even at the highest amount shown.
 data: |
   Simulation parameters are illustrative, chosen to make relative effects visible; time is compressed and not to scale. Real dwell times range from about a second (T-cell receptors) to hours (high-affinity antibodies) [17, 18]. Only a few ligand molecules are shown, so they can run out; the textbook occupancy formula in the Go-deeper box assumes ligand is in excess. Each step shows a still drawn from the same model; Play runs it. Here the signal tracks only how many receptors are occupied (averaged over the last second while the model runs); real cells amplify it and level off. Here every bound ligand signals; in real cells some near-fits occupy the site without activating it and block the natural ligand (the caffeine example).
-alt: Receptor molecules in a cell membrane with ligand molecules above them, and one ligand the reader can move into a receptor's pocket. A snug ligand's knob fills the pocket, its plus charge on the pocket's minus; it stays bound for seconds, and most receptors are occupied, though each binding ends at a random moment. A look-alike missing half its knob stays bound only briefly, so fewer receptors are occupied unless many more ligand molecules are added. A wrong-shaped ligand only rests on the rim and almost never binds. Each occupied receptor's tail signals inside the cell; a count and a signal bar show how many receptors are occupied.
+alt: A row of receptors stands in a cell's membrane, each with a pocket in its top; ligand molecules drift above, and the reader can move one of them into a pocket. A snug ligand's knob fills the pocket, its plus charge on the pocket's minus, and stays for seconds, so most receptors are occupied, though each binding ends at a random moment. A look-alike with half the knob stays only briefly, so fewer are occupied unless many more ligand molecules are added, and a wrong-shaped ligand only rests on the rim and almost never binds. Inside the cell, each occupied receptor's tail carries a signal, a green bead, with a thread below it as long as the binding has lasted; a count and a signal bar show how many receptors are occupied.
 :::
 
 :::key-idea
-Molecular recognition happens by contact and depends on shape plus chemistry. Affinity, the strength of a fit, is the balance between binding and dissociation; for most immune molecules it shows up mainly in how long partners stay bound. No binding lasts forever, so what a cell senses is the fraction of its receptors occupied at any moment.
+Molecular recognition happens by contact and depends on shape plus chemistry. Affinity, the strength of a fit, is the balance between binding and dissociation; for most immune molecules it shows up mainly in how long partners stay bound. No binding lasts forever, so what most receptors report is the fraction of them occupied at any moment; the receptors of T cells also depend on how long each binding lasts.
 :::
 
 :::deep-dive Affinity by the numbers
@@ -471,7 +488,7 @@ goal: After using this, the reader knows that the immune system is about 1.8 tri
 kind: chart
 stage: focus
 spec: |
-  FORM. A unit chart in the Focus chart style (FIGURE-AUDIT §4, Charts). In COUNT modes, there are 184 small squares, each = 10 billion
+  FORM. A unit chart in the site's chart style (FIGURE-AUDIT §4, Charts). In COUNT modes, there are 184 small squares, each = 10 billion
   (10^10) immune cells. In WEIGHT mode, there are 122 squares, each = 10 grams of cells. The squares
   are set as bars that grow from one reference line, one bar per place or per cell group, filled
   column by column (2 squares across on desktop, 3 on tablets, 4 on phones), so a count is a length.
@@ -484,25 +501,26 @@ spec: |
   1. By place (default): 10 location clusters, colored by cell group so composition is visible.
      Order: Bone marrow, Lymph nodes, Spleen, Thymus, Skin, Lungs, Gut, Liver, Elsewhere, Blood.
      Blood goes last and is set apart on a flat band, its value "only ~2%".
-     Group heads "Other lymphoid organs · 39%" (Lymph nodes + Spleen + Thymus) and "Tissues · 19%".
+     Group heads "Other lymphoid organs · 39%" (Lymph nodes + Spleen + Thymus) and "Tissues · 19%";
+     a bracket from Bone marrow to Thymus says "four in five".
      Each place is named left of its bar, its share at the bar's end ("Bone marrow … 40%").
   2. By type: the same 184 squares regroup into 9 bars, one per group, in descending order.
      Each is named left of its bar, with its count to two significant figures at its end ("≈ 660
-     billion"); the exact values appear in the details.
-  3. By weight: the squares re-flow into 122 weight squares, clustered by group as in view 2. Create
-     or remove squares with a fade; it's fine if objects don't map 1:1 here. Macrophages (60
-     squares) should visibly dominate.
+     billion"), and a drawn cell of its type, all cells to one scale (diameter from mean mass).
+  3. By weight: the squares re-flow into 122 weight squares in the rows and order of view 2, the same
+     cells drawn beside them; surplus squares fade. Macrophages (60 squares) visibly dominate; NK cells are
+     a part-filled square, "less than one square".
 
-  INTERACTION. Hover/tap a square for its details: "T cells in lymph nodes: ~220 billion (Sender et
-  al. 2023)" (count views) or "Macrophages: ~600 g (Sender et al. 2023)" (weight view). A cell type's
-  name (the key of cell types in the place view, the row names in the others) or any of its squares
-  HIGHLIGHTS that group: its squares turn deep, the rest pale, and its details (a one-line
-  description, below, its count and weight, where it lives) are set in the plate's right column on
-  desktop, under the plot on narrower stages (the place view's in the card under the stage). This
-  carries the information for colorblind readers. Use keyboard focus (arrow keys) with Enter for the
-  same effect. A "Show numbers" disclosure reveals an accessible
-  HTML table of the full 11-type × 10-place data below (eosinophils, monocytes and basophils listed
-  separately there).
+  INTERACTION. Hover or tap a square for its details: "T cells in lymph nodes", about 220 billion (count
+  views), or "Macrophages", about 600 grams (weight view), each with "Sender et al. 2023". A cell type's name
+  (the key of cell types in the place view, square and drawn cell together; the row names in the others) or
+  any of its squares HIGHLIGHTS that group: its squares turn deep, the rest pale, and its details (a one-line
+  description, below, its count and weight, where it lives) are set in the plate's right column on desktop,
+  under the plot on narrower stages (the place view's in the card under the stage). In the place view a
+  place's row highlights that place and gives its total, its share and its largest cell types. Under a finger
+  and on phones the whole row is the target. This carries the information for colorblind readers. Keyboard
+  focus (arrow keys) with Enter does the same. "Show numbers" reveals an accessible HTML table of the full
+  11-type × 10-place data below (eosinophils, monocytes and basophils listed separately there).
 
   DESCRIPTIONS (verbatim):
     Neutrophils — short-lived, fast cells that engulf bacteria
@@ -515,11 +533,12 @@ spec: |
     NK cells — natural killers of stressed or infected cells
     Other cells — eosinophils, monocytes and basophils
 
-  COLORS. Each group takes its entity's own tones from the Focus kit (`tone()`, FIGURE-AUDIT §4
-  rule 20): the state's subject deep (the cell's nucleus tone, outlined in its membrane line), the
-  rest pale. Plasma cells: the B-cell tone with a diagonal hatch. Mast cells: their tone with indigo
-  granules. Other cells: a neutral warm gray. The subject of each view, with nothing selected: the
-  bone marrow and the other lymphoid organs (place), neutrophils and T cells (type), macrophages (weight).
+  COLORS. Each group takes its entity's own tones from the kit (`tone()`, FIGURE-AUDIT §4 rule 20): a deep
+  square in the cell's nucleus tone, outlined in its membrane line, or a pale one. Neutrophils plum-red, T
+  cells blue, B cells gold, macrophages orange, dendritic cells green, NK cells brown. Plasma cells: the
+  B-cell gold with a diagonal hatch. Mast cells: pale violet with indigo granules. Other cells: a neutral warm
+  gray. With nothing selected, the place view shows every square deep; in the other views only the finding's
+  rows are deep: neutrophils and T cells (type), macrophages (weight), with their details beside the chart.
 
   Each view states its finding top left. CAPTION under the chart: the caption for the active view (steps 1–3).
   Source line, always visible at the foot of the plate (12 px), including on phones: "Estimates for a
@@ -527,8 +546,8 @@ spec: |
   combinations mean 'not estimated', not 'absent'. For example, dendritic cells also live in the
   gut and lungs."
 
-  MOBILE. The bars are 4 squares across, the names and values left of them; the key of cell types
-  and the details sit under the plot. The segmented control is full width.
+  MOBILE. The bars are 4 squares across, the names and values left of them, the drawn cells at the right; the key of
+  cell types (place view) and the details sit under the plot. The segmented control is full width.
 
   REDUCED MOTION. Views switch with an instant re-layout, with no flying squares.
 steps:
@@ -568,7 +587,7 @@ data: |
   WEIGHT BY GROUP, grams (authors' dataset, total_w_unc.xlsx, sheet mass_by_cell_type; Table 1 of [1] gives these rounded to one significant figure; total ≈ 1,224 g) → squares of 10 g (largest remainder, total 122):
   Macrophages 601 → 60 · Neutrophils 210 → 21 · Dendritic cells 106 → 11 · T cells 100 → 10 · Mast cells 96 → 10 · B cells 56 → 5 · Plasma cells 27 → 3 · Other 25 (eosinophils 11, monocytes 13, basophils 0.7) → 2 · NK cells 3.8 → 0 (show as a partial square, "~4 g").
   Headline values from the paper: total 1.8 × 10^12 cells (95% CI 1.5–2.3 × 10^12); 1.2 kg (95% CI 0.8–1.9 kg); lymphocytes ~40% of number and ~15% of mass; macrophages ~10% of number and ~49% of mass.
-alt: A unit chart of the roughly 1.8 trillion immune cells in an adult man, each square representing 10 billion cells. Sorted by location, about 40% are in the bone marrow, 39% in the lymph nodes, spleen and thymus, 19% in tissues such as skin, lungs, gut and liver, and only about 2% in the blood. Sorted by type, neutrophils (about 660 billion) and T cells (about 470 billion) are the largest groups. Sorted by weight, macrophages make up nearly half of the immune system's 1.2 kilograms.
+alt: A unit chart of the roughly 1.8 trillion immune cells in an adult man, each square representing 10 billion cells. Sorted by location, about 40% are in the bone marrow, 39% in the lymph nodes, spleen and thymus, 19% in tissues such as skin, lungs, gut and liver, and only about 2% in the blood. Sorted by type, neutrophils (about 660 billion) and T cells (about 470 billion) are the largest groups. Sorted by weight, with each square 10 grams, macrophages make up nearly half of the immune system's 1.2 kilograms; the cells drawn beside the bars, to one scale, show how much larger a macrophage is than a T cell.
 :::
 
 :::clinic
@@ -579,9 +598,9 @@ A routine blood test counts white blood cells per microliter of blood, typically
 
 Among some 30 trillion cells that sense one another only through molecular contact, the immune system's job is a problem of **recognition**: telling self from non-self quickly and reliably, among countless possible shapes.
 
-The next four chapters explain how it does this, and a single flu infection shows the sequence. A flu virus infects the cells lining your airway. Within hours, infected cells release signaling proteins, and the fast, generic cells of the innate branch respond ([Chapter 2](02-innate.html)). Over the next day or two, dendritic cells carry pieces of the virus to the nearest lymph node, where the rare T and B cells whose receptors happen to fit are found among millions and multiply into thousands of copies (Chapters 3 and 4).
+The next four chapters explain how it does this, and a first flu infection shows the sequence. A flu virus infects the cells lining your airway. Within hours, infected cells release signaling proteins, and the fast, generic cells of the innate branch respond ([Chapter 2](02-innate.html)). Over the next day or two, dendritic cells carry pieces of the virus to the nearest lymph node, where the rare T and B cells whose receptors happen to fit are found among millions and multiply into thousands of copies (Chapters 3 and 4).
 
-About a week in, killer T cells destroy infected cells, recognizing the virus fragments those cells display, while antibodies bind free virus; helper T cells coordinate both, and brakes keep the attack from overshooting ([Chapter 5](05-t-cells.html)). Once the virus is gone, most of the newly multiplied T and B cells die, and memory cells remain ([Chapter 3](03-adaptive.html)). Throughout, the adaptive branch joins in only after the innate branch has raised the alarm. The end of Chapter 5 shows the whole sequence in one diagram.
+About a week in, killer T cells destroy infected cells, recognizing the virus fragments those cells display, while antibodies bind free virus; helper T cells coordinate both, and brakes keep the attack from overshooting ([Chapter 5](05-t-cells.html)). Once the virus is gone, most of the newly multiplied T and B cells die, and memory cells remain ([Chapter 3](03-adaptive.html)). In a first infection, the adaptive branch joins in only after the innate branch has raised the alarm. In a later one, memory T cells from earlier infections are already in place,[^26] along with any antibodies that still bind the virus. The end of Chapter 5 shows the whole sequence in one diagram.
 
 Cancer is the hardest case. A cancer cell is not an invader but one of your own cells, built from your own genes, with a scattering of mutations. To the immune system it is *altered self*: almost entirely familiar, different only in small details that may or may not be visible. Whether the immune system can detect those details, and how medicine can help it, is the subject of this guide.
 
@@ -600,7 +619,7 @@ Q: A single DNA base in a gene changes. What happens to the protein?
 
 Q: A receptor's ligand fits only loosely (low affinity). How can the cell still get a strong signal?
 - [ ] It can't: loose-fitting ligands never bind, however many there are — they do bind, just less firmly; recognition is a matter of degree.
-- [x] More ligand molecules, so more receptors are occupied at any moment — what a cell senses is the fraction of receptors occupied, which depends on both affinity and concentration.
+- [x] More ligand molecules, so more receptors are occupied at any moment — for most receptors, what a cell senses is the fraction occupied, which depends on both affinity and concentration.
 - [ ] Once a ligand binds it stays for good, so the receptors fill up — every binding is temporary, even for a snug fit.
 - [ ] The receptor permanently reshapes itself to fit the ligand — proteins flex as they bind, but the change is not permanent, and the binding still comes undone.
 
@@ -658,8 +677,8 @@ Q: To the immune system's most specific cells, what is "self"?
 - antigen | Antigen | Anything the immune system's specific receptors (on T cells, B cells or antibodies) can recognize. Usually it is a protein or a fragment of one.
 - tolerance | Tolerance | The immune system's learned restraint toward the body's own molecules, and toward some harmless foreign ones such as food.
 - autoimmunity | Autoimmunity | An immune attack on the body's own healthy tissues, as in type 1 diabetes, multiple sclerosis or rheumatoid arthritis.
-- hematopoietic-stem-cell | Hematopoietic (blood-forming) stem cell | A rare cell in the bone marrow that can produce every type of blood cell throughout life: red cells, platelets and the ancestors of all immune cells.
-- bone-marrow | Bone marrow | The soft tissue inside bones where blood cells are made, including the ancestors of all immune cells. It holds about 40% of the body's immune cells.
+- hematopoietic-stem-cell | Hematopoietic (blood-forming) stem cell | A rare cell in the bone marrow that can produce every type of blood cell throughout life: red cells, platelets and the ancestors of almost all immune cells.
+- bone-marrow | Bone marrow | The soft tissue inside bones where blood cells are made, including the ancestors of almost all immune cells. It holds about 40% of the body's immune cells.
 - innate-immunity | Innate immunity | The fast, built-in branch of the immune system. It recognizes broad signs of danger, such as molecules common to bacteria, within minutes to hours.
 - adaptive-immunity | Adaptive immunity | The slower, highly specific branch of the immune system (T cells, B cells and antibodies) that learns to recognize particular targets and remembers them.
 - neutrophil | Neutrophil | The most abundant immune cell: a short-lived cell that is the first to arrive at an infection, where it engulfs bacteria.
@@ -694,3 +713,8 @@ Q: To the immune system's most specific cells, what is "self"?
 19. Billingham RE, Brent L, Medawar PB. 'Actively acquired tolerance' of foreign cells. *Nature* 1953;172(4379):603–606. doi:10.1038/172603a0
 20. Matzinger P. Tolerance, danger, and the extended family. *Annu Rev Immunol* 1994;12:991–1045. doi:10.1146/annurev.iy.12.040194.005015
 21. Mort M, Ivanov D, Cooper DN, Chuzhanova NA. A meta-analysis of nonsense mutations causing human genetic disease. *Hum Mutat* 2008;29(8):1037–1047. doi:10.1002/humu.20763
+22. Ghatge MS, Ahmed MH, Omar ASM, et al. Crystal structure of carbonmonoxy sickle hemoglobin in R-state conformation. *J Struct Biol* 2016;194(3):446–450. doi:10.1016/j.jsb.2016.04.003
+23. Lemmon MA, Schlessinger J. Cell signaling by receptor tyrosine kinases. *Cell* 2010;141(7):1117–1134. doi:10.1016/j.cell.2010.06.011
+24. Yousefi OS, Günther M, Hörner M, et al. Optogenetic control shows that kinetic proofreading regulates the activity of the T cell receptor. *eLife* 2019;8:e42475. doi:10.7554/eLife.42475
+25. Pettmann J, Huhn A, Abu Shah E, et al. The discriminatory power of the T cell receptor. *eLife* 2021;10:e67092. doi:10.7554/eLife.67092
+26. Sridhar S, Begom S, Bermingham A, et al. Cellular immune correlates of protection against symptomatic pandemic influenza. *Nat Med* 2013;19(10):1305–1312. doi:10.1038/nm.3350

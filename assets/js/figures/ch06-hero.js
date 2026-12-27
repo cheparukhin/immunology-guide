@@ -1,50 +1,52 @@
 // ch06-hero (Focus): cancer as evolution within one body, in one picture. A lining of the body's own
-// cells (an epithelium seen from above, buff on the warm ground) runs past the plate on every side.
-// One of them is a cancer cell, drawn as its neighbours are drawn (the same fine contour, the same
-// off-centre nucleus): only its tint and its division set it apart. It is pinched in two, a cleavage
-// furrow across its waist. Its daughters are a shade apart in value and a little apart in hue, and
-// the second carries a hatch (FIGURE-AUDIT §4 rule 15: a subclone is never told by colour alone): each
-// copy of the genome brings a few new mutations. The dividing cell has grown past one cell's room, and
-// the lining has given way round it: living tissue has no empty space, so the cells next to it are
-// flattened against it and bent round it, pressed into its furrow, and the strain fades with distance.
-// The still is the whole picture; nothing moves on its own.
+// cells (an epithelium seen from above, pale sand cells side by side, quieter the further off they lie)
+// runs past the plate on every side. One of them is a cancer cell, drawn as its neighbours are drawn (the
+// same fine contour, the same light): only its colour and its division set it apart. It is pinched in two, a
+// cleavage furrow across its waist, a nucleus formed again in each half, drawn as the cancer cells of the
+// other heroes are. Each copy of the genome brings a few new mutations, so the second daughter is not
+// quite the first: a deeper, rosier tint, and a larger nucleus of another shape in it (FIGURE-AUDIT §4 rule 15:
+// a subclone is never told by colour alone; the patterns that tell clones apart wait for the figure that
+// has a key to them). The
+// dividing cell has grown past one cell's room, and the lining has given way round it: living tissue has
+// no empty space, so the cells next to it are flattened against it and bent round it, pressed into its
+// furrow, and the strain fades with distance. The still is the whole picture; nothing moves on its own.
 //
 // The reader's gesture (focusHero act): hover or tap the plate, or hover or focus the Next card, and the
-// division completes: the two daughters round up and grow, pressed together along a new membrane where
-// the furrow was, and the lining round them is pressed further aside. Leaving returns to the key
-// picture. Reduced motion jumps. Decorative (aria-hidden): the chapter's subtitle says what it shows.
+// division completes: the furrow closes to a thread, the two daughters round up, and the lining is
+// pressed into the space between them. Leaving returns to the key picture. Reduced motion jumps.
+// Decorative (aria-hidden): the chapter's subtitle says what it shows.
 //
-// Drawn locally in the kit's grammar (kit requests): the lining, as a hexagonal sheet whose cells are
-// the kit's cellBody in the body cell's tone (made buff with lift, nuclei through refine) on outlines
-// that tile, deformed each frame by an area-keeping push from the dividing cell; and the dividing cancer
-// cell, as two lobes of one outline so that its waist can close on a spring, a tone per daughter. The
-// kit's healthyCell draws only its own rounded hexagon, which does not tile, and its cancerCell({ state:
-// 'dividing' }) is a fixed pinch in one tone.
+// The dividing cell is the kit's dividingCell(), at a progress the gesture drives. The lining is laid out
+// here, as a hexagonal sheet, a little irregular, whose cells are the kit's shapedCell() on outlines that
+// tile, moved each frame by an area-keeping push from the dividing cell.
 import * as F from '../focus/index.js';
-import { focusHero, refine, lift, HERO } from '../focus/hero.js';
+import { focusHero, lift, HERO } from '../focus/hero.js';
 
 const D2R = Math.PI / 180;
 const TAU = 2 * Math.PI;
-const RD = 0.33;                    // su: a daughter's radius at rest, about a lining cell's
-const LAT = 0.63;                   // su: the lining's cell spacing (centre to centre), so a lining cell has a daughter's area
-// the dividing cell: two lobes at ±s rd from its centre, of radius g rd, joined by a smooth union whose
-// blend reaches k rd (the rounded waist). Key: pinched in two. End: two daughters pressed together.
-// The waist stays open (s − g − k ln 2 < 0 at every u, so the centre is inside): at the key it is about a
-// quarter of a lobe's width, a dumbbell.
-const KEY = { s: 1.1, k: 0.19, g: 1 };
-const END = { s: 1.1, k: 0.03, g: 1.14 };
-const SUB = { hue: 20, dL: 0.06 };   // daughter B: deg of OKLab hue (rule 15: ≤ 25°) and a shade of lightness
-const NUC = 0.31;                   // a nucleus's radius, as a share of its cell's equivalent radius
-const RAYS = 720;                   // the dividing cell's outline, sampled round its centre
+const RM = 0.42;                    // su: the radius of the round cell the dividing one starts as (a cancer cell's)
+const LAT = 0.6;                    // su: the lining's cell spacing (centre to centre), so a lining cell has about a daughter's area
+const GAP = 0.016;                  // su: the space between two cells of the lining
+const KEY = 0.93, END = 0.99;       // the division's progress in the key picture, and when the gesture has completed it
+// the second daughter, a new subclone: a turn of hue toward rose and a step down in lightness from the cancer cell's
+// (as F.CLONE tells subclones apart), its cytoplasm FULL times as strong in colour, or it would go grey; and each
+// daughter's nucleus: the seed of its shape, and its size (× the kit's daughter nucleus)
+const SECOND = { hue: 11, dL: -0.06 }, FULL = 1.3, NUCLEI = [{ seed: 36, k: 0.86 }, { seed: 20, k: 1.24 }];
+const BOW = 0.08;                   // how far the line between the daughters bows, as a share of its length
+const SEAM = 0.65;                  // that line's weight, × the outer contour's
+const LARGE = 60;                   // px: from this radius the cancer cell shows its organelles, as the kit's cells do in a hero
+const NUC = 0.33;                   // a lining nucleus's radius, as a share of its cell's equivalent radius
+const NEAR = 0.9, FAR = 0.55;       // the lining's emphasis beside the dividing cell, and at the plate's edge
+const RAYS = 720;                   // outlines round the dividing cell's centre, sampled by angle
 // Per tier:
-//   axis   the division axis (deg, screen), daughter A to daughter B
+//   axis   the division axis (deg, screen), the first daughter to the second
 //   focus  the point the frame centres on, su from the dividing cell's centre
 //   lat    the lining's lattice turn (deg) and the seed of its irregularity
 //   sc     the scale of the whole picture (the thumb keeps the dividing cell and its ring whole)
 const TIERS = {
-  lens: { axis: -32, focus: [0.07, 0.06], lat: [39, 5], sc: 1 },
+  lens: { axis: -32, focus: [0.05, 0.05], lat: [39, 5], sc: 1 },
   band: { axis: -14, focus: [0, 0], lat: [42, 10], sc: 1 },
-  thumb: { axis: -32, focus: [0, 0.02], lat: [39, 5], sc: 0.88 },
+  thumb: { axis: -32, focus: [0, 0.02], lat: [39, 5], sc: 0.86 },
 };
 
 export default async function mount(fig, ctx) {
@@ -59,71 +61,18 @@ export default async function mount(fig, ctx) {
   return {};
 }
 
-const lerp = (a, b, t) => a + (b - a) * t;
-const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-/** a tone turned by deg of OKLab hue and dL lighter: daughter B */
-function sibling(t, deg, dL) {
-  const c = Math.cos(deg * D2R), s = Math.sin(deg * D2R);
-  const rot = (hex, l = dL) => { const [L, a, b] = F.oklab(hex); return F.fromOklab([L + l, a * c - b * s, a * s + b * c]); };
-  return { lit: rot(t.lit), sh: rot(t.sh), line: rot(t.line, 0), nuc: rot(t.nuc, dL * 0.8), nucSh: rot(t.nucSh, dL * 0.8) };
-}
-/** a tone in its own hue with more colour in it, a step deeper: a lining cell's nucleus, so that it is not grey */
-const fuller = (hex, k = 1.9, dL = -0.03) => { const [L, a, b] = F.oklab(hex); return F.fromOklab([L + dL, a * k, b * k]); };
-
-// ── the dividing cell ─────────────────────────────────────────────────────────────────────────────
-
-/** its two lobes at gesture progress u (the spring may overshoot) */
-function shapeAt(d, u) {
-  const v = clamp(u, -0.2, 1.15), w = clamp(v, 0, 1);
-  const s = lerp(KEY.s, d.end.s, v), k = lerp(KEY.k, d.end.k, w), g = lerp(KEY.g, d.end.g, v);
-  const r = d.rd * g, ax = Math.atan2(d.ax[1], d.ax[0]);
-  return {
-    k: Math.max(0.01, k) * d.rd,
-    // each lobe a little irregular, as a cancer cell is
-    L: [-1, 1].map((sg, i) => ({ x: d.cx + sg * s * d.rd * d.ax[0], y: d.cy + sg * s * d.rd * d.ax[1], r, p1: ax + (i ? 0.3 : -0.25), p2: i ? 0.9 : 2.6 })),
-  };
-}
-const wob = (o, a) => 1 + 0.03 * Math.cos(2 * (a - o.p1)) + 0.018 * Math.sin(3 * a + o.p2);
-/** signed distance to the cell's outline (negative inside): the two lobes in a smooth union */
-function dist(sh, x, y) {
-  const [A, B] = sh.L;
-  const da = Math.hypot(x - A.x, y - A.y) - A.r * wob(A, Math.atan2(y - A.y, x - A.x));
-  const db = Math.hypot(x - B.x, y - B.y) - B.r * wob(B, Math.atan2(y - B.y, x - B.x));
-  const m = Math.min(da, db), k = sh.k;
-  return m - k * Math.log(Math.exp((m - da) / k) + Math.exp((m - db) / k));
-}
-/** the outline's distance from the cell's centre along each of RAYS directions: the last crossing, so a
- *  ray that grazes out of the narrow waist and back into a lobe keeps the lobe (star-shaped from there) */
-function rays(sh, d) {
-  const out = new Float64Array(RAYS), step = d.rd * 0.08;
-  const far = Math.max(...sh.L.map((o) => Math.hypot(o.x - d.cx, o.y - d.cy) + o.r * 1.06)) + step;
-  for (let i = 0; i < RAYS; i++) {
-    const c = Math.cos((i / RAYS) * TAU), s = Math.sin((i / RAYS) * TAU);
-    let lo = 0, hi = step;
-    for (let t = step; t < far; t += step) if (dist(sh, d.cx + c * t, d.cy + s * t) <= 0) { lo = t; hi = t + step; }
-    for (let b = 0; b < 14; b++) { const m = (lo + hi) / 2; if (dist(sh, d.cx + c * m, d.cy + s * m) <= 0) lo = m; else hi = m; }
-    out[i] = lo;
-  }
-  return out;
-}
-/** a table of RAYS distances, read at any angle (rad) */
-function readRay(tab, a) {
-  let t = (a / TAU) * RAYS;
-  t = ((t % RAYS) + RAYS) % RAYS;
-  const i = Math.floor(t), f = t - i;
-  return tab[i] * (1 - f) + tab[(i + 1) % RAYS] * f;
-}
+const { lerp, clamp, fx } = F;
 
 // ── the lining ────────────────────────────────────────────────────────────────────────────────────
 
-/** a seed's Voronoi cell among its neighbours (convex polygon) */
-function voronoi(s, others, a) {
+/** a seed's Voronoi cell among its neighbours (a convex polygon), its sides drawn in by `inset` */
+function voronoi(s, others, a, inset = 0) {
   let poly = [[s.x - 2 * a, s.y - 2 * a], [s.x + 2 * a, s.y - 2 * a], [s.x + 2 * a, s.y + 2 * a], [s.x - 2 * a, s.y + 2 * a]];
   for (const q of others) {
     if (q === s) continue;
-    const nx = q.x - s.x, ny = q.y - s.y;
-    if (nx * nx + ny * ny > 4.4 * a * a) continue;
-    const mx = (q.x + s.x) / 2, my = (q.y + s.y) / 2, side = (p) => (p[0] - mx) * nx + (p[1] - my) * ny;
+    const nx = q.x - s.x, ny = q.y - s.y, l = Math.hypot(nx, ny);
+    if (l > 2.1 * a) continue;
+    const off = inset * l, mx = (q.x + s.x) / 2, my = (q.y + s.y) / 2, side = (p) => (p[0] - mx) * nx + (p[1] - my) * ny + off;
     const out = [];
     for (let i = 0; i < poly.length; i++) {
       const p = poly[i], r = poly[(i + 1) % poly.length], sp = side(p), sr = side(r);
@@ -133,34 +82,44 @@ function voronoi(s, others, a) {
     poly = out;
   }
   // drop corners that nearly coincide
-  return poly.filter((p, i) => { const q = poly[(i + 1) % poly.length]; return Math.hypot(p[0] - q[0], p[1] - q[1]) > a * 0.02; });
+  return poly.filter((p, i) => { const q = poly[(i + 1) % poly.length]; return Math.hypot(p[0] - q[0], p[1] - q[1]) > a * 0.03; });
+}
+/** a polygon's outline round (cx, cy) as a table of RAYS distances */
+const table = (pts, cx, cy) => Float64Array.from({ length: RAYS }, (_, i) => F.I.rayHit(pts, cx, cy, (i / RAYS) * TAU).t);
+/** such a table, read at any angle (rad) */
+function readRay(tab, a) {
+  const t = (((a / TAU) % 1) + 1) % 1 * RAYS, i = Math.floor(t) % RAYS, f = t - Math.floor(t);
+  return tab[i] * (1 - f) + tab[(i + 1) % RAYS] * f;
 }
 /** the push of the lining: an area-keeping radial map from the cell's centre. A point at r in direction
  *  θ goes to r' with r'² = r² + ρ_O(θ)² − ρ_M(θ)²: the edge of the cell the cancer cell grew from (ρ_M)
  *  lands on the cancer cell's outline (ρ_O), and each sector keeps its area, so the strain fades with
  *  distance and nothing tears */
-function pusher(d, rhoO) {
-  const del = new Float64Array(RAYS);
-  for (let i = 0; i < RAYS; i++) del[i] = rhoO[i] * rhoO[i] - d.rhoM[i] * d.rhoM[i];
-  return (p) => {
-    const vx = p[0] - d.cx, vy = p[1] - d.cy, r2 = vx * vx + vy * vy;
+function pusher(d, poly) {
+  const rho = table(poly, d.cx, d.cy), del = rho.map((v, i) => v * v - d.rhoM[i] * d.rhoM[i]);
+  return ([x, y]) => {
+    const vx = x - d.cx, vy = y - d.cy, r2 = vx * vx + vy * vy;
     if (r2 < 1e-9) return [d.cx, d.cy];
     const m = Math.sqrt(Math.max(1e-6, r2 + readRay(del, Math.atan2(vy, vx))) / r2);
     return [d.cx + vx * m, d.cy + vy * m];
   };
 }
-/** a lining cell's outline: its edges (sample points) joined round its corners */
-function cellD(c, map) {
-  let s = '';
-  c.edges.forEach((e, i) => {
-    const pts = e.map(map), k = c.corners[(i + 1) % c.corners.length], nx = c.edges[(i + 1) % c.edges.length][0];
-    s += (i ? 'L' : 'M') + pts.map((p) => `${F.fx(p[0])},${F.fx(p[1])}`).join('L');
-    const q = map(k), n = map(nx);
-    s += `Q${F.fx(q[0])},${F.fx(q[1])} ${F.fx(n[0])},${F.fx(n[1])}`;
-  });
-  return s + 'Z';
+/** a lining cell under the push `map`: its outline's points, side by side, with the round of each corner */
+function pushed(c, map) {
+  const pts = [];
+  for (const q of c.pts) pts.push(map(q));
+  return pts;
 }
-/** area, centroid and principal axes of a polygon: its equivalent ellipse */
+/** those points as path data about (ox, oy): every third to fifth is a corner's control point */
+function pathOf(c, pts, ox = 0, oy = 0) {
+  let s = '';
+  for (let i = 0; i < pts.length; i++) {
+    const [x, y] = pts[i];
+    s += (c.ctl[i] ? 'Q' : i && c.ctl[i - 1] ? ' ' : i ? 'L' : 'M') + `${fx(x - ox)},${fx(y - oy)}`;
+  }
+  return s + ` ${fx(pts[0][0] - ox)},${fx(pts[0][1] - oy)}Z`;
+}
+/** centroid and principal axes of a polygon: its equivalent ellipse { c, th (rad), a, b } */
 function moments(pts) {
   let A = 0, sx = 0, sy = 0, xx = 0, yy = 0, xy = 0;
   for (let i = 0; i < pts.length; i++) {
@@ -170,180 +129,205 @@ function moments(pts) {
   }
   A /= 2;
   const cx = sx / (6 * A), cy = sy / (6 * A);
-  // second moments about the centroid, per unit area
   const Ix = xx / (12 * A) - cx * cx, Iy = yy / (12 * A) - cy * cy, Ixy = xy / (24 * A) - cx * cy;
   const tr = (Ix + Iy) / 2, df = Math.sqrt(((Ix - Iy) / 2) ** 2 + Ixy * Ixy);
-  return { A: Math.abs(A), c: [cx, cy], th: 0.5 * Math.atan2(2 * Ixy, Ix - Iy), a: 2 * Math.sqrt(tr + df), b: 2 * Math.sqrt(Math.max(1e-9, tr - df)) };
+  return { c: [cx, cy], th: 0.5 * Math.atan2(2 * Ixy, Ix - Iy), a: 2 * Math.sqrt(tr + df), b: 2 * Math.sqrt(Math.max(1e-9, tr - df)) };
 }
-/** a lining cell's nucleus: off-centre, flattened with its cell, though less than its cell */
+/** where a lining cell's nucleus lies, off-centre along its cell's own axes */
 function nucleusAt(m, off) {
-  const eq = Math.sqrt(m.a * m.b), a = NUC * eq * Math.pow(m.a / eq, 0.4), b = NUC * eq * Math.pow(m.b / eq, 0.4);
-  const c = Math.cos(m.th), s = Math.sin(m.th);
-  const ox = off[0] * m.a * 0.32, oy = off[1] * m.b * 0.32;
-  const x = m.c[0] + ox * c - oy * s, y = m.c[1] + ox * s + oy * c;
-  const pts = [];
-  for (let i = 0; i < 40; i++) { const t = (i / 40) * TAU, u = a * Math.cos(t), v = b * Math.sin(t); pts.push([x + u * c - v * s, y + u * s + v * c]); }
-  return { d: F.polyD(pts, true), x, y, r: Math.sqrt(a * b) };
-}
-
-/** the dividing cell's place, axis and size, and the end of its division, kept whole inside the frame */
-function dividing(h, T) {
-  const ang = T.axis * D2R, [cx, cy] = h.P(0, 0);
-  const d = { cx, cy, ax: [Math.cos(ang), Math.sin(ang)], rd: h.S(RD * T.sc), end: { ...END } };
-  // the divided daughters (with the spring's overshoot) stay whole inside the frame
-  const margin = h.thumb ? 3 : 6;
-  const whole = () => shapeAt(d, 1.08).L.every((o) => h.dist(o.x, o.y) >= o.r * 1.06 + margin);
-  for (let t = 1; t > 0 && !whole(); t -= 0.02) d.end = { s: lerp(KEY.s, END.s, t), k: END.k, g: lerp(KEY.g, END.g, t) };
-  return d;
+  const c = Math.cos(m.th), s = Math.sin(m.th), ox = off[0] * m.a * 0.3, oy = off[1] * m.b * 0.3;
+  return [m.c[0] + ox * c - oy * s, m.c[1] + ox * s + oy * c];
 }
 
 /**
  * The lining's geometry: a hexagonal sheet, a little irregular, anchored on the cell the cancer cell
- * grew from (the mother, at the dividing cell's centre). Each cell is its seed's Voronoi cell, its edges
- * sampled (finely where it meets the mother, so it follows the cancer cell's outline into the furrow)
- * and trimmed at the corners, which are rounded when drawn. Sets d.rhoM, the mother's outline per ray.
+ * grew from (the mother, at the dividing cell's centre). Each cell is its seed's Voronoi cell, drawn in by half the
+ * space between two cells, its sides sampled (finely where they meet the mother, so that they follow the cancer
+ * cell's outline into the furrow) and its corners round. Sets d.rhoM, the mother's outline per ray.
  */
 function lining(h, T, d) {
   const a = h.S(LAT * T.sc), phi = T.lat[0] * D2R, e1 = [a * Math.cos(phi), a * Math.sin(phi)], e2 = [a * Math.cos(phi + Math.PI / 3), a * Math.sin(phi + Math.PI / 3)];
-  const n = Math.ceil(Math.max(h.W, h.H) / a) + 3, seeds = [];
+  const n = Math.ceil(Math.max(h.W, h.H) / a) + 2, seeds = [];
   for (let i = -n; i <= n; i++) for (let j = -n; j <= n; j++) {
-    const q = F.rng(T.lat[1] * 7001 + (i + 60) * 131 + (j + 60) * 17), jit = i || j ? 0.13 * a : 0;
+    const q = F.rng(T.lat[1] * 7001 + (i + 60) * 131 + (j + 60) * 17), jit = i || j ? 0.2 * a : 0;
     const x = d.cx + i * e1[0] + j * e2[0] + (q() - 0.5) * jit, y = d.cy + i * e1[1] + j * e2[1] + (q() - 0.5) * jit;
     if (h.dist(x, y) < -1.6 * a) continue;
-    seeds.push({ x, y, mother: !i && !j, off: [q() * 2 - 1, q() * 2 - 1], shown: h.dist(x, y) >= -1.0 * a });
+    seeds.push({ x, y, mother: !i && !j, off: [q() * 2 - 1, q() * 2 - 1], shown: h.dist(x, y) >= -0.75 * a, seed: 3 + Math.floor(q() * 90) });
   }
-  const polys = seeds.map((s) => voronoi(s, seeds, a));
-  const mi = seeds.findIndex((s) => s.mother), M = polys[mi], mo = seeds[mi];
-  d.rhoM = new Float64Array(RAYS);
-  for (let i = 0; i < RAYS; i++) {
-    const c = Math.cos((i / RAYS) * TAU), s = Math.sin((i / RAYS) * TAU);
-    let best = Infinity;
-    for (let k = 0; k < M.length; k++) {
-      const [x0, y0] = M[k], [x1, y1] = M[(k + 1) % M.length], ex = x1 - x0, ey = y1 - y0;
-      const den = c * ey - s * ex;
-      if (Math.abs(den) < 1e-12) continue;
-      const t = ((x0 - d.cx) * ey - (y0 - d.cy) * ex) / den, w = ((x0 - d.cx) * s - (y0 - d.cy) * c) / den;
-      if (t > 0 && w >= -1e-9 && w <= 1 + 1e-9) best = Math.min(best, t);
-    }
-    d.rhoM[i] = best;
-  }
-  const round = 0.07 * a, cells = [];
-  seeds.forEach((s, si) => {
-    if (si === mi || !s.shown) return;
-    const P = polys[si];
-    const edges = P.map((p, k) => {
-      const q = P[(k + 1) % P.length], len = Math.hypot(q[0] - p[0], q[1] - p[1]);
-      const mx = (p[0] + q[0]) / 2, my = (p[1] + q[1]) / 2;
-      const onM = Math.abs(Math.hypot(mx - mo.x, my - mo.y) - Math.hypot(mx - s.x, my - s.y)) < a * 0.01;
-      const t0 = Math.min(0.3, round / len), m = Math.max(3, Math.ceil(len / (onM ? a * 0.012 : a * 0.06)));
-      return Array.from({ length: m + 1 }, (_, j) => { const u = lerp(t0, 1 - t0, j / m); return [p[0] + (q[0] - p[0]) * u, p[1] + (q[1] - p[1]) * u]; });
+  const mo = seeds.find((s) => s.mother), g = Math.max(0.9, h.S(GAP) / 2);
+  d.rhoM = table(voronoi(mo, seeds, a), d.cx, d.cy);
+  const round = 0.15 * a, cells = [];
+  for (const s of seeds) {
+    if (s.mother || !s.shown) continue;
+    const P = voronoi(s, seeds, a, g), pts = [], ctl = [];
+    P.forEach((p, k) => {
+      const q = P[(k + 1) % P.length], len = Math.hypot(q[0] - p[0], q[1] - p[1]), mx = (p[0] + q[0]) / 2, my = (p[1] + q[1]) / 2;
+      const onM = Math.abs(Math.hypot(mx - mo.x, my - mo.y) - Math.hypot(mx - s.x, my - s.y)) < g * 2.5;
+      const t0 = Math.min(0.36, round / len), m = Math.max(2, Math.ceil(len / (onM ? a * 0.03 : a * 0.16)));
+      for (let j = 0; j <= m; j++) { const u = lerp(t0, 1 - t0, j / m); pts.push([p[0] + (q[0] - p[0]) * u, p[1] + (q[1] - p[1]) * u]); ctl.push(false); }
+      pts.push(q); ctl.push(true);
     });
-    cells.push({ seed: s, edges, corners: P, off: s.off });
-  });
+    cells.push({ ...s, pts, ctl });
+  }
   return { a, cells };
 }
 
-/** a lining cell under the push `map`: its outline and its nucleus (before the edge rule) */
-function cellAt(c, map) {
-  const pts = [];
-  for (const e of c.edges) for (const p of e) pts.push(map(p));
-  return { d: cellD(c, map), nu: nucleusAt(moments(pts), c.off) };
-}
 /**
  * The plate's edge and the nuclei: a nucleus stands whole with air round it (8 px in the band, its rule;
  * less in the lens and the thumb) or is cut about in half by the edge, never nicked or crowding it. Worked out for the two rest pictures
  * (the key picture and the divided cell) and blended between them while the gesture plays: a shift
  * toward or away from the edge, and whether it shows.
  */
-function edgeRule(h, nu) {
-  const m = h.thumb ? 2 : h.band ? 8 : 5, dc = h.dist(nu.x, nu.y), e = 0.5;
-  const gx = (h.dist(nu.x + e, nu.y) - h.dist(nu.x - e, nu.y)) / (2 * e), gy = (h.dist(nu.x, nu.y + e) - h.dist(nu.x, nu.y - e)) / (2 * e);
+function edgeRule(h, [x, y], r) {
+  const m = h.thumb ? 2 : h.band ? 8 : 5, dc = h.dist(x, y), e = 0.5;
+  const gx = (h.dist(x + e, y) - h.dist(x - e, y)) / (2 * e), gy = (h.dist(x, y + e) - h.dist(x, y - e)) / (2 * e);
   let to = dc;
-  if (dc < nu.r + m) to = dc > (nu.r + m) * 0.55 ? nu.r + m : dc > -0.3 * nu.r ? 0 : dc;
-  return { dx: gx * (to - dc), dy: gy * (to - dc), show: to > -0.3 * nu.r ? 1 : 0 };
+  if (dc < r + m) to = dc > (r + m) * 0.55 ? r + m : dc > -0.3 * r ? 0 : dc;
+  return { dx: gx * (to - dc), dy: gy * (to - dc), show: to > -0.3 * r ? 1 : 0 };
+}
+
+/**
+ * The plate's edge and the lining's contours: a stretch of a cell's outline that enters the plate by less than m px (a
+ * corner, a side that runs along the rim) would be a stray tick there, so it is laid just outside and the cell runs off
+ * the plate. For one rest picture: what each point of the outline is moved by, or null where all of them stay.
+ */
+function trim(h, pts) {
+  const m = h.thumb ? 5 : h.band ? 6 : 9, n = pts.length, dd = pts.map((p) => h.dist(...p)), s = dd.findIndex((v) => v <= -1), out = pts.map(() => [0, 0]);
+  if (s < 0 || Math.max(...dd) <= -1) return null;
+  let run = [], any = false;
+  for (let i = 1; i <= n; i++) {
+    const j = (s + i) % n;
+    if (dd[j] > -1) { run.push(j); continue; }
+    if (run.length && Math.max(...run.map((k) => dd[k])) < m) {
+      any = true;
+      for (const k of run) {
+        const [x, y] = pts[k], e = 0.5, gx = (h.dist(x + e, y) - h.dist(x - e, y)) / (2 * e), gy = (h.dist(x, y + e) - h.dist(x, y - e)) / (2 * e);
+        out[k] = [gx * (-2 - dd[k]), gy * (-2 - dd[k])];
+      }
+    }
+    run = [];
+  }
+  return any ? out : null;
+}
+/** a pushed outline with its trims for the two rest pictures (the key one's, the divided one's) blended at w */
+function trimmed(pts, [t0, t1], w) {
+  if (!t0 && !t1) return pts;
+  return pts.map(([x, y], i) => [x + (t0 ? t0[i][0] * (1 - w) : 0) + (t1 ? t1[i][0] * w : 0), y + (t0 ? t0[i][1] * (1 - w) : 0) + (t1 ? t1[i][1] * w : 0)]);
+}
+
+/** stipple in a cytoplasm, clear of its edge and of the nucleus (nx, ny, nr); keep: whether a place may have a dot */
+function stipple(p, pts, [nx, ny], nr, gap, color, seed, keep = () => true) {
+  const d = F.I.stipple(F.I.polyBox(pts), gap, (x, y, draw) => (draw >= 0.5 || !keep([x, y]) || Math.hypot(x - nx, y - ny) < nr + 3 || F.I.edgeDist(pts, x, y) < 5 ? 0 : 0.5), { seed });
+  return F.el('path', { d, fill: 'none', stroke: color, 'stroke-width': 1.2, 'stroke-linecap': 'round', opacity: 0.5 }, p);
+}
+
+/** a mitochondrion: a capsule with a few folds of its inner membrane */
+function mitochondrion(p, x, y, len, w, ang, c) {
+  const G = F.g(p, { transform: `translate(${fx(x)} ${fx(y)}) rotate(${fx(ang)})` }), a = { fill: 'none', stroke: F.INK.pen, 'stroke-linecap': 'round' };
+  F.el('path', { ...a, d: F.I.toD(F.I.spline([[-len / 2, 0], [-len * 0.35, -w], [0, -w * 1.05], [len * 0.35, -w], [len / 2, 0], [len * 0.35, w], [0, w * 0.95], [-len * 0.35, w]], true, 0.5), 1), fill: F.mix(c.base, c.paper, 0.35), 'stroke-width': 0.9 }, G);
+  F.el('path', { ...a, d: [-2, -1, 0, 1, 2].map((i) => { const u = i * len * 0.19, s = i % 2 ? 1 : -1; return `M${fx(u)} ${fx(-w * 0.8 * s)}L${fx(u + w * 0.25)} ${fx(w * 0.25 * s)}`; }).join(''), 'stroke-width': 0.7, opacity: 0.8 }, G);
+}
+/** short pen strokes that follow the contour pts inside its shadow, from angle a0 to a1 (deg) about (x, y), in two rows */
+function shadowLines(pts, x, y, a0, a1, seed) {
+  const q = F.rng(seed * 31 + 3); let d = '';
+  for (let k = 0; k < 2; k++) for (let a = a0 + k * 9 + q() * 5; a < a1 - k * 9;) {
+    const b = Math.min(a1 - k * 9, a + 9 + q() * 11), at = (t, off) => { const o = F.I.rayHit(pts, x, y, t * D2R).t - 4.4 * (k + 0.9) - off; return [x + Math.cos(t * D2R) * o, y + Math.sin(t * D2R) * o]; };
+    const p0 = at(a, 0), p1 = at(b, 0), ctl = (off) => { const m = at((a + b) / 2, off); return `${fx(2 * m[0] - (p0[0] + p1[0]) / 2)} ${fx(2 * m[1] - (p0[1] + p1[1]) / 2)}`; };
+    if (b - a > 3) d += `M${fx(p0[0])} ${fx(p0[1])}Q${ctl(-0.45)} ${fx(p1[0])} ${fx(p1[1])}Q${ctl(0.45)} ${fx(p0[0])} ${fx(p0[1])}Z`;
+    a = b + 2 + q() * 4;
+  }
+  return d;
+}
+/** a daughter's nucleus as the set's cancer cells have it, lobed and notched, about (0, 0) in its rider `node`: radius nr. Without its nucleolus: two of them, side by side in one outline, would be a pair of eyes */
+function daughterNucleus(node, nr, seed, level, tone) {
+  const t = F.cancerCell(node.parentNode, { x: 0, y: 0, r: nr / 0.46, seed, level, ...tone });
+  t.nucleus.plain();
+  node.replaceChildren(...t.nucleus.grp.childNodes);
+  t.grp.remove();
+}
+/** a lining nucleus's nucleoli: one large soft patch off its middle and, in some, a small one well round from it, a shade under the chromatin (a small dark dot would be a pupil) */
+function nucleoli(nuc, r, seed, emph) {
+  const c = F.quiet(F.cellSet('healthy', true).nuc, emph), q = F.rng(seed * 53 + 9), a = (q() < 0.5 ? 35 : 125) + q() * 40 + (q() < 0.5 ? 180 : 0), blob = (deg, off, k) => { const [x, y] = F.polar(0, 0, r * off, deg), ph = q() * TAU; return F.I.toD(F.I.polar(x, y, (t) => r * k * (1 + 0.16 * Math.sin(2 * t + ph) + 0.1 * Math.sin(3 * t + ph * 2)), 9), 1); };
+  F.el('path', { d: blob(a, 0.26, 0.27) + (q() < 0.35 ? blob(a + 150 + q() * 60, 0.46, 0.11) : ''), fill: c.core, opacity: 0.3 }, nuc);
 }
 
 function compose(h) {
-  const T = TIERS[h.tier], d = dividing(h, T), { a, cells } = lining(h, T, d);
-  // the edge rule at both rest pictures
-  const rest = [0, 1].map((u) => pusher(d, rays(shapeAt(d, u), d)));
-  for (const c of cells) c.edge = rest.map((map) => edgeRule(h, cellAt(c, map).nu));
+  const T = TIERS[h.tier], [cx, cy] = h.P(0, 0), r = h.S(RM * T.sc), d = { cx, cy };
+  const { a, cells } = lining(h, T, d);
+  const back = F.g(h.back, { class: 'ch6h-lining' }), lw = HERO.line(a / 2) * 0.95;   // one contour for the lining and the cancer cell
 
-  // the lining's cells: subject, buff (a pale cell given more of its own colour), one fine contour, an
-  // off-centre nucleus in its own hue without a nucleolus
-  const t = F.tone('healthy'), ntone = { lit: fuller(t.nuc), sh: fuller(t.nucSh) }, lw = HERO.line(a * 0.5);
-  for (const c of cells) {
-    const { x, y } = c.seed;
-    c.grp = F.g(h.back, { class: 'ch6h-lining' });
-    c.body = F.cellBody(c.grp, F.polyD(c.corners, true), t, { size: a, lw });
-    c.nuc = F.solid(c.grp, F.circleD(x, y, a * 0.15), { lit: t.nuc, sh: t.nucSh }, { size: a * 0.3, line: F.mix(t.line, t.nuc, 0.4), lw: 1 });
-    lift({ grp: c.grp }, -0.015, 1.8);
-    refine({ grp: c.grp, r: a / 2, at: { nucleus: [x, y] } }, { nucleus: { tone: ntone } });
+  // the subject: one cancer cell pinched in two, the second daughter a new subclone
+  const cell = F.dividingCell(F.g(h.main, { class: 'ch6h-cancer' }), { x: cx, y: cy, r, entity: 'cancer', progress: KEY, ang: T.axis, second: SECOND, seed: 4, lw });
+  const plum = F.cellSet('cancer', true).cyt, tint = Object.fromEntries(Object.entries(F.turned(plum, SECOND.hue, SECOND.dL)).map(([k, hex]) => { const [L, a1, b1] = F.oklab(hex); return [k, F.fromOklab([L, a1 * FULL, b1 * FULL])]; }));
+  // (the second daughter's half takes the settling wash the rest of the cell has)
+  cell.grp.querySelector('.fk-b-second')?.setAttribute('fill', F.washOf(tint, cell.grp));
+  cell.nuclei.forEach((n, i) => daughterNucleus(n, cell.at.halves[i].nr * NUCLEI[i].k, NUCLEI[i].seed, r >= LARGE ? 'L' : 'M', i ? SECOND : {}));
+  if (r >= LARGE) {
+    // what the set's cancer cells show at this size: mitochondria, and the pen's strokes in the shadow, clear of the furrow
+    const pts = cell.poly();
+    [[[152, 0.72, 62], [66, 0.7, 158]], [[-102, 0.8, -10], [46, 0.8, 134]]].forEach((list, i) => {
+      const H = cell.at.halves[i];
+      F.el('path', { d: shadowLines(pts, H.x, H.y, i ? 2 : T.axis + 54, i ? Math.min(92, T.axis + 124) : 104, 4 + i), fill: F.INK.pen, opacity: 0.7 }, cell.halves[i]);
+      for (const [deg, k, turn] of list) mitochondrion(cell.halves[i], ...F.polar(H.x, H.y, H.r * k, deg), 13, 3, turn, i ? tint : plum);
+    });
   }
 
-  // the subject: one cancer cell pinched in two, a tone per daughter (B a step lighter and a little
-  // turned in hue, and hatched), its two nuclei, its membrane and the cleavage furrow across its waist
-  const tA = F.tone('cancer'), tB = sibling(tA, SUB.hue, SUB.dL);
-  const G = F.g(h.main, { class: 'ch6h-cancer' }), size = 2 * d.rd;
-  const fillA = F.solid(G, '', tA, { size }), fillB = F.solid(G, '', tB, { size });
-  const clipOf = () => { const id = F.uid(G, 'hb'); return { id, path: F.el('path', {}, F.el('clipPath', { id }, G)) }; };
-  const cA = clipOf(), cB = clipOf();
-  const hatchG = F.g(F.g(G, { 'clip-path': `url(#${cB.id})`, class: 'ch6h-hatch' }));
-  const sp = Math.max(h.thumb ? 5 : 7, d.rd * 0.26), ext = d.rd * 1.8, hw = Math.max(1.3, d.rd * 0.034);
-  let hd = '';
-  for (let o = -2 * ext; o <= 2 * ext; o += sp) hd += `M${F.fx(o - ext)},${F.fx(-ext)}L${F.fx(o + ext)},${F.fx(ext)}`;
-  F.el('path', { d: hd, fill: 'none', stroke: tB.line, 'stroke-width': hw, opacity: 0.32 }, hatchG);
-  // the furrow is a fold: each daughter's surface turns away into it, in its own shade (narrow and
-  // half-strength, so the waist reads as one membrane folding, not a dark seam between two cells)
-  const fw = 0.8 * F.facet(size);
-  const crease = [[cA, tA], [cB, tB]].map(([c, tt]) => F.el('path', { fill: 'none', stroke: tt.sh, 'stroke-width': fw, opacity: 0.55, 'stroke-linecap': 'butt', 'clip-path': `url(#${c.id})` }, G));
-  const clw = HERO.line(d.rd);
-  const nuc = [tA, tB].map((tt) => {
-    const grp = F.g(G), nr = d.rd * NUC;
-    F.solid(grp, F.circleD(0, 0, nr), { lit: tt.nuc, sh: tt.nucSh }, { size: 2 * nr, line: F.mix(tt.line, tt.nuc, 0.4), lw: 1 });
-    return grp;
-  });
-  const stroke = { fill: 'none', 'stroke-width': clw, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' };
-  const mem = F.el('path', { ...stroke, stroke: tA.line }, G);
-  const furrow = F.el('path', { ...stroke, stroke: F.mix(tA.line, tB.line, 0.5) }, G);
-  return { ...d, cells, fillA, fillB, clips: [cA.path, cB.path], crease, hatchG, nuc, mem, furrow };
+  // the lining, pushed aside: at both rest pictures (for the edge rule), and drawn at the key one
+  const maps = [END, KEY].map((q) => pusher(d, cell.set(q).poly())).reverse();
+  const own = cell.grp.querySelectorAll('.fk-b-tex');
+  if (own.length) {
+    // the daughters' stipple rides on them, alike in both and clear of the furrow (the kit's own is the first one's alone)
+    for (const n of own) n.remove();
+    const c = Math.cos(T.axis * D2R), s = Math.sin(T.axis * D2R);
+    cell.at.halves.forEach((H, i) => {
+      const pts = cell.poly().map(([x, y]) => [H.x + (x - H.x) * 0.98, H.y + (y - H.y) * 0.98]), t = i ? tint : plum;
+      stipple(cell.halves[i], pts, H.nuc, H.nr * NUCLEI[i].k * 1.12, 6, F.mix(t.core, t.deep, 0.45), 5 + i, ([x, y]) => ((x - cx) * c + (y - cy) * s) * (i ? 1 : -1) > 6);
+    });
+  }
+  const big = a / 2 >= F.RULES.stipple, reachR = h.R * (h.band ? 1.7 : 1);
+  for (const c of cells) {
+    const out = maps.map((map) => pushed(c, map)), m = out.map(moments), at = m.map((q) => nucleusAt(q, c.off)), eq = Math.sqrt(m[0].a * m[0].b), nr = NUC * eq;
+    c.edge = at.map((q) => edgeRule(h, q, nr));
+    c.trim = out.map((pts) => trim(h, pts));
+    const [ox, oy] = c.o = m[0].c, k = (v, w) => nr * Math.pow(v / w, 0.4);
+    // quieter the further it lies from the dividing cell
+    const emph = Math.round(lerp(NEAR, FAR, F.smooth(F.seg(Math.hypot(ox - h.cx, oy - h.cy), a * 0.75, Math.max(a * 1.5, reachR)))) * 20) / 20;
+    c.cell = F.shapedCell(back, { x: ox, y: oy, r: a / 2, shape: pathOf(c, trimmed(out[0], c.trim, 0), ox, oy), entity: 'healthy', emph, seed: c.seed, level: a / 2 >= 26 ? 'M' : 'S', lw,
+      nucleus: { nucleoli: 0, at: [(at[0][0] - ox) / (a / 2), (at[0][1] - oy) / (a / 2)], rx: k(m[0].a, eq), ry: k(m[0].b, eq), ang: m[0].th / D2R } });
+    nucleoli(c.cell.nucleus.grp, nr, c.seed, emph);
+    lift(c.cell, -0.005, 1.6);                               // (a little more of its own colour: on the sand it would go grey)
+    c.nuc = c.cell.nucleus;
+    if (big) {
+      const cy0 = F.quiet(F.cellSet('healthy', true).cyt, emph);
+      c.tex = F.g(c.cell.grp, { transform: `translate(${fx(ox)} ${fx(oy)})` });
+      c.cell.grp.insertBefore(c.tex, c.nuc.grp);
+      stipple(c.tex, out[0].map(([x, y]) => [x - ox, y - oy]), [at[0][0] - ox, at[0][1] - oy], nr, 7, F.mix(cy0.core, cy0.deep, 0.45), c.seed);
+    }
+    c.last = out[0];
+  }
+  return { ...d, cells, cell, seam: lw * SEAM };
+}
+
+/** the line between the daughters, a little bowed into the first (the kit cuts it straight), weight px: the second's tint ends on it, and the furrow's two creases run in along it */
+function seam({ grp, at, ang }, weight) {
+  const [a, b] = at.furrow, c = Math.cos(ang * D2R), s = Math.sin(ang * D2R), bow = BOW * Math.hypot(a[0] - b[0], a[1] - b[1]);
+  const q = (k) => `Q${fx((a[0] + b[0]) / 2 - c * (bow * 2 + k))} ${fx((a[1] + b[1]) / 2 - s * (bow * 2 + k))}`, half = grp.querySelector('.fk-b-second'), line = grp.querySelector('.fk-furrow');
+  half?.setAttribute('d', half.getAttribute('d').replace(/Z$/, `${q(0)} ${fx(a[0])} ${fx(a[1])}Z`));
+  line?.setAttribute('d', `M${fx(a[0])} ${fx(a[1])}${q(0.35)} ${fx(b[0])} ${fx(b[1])}${q(-0.35)} ${fx(a[0])} ${fx(a[1])}Z`);
+  line?.setAttribute('stroke-width', fx(weight));
 }
 
 function render({ u }, h, d) {
   if (!d.cells) return;
-  const sh = shapeAt(d, u), rho = rays(sh, d);
-  const ax = Math.atan2(d.ax[1], d.ax[0]);
-  // the outline, round the centre, from the end of A's side of the waist (ax + 90°) through B's side
-  const at = (a) => { const r = readRay(rho, a); return [d.cx + Math.cos(a) * r, d.cy + Math.sin(a) * r]; };
-  const half = (from) => Array.from({ length: RAYS / 2 + 1 }, (_, i) => at(from + (i / (RAYS / 2)) * Math.PI));
-  const arcB = half(ax - Math.PI / 2), arcA = half(ax + Math.PI / 2);   // B: ax−90° → ax+90°; A: ax+90° → ax+270°
-  // the furrow, from one end of the waist to the other, bowed a little toward B
-  const n1 = arcB.at(-1), n2 = arcB[0], bow = Math.hypot(n1[0] - n2[0], n1[1] - n2[1]) * 0.07;
-  const fq = [(n1[0] + n2[0]) / 2 + d.ax[0] * bow * 2, (n1[1] + n2[1]) / 2 + d.ax[1] * bow * 2];
-  const fD = (p, q) => `Q${F.fx(fq[0])},${F.fx(fq[1])} ${F.fx(q[0])},${F.fx(q[1])}`;
-  const dA = F.polyD(arcA) + fD(n2, n1) + 'Z', dB = F.polyD(arcB) + fD(n1, n2) + 'Z';
-  d.fillA.set(dA);
-  d.fillB.set(dB);
-  d.clips[0].setAttribute('d', dA);
-  d.clips[1].setAttribute('d', dB);
-  d.mem.setAttribute('d', F.polyD([...arcB, ...arcA.slice(1, -1)], true));
-  const fur = `M${F.fx(n1[0])},${F.fx(n1[1])}` + fD(n1, n2);
-  d.furrow.setAttribute('d', fur);
-  for (const c of d.crease) c.setAttribute('d', fur);
-  d.hatchG.setAttribute('transform', `translate(${F.fx(sh.L[1].x)} ${F.fx(sh.L[1].y)}) rotate(${F.fx(ax / D2R)})`);
-  // the nuclei re-formed toward each daughter's far pole, mirror images across the furrow (telophase)
-  sh.L.forEach((o, i) => {
-    const sg = i ? 1 : -1, off = o.r * 0.33, side = o.r * 0.05;
-    const x = o.x + sg * d.ax[0] * off - d.ax[1] * side, y = o.y + sg * d.ax[1] * off + d.ax[0] * side;
-    d.nuc[i].setAttribute('transform', `translate(${F.fx(x)} ${F.fx(y)}) scale(${F.fx(o.r / d.rd)})`);
-  });
-  // the lining, pushed aside
-  const map = pusher(d, rho), w = clamp(u, 0, 1);
+  const map = pusher(d, d.cell.set(Math.min(1, lerp(KEY, END, Math.max(-0.3, u)))).poly()), w = clamp(u, 0, 1);
+  seam(d.cell, d.seam);
   for (const c of d.cells) {
-    const { d: cd, nu } = cellAt(c, map), [e0, e1] = c.edge;
-    c.body.set(cd);
-    c.nuc.set(nu.d);
-    c.nuc.grp.setAttribute('transform', `translate(${F.fx(lerp(e0.dx, e1.dx, w))} ${F.fx(lerp(e0.dy, e1.dy, w))})`);
+    const pts = pushed(c, map), moved = pts.some(([x, y], i) => Math.abs(x - c.last[i][0]) + Math.abs(y - c.last[i][1]) > 0.12);
+    // a cell the push has hardly moved since it was last drawn is left as it is
+    if (moved) { c.cell.body.set(pathOf(c, trimmed(pts, c.trim, w))); c.last = pts; }
+    const m = moments(c.last), [nx, ny] = nucleusAt(m, c.off), [e0, e1] = c.edge;
+    c.nuc.move(nx + lerp(e0.dx, e1.dx, w), ny + lerp(e0.dy, e1.dy, w));
     F.setAlpha(c.nuc.grp, lerp(e0.show, e1.show, w));
+    c.tex?.setAttribute('transform', `translate(${fx(m.c[0])} ${fx(m.c[1])})`);
   }
 }

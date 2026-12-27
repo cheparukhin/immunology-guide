@@ -11,7 +11,7 @@
   {"name": "back-s4-to-s3", "actions": [{"step": 4, "wait": 8000}, {"step": 3, "wait": 8500}], "wait": 1200},
   {"name": "back-s6-to-s5", "actions": [{"step": 6, "wait": 6500}, {"step": 5, "wait": 10000}], "wait": 1200},
   {"name": "no-surgery-back-to-s5", "actions": [{"step": 6, "wait": 6500}, {"click": "No surgery", "wait": 6500}, {"step": 5, "wait": 10000}], "wait": 1200},
-  {"name": "play-all-to-end", "actions": [{"click": "Play all steps", "wait": 14000}], "wait": 300},
+  {"name": "play-all-to-end", "actions": [{"click": "Play all steps", "wait": 40000}], "wait": 300},
   {"name": "card-drug-s4", "actions": [{"step": 4, "wait": 2500}, {"selector": "[data-na=drug]", "wait": 600}], "wait": 800, "viewports": ["desktop", "laptop"]},
   {"name": "card-subclone-s5", "actions": [{"step": 5, "wait": 2500}, {"selector": "[data-na=dep-adj-B]", "wait": 600}], "wait": 800},
   {"name": "card-slide-s6", "actions": [{"step": 6, "wait": 2500}, {"selector": "[data-na=slide]", "wait": 600}], "wait": 800}

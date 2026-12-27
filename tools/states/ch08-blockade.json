@@ -11,6 +11,7 @@
   {"name": "identify-pd1", "actions": [{"eval": "fig.querySelector(\"[data-hit='pd1'][tabindex]\")?.dispatchEvent(new MouseEvent('click', { bubbles: true }))"}], "wait": 800},
   {"name": "identify-drug", "actions": [{"click": "Anti-PD-1", "wait": 800}, {"eval": "fig.querySelector(\"[data-hit='drugA'][tabindex]\")?.dispatchEvent(new MouseEvent('click', { bubbles: true }))"}], "wait": 800},
   {"name": "identify-tcr", "actions": [{"eval": "fig.querySelector(\"[data-hit='tcr'][tabindex]\")?.dispatchEvent(new MouseEvent('click', { bubbles: true }))"}], "wait": 800},
+  {"name": "identify-cd8", "actions": [{"eval": "fig.querySelector(\"[data-hit='cd8'][tabindex]\")?.dispatchEvent(new MouseEvent('click', { bubbles: true }))"}], "wait": 800},
   {"name": "identify-mhc", "actions": [{"eval": "fig.querySelector(\"[data-hit='mhc'][tabindex]\")?.dispatchEvent(new MouseEvent('click', { bubbles: true }))"}], "wait": 800},
   {"name": "identify-pdl1", "actions": [{"eval": "fig.querySelector(\"[data-hit='pdl1'][tabindex]\")?.dispatchEvent(new MouseEvent('click', { bubbles: true }))"}], "wait": 800},
   {"name": "identify-pd1-no-neoantigen", "actions": [{"click": "Cancer cell displays its neoantigen", "wait": 800}, {"eval": "fig.querySelector(\"[data-hit='pd1'][tabindex]\")?.dispatchEvent(new MouseEvent('click', { bubbles: true }))"}], "wait": 800},

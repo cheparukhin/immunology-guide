@@ -1,40 +1,26 @@
 // ch06-typo-to-target · Figure 6.3 "From typo to target", on the Focus kit (assets/js/focus/).
 //
-// KRAS G12D travels a constant five-hurdle rail across the top of the cream plate
-// (1 Changes the protein? → 5 A matching T cell?). Below a hairline, the workbench shows one
-// mechanism at a time, large:
-//   Step 1  DNA codons 1–18 (of 188) + magnified codon 12 (GGT → GAT, base 35 G → A)
-//   Step 2  Amino-acid chain 1–18 (of 188), residue 12 G → D, feeding folded KRAS (locked "on")
-//   Step 3  Folded KRAS → proteasome → fading cut fragments (peptidases) + surviving 9-mer GADGVGKSA
-//   Step 4  Patient A (default) vs Patient B: large MHC class I groove from above (P3-D & P9-A
-//           anchors, α-helix walls), up to 6 inherited grooves (3 genes per parent), ER-to-surface
-//           export through the cancer-cell membrane (cytoplasm on the groove side, MHC-I outward)
-//   Step 5  Healthy cell (self peptides) passed by killer T cell → docks on cancer cell displaying
-//           GADGVGKSA (recognition ring + '+' chip); large molecular loupe (centered TCR on
-//           peptide–HLA-C*08:02, P3-D buried in D pocket; priming note)
-//   Step 6  2016 relapse (7 lung metastases shrank, 1 regrew) → regrown cell (self pins only, no
-//           empty cup) beside kept copy (3 grooves, none binds) vs lost chromosome copy (3 struck
-//           out, HLA-C*08:02 lost); Ch. 7 link; 100-mutation Parkhurst 2019 tally (CD8 + CD4)
-//   Part B  Five other typos on the same five-hurdle rail + infoCard:
-//           silent (gate 1 ⊣), unexpressed gene (gate 2 ⊣, no padlock), no groove binds (gate 3 ⊣,
-//           different peptide failing Patient A's grooves), hidden in the groove (gate 4 ⊣, identical
-//           top views over side cutaways exposing buried P9 diamond), frameshift (gates 1–5 ✓,
-//           shifted codons, 16-residue vermilion run to early stop/NMD, 3 anchor-matched grooves,
-//           "Example, not guaranteed").
+// One changed letter of KRAS (G12D) meets five hurdles, kept on a rail across the top of the plate. Under it, one scene at a
+// time. One thing is vermilion throughout: what the mutation changed.
+//   Step 1  In the nucleus: the gene's first 18 codons of 188 (on a phone the first 12), and codon 12 large, GGT to GAT (base 35, G to A)
+//   Step 2  In the cytoplasm: the chain leaves its ribosome, residue 12 G to D, and folds into KRAS, its switch arm held open, with residue 12 in the arm's crook
+//   Step 3  KRAS is drawn into the proteasome; peptidases cut its peptides up; GADGVGKSA survives
+//   Step 4  Patient A or B: up to six inherited class I grooves (three genes from each parent), the one that is tried large
+//           from above (anchors at positions 3 and 9 for HLA-C*08:02), and the cell surface over it
+//   Step 5  A T cell passes a healthy cell and stops flat against the cancer cell, one receptor closed on the mutant peptide
+//           among self peptides; that pair in a lens: residue 3 sunk in its pocket, residues 5 to 8 raised to the receptor
+//   Step 6  The 2016 relapse (seven lung metastases shrank, one grew back without HLA-C*08:02), and 100 mutations counted
+//           (Parkhurst 2019, CD8 and CD4)
+//   Part B  Five other typos on the same rail, with an info card: silent (stops at 1), unexpressed gene (2), no groove binds
+//           it (3), hidden in the groove (4), frameshift (passes all five)
 //
 // Captions live in content/drafts/06-cancer.md and reach the module via ctx.steps.
 // Interactive naming via F.namer(); no ambient motion; reduced motion lands on end states.
-//
-// Parts drawn locally in kit grammar (kit requests):
-//   hurdleRail, grooveMini, grooveCutaway, aaBeadRow, peptideTopAt (P3/P9 anchor variant),
-//   foldProtein, blockMark, peptidase, lungsMap.
 import * as F from '../focus/index.js';
 
 const ID = 'ch06-typo-to-target';
 const {
-  el, g, fx, INK, ROLE, DNA, mix, solid, dot, tile, polar, polyD, circleD, rrect,
-  bracketD, verdictMark, pocketHole, grooveTone, seatShade, helix, tone, segmentTone,
-  shapeD, ANCHOR, FACE_SIZE, SYN, EASE, DUR, fade, setAutoAlpha,
+  el, g, fx, mix, I, INK, ROLE, MOL, CELL, SYN, DUR, solid, tone, bracketD, verdictMark, fade, setAutoAlpha,
 } = F;
 
 // ------------------------------------------------------------------ layouts (literal for build)
@@ -47,7 +33,6 @@ const LAYOUTS = {
 // ------------------------------------------------------------------ biological data (verified NM_004985 / Tran 2016 / Parkhurst 2019)
 const SEQ_WT = 'ATGACTGAATATAAACTTGTGGTAGTTGGAGCTGGTGGCGTAGGCAAGAGTGCC';
 const SEQ_MUT = `${SEQ_WT.slice(0, 34)}A${SEQ_WT.slice(35)}`; // codon 12: GGT -> GAT (base 35 G->A)
-const AA_WT = 'MTEYKLVVVGAGGVGKSA';
 const AA_MUT = 'MTEYKLVVVGADGVGKSA';
 const FRAG = 'GADGVGKSA';
 const CODONS_10_18 = ['GGA', 'GCT', 'GAT', 'GGC', 'GTA', 'GGC', 'AAG', 'AGT', 'GCC'];
@@ -75,7 +60,7 @@ const GATE_FULL = [
 ];
 
 // Up to 6 distinct MHC class I groove pocket pairs per patient (none of B is ['triangle','square']).
-// Patient A #6 = HLA-C*08:02 (anchors GADGVGKSA at P3-Asp [triangle] and P9-Ala [square]).
+// Patient A #6 = HLA-C*08:02 (GADGVGKSA's anchors: residue 3, aspartic acid, a triangle; residue 9, alanine, a square).
 const GROOVES_A = [
   ['round', 'round'],
   ['round', 'square'],
@@ -86,7 +71,7 @@ const GROOVES_A = [
 ];
 const GROOVES_B = [
   ['square', 'square'],
-  ['round', 'square'],    // enlarged misfit example: P3 triangle overhangs round pocket
+  ['round', 'square'],    // the one tried: residue 3's triangle overhangs the round pocket
   ['triangle', 'triangle'],
   ['round', 'triangle'],
   ['square', 'round'],
@@ -130,9 +115,9 @@ const CARDS = [
 
 // Stepper rail configurations (Step 1..6)
 const STEP_RAILS = [
-  { states: ['active', 'ahead', 'ahead', 'ahead', 'ahead'], tokenAt: 0.42, compactLine: '1 · Changes the protein?' },
-  { states: ['passed', 'active', 'ahead', 'ahead', 'ahead'], tokenAt: 1.5, compactLine: '2 · Is it made?' },
-  { states: ['passed', 'passed', 'active', 'ahead', 'ahead'], tokenAt: 2.5, compactLine: '3 · Displayed by this person’s HLA?' },
+  { states: ['active', 'ahead', 'ahead', 'ahead', 'ahead'], rule: false, tokenAt: 0.42, compactLine: '1 · Changes the protein?' },
+  { states: ['passed', 'active', 'ahead', 'ahead', 'ahead'], rule: false, tokenAt: 1.5, compactLine: '2 · Is it made?' },
+  { states: ['passed', 'passed', 'active', 'ahead', 'ahead'], rule: false, tokenAt: 2.5, compactLine: '3 · Displayed by this person’s HLA?' },
   { states: ['passed', 'passed', 'passed', 'ahead', 'ahead'], focusPass: 2, tokenAt: 3.32, compactLine: '3 · Displayed by this person’s HLA?', compactCheck: true },
   { states: ['passed', 'passed', 'passed', 'passed', 'passed'], targetReached: true, compactLine: '4–5 · Looks new & matching T cell', compactCheck: true },
   { states: ['passed', 'passed', 'failed', 'ahead', 'ahead'], failWord: 'HLA-C*08:02 lost', tokenAt: 2, compactLine: '3 · HLA-C*08:02 lost — not displayed' },
@@ -140,11 +125,11 @@ const STEP_RAILS = [
 
 const OV_RAILS = {
   patientB: { states: ['passed', 'passed', 'failed', 'ahead', 'ahead'], failWord: 'not displayed', tokenAt: 2, compactLine: '3 · Not displayed' },
-  silent: { states: ['failed', 'ahead', 'ahead', 'ahead', 'ahead'], failWord: 'no change', tokenAt: 0, compactLine: '1 · Changes the protein? — no change' },
-  off: { states: ['passed', 'failed', 'ahead', 'ahead', 'ahead'], failWord: 'not made', tokenAt: 1, compactLine: '2 · Is it made? — not made' },
+  silent: { rule: false, states: ['failed', 'ahead', 'ahead', 'ahead', 'ahead'], failWord: 'no change', tokenAt: 0, compactLine: '1 · Changes the protein? — no change' },
+  off: { rule: false, states: ['passed', 'failed', 'ahead', 'ahead', 'ahead'], failWord: 'not made', tokenAt: 1, compactLine: '2 · Is it made? — not made' },
   nohold: { states: ['passed', 'passed', 'failed', 'ahead', 'ahead'], failWord: 'not displayed', tokenAt: 2, compactLine: '3 · Displayed by HLA? — not displayed' },
   hidden: { states: ['passed', 'passed', 'passed', 'failed', 'ahead'], failWord: 'looks like self', tokenAt: 3, compactLine: '4 · Looks new? — looks like self' },
-  frameshift: { states: ['passed', 'passed', 'passed', 'passed', 'passed'], targetReached: true, compactLine: 'All 5 hurdles cleared · Target', compactCheck: true },
+  frameshift: { rule: false, states: ['passed', 'passed', 'passed', 'passed', 'passed'], targetReached: true, compactLine: 'All 5 hurdles cleared · Target', compactCheck: true },
 };
 
 // ------------------------------------------------------------------ scoped CSS
@@ -174,166 +159,353 @@ function injectCSS() {
   document.head.append(s);
 }
 
-// ================================================================== local Focus parts
-/** ⊣ in carmine (FIGURE-AUDIT §4 rule 10: blocked step). Shared grammar with ch04-mhc1-pathway.js. */
-function blockMark(p, { x, y, ang = 0, len = 20, bar = 18 }) {
-  const grp = g(p, ang ? { transform: `rotate(${fx(ang)} ${fx(x)} ${fx(y)})` } : {});
-  const c = ROLE.brake.lit;
-  el('line', { x1: fx(x - len), y1: fx(y), x2: fx(x), y2: fx(y), stroke: c, 'stroke-width': 2.6, 'stroke-linecap': 'round' }, grp);
-  el('line', { x1: fx(x), y1: fx(y - bar / 2), x2: fx(x), y2: fx(y + bar / 2), stroke: c, 'stroke-width': 3.2, 'stroke-linecap': 'round' }, grp);
-  return grp;
-}
-
-/** Trimming peptidase enzyme: grey disc with cutting wedge. */
-function peptidase(p, { x, y, r = 9, ang = 90, emph = 'context' }) {
-  const op = F.emphOpacity(emph) ?? 1;
-  const grp = g(p, op < 1 ? { opacity: op } : {});
-  const a0 = ((ang - 28) * Math.PI) / 180;
-  const a1 = ((ang + 28) * Math.PI) / 180;
-  const d = `M${fx(x)},${fx(y)}L${fx(x + Math.cos(a1) * r)},${fx(y + Math.sin(a1) * r)}A${fx(r)},${fx(r)} 0 1 1 ${fx(x + Math.cos(a0) * r)},${fx(y + Math.sin(a0) * r)}Z`;
-  solid(grp, d, 'linker', { size: 2 * r, line: true, lw: 1 });
-  return grp;
-}
-
-/** Larger globular folded KRAS protein (32-bead meander representing the 188-aa GTPase, with exposed mutant D). */
-function foldProtein(p, { x, y, r = 5.6, step = 12, mutIdx = 12, emph = 'subject' }) {
-  const op = F.emphOpacity(emph) ?? 1;
-  const grp = g(p, op < 1 ? { opacity: op } : {});
-  // Oval globular packing (rows of 4, 6, 7, 7, 5, 3 = 32 beads) so it reads as a substantial 188-aa folded protein
-  const rows = [4, 6, 7, 7, 5, 3];
-  const pts = [];
-  rows.forEach((cnt, ri) => {
-    for (let k = 0; k < cnt; k++) {
-      const c = ri % 2 ? cnt - 1 - k : k;
-      const px = x + (c - (cnt - 1) / 2) * step + (ri % 2 ? -1.4 : 1.4);
-      const py = y + (ri - (rows.length - 1) / 2) * step * 0.88 + Math.sin((ri * 7 + k) * 1.3) * 1.4;
-      pts.push([px, py]);
-    }
-  });
-  // Soft globular backing contour so the folded structure reads as one cohesive protein
-  const rx = 3.6 * step, ry = 2.85 * step;
-  solid(grp, F.ellipseD ? F.ellipseD(x, y, rx, ry) : rrect(x, y, rx * 2, ry * 2, ry), {
-    lit: mix(ROLE.self.lit, INK.paper, 0.52),
-    sh: mix(ROLE.self.sh, INK.paper, 0.45),
-    line: mix(ROLE.self.line, INK.paper, 0.35),
-  }, { size: ry * 2, line: true, lw: 1.2 });
-  el('path', {
-    d: polyD(pts), fill: 'none', stroke: ROLE.pep.sh,
-    'stroke-width': fx(r * 0.55), 'stroke-linecap': 'round', 'stroke-linejoin': 'round', opacity: 0.75,
-  }, grp);
-  pts.forEach(([px, py], i) => {
-    const isMut = i === mutIdx;
-    dot(grp, px, py, isMut ? r * 1.35 : r, isMut ? 'hot' : 'self');
-    if (isMut) {
-      el('circle', { cx: fx(px), cy: fx(py), r: fx(r * 1.35), fill: 'none', stroke: ROLE.hot.line, 'stroke-width': 1.3 }, grp);
-      el('circle', { cx: fx(px), cy: fx(py), r: fx(r * 1.95), fill: 'none', stroke: ROLE.hot.lit, 'stroke-width': 1.5, 'stroke-dasharray': '3 2.5' }, grp);
-    }
-  });
-  return { grp, pts, rx, ry, mutPt: pts[mutIdx] };
-}
-
-/** Horizontal chain of amino-acid beads with crisp one-letter codes (beads marked ground for audit). */
-function aaBeadRow(p, {
-  x, y, letters, r = 15, pitch = 36, mutIdx = -1, hotFrom = -1, hiRange = null,
-  emph = 'subject', showLetters = true, ellipsisStart = false, ellipsisEnd = false,
-}) {
-  const grp = g(p);
-  const n = letters.length;
-  const xs = Array.from({ length: n }, (_, i) => x + i * pitch);
-  el('line', {
-    x1: fx(xs[0]), y1: fx(y), x2: fx(xs[n - 1]), y2: fx(y),
-    stroke: ROLE.self.line, 'stroke-width': fx(Math.max(2, r * 0.28)), 'stroke-linecap': 'round',
-    opacity: emph === 'context' ? 0.45 : 0.78, 'data-fk-ground': '',
-  }, grp);
-  const paleSelf = {
-    lit: mix(ROLE.self.lit, INK.paper, 0.48),
-    sh: mix(ROLE.self.sh, INK.paper, 0.45),
-    line: mix(ROLE.self.line, INK.paper, 0.45),
-  };
-  const beads = [];
-  for (let i = 0; i < n; i++) {
-    const inHi = !hiRange || (i >= hiRange[0] && i <= hiRange[1]);
-    const isMut = i === mutIdx || (hotFrom >= 0 && i >= hotFrom);
-    const role = isMut ? 'hot' : (inHi ? 'self' : paleSelf);
-    const rr = i === mutIdx ? r * 1.1 : r;
-    const bg = g(grp);
-    const b = solid(bg, circleD(xs[i], y, rr), role, { size: 2 * rr, line: true, lw: isMut ? 1.5 : 1.1 });
-    b.grp.setAttribute('data-fk-ground', '');
-    if (showLetters) {
-      const ink = isMut ? INK.white : (inHi ? INK.type : INK.type2);
-      const sz = Math.max(12, Math.round(r * 0.88));
-      F.text(bg, xs[i], y + sz * 0.35, letters[i], 'fk-name', {
-        anchor: 'middle', fill: ink,
-        attrs: { style: `fill:${ink};font-size:${sz}px;font-weight:${isMut ? 700 : 600}` },
-      });
-    }
-    beads.push(bg);
-  }
-  if (ellipsisStart) {
-    F.text(grp, xs[0] - r - 12, y + 5, '…', 'fk-name', { anchor: 'end', fill: INK.type2 });
-  }
-  if (ellipsisEnd) {
-    F.text(grp, xs[n - 1] + r + 10, y + 5, '…', 'fk-name', { anchor: 'start', fill: INK.type2 });
-  }
-  return { grp, xs, beads };
-}
+// ================================================================== parts drawn here
+const softly = (set, k) => F.T(mix(set.base, INK.paper, k), mix(set.deep, INK.paper, k * 0.8), mix(set.core, INK.paper, k * 0.5));
+/** the protein's own amino acids: the self peptide's grey, light enough to carry letters; CHAIN_BY where they stand by; FOLDED, the protein they make */
+const CHAIN = softly(MOL.self, 0.3), CHAIN_BY = softly(MOL.self, 0.62), FOLDED = softly(MOL.self, 0.1);
+/** the large groove's stone, a little paler and finer in line than the kit's, so that the peptide in it leads */
+const STONE = { ...softly(MOL.mhc, 0.2), ink: mix(INK.pen, MOL.mhc.deep, 0.4) };
+/** DNA's tone, and a base's: standing by, in the codon that is read, in a gene seen whole, read in a shifted frame, changed, and the changed base's partner */
+const STRAND = F.T(mix(MOL.ptA.base, CELL.nk.cyt.core, 0.5), mix(MOL.ptB.deep, CELL.nk.cyt.core, 0.25), mix(MOL.ptB.core, CELL.nk.nuc.deep, 0.3));
+const toPlate = (t, k) => F.T(mix(t.base, F.PAPER, k), mix(t.deep, F.PAPER, k), mix(t.core, F.PAPER, k * 0.35));
+const baseTone = (t, { ink = INK.pen, type = INK.type, lw = 1.2, weight = 700 } = {}) => ({ lit: t.base, sh: mix(t.base, t.deep, 0.62), base: t.base, deep: t.deep, line: t.core, ink, type, lw, weight });
+const BASE = {
+  by: baseTone(toPlate(STRAND, 0.66), { ink: F.inkAt('context'), type: INK.type2, lw: 0.95, weight: 580 }),
+  read: baseTone(toPlate(STRAND, 0.12)),
+  gene: baseTone(toPlate(STRAND, 0.34), { lw: 1 }),
+  shifted: baseTone(toPlate(MOL.pep, 0.6), { ink: F.inkAt('context'), type: ROLE.hot.text, lw: 0.95, weight: 640 }),
+  partner: baseTone(toPlate(MOL.pep, 0.42)),
+  hot: baseTone(MOL.pep, { type: INK.white, lw: 1.5 }),
+};
 
 /**
- * Top-down 9-residue peptide with configurable anchor indices (default [2, 9]; [3, 9] for KRAS G12D
- * where P3-Asp anchors into HLA-C*08:02's D pocket and P9-Ala anchors into the F pocket).
- * Drawn with the exact kit grammar of focus/groove.js (ANCHOR, FACE_SIZE, shapeD, seatShade).
+ * A base's outline: rooted in its backbone at y0 by a neck, it widens to w and reaches h toward its partner (dir 1 down,
+ * -1 up). Its far end is shaped: A and G stand out, A as a point and G as a round knob; T and C take them in. e draws
+ * the outline in from the right and from below (the lit face).
  */
-function peptideTopAt(p, { u, anchors, anchorIdx = [2, 9], face = 'TST', role = 'hot', groove = 'self' }) {
-  const grp = g(p);
-  const R = F.roleOf(role);
-  const bx = (i) => (i - 5) * u;
-  el('line', {
-    x1: fx(bx(1)), y1: 0, x2: fx(bx(9)), y2: 0,
-    stroke: R.sh, 'stroke-width': fx(Math.max(2.4, 0.16 * u)), 'stroke-linecap': 'round',
-  }, grp);
-  const faceStart = anchorIdx[0] === 3 ? 5 : 4;
+function baseD(x, y0, dir, ch, w, h, e = 0) {
+  const s = 'AG'.includes(ch) ? 1 : -1, d = w * 0.24, a = (w - e) / 2, q = (w / 2) * 0.6 - e / 2, sh = h * 0.24, r = w * 0.15, c = x - e / 2;
+  const y1 = dir > 0 ? y0 : y0 - e * 0.5, hh = h * (1 + s * 0.05) - (dir > 0 ? e : e * 0.5), X = (u) => fx(c + u), Y = (v) => fx(y1 + dir * v), k = w * 0.27, n = Math.min(1.6, w * 0.05);
+  const end = 'GC'.includes(ch)
+    ? `L${X(-k)},${Y(hh)}A${fx(k)},${fx(d)} 0 0 ${dir * s > 0 ? 0 : 1} ${X(k)},${Y(hh)}`
+    : `L${X(-n)},${Y(hh + s * (d - 1))}Q${X(0)},${Y(hh + s * (d + 0.4))} ${X(n)},${Y(hh + s * (d - 1))}`;
+  return `M${X(-q)},${Y(0)}C${X(-q - (a - q) * 0.12)},${Y(sh * 0.34)} ${X(-a)},${Y(sh * 0.42)} ${X(-a)},${Y(sh * 1.15)}V${Y(hh - r)}Q${X(-a)},${Y(hh)} ${X(-a + r)},${Y(hh)}${end}L${X(a - r)},${Y(hh)}Q${X(a)},${Y(hh)} ${X(a)},${Y(hh - r)}V${Y(sh * 1.15)}C${X(a)},${Y(sh * 0.42)} ${X(q + (a - q) * 0.12)},${Y(sh * 0.34)} ${X(q)},${Y(0)}Z`;
+}
+/** Bases { x, y0, dir, ch, tone, letter }, all w by h: a contour, a shade and a wash for each tone, then the letters (a base is its letter's ground). */
+function bases(p, list, { w, h, size }) {
+  const grp = g(p), by = new Map(), e = F.facet(w) * 0.8, ground = { 'data-fk-ground': '' };
+  for (const b of list) { const o = by.get(b.tone) || { ink: '', lit: '' }; o.ink += baseD(b.x, b.y0, b.dir, b.ch, w, h); o.lit += baseD(b.x, b.y0, b.dir, b.ch, w, h, e); by.set(b.tone, o); }
+  for (const [t, o] of by) {
+    el('path', { d: o.ink, fill: t.ink, stroke: t.ink, 'stroke-width': fx(t.lw * 2), 'stroke-linejoin': 'round', transform: `translate(${fx(t.lw * 0.35)},${fx(t.lw * 0.4)})`, ...ground }, grp);
+    el('path', { d: o.ink, fill: t.sh, ...ground }, grp);
+    el('path', { d: o.lit, fill: t.lit, ...ground }, grp);
+  }
+  for (const b of list) {
+    if (b.letter === false) continue;
+    const c = h * ('AG'.includes(b.ch) ? 0.53 : 0.44);
+    F.text(grp, b.x, b.y0 + b.dir * c + size * 0.35, b.ch, 'fk-name', { anchor: 'middle', fill: b.tone.type, attrs: { style: `fill:${b.tone.type};font-size:${size}px;letter-spacing:0;font-weight:${b.tone.weight}` } });
+  }
+  return grp;
+}
+/** The base that was there before, lifted out of its strand and set a little askew over its place: its foot's middle at (x, y). */
+const oldBase = (p, { x, y, ch, w, h, size }) => bases(g(p, { transform: `rotate(-9 ${fx(x)} ${fx(y - h / 2)})` }), [{ x, y0: y - h, dir: 1, ch, tone: BASE.by }], { w, h, size });
+/** A strand's backbone along d, th thick. sugars: swellings where the bases are rooted; lap: the same path run on, to join another without a seam. */
+function backbone(p, d, tone, { th, sugars = [], lap = d }) {
+  const o = { fill: 'none', 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'data-fk-ground': '' }, sh = { transform: `translate(${fx(tone.lw * 0.35)},${fx(tone.lw * 0.4)})` };
+  const dots = sugars.map(([x, y]) => F.ellipseD(x, y, th * 1.3, th * 0.62)).join('');
+  if (dots) el('path', { d: dots, fill: tone.ink, stroke: tone.ink, 'stroke-width': fx(tone.lw * 1.9), 'data-fk-ground': '', ...sh }, p);
+  el('path', { ...o, d, stroke: tone.ink, 'stroke-width': fx(th + tone.lw * 1.9), ...sh }, p);
+  if (dots) el('path', { d: dots, fill: tone.base, 'data-fk-ground': '' }, p);
+  el('path', { ...o, d: lap, stroke: tone.base, 'stroke-width': fx(th) }, p);
+  el('path', { ...o, d: lap, stroke: mix(tone.base, INK.paper, 0.35), 'stroke-width': fx(th * 0.26), transform: `translate(0,${fx(-th * 0.17)})` }, p);
+}
+/** One end of a stretch laid flat to be read: beyond xJ its two backbones swing together and run on as the double helix, at least len px (side -1 left, 1 right). */
+function helixEnd(p, { xJ, yA, yB, side, tone, th, len }) {
+  const grp = g(p, { 'data-fk-ground': '' }), k = th / 5.4, A = 13 * k, P = 46 * k, ym = (yA + yB) / 2, xc = xJ + side * 27 * k, out = side > 0;
+  const dx = P * (Math.max(1, Math.ceil(len / P)) + 0.1605), set = (q) => ({ base: q, deep: tone.deep, core: tone.line, paper: mix(q, F.PAPER, 0.8) });
+  F.dnaHelix(grp, { x0: xc + side * dx, x1: xc + side * dx + dx, y: ym + side * 0.397 * A, amp: A, period: P, bw: th, emph: 'context', ang: out ? 180 : 0, front: set(tone.base), back: set(mix(tone.base, tone.deep, 0.35)) });
+  const arm = (y, from, lap) => { const sg = Math.sign(y - ym), x0 = xc + side * from, y0 = ym - sg * from * 1.6; return `M${fx(x0)},${fx(y0)}C${fx(x0 - side * (8 * k + from))},${fx(y0 + sg * (13 * k + from * 1.6))} ${fx(xJ + side * 13 * k)},${fx(y)} ${fx(xJ)},${fx(y)}H${fx(xJ - side * lap)}`; };
+  for (const [y, from] of out ? [[yB, 0], [yA, 4 * k]] : [[yA, 0], [yB, 4 * k]]) backbone(grp, arm(y, from, 0), tone, { th, lap: arm(y, from + 3, 9) });
+}
+/**
+ * Double-stranded DNA laid flat to be read: seq (a string, or an array with null for an empty place) from x0 at a pitch,
+ * its upper backbone at yA. toneAt(i): a base's tone; pairTone(i): its partner's; lower: the lower strand's letters;
+ * letters: false for none at all; ends: px of helix it runs on into at the left and the right, or 'on' for backbones that
+ * run straight on; fork: px in which the two backbones close again at either end, into a strand not read; skip: a place
+ * left empty, for a pair the figure sets there itself (pair(i, ch, tones)).
+ */
+function duplex(p, { x0, yA, seq, pitch, w = pitch * 0.88, h, size, th, toneAt, pairTone = toneAt, lower = true, letters = true, ends = [0, 0], fork = 0, skip = -1 }) {
+  const grp = g(p), yB = yA + 2 * h + 2, xs = Array.from(seq, (_, i) => x0 + (i + 0.5) * pitch), x1 = x0 + seq.length * pitch, tone = BASE.by;
+  const xa = ends[0] === 'on' ? -60 : x0, xb = ends[1] === 'on' ? x1 + 120 : x1;
+  if (ends[0] > 0) helixEnd(grp, { xJ: x0, yA, yB, side: -1, tone, th, len: ends[0] });
+  if (ends[1] > 0) helixEnd(grp, { xJ: x1, yA, yB, side: 1, tone, th, len: ends[1] });
+  const ym = (yA + yB) / 2, run = (y) => { const e = ym + Math.sign(y - ym) * th * 0.55; return fork ? `M${fx(x0 - fork)},${fx(e)}C${fx(x0 - fork * 0.5)},${fx(e)} ${fx(x0 - fork * 0.6)},${fx(y)} ${fx(x0)},${fx(y)}H${fx(x1)}C${fx(x1 + fork * 0.6)},${fx(y)} ${fx(x1 + fork * 0.5)},${fx(e)} ${fx(x1 + fork)},${fx(e)}` : `M${fx(xa)},${fx(y)}H${fx(xb)}`; };
+  for (const y of [yA, yB]) backbone(grp, run(y), tone, { th, sugars: xs.map((q) => [q, y]) });
+  const two = (i, ch, t1, t2) => [{ x: xs[i], y0: yA + th * 0.4, dir: 1, ch, tone: t1, letter: letters }, { x: xs[i], y0: yB - th * 0.4, dir: -1, ch: F.pairedStrand(ch), tone: t2, letter: letters && lower }], o = { w, h: h - th * 0.4, size };
+  bases(grp, Array.from(seq).flatMap((ch, i) => (ch == null || i === skip ? [] : two(i, ch, toneAt(i), pairTone(i)))), o);
+  return { grp, xs, yA, yB, x0, x1, pair: (i, ch, t1, t2 = t1) => bases(grp, two(i, ch, t1, t2), o) };
+}
+
+/** The nucleus's own ground from y0 to y1: its nucleoplasm, with loose chromatin tone on tone. */
+function nucleoplasm(p, { x0, x1, y0, y1, seed = 3 }) {
+  const grp = g(p, { class: 'fk-ground' }), t = tone('cancer', 'context'), fill = mix(t.nuc, INK.paper, 0.84), q = F.rng(seed), box = { x: fx(x0), y: fx(y0), width: fx(x1 - x0), height: fx(y1 - y0) };
+  el('rect', { ...box, fill, class: 'fk-ground' }, grp);
+  const id = F.uid(p, 'np');
+  el('rect', box, el('clipPath', { id }, grp));
+  const rows = Math.max(2, Math.round((y1 - y0) / 58));
   let d = '';
-  for (let i = 1; i <= 9; i++) {
-    if (i === anchorIdx[0] || i === anchorIdx[1]) continue;
-    const k = (i >= faceStart && i <= faceStart + 2) ? FACE_SIZE[face[i - faceStart]] : 0.78;
-    d += circleD(bx(i), 0, 0.27 * u * k);
+  for (let j = 0; j < rows; j++) {
+    const pts = [], yy = y0 + ((j + 0.5) / rows) * (y1 - y0), a = q() * 6;
+    for (let x = x0 - 30; x <= x1 + 60; x += 62) pts.push([x + (q() - 0.5) * 26, yy + Math.sin(x / 130 + a) * 13 + (q() - 0.5) * 16]);
+    d += I.toD(I.spline(pts, false, 0.55), 1);
   }
-  solid(grp, d, R, { size: 0.6 * u, e: Math.max(1, 0.07 * u) });
-  const shades = anchorIdx.map((pos, k) => {
-    const sh = anchors[k];
-    const r = ANCHOR[sh] * u;
-    solid(grp, shapeD(sh, bx(pos), 0, r), R, { size: 1.6 * r, line: true, lw: 1.2 });
-    return seatShade(grp, { shape: sh, x: bx(pos), y: 0, r, role: groove });
-  });
-  return { grp, shades };
+  el('path', { d, fill: 'none', stroke: mix(fill, t.nuc, 0.07), 'stroke-width': 7, 'stroke-linecap': 'round', 'clip-path': `url(#${id})`, 'data-fk-ground': '' }, grp);
+  return grp;
+}
+/** The cancer cell's cytoplasm as a ground, from y0 to y1. */
+const cytoplasm = (p, L, y0, y1 = L.h) => el('rect', { x: fx(L.x0), y: fx(y0), width: fx(L.x1 - L.x0), height: fx(y1 - y0), fill: mix(tone('cancer', 'context').wash, INK.plate, 0.42), class: 'fk-ground' }, p);
+/** Nucleus above, cytoplasm below, the envelope between them at y, and the three named. */
+function nucleusOverCytoplasm(p, L, { y0, y, pores }) {
+  const isC = L.name === 'compact', th = isC ? 17 : 20, x = isC ? 16 : L.name === 'desktop' ? 32 : 24;
+  cytoplasm(p, L, y);
+  nucleoplasm(p, { x0: L.x0, x1: L.x1, y0, y1: y });
+  F.nuclearEnvelope(p, { x0: L.x0, x1: L.x1, y, th, side: -1, pores, entity: 'cancer', emph: 0.75 }).grp.setAttribute('data-fk-ground', '');
+  F.caps(p, x, y - th / 2 - 7, 'Nucleus', { fill: INK.type2 });
+  F.caps(p, x, y + th / 2 + 18, 'Cytoplasm', { fill: INK.type2 });
+  F.text(p, L.w - x, y + th / 2 + 18, 'nuclear envelope', 'fk-gloss', { anchor: 'end', fill: INK.type2 });
+}
+/**
+ * A gene that lies unread in a nucleusWindow(): the strand between its nucleosomes opened out into its pairs, one of them
+ * changed (hot), n pairs at a pitch, h px a base. → { x0, x1, top: the bracket over it }
+ */
+const GENE_SEQ = 'GCATGACTCAGG';
+function openGene(p, nw, { n, pitch, h, th, fork, hot, ribbon }) {
+  const [gx, gy] = nw.at.gene, [d0, d1] = nw.at.dna, W = n * pitch, x0 = gx - W / 2, x1 = gx + W / 2, top = gy - h - 13;
+  nw.gene.remove();
+  nw.dna.replaceChildren();
+  for (const [a, b] of [[d0 - 2, x0 - fork + 2], [x1 + fork - 2, d1 + 2]]) F.dnaRibbon(nw.dna, { x0: a, x1: b, y: gy, th: ribbon });
+  const toneAt = (i) => (i === hot ? BASE.hot : BASE.gene);
+  duplex(p, { x0, yA: gy - h - 1, seq: GENE_SEQ.slice(0, n), pitch, h, size: 12, th, letters: false, fork, toneAt, pairTone: (i) => (i === hot ? BASE.partner : BASE.gene) });
+  el('path', { d: bracketD(x0, x1, top, 1, 6), fill: 'none', stroke: INK.type, 'stroke-width': 1.5 }, p);
+  return { x0, x1, top };
 }
 
 /**
- * Focus kit grooveTop wrapper for ch06:
- * - removes ridge circles (unexplained outside ch04 MHC-restriction lesson — Judge B-6)
- * - optionally shifts pocket 0 from P2 to P3 (for KRAS G12D P3-Asp / P9-Ala — MUST-FIX #2).
+ * A run of amino acids as beads on a thread, each with its one-letter code: letters from x at a pitch, r a bead's radius,
+ * sway how far the thread wanders. mark: the changed residue, in vermilion; hot: the first residue of a run that is new
+ * throughout; lit: [first, last] of the residues that lead, the others standing by; codes: false leaves the letters out;
+ * more: [before, after], an ellipsis where the chain runs on.
+ * → { grp, pts, marked: the changed residue's own group (bead and letter) }
  */
-function ch06GrooveTop(p, { x, y, u, pockets, p3Left = false, role = 'self' }) {
-  const gt = F.grooveTop(p, { x, y, u, pockets, ridge: ['TS', 'ST'], role });
-  gt.ridge.forEach((rg) => rg.remove());
-  if (p3Left) {
-    gt.pockets[0].setAttribute('transform', `translate(${fx(u)} 0)`);
+function aaChain(p, { x, y, pitch, letters, r = 16, sway = 0, mark = -1, hot = -1, lit = null, codes = true, more = [false, false] }) {
+  const n = letters.length, pts = Array.from({ length: n }, (_, i) => [x + i * pitch, y + Math.sin(i * 1.05) * sway]), grp = g(p), sz = Math.max(12, Math.round(r * 0.92));
+  el('path', { d: I.toD(I.spline(pts, false, 0.5), 1), fill: 'none', stroke: mix(CHAIN.deep, CHAIN.core, 0.4), 'stroke-width': fx(Math.max(2, r * 0.4)), 'stroke-linecap': 'round' }, grp);
+  const runs = hot >= 0 ? [[0, hot, CHAIN], [hot, n, 'hot']] : lit ? [[0, lit[0], CHAIN_BY], [lit[0], lit[1] + 1, CHAIN], [lit[1] + 1, n, CHAIN_BY]] : [[0, n, CHAIN]];
+  let marked = null;
+  for (const [a, b, role] of runs) {
+    if (b <= a) continue;
+    const ch = F.beadChain(grp, { pts: pts.slice(a, b), r, role, thread: false, marks: mark >= a && mark < b ? [{ i: mark - a, role: 'hot', r: 1.14 }] : [] });
+    marked = marked || ch.marked[0]?.grp || null;
   }
-  return gt;
+  for (const q of grp.querySelectorAll('path')) q.setAttribute('data-fk-ground', '');
+  if (codes) pts.forEach(([bx, by], i) => {
+    const red = i === mark || (hot >= 0 && i >= hot), ink = red ? INK.white : lit && (i < lit[0] || i > lit[1]) ? INK.type2 : INK.type;
+    F.text(i === mark ? marked : grp, bx, by + sz * 0.35, letters[i], 'fk-name', { anchor: 'middle', fill: ink, attrs: { style: `fill:${ink};font-size:${sz}px;font-weight:${red ? 700 : 600}` } });
+  });
+  if (more[0]) F.text(grp, pts[0][0] - r - 9, y + 5, '…', 'fk-name', { anchor: 'end', fill: INK.type2 });
+  if (more[1]) F.text(grp, pts[n - 1][0] + r + 9, y + 5, '…', 'fk-name', { anchor: 'start', fill: INK.type2 });
+  return { grp, pts, marked };
 }
+/** One residue on its own, as it stood before it changed. */
+function residue(p, [x, y], r, ch) {
+  const grp = g(p), sz = Math.max(12, Math.round(r * 0.92));
+  F.beadChain(grp, { pts: [[x, y]], r, role: CHAIN, thread: false });
+  for (const q of grp.querySelectorAll('path')) q.setAttribute('data-fk-ground', '');
+  F.text(grp, x, y + sz * 0.35, ch, 'fk-name', { anchor: 'middle', fill: INK.type, attrs: { style: `fill:${INK.type};font-size:${sz}px;font-weight:600` } });
+  return grp;
+}
+/** Mutant KRAS whole, the kit's switch in the chain's grey, its changed residue in the crook of the arm: the top of its body at (x, y), s px per nm. → { grp, box, arm: the open arm's end } */
+function foldedKras(p, { x, y, s }) {
+  const q = F.kras(p, { x, y, s, form: 'whole', state: 'on', mutant: true, letter: 'D', role: FOLDED });
+  return { grp: q.grp, box: q.at.box, arm: q.at.tip() };
+}
+/** What is left of the protein's other peptides: chains being cut up, peptidases on them, and single amino acids (specs [{ x, y, n, ang, cut }] and loose [[x, y], …]). */
+function debris(p, { specs, loose, r }) {
+  const grp = g(p);
+  specs.forEach(({ x, y, n, ang, cut }, j) => {
+    const a = (ang * Math.PI) / 180, step = r * 2.35, pts = Array.from({ length: n }, (_, i) => { const u = i * step, v = Math.sin(i * 1.15 + j * 2) * r * 0.55; return [x + Math.cos(a) * u - Math.sin(a) * v, y + Math.sin(a) * u + Math.cos(a) * v]; });
+    if (cut != null) { const at = pts[Math.min(n - 1, cut)], q = r * 2.7, side = ang < 0 ? -1 : 1, up = side > 0 ? 90 : -90; F.peptidase(grp, { x: at[0], y: at[1] - side * q * 0.52, r: q, ang: up + ang, emph: 0.7 }); }
+    F.beadChain(grp, { pts, r, role: MOL.self, emph: 'context' });
+  });
+  F.beadChain(grp, { pts: loose, r: r * 0.92, role: MOL.self, emph: 'faint', thread: false });
+  return grp;
+}
+
+/** The class I groove from above with a peptide over it, as this figure shows it: no ridge residues, and the first pocket under residue 3 for HLA-C*08:02's peptide. */
+const groove = (p, { x, y, u, pockets, first = 2 }) => F.grooveTop(p, { x, y, u, pockets, ridge: [], pocketAt: [first, 9], role: STONE });
+/**
+ * MHC class I from the side with all nine residues of its peptide in the groove, for a peptide whose changed residue is an
+ * anchor. mutant: KRAS's, its residue 3 (vermilion) sunk in the first pocket, so that only its top stands over the near
+ * helix (larger in a small drawing, or it would be a point), and residues 5 to 8 arched up to the receptor; otherwise a
+ * self peptide, grey and level. o: as F.mhc1.
+ * → { grp, at }: F.mhc1's, and at.end, the peptide's last residue
+ */
+const RESIDUES = {   // in ångströms, in the frame of F.mhc1's groove: x along it, y down from its rim
+  mutant: [[-15.6, -73.6], [-11.8, -75.6], [-6.6, -71.6], [-1.6, -76.2], [2.4, -80], [6.8, -82], [11.2, -81], [14.8, -77.4], [17.4, -73]],
+  self: [[-15.6, -73.4], [-11.6, -75.2], [-7.5, -76.2], [-3.4, -77.2], [0.7, -77.8], [4.8, -78], [8.9, -77.4], [12.9, -75.8], [16.6, -73.2]],
+};
+function onDisplay(p, { mutant = false, ...o }) {
+  const m = F.mhc1(p, { ...o, peptide: 'none', labels: false }), k = o.s / 10, pts = RESIDUES[mutant ? 'mutant' : 'self'], [gx, gy] = m.at.groove, end = pts[8];
+  F.beadChain(m.pep, { pts, r: 2.9, role: k < 0.72 ? softly(MOL.self, 0.3) : MOL.self, emph: o.emph, marks: mutant ? [{ i: 2, role: 'hot', r: k < 0.95 ? 2.05 : 1.8 }] : [] });
+  return { grp: m.grp, at: { ...m.at, end: [gx + (end[0] - 2.5) * k, gy + (end[1] + 74) * k] } };
+}
+/** The nine residues' letters on a peptideTop() drawn at u, those that have room. */
+function peptideCodes({ grp: p, bead }, { u, letters, anchorAt, mutant, all }) {
+  for (const q of p.querySelectorAll('path')) q.setAttribute('data-fk-ground', '');
+  [...letters].forEach((ch, k) => {
+    const i = k + 1, anchor = anchorAt.includes(i);
+    if (!all && !anchor) return;
+    const ink = i === mutant ? INK.white : INK.type, sz = anchor ? Math.max(12, u * 0.3) : 12;
+    F.text(p, bead(i)[0], bead(i)[1] + (i === anchorAt[0] ? 0.07 * u : 0) + sz * 0.35, ch, 'fk-dom', { anchor: 'middle', fill: ink, attrs: { style: `fill:${ink};font-size:${fx(sz)}px;font-weight:700` } });
+  });
+}
+/**
+ * A person's groove as a tile, with its verdict on clear ground beside it. mark: where the verdict stands ('left' | 'below' |
+ * null); third: the peptide's first anchor is its third residue, so two lie before it and five between the anchors
+ */
+function tile(p, { x, y, w, h, pockets, hit = false, lost = false, verdict = null, mark = 'below', emph = 'context', seated = null, third = false, r = 8, gap = 7 }) {
+  const m = F.grooveMini(p, { x, y, w, h, pockets, emph, highlight: hit, lost, seated });
+  if (third) {
+    // (the kit's tile counts from an anchor at residue 2: its row of beads gives way to this one, under the same anchors)
+    const [a, b] = m.px, e = 0.5 * m.u, step = (b - a - 2 * e) / 4, q = Math.min(0.125 * m.u, 0.5 * step), row = [a - e - 2.1 * q, a - e, ...[0, 1, 2, 3, 4].map((i) => a + e + i * step)];
+    m.peptide.children[2].replaceWith(F.beadChain(m.peptide, { pts: row.map((v, i) => [v, y + (i % 2 ? 0.5 : -0.5)]), r: q, role: 'pep' }).grp);
+  }
+  if (verdict) {
+    const [vx, vy] = mark === 'left' ? [x - w / 2 - r - gap, y] : [x, y + h / 2 + r + gap];
+    if (verdict === 'yes') F.verdictDisc(p, { x: vx, y: vy, r: r + 0.5, kind: 'yes' });
+    else verdictMark(p, { x: vx, y: vy, kind: 'no', s: r * 1.2, color: INK.type2, w: 1.8 });
+  }
+  return m;
+}
+/** The ring round the tile that the large groove enlarges. */
+const tileRing = (p, { x, y, w, h }) => el('rect', { x: fx(x - w / 2 - 6), y: fx(y - h / 2 - 6), width: fx(w + 12), height: fx(h + 12), rx: fx(h / 2 + 4), fill: 'none', stroke: ROLE.brake.lit, 'stroke-width': 1.6, 'stroke-dasharray': '5 3.5' }, p);
+
+/**
+ * The groove cut lengthwise, u px a residue, residue 5 over (x, y): the far helix behind, the platform's cut face with
+ * its strands cut across, its two pockets and its closed ends, and a peptide whose residues 2 and 9 reach down into the
+ * pockets while 4 to 6 stand up. mutant: residue 9 has changed. → { grp, at: { surfL, surfR, crest, p9, bottom } }: the
+ * surface a T cell can touch (its two shoulders and its crest), the changed residue, the platform's foot
+ */
+function grooveCutaway(p, { x, y, u, mutant = false }) {
+  const grp = g(p), R = F.roleOf('self'), dark = F.grooveTone('self').dark, bx = (i) => x + (i - 5) * u, P = ([a, b]) => [x + a * u, y + b * u];
+  const closed = (pts) => I.toD(I.spline(pts, true, 0.5), 1);
+  // the far helix, turn over turn: the coil's far half in shade, then each near turn, laid over the last
+  const hy = y - 0.1 * u, hd = 1.06 * u, nT = 11, step = (8.9 * u) / nT;
+  const far = { lit: mix(R.sh, INK.paper, 0.2), sh: mix(R.sh, R.line, 0.1), line: R.line, ink: mix(R.ink || R.line, INK.paper, 0.35) }, near = { lit: mix(R.lit, INK.paper, 0.32), sh: mix(R.sh, INK.paper, 0.22), line: R.line, ink: far.ink };
+  solid(grp, closed(Array.from({ length: 2 * nT }, (_, i) => { const t = i < nT ? i : 2 * nT - 1 - i; return [x - 4.3 * u + (t * 8.6 * u) / (nT - 1), hy + hd * (i < nT ? -0.36 : 0.66)]; })), far, { size: hd * 0.7, line: true, lw: 0.9 });
+  for (let i = 0; i < nT; i++) {
+    const c = x - 4.45 * u + (i + 0.5) * step, w = step * 0.4, s = step * 0.34, hh = hd * 0.5;
+    solid(grp, closed([[c - s - w, hy + hh * 0.9], [c - s + w * 0.6, hy + hh], [c + w, hy + hh * 0.2], [c + s + w * 1.1, hy - hh * 0.8], [c + s - w * 0.5, hy - hh], [c - w * 0.9, hy - hh * 0.25]]), near, { size: 2 * w, line: true, lw: 1 });
+  }
+  // the pockets' far walls, in shade, then the cut face
+  const ft = 0.36, dp = 1.02, pw = 0.47;
+  for (const i of [2, 9]) { const c = i - 5; el('path', { d: closed([[c - pw, ft - 0.08], [c + pw, ft - 0.08], [c + pw + 0.05, ft + dp * 0.6], [c, ft + dp + 0.08], [c - pw - 0.05, ft + dp * 0.6]].map(P)), fill: dark }, grp); }
+  const pocket = (i) => { const c = i - 5; return [[c - pw - 0.34, ft], [c - pw - 0.06, ft + 0.05], [c - pw + 0.03, ft + 0.3], [c - pw, ft + 0.64], [c - 0.25, ft + dp - 0.07], [c, ft + dp], [c + 0.25, ft + dp - 0.07], [c + pw, ft + 0.64], [c + pw - 0.03, ft + 0.3], [c + pw + 0.06, ft + 0.05], [c + pw + 0.34, ft]]; };
+  const face = I.spline([[-5.2, 0.2], [-4.98, -0.16], [-4.66, -0.2], [-4.4, 0.05], [-4.06, 0.32], ...pocket(2), [-1.5, ft + 0.04], [-0.7, ft - 0.03], [0.2, ft + 0.04], [1.2, ft - 0.03], [2.3, ft + 0.03], ...pocket(9), [4.8, 0.16], [5.02, -0.1], [5.26, 0.08],
+    [5.46, 0.6], [5.38, 1.26], [4.96, 1.7], [4.0, 1.84], [2.4, 1.78], [0.8, 1.86], [-0.9, 1.78], [-2.6, 1.86], [-4.2, 1.78], [-5.08, 1.56], [-5.44, 1.02], [-5.4, 0.55]].map(P), true, 0.5);
+  solid(grp, I.toD(face, 1), { ...R, lit: mix(R.lit, INK.paper, 0.14) }, { size: 1.2 * u, line: true, lw: 1.5 });
+  el('path', { d: I.hatch([I.flat(face, 5)], { ang: -48, gap: Math.max(4, 0.15 * u), w: 0.7, even: true, min: 3 }), fill: mix(R.sh, R.line, 0.3), opacity: 0.5 }, grp);
+  el('path', { d: [-1.95, -1.05, -0.15, 0.75, 1.65, 2.55].map((a, k) => I.toD(I.ellipse(...P([a, 1.1 + (k % 2 ? 0.05 : -0.05)]), 0.3 * u, 0.13 * u, -14, 8), 1)).join(''), fill: mix(R.sh, R.line, 0.1), stroke: mix(R.sh, R.line, 0.5), 'stroke-width': 0.9 }, grp);
+  // the peptide: side chains first, then the backbone that carries them
+  const arch = [0.02, 0.18, -0.1, -0.36, -0.46, -0.36, -0.08, 0.06, 0.16], pts = arch.map((v, k) => [bx(k + 1), y + v * u]), Q = F.roleOf('pep'), ink = Q.ink || Q.line;
+  const lump = (cx, cy, r, sd, k = 0.06) => I.toD(I.polar(cx, cy, (a) => r * (1 + k * Math.sin(2 * a + sd) + k * 0.8 * Math.sin(3 * a + sd * 1.7)), 14, 0.5), 1);
+  const chainTo = (a, b, r, role, sd, w, lw = 1.2) => {
+    const q = F.roleOf(role), d = `M${fx(a[0])},${fx(a[1])}L${fx(b[0])},${fx(b[1])}`;
+    el('path', { d, stroke: q.ink || q.line, 'stroke-width': fx(w + 2.2), 'stroke-linecap': 'round' }, grp);
+    el('path', { d, stroke: q.sh, 'stroke-width': fx(w), 'stroke-linecap': 'round' }, grp);
+    solid(grp, lump(b[0], b[1], r, sd, role === 'hot' ? 0.1 : 0.06), role, { size: 2 * r, line: role === 'hot' ? INK.pen : true, lw });
+  };
+  const floor = (i) => [bx(i), y + (ft + dp - 0.41) * u], hot = mutant ? 'hot' : 'pep';
+  chainTo(pts[1], floor(2), 0.32 * u, 'pep', 6, 0.17 * u);
+  chainTo(pts[8], floor(9), (mutant ? 0.3 : 0.32) * u, hot, mutant ? -1.57 : 13, 0.17 * u, mutant ? 2 : 1.2);
+  const tips = [[4, 0.5, 0.25], [5, 0.62, 0.29], [6, 0.46, 0.23]].map(([i, up1, r]) => { const [px, py] = pts[i - 1], t = [px + (i - 5) * 0.12 * u, py - up1 * u]; chainTo([px, py], t, r * u, 'pep', i * 2.1, 0.15 * u); return t[1] - r * u; });
+  const bb = I.toD(I.spline(pts, false, 0.5), 1), line = { d: bb, fill: 'none', 'stroke-linecap': 'round' };
+  el('path', { ...line, stroke: ink, 'stroke-width': fx(0.2 * u + 2.4) }, grp);
+  el('path', { ...line, stroke: Q.sh, 'stroke-width': fx(0.2 * u) }, grp);
+  solid(grp, pts.map(([px, py], k) => lump(px, py, 0.185 * u, k * 1.7)).join(''), 'pep', { size: 0.36 * u, line: true, lw: 1 });
+  // the surface a T cell can touch, along the tips
+  const cy = Math.min(...tips), surf = [[2.8, 0.66], [3.5, 0.16], [4.25, -0.18], [5, -0.34], [5.75, -0.18], [6.5, 0.16], [7.2, 0.66]].map(([i, v]) => [bx(i), cy + v * u]);
+  el('path', { d: I.toD(I.spline(surf, false, 0.5), 1), fill: 'none', stroke: ROLE.ink.line, 'stroke-width': 1.7, 'stroke-dasharray': '5 3.5', 'stroke-linecap': 'round' }, grp);
+  return { grp, at: { surfL: surf[1], surfR: surf[5], crest: surf[3], p9: floor(9), bottom: y + 1.86 * u } };
+}
+
+/**
+ * The lungs from the front, h px tall about (cx, cy): the trachea in its rings, the airways branching inside, three lobes
+ * in the right lung (at the viewer's left) and two in the left, which leaves room for the heart.
+ * → { grp, spots: the seven metastases' places }
+ */
+function lungs(p, { cx, cy, h }) {
+  const s = h / 104, X = (q) => cx + q * s, Y = (q) => cy + q * s, C = F.ramp('endothelium'), grp = g(p, { class: 'fk-lungs', 'data-fk-ground': '' });
+  const skin = { lit: mix(C.wash, C.body, 0.62), sh: mix(C.body, C.mid, 0.3), line: mix(C.mid, C.rim, 0.5), ink: INK.pen }, inner = mix(C.mid, C.rim, 0.35), air = { fill: mix(C.wash, INK.paper, 0.45), ink: mix(C.rim, INK.pen, 0.45) };
+  const at = (pts) => pts.map(([a, b]) => [X(a), Y(b)]), open = (pts) => I.toD(I.spline(at(pts), false, 0.5), 1), round = { fill: 'none', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' };
+  const [rl, ll] = [
+    [[-17, -39], [-25, -36], [-34, -24], [-41, -6], [-45, 14], [-47, 32], [-46, 45], [-41, 44], [-33, 37], [-23, 33], [-13, 35], [-9, 38], [-8, 28], [-9, 12], [-11, 0], [-9, -12], [-8, -25], [-11, -36]],
+    [[17, -39], [25, -36], [34, -24], [41, -6], [45, 14], [47, 32], [46, 46], [40, 44], [32, 38], [23, 36], [15, 39], [14, 33], [19, 26], [20, 17], [15, 8], [10, 0], [9, -12], [8, -25], [11, -36]],
+  ].map((q) => solid(grp, I.toD(I.spline(at(q), true, 0.5), 1), skin, { size: 44 * s, line: true, lw: Math.min(1.5, 0.8 * s) }));
+  for (const [q, lobe] of [[[[-46, 6], [-36, 13], [-26, 22], [-17, 36]], rl], [[[-39, 10], [-28, 6], [-18, 5], [-10, 6]], rl], [[[45, 4], [37, 13], [29, 24], [25, 38]], ll]]) el('path', { ...round, d: open(q), stroke: inner, 'stroke-width': fx(Math.max(0.9, 0.6 * s)), 'clip-path': `url(#${lobe.clip})` }, grp);
+  const tree = [[5.2, [0, -24], [-6, -17], [-13, -9]], [5.2, [0, -24], [6, -17], [13, -9]], [2.4, [-13, -9], [-20, -14], [-25, -22]], [2.6, [-13, -9], [-20, 0], [-28, 4]], [2.6, [-14, -7], [-17, 10], [-22, 22]], [1.7, [-20, 0], [-28, 14], [-36, 26]], [2.4, [13, -9], [20, -14], [25, -22]], [2.6, [13, -9], [22, -2], [31, 0]], [2.6, [14, -7], [23, 8], [28, 20]], [1.7, [23, 8], [31, 16], [38, 28]]].map(([w, ...q], i) => ({ d: open(q), w: w * s, main: i < 2 }));
+  for (const b of tree) el('path', { ...round, d: b.d, stroke: b.main ? air.ink : mix(air.ink, skin.lit, 0.45), 'stroke-width': fx(b.w + (b.main ? 2.2 : 1.4)) }, grp);
+  for (const b of tree) el('path', { ...round, d: b.d, stroke: b.main ? air.fill : mix(air.fill, skin.lit, 0.3), 'stroke-width': fx(b.w) }, grp);
+  const tw = 4.1;
+  solid(grp, I.toD(I.spline(at([[-tw, -56], [0, -57], [tw, -56], [tw + 0.2, -42], [tw + 0.4, -28], [tw + 2, -22], [0, -19.5], [-tw - 2, -22], [-tw - 0.4, -28], [-tw - 0.2, -42]]), true, 0.4), 1), { lit: air.fill, sh: mix(air.fill, C.mid, 0.4), line: air.ink, ink: INK.pen }, { size: 8 * s, line: true, lw: Math.min(1.3, 0.8 * s) });
+  let rings = '';
+  for (let v = -52; v < -25; v += 4.4) rings += `M${fx(X(-tw * 0.86))},${fx(Y(v - 0.5))}Q${fx(X(0))},${fx(Y(v + 1.7))} ${fx(X(tw * 0.86))},${fx(Y(v - 0.5))}`;
+  el('path', { ...round, d: rings, stroke: mix(air.ink, air.fill, 0.25), 'stroke-width': fx(Math.max(0.9, 1.3 * s)) }, grp);
+  return { grp, spots: at([[-31, -11], [-35, 9], [-38, 32], [-17, 26], [32, -11], [36, 11], [35, 35]]) };
+}
+/** The seven metastases: each one's former size as a dashed ring with what is left of it; the one that grew back, whole again, in its own group. */
+function metastases(p, spots, r) {
+  const t = tone('cancer'), lump = (x, y, q, sd) => I.toD(I.polar(x, y, (a) => q * (1 + 0.08 * Math.sin(3 * a + sd) + 0.05 * Math.cos(5 * a + sd * 2)), 14, 0.5), 1);
+  const left = g(p), back = g(p);
+  spots.forEach(([x, y], i) => {
+    if (i === 5) return;
+    const q = r * [0.72, 0.6, 0.66, 0.74, 0.62, 0, 0.7][i];
+    el('path', { d: lump(x, y, q, i * 1.3), fill: mix(ROLE.paper.lit, tone('cancer', 'context').lit, 0.35), 'fill-opacity': 0.65, stroke: t.line, 'stroke-width': 1, 'stroke-dasharray': '2.4 2.2' }, left);
+    solid(left, lump(x + 0.4, y + 0.6, q * 0.42, i * 2.1), { lit: t.nuc, sh: t.nucSh, line: t.line }, { size: q * 0.8 });
+  });
+  const [x, y] = spots[5];
+  solid(back, lump(x, y, r, 1), { lit: t.lit, sh: t.sh, line: t.line, ink: INK.pen }, { size: 2 * r, line: true, lw: 1.5 });
+  // its cells, their nuclei showing
+  el('path', { d: [[-0.42, -0.34], [0.2, -0.5], [0.52, 0.02], [0.06, 0.02], [-0.5, 0.28], [0.3, 0.52], [-0.1, 0.56]].map(([a, b], i) => I.toD(I.ellipse(x + a * r, y + b * r, r * 0.17, r * 0.14, i * 40, 8), 1)).join(''), fill: t.nuc }, back);
+  return { left, back };
+}
+/** Where a chain ends early: a dark bar across its thread, and the word. */
+function stopEnd(p, [x, y], { len, bar, below = false }) {
+  el('path', { d: `M${fx(x)},${fx(y)}H${fx(x + len)}`, stroke: ROLE.hot.sh, 'stroke-width': 4, 'stroke-linecap': 'butt' }, p);
+  el('path', { d: `M${fx(x + len)},${fx(y - bar / 2)}V${fx(y + bar / 2)}`, stroke: INK.type, 'stroke-width': 4.4, 'stroke-linecap': 'round' }, p);
+  F.text(p, below ? x + len : x + len + 10, below ? y + bar / 2 + 17 : y + 5, 'STOP', 'fk-caps', { anchor: below ? 'middle' : 'start', fill: INK.type, attrs: { style: `fill:${INK.type};font-weight:700` } });
+}
+/** "=": two short strokes. */
+const equals = (p, x, y, w, gap = 5) => el('path', { d: `M${fx(x - w)},${fx(y - gap)}H${fx(x + w)}M${fx(x - w)},${fx(y + gap)}H${fx(x + w)}`, fill: 'none', stroke: INK.type, 'stroke-width': 2.5, 'stroke-linecap': 'round' }, p);
+/** What a layout says: a phone's and a tablet's cards are shorter. */
+const per = (L, desktop, tablet, compact = tablet) => ({ desktop, tablet, compact })[L.name];
+const bold = (fill, w = 650) => ({ style: `fill:${fill};font-weight:${w}` });
 
 /**
  * Constant 5-hurdle editorial rail across the top of the stage (desktop / tablet / compact).
  * states[i]: 'passed' | 'active' | 'failed' | 'ahead'
- * focusPass: optional index of a passed gate to emphasize as the hurdle just cleared (Step 4A).
+ * focusPass: optional index of a passed gate to emphasize as the hurdle just cleared.
+ * rule: false where a ground of its own begins under the rail, and no line is needed to part them.
  */
 function hurdleRail(p, {
   layout, states, failWord = null, tokenAt = null, compactLine = null,
-  compactCheck = false, targetReached = false, focusPass = -1,
+  compactCheck = false, targetReached = false, focusPass = -1, rule = true,
 }) {
   const grp = g(p, { class: 'fk-rail' });
   const failIdx = states.indexOf('failed');
   const lastPass = states.lastIndexOf('passed');
+  // the changed letter on its way
+  const token = (x, q) => solid(grp, F.circleD(x, layout === 'compact' ? 46 : 40, q), 'hot', { size: 2 * q, line: true, lw: 1 });
 
   if (layout === 'desktop' || layout === 'tablet') {
     const isT = layout === 'tablet';
@@ -383,7 +555,7 @@ function hurdleRail(p, {
         verdictMark(ck, { x: gx + r - 1, y: ry - r + 2, kind: 'yes', s: isT ? 7.5 : 8.5, color: INK.white, w: 2 });
       }
       if (st === 'failed') {
-        blockMark(grp, { x: gx - r - (isT ? 8 : 12), y: ry, len: isT ? 12 : 18, bar: isT ? 18 : 20 });
+        F.blockMark(grp, { x: gx - r - (isT ? 8 : 12), y: ry, stem: isT ? 12 : 18, bar: isT ? 18 : 20 });
       }
       const lblFill = st === 'active' || st === 'failed' || isFocusPass ? INK.type : st === 'passed' ? INK.type2 : INK.type3;
       F.lines(grp, gx, ry + 32, labels[i], 'fk-gloss', {
@@ -407,35 +579,33 @@ function hurdleRail(p, {
         const a = i0 <= 0 ? xStart + 8 : xs[i0 - 1];
         const b = i0 < xs.length ? xs[i0] : xEnd;
         tx = a + (b - a) * frac;
+        if (i0 === 0) tx = Math.min(tx, xs[0] - r - (isT ? 11 : 13));
       }
       if (tx != null) {
-        dot(grp, tx, ry, isT ? 5.4 : 6.2, 'hot');
-        el('circle', { cx: fx(tx), cy: ry, r: isT ? 5.4 : 6.2, fill: 'none', stroke: ROLE.hot.line, 'stroke-width': 1.2 }, grp);
+        token(tx, isT ? 5.4 : 6.2);
       }
     }
 
     if (targetReached) {
       const tx = isT ? 556 : 976;
-      const tg = g(grp);
-      el('circle', { cx: tx, cy: ry, r: isT ? 11 : 12, fill: ROLE.go.lit }, tg);
-      verdictMark(tg, { x: tx, y: ry, kind: 'yes', s: isT ? 10.5 : 12, color: INK.white, w: 2.2 });
+      F.verdictDisc(grp, { x: tx, y: ry, r: isT ? 11 : 12, kind: 'yes' });
       F.text(grp, tx, ry + 32, 'Target', 'fk-name', { anchor: 'middle', fill: ROLE.go.text });
     }
-    el('line', { x1: isT ? 20 : 28, y1: bottom, x2: isT ? 580 : 1124, y2: bottom, stroke: INK.frame, 'stroke-width': 1 }, grp);
+    if (rule) el('line', { x1: isT ? 20 : 28, y1: bottom, x2: isT ? 580 : 1124, y2: bottom, stroke: INK.frame, 'stroke-width': 1 }, grp);
     return { grp, bottom };
   }
 
   // Compact rail (328 px wide)
-  const xs = [36, 100, 164, 228, 292];
+  const xs = [46, 107, 168, 229, 290];
   const ry = 46;
   const r = 13;
-  el('line', { x1: 18, y1: ry, x2: 310, y2: ry, stroke: INK.frame, 'stroke-width': 1.8, 'stroke-dasharray': '3 3' }, grp);
-  let doneTo = 18;
-  if (targetReached) doneTo = 310;
+  el('line', { x1: 16, y1: ry, x2: 312, y2: ry, stroke: INK.frame, 'stroke-width': 1.8, 'stroke-dasharray': '3 3' }, grp);
+  let doneTo = 16;
+  if (targetReached) doneTo = 312;
   else if (failIdx >= 0) doneTo = xs[failIdx] - r - 12;
-  else if (focusPass >= 0) doneTo = xs[focusPass] + 22;
-  else if (lastPass >= 0) doneTo = xs[lastPass] + 32;
-  if (doneTo > 18) el('line', { x1: 18, y1: ry, x2: fx(doneTo), y2: ry, stroke: INK.type2, 'stroke-width': 2 }, grp);
+  else if (focusPass >= 0) doneTo = xs[focusPass] + 23;
+  else if (lastPass >= 0) doneTo = xs[lastPass] + 31;
+  if (doneTo > 16) el('line', { x1: 16, y1: ry, x2: fx(doneTo), y2: ry, stroke: INK.type2, 'stroke-width': 2 }, grp);
 
   xs.forEach((gx, i) => {
     const st = states[i];
@@ -463,17 +633,17 @@ function hurdleRail(p, {
       verdictMark(grp, { x: gx + 11, y: ry - 11, kind: 'yes', s: 7, color: INK.white, w: 1.8 });
     }
     if (st === 'failed') {
-      blockMark(grp, { x: gx - r - 6, y: ry, len: 10, bar: 16 });
+      F.blockMark(grp, { x: gx - r - 6, y: ry, stem: 9, bar: 17 });
     }
   });
   if (failIdx >= 0) {
-    dot(grp, xs[failIdx] - r - 14, ry, 4.5, 'hot');
+    token(xs[failIdx] - r - 15, 4.6);
   } else if (focusPass >= 0) {
-    dot(grp, xs[focusPass] + 22, ry, 4.8, 'hot');
+    token(xs[focusPass] + 23, 4.8);
   } else if (lastPass >= 0 && !targetReached) {
-    dot(grp, xs[lastPass] + 32, ry, 4.8, 'hot');
+    token(xs[lastPass] + 31, 4.8);
   } else if (states[0] === 'active') {
-    dot(grp, xs[0] - r - 8, ry, 4.5, 'hot');
+    token(xs[0] - r - 9, 4.6);
   }
   if (compactLine) {
     const fill = failIdx >= 0 ? ROLE.brake.text : (targetReached || compactCheck ? ROLE.go.text : INK.type);
@@ -483,207 +653,8 @@ function hurdleRail(p, {
       verdictMark(grp, { x: Math.min(308, 16 + bw + 12), y: 76, kind: 'yes', s: 10, color: ROLE.go.lit, w: 2.2 });
     }
   }
-  el('line', { x1: 14, y1: 94, x2: 314, y2: 94, stroke: INK.frame, 'stroke-width': 1 }, grp);
+  if (rule) el('line', { x1: 14, y1: 94, x2: 314, y2: 94, stroke: INK.frame, 'stroke-width': 1 }, grp);
   return { grp, bottom: 94 };
-}
-
-/**
- * Compact top-down MHC class I groove tile (showing two distinct pockets via kit pocketHole).
- * status: 'yes' | 'no' | 'none' (no badge, used for kept-copy grooves in Step 6 so kept != lost).
- */
-function grooveMini(p, {
-  x, y, w = 96, h = 42, pockets, status = 'no', lost = false, highlight = false,
-  label = null, labelAnchor = 'middle', labelX = null,
-}) {
-  const grp = g(p);
-  const op = lost ? 0.42 : highlight ? 1 : 0.72;
-  const inner = g(grp, op < 1 ? { opacity: op } : {});
-  const bodyRole = highlight ? 'self' : {
-    lit: mix(ROLE.self.lit, INK.paper, 0.25),
-    sh: mix(ROLE.self.sh, INK.paper, 0.25),
-    line: mix(ROLE.self.line, INK.paper, 0.25),
-  };
-  if (lost) {
-    el('path', {
-      d: rrect(x, y, w, h, h / 2),
-      fill: INK.paper, stroke: ROLE.brake.lit, 'stroke-width': 1.5, 'stroke-dasharray': '4 3',
-    }, inner);
-  } else {
-    solid(inner, rrect(x, y, w, h, h / 2), bodyRole, { size: h, line: true, lw: highlight ? 1.8 : 1.1 });
-    el('rect', { x: fx(x - w * 0.36), y: fx(y - h * 0.26), width: fx(w * 0.72), height: fx(h * 0.52), rx: 4, fill: mix(ROLE.self.lit, INK.paper, 0.45) }, inner);
-  }
-  const u = h * 0.44;
-  const px0 = x - w * 0.22;
-  const px1 = x + w * 0.22;
-  pocketHole(inner, { x: px0, y, u, pocket: pockets[0] });
-  pocketHole(inner, { x: px1, y, u, pocket: pockets[1] });
-  if (highlight && status === 'yes') {
-    for (const [px, pk] of [[px0, pockets[0]], [px1, pockets[1]]]) {
-      const sh = pk === 'round' ? 'circle' : pk;
-      solid(inner, shapeD(sh, px, y, ANCHOR[sh] * u), 'hot', { size: u, line: true, lw: 1 });
-    }
-  }
-  if (status === 'yes' && !lost) {
-    el('circle', { cx: fx(x + w / 2 - 4), cy: fx(y - h / 2 + 4), r: 8.5, fill: ROLE.go.lit, stroke: INK.plate, 'stroke-width': 1.4 }, grp);
-    verdictMark(grp, { x: x + w / 2 - 4, y: y - h / 2 + 4, kind: 'yes', s: 9, color: INK.white, w: 2 });
-  } else if (status === 'no' && !lost) {
-    verdictMark(grp, { x: x + w / 2 - 2, y: y - h / 2 + 1, kind: 'no', s: 8.5, color: INK.type2, w: 1.7 });
-  }
-  if (lost) {
-    el('line', {
-      x1: fx(x - w * 0.36), y1: fx(y + h * 0.34), x2: fx(x + w * 0.36), y2: fx(y - h * 0.34),
-      stroke: ROLE.brake.lit, 'stroke-width': 1.9, 'stroke-linecap': 'round',
-    }, grp);
-  }
-  if (label) {
-    F.text(grp, labelX ?? x, y + h / 2 + 17, label, 'fk-gloss', {
-      anchor: labelAnchor,
-      fill: lost ? ROLE.brake.text : highlight ? INK.type : INK.type2,
-      attrs: { style: `fill:${lost ? ROLE.brake.text : highlight ? INK.type : INK.type2};font-weight:${highlight || lost ? 650 : 500}` },
-    });
-  }
-  return { grp, box: { x0: x - w / 2, x1: x + w / 2, y0: y - h / 2, y1: y + h / 2 }, mark: [x + w / 2 - 2, y - h / 2 + 1] };
-}
-
-/**
- * Dashed carmine ring round the mini groove that the hero groove enlarges. The groove's own
- * verdict mark sits on the ring's path at its top-right corner, so the ring is cut round it
- * (a `clear`-radius gap) and never touches it.
- */
-function zoomRing(p, { x, y, w, h, sw = 1.5, dash = '4 3', mark, clear = 10 }) {
-  const id = F.uid(p, 'zr');
-  const pad = clear + sw;
-  const mk = el('mask', { id, maskUnits: 'userSpaceOnUse', x: fx(x - w / 2 - pad), y: fx(y - h / 2 - pad), width: fx(w + 2 * pad), height: fx(h + 2 * pad) }, p);
-  el('rect', { x: fx(x - w / 2 - pad), y: fx(y - h / 2 - pad), width: fx(w + 2 * pad), height: fx(h + 2 * pad), fill: '#fff' }, mk);
-  el('circle', { cx: fx(mark[0]), cy: fx(mark[1]), r: clear, fill: '#000' }, mk);
-  return el('rect', {
-    x: fx(x - w / 2), y: fx(y - h / 2), width: fx(w), height: fx(h), rx: fx(h / 2),
-    fill: 'none', stroke: ROLE.brake.lit, 'stroke-width': sw, 'stroke-dasharray': dash, mask: `url(#${id})`,
-  }, p);
-}
-
-/** Longitudinal side cutaway of the class I groove for Part B Gate 4 ("Hidden in the groove"). */
-function grooveCutaway(p, { x, y, w = 390, mutant = false }) {
-  const grp = g(p);
-  const u = w / 10.6;
-  const bx = (i) => x + (i - 5) * u;
-  const floorTop = y + 0.35 * u;
-  const floorBot = y + 1.48 * u;
-  const pkDepth = 0.88 * u;
-  const pkW = 0.44 * u;
-  const T = grooveTone('self');
-
-  const wallY = y - 0.15 * u;
-  helix(grp, x - 4.7 * u, x + 4.7 * u, wallY, 0.72 * u, {
-    role: { lit: mix(ROLE.self.lit, INK.paper, 0.25), sh: mix(ROLE.self.sh, INK.paper, 0.22), line: mix(ROLE.self.line, INK.paper, 0.25) },
-    lw: 1.1,
-  });
-
-  for (const idx of [2, 9]) {
-    const px = bx(idx);
-    el('path', {
-      d: `M${fx(px - pkW)},${fx(floorTop)}V${fx(floorTop + pkDepth - 6)}A${fx(pkW)},${fx(pkW * 0.65)} 0 0 0 ${fx(px + pkW)},${fx(floorTop + pkDepth - 6)}V${fx(floorTop)}Z`,
-      fill: T.dark,
-    }, grp);
-  }
-
-  const xL = x - 5.1 * u, xR = x + 5.1 * u, cr = 0.24 * u;
-  const p2 = bx(2), p9 = bx(9);
-  const floorD = [
-    `M${fx(xL + cr)},${fx(floorTop)}`,
-    `H${fx(p2 - pkW)}`,
-    `V${fx(floorTop + pkDepth - pkW * 0.55)}`,
-    `A${fx(pkW)},${fx(pkW * 0.65)} 0 0 0 ${fx(p2 + pkW)},${fx(floorTop + pkDepth - pkW * 0.55)}`,
-    `V${fx(floorTop)}`,
-    `H${fx(p9 - pkW)}`,
-    `V${fx(floorTop + pkDepth - pkW * 0.55)}`,
-    `A${fx(pkW)},${fx(pkW * 0.65)} 0 0 0 ${fx(p9 + pkW)},${fx(floorTop + pkDepth - pkW * 0.55)}`,
-    `V${fx(floorTop)}`,
-    `H${fx(xR - cr)}`,
-    `A${fx(cr)},${fx(cr)} 0 0 1 ${fx(xR)},${fx(floorTop + cr)}`,
-    `V${fx(floorBot - cr)}`,
-    `A${fx(cr)},${fx(cr)} 0 0 1 ${fx(xR - cr)},${fx(floorBot)}`,
-    `H${fx(xL + cr)}`,
-    `A${fx(cr)},${fx(cr)} 0 0 1 ${fx(xL)},${fx(floorBot - cr)}`,
-    `V${fx(floorTop + cr)}`,
-    `A${fx(cr)},${fx(cr)} 0 0 1 ${fx(xL + cr)},${fx(floorTop)}Z`,
-  ].join('');
-  solid(grp, floorD, 'self', { size: floorBot - floorTop, line: true, lw: 1.4 });
-
-  const archY = [0, 0.04, 0.22, -0.06, -0.34, -0.44, -0.34, -0.06, 0.04, 0.22];
-  const pts = [];
-  for (let i = 1; i <= 9; i++) pts.push([bx(i), y + archY[i] * u]);
-  el('path', { d: polyD(pts), fill: 'none', stroke: ROLE.pep.sh, 'stroke-width': fx(0.16 * u), 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, grp);
-
-  const faceTips = [];
-  for (const i of [4, 5, 6]) {
-    const [px, py] = pts[i - 1];
-    const hStem = (i === 5 ? 0.58 : 0.46) * u;
-    el('line', { x1: fx(px), y1: fx(py), x2: fx(px), y2: fx(py - hStem), stroke: ROLE.pep.sh, 'stroke-width': fx(0.13 * u), 'stroke-linecap': 'round' }, grp);
-    solid(grp, circleD(px, py - hStem, 0.22 * u), 'pep', { size: 0.44 * u, line: true, lw: 1 });
-    faceTips.push([px, py - hStem - 0.22 * u]);
-  }
-
-  const anchorPts = {};
-  for (const i of [2, 9]) {
-    const [px, py] = pts[i - 1];
-    const isHot = mutant && i === 9;
-    const role = isHot ? 'hot' : 'pep';
-    const knobY = floorTop + pkDepth - 0.34 * u;
-    el('line', { x1: fx(px), y1: fx(py), x2: fx(px), y2: fx(knobY), stroke: ROLE[role].sh, 'stroke-width': fx(0.16 * u), 'stroke-linecap': 'round' }, grp);
-    const kr = isHot ? 0.35 * u : 0.27 * u;
-    if (isHot) {
-      solid(grp, shapeD('diamond', px, knobY, kr, -90), 'hot', { size: 2 * kr, line: INK.paper, lw: 1.6 });
-      el('circle', { cx: fx(px), cy: fx(knobY), r: fx(kr * 1.62), fill: 'none', stroke: ROLE.hot.lit, 'stroke-width': 1.8, 'stroke-dasharray': '4 3' }, grp);
-    } else {
-      solid(grp, circleD(px, knobY, kr), 'pep', { size: 2 * kr, line: true, lw: 1.1 });
-    }
-    anchorPts[i] = [px, knobY];
-  }
-
-  for (let i = 1; i <= 9; i++) {
-    const [px, py] = pts[i - 1];
-    dot(grp, px, py, 0.24 * u, 'pep');
-  }
-
-  const contactY = faceTips[1][1] - 0.28 * u;
-  el('line', {
-    x1: fx(bx(3.3)), y1: fx(contactY), x2: fx(bx(6.7)), y2: fx(contactY),
-    stroke: ROLE.ink.line, 'stroke-width': 1.5, 'stroke-dasharray': '4 3', opacity: 0.72,
-  }, grp);
-
-  return {
-    grp,
-    at: { topFace: [x, contactY], p9Anchor: anchorPts[9], p2Anchor: anchorPts[2], bottom: floorBot },
-  };
-}
-
-/** Flat faceted lungs in Focus grammar (lobe fills marked ground for metastasis nodules). */
-function lungsMap(p, { cx, cy, h = 190 }) {
-  const grp = g(p, { class: 'fk-lungs' });
-  const s = h / 100;
-  const X = (u) => cx + u * s;
-  const Y = (v) => cy + v * s;
-  const lungTone = {
-    lit: mix(F.ramp('endothelium').wash, F.ramp('endothelium').body, 0.62),
-    sh: mix(F.ramp('endothelium').body, F.ramp('endothelium').mid, 0.26),
-    line: mix(F.ramp('endothelium').mid, F.ramp('endothelium').rim, 0.45),
-  };
-  el('path', {
-    d: `M${fx(X(0))},${fx(Y(-50))}V${fx(Y(-26))}M${fx(X(-14))},${fx(Y(-18))}L${fx(X(0))},${fx(Y(-26))}L${fx(X(14))},${fx(Y(-18))}`,
-    fill: 'none', stroke: lungTone.line, 'stroke-width': fx(Math.max(3, 3.6 * s)), 'stroke-linecap': 'round', 'stroke-linejoin': 'round',
-  }, grp);
-  const lobeL = `M${fx(X(-8))},${fx(Y(-28))} C${fx(X(-26))},${fx(Y(-34))} ${fx(X(-44))},${fx(Y(-14))} ${fx(X(-46))},${fx(Y(16))} C${fx(X(-47))},${fx(Y(38))} ${fx(X(-38))},${fx(Y(46))} ${fx(X(-22))},${fx(Y(44))} C${fx(X(-11))},${fx(Y(42))} ${fx(X(-6))},${fx(Y(34))} ${fx(X(-7))},${fx(Y(14))} Z`;
-  const lobeR = `M${fx(X(8))},${fx(Y(-28))} C${fx(X(26))},${fx(Y(-34))} ${fx(X(44))},${fx(Y(-14))} ${fx(X(46))},${fx(Y(16))} C${fx(X(47))},${fx(Y(38))} ${fx(X(38))},${fx(Y(46))} ${fx(X(22))},${fx(Y(44))} C${fx(X(11))},${fx(Y(42))} ${fx(X(6))},${fx(Y(34))} ${fx(X(7))},${fx(Y(14))} Z`;
-  const sl = solid(grp, lobeL, lungTone, { size: 42 * s, line: true, lw: 1.4 });
-  const sr = solid(grp, lobeR, lungTone, { size: 42 * s, line: true, lw: 1.4 });
-  sl.grp.setAttribute('data-fk-ground', '');
-  sr.grp.setAttribute('data-fk-ground', '');
-  const spots = [
-    [-28, -8], [-22, 12], [-31, 27], [-18, 34],
-    [24, -10], [28, 12], [20, 31],
-  ].map(([u, v]) => [X(u), Y(v)]);
-  return { grp, spots, regrow: spots[5], box: { x0: X(-48), x1: X(48), y0: Y(-52), y1: Y(48) } };
 }
 
 /** Interactive SVG Chapter 7 link with a 44 px invisible hit area (marked ground) and focus ring. */
@@ -712,8 +683,30 @@ export default async function mount(fig, ctx) {
   ctx.tag('Not to scale');
 
   const names = F.namer(ctx, {
-    keepOut: () => (S ? [[0, 0, S.L.w, S.L.name === 'desktop' ? 184 : S.L.name === 'tablet' ? 168 : 130]] : []),
+    keepOut: (rec) => (S ? [[0, 0, S.L.w, rec.rail ?? (S.L.name === 'desktop' ? 184 : S.L.name === 'tablet' ? 168 : 130)]] : []),
+    onChange: (rec) => { if (rec?.seat) seat(rec); },
   });
+  /**
+   * A card with a place of its own goes there from where the namer put it, so that the note under the lens stays: right,
+   * its right edge; and in the free column of a phone's key, top, its upper edge (lower under a low ring) and two, its name
+   * in two lines. Its line to the ring is drawn only where nothing lies between them: a longer one would run down through
+   * the molecule under the receptor and seem to point at that.
+   */
+  function seat({ node, fill, seat: { right, top = null, two = null } }) {
+    const card = node.ownerSVGElement.querySelector('.fk-card'), plate = card?.querySelector('.fk-card-plate'), body = card?.querySelector(':scope > g');
+    if (!body) return;
+    if (two) {
+      body.firstElementChild.replaceWith(F.lines(body, 0, 0, two, 'fk-name', { lh: 17, fill }));
+      body.lastElementChild.setAttribute('transform', 'translate(0 17)');
+    }
+    const b = body.getBBox(), w = b.width + 20, h = b.height + 18, x = right - w, ring = card.firstElementChild.getBBox(), low = ring.y + ring.height;
+    const y = top == null ? +plate.getAttribute('y') : Math.max(top, low + 8);
+    for (const [k, v] of Object.entries({ x, y, width: w, height: h })) plate.setAttribute(k, fx(v));
+    body.setAttribute('transform', `translate(${fx(x + 10 - b.x)},${fx(y + 9 - b.y)})`);
+    card.querySelector('.fk-lead')?.remove();
+    const rx = ring.x + ring.width / 2;
+    if (y - low < 30) el('path', { d: `M${fx(Math.max(rx, x + 12))},${fx(y)}L${fx(rx)},${fx(low)}`, class: 'fk-lead' }, card);
+  }
   let stepper = null;
   let S = null;
   let currentStep = 0;
@@ -721,212 +714,109 @@ export default async function mount(fig, ctx) {
   let overlayTl = null;
   let revealed = false;
 
-  const ctxBarTone = segmentTone('healthy', 'context');
-  const hotBarTone = ROLE.hot;
+  const railBottom = (L) => ({ desktop: 120, tablet: 116, compact: 94 })[L.name];
+  const pad = (L) => ({ desktop: 32, tablet: 24, compact: 16 })[L.name];
 
   // ------------------------------------------------------------------ Part A step drawers
-  /** Step 1: KRAS DNA codons 1–18 (of 188) + magnified codon 12 GGT -> GAT (base 35 G -> A). */
+  /** Step 1: the start of the KRAS gene, and codons 10-14 (11-13, 12) of it large, where G becomes A. */
   function drawStep1(p, L) {
-    const grp = g(p);
-    const nm = L.name;
-    const isD = nm === 'desktop', isT = nm === 'tablet';
-    const xPad = isD ? 32 : isT ? 24 : 16;
-    const yK = isD ? 148 : isT ? 142 : 118;
+    const grp = g(p), isD = L.name === 'desktop', isC = L.name === 'compact';
+    const G = {
+      desktop: { yCap: 148, rows: [[0, 54, 206]], x0: 58, pitch: 19.2, h: 20, size: 12.5, th: 3.6, zoom: [27, 42], zp: 56, zy: 390, zh: 66, zs: 27, zth: 9.5, cue: 24 },
+      tablet: { yCap: 142, rows: [[0, 27, 184], [27, 54, 270]], x0: 41, pitch: 19.2, h: 20, size: 12.5, th: 3.6, zoom: [30, 39], zp: 52, zy: 478, zh: 66, zs: 26, zth: 9.5, cue: 22 },
+      compact: { yCap: 116, rows: [[0, 18, 138], [18, 36, 230]], x0: 16.4, pitch: 16.4, h: 18, size: 12, th: 3.2, zoom: [33, 36], zp: 72, zy: 446, zh: 82, zs: 30, zth: 10.5, cue: 18, lift: 48 },
+    }[L.name];
+    nucleoplasm(grp, { x0: L.x0, x1: L.x1, y0: railBottom(L), y1: L.h });
+    F.caps(grp, pad(L), G.yCap, isD ? 'DNA · KRAS gene (start — codons 1–18 of 188)' : `DNA · KRAS (codons 1–${isC ? 12 : 18} of 188)`, { fill: INK.type2 });
 
-    F.caps(grp, xPad, yK, isD ? 'DNA · KRAS gene (start — codons 1–18 of 188)' : 'DNA · KRAS (codons 1–18 of 188)', { fill: INK.type2 });
-
-    // 1. Full 18-codon context strip (1 row on desktop, 2 rows on tablet, 3 rows on compact)
-    const stripG = g(grp);
-    const makeRow = (seq, startCodon, x, y, pitch, cls, mutPosInSlice) => {
-      const items = [...seq].map((ch, i) => {
-        const isC12 = Math.floor(i / 3) + startCodon === 12;
-        const isBase35 = i === mutPosInSlice;
-        return {
-          ch,
-          tone: isBase35 ? hotBarTone : (isC12 ? DNA.strand : ctxBarTone),
-          fill: isBase35 ? ROLE.hot.text : (isC12 ? INK.type : INK.type2),
-        };
-      });
-      const row = F.letterRow(stripG, items, { x, y, pitch, cls, barH: 5.5, barDy: 8 });
-      F.codonBrackets(stripG, { x, pitch, from: 0, to: seq.length, y: y + 18, dir: -1, d: 4, color: INK.frame, w: 1.1 });
-      if (mutPosInSlice >= 0) {
-        const cStart = mutPosInSlice - 1;
-        F.codonBrackets(stripG, { x, pitch, from: cStart, to: cStart + 3, y: y + 18, dir: -1, d: 5, color: ROLE.hot.lit, w: 1.8 });
+    // the gene's first codons, both strands, the upper one lettered
+    const inC12 = (i) => i >= 33 && i < 36, toneAt = (i) => (i === 34 ? BASE.hot : inC12(i) ? BASE.read : BASE.by), pairTone = (i) => (i === 34 ? BASE.partner : toneAt(i));
+    const zx0 = (L.w - (G.zoom[1] - G.zoom[0]) * G.zp) / 2, zx1 = L.w - zx0, coneG = g(grp), stripG = g(grp);
+    const codon = (x, y, n, hot) => F.text(stripG, x, y, `codon ${n}`, 'fk-gloss', { anchor: 'middle', fill: hot ? ROLE.hot.text : INK.type2, attrs: hot ? bold(ROLE.hot.text) : {} });
+    let source = null;
+    for (const [a, b, y] of G.rows) {
+      const row = duplex(stripG, { x0: G.x0, yA: y, seq: SEQ_MUT.slice(a, b), pitch: G.pitch, h: G.h, size: G.size, th: G.th, lower: false, toneAt: (i) => toneAt(i + a), pairTone: (i) => pairTone(i + a), ends: isD ? [40, 60] : ['on', 'on'] });
+      const yb = row.yB + 12;
+      F.codonBrackets(stripG, { x: G.x0, pitch: G.pitch, from: 0, to: b - a, y: yb, dir: -1, d: 4, color: mix(INK.type3, INK.plate, 0.45), w: 1.1 });
+      if (a <= 33 && b > 33) {
+        F.codonBrackets(stripG, { x: G.x0, pitch: G.pitch, from: 33 - a, to: 36 - a, y: yb, dir: -1, d: 5, color: ROLE.hot.lit, w: 2 });
+        codon(row.xs[34 - a], y - 14, 12, true);
+        source = { x0: G.x0 + (G.zoom[0] - a) * G.pitch, x1: G.x0 + (G.zoom[1] - a) * G.pitch, y: yb + 3 };
       }
-      return row;
-    };
-
-    let c12Anchor = [0, 0];
-    if (isD) {
-      const pitch = 19.2, rx0 = 42, ry0 = 216;
-      const row = makeRow(SEQ_MUT, 1, rx0, ry0, pitch, 'fk-gloss fk-num', 34);
-      F.text(stripG, rx0 + 54 * pitch + 8, ry0 + 2, '…', 'fk-head', { fill: INK.type2 });
-      F.text(stripG, row.xs[0] + pitch, ry0 - 20, 'codon 1', 'fk-gloss', { anchor: 'middle', fill: INK.type2 });
-      F.text(stripG, row.xs[34], ry0 - 20, 'codon 12', 'fk-gloss', { anchor: 'middle', fill: ROLE.hot.text, attrs: { style: `fill:${ROLE.hot.text};font-weight:650` } });
-      F.text(stripG, row.xs[52], ry0 - 20, 'codon 18', 'fk-gloss', { anchor: 'middle', fill: INK.type2 });
-      c12Anchor = [row.xs[34], ry0 + 26];
-    } else if (isT) {
-      const pitch = 19.2, rx0 = 36;
-      makeRow(SEQ_MUT.slice(0, 27), 1, rx0, 206, pitch, 'fk-gloss fk-num', -1);
-      const r2 = makeRow(SEQ_MUT.slice(27), 10, rx0, 272, pitch, 'fk-gloss fk-num', 7);
-      F.text(stripG, rx0 + 27 * pitch + 8, 274, '…', 'fk-head', { fill: INK.type2 });
-      F.text(stripG, r2.xs[7], 252, 'codon 12', 'fk-gloss', { anchor: 'middle', fill: ROLE.hot.text, attrs: { style: `fill:${ROLE.hot.text};font-weight:650` } });
-      c12Anchor = [r2.xs[7], 298];
-    } else {
-      const pitch = 16.4, rx0 = 14;
-      makeRow(SEQ_MUT.slice(0, 18), 1, rx0, 166, pitch, 'fk-dom fk-num', -1);
-      const r2 = makeRow(SEQ_MUT.slice(18, 36), 7, rx0, 224, pitch, 'fk-dom fk-num', 16);
-      makeRow(SEQ_MUT.slice(36), 13, rx0, 282, pitch, 'fk-dom fk-num', -1);
-      F.text(stripG, rx0 + 18 * pitch + 4, 284, '…', 'fk-name', { fill: INK.type2 });
-      F.text(stripG, r2.xs[16], 204, 'codon 12', 'fk-gloss', { anchor: 'middle', fill: ROLE.hot.text, attrs: { style: `fill:${ROLE.hot.text};font-weight:650` } });
-      c12Anchor = [164, 314];
+      if (isD) { codon(row.xs[1], y - 14, 1); codon(row.xs[52], y - 14, 18); }
+      if (isC && b === 36) F.text(stripG, row.x1 + 2, y + G.h + 4, '…', 'fk-gloss', { anchor: 'start', fill: INK.type2, attrs: bold(INK.type2, 700) });   // (the gene runs on)
     }
     names.add(stripG, {
       kind: 'kras-dna',
       name: 'KRAS coding DNA (start)',
       fill: INK.type,
-      gloss: 'First 18 codons (54 bases) of the 188-codon KRAS gene. Codon 12 is highlighted.',
+      gloss: `First ${isC ? '12 codons (36 bases)' : '18 codons (54 bases)'} of the 188-codon KRAS gene. Codon 12 is highlighted.`,
     });
 
-    // 2. Hero focal zoom: codons 10–14 (desktop) / 11–13 (tablet) / codon 12 (compact)
-    const zoomG = g(grp);
-    const zSeq = isD ? SEQ_MUT.slice(27, 42) : isT ? SEQ_MUT.slice(30, 39) : SEQ_MUT.slice(33, 36);
-    const zMutIdx = isD ? 7 : isT ? 4 : 1; // index of base 35 ('A') inside zSeq
-    const zC12Start = zMutIdx - 1;
-    const zPitch = isD ? 56 : isT ? 52 : 66;
-    const zW = zSeq.length * zPitch;
-    const zx0 = (L.w - zW) / 2;
-    const zy = isD ? 446 : isT ? 500 : 488;
-
-    // Connecting dashed zoom guide from strip codon 12 down to focal codon 12
-    const c12CenterX = zx0 + (zMutIdx + 0.5) * zPitch;
-    el('line', {
-      x1: fx(c12Anchor[0]), y1: fx(c12Anchor[1]),
-      x2: fx(c12CenterX), y2: fx(zy - (isD ? 114 : 108)),
-      stroke: INK.lead, 'stroke-width': 1.3, 'stroke-dasharray': '4 4',
-    }, zoomG);
-
-    // Subtle ground highlight behind codon 12 in the zoom
-    el('rect', {
-      x: fx(zx0 + zC12Start * zPitch - 6), y: fx(zy - 36),
-      width: fx(3 * zPitch + 12), height: 64, rx: 10,
-      fill: mix(ROLE.hot.lit, INK.paper, 0.9), stroke: mix(ROLE.hot.lit, INK.paper, 0.55), 'stroke-width': 1.2,
-      'data-fk-ground': '',
-    }, zoomG);
-
-    const zItems = [...zSeq].map((ch, i) => {
-      const inC12 = i >= zC12Start && i < zC12Start + 3;
-      const isMut = i === zMutIdx;
-      return {
-        ch: isMut ? '' : ch, // base 35 drawn explicitly so G -> A can cross-fade in animation
-        tone: isMut ? hotBarTone : (inC12 ? DNA.strand : ctxBarTone),
-        fill: inC12 ? INK.type : INK.type2,
-      };
-    });
-    const zRow = F.letterRow(zoomG, zItems, { x: zx0, y: zy, pitch: zPitch, cls: 'fk-head fk-num', barH: 9, barDy: 13 });
-    // Style focal letters larger for unmistakable legibility
-    zRow.items.forEach((it) => {
-      if (it?.text) it.text.setAttribute('style', `${it.text.getAttribute('style') || ''};font-size:${isD ? 24 : 22}px;font-weight:700`);
-    });
-
-    // Animated G -> A substitution at base 35
-    const mx = zRow.xs[zMutIdx];
-    const gOld = F.text(zoomG, mx, zy, 'G', 'fk-head fk-num', {
-      anchor: 'middle', fill: INK.type,
-      attrs: { style: `fill:${INK.type};font-size:${isD ? 24 : 22}px;font-weight:700` },
-    });
-    const aNew = F.text(zoomG, mx, zy, 'A', 'fk-head fk-num', {
-      anchor: 'middle', fill: ROLE.hot.text,
-      attrs: { style: `fill:${ROLE.hot.text};font-size:${isD ? 24 : 22}px;font-weight:700` },
-    });
-    // Original 'G' above with downward arrow into 'A'
-    const changeCue = g(zoomG);
-    F.text(changeCue, mx, zy - 74, 'G', 'fk-head fk-num', {
-      anchor: 'middle', fill: INK.type2,
-      attrs: { style: `fill:${INK.type2};font-size:20px;font-weight:600;text-decoration:line-through` },
-    });
-    F.arrow(changeCue, [[mx, zy - 64], [mx, zy - 30]], { color: ROLE.hot.lit, w: 2.2, head: 7, solidHead: true });
-    F.text(changeCue, mx + (isD ? 20 : 18), zy - 50, 'base 35', 'fk-gloss', { fill: ROLE.hot.text, attrs: { style: `fill:${ROLE.hot.text};font-weight:600` } });
-
-    // Codon brackets below the zoom
-    F.codonBrackets(zoomG, { x: zx0, pitch: zPitch, from: 0, to: zSeq.length, y: zy + 32, dir: -1, d: 6, color: INK.frame, w: 1.4 });
-    F.codonBrackets(zoomG, { x: zx0, pitch: zPitch, from: zC12Start, to: zC12Start + 3, y: zy + 32, dir: -1, d: 7, color: ROLE.hot.lit, w: 2.2 });
-
-    // Outcome line cleanly beneath codon 12
+    // the same codons large: the pair at base 35 is set there twice, as it was and as it is
+    const zoomG = g(grp), yTop = G.zy - 14;
+    for (const [a, b] of [[source.x0, zx0], [source.x1, zx1]]) el('line', { x1: fx(a), y1: fx(source.y), x2: fx(b), y2: fx(yTop), stroke: INK.lead, 'stroke-width': 1.1 }, coneG);
+    const k35 = 34 - G.zoom[0], big = duplex(zoomG, { x0: zx0, yA: G.zy, seq: SEQ_MUT.slice(...G.zoom), pitch: G.zp, h: G.zh, size: G.zs, th: G.zth, toneAt: (i) => toneAt(i + G.zoom[0]), ends: [zx0 + 40, zx0 + 40], skip: k35 });
+    const gOld = big.pair(k35, 'G', BASE.read), aNew = big.pair(k35, 'A', BASE.hot, BASE.partner), mx = big.xs[k35];
+    const changeCue = g(zoomG), cy = G.zy - (G.lift || 62);
+    oldBase(changeCue, { x: mx, y: cy + 1, ch: 'G', w: G.cue * 1.2, h: G.cue * 1.5, size: Math.round(G.cue * 0.72) });
+    F.arrow(changeCue, [[mx, cy + (isC ? 11 : 12)], [mx, G.zy - (isC ? 9 : 12)]], { color: ROLE.hot.lit, w: 2.4, head: 8, solidHead: true });
+    F.text(changeCue, mx + 18, cy + (isC ? 24 : 34), 'base 35', 'fk-gloss', { fill: ROLE.hot.text, attrs: bold(ROLE.hot.text, 600) });
+    const by = big.yB + (isC ? 22 : 20);
+    F.codonBrackets(zoomG, { x: zx0, pitch: G.zp, from: 0, to: G.zoom[1] - G.zoom[0], y: by, dir: -1, d: 6, color: mix(INK.type3, INK.plate, 0.35), w: 1.4 });
+    F.codonBrackets(zoomG, { x: zx0, pitch: G.zp, from: k35 - 1, to: k35 + 2, y: by, dir: -1, d: 7, color: ROLE.hot.lit, w: 2.4 });
     const outcomeG = g(zoomG);
-    F.text(outcomeG, c12CenterX, zy + 64, 'Codon 12: GGT → GAT', 'fk-head', { anchor: 'middle', fill: ROLE.hot.text });
-    F.text(outcomeG, c12CenterX, zy + 88, 'One base changes in the KRAS gene', 'fk-gloss', { anchor: 'middle', fill: INK.type2 });
-
+    F.text(outcomeG, mx, by + 33, 'Codon 12: GGT → GAT', 'fk-head', { anchor: 'middle', fill: ROLE.hot.text });
+    F.text(outcomeG, mx, by + 57, 'One base changes in the KRAS gene', 'fk-gloss', { anchor: 'middle', fill: INK.type2 });
+    F.caps(grp, pad(L), L.h - 18, 'Nucleus', { fill: INK.type2 });
     names.add(zoomG, {
       kind: 'codon12',
       name: 'KRAS codon 12 (GGT → GAT)',
       fill: ROLE.hot.text,
       gloss: 'A single-base substitution at base 35 changes codon 12 from GGT (glycine) to GAT (aspartic acid).',
     });
-
     return { grp, gOld, aNew, changeCue, outcomeG };
   }
 
-  /** Step 2: Amino-acid chain 1–18 (of 188) with residue 12 G -> D, feeding large folded KRAS. */
+  /** Step 2: the chain leaving its ribosome, residue 12 G to D, and folded KRAS with that residue at its surface. */
   function drawStep2(p, L) {
-    const grp = g(p);
-    const nm = L.name;
-    const isD = nm === 'desktop', isT = nm === 'tablet';
-    const xPad = isD ? 32 : isT ? 24 : 16;
-    const yK = isD ? 148 : isT ? 142 : 118;
+    const grp = g(p), nm = L.name, isD = nm === 'desktop', isC = nm === 'compact';
+    const G = {
+      desktop: { yCap: 148, rows: [[0, 18, 236]], x0: 62, pitch: 52, r: 17, sway: 6, title: [44, 194, 'KRAS (start)'], ribo: { x: 1074, y: 238, r: 44, ang: 90, say: [1072, 326, 'end'] }, kras: [346, 428, 42], arrow: [346, 292, 413] },
+      tablet: { yCap: 142, rows: [[0, 9, 214], [9, 18, 300]], x0: 46, pitch: 50, r: 16.5, sway: 5, title: [24, 170, 'KRAS (start — 18 of 188 amino acids)'], ribo: { x: 560, y: 302, r: 31, ang: 90, say: [566, 368, 'end'] }, kras: [130, 542, 38], arrow: [130, 366, 527] },
+      compact: { yCap: 118, rows: [[0, 9, 188], [9, 18, 278]], x0: 34, pitch: 31.5, r: 13, sway: 3.5, title: [16, 148, 'KRAS (start — 18 of 188 residues)'], ribo: { x: 262, y: 394, r: 26, ang: 180, say: [260, 447, 'middle'], tail: [[307, 300], [304, 320], [290, 338], [272, 354]] }, kras: [92, 486, 28], arrow: [92, 344, 472] },
+    }[nm];
+    cytoplasm(grp, L, railBottom(L));
+    F.caps(grp, pad(L), G.yCap, 'Protein · built by ribosomes', { fill: INK.type2 });
 
-    F.caps(grp, xPad, yK, 'Protein · built by ribosomes', { fill: INK.type2 });
-
-    // 1. Amino-acid chain (residues 1–18 + '…')
     const chainG = g(grp);
-    let mutPos = [0, 0];
-    let chainBottom = 0;
-    let beadG = null, beadD = null;
-    if (isD) {
-      const pitch = 52, x0 = 152, y = 232;
-      const row = aaBeadRow(chainG, { x: x0, y, letters: AA_MUT, r: 16, pitch, mutIdx: 11, ellipsisEnd: true });
-      F.text(chainG, x0 - 28, y + 5, 'KRAS (start)', 'fk-caps', { anchor: 'end', fill: INK.type2 });
-      F.text(chainG, row.xs[11], y - 28, 'GAT', 'fk-gloss fk-num', { anchor: 'middle', fill: ROLE.hot.text, attrs: { style: `fill:${ROLE.hot.text};font-weight:700` } });
-      F.text(chainG, row.xs[10], y - 28, 'GCT', 'fk-gloss fk-num', { anchor: 'middle', fill: INK.type3 });
-      F.text(chainG, row.xs[12], y - 28, 'GGC', 'fk-gloss fk-num', { anchor: 'middle', fill: INK.type3 });
-      mutPos = [row.xs[11], y];
-      beadD = row.beads[11];
-      // Wild-type 'G' bead overlay for cross-fade
-      beadG = g(chainG);
-      const b0 = solid(beadG, circleD(row.xs[11], y, 16), 'self', { size: 32, line: true, lw: 1.2 });
-      b0.grp.setAttribute('data-fk-ground', '');
-      F.text(beadG, row.xs[11], y + 5, 'G', 'fk-name', { anchor: 'middle', fill: INK.type });
-      F.text(chainG, row.xs[11], y + 40, 'Residue 12: G → D (aspartic acid)', 'fk-name', { anchor: 'middle', fill: ROLE.hot.text });
-      chainBottom = y + 54;
-    } else if (isT) {
-      const pitch = 54, x0 = 84;
-      aaBeadRow(chainG, { x: x0, y: 214, letters: AA_MUT.slice(0, 9), r: 16, pitch });
-      F.text(chainG, xPad, 180, 'KRAS (start — 18 of 188 amino acids)', 'fk-gloss', { fill: INK.type2 });
-      const r2 = aaBeadRow(chainG, { x: x0, y: 294, letters: AA_MUT.slice(9), r: 16, pitch, mutIdx: 2, ellipsisEnd: true });
-      F.text(chainG, r2.xs[2], 266, 'GAT', 'fk-gloss fk-num', { anchor: 'middle', fill: ROLE.hot.text, attrs: { style: `fill:${ROLE.hot.text};font-weight:700` } });
-      mutPos = [r2.xs[2], 294];
-      beadD = r2.beads[2];
-      beadG = g(chainG);
-      const b0 = solid(beadG, circleD(r2.xs[2], 294, 16), 'self', { size: 32, line: true, lw: 1.2 });
-      b0.grp.setAttribute('data-fk-ground', '');
-      F.text(beadG, r2.xs[2], 299, 'G', 'fk-name', { anchor: 'middle', fill: INK.type });
-      F.text(chainG, 300, 338, 'Residue 12: G → D (aspartic acid)', 'fk-name', { anchor: 'middle', fill: ROLE.hot.text });
-      chainBottom = 354;
-    } else {
-      const pitch = 32, x0 = 32;
-      F.text(chainG, xPad, 146, 'KRAS (start — 18 of 188 residues)', 'fk-gloss', { fill: INK.type2 });
-      aaBeadRow(chainG, { x: x0, y: 184, letters: AA_MUT.slice(0, 9), r: 12.5, pitch });
-      const r2 = aaBeadRow(chainG, { x: x0, y: 256, letters: AA_MUT.slice(9), r: 12.5, pitch, mutIdx: 2, ellipsisEnd: true });
-      F.text(chainG, r2.xs[2], 232, 'GAT', 'fk-dom fk-num', { anchor: 'middle', fill: ROLE.hot.text, attrs: { style: `fill:${ROLE.hot.text};font-weight:700` } });
-      mutPos = [r2.xs[2], 256];
-      beadD = r2.beads[2];
-      beadG = g(chainG);
-      const b0 = solid(beadG, circleD(r2.xs[2], 256, 12.5), 'self', { size: 25, line: true, lw: 1.2 });
-      b0.grp.setAttribute('data-fk-ground', '');
-      F.text(beadG, r2.xs[2], 260, 'G', 'fk-dom', { anchor: 'middle', fill: INK.type });
-      F.text(chainG, 164, 296, 'Residue 12: G → D (aspartic acid)', 'fk-name', { anchor: 'middle', fill: ROLE.hot.text });
-      chainBottom = 310;
-    }
+    if (isD) F.caps(chainG, G.title[0], G.title[1], G.title[2], { fill: INK.type2 }); else F.text(chainG, ...G.title, 'fk-gloss', { fill: INK.type2 });
+    let beadG = null, beadD = null, at = null, before = null;
+    G.rows.forEach(([a, b, y]) => {
+      const here = a <= 11 && b > 11;
+      if (here && G.ribo) {
+        // the ribosome on its message, turned so that the chain leaves toward the row it has made
+        const { x: rx, y: ry, r: rr, ang, say, tail: way } = G.ribo, turn = (ang - 90) * F.D2R, msg = I.toD(I.spline([[0.42, -2.1], [0.24, -1.2], [0.32, 0], [0.24, 1.2], [0.5, 2.1]].map(([u, v]) => [rx + rr * (u * Math.cos(turn) - v * Math.sin(turn)), ry + rr * (u * Math.sin(turn) + v * Math.cos(turn))]), false, 0.5), 1), m = { d: msg, fill: 'none', 'stroke-linecap': 'round', 'data-fk-ground': '' };
+        el('path', { ...m, stroke: MOL.trna.core, 'stroke-width': 6.4 }, chainG);
+        el('path', { ...m, stroke: MOL.trna.base, 'stroke-width': 4 }, chainG);
+        if (way) F.beadChain(chainG, { along: way, n: 6, r: 4, role: CHAIN });
+        else {
+          const tail = [];
+          for (let x = G.x0 + (b - a - 1) * G.pitch + G.r + 34, i = 0; x < rx - rr * 0.55; x += 12, i++) tail.push([x, y + Math.sin(i * 0.9) * 3]);
+          if (tail.length) F.beadChain(chainG, { pts: tail, r: 4.6, role: CHAIN });
+        }
+        F.ribosome(chainG, { x: rx, y: ry, r: rr, ang, emph: 'context' });
+        F.text(chainG, say[0], say[1], 'Ribosome on mRNA', 'fk-gloss', { anchor: say[2], fill: INK.type2 });
+      }
+      const ch = aaChain(chainG, { x: G.x0, y, pitch: G.pitch, letters: AA_MUT.slice(a, b), r: G.r, sway: G.sway, mark: here ? 11 - a : -1, more: [false, b === 18] });
+      if (!here) return;
+      at = ch.pts[11 - a]; before = ch.pts; beadD = ch.marked;
+      beadG = residue(chainG, at, G.r, 'G');
+      const cod = (i, t, hot) => F.text(chainG, ch.pts[i - a][0], y - G.r - G.sway - 9, t, 'fk-gloss fk-num', { anchor: 'middle', fill: hot ? ROLE.hot.text : INK.type3, attrs: hot ? bold(ROLE.hot.text, 700) : {} });
+      if (isD) { cod(10, 'GCT'); cod(12, 'GGC'); }
+      cod(11, 'GAT', true);
+      F.text(chainG, isC ? 164 : isD ? at[0] : 258, y + G.r + G.sway + 24, 'Residue 12: G → D (aspartic acid)', 'fk-name', { anchor: 'middle', fill: ROLE.hot.text });
+    });
     names.add(chainG, {
       kind: 'kras-chain',
       name: 'KRAS amino-acid chain (start)',
@@ -934,1286 +824,605 @@ export default async function mount(fig, ctx) {
       gloss: 'First 18 of KRAS’s 188 amino acids. Position 12 changes from glycine (G) to aspartic acid (D).',
     });
 
-    // 2. Hero folded KRAS protein (large 32-bead globule)
-    const foldG = g(grp);
-    const fx0 = isD ? 448 : isT ? 210 : 164;
-    const fy0 = isD ? 470 : isT ? 536 : 480;
-    const fStep = isD ? 18 : isT ? 16 : 14;
-    const fR = isD ? 7.6 : isT ? 6.8 : 6.0;
-    const arrX = isD ? fx0 : (isT ? 210 : 164);
-    F.arrow(foldG, [[arrX, chainBottom + 10], [arrX, fy0 - fStep * 3.1]], { color: INK.type2, w: 2, head: 7, solidHead: true });
-    F.text(foldG, arrX + 14, (chainBottom + 10 + fy0 - fStep * 3.1) / 2 + 4, 'folds into', 'fk-gloss', { fill: INK.type2 });
-
-    const fp = foldProtein(foldG, { x: fx0, y: fy0, r: fR, step: fStep, mutIdx: 12, emph: 'subject' });
+    const foldG = g(grp), [kx, ky, ks] = G.kras, [ax, a0, a1] = G.arrow;
+    F.arrow(foldG, [[ax, a0], [ax, a1]], { color: INK.type2, w: 2, head: 7, solidHead: true });
+    F.text(foldG, ax + 14, (a0 + a1) / 2 + 4, 'folds into', 'fk-gloss', { fill: INK.type2 });
+    const fp = foldedKras(foldG, { x: kx, y: ky, s: ks });
+    // the arm that its nucleotide holds away from the body: the switch is on
+    const [ex, ey] = fp.arm, armTo = isC ? [ex - 1.3 * ks, ey + 0.55 * ks] : [ex - 0.5 * ks, ey - 0.5 * ks];
+    F.label(foldG, { x: isC ? 252 : ex + 0.9 * ks, y: isC ? ey + 62 : ey - 0.95 * ks, gloss: 'switch arm, held open', anchor: isC ? 'middle' : 'start', fill: INK.type2, to: armTo });
     names.add(fp.grp, {
       kind: 'kras-folded',
       name: 'Mutant KRAS protein (G12D)',
       fill: ROLE.hot.text,
       gloss: '188 amino acids long. The G12D change locks KRAS in its active (“on”) state, driving cell division.',
     });
-
     if (isD) {
-      const tx = fx0 + fp.rx + 46;
-      F.text(foldG, tx, fy0 - 22, 'Mutant KRAS (G12D)', 'fk-head', { fill: INK.type });
-      F.text(foldG, tx, fy0 + 4, '188 amino acids · locked in its active (“on”) state', 'fk-name', { fill: ROLE.hot.text });
-      F.lines(foldG, tx, fy0 + 30, [
-        'Drives cell growth, so the cancer',
-        'depends on it and keeps making it.',
-      ], 'fk-gloss', { fill: INK.type2, lh: 19 });
-    } else if (isT) {
-      const tx = fx0 + fp.rx + 32;
-      F.text(foldG, tx, fy0 - 18, 'Mutant KRAS (G12D)', 'fk-head', { fill: INK.type });
-      F.lines(foldG, tx, fy0 + 8, ['188 amino acids', 'locked active (“on”)'], 'fk-name', { fill: ROLE.hot.text, lh: 20 });
-      F.lines(foldG, tx, fy0 + 54, ['Drives growth, so the', 'cancer keeps making it.'], 'fk-gloss', { fill: INK.type2, lh: 18 });
+      const tx = fp.box.x1 + 48, ty = ky + 70;
+      F.text(foldG, tx, ty, 'Mutant KRAS (G12D)', 'fk-head', { fill: INK.type });
+      F.text(foldG, tx, ty + 27, '188 amino acids · locked in its active (“on”) state', 'fk-name', { fill: ROLE.hot.text });
+      F.lines(foldG, tx, ty + 54, ['Drives cell growth, so the cancer', 'depends on it and keeps making it.'], 'fk-gloss', { fill: INK.type2, lh: 19 });
+    } else if (nm === 'tablet') {
+      const tx = fp.box.x1 + 36, ty = ky + 52;
+      F.text(foldG, tx, ty, 'Mutant KRAS (G12D)', 'fk-head', { fill: INK.type });
+      F.lines(foldG, tx, ty + 27, ['188 amino acids', 'locked active (“on”)'], 'fk-name', { fill: ROLE.hot.text, lh: 20 });
+      F.lines(foldG, tx, ty + 73, ['Drives growth, so the', 'cancer keeps making it.'], 'fk-gloss', { fill: INK.type2, lh: 18 });
     } else {
-      F.text(foldG, 164, fy0 + fp.ry + 32, 'Mutant KRAS (G12D)', 'fk-head', { anchor: 'middle', fill: INK.type });
-      F.text(foldG, 164, fy0 + fp.ry + 54, '188 amino acids · locked active (“on”)', 'fk-gloss', { anchor: 'middle', fill: ROLE.hot.text, attrs: { style: `fill:${ROLE.hot.text};font-weight:600` } });
-      F.text(foldG, 164, fy0 + fp.ry + 74, 'Drives growth — the cancer keeps making it', 'fk-gloss', { anchor: 'middle', fill: INK.type2 });
+      const ty = fp.box.y1 + 44;
+      F.text(foldG, 164, ty, 'Mutant KRAS (G12D)', 'fk-head', { anchor: 'middle', fill: INK.type });
+      F.text(foldG, 164, ty + 24, '188 amino acids · locked active (“on”)', 'fk-gloss', { anchor: 'middle', fill: ROLE.hot.text, attrs: bold(ROLE.hot.text, 600) });
+      F.text(foldG, 164, ty + 46, 'Drives growth — the cancer keeps making it', 'fk-gloss', { anchor: 'middle', fill: INK.type2 });
     }
-
-    return { grp, beadG, beadD, foldG, mutPos };
+    return { grp, beadG, beadD, foldG, mutPos: at };
   }
 
-  /** Step 3: KRAS (start) + folded KRAS -> Proteasome -> Fading cut fragments + surviving 9-mer GADGVGKSA. */
+  /** Step 3: KRAS fed into the proteasome; its peptides cut up, and the nine residues that survive. */
   function drawStep3(p, L) {
-    const grp = g(p);
-    const nm = L.name;
-    const isD = nm === 'desktop', isT = nm === 'tablet';
-    const xPad = isD ? 32 : isT ? 24 : 16;
-    const yK = isD ? 148 : isT ? 140 : 116;
+    const grp = g(p), nm = L.name, isD = nm === 'desktop', isC = nm === 'compact';
+    const G = {
+      desktop: {
+        yCap: 148, chain: { x: 62, y: 236, pitch: 52, r: 17, sway: 6 }, kras: [104, 394, 19], krasName: [104, 508], feed: [[152, 482], [186, 474], [212, 454], [238, 446]], prot: [366, 440, 12.4, -90], protName: [366, 536],
+        specs: [{ x: 520, y: 396, n: 6, ang: -17, cut: 4 }, { x: 514, y: 488, n: 5, ang: 13, cut: 3 }, { x: 602, y: 512, n: 4, ang: -20 }, { x: 520, y: 552, n: 7, ang: -6, cut: 5 }],
+        loose: [[606, 402], [598, 378], [622, 412], [574, 470], [640, 476], [650, 518], [668, 530], [640, 536]], enzyme: { x: 636, y: 570, to: [598, 556] }, r: 5.4, lost: [578, 592], arrow: [[512, 440], [664, 440]], nine: { x: 706, y: 440, pitch: 47, r: 20.5, sway: 5 },
+      },
+      tablet: {
+        yCap: 138, chain: { x: 92, y: 226, pitch: 52, r: 17, sway: 5 }, kras: [66, 354, 15], krasName: [74, 456], feed: [[112, 434], [136, 428], [152, 416], [168, 410]], prot: [276, 406, 10.4, -90], protName: [276, 490],
+        specs: [{ x: 408, y: 352, n: 6, ang: -15, cut: 4 }, { x: 412, y: 400, n: 5, ang: -9, cut: 3 }, { x: 502, y: 386, n: 4, ang: -20 }],
+        loose: [[500, 338], [516, 350], [490, 356], [500, 432], [520, 420], [540, 438], [556, 364]], enzyme: { x: 482, y: 316, to: [464, 336] }, r: 5.2, lost: [500, 474], arrow: null, nine: { x: 88, y: 658, pitch: 53, r: 20, sway: 5 },
+      },
+      compact: {
+        yCap: 116, chain: { x: 42, y: 194, pitch: 30.5, r: 12.5, sway: 3 }, kras: [160, 242, 12.5], krasName: [116, 268], feed: [[174, 306], [170, 317], [164, 327]], prot: [164, 405, 7.4, 0], protName: [104, 409],
+        specs: [{ x: 196, y: 504, n: 6, ang: 10, cut: 4 }, { x: 58, y: 512, n: 5, ang: -9, cut: 1 }, { x: 206, y: 560, n: 4, ang: -8 }],
+        loose: [[286, 500], [296, 516], [280, 556], [298, 566], [24, 536], [32, 554], [126, 530], [134, 548]], enzyme: { x: 78, y: 562, anchor: 'middle', to: [71, 531] }, r: 4.7, lost: [250, 594], arrow: [[164, 493], [164, 606]], nine: { x: 33, y: 638, pitch: 32.7, r: 14.6, sway: 3 },
+      },
+    }[nm];
+    cytoplasm(grp, L, railBottom(L));
+    F.caps(grp, pad(L), G.yCap, 'Made, then degraded', { fill: INK.type2 });
 
-    F.caps(grp, xPad, yK, 'Made, then degraded', { fill: INK.type2 });
-
-    if (isD) {
-      const pitch = 51, x0 = 152, chainY = 216;
-      const chainG = g(grp);
-      const { xs } = aaBeadRow(chainG, { x: x0, y: chainY, letters: AA_MUT, r: 15.5, pitch, mutIdx: 11, hiRange: [9, 17], ellipsisEnd: true });
-      F.text(chainG, x0 - 26, chainY + 5, 'KRAS (start)', 'fk-caps', { anchor: 'end', fill: INK.type2 });
-      CODONS_10_18.forEach((cod, k) => {
-        const isMut = k === 2;
-        const fill = isMut ? ROLE.hot.text : INK.type2;
-        F.text(chainG, xs[9 + k], chainY - 27, cod, 'fk-dom fk-num', {
-          anchor: 'middle', fill, attrs: { style: `fill:${fill};font-weight:${isMut ? 700 : 500}` },
-        });
-      });
-      const bx0 = xs[9] - 18, bx1 = xs[17] + 18;
-      el('path', { d: bracketD(bx0, bx1, chainY + 25, -1, 6), fill: 'none', stroke: ROLE.hot.lit, 'stroke-width': 1.6 }, chainG);
-      F.text(chainG, (bx0 + bx1) / 2, chainY + 44, 'residues 10–18', 'fk-gloss', { anchor: 'middle', fill: ROLE.hot.text });
-      names.add(chainG, {
-        kind: 'kras-start-s3',
-        name: 'KRAS protein (start, 18 of 188)',
-        fill: INK.type,
-        gloss: 'The surviving nine-amino-acid peptide GADGVGKSA comes from residues 10–18 (codons 10–18 above).',
-      });
-
-      const py = 434;
-      const fp = foldProtein(grp, { x: 108, y: py, r: 5.5, step: 13.2, mutIdx: 12, emph: 'subject' });
-      F.text(grp, 108, py + fp.ry + 24, 'Mutant KRAS', 'fk-name', { anchor: 'middle', fill: INK.type });
-      F.text(grp, 108, py + fp.ry + 42, '188 amino acids', 'fk-gloss', { anchor: 'middle', fill: INK.type2 });
-      names.add(fp.grp, { kind: 'folded-kras-s3', name: 'Folded mutant KRAS', fill: ROLE.hot.text, gloss: 'Like every cellular protein, KRAS is continuously turned over and degraded by the proteasome.' });
-
-      F.arrow(grp, [[168, py], [202, py]], { color: INK.type2, w: 2, head: 7, solidHead: true });
-
-      const protX = 338;
-      const prot = F.proteasome(grp, { x: protX, y: py, s: 12.2, ang: -90 });
-      F.text(grp, protX, py + 94, 'Proteasome', 'fk-name', { anchor: 'middle', fill: INK.type });
-      F.text(grp, protX, py + 114, 'cleaves into peptides', 'fk-gloss', { anchor: 'middle', fill: INK.type2 });
-      names.add(prot.grp, { kind: 'proteasome', name: 'Proteasome', fill: INK.type, gloss: 'A barrel-shaped protein-degrading complex. Unfolded proteins enter and leave as short peptides.' });
-
-      const debrisG = g(grp);
-      const fragSpecs = [
-        { x: 488, y: 350, n: 4, op: 0.62, ang: -14, cut: true },
-        { x: 556, y: 324, n: 3, op: 0.36, ang: -8, loose: true },
-        { x: 498, y: 384, n: 5, op: 0.48, ang: -4 },
-        { x: 488, y: 486, n: 4, op: 0.62, ang: 12, cut: true },
-        { x: 556, y: 514, n: 3, op: 0.36, ang: 16, loose: true },
-        { x: 502, y: 540, n: 4, op: 0.28, ang: 20, loose: true },
-      ];
-      for (const fr of fragSpecs) {
-        const fg = g(debrisG, { opacity: fr.op, transform: `translate(${fx(fr.x)} ${fx(fr.y)}) rotate(${fr.ang})` });
-        if (fr.loose) {
-          for (let i = 0; i < fr.n; i++) dot(fg, i * 16, (i % 2 ? -4 : 4), 4.2, 'pep');
-        } else {
-          el('line', { x1: 0, y1: 0, x2: (fr.n - 1) * 11, y2: 0, stroke: ROLE.pep.sh, 'stroke-width': 2.2 }, fg);
-          for (let i = 0; i < fr.n; i++) dot(fg, i * 11, 0, 4.6, 'pep');
-        }
-        if (fr.cut) peptidase(debrisG, { x: fr.x + 22, y: fr.y + (fr.y < py ? -14 : 14), r: 8.5, ang: fr.y < py ? 90 : -90, emph: 'context' });
-      }
-      F.lines(debrisG, 538, 582, ['Most peptides', 'broken down'], 'fk-gloss', { anchor: 'middle', fill: INK.type2, lh: 16 });
-      names.add(debrisG, { kind: 'peptidase-debris', name: 'Peptidases and degraded fragments', fill: INK.type2, gloss: 'Peptidases (protein-cleaving enzymes inside the cell) rapidly cleave almost all proteasome fragments back into single amino acids.' });
-
-      const survG = g(grp);
-      F.arrow(survG, [[476, py], [626, py]], { color: ROLE.hot.lit, w: 2.2, head: 7, solidHead: true });
-      const sPitch = 46, sx0 = 670;
-      const { xs: sxs } = aaBeadRow(survG, { x: sx0, y: py, letters: FRAG, r: 19, pitch: sPitch, mutIdx: 2 });
-      const rx0 = sxs[0] - 19, rx1 = sxs[8] + 19;
-      el('path', { d: bracketD(rx0, rx1, py + 34, -1, 7), fill: 'none', stroke: INK.type2, 'stroke-width': 1.5 }, survG);
-      F.text(survG, (rx0 + rx1) / 2, py + 58, '9 amino acids · survives', 'fk-name', { anchor: 'middle', fill: INK.type });
-      el('line', {
-        x1: fx((bx0 + bx1) / 2), y1: chainY + 52,
-        x2: fx((rx0 + rx1) / 2), y2: py - 34,
-        stroke: INK.lead, 'stroke-width': 1.2, 'stroke-dasharray': '3 4',
-      }, survG);
-      names.add(survG, { kind: 'surviving-9mer', name: 'Surviving peptide (GADGVGKSA)', fill: ROLE.hot.text, gloss: 'An unfolded nine-amino-acid peptide carrying the G12D aspartic acid (D) at position 3.' });
-      return { grp, debrisG, survG };
-    }
-
-    if (isT) {
-      // Tablet: top context residues 10–18 (with '…' before & after), middle folded KRAS -> proteasome -> debris, bottom large 9-mer
-      const chainG = g(grp);
-      const pitch = 52, x0 = 92, chainY = 214;
-      const { xs } = aaBeadRow(chainG, { x: x0, y: chainY, letters: FRAG, r: 16, pitch, mutIdx: 2, ellipsisStart: true, ellipsisEnd: true });
-      F.text(chainG, xPad, 166, 'KRAS (start — residues 10–18 of 188)', 'fk-gloss', { fill: INK.type2 });
-      CODONS_10_18.forEach((cod, k) => {
-        const isMut = k === 2;
-        const fill = isMut ? ROLE.hot.text : INK.type2;
-        F.text(chainG, xs[k], chainY - 26, cod, 'fk-dom fk-num', { anchor: 'middle', fill, attrs: { style: `fill:${fill};font-weight:${isMut ? 700 : 500}` } });
-      });
-      names.add(chainG, { kind: 'kras-start-s3', name: 'KRAS residues 10–18 (of 188)', fill: INK.type, gloss: 'Codons 10–18 encode GADGVGKSA, carrying the G12D change at residue 12.' });
-
-      const py = 384;
-      const fp = foldProtein(grp, { x: 88, y: py, r: 4.6, step: 11.0, mutIdx: 12, emph: 'subject' });
-      F.text(grp, 88, py + fp.ry + 22, 'Mutant KRAS', 'fk-name', { anchor: 'middle', fill: INK.type });
-      F.text(grp, 88, py + fp.ry + 40, '188 amino acids', 'fk-gloss', { anchor: 'middle', fill: INK.type2 });
-      names.add(fp.grp, { kind: 'folded-kras-s3', name: 'Folded mutant KRAS', fill: ROLE.hot.text, gloss: '188-amino-acid protein degraded by the proteasome.' });
-
-      F.arrow(grp, [[136, py], [160, py]], { color: INK.type2, w: 2, head: 7, solidHead: true });
-      const prot = F.proteasome(grp, { x: 270, y: py, s: 9.5, ang: -90 });
-      F.text(grp, 270, py + 74, 'Proteasome', 'fk-name', { anchor: 'middle', fill: INK.type });
-      names.add(prot.grp, { kind: 'proteasome', name: 'Proteasome', fill: INK.type, gloss: 'Degrades unfolded proteins into short peptides.' });
-
-      const debrisG = g(grp);
-      const specs = [
-        { x: 404, y: 318, n: 4, op: 0.62, ang: -16, cut: true },
-        { x: 486, y: 298, n: 3, op: 0.36, ang: -8, loose: true },
-        { x: 416, y: 358, n: 5, op: 0.48, ang: -4 },
-        { x: 478, y: 382, n: 4, op: 0.6, ang: 10, cut: true },
-        { x: 522, y: 342, n: 3, op: 0.34, ang: 4, loose: true },
-        { x: 518, y: 410, n: 3, op: 0.32, ang: 16, loose: true },
-      ];
-      for (const fr of specs) {
-        const fg = g(debrisG, { opacity: fr.op, transform: `translate(${fx(fr.x)} ${fx(fr.y)}) rotate(${fr.ang})` });
-        if (fr.loose) for (let i = 0; i < fr.n; i++) dot(fg, i * 14, (i % 2 ? -3 : 3), 3.8, 'pep');
-        else {
-          el('line', { x1: 0, y1: 0, x2: (fr.n - 1) * 10, y2: 0, stroke: ROLE.pep.sh, 'stroke-width': 2 }, fg);
-          for (let i = 0; i < fr.n; i++) dot(fg, i * 10, 0, 4.2, 'pep');
-        }
-        if (fr.cut) peptidase(debrisG, { x: fr.x + 20, y: fr.y - 13, r: 8, ang: 90, emph: 'context' });
-      }
-      F.lines(debrisG, 504, 456, ['Most peptides', 'broken down'], 'fk-gloss', { anchor: 'middle', fill: INK.type2, lh: 16 });
-      names.add(debrisG, { kind: 'peptidase-debris', name: 'Peptidases and degraded fragments', fill: INK.type2, gloss: 'Peptidases (enzymes inside the cell) degrade most fragments into single amino acids.' });
-
-      const survG = g(grp);
-      // Route cleanly from the proteasome's right exit cap down to the surviving 9-mer
-      el('path', {
-        d: 'M382,402 C414,402 414,432 414,468 C414,520 300,516 300,564 L300,606',
-        fill: 'none', stroke: ROLE.hot.lit, 'stroke-width': 2.2, 'stroke-linecap': 'round',
-      }, survG);
-      const tip = [300, 606];
-      const hl = polar(tip[0], tip[1], 7, 90 + 150), hr = polar(tip[0], tip[1], 7, 90 - 150);
-      el('path', { d: polyD([hl, tip, hr], true), fill: ROLE.hot.lit, stroke: ROLE.hot.lit, 'stroke-width': 2.2 }, survG);
-      const { xs: sxs } = aaBeadRow(survG, { x: 84, y: 642, letters: FRAG, r: 19, pitch: 54, mutIdx: 2 });
-      el('path', { d: bracketD(sxs[0] - 19, sxs[8] + 19, 676, -1, 7), fill: 'none', stroke: INK.type2, 'stroke-width': 1.5 }, survG);
-      F.text(survG, 300, 702, '9 amino acids · survives', 'fk-name', { anchor: 'middle', fill: INK.type });
-      names.add(survG, { kind: 'surviving-9mer', name: 'Surviving peptide (GADGVGKSA)', fill: ROLE.hot.text, gloss: 'Nine-amino-acid peptide carrying aspartic acid (D) at position 3.' });
-      return { grp, debrisG, survG };
-    }
-
-    // Compact (328×740) — vertical proteasome (ang: 0) so KRAS enters top cap & all peptides exit bottom cap
-    const chainG = g(grp);
-    F.text(chainG, xPad, 140, 'KRAS (start — residues 10–18 of 188)', 'fk-gloss', { fill: INK.type2 });
-    const { xs } = aaBeadRow(chainG, { x: 44, y: 194, letters: FRAG, r: 12, pitch: 30, mutIdx: 2, ellipsisStart: true, ellipsisEnd: true });
+    // where the nine residues come from
+    const chainG = g(grp), C = G.chain, k0 = isD ? 9 : 0;
+    const { pts } = aaChain(chainG, { ...C, letters: isD ? AA_MUT : FRAG, mark: isD ? 11 : 2, lit: isD ? [9, 17] : null, more: [!isD, true] });
+    if (isD) F.caps(chainG, 44, 194, 'KRAS (start)', { fill: INK.type2 });
+    else F.text(chainG, pad(L), isC ? 142 : 163, 'KRAS (start — residues 10–18 of 188)', 'fk-gloss', { fill: INK.type2 });
     CODONS_10_18.forEach((cod, k) => {
-      const isMut = k === 2;
-      const fill = isMut ? ROLE.hot.text : INK.type2;
-      F.text(chainG, xs[k], 169, cod, 'fk-dom fk-num', { anchor: 'middle', fill, attrs: { style: `fill:${fill};font-size:12px;font-weight:${isMut ? 700 : 500}` } });
+      const fill = k === 2 ? ROLE.hot.text : INK.type2;
+      F.text(chainG, pts[k0 + k][0], C.y - C.r - C.sway - 9, cod, 'fk-dom fk-num', { anchor: 'middle', fill, attrs: { style: `fill:${fill};font-size:${isC ? 12 : 12.5}px;font-weight:${k === 2 ? 700 : 500}` } });
     });
-    names.add(chainG, { kind: 'kras-start-s3', name: 'KRAS residues 10–18 (of 188)', fill: INK.type, gloss: 'Codons 10–18 encode GADGVGKSA.' });
-
-    const cx = 164;
-    const fp = foldProtein(grp, { x: cx, y: 258, r: 3.7, step: 8.8, mutIdx: 12, emph: 'subject' });
-    F.text(grp, 118, 254, 'Mutant KRAS', 'fk-gloss', { anchor: 'end', fill: INK.type, attrs: { style: `fill:${INK.type};font-weight:600` } });
-    F.text(grp, 118, 271, '188 amino acids', 'fk-gloss', { anchor: 'end', fill: INK.type2 });
-    names.add(fp.grp, { kind: 'folded-kras-s3', name: 'Folded mutant KRAS', fill: ROLE.hot.text, gloss: '188-amino-acid folded protein degraded by the proteasome.' });
-
-    F.arrow(grp, [[cx, 289], [cx, 313]], { color: INK.type2, w: 1.8, head: 6, solidHead: true });
-    const prot = F.proteasome(grp, { x: cx, y: 396, s: 7.0, ang: 0 });
-    F.text(grp, 114, 400, 'Proteasome', 'fk-name', { anchor: 'end', fill: INK.type });
-    names.add(prot.grp, { kind: 'proteasome', name: 'Proteasome', fill: INK.type, gloss: 'Cleaves unfolded proteins into short peptides.' });
-
-    const debrisG = g(grp);
-    const dSpecs = [
-      { x: 188, y: 498, n: 4, op: 0.62, ang: 16, cut: true },
-      { x: 256, y: 516, n: 3, op: 0.36, ang: 10, loose: true },
-      { x: 204, y: 540, n: 4, op: 0.34, ang: 18, loose: true },
-    ];
-    for (const fr of dSpecs) {
-      const fg = g(debrisG, { opacity: fr.op, transform: `translate(${fx(fr.x)} ${fx(fr.y)}) rotate(${fr.ang})` });
-      if (fr.loose) for (let i = 0; i < fr.n; i++) dot(fg, i * 13, (i % 2 ? -3 : 3), 3.4, 'pep');
-      else {
-        el('line', { x1: 0, y1: 0, x2: (fr.n - 1) * 9, y2: 0, stroke: ROLE.pep.sh, 'stroke-width': 1.8 }, fg);
-        for (let i = 0; i < fr.n; i++) dot(fg, i * 9, 0, 3.8, 'pep');
-      }
-      if (fr.cut) peptidase(debrisG, { x: fr.x + 18, y: fr.y - 13, r: 7, ang: 90, emph: 'context' });
+    const by = C.y + C.r + C.sway + 12, bx0 = pts[k0][0] - C.r - 2, bx1 = pts[k0 + 8][0] + C.r + 2;
+    if (isD) {
+      el('path', { d: bracketD(bx0, bx1, by, -1, 6), fill: 'none', stroke: ROLE.hot.lit, 'stroke-width': 1.7 }, chainG);
+      F.text(chainG, (bx0 + bx1) / 2, by + 20, 'residues 10–18', 'fk-gloss', { anchor: 'middle', fill: ROLE.hot.text });
     }
-    F.lines(debrisG, 248, 574, ['Most peptides', 'broken down'], 'fk-gloss', { anchor: 'middle', fill: INK.type2, lh: 15 });
-    names.add(debrisG, { kind: 'peptidase-debris', name: 'Peptidases', fill: INK.type2, gloss: 'Peptidases (enzymes inside the cell) degrade most fragments into single amino acids.' });
+    names.add(chainG, isD ? {
+      kind: 'kras-start-s3', name: 'KRAS protein (start, 18 of 188)', fill: INK.type,
+      gloss: 'The surviving nine-amino-acid peptide GADGVGKSA comes from residues 10–18 (codons 10–18 above).',
+    } : { kind: 'kras-start-s3', name: 'KRAS residues 10–18 (of 188)', fill: INK.type, gloss: isC ? 'Codons 10–18 encode GADGVGKSA.' : 'Codons 10–18 encode GADGVGKSA, carrying the G12D change at residue 12.' });
 
-    const survG = g(grp);
-    F.arrow(survG, [[cx, 480], [cx, 608]], { color: ROLE.hot.lit, w: 2.2, head: 7, solidHead: true });
-    const { xs: sxs } = aaBeadRow(survG, { x: 32, y: 636, letters: FRAG, r: 14, pitch: 33, mutIdx: 2 });
-    el('path', { d: bracketD(sxs[0] - 14, sxs[8] + 14, 664, -1, 6), fill: 'none', stroke: INK.type2, 'stroke-width': 1.5 }, survG);
-    F.text(survG, 164, 690, '9 amino acids · survives', 'fk-name', { anchor: 'middle', fill: INK.type });
-    names.add(survG, { kind: 'surviving-9mer', name: 'Surviving peptide (GADGVGKSA)', fill: ROLE.hot.text, gloss: 'Unfolded nine-amino-acid peptide carrying G12D aspartic acid (D) at position 3.' });
+    // the protein, its chain drawn into the proteasome
+    const [kx, ky, ks] = G.kras, [px, py, ps, pa] = G.prot, wholeG = g(grp);
+    const kp = { x: kx, y: ky, s: ks }, from = [kx + 0.9 * ks, ky + 4.2 * ks];
+    F.beadChain(wholeG, { along: [from, ...G.feed], n: isC ? 5 : isD ? 9 : 7, r: isC ? 4 : 5, role: CHAIN });
+    foldedKras(wholeG, kp);
+    const [nx, ny] = G.krasName, end = isC ? 'end' : 'middle';
+    F.text(grp, nx, ny, 'Mutant KRAS', isC ? 'fk-gloss' : 'fk-name', { anchor: end, fill: INK.type, attrs: isC ? bold(INK.type, 600) : {} });
+    F.text(grp, nx, ny + 18, '188 amino acids', 'fk-gloss', { anchor: end, fill: INK.type2 });
+    names.add(wholeG, { kind: 'folded-kras-s3', name: 'Folded mutant KRAS', fill: ROLE.hot.text, gloss: per(L, 'Like every cellular protein, KRAS is continuously turned over and degraded by the proteasome.', '188-amino-acid protein degraded by the proteasome.', '188-amino-acid folded protein degraded by the proteasome.') });
+    const prot = F.proteasome(grp, { x: px, y: py, s: ps, ang: pa });
+    F.text(grp, ...G.protName, 'Proteasome', 'fk-name', { anchor: end, fill: INK.type });
+    if (isD) F.text(grp, G.protName[0], G.protName[1] + 20, 'cleaves into peptides', 'fk-gloss', { anchor: 'middle', fill: INK.type2 });
+    names.add(prot.grp, { kind: 'proteasome', name: 'Proteasome', fill: INK.type, gloss: per(L, 'A barrel-shaped protein-degrading complex. Unfolded proteins enter and leave as short peptides.', 'Degrades unfolded proteins into short peptides.', 'Cleaves unfolded proteins into short peptides.') });
+
+    const debrisG = debris(grp, G);
+    F.lines(debrisG, ...G.lost, ['Most peptides', 'broken down'], 'fk-gloss', { anchor: 'middle', fill: INK.type2, lh: 16 });
+    F.label(debrisG, { ...G.enzyme, gloss: ['Peptidases'] });
+    names.add(debrisG, { kind: 'peptidase-debris', name: isC ? 'Peptidases' : 'Peptidases and degraded fragments', fill: INK.type2, gloss: per(L, 'Peptidases (protein-cleaving enzymes inside the cell) rapidly cleave almost all proteasome fragments back into single amino acids.', 'Peptidases (enzymes inside the cell) degrade most fragments into single amino acids.') });
+
+    const survG = g(grp), N = G.nine;
+    if (G.arrow) F.arrow(survG, G.arrow, { color: ROLE.hot.lit, w: 2.6, head: 8.5, solidHead: true });
+    else {
+      // out of the proteasome's far end, under the fragments, and down to the peptide
+      const d = 'M390,428 C418,434 422,470 404,500 C380,540 300,532 300,584 L300,612';
+      el('path', { d, fill: 'none', stroke: ROLE.hot.lit, 'stroke-width': 2.6, 'stroke-linecap': 'round' }, survG);
+      F.arrow(survG, [[300, 604], [300, 622]], { color: ROLE.hot.lit, w: 2.6, head: 8.5, solidHead: true });
+    }
+    // (named without its arrow, so that the ring lies round the peptide alone)
+    const nineG = g(survG), nine = aaChain(nineG, { ...N, letters: FRAG, mark: 2 }), n0 = nine.pts[0][0] - N.r - 2, n1 = nine.pts[8][0] + N.r + 2, nb = N.y + N.r + N.sway + 14;
+    if (isD) for (const [a, b] of [[bx0, n0], [bx1, n1]]) el('line', { x1: fx(a), y1: fx(by + 6), x2: fx(b), y2: fx(N.y - N.r - 16), stroke: INK.lead, 'stroke-width': 1.1 }, survG);
+    el('path', { d: bracketD(n0, n1, nb, -1, 7), fill: 'none', stroke: INK.type2, 'stroke-width': 1.5 }, nineG);
+    F.text(survG, (n0 + n1) / 2, nb + 24, '9 amino acids · survives', 'fk-name', { anchor: 'middle', fill: INK.type });
+    names.add(nineG, { kind: 'surviving-9mer', name: 'Surviving peptide (GADGVGKSA)', fill: ROLE.hot.text, gloss: per(L, 'An unfolded nine-amino-acid peptide carrying the G12D aspartic acid (D) at position 3.', 'Nine-amino-acid peptide carrying aspartic acid (D) at position 3.', 'Unfolded nine-amino-acid peptide carrying G12D aspartic acid (D) at position 3.') });
     return { grp, debrisG, survG };
   }
 
   /**
-   * Shared Step 4 / Part B no-groove scene builder.
-   * Biologically faithful ER-to-surface polarity (MUST-FIX #3):
-   * - Cytoplasm (pale plum wash, fk-ground) sits on the GROOVE side (left on desktop; top on tablet/compact).
-   * - MHC-I molecules project OUTWARD across the cancer-cell membrane into open cream extracellular space.
-   * - Transport arrow (or ⊣) travels INSIDE the cytoplasm to the inner face of the membrane!
-   * - mode: 'A' (Patient A, KRAS P3/P9 fits HLA-C*08:02), 'B' (Patient B, KRAS P3/P9 fails all 6),
-   *         'nohold' (Part B: different mutant peptide P2/P9 ['circle','triangle'] fails all 6 of Patient A's grooves).
+   * Step 4 and Part B's no-groove scene: one person's six grooves, the one that is tried large with the peptide over it,
+   * and over the membrane the surface, where only what a groove holds is shown.
+   * mode: 'A' (KRAS's peptide, residues 3 and 9 its anchors, fits HLA-C*08:02), 'B' (Patient B: it fits none of six) or
+   * 'nohold' (another mutant peptide, residues 2 and 9 its anchors, that fits none of Patient A's six).
    */
   function drawGrooveExport(p, L, mode) {
-    const grp = g(p);
-    const isA = mode === 'A';
-    const isB = mode === 'B';
-    const isNoHold = mode === 'nohold';
-    const nm = L.name;
-    const isD = nm === 'desktop', isT = nm === 'tablet';
-    const grooves = isB ? GROOVES_B : GROOVES_A;
-    const p3Left = !isNoHold; // KRAS G12D anchors P3-D & P9-A; generic Part B peptide anchors P2 & P9
-    const heroPockets = isA ? ['triangle', 'square'] : (isB ? ['round', 'square'] : ['round', 'round']);
-    const anchors = isNoHold ? NOHOLD_ANCHORS : FRAG_ANCHORS;
-    const anchorIdx = p3Left ? [3, 9] : [2, 9];
-    const cytoWash = mix(tone('cancer', 'context').wash, INK.plate, 0.42);
+    const grp = g(p), isA = mode === 'A', isB = mode === 'B', isNoHold = mode === 'nohold', nm = L.name, isD = nm === 'desktop', isC = nm === 'compact';
+    const grooves = isB ? GROOVES_B : GROOVES_A, first = isNoHold ? 2 : 3, anchors = isNoHold ? NOHOLD_ANCHORS : FRAG_ANCHORS, anchorAt = [first, 9];
+    const heroPockets = isA ? ['triangle', 'square'] : isB ? ['round', 'square'] : ['round', 'round'], tried = isA ? 5 : isB ? 1 : 0;
+    const G = {
+      desktop: { s: 8.6, face: 224, feet: [214, 326, 470, 588, 742, 880], shown: 4, ax: 742, hero: [742, 446, 50], cap: [32, 288], six: [32, 310], cols: [128, 300], rows: [366, 452, 538], byParent: 'cols', w: 136, h: 62, title: 27, r: 8, disc: 13, arrow: [356, 270] },
+      tablet: { s: 7.4, face: 218, feet: [300, 380, 466, 548], shown: 1, ax: 380, hero: [300, 414, 41], cap: [24, 276], six: [24, 587], cols: [104, 250, 396], rows: [631, 713], byParent: 'rows', w: 124, h: 54, title: 26, r: 7.5, disc: 12, arrow: [338, 258] },
+      compact: { s: 7.1, face: 206, feet: [46, 108, 164, 232, 290], shown: 3, ax: 232, hero: [164, 384, 27.8], cap: [16, 258], six: [16, 538], cols: [59, 164, 269], rows: [580, 670], byParent: 'rows', w: 88, h: 50, title: 26, r: 7.5, disc: 11, arrow: [328, 238] },
+    }[nm];
+    const [gx, gy, u] = G.hero, ax = G.ax, th = SYN.th * G.s, inner = G.face + th;
+    let mutMhcNode = null;
 
-    const railBot = isD ? 121 : isT ? 117 : 95;
-    let pepNode = null, outcomeG = null, arrowG = null, mutMhcNode = null;
-
+    // the surface: the cell below, its molecules standing out from it
+    const surfG = g(grp), band = F.cellBand(surfG, { entity: 'cancer', y: G.face, dir: -1, s: G.s, x0: L.x0, x1: L.x1, far: L.h, emph: isA ? 'subject' : 'context', wave: { amp: isC ? 1.6 : 3, length: isC ? 210 : 430, phase: 1.1 }, wash: mix(tone('cancer', 'context').wash, INK.plate, 0.42) });
+    G.feet.forEach((x, i) => {
+      // no two stand alike: each leans a little its own way, and is a little larger or smaller
+      const lead = isA && i === G.shown, foot = band.foot(x), [lean, size] = lead ? [2, 1.04] : [[-6, 1], [4, 0.95], [-2, 1.05], [7, 0.97], [-5, 1.02], [5, 1]][i % 6];
+      const m = onDisplay(g(surfG, { transform: `rotate(${lean} ${fx(foot.x)} ${fx(foot.y)})` }), { ...foot, s: G.s * size, mutant: lead, emph: lead ? 'subject' : 'context' });
+      if (lead) mutMhcNode = m.grp;
+    });
+    const shownFill = isA ? ROLE.hot.text : INK.type2, shownStyle = isA ? bold(shownFill, 600) : {};
     if (isD) {
-      // Curved membrane convex to the RIGHT: cytoplasm on LEFT (x0..~870), outside on RIGHT (~870..x1)
-      const clipId = F.uid(grp, `cyto-${mode}`);
-      el('rect', { x: fx(L.x0), y: railBot, width: fx(L.x1 - L.x0), height: L.h - railBot }, el('clipPath', { id: clipId }, grp));
-      const surfG = g(grp, { 'clip-path': `url(#${clipId})` });
-      const mcx = 195, mcy = 390, mrad = 680;
-      const aTop = Math.asin((railBot - mcy) / mrad);
-      const aBot = Math.asin((L.h - mcy) / mrad);
-      const xTop = mcx + mrad * Math.cos(aTop);
-      const xBot = mcx + mrad * Math.cos(aBot);
-      const cytoD = `M${fx(L.x0)},${railBot}L${fx(xTop)},${railBot}A${mrad},${mrad} 0 0 1 ${fx(xBot)},${L.h}L${fx(L.x0)},${L.h}Z`;
-      el('path', { d: cytoD, fill: cytoWash, class: 'fk-ground' }, surfG);
-
-      const sMhc = 5.4;
-      const th = SYN.th * sMhc;
-      F.arcMembrane(surfG, mcx, mcy, mrad, -25, 25, th, F.membraneTone('cancer', isA ? 'subject' : 'context'));
-
-      // 5 MHC-I molecules pointing OUTWARD to the right (rot = a + 90, dir = -1)
-      const angs = [-15.5, -7.8, 0, 7.8, 15.5];
-      let innerTarget = null;
-      angs.forEach((a, idx) => {
-        const isMutSlot = isA && idx === 1; // -7.8 deg -> y ≈ 298, aligned with hero groove
-        const [fx0, fy0] = polar(mcx, mcy, mrad + th / 2, a);
-        const mg = g(surfG, { transform: `translate(${fx(fx0)} ${fx(fy0)}) rotate(${fx(a + 90)})` });
-        // MUST-FIX #1: peptide: 'foreign' draws vermilion 9-mer flat with NO raised residue!
-        const m = F.mhc1(mg, {
-          x: 0, y: 0, s: sMhc, dir: -1, labels: false,
-          peptide: isMutSlot ? 'foreign' : 'self',
-          emph: isMutSlot ? 'subject' : 'context',
-        });
-        if (isMutSlot) mutMhcNode = m.grp;
-        if (idx === 1) innerTarget = polar(mcx, mcy, mrad - th / 2, a);
-      });
-
-      // Region headers
-      const kText = isA ? 'Inside cancer cell · Patient A'
-        : isB ? 'Inside cancer cell · Patient B'
-        : 'Inside cancer cell · Patient A’s grooves';
-      F.caps(grp, 32, 146, kText, { fill: INK.type });
-      F.text(grp, 32, 167, 'Up to six different class I grooves (three genes per parent)', 'fk-gloss', { fill: INK.type2 });
-      F.caps(grp, 1124, 146, 'Outside cell', { anchor: 'end', fill: INK.type2 });
-
-      // Hero top-down MHC groove
-      const gx = 342, gy = 298, u = 38;
-      const heroWrap = g(grp, isA ? { 'data-tt': 'groove-a' } : {});
-      const gt = ch06GrooveTop(heroWrap, { x: gx, y: gy, u, pockets: heroPockets, p3Left });
-
-      // Quiet anatomical label explaining the coiled helix walls (Judge B-6) — points to upper wall crest clear of tilted peptides
-      const wPt = gt.at.wall(5.4, -1);
-      F.label(grp, {
-        x: gx + 178, y: gt.at.box.y0 - 20,
-        name: 'α-helix wall',
-        fill: INK.type2,
-        to: [wPt[0], gt.at.box.y0 + 9],
-      });
-
-      const pep = peptideTopAt(heroWrap, { u, anchors, anchorIdx, face: 'TST', role: 'hot' });
-      pepNode = pep.grp;
-      if (isA) {
-        pep.grp.setAttribute('transform', `translate(${gx} ${gy})`);
-      } else {
-        pep.shades.forEach((s) => s.setAttribute('display', 'none'));
-        const tilt = isNoHold ? 7 : -8;
-        const dx = isNoHold ? 4 : -8;
-        const dy = isNoHold ? -10 : -18;
-        pep.grp.setAttribute('transform', `translate(${gx + dx} ${gy + dy}) rotate(${tilt})`);
-      }
-
-      outcomeG = g(grp);
-      const bx = gt.at.box.x1 + 18, by = gt.at.box.y0 + 18;
-      el('circle', { cx: fx(bx), cy: fx(by), r: 12, fill: isA ? ROLE.go.lit : ROLE.brake.lit }, outcomeG);
-      verdictMark(outcomeG, { x: bx, y: by, kind: isA ? 'yes' : 'no', s: isA ? 12 : 11, color: INK.white, w: 2.2 });
-
-      const titleTxt = isA ? 'GADGVGKSA fits HLA-C*08:02'
-        : isB ? 'GADGVGKSA cannot seat'
-        : 'Mutant peptide cannot seat';
-      const subTxt = isA ? 'Position 3 (D) triangle and position 9 (A) square fit the pockets'
-        : isB ? 'Position 3 triangle anchor overhangs the round pocket'
-        : 'Triangle anchor overhangs the round pocket';
-      F.text(grp, gx - 58, gt.at.box.y0 - 18, titleTxt, 'fk-name', { anchor: 'middle', fill: isA ? ROLE.hot.text : ROLE.brake.text });
-      F.text(grp, gx, gt.at.box.y1 + 24, subTxt, 'fk-gloss', { anchor: 'middle', fill: INK.type2 });
-
-      names.add(heroWrap, {
-        kind: `hero-groove-${mode}`,
-        name: isA ? 'HLA-C*08:02 groove with GADGVGKSA' : isB ? 'Patient B groove (mismatched)' : 'Patient A groove (mismatched)',
-        fill: isA ? ROLE.hot.text : INK.type,
-        gloss: isA
-          ? 'Two coiled α-helix walls over a β-sheet floor. While many class I alleles anchor a peptide at positions 2 and 9, HLA-C*08:02 anchors GADGVGKSA at position 3 (aspartic acid, D) and position 9 (alanine, A).'
-          : isB
-          ? 'Patient B lacks HLA-C*08:02. The triangle anchor at position 3 (aspartic acid, D) cannot seat in the round pocket, so the peptide is released inside the cell.'
-          : 'A mutant peptide from another gene whose anchors fit none of Patient A’s class I grooves (up to six in all).',
-      });
-
-      // 6 mini grooves grouped as 3 + 3 parental copies
-      const gxs = [82, 194, 306, 444, 556, 668];
-      const rowY = 526;
-      const miniWrap = g(grp);
-      grooves.forEach((pk, i) => {
-        const isHit = isA && i === 5;
-        const isZoomedFail = (isB && i === 1) || (isNoHold && i === 0);
-        const mini = grooveMini(miniWrap, {
-          x: gxs[i], y: rowY, w: 96, h: 42, pockets: pk,
-          status: isHit ? 'yes' : 'no',
-          highlight: isHit,
-          label: isHit ? 'HLA-C*08:02' : null,
-        });
-        if (isZoomedFail) {
-          zoomRing(miniWrap, { x: gxs[i], y: rowY, w: 104, h: 50, mark: mini.mark });
-          el('path', {
-            d: `M${fx(gxs[i])},${fx(rowY - 26)}C${fx(gxs[i])},${fx(rowY - 76)} ${fx(gt.at.box.x0 + 26)},${fx(gt.at.box.y1 + 56)} ${fx(gt.at.box.x0 + 44)},${fx(gt.at.box.y1 + 6)}`,
-            fill: 'none', stroke: INK.lead, 'stroke-width': 1.2, 'stroke-dasharray': '3 3',
-          }, miniWrap);
-        }
-        if (isHit) {
-          el('path', {
-            d: `M${fx(gxs[i])},${fx(rowY - 25)}C${fx(gxs[i])},${fx(rowY - 82)} ${fx(gt.at.box.x1 + 8)},${fx(gt.at.box.y1 + 52)} ${fx(gt.at.box.x1 - 12)},${fx(gt.at.box.y1 + 4)}`,
-            fill: 'none', stroke: ROLE.go.lit, 'stroke-width': 1.4, 'stroke-dasharray': '3 3',
-          }, miniWrap);
-        }
-      });
-      el('path', { d: bracketD(gxs[0] - 47, gxs[2] + 47, 578, -1, 5), fill: 'none', stroke: INK.frame, 'stroke-width': 1.2 }, miniWrap);
-      F.text(miniWrap, gxs[1], 598, 'One parent’s 3', 'fk-gloss', { anchor: 'middle', fill: INK.type2 });
-      el('path', { d: bracketD(gxs[3] - 47, gxs[5] + 47, 578, -1, 5), fill: 'none', stroke: INK.frame, 'stroke-width': 1.2 }, miniWrap);
-      F.text(miniWrap, gxs[4], 598, 'Other parent’s 3', 'fk-gloss', { anchor: 'middle', fill: INK.type2 });
-      names.add(miniWrap, {
-        kind: `grooves-6-${mode}`,
-        name: isB ? 'Patient B’s inherited class I grooves' : 'Patient A’s inherited class I grooves',
-        fill: INK.type,
-        gloss: 'Three class I genes (HLA-A, -B, -C) inherited from each parent give up to six different peptide-binding grooves.',
-      });
-
-      // ER-to-surface transport path INSIDE cytoplasm arriving at the membrane's inner face
-      arrowG = g(grp);
-      const ax0 = gt.at.box.x1 + 48;
-      const ax1 = innerTarget[0] - 10;
-      const ay = gy;
-      if (isA) {
-        F.arrow(arrowG, [[ax0, ay], [ax1, ay]], { color: ROLE.go.lit, w: 2.5, head: 8, solidHead: true });
-        F.text(arrowG, (ax0 + ax1) / 2, ay - 14, 'Carried to surface', 'fk-name', { anchor: 'middle', fill: ROLE.go.text });
-      } else {
-        el('line', { x1: fx(ax0), y1: fx(ay), x2: fx(ax1 - 24), y2: fx(ay), stroke: INK.lead, 'stroke-width': 1.8, 'stroke-dasharray': '5 4' }, arrowG);
-        blockMark(arrowG, { x: (ax0 + ax1) / 2 + 10, y: ay, len: 24, bar: 26 });
-        F.text(arrowG, (ax0 + ax1) / 2, ay - 22, 'Not displayed', 'fk-name', { anchor: 'middle', fill: ROLE.brake.text });
-      }
-
-      // Extracellular surface label in open cream right margin
-      const surfLab = g(grp);
-      F.text(surfLab, 1126, 566, 'Cancer cell surface', 'fk-name', { anchor: 'end', fill: tone('cancer').text });
-      F.text(surfLab, 1126, 586, isA ? 'mutant on display' : 'self peptides only', 'fk-gloss', {
-        anchor: 'end', fill: isA ? ROLE.hot.text : INK.type2,
-        attrs: isA ? { style: `fill:${ROLE.hot.text};font-weight:600` } : {},
-      });
-      names.add(surfG, {
-        kind: `membrane-${mode}`,
-        name: 'Cancer-cell surface membrane',
-        fill: tone('cancer').text,
-        gloss: isA ? 'Loaded HLA-C*08:02 is exported from inside the cell to display GADGVGKSA outside.' : 'Without a matching groove inside the cell, only normal self peptides reach the surface.',
-      });
-      return { grp, pepNode, outcomeG, arrowG, mutMhcNode };
+      F.caps(grp, 32, 148, 'Outside cell', { fill: INK.type2 });
+      F.text(grp, 1124, 180, 'Cancer cell surface', 'fk-name', { anchor: 'end', fill: tone('cancer').text });
+      F.text(grp, 1124, 200, isA ? 'mutant on display' : 'self peptides only', 'fk-gloss', { anchor: 'end', fill: shownFill, attrs: shownStyle });
+    } else {
+      const [x, y, anchor] = isC ? [164, 116, 'middle'] : [24, 172, 'start'];
+      F.text(grp, x, y, isC ? 'Outside · cancer cell surface' : 'Outside cell · cancer cell surface', 'fk-name', { anchor, fill: tone('cancer').text });
+      F.text(grp, x, y + (isC ? 18 : 20), isA ? 'mutant peptide on display' : 'self peptides only', 'fk-gloss', { anchor, fill: shownFill, attrs: shownStyle });
     }
-
-    if (isT) {
-      // Tablet (600×780): cytoplasm TOP (113..608), membrane horizontal at 608, MHC-I growing DOWNWARD into cream space
-      const memY = 608, s = 5.0, th = SYN.th * s;
-      el('rect', { x: fx(L.x0), y: railBot, width: fx(L.x1 - L.x0), height: memY - railBot, fill: cytoWash, class: 'fk-ground' }, grp);
-      F.membrane(grp, L.x0, L.x1, memY, th, F.membraneTone('cancer', isA ? 'subject' : 'context'));
-      const mxs = [96, 198, 300, 402, 504];
-      mxs.forEach((mx, idx) => {
-        const isMut = isA && idx === 2;
-        const m = F.mhc1(grp, {
-          x: mx, y: memY + th / 2, s, dir: 1, labels: false,
-          peptide: isMut ? 'foreign' : 'self',
-          emph: isMut ? 'subject' : 'context',
-        });
-        if (isMut) mutMhcNode = m.grp;
-      });
-
-      F.caps(grp, 24, 136, isA ? 'Inside cancer cell · Patient A' : isB ? 'Inside cancer cell · Patient B' : 'Inside cancer cell · Patient A’s grooves', { fill: INK.type });
-      F.text(grp, 24, 156, 'Up to six different class I grooves (three genes per parent)', 'fk-gloss', { fill: INK.type2 });
-
-      const gx = 300, gy = 250, u = 34;
-      const heroWrap = g(grp, isA ? { 'data-tt': 'groove-a' } : {});
-      const gt = ch06GrooveTop(heroWrap, { x: gx, y: gy, u, pockets: heroPockets, p3Left });
-      const pep = peptideTopAt(heroWrap, { u, anchors, anchorIdx, face: 'TST', role: 'hot' });
-      pepNode = pep.grp;
-      if (isA) pep.grp.setAttribute('transform', `translate(${gx} ${gy})`);
-      else {
-        pep.shades.forEach((ss) => ss.setAttribute('display', 'none'));
-        pep.grp.setAttribute('transform', `translate(${gx + (isNoHold ? 7 : -7)} ${gy - 15}) rotate(${isNoHold ? 8 : -8})`);
-      }
-      outcomeG = g(grp);
-      const bx = gt.at.box.x1 + 14, by = gt.at.box.y0 + 16;
-      el('circle', { cx: fx(bx), cy: fx(by), r: 11, fill: isA ? ROLE.go.lit : ROLE.brake.lit }, outcomeG);
-      verdictMark(outcomeG, { x: bx, y: by, kind: isA ? 'yes' : 'no', s: 10.5, color: INK.white, w: 2 });
-      F.text(grp, gx, gt.at.box.y0 - 15, isA ? 'GADGVGKSA fits HLA-C*08:02' : isB ? 'GADGVGKSA cannot seat' : 'Mutant peptide cannot seat', 'fk-name', { anchor: 'middle', fill: isA ? ROLE.hot.text : ROLE.brake.text });
-      F.text(grp, gx, gt.at.box.y1 + 22, isA ? 'Position 3 (D) and 9 (A) anchors fit matching pockets' : isB ? 'Position 3 triangle anchor overhangs the round pocket' : 'Triangle anchor overhangs the round pocket', 'fk-gloss', { anchor: 'middle', fill: INK.type2 });
-      names.add(heroWrap, { kind: `hero-groove-${mode}`, name: isA ? 'HLA-C*08:02 groove' : 'Mismatched class I groove', fill: isA ? ROLE.hot.text : INK.type, gloss: isA ? 'Anchors GADGVGKSA at position 3 (aspartic acid, D) and position 9 (alanine, A) between coiled α-helix walls.' : 'Anchor shape overhangs the pocket; peptide cannot seat.' });
-
-      const cxs = [126, 286, 446], cys = [384, 462];
-      const miniWrap = g(grp);
-      grooves.forEach((pk, i) => {
-        const col = i % 3, row = Math.floor(i / 3);
-        const isHit = isA && i === 5;
-        const isZF = (isB && i === 1) || (isNoHold && i === 0);
-        const mini = grooveMini(miniWrap, { x: cxs[col], y: cys[row], w: 112, h: 40, pockets: pk, status: isHit ? 'yes' : 'no', highlight: isHit, label: isHit ? 'HLA-C*08:02' : null });
-        if (isZF) zoomRing(miniWrap, { x: cxs[col], y: cys[row], w: 120, h: 48, mark: mini.mark });
-      });
-      F.text(miniWrap, 524, cys[0] + 4, 'Parent 1', 'fk-gloss', { fill: INK.type2 });
-      F.text(miniWrap, 524, cys[1] + 4, 'Parent 2', 'fk-gloss', { fill: INK.type2 });
-      names.add(miniWrap, { kind: `grooves-6-${mode}`, name: 'Inherited class I grooves', fill: INK.type, gloss: 'Three genes (HLA-A, -B, -C) from each parent give up to six grooves.' });
-
-      arrowG = g(grp);
-      if (isA) {
-        F.arrow(arrowG, [[300, 522], [300, memY - th / 2 - 8]], { color: ROLE.go.lit, w: 2.4, head: 8, solidHead: true });
-        F.text(arrowG, 316, 560, 'Carried to surface', 'fk-name', { fill: ROLE.go.text });
-      } else {
-        el('line', { x1: 300, y1: 522, x2: 300, y2: 570, stroke: INK.lead, 'stroke-width': 1.8, 'stroke-dasharray': '5 4' }, arrowG);
-        blockMark(arrowG, { x: 300, y: 564, ang: 90, len: 20, bar: 24 });
-        F.text(arrowG, 322, 562, 'Not displayed', 'fk-name', { fill: ROLE.brake.text });
-      }
-
-      F.text(grp, 300, 718, 'Outside cell · cancer cell surface', 'fk-name', { anchor: 'middle', fill: tone('cancer').text });
-      F.text(grp, 300, 740, isA ? 'mutant peptide on display' : 'self peptides only', 'fk-gloss', { anchor: 'middle', fill: isA ? ROLE.hot.text : INK.type2 });
-      return { grp, pepNode, outcomeG, arrowG, mutMhcNode };
-    }
-
-    // Compact (328×740): cytoplasm TOP (95..580), membrane at 580, MHC-I growing DOWNWARD into cream space
-    const memY = 580, s = 4.6, th = SYN.th * s;
-    el('rect', { x: fx(L.x0), y: railBot, width: fx(L.x1 - L.x0), height: memY - railBot, fill: cytoWash, class: 'fk-ground' }, grp);
-    F.membrane(grp, L.x0, L.x1, memY, th, F.membraneTone('cancer', isA ? 'subject' : 'context'));
-    [44, 104, 164, 224, 284].forEach((mx, idx) => {
-      const isMut = isA && idx === 2;
-      const m = F.mhc1(grp, {
-        x: mx, y: memY + th / 2, s, dir: 1, labels: false,
-        peptide: isMut ? 'foreign' : 'self',
-        emph: isMut ? 'subject' : 'context',
-      });
-      if (isMut) mutMhcNode = m.grp;
+    if (isD) names.add(surfG, {
+      kind: `membrane-${mode}`, name: 'Cancer-cell surface membrane', fill: tone('cancer').text,
+      gloss: isA ? 'Loaded HLA-C*08:02 is exported from inside the cell to display GADGVGKSA outside.' : 'Without a matching groove inside the cell, only normal self peptides reach the surface.',
     });
 
-    F.caps(grp, 16, 114, isA ? 'Inside cell · Patient A' : isB ? 'Inside cell · Patient B' : 'Inside cell · Patient A', { fill: INK.type });
+    F.caps(grp, ...G.cap, isC ? `Inside cell · Patient ${isB ? 'B' : 'A'}` : `Inside cancer cell · Patient ${isB ? 'B' : isA ? 'A' : 'A’s grooves'}`, { fill: INK.type });
+    if (isC) F.caps(grp, ...G.six, 'Up to 6 grooves (3 genes / parent)', { fill: INK.type2 });
+    else F.text(grp, ...G.six, 'Up to six different class I grooves (three genes per parent)', 'fk-gloss', { fill: INK.type2 });
 
-    const gx = 164, gy = 200, u = 25.5;
+    // the six, and which of them is drawn large
+    const miniWrap = g(grp), place = (i) => (G.byParent === 'cols' ? [G.cols[i < 3 ? 0 : 1], G.rows[i % 3]] : [G.cols[i % 3], G.rows[i < 3 ? 0 : 1]]), mark = isD ? 'left' : 'below';
+    const [tx, ty] = place(tried), box = { x0: gx - 5.3 * u, x1: gx + 5.3 * u, y0: gy - F.GROOVE.hh * u, y1: gy + F.GROOVE.hh * u };
+    if (isD) {
+      // from the tile to the large groove: between the tiles of the second column where it comes from the first
+      const y1 = gy + (isA ? 34 : -20), gap = isA ? ty : (G.rows[tried] + G.rows[tried + 1]) / 2, sx = tx + G.w / 2 + (isA ? 0 : 7), ex = box.x0 + 8;
+      const pts = isA ? [[sx, ty], [sx + 40, ty - 12], [ex - 26, y1 + 10], [ex, y1]] : [[sx - 4, ty + 14], [sx + 24, gap], [G.cols[1] + G.w / 2 + 10, gap], [ex, y1]];
+      el('path', { d: I.toD(I.spline(pts, false, 0.5), 1), fill: 'none', stroke: isA ? ROLE.go.lit : INK.lead, 'stroke-width': 1.5, 'stroke-dasharray': '4 3.5' }, miniWrap);
+    }
+    grooves.forEach((pk, i) => {
+      const [x, y] = place(i), hit = isA && i === tried;
+      tile(miniWrap, { x, y, w: G.w, h: G.h, pockets: pk, hit, verdict: hit && isC ? null : hit ? 'yes' : 'no', mark, r: G.r, gap: isD ? 7 : 9, seated: hit ? { anchors: FRAG_ANCHORS, role: 'pep', mutant: 2 } : null, third: hit });
+      if (!isA && i === tried) tileRing(miniWrap, { x, y, w: G.w, h: G.h });
+      if (hit) {
+        if (isD) F.text(miniWrap, x, y + G.h / 2 + 20, 'HLA-C*08:02', 'fk-gloss', { anchor: 'middle', fill: INK.type, attrs: bold(INK.type) });
+        else {
+          const vy = y + G.h / 2 + G.r + 9, vx = isC ? x - 47 : x;
+          if (isC) F.verdictDisc(miniWrap, { x: vx, y: vy, r: G.r + 0.5, kind: 'yes' });
+          F.text(miniWrap, vx + G.r + 5, vy + 5, 'HLA-C*08:02', 'fk-gloss', { anchor: 'start', fill: INK.type, attrs: bold(INK.type) });
+        }
+      }
+    });
+    if (isD) ['One parent’s 3', 'Other parent’s 3'].forEach((t, k) => F.text(miniWrap, G.cols[k], 613, t, 'fk-gloss', { anchor: 'middle', fill: INK.type2 }));
+    else if (!isC) ['Parent 1', 'Parent 2'].forEach((t, k) => F.text(miniWrap, 490, G.rows[k] + 5, t, 'fk-gloss', { fill: INK.type2 }));
+    names.add(miniWrap, {
+      kind: `grooves-6-${mode}`, name: !isD ? 'Inherited class I grooves' : isB ? 'Patient B’s inherited class I grooves' : 'Patient A’s inherited class I grooves', fill: INK.type,
+      gloss: per(L, 'Three class I genes (HLA-A, -B, -C) inherited from each parent give up to six different peptide-binding grooves.', 'Three genes (HLA-A, -B, -C) from each parent give up to six grooves.', 'Up to six grooves (three genes from each parent).'),
+    });
+
+    // the large groove, and the peptide in it or lying over it
     const heroWrap = g(grp, isA ? { 'data-tt': 'groove-a' } : {});
-    const gt = ch06GrooveTop(heroWrap, { x: gx, y: gy, u, pockets: heroPockets, p3Left });
-    const pep = peptideTopAt(heroWrap, { u, anchors, anchorIdx, face: 'TST', role: 'hot' });
-    pepNode = pep.grp;
+    const gt = groove(heroWrap, { x: gx, y: gy, u, pockets: heroPockets, first });
+    const pep = F.peptideTop(heroWrap, { u, anchors, face: 'TST', role: 'pep', anchorAt, mutant: isNoHold ? 5 : 3, seated: isA });
+    if (!isNoHold && u > 34) peptideCodes(pep, { u, letters: FRAG, anchorAt, mutant: 3, all: isD });
     if (isA) pep.grp.setAttribute('transform', `translate(${gx} ${gy})`);
     else {
-      pep.shades.forEach((ss) => ss.setAttribute('display', 'none'));
-      pep.grp.setAttribute('transform', `translate(${gx + (isNoHold ? 5 : -5)} ${gy - 12}) rotate(${isNoHold ? 8 : -8})`);
+      pep.shades.forEach((q) => q.setAttribute('display', 'none'));
+      const side = isNoHold ? 1 : -1;
+      pep.grp.setAttribute('transform', `translate(${fx(gx + side * 0.2 * u)} ${fx(gy - (isNoHold ? 0.3 : 0.44) * u)}) rotate(${side * (isNoHold ? 7.5 : 8)})`);
     }
-    outcomeG = g(grp);
-    el('circle', { cx: fx(gt.at.box.x1 - 4), cy: fx(gt.at.box.y0 - 2), r: 10, fill: isA ? ROLE.go.lit : ROLE.brake.lit }, outcomeG);
-    verdictMark(outcomeG, { x: gt.at.box.x1 - 4, y: gt.at.box.y0 - 2, kind: isA ? 'yes' : 'no', s: 10, color: INK.white, w: 2 });
-
-    F.text(grp, gx, gt.at.box.y0 - 15, isA ? 'GADGVGKSA in HLA-C*08:02' : isB ? 'GADGVGKSA cannot seat' : 'Mutant peptide cannot seat', 'fk-name', { anchor: 'middle', fill: isA ? ROLE.hot.text : ROLE.brake.text });
-    F.text(grp, gx, gt.at.box.y1 + 20, isA ? 'Positions 3 (D) and 9 (A) fit' : 'Triangle overhangs round pocket', 'fk-gloss', { anchor: 'middle', fill: INK.type2 });
-    names.add(heroWrap, { kind: `hero-groove-${mode}`, name: isA ? 'HLA-C*08:02 groove' : 'Mismatched groove', fill: isA ? ROLE.hot.text : INK.type, gloss: isA ? 'Anchors GADGVGKSA at position 3 (D) and position 9 (A).' : 'Anchor shape cannot enter the pocket.' });
-
-    F.caps(grp, 16, 298, 'Up to 6 grooves (3 genes / parent)', { fill: INK.type2 });
-    const cxs = [62, 164, 266], cys = [334, 404];
-    const miniWrap = g(grp);
-    grooves.forEach((pk, i) => {
-      const col = i % 3, row = Math.floor(i / 3);
-      const isHit = isA && i === 5;
-      const isZF = (isB && i === 1) || (isNoHold && i === 0);
-      const mini = grooveMini(miniWrap, { x: cxs[col], y: cys[row], w: 86, h: 36, pockets: pk, status: isHit ? 'yes' : 'no', highlight: isHit, label: isHit ? 'HLA-C*08:02' : null });
-      if (isZF) zoomRing(miniWrap, { x: cxs[col], y: cys[row], w: 94, h: 44, sw: 1.4, dash: '3 3', mark: mini.mark });
+    names.add(heroWrap, {
+      kind: `hero-groove-${mode}`,
+      name: isA ? (isD ? 'HLA-C*08:02 groove with GADGVGKSA' : 'HLA-C*08:02 groove') : isD ? `Patient ${isB ? 'B' : 'A'} groove (mismatched)` : isC ? 'Mismatched groove' : 'Mismatched class I groove',
+      fill: isA ? ROLE.hot.text : INK.type,
+      // its card opens under it, clear of the way up to the surface
+      keepOut: () => [[0, 0, L.w, box.y0 - 10]],
+      gloss: F.wrap(!isD
+        ? (isA ? per(L, '', 'Anchors GADGVGKSA at position 3 (aspartic acid, D) and position 9 (alanine, A) between coiled α-helix walls.', 'Anchors GADGVGKSA at position 3 (D) and position 9 (A).')
+          : per(L, '', 'Anchor shape overhangs the pocket; peptide cannot seat.', 'Anchor shape cannot enter the pocket.'))
+        : isA
+        ? 'Two coiled α-helix walls over a β-sheet floor. While many class I alleles anchor a peptide at positions 2 and 9, HLA-C*08:02 anchors GADGVGKSA at position 3 (aspartic acid, D) and position 9 (alanine, A).'
+        : isB
+        ? 'Patient B lacks HLA-C*08:02. The triangle anchor at position 3 (aspartic acid, D) cannot seat in the round pocket, so the peptide is released inside the cell.'
+        : 'A mutant peptide from another gene whose anchors fit none of Patient A’s class I grooves (up to six in all).', isC ? 32 : 62),
     });
-    names.add(miniWrap, { kind: `grooves-6-${mode}`, name: 'Inherited class I grooves', fill: INK.type, gloss: 'Up to six grooves (three genes from each parent).' });
+    const headFill = isA ? ROLE.hot.text : ROLE.brake.text;
+    F.text(grp, gx, box.y1 + G.title + 4, isA ? (isC ? 'GADGVGKSA in HLA-C*08:02' : 'GADGVGKSA fits HLA-C*08:02') : isB ? 'GADGVGKSA cannot seat' : 'Mutant peptide cannot seat', 'fk-name', { anchor: 'middle', fill: headFill });
+    F.text(grp, gx, box.y1 + G.title + 24, isC ? (isA ? 'Positions 3 (D) and 9 (A) fit' : 'Triangle overhangs round pocket')
+      : isA ? (isD ? 'Position 3 (D) triangle and position 9 (A) square fit the pockets' : 'Position 3 (D) and 9 (A) anchors fit matching pockets')
+      : isB ? 'Position 3 triangle anchor overhangs the round pocket' : 'Triangle anchor overhangs the round pocket', 'fk-gloss', { anchor: 'middle', fill: INK.type2 });
+    if (isD) F.label(grp, { x: box.x1 + 24, y: isB ? box.y1 - 12 : box.y0 - 8, name: 'α-helix wall', fill: INK.type2, to: gt.at.wall(9.2, isB ? 1 : -1) });   // (at the end of the helix that the peptide leaves clear)
 
-    arrowG = g(grp);
-    if (isA) {
-      F.arrow(arrowG, [[164, 472], [164, memY - th / 2 - 8]], { color: ROLE.go.lit, w: 2.2, head: 7, solidHead: true });
-      F.text(arrowG, 178, 524, 'Carried to surface', 'fk-gloss', { fill: ROLE.go.text, attrs: { style: `fill:${ROLE.go.text};font-weight:650` } });
-    } else {
-      el('line', { x1: 164, y1: 472, x2: 164, y2: 534, stroke: INK.lead, 'stroke-width': 1.8, 'stroke-dasharray': '4 4' }, arrowG);
-      blockMark(arrowG, { x: 164, y: 530, ang: 90, len: 18, bar: 22 });
-      F.text(arrowG, 184, 526, 'Not displayed', 'fk-gloss', { fill: ROLE.brake.text, attrs: { style: `fill:${ROLE.brake.text};font-weight:650` } });
+    const outcomeG = g(grp);
+    // (clear of the ring that a card draws round the groove: beside it, on a phone over its corner)
+    F.verdictDisc(outcomeG, { x: box.x1 + (isD ? 22 : isC ? -8 : 24), y: isC ? box.y0 - 22 : gy + 6, r: G.disc, kind: isA ? 'yes' : 'no' });
+
+    // up to the surface, or stopped on the way
+    const arrowG = g(grp), [a0, a1] = [G.arrow[0], inner + 9], mid = (a0 + a1) / 2 + (isC ? 14 : 5);
+    if (isA) F.arrow(arrowG, [[ax, a0], [ax, a1]], { color: ROLE.go.lit, w: 2.8, head: 9, solidHead: true });
+    else {
+      const stop = a0 - (a0 - a1) * 0.62;
+      el('line', { x1: ax, y1: a0, x2: ax, y2: fx(stop + 14), stroke: INK.lead, 'stroke-width': 1.9, 'stroke-dasharray': '5 4' }, arrowG);
+      F.blockMark(arrowG, { x: ax, y: stop, ang: -90, stem: 16, bar: 28 });
     }
-
-    F.text(grp, 164, 686, 'Outside · cancer cell surface', 'fk-name', { anchor: 'middle', fill: tone('cancer').text });
-    F.text(grp, 164, 708, isA ? 'mutant peptide on display' : 'self peptides only', 'fk-gloss', { anchor: 'middle', fill: isA ? ROLE.hot.text : INK.type2 });
-    return { grp, pepNode, outcomeG, arrowG, mutMhcNode };
+    F.text(arrowG, ax + (isC ? -1 : 1) * (isA ? 16 : 24), mid, isA ? 'Carried to surface' : 'Not displayed', isC ? 'fk-gloss' : 'fk-name', { anchor: isC ? 'end' : 'start', fill: isA ? ROLE.go.text : ROLE.brake.text, attrs: isC ? bold(isA ? ROLE.go.text : ROLE.brake.text) : {} });
+    return { grp, pepNode: pep.grp, outcomeG, arrowG, mutMhcNode };
   }
 
-  /** Step 5: Healthy cell ignored -> Killer T cell docks on Cancer cell + LARGE molecular loupe. */
+  /** Step 5: a T cell passes a healthy cell's self peptides and docks on the cancer cell; the pair that closes, in a lens. */
   function drawStep5(p, L) {
-    const grp = g(p);
-    const nm = L.name;
-    const isD = nm === 'desktop', isT = nm === 'tablet';
-    const xPad = isD ? 32 : isT ? 24 : 16;
-    const yK = isD ? 148 : isT ? 140 : 114;
+    const grp = g(p), nm = L.name, isD = nm === 'desktop', isC = nm === 'compact';
+    const G = {
+      desktop: { yCap: 148, healthy: [150, 474, 62], pass: [150, 319, 42], cancer: [430, 488, 82], killer: 61, offs: [-39, -11, 21], pin: [10, 4.6], cup: 7, neo: 5.2, gap: 22, ring: 18, lens: [792, 398, 188], s: 11.6, chip: [58, 10.5], self: -92 },
+      tablet: { yCap: 140, healthy: [334, 242, 42], pass: [212, 234, 31], cancer: [122, 519, 61], killer: 48, offs: [-31, -9, 17], pin: [9, 4], cup: 5.6, neo: 4.2, gap: 17.5, ring: 14, lens: [402, 459, 142], s: 8.8, chip: [36, 8.4], self: -70, badges: [[92, -134], [98, -14], [98, 30]] },
+      compact: { yCap: 114, healthy: [180, 204, 28], pass: [96, 206, 21], cancer: [56, 419, 37], killer: 30, offs: [-19, -5, 11], pin: [7, 3.2], cup: 3.9, neo: 2.9, gap: 12.5, ring: 10, lens: [212, 385, 102], s: 6.3, chip: [28.5, 7.4], self: -50, badges: [[70, -98], [73, -12], [73, 22]] },
+    }[nm], hot = tone('cd8');
+    F.caps(grp, pad(L), G.yCap, isC ? 'At the cell surface' : 'At the cell surface · Patient A', { fill: INK.type2 });
+    const under = (x, y, a, b, fill, fillB = INK.type2, w = null) => { F.text(grp, x, y, a, 'fk-name', { anchor: 'middle', fill }); F.text(grp, x, y + 18, b, 'fk-gloss', { anchor: 'middle', fill: fillB, attrs: w ? bold(fillB, w) : {} }); };
 
-    F.caps(grp, xPad, yK, isD || isT ? 'At the cell surface · Patient A' : 'At the cell surface', { fill: INK.type2 });
-
-    // Cell positions per layout
-    const hx = isD ? 152 : isT ? 132 : 74;
-    const hy = isD ? 482 : isT ? 350 : 254;
-    const hr = isD ? 62 : isT ? 48 : 34;
-    const kx = isD ? 432 : isT ? 464 : 254;
-    const ky = isD ? 486 : isT ? 352 : 256;
-    const kr = isD ? 68 : isT ? 52 : 36;
-    const tr = isD ? 46 : isT ? 36 : 24;
-    const ty = ky - kr - tr - (isD ? 34 : isT ? 24 : 18);
-
-    // Healthy cell (context, self peptides only — Ruling 1)
+    // the healthy cell, its peptides all self, and the T cell that goes by
+    const [hx, hy, hr] = G.healthy, [tx, ty, tr] = G.pass, [cx, cy, cr] = G.cancer, kr = G.killer;
     const hc = F.healthyCell(grp, { x: hx, y: hy, r: hr, emph: 'context', seed: 5 });
-    [-116, -90, -64].forEach((deg) => {
-      const [px, py, ang] = hc.edge(deg);
-      F.mhcPin(grp, { x: px, y: py, ang, len: isD ? 10 : 8, r: isD ? 4.4 : 3.6, role: 'pep' });
-    });
-    F.text(grp, hx, hy + hr + 24, 'Healthy cell', 'fk-name', { anchor: 'middle', fill: INK.type2 });
-    F.text(grp, hx, hy + hr + 42, 'self peptides', 'fk-gloss', { anchor: 'middle', fill: INK.type2 });
+    for (const deg of isC ? [-128, -84, -40, 20, 150] : [-124, -93, -58, 8, 62, 128, 178]) { const [x, y, ang] = hc.edge(deg); F.mhcPin(grp, { x, y, ang, len: G.pin[0], r: G.pin[1], role: 'pep', emph: 'context' }); }
+    if (isD) under(hx, hy + hr + 34, 'Healthy cell', 'self peptides', INK.type2);
+    else { const x = hx + hr + G.pin[0] + 2 * G.pin[1] + 4; F.text(grp, x, hy - 2, 'Healthy cell', 'fk-name', { fill: INK.type2 }); F.text(grp, x, hy + 16, 'self peptides', 'fk-gloss', { fill: INK.type2 }); }
     names.add(hc.grp, { kind: 'healthy-cell', name: 'Healthy cell', fill: INK.type2, gloss: 'Displays normal self peptides (normal KRAS barely binds HLA-C*08:02). T cells tolerant of self pass by.' });
 
-    // Passing T cell ghost (Judge Flaw B-2: visibly darkened context T cell + clear labelled trajectory arrow!)
-    const passG = g(grp);
-    const gxT = hx, gyT = ty + (isD ? 6 : 4);
-    const grT = isD ? 36 : isT ? 30 : 23;
-    const ghost = F.killerT(passG, { x: gxT, y: gyT, r: grT, state: 'activated', polarity: 8, emph: 'context', opacity: 0.78, granules: false });
-    // Dashed trajectory curve with arrowhead
-    const pStart = [gxT + grT + 10, gyT - 4];
-    const pEnd = [kx - tr - (isD ? 16 : isT ? 14 : 10), ty - 6];
-    const pCtrl = [(pStart[0] + pEnd[0]) / 2, Math.min(pStart[1], pEnd[1]) - (isD ? 42 : 30)];
-    el('path', {
-      d: `M${fx(pStart[0])},${fx(pStart[1])}Q${fx(pCtrl[0])},${fx(pCtrl[1])} ${fx(pEnd[0])},${fx(pEnd[1])}`,
-      fill: 'none', stroke: tone('cd8').line, 'stroke-width': 2, 'stroke-dasharray': '5 4', opacity: 0.85,
-    }, passG);
-    // Arrowhead at end of curve
-    const headAng = Math.atan2(pEnd[1] - pCtrl[1], pEnd[0] - pCtrl[0]) * (180 / Math.PI);
-    const ha1 = polar(pEnd[0], pEnd[1], 8, headAng + 150);
-    const ha2 = polar(pEnd[0], pEnd[1], 8, headAng - 150);
-    el('path', {
-      d: `M${fx(ha1[0])},${fx(ha1[1])}L${fx(pEnd[0])},${fx(pEnd[1])}L${fx(ha2[0])},${fx(ha2[1])}Z`,
-      fill: tone('cd8').line, opacity: 0.88,
-    }, passG);
-    // Label the passing ghost cleanly above it (Flaw B-2)
-    F.text(passG, gxT, gyT - grT - (isD ? 32 : 24), 'Passing T cell', 'fk-gloss', {
-      anchor: 'middle', fill: tone('cd8').text,
-      attrs: { style: `fill:${tone('cd8').text};font-weight:600` },
-    });
-    F.text(passG, gxT, gyT - grT - (isD ? 14 : 8), 'ignores self', 'fk-gloss', { anchor: 'middle', fill: INK.type2 });
-    names.add(ghost.grp, { kind: 'passing-tcell', name: 'Passing killer T cell', fill: tone('cd8').text, gloss: 'Contacts healthy self peptides without triggering activation, then moves on.' });
-
-    // Cancer cell (subject, deep plum)
-    const kc = F.cancerCell(grp, { x: kx, y: ky, r: kr, emph: 'subject', seed: 6 });
-    let mutPin = null;
-    [-118, -90, -62].forEach((deg, idx) => {
-      const [px, py, ang] = kc.edge(deg);
-      const pin = F.mhcPin(grp, { x: px, y: py, ang, len: isD ? 11 : 9, r: idx === 1 ? (isD ? 5.2 : 4.4) : (isD ? 4.4 : 3.6), role: idx === 1 ? 'hot' : 'pep' });
-      if (idx === 1) mutPin = pin;
-    });
-    const kcLabX = isD ? kx : isT ? kx + 8 : 196;
-    const kcLabY = isD || isT ? ky + kr + 24 : ky + kr + 24;
-    F.text(grp, kcLabX, kcLabY, 'Cancer cell', 'fk-name', { anchor: 'middle', fill: tone('cancer').text });
-    F.text(grp, kcLabX, kcLabY + 18, isD || isT ? 'displays GADGVGKSA' : 'GADGVGKSA', 'fk-gloss', {
-      anchor: 'middle', fill: ROLE.hot.text, attrs: { style: `fill:${ROLE.hot.text};font-weight:600` },
-    });
+    // the cancer cell, and the killer T cell docked flat on it: of the three molecules in the contact one carries the mutant
+    // peptide, and a receptor is closed on it; it is the lens's, near enough to the contact's end for its two lines to run
+    // out over open ground
+    const pairG = g(grp), D = F.dock(pairG, {
+      a: { draw: F.killerT, r: kr, state: 'activated', emph: 'subject', seed: 7 }, b: { draw: F.cancerCell, x: cx, y: cy, r: cr, emph: 'subject', seed: 6 },
+      ang: -90, gap: G.gap, press: 0.17,
+      pairs: G.offs.map((off, i) => (i === 2 ? { a: { pin: 'tcr', cup: G.cup }, b: { pin: 'neo', r: G.neo }, off } : { a: null, b: { pin: 'mhc', r: G.pin[1], len: G.pin[0] * 0.55 }, off })),
+    }), tc = D.a, kc = D.b, at = D.pairs[D.pairs.length - 1].at, kx = tc.x, ky = tc.y;
+    const receptors = (q, cell, degs, len, cup, emph) => { for (const deg of degs) { const [x, y, ang] = cell.edge(deg); F.tcrPin(q, { x, y, ang, len, cup, emph }); } };
+    receptors(D.lifted, tc, isD ? [-139, -52, -16, 163] : isC ? [-140, 172] : [-138, -84, 170], G.cup * 1.5, G.cup * 0.78, 'subject');
+    for (const deg of isD ? [-26, 18, 74, 132, 176] : isC ? [14, 66, 118, 172] : [14, 62, 108, 150, 190]) { const [x, y, ang] = kc.edge(deg); F.mhcPin(pairG, { x, y, ang, len: G.pin[0], r: G.pin[1], role: 'pep' }); }
+    under(cx, cy + cr + (isC ? 31 : 36), 'Cancer cell', isC ? 'GADGVGKSA' : 'displays GADGVGKSA', tone('cancer').text, ROLE.hot.text, 600);
     names.add(kc.grp, { kind: 'cancer-cell-s5', name: 'Cancer cell', fill: tone('cancer').text, gloss: 'Displays the mutant KRAS peptide GADGVGKSA on HLA-C*08:02 alongside self peptides.' });
+    const dockG = g(grp), lby = ky - kr - (isC ? 35 : isD ? 47 : 54);
+    dockG.append(D.lifted);
+    F.text(dockG, isC ? 14 : kx, lby, 'Killer T cell', 'fk-name', { anchor: isC ? 'start' : 'middle', fill: hot.text });
+    F.text(dockG, isC ? 14 : kx, lby + (isC ? 16 : 18), isC ? 'stops at target' : 'stops at mutant peptide', 'fk-gloss', { anchor: isC ? 'start' : 'middle', fill: INK.type2 });
+    names.add(tc.grp, { kind: 'killer-tcell', name: 'Activated killer T cell (CD8)', fill: hot.text, gloss: 'Carries a T-cell receptor specific for GADGVGKSA on HLA-C*08:02. Hurdle 5 also requires this clone to be primed.' });
 
-    // Docked activated killer T cell (subject)
-    const dockG = g(grp);
-    const tc = F.killerT(dockG, { x: kx, y: ty, r: tr, state: 'activated', polarity: 90, emph: 'subject' });
-    const [tpx, tpy, tang] = tc.edge(90);
-    const tcrLen = Math.max(7, (mutPin.head[1] - tpy) - 6);
-    F.tcrPin(dockG, { x: tpx, y: tpy, ang: tang, len: tcrLen, cup: isD ? 6 : 5 });
-    const recCell = F.recognition(dockG, { x: mutPin.head[0], y: mutPin.head[1] - 2, r: isD ? 16 : 13, line: 'cd8', lw: 2, chipR: isD ? 10 : 8.5, ang: -22, gap: 5 });
+    // the T cell that goes by, and its way on
+    const passG = g(grp), ghost = F.killerT(passG, { x: tx, y: ty, r: tr, state: 'activated', polarity: isD ? 8 : 70, emph: 'context', seed: 3 });
+    receptors(passG, ghost, isD ? [-150, -36, 62, 146] : isC ? [-152, 168] : [-146, -26, 172], G.cup * 1.2, G.cup * 0.6, 'context');
+    const [S0, mid, S1] = isD ? [[tx + tr * 1.2 + 10, ty - 6], [(tx + kx) / 2 + 6, ty - 40], [kx - kr - 18, ky - 22]] : [[tx + 6, ty + tr + 9], isC ? [kx + kr + 74, ky - 62] : [kx + kr + 104, ky - 60], [kx + kr * 0.86 + 7, ky - kr * 0.62 - 5]];
+    const way = F.arrow(passG, [S0, mid, S1], { color: hot.line, w: 2, head: 8, solidHead: true });
+    way.shaft.setAttribute('d', `M${fx(S0[0])},${fx(S0[1])}Q${fx(mid[0])},${fx(mid[1])} ${fx(S1[0])},${fx(S1[1])}`);
+    way.shaft.setAttribute('stroke-dasharray', '5 5');
+    F.text(passG, tx, isD ? lby : ty - tr - (isC ? 32 : 36), 'Passing T cell', 'fk-gloss', { anchor: 'middle', fill: hot.text, attrs: bold(hot.text, 600) });
+    F.text(passG, tx, isD ? lby + 18 : ty - tr - (isC ? 16 : 19), 'ignores self', 'fk-gloss', { anchor: 'middle', fill: INK.type2 });
+    names.add(ghost.grp, { kind: 'passing-tcell', name: 'Passing killer T cell', fill: hot.text, gloss: 'Contacts healthy self peptides without triggering activation, then moves on.' });
 
-    const tLabY = ty - tr * 1.44 - (isD ? 16 : 12);
-    F.text(dockG, kx, tLabY - (isD ? 18 : 15), 'Killer T cell', 'fk-name', { anchor: 'middle', fill: tone('cd8').text });
-    F.text(dockG, kx, tLabY, isD || isT ? 'stops at mutant peptide' : 'stops at target', 'fk-gloss', { anchor: 'middle', fill: INK.type2 });
-    names.add(tc.grp, { kind: 'killer-tcell', name: 'Activated killer T cell (CD8)', fill: tone('cd8').text, gloss: 'Carries a T-cell receptor specific for GADGVGKSA on HLA-C*08:02. Hurdle 5 also requires this clone to be primed.' });
-
-    // LARGE Molecular Loupe (MUST-FIX #1 + Judge Flaw B-3: ~1.4x larger scale, centered mhc1, NO raised residue, NO unexplained small blue ring!)
-    const lcx = isD ? 792 : isT ? 160 : 136;
-    const lcy = isD ? 378 : isT ? 598 : 464;
-    const lr = isD ? 162 : isT ? 126 : 90;
-    const s = isD ? 11.2 : isT ? 8.8 : 6.3;
-
-    const lp = F.loupe(grp, {
-      cx: lcx, cy: lcy, r: lr,
-      from: { x: mutPin.head[0], y: mutPin.head[1] - 2, r: isD ? 22 : 16 },
-      k: 1, layout: nm,
-    });
-    const I = lp.inner;
-    const B = F.synapseBands(s);
-    const dy = isD ? 6 : 5; // slight downward shift gives CD3ζ tails and '+' chip generous upper-cytoplasm room
-    const yT = B.yT + dy, yB = B.yB + dy, yTf = B.yTf + dy, yBf = B.yBf + dy;
-
-    el('rect', { x: -lr, y: -lr, width: 2 * lr, height: lr + yT, fill: tone('cd8', 'context').wash }, I);
-    el('rect', { x: -lr, y: yB, width: 2 * lr, height: lr - yB, fill: tone('cancer', 'context').wash }, I);
-    F.membrane(I, -lr - 8, lr + 8, yT, B.th, F.membraneTone('cd8', 'subject'));
-    F.membrane(I, -lr - 8, lr + 8, yB, B.th, F.membraneTone('cancer', 'subject'));
-
-    // MUST-FIX #1: center mhc1 at x=0 under tcr, peptide: 'foreign' (no raised P3-Asp!)
-    const mhc = F.mhc1(I, { x: 0, y: yBf, s, dir: -1, peptide: 'foreign', labels: false });
-    const tcr = F.tcr(I, { x: 0, y: yTf, s, dir: 1, cd3: true, labels: false });
-    const chipX = isD ? 54 : isT ? 46 : 36;
-    const chipY = yT - B.th / 2 - (isD ? 19 : isT ? 16 : 13);
-    const plusChip = F.chip(I, { x: chipX, y: chipY, r: isD ? 12 : isT ? 10.5 : 9, sign: 1, state: 'on' });
-
+    // the lens
+    const [lcx, lcy, lr] = G.lens, s = G.s, lp = F.loupe(grp, { cx: lcx, cy: lcy, r: lr, k: 1, layout: nm }), I0 = lp.inner, srcG = g(lp.grp);
+    lp.grp.prepend(srcG);
+    // its source is ringed on the contact; the two lines leave from the ring's side, where the cells part, over open ground
+    F.sourceRing(srcG, { x: at[0] + G.ring, y: at[1], to: { cx: lcx, cy: lcy, r: lr }, ring: false });
+    F.sourceRing(srcG, { x: at[0], y: at[1], r: G.ring });
+    const B = F.contactGround(I0, { box: [-lr, -lr, lr, lr], s, top: 'cd8', bottom: 'cancer', y: isD ? 5 : 4, round: lr, wave: { amp: isC ? 1.5 : 3, length: lr * 2.4, phase: 0.6 } });
+    // beside the pair a molecule that shows a peptide of the cell's own: no receptor takes it
+    const own = B.foot('bottom', G.self), selfG = g(I0);
+    onDisplay(g(selfG, { transform: `rotate(-5 ${fx(own.x)} ${fx(own.y)})` }), { ...own, s, emph: 'context' });
+    // the receptor stands over residues 5 to 8, its two long loops down on either side of them
+    const mhc = onDisplay(I0, { ...B.foot('bottom', 0), s, mutant: true }), tcr = F.tcr(I0, { ...B.foot('top', 0.6 * s), s, cd3: true, labels: false });
+    const [chipX, cr2] = G.chip, chipY = B.yT - B.th / 2 - (isC ? 10 : 15), plusChip = F.chip(I0, { x: chipX, y: chipY, r: cr2, sign: 1, state: 'on' });
     tcr.grp.setAttribute('data-tt', 'tcr-loupe');
-    names.add(tcr.grp, { kind: 'tcr-loupe', name: 'T-cell receptor (TCR + CD3)', fill: tone('cd8').text, gloss: 'Its binding loops contact the displayed peptide–HLA surface (peptide positions 5 to 8 and the groove’s two α-helix walls).' });
-    names.add(mhc.grp, { kind: 'mhc-loupe', name: 'GADGVGKSA on HLA-C*08:02', fill: ROLE.hot.text, gloss: 'Aspartic acid (D) at position 3 anchors down into a pocket in the groove floor, stabilizing display of a peptide–HLA surface that looks new to T cells.' });
-    names.add(plusChip.grp, { kind: 'signal-chip', name: 'Activating signal (+)', fill: ROLE.go.text, gloss: 'TCR binding triggers an activating signal inside the T cell.' });
+    // a card about something in the lens opens clear of the lens, its labels, the two cells and the note: over the lens;
+    // under the key, right of the note; on a phone beside the key
+    const keyY = isC ? 536 : 670, keyStep = 42;
+    const clear = { rail: railBottom(L), keepOut: () => (isD ? [[0, lcy - lr - 3, L.w, L.h], [0, 0, 286, L.h]] : [[0, 0, L.w, isC ? lcy + lr : keyY + 22]]) };
+    const beside = (...two) => (isD ? {} : { seat: isC ? { right: L.w - 6, top: lcy + lr + 14, two } : { right: L.w - 6 } });
+    const say = (t, n = 62, nB = 64) => F.wrap(t, isC ? 22 : isD ? n : nB);
+    names.add(tcr.grp, { ...clear, ...beside('T-cell receptor', '(TCR + CD3)'), kind: 'tcr-loupe', name: 'T-cell receptor (TCR + CD3)', fill: hot.text, gloss: say('Its binding loops contact the displayed peptide–HLA surface (peptide positions 5 to 8 and the groove’s two α-helix walls).') });
+    names.add(selfG, { ...clear, ...beside('Self peptide', 'on MHC class I'), kind: 'self-loupe', name: 'Self peptide on MHC class I', fill: INK.type2, gloss: say('The cancer cell displays normal self peptides alongside the mutant one.', 48) });
+    names.add(mhc.grp, { ...clear, ...beside('GADGVGKSA', 'on HLA-C*08:02'), kind: 'mhc-loupe', name: 'GADGVGKSA on HLA-C*08:02', fill: ROLE.hot.text, gloss: say(isD ? 'Aspartic acid (D) at position 3 anchors down into a pocket in the groove floor. Normal KRAS barely binds here, so the surface looks new to T cells.' : 'Aspartic acid (D) at position 3 anchors in a pocket. Normal KRAS barely binds here, so this looks new to T cells.', 78, 60) });
+    if (isD) names.add(plusChip, { ...clear, kind: 'signal-chip', name: 'Activating signal (+)', fill: ROLE.go.text, gloss: say('TCR binding triggers an activating signal inside the T cell.') });
 
-    if (isD || isT) {
-      const labX = isD ? lcx + lr + 22 : 356;
-      // One measuring pass for the three blocks (F.labels draws them as three label() calls would)
-      F.labels([
-        [lp.labels, {
-          x: labX, y: lcy - (isD ? 108 : 84),
-          name: 'Recognized',
-          gloss: ['activating signal'],
-          fill: ROLE.go.text,
-          to: lp.map(chipX + 12, chipY),
-        }],
-        [lp.labels, {
-          x: labX, y: lcy - (isD ? 14 : 8),
-          name: 'T-cell receptor',
-          gloss: ['loops contact displayed', 'peptide–HLA surface'],
-          fill: tone('cd8').text,
-          to: lp.map(tcr.at.beta[0] + 12, tcr.at.beta[1]),
-        }],
-        [lp.labels, {
-          x: labX, y: lcy + (isD ? 82 : 68),
-          name: 'GADGVGKSA',
-          gloss: ['on HLA-C*08:02;', 'looks new vs self'],
-          fill: ROLE.hot.text,
-          to: lp.map(mhc.at.top[0] + 22, mhc.at.top[1] + 8),
-        }],
-      ]);
-      const noteY = isD ? lcy + lr + 34 : 758;
-      const noteX = isD ? lcx : 300;
-      F.text(grp, noteX, noteY, 'Hurdle 5 also requires a matching T cell to exist and be primed.', 'fk-gloss', {
-        anchor: 'middle', fill: INK.type2, attrs: { style: `fill:${INK.type2};font-style:italic` },
-      });
-    } else {
-      // Compact: numbered badges inside loupe + crisp compact key below (clear of bottom note)
-      lp.badge([chipX + 12, chipY], 1, { fill: ROLE.go.lit });
-      lp.badge([tcr.at.beta[0] + 12, tcr.at.beta[1]], 2, { fill: tone('cd8').line });
-      lp.badge([mhc.at.top[0] + 20, mhc.at.top[1] + 5], 3, { fill: ROLE.hot.lit });
-      F.key(grp, 16, 582, [
+    if (!isD) {
+      // numbered, each number tied to its part
+      const tie = (part, n, fill, [bx, by]) => { const dx = bx - part[0], dy = by - part[1], l = Math.hypot(dx, dy); F.leader(lp.labels, [lp.map(bx - (dx / l) * 9, by - (dy / l) * 9), lp.map(...part)], { dot: false }); lp.badge(part, n, { fill, off: [dx, dy] }); };
+      // (the plus's outside the lens; the other two clear of the ring that a card draws round the receptor)
+      const [b1, b2, b3] = G.badges, d1 = Math.hypot(b1[0] - chipX, b1[1] - chipY);
+      tie([chipX + ((b1[0] - chipX) / d1) * cr2, chipY + ((b1[1] - chipY) / d1) * cr2], 1, ROLE.go.lit, b1);
+      tie([tcr.at.beta[0] + 1.1 * s, tcr.at.beta[1]], 2, hot.line, b2);
+      tie([mhc.at.end[0] + 0.2 * s, mhc.at.end[1]], 3, ROLE.hot.lit, b3);
+      const rows = [
         { n: 1, fill: ROLE.go.lit, name: 'Recognized', gloss: 'activating signal' },
-        { n: 2, fill: tone('cd8').line, name: 'TCR', gloss: 'contacts displayed peptide–HLA' },
+        { n: 2, fill: hot.line, name: 'TCR', gloss: 'binds peptide–HLA' },
         { n: 3, fill: ROLE.hot.lit, name: 'GADGVGKSA', gloss: 'on HLA-C*08:02' },
-      ], { chars: 42, gap: 2 });
-      F.text(grp, 164, 728, 'Matching T cell must also exist and be primed.', 'fk-note', { anchor: 'middle', fill: INK.type2 });
+      ];
+      // (each row a label of its own. The second is short: on a phone the card stands beside it)
+      rows.forEach((q, i) => F.key(g(grp, { class: 'fk-label' }), isC ? 18 : [24, 212, 424][i], keyY + (isC ? i * keyStep : 0), [q], { chars: 42 }));
+      if (isC) F.text(grp, L.w / 2, 692, 'Matching T cell must also exist and be primed.', 'fk-note', { anchor: 'middle', fill: INK.type2 });
+      else F.lines(grp, 24, 727, ['Hurdle 5 also requires a matching', 'T cell to exist and be primed.'], 'fk-note', { fill: INK.type2 });
+    } else {
+      // one measuring pass for the three blocks
+      const x = lcx + lr + 17;
+      F.labels([
+        [lp.labels, { x, y: lcy - 112, name: 'Recognized', gloss: ['activating signal'], fill: ROLE.go.text, to: lp.map(chipX + cr2, chipY) }],
+        [lp.labels, { x, y: lcy - 18, name: 'T-cell receptor', gloss: ['loops contact displayed', 'peptide–HLA surface'], fill: hot.text, to: lp.map(tcr.at.beta[0] + 14, tcr.at.beta[1]) }],
+        [lp.labels, { x, y: lcy + 84, name: 'GADGVGKSA', gloss: ['on HLA-C*08:02; normal', 'KRAS barely binds it'], fill: ROLE.hot.text, to: lp.map(mhc.at.end[0] + 0.27 * s, mhc.at.end[1]) }],
+      ]);
+      F.text(grp, lcx, 620, 'Hurdle 5 also requires a matching T cell to exist and be primed.', 'fk-gloss', { anchor: 'middle', fill: INK.type2, attrs: { style: `fill:${INK.type2};font-style:italic` } });
     }
-
-    return { grp, passG, dockG, recCell, lp };
+    return { grp, passG, dockG, lp };
   }
 
-  /** Step 6: 2016 relapse (7 shrank, 1 regrew lacking HLA-C*08:02 copy) + Parkhurst 100-dot tally. */
+  /** Step 6: the 2016 patient (seven metastases shrank, one grew back without HLA-C*08:02) and 100 mutations counted. */
   function drawStep6(p, L) {
-    const grp = g(p);
-    const nm = L.name;
-    const isD = nm === 'desktop', isT = nm === 'tablet';
-    const xPad = isD ? 32 : isT ? 24 : 16;
+    const grp = g(p), nm = L.name, isD = nm === 'desktop', isC = nm === 'compact', plum = tone('cancer').text, lossFill = ROLE.brake.text;
+    const G = {
+      desktop: { lung: [140, 284, 216], r: 13, cell: [430, 276, 92], cr: 56, pin: [9, 4.2], cols: [738, 896, 1054], kept: 234, lost: 346, w: 140, h: 62, capX: 668, line: [28, 1124, 468] },
+      tablet: { lung: [118, 250, 180], r: 11.5, cell: [410, 250, 84], cr: 50, pin: [8, 3.8], cols: null, keptX: [63, 156, 249], lostX: [351, 444, 537], kept: 456, lost: 456, w: 82, h: 44, capX: 24, line: [20, 580, 530] },
+      compact: { lung: [74, 178, 132], r: 9, cell: [60, 356, 46], cr: 27, pin: [5.4, 2.7], cols: [162, 224, 286], kept: 306, lost: 384, w: 55, h: 32, capX: 135, line: [14, 314, 494] },
+    }[nm];
+    if (isD) F.caps(grp, 32, 144, 'What happened next · one patient, 2016', { fill: INK.type2 });
+    else if (!isC) F.caps(grp, 24, 136, 'One patient, 2016', { fill: INK.type2 });
+    if (!isC) ch7Link(grp, { x: isD ? 1124 : 576, y: isD ? 144 : 136, anchor: 'end' });
 
-    if (isD) {
-      // Generous, un-crowded desktop spacing (Judge Flaw B-1 + Flaw B-4!)
-      F.caps(grp, xPad, 144, 'What happened next · one patient, 2016', { fill: INK.type2 });
-      ch7Link(grp, { x: 1124, y: 144, anchor: 'end' });
-
-      // Left: Lungs
-      const lung = lungsMap(grp, { cx: 150, cy: 274, h: 184 });
-      const regrowNodes = g(grp);
-      lung.spots.forEach(([sx, sy], i) => {
-        if (i === 5) {
-          el('circle', { cx: fx(sx), cy: fx(sy), r: 18.5, fill: 'none', stroke: ROLE.brake.lit, 'stroke-width': 2.1 }, regrowNodes);
-          solid(regrowNodes, circleD(sx, sy, 13), tone('cancer', 'subject'), { size: 26, line: true, lw: 1.4 });
-        } else {
-          el('circle', { cx: fx(sx), cy: fx(sy), r: 7.5, fill: 'none', stroke: tone('cancer', 'context').line, 'stroke-width': 1, 'stroke-dasharray': '2 2', opacity: 0.72 }, grp);
-          dot(grp, sx, sy, 3.6, tone('cancer', 'context'));
-        }
-      });
-      F.lines(grp, 150, 396, ['T cells infused: all 7 shrank', 'Months later: 1 grew back'], 'fk-gloss', { anchor: 'middle', fill: INK.type, lh: 18 });
-      names.add(lung.grp, { kind: 'lungs-2016', name: '2016 colorectal-cancer case (Tran et al.)', fill: tone('cancer').text, gloss: 'Seven lung metastases shrank after infusing KRAS-G12D-specific T cells; one grew back months later.' });
-
-      // Center: Regrown cancer cell (3 self MHC pins only — NO empty cup!)
-      const cx = 434, cy = 276, cr = 58;
-      el('line', { x1: fx(lung.regrow[0] + 20), y1: fx(lung.regrow[1]), x2: fx(cx - cr - 12), y2: fx(cy), stroke: INK.lead, 'stroke-width': 1.4, 'stroke-dasharray': '4 4' }, grp);
-      const kc = F.cancerCell(grp, { x: cx, y: cy, r: cr, emph: 'subject', seed: 14 });
-      [-130, -90, -50].forEach((deg) => {
-        const [px, py, ang] = kc.edge(deg);
-        F.mhcPin(grp, { x: px, y: py, ang, len: 10, r: 4.2, role: 'pep' });
-      });
-      F.text(grp, cx, cy + cr + 26, 'Regrown tumor cell', 'fk-name', { anchor: 'middle', fill: tone('cancer').text });
-      F.text(grp, cx, cy + cr + 44, 'mutant KRAS made, not displayed', 'fk-gloss', { anchor: 'middle', fill: INK.type2 });
-      names.add(kc.grp, { kind: 'regrown-cell', name: 'Regrown tumor cell', fill: tone('cancer').text, gloss: 'Still makes mutant KRAS, but displays only self peptides because it lost the chromosome copy carrying HLA-C*08:02.' });
-
-      // Right: Kept copy (NO '✕' marks — Flaw B-4!) vs Lost copy (3 struck out)
-      const rx = [718, 846, 974];
-      const keptG = g(grp);
-      F.caps(keptG, 666, 194, 'Kept chromosome copy · none binds', { fill: INK.type2 });
-      GROOVES_A.slice(0, 3).forEach((pk, i) => {
-        grooveMini(keptG, { x: rx[i], y: 230, w: 106, h: 40, pockets: pk, status: 'none' });
-      });
-      names.add(keptG, { kind: 'kept-copy', name: 'Kept chromosome 6 copy (3 grooves)', fill: INK.type2, gloss: 'These three class I alleles remain intact on the other chromosome copy, but none can bind GADGVGKSA.' });
-
-      const lostG = g(grp);
-      F.caps(lostG, 666, 300, 'Lost chromosome copy (3 gone)', { fill: ROLE.brake.text });
-      GROOVES_A.slice(3, 6).forEach((pk, i) => {
-        grooveMini(lostG, { x: rx[i], y: 336, w: 106, h: 40, pockets: pk, lost: true, label: i === 2 ? 'HLA-C*08:02 lost' : null });
-      });
-      names.add(lostG, { kind: 'lost-copy', name: 'Lost chromosome 6 copy (3 grooves)', fill: ROLE.brake.text, gloss: 'Loss of this chromosome copy removed all three of its class I genes, including HLA-C*08:02.' });
-
-      // Wide calm separation before 100-dot Parkhurst tally (Judge Flaw B-1!)
-      el('line', { x1: 28, y1: 458, x2: 1124, y2: 458, stroke: INK.frame, 'stroke-width': 1 }, grp);
-      const tallyG = g(grp);
-      F.text(tallyG, xPad, 496, '100 protein-changing mutations in a tumor', 'fk-name', { fill: INK.type });
-      F.text(tallyG, 1124, 496, 'about 2 are recognized by the patient’s own T cells', 'fk-name', { anchor: 'end', fill: ROLE.hot.text });
-      const tal = F.tally(tallyG, {
-        x: xPad, y: 518,
-        groups: [{ n: 98, role: 'none' }, { n: 2, role: 'hot' }],
-        rows: 2, cell: 16, gap: 6, shape: 'dot', order: 'col',
-      });
-      tal.set(98, 'hot', { ring: true });
-      tal.set(99, 'hot', { ring: true });
-      // Enlarged, readable 13 px footnote (Judge Flaw B-1 + Accuracy Ruling 3!)
-      F.text(tallyG, xPad, 594, 'Measured in 75 patients with digestive-tract cancers: 1.6% of protein-changing mutations were recognized — CD8 and CD4 combined; class I alone is lower (Parkhurst et al. 2019).', 'fk-gloss', {
-        fill: INK.type2, attrs: { style: `fill:${INK.type2};font-size:13px;font-style:italic;font-weight:450` },
-      });
-      names.add(tallyG, { kind: 'parkhurst-tally', name: 'Measured neoantigen rate (Parkhurst et al. 2019)', fill: ROLE.hot.text, gloss: 'Across 75 patients with digestive-tract cancers, T cells recognized 1.6% of protein-changing mutations (CD8 and CD4 combined).' });
-      return { grp, regrowNodes, lostG, tallyG };
+    // the lungs and their seven metastases
+    const [lx, ly, lh] = G.lung, lung = lungs(grp, { cx: lx, cy: ly, h: lh }), regrowNodes = g(grp), spots = metastases(grp, lung.spots, G.r);
+    regrowNodes.append(spots.back);
+    if (isD) F.lines(grp, lx, 420, ['T cells infused: all 7 shrank', 'Months later: 1 grew back'], 'fk-gloss', { anchor: 'middle', fill: INK.type, lh: 18 });
+    else if (!isC) F.lines(grp, lx, 366, ['T cells infused: all 7 shrank', 'Months later: 1 grew back'], 'fk-gloss', { anchor: 'middle', fill: INK.type, lh: 17 });
+    else {
+      F.caps(grp, 152, 126, 'One patient, 2016', { fill: INK.type2 });
+      F.lines(grp, 152, 154, ['T cells infused:', 'all 7 shrank'], 'fk-gloss', { fill: INK.type, lh: 17 });
+      F.lines(grp, 152, 202, ['Months later:', '1 grew back'], 'fk-gloss', { fill: lossFill, lh: 17, attrs: bold(lossFill, 600) });
     }
+    names.add(lung.grp, { kind: 'lungs-2016', name: isD ? '2016 colorectal-cancer case (Tran et al.)' : '2016 case (Tran et al.)', fill: plum, gloss: per(L, 'Seven lung metastases shrank after infusing KRAS-G12D-specific T cells; one grew back months later.', 'All 7 lung metastases shrank; 1 regrew.', '7 lung metastases shrank; 1 regrew.') });
 
-    if (isT) {
-      // Tablet (600×780)
-      F.caps(grp, xPad, 136, 'One patient, 2016', { fill: INK.type2 });
-      ch7Link(grp, { x: 576, y: 136, anchor: 'end' });
-
-      const lung = lungsMap(grp, { cx: 126, cy: 236, h: 146 });
-      const regrowNodes = g(grp);
-      lung.spots.forEach(([sx, sy], i) => {
-        if (i === 5) {
-          el('circle', { cx: fx(sx), cy: fx(sy), r: 15, fill: 'none', stroke: ROLE.brake.lit, 'stroke-width': 2 }, regrowNodes);
-          solid(regrowNodes, circleD(sx, sy, 10.5), tone('cancer', 'subject'), { size: 21, line: true, lw: 1.3 });
-        } else {
-          el('circle', { cx: fx(sx), cy: fx(sy), r: 6.5, fill: 'none', stroke: tone('cancer', 'context').line, 'stroke-width': 1, 'stroke-dasharray': '2 2', opacity: 0.7 }, grp);
-          dot(grp, sx, sy, 3.2, tone('cancer', 'context'));
-        }
-      });
-      F.lines(grp, 126, 332, ['All 7 shrank', '1 grew back'], 'fk-gloss', { anchor: 'middle', fill: INK.type, lh: 17 });
-      names.add(lung.grp, { kind: 'lungs-2016', name: '2016 case (Tran et al.)', fill: tone('cancer').text, gloss: 'All 7 lung metastases shrank; 1 regrew.' });
-
-      const cx = 408, cy = 236, cr = 50;
-      el('line', { x1: fx(lung.regrow[0] + 16), y1: fx(lung.regrow[1]), x2: fx(cx - cr - 12), y2: fx(cy), stroke: INK.lead, 'stroke-width': 1.4, 'stroke-dasharray': '4 4' }, grp);
-      const kc = F.cancerCell(grp, { x: cx, y: cy, r: cr, emph: 'subject', seed: 14 });
-      [-130, -90, -50].forEach((deg) => { const [px, py, ang] = kc.edge(deg); F.mhcPin(grp, { x: px, y: py, ang, len: 9, r: 3.8, role: 'pep' }); });
-      F.text(grp, cx, cy + cr + 22, 'Regrown tumor cell', 'fk-name', { anchor: 'middle', fill: tone('cancer').text });
-      F.text(grp, cx, cy + cr + 40, 'mutant KRAS made, not displayed', 'fk-gloss', { anchor: 'middle', fill: INK.type2 });
-      names.add(kc.grp, { kind: 'regrown-cell', name: 'Regrown tumor cell', fill: tone('cancer').text, gloss: 'Displays self peptides only; HLA-C*08:02 lost.' });
-
-      // Side-by-side 3 kept vs 3 lost grooves
-      const keptG = g(grp);
-      F.caps(keptG, 24, 398, 'Kept copy · none binds', { fill: INK.type2 });
-      [64, 152, 240].forEach((gx, i) => grooveMini(keptG, { x: gx, y: 432, w: 78, h: 34, pockets: GROOVES_A[i], status: 'none' }));
-      names.add(keptG, { kind: 'kept-copy', name: 'Kept chromosome copy', fill: INK.type2, gloss: 'Three intact alleles; none binds GADGVGKSA.' });
-
-      const lostG = g(grp);
-      F.caps(lostG, 324, 398, 'Lost copy (3 gone)', { fill: ROLE.brake.text });
-      [360, 448, 536].forEach((gx, i) => grooveMini(lostG, { x: gx, y: 432, w: 78, h: 34, pockets: GROOVES_A[i + 3], lost: true, label: i === 2 ? 'HLA-C*08:02 lost' : null, labelAnchor: 'end', labelX: 576 }));
-      names.add(lostG, { kind: 'lost-copy', name: 'Lost chromosome copy', fill: ROLE.brake.text, gloss: 'Lost 3 class I alleles including HLA-C*08:02.' });
-
-      el('line', { x1: 20, y1: 510, x2: 580, y2: 510, stroke: INK.frame, 'stroke-width': 1 }, grp);
-      const tallyG = g(grp);
-      F.text(tallyG, xPad, 546, '100 protein-changing mutations in a tumor', 'fk-name', { fill: INK.type });
-      F.text(tallyG, xPad, 568, 'about 2 are recognized by the patient’s own T cells', 'fk-name', { fill: ROLE.hot.text });
-      const tal = F.tally(tallyG, { x: xPad, y: 586, groups: [{ n: 98, role: 'none' }, { n: 2, role: 'hot' }], rows: 4, cell: 15, gap: 6, shape: 'dot', order: 'col' });
-      tal.set(98, 'hot', { ring: true });
-      tal.set(99, 'hot', { ring: true });
-      F.lines(tallyG, xPad, 704, [
-        'Measured in 75 patients with digestive-tract cancers: 1.6% of protein-changing',
-        'mutations were recognized — CD8 and CD4 combined; class I alone is lower (Parkhurst et al. 2019).',
-      ], 'fk-gloss', { fill: INK.type2, lh: 18, attrs: { style: `fill:${INK.type2};font-size:13px;font-style:italic;font-weight:450` } });
-      names.add(tallyG, { kind: 'parkhurst-tally', name: 'Measured neoantigen rate (Parkhurst et al. 2019)', fill: ROLE.hot.text, gloss: '1.6% recognized across CD8 and CD4 in 75 digestive-tract cancer patients.' });
-      return { grp, regrowNodes, lostG, tallyG };
+    // one cell of the metastasis that grew back: self peptides only
+    const [cx, cy, R] = G.cell, [sx, sy] = lung.spots[5], lens = F.loupe(grp, { cx, cy, r: R, from: { x: sx, y: sy, r: G.r + 5 }, layout: nm });
+    el('rect', { x: -R, y: -R, width: 2 * R, height: 2 * R, fill: mix(tone('cancer', 'faint').lit, INK.paper, 0.72), class: 'fk-ground' }, lens.inner);
+    const kc = F.cancerCell(lens.inner, { x: 0, y: isC ? 2 : 4, r: G.cr, emph: 'subject', seed: 14 });
+    for (const deg of isC ? [-118, -62, 2, 118, 178] : [-128, -88, -46, 2, 48, 122, 170]) { const [x, y, ang] = kc.edge(deg); F.mhcPin(lens.inner, { x, y, ang, len: G.pin[0], r: G.pin[1], role: 'pep' }); }
+    if (isC) F.lines(grp, cx, cy + R + 21, ['Regrown cell', 'no target shown'], 'fk-gloss', { anchor: 'middle', fill: plum, lh: 15 });
+    else {
+      F.text(grp, cx, cy + R + 26, 'Regrown tumor cell', 'fk-name', { anchor: 'middle', fill: plum });
+      F.text(grp, cx, cy + R + 45, 'mutant KRAS made, not displayed', 'fk-gloss', { anchor: 'middle', fill: INK.type2 });
     }
+    names.add(kc.grp, { kind: 'regrown-cell', name: 'Regrown tumor cell', fill: plum, gloss: per(L, 'Still makes mutant KRAS, but displays only self peptides because it lost the chromosome copy carrying HLA-C*08:02.', 'Displays self peptides only; HLA-C*08:02 lost.') });
 
-    // Compact (328×740) — SHOULD-FIX #5 + Flaw B-4 applied!
-    const lung = lungsMap(grp, { cx: 76, cy: 166, h: 112 });
-    const regrowNodes = g(grp);
-    lung.spots.forEach(([sx, sy], i) => {
-      if (i === 5) {
-        el('circle', { cx: fx(sx), cy: fx(sy), r: 12, fill: 'none', stroke: ROLE.brake.lit, 'stroke-width': 1.8 }, regrowNodes);
-        solid(regrowNodes, circleD(sx, sy, 8.5), tone('cancer', 'subject'), { size: 17, line: true, lw: 1.2 });
-      } else {
-        el('circle', { cx: fx(sx), cy: fx(sy), r: 5.5, fill: 'none', stroke: tone('cancer', 'context').line, 'stroke-width': 0.9, 'stroke-dasharray': '2 2', opacity: 0.7 }, grp);
-        dot(grp, sx, sy, 2.8, tone('cancer', 'context'));
-      }
+    // the two chromosome copies' grooves
+    const keptG = g(grp), xs = G.cols || G.keptX, cap = (q, x, y, t, fill) => F.caps(q, x, y, t, { fill });
+    cap(keptG, G.capX, G.kept - G.h / 2 - (isC ? 11 : 14), isD ? 'Kept chromosome copy · none binds' : 'Kept copy · none binds', INK.type2);
+    GROOVES_A.slice(0, 3).forEach((pk, i) => tile(keptG, { x: xs[i], y: G.kept, w: G.w, h: G.h, pockets: pk }));
+    names.add(keptG, { kind: 'kept-copy', name: per(L, 'Kept chromosome 6 copy (3 grooves)', 'Kept chromosome copy', 'Kept copy'), fill: INK.type2, gloss: per(L, 'These three class I alleles remain intact on the other chromosome copy, but none can bind GADGVGKSA.', 'Three intact alleles; none binds GADGVGKSA.', '3 intact grooves; none binds GADGVGKSA.') });
+    const lostG = g(grp), ls = G.cols || G.lostX;
+    cap(lostG, G.cols ? G.capX : 312, G.lost - G.h / 2 - (isC ? 11 : 14), isD ? 'Lost chromosome copy (3 gone)' : 'Lost copy (3 gone)', lossFill);
+    GROOVES_A.slice(3, 6).forEach((pk, i) => {
+      tile(lostG, { x: ls[i], y: G.lost, w: G.w, h: G.h, pockets: pk, lost: true, hit: i === 2 });
     });
-    F.caps(grp, 146, 126, 'One patient, 2016', { fill: INK.type2 });
-    F.lines(grp, 146, 152, ['T cells infused:', 'all 7 shrank'], 'fk-gloss', { fill: INK.type, lh: 17 });
-    F.lines(grp, 146, 198, ['Months later:', '1 grew back'], 'fk-gloss', { fill: ROLE.brake.text, lh: 17, attrs: { style: `fill:${ROLE.brake.text};font-weight:600` } });
-    names.add(lung.grp, { kind: 'lungs-2016', name: '2016 case (Tran et al.)', fill: tone('cancer').text, gloss: '7 lung metastases shrank; 1 regrew.' });
+    const [ex, anchor] = isD ? [ls[2], 'middle'] : [ls[2] + G.w / 2, 'end'];
+    F.text(lostG, ex, G.lost + G.h / 2 + (isC ? 18 : 20), 'HLA-C*08:02 lost', 'fk-gloss', { anchor, fill: lossFill, attrs: bold(lossFill) });
+    names.add(lostG, { kind: 'lost-copy', name: per(L, 'Lost chromosome 6 copy (3 grooves)', 'Lost chromosome copy'), fill: lossFill, gloss: per(L, 'Loss of this chromosome copy removed all three of its class I genes, including HLA-C*08:02.', 'Lost 3 class I alleles including HLA-C*08:02.') });
+    if (isC) ch7Link(grp, { x: 314, y: 456, anchor: 'end' });
 
-    const cx = 60, cy = 314, cr = 38;
-    el('path', { d: `M${fx(lung.regrow[0] + 8)},${fx(lung.regrow[1] + 10)}Q98,236 ${fx(cx + 12)},${fx(cy - cr - 10)}`, fill: 'none', stroke: INK.lead, 'stroke-width': 1.2, 'stroke-dasharray': '3 3' }, grp);
-    const kc = F.cancerCell(grp, { x: cx, y: cy, r: cr, emph: 'subject', seed: 14 });
-    [-125, -90, -55].forEach((deg) => { const [px, py, ang] = kc.edge(deg); F.mhcPin(grp, { x: px, y: py, ang, len: 8, r: 3.4, role: 'pep' }); });
-    F.lines(grp, cx, cy + cr + 18, ['Regrown cell', 'no target shown'], 'fk-gloss', { anchor: 'middle', fill: tone('cancer').text, lh: 15 });
-    names.add(kc.grp, { kind: 'regrown-cell', name: 'Regrown tumor cell', fill: tone('cancer').text, gloss: 'Displays self peptides only; HLA-C*08:02 lost.' });
-
-    const mxs = [158, 222, 286];
-    const keptG = g(grp);
-    F.caps(keptG, 130, 260, 'Kept copy · none binds', { fill: INK.type2 });
-    GROOVES_A.slice(0, 3).forEach((pk, i) => grooveMini(keptG, { x: mxs[i], y: 286, w: 56, h: 26, pockets: pk, status: 'none' }));
-    names.add(keptG, { kind: 'kept-copy', name: 'Kept copy', fill: INK.type2, gloss: '3 intact grooves; none binds GADGVGKSA.' });
-
-    const lostG = g(grp);
-    F.caps(lostG, 130, 330, 'Lost copy (3 gone)', { fill: ROLE.brake.text });
-    GROOVES_A.slice(3, 6).forEach((pk, i) => grooveMini(lostG, { x: mxs[i], y: 356, w: 56, h: 26, pockets: pk, lost: true }));
-    // SHOULD-FIX #5: align "HLA-C*08:02 lost" under groove 3!
-    F.text(lostG, 314, 390, 'HLA-C*08:02 lost', 'fk-gloss', { anchor: 'end', fill: ROLE.brake.text, attrs: { style: `fill:${ROLE.brake.text};font-weight:650` } });
-    names.add(lostG, { kind: 'lost-copy', name: 'Lost chromosome copy', fill: ROLE.brake.text, gloss: 'Lost 3 class I alleles including HLA-C*08:02.' });
-
-    ch7Link(grp, { x: 314, y: 428, anchor: 'end' });
-
-    el('line', { x1: 14, y1: 454, x2: 314, y2: 454, stroke: INK.frame, 'stroke-width': 1 }, grp);
-    const tallyG = g(grp);
-    F.text(tallyG, 16, 484, '100 protein-changing mutations', 'fk-name', { fill: INK.type });
-    F.text(tallyG, 16, 504, 'about 2 recognized by T cells', 'fk-gloss', { fill: ROLE.hot.text, attrs: { style: `fill:${ROLE.hot.text};font-weight:650` } });
-    const tal = F.tally(tallyG, { x: 16, y: 520, groups: [{ n: 2, role: 'hot' }, { n: 98, role: 'none' }], cols: 20, cell: 11, gap: 4, shape: 'dot', order: 'row' });
-    tal.set(0, 'hot', { ring: true });
-    tal.set(1, 'hot', { ring: true });
-    // SHOULD-FIX #5: include "; class I alone is lower" on compact!
-    F.lines(tallyG, 16, 624, [
-      'Measured in 75 patients: 1.6% recognized,',
-      'CD8 and CD4 combined; class I alone',
-      'is lower (Parkhurst et al. 2019).',
-    ], 'fk-note', { fill: INK.type2, lh: 16 });
-    names.add(tallyG, { kind: 'parkhurst-tally', name: 'Parkhurst et al. 2019', fill: ROLE.hot.text, gloss: '1.6% recognized across CD8 and CD4 in 75 patients; class I alone is lower.' });
+    // of 100 mutations, the two that are recognized
+    const [x0, x1, ly1] = G.line, tallyG = g(grp);
+    el('line', { x1: x0, y1: ly1, x2: x1, y2: ly1, stroke: INK.frame, 'stroke-width': 1 }, grp);
+    if (isD) {
+      F.text(tallyG, 32, 510, '100 protein-changing mutations in a tumor', 'fk-name', { fill: INK.type });
+      F.text(tallyG, 1124, 510, 'about 2 are recognized by the patient’s own T cells', 'fk-name', { anchor: 'end', fill: ROLE.hot.text });
+      const tal = F.tally(tallyG, { x: 32, y: 532, groups: [{ n: 98, role: 'none' }, { n: 2, role: 'hot' }], rows: 2, cell: 16, gap: 6, shape: 'dot', order: 'col' });
+      tal.set(98, 'hot', { ring: true }); tal.set(99, 'hot', { ring: true });
+      F.text(tallyG, 32, 610, 'Measured in 75 patients with digestive-tract cancers: 1.6% of protein-changing mutations were recognized — CD8 and CD4 combined; class I alone is lower (Parkhurst et al. 2019).', 'fk-gloss', { fill: INK.type2, attrs: { style: `fill:${INK.type2};font-size:13px;font-style:italic;font-weight:450` } });
+    } else if (!isC) {
+      F.text(tallyG, 24, 562, '100 protein-changing mutations in a tumor', 'fk-name', { fill: INK.type });
+      F.text(tallyG, 24, 584, 'about 2 are recognized by the patient’s own T cells', 'fk-name', { fill: ROLE.hot.text });
+      const tal = F.tally(tallyG, { x: 24, y: 602, groups: [{ n: 98, role: 'none' }, { n: 2, role: 'hot' }], rows: 4, cell: 15, gap: 6, shape: 'dot', order: 'col' });
+      tal.set(98, 'hot', { ring: true }); tal.set(99, 'hot', { ring: true });
+      F.lines(tallyG, 24, 718, ['Measured in 75 patients with digestive-tract cancers: 1.6% of protein-changing mutations', 'were recognized — CD8 and CD4 combined; class I alone is lower (Parkhurst et al. 2019).'], 'fk-gloss', { fill: INK.type2, lh: 18, attrs: { style: `fill:${INK.type2};font-size:13px;font-style:italic;font-weight:450` } });
+    } else {
+      F.text(tallyG, 16, 526, '100 protein-changing mutations', 'fk-name', { fill: INK.type });
+      F.text(tallyG, 16, 546, 'about 2 recognized by T cells', 'fk-gloss', { fill: ROLE.hot.text, attrs: bold(ROLE.hot.text) });
+      const tal = F.tally(tallyG, { x: 16, y: 564, groups: [{ n: 2, role: 'hot' }, { n: 98, role: 'none' }], cols: 20, cell: 11, gap: 4, shape: 'dot', order: 'row' });
+      // (rings drawn close: the kit's would touch at this pitch)
+      for (const i of [0, 1]) { const m = tal.mark(i); el('circle', { cx: m.cx, cy: m.cy, r: 6.4, fill: 'none', stroke: ROLE.hot.lit, 'stroke-width': 1.1 }, tallyG); }
+      F.lines(tallyG, 16, 668, ['Measured in 75 patients: 1.6% recognized,', 'CD8 and CD4 combined; class I alone', 'is lower (Parkhurst et al. 2019).'], 'fk-note', { fill: INK.type2, lh: 17 });
+    }
+    names.add(tallyG, { kind: 'parkhurst-tally', name: isC ? 'Parkhurst et al. 2019' : 'Measured neoantigen rate (Parkhurst et al. 2019)', fill: ROLE.hot.text, gloss: per(L, 'Across 75 patients with digestive-tract cancers, T cells recognized 1.6% of protein-changing mutations (CD8 and CD4 combined).', '1.6% recognized across CD8 and CD4 in 75 digestive-tract cancer patients.', '1.6% recognized across CD8 and CD4 in 75 patients; class I alone is lower.') });
     return { grp, regrowNodes, lostG, tallyG };
   }
 
   // ------------------------------------------------------------------ Part B drawers
-  /** Part B 1: Silent typo (codon 13 GGC -> GGT, glycine unchanged '=' -> Gate 1 ⊣). */
+  /** A silent change: codon 13 GGC to GGT in the nucleus, glycine still in the protein. */
   function drawPartBSilent(p, L) {
-    const grp = g(p);
-    const nm = L.name;
-    const isD = nm === 'desktop', isT = nm === 'tablet';
-    const xPad = isD ? 32 : isT ? 24 : 16;
-    const yK = isD ? 148 : isT ? 142 : 118;
+    const grp = g(p), nm = L.name, isD = nm === 'desktop', isC = nm === 'compact';
+    const G = {
+      desktop: { yCap: 148, pitch: 39, h: 43, size: 20, th: 6.4, y: 240, env: 384, eq: 426, bead: 496, r: 25.5, out: 584, cue: 17, pores: [210, 900] },
+      tablet: { yCap: 142, pitch: 28, h: 48, size: 17, th: 5.8, y: 280, env: 450, eq: 504, bead: 594, r: 28, out: 698, cue: 19, pores: [160, 440] },
+      compact: { yCap: 118, pitch: 16.6, h: 35, size: 12.5, th: 4, y: 256, env: 392, eq: 452, bead: 550, r: 21, out: 662, cue: 17, pores: [114, 194] },
+    }[nm];
+    nucleusOverCytoplasm(grp, L, { y0: railBottom(L), y: G.env, pores: G.pores });
+    F.caps(grp, pad(L), G.yCap, 'A silent typo · codon 13: GGC → GGT', { fill: INK.type });
 
-    F.caps(grp, xPad, yK, 'A silent typo · codon 13: GGC → GGT', { fill: INK.type });
-
-    // Codons 10–15: GGA GCT GGT GGC GTA GGC -> codon 13 (index 3) GGC -> GGT
-    const seqMut = 'GGAGCTGGTG' + 'GT' + 'GTAGGC'; // 18 bases; base index 11 is 'T' (was 'C')
-    const aa6 = 'GAGGVG';
-    const codPitch = isD ? 38 : isT ? 28 : 16.5;
-    const rowW = 18 * codPitch;
-    const rx0 = (L.w - rowW) / 2;
-    const ry = isD ? 286 : isT ? 304 : 266;
-
-    const dnaG = g(grp);
-    // Highlight box around codon 13
-    const c13x0 = rx0 + 9 * codPitch;
-    el('rect', {
-      x: fx(c13x0 - 4), y: fx(ry - 32), width: fx(3 * codPitch + 8), height: 56, rx: 8,
-      fill: mix(ROLE.hot.lit, INK.paper, 0.9), stroke: mix(ROLE.hot.lit, INK.paper, 0.55), 'stroke-width': 1.2,
-      'data-fk-ground': '',
-    }, dnaG);
-
-    const items = [...seqMut].map((ch, i) => ({
-      ch,
-      tone: i === 11 ? hotBarTone : (i >= 9 && i <= 11 ? DNA.strand : ctxBarTone),
-      fill: i === 11 ? ROLE.hot.text : (i >= 9 && i <= 11 ? INK.type : INK.type2),
-    }));
-    const row = F.letterRow(dnaG, items, { x: rx0, y: ry, pitch: codPitch, cls: isD ? 'fk-head fk-num' : isT ? 'fk-name fk-num' : 'fk-dom fk-num', barH: 7, barDy: 10 });
-    F.codonBrackets(dnaG, { x: rx0, pitch: codPitch, from: 0, to: 18, y: ry + 24, dir: -1, d: 5, color: INK.frame, w: 1.3 });
-    F.codonBrackets(dnaG, { x: rx0, pitch: codPitch, from: 9, to: 12, y: ry + 24, dir: -1, d: 6, color: ROLE.hot.lit, w: 2 });
-
-    // Old 'C' above base 11 -> arrow down to 'T' (CSS line-through avoids onArt line overlap!)
-    const mx = row.xs[11];
-    F.text(dnaG, mx, ry - 68, 'C', 'fk-name fk-num', {
-      anchor: 'middle', fill: INK.type2,
-      attrs: { style: `fill:${INK.type2};text-decoration:line-through` },
-    });
-    F.arrow(dnaG, [[mx, ry - 58], [mx, ry - 26]], { color: ROLE.hot.lit, w: 2, head: 6.5, solidHead: true });
+    // codons 10-15 with codon 13 changed: GGA GCT GGT GGT GTA GGC
+    const seq = 'GGAGCTGGTGGTGTAGGC', x0 = (L.w - 18 * G.pitch) / 2, dnaG = g(grp), toneAt = (i) => (i === 11 ? BASE.hot : i >= 9 && i < 12 ? BASE.read : BASE.by);
+    const row = duplex(dnaG, { x0, yA: G.y, seq, pitch: G.pitch, h: G.h, size: G.size, th: G.th, toneAt, pairTone: (i) => (i === 11 ? BASE.partner : toneAt(i)), ends: isC ? ['on', 'on'] : [x0 + 30, x0 + 30] });
+    const mx = row.xs[11], cy = G.y - 58, by = row.yB + 14;
+    F.codonBrackets(dnaG, { x: x0, pitch: G.pitch, from: 0, to: 18, y: by, dir: -1, d: 5, color: mix(INK.type3, INK.plate, 0.35), w: 1.3 });
+    F.codonBrackets(dnaG, { x: x0, pitch: G.pitch, from: 9, to: 12, y: by, dir: -1, d: 6, color: ROLE.hot.lit, w: 2.2 });
+    oldBase(dnaG, { x: mx, y: cy, ch: 'C', w: G.cue * 1.2, h: G.cue * 1.5, size: Math.max(12, Math.round(G.cue * 0.74)) });
+    F.arrow(dnaG, [[mx, cy + 9], [mx, G.y - 9]], { color: ROLE.hot.lit, w: 2.2, head: 7.5, solidHead: true });
     names.add(dnaG, { kind: 'silent-dna', name: 'Silent (synonymous) change (GGC → GGT)', fill: ROLE.hot.text, gloss: 'The third base of codon 13 changes from C to T, but both codons encode glycine (G).' });
 
-    // Equals sign between codon 13 and unchanged glycine bead
-    const c13Mid = c13x0 + 1.5 * codPitch;
-    const eqY = isD ? 378 : isT ? 404 : 368;
-    const eqG = g(grp);
-    el('line', { x1: fx(c13Mid - 11), y1: fx(eqY - 5), x2: fx(c13Mid + 11), y2: fx(eqY - 5), stroke: INK.type, 'stroke-width': 2.5, 'stroke-linecap': 'round' }, eqG);
-    el('line', { x1: fx(c13Mid - 11), y1: fx(eqY + 5), x2: fx(c13Mid + 11), y2: fx(eqY + 5), stroke: INK.type, 'stroke-width': 2.5, 'stroke-linecap': 'round' }, eqG);
-    F.text(eqG, c13Mid + 22, eqY + 5, 'same amino acid', 'fk-gloss', { fill: INK.type2, attrs: { style: `fill:${INK.type2};font-weight:600` } });
-
-    // 6 amino-acid beads aligned squarely under the 6 codons — ALL neutral self sand (no vermilion!)
-    const beadY = isD ? 464 : isT ? 504 : 466;
-    const beadR = isD ? 24 : isT ? 22 : 17;
-    const beadPitch = 3 * codPitch;
-    const beadG = g(grp);
-    const { xs: bxs } = aaBeadRow(beadG, { x: rx0 + 1.5 * codPitch, y: beadY, letters: aa6, r: beadR, pitch: beadPitch, mutIdx: -1 });
-    el('circle', { cx: fx(bxs[3]), cy: beadY, r: fx(beadR + 6), fill: 'none', stroke: INK.type2, 'stroke-width': 1.6, 'stroke-dasharray': '4 3' }, beadG);
+    const cx = x0 + 10.5 * G.pitch, eqG = g(grp);
+    equals(eqG, cx, G.eq, 11);
+    F.text(eqG, cx + 22, G.eq + 5, 'same amino acid', 'fk-gloss', { fill: INK.type2, attrs: bold(INK.type2, 600) });
+    const beadG = g(grp), ch = aaChain(beadG, { x: x0 + 1.5 * G.pitch, y: G.bead, pitch: 3 * G.pitch, letters: 'GAGGVG', r: G.r, sway: isC ? 3 : 6 }), [bx, byy] = ch.pts[3];
+    el('circle', { cx: fx(bx), cy: fx(byy), r: fx(G.r + 6), fill: 'none', stroke: INK.type2, 'stroke-width': 1.6, 'stroke-dasharray': '4 3' }, beadG);
     names.add(beadG, { kind: 'silent-aa', name: 'Unchanged protein chain', fill: INK.type, gloss: 'Residue 13 is still glycine (G). Nothing changes in the protein, so it stops at hurdle 1.' });
-
-    const outY = isD ? 548 : isT ? 598 : 548;
-    F.text(grp, L.w / 2, outY, 'Still G (glycine) — protein untouched', 'fk-head', { anchor: 'middle', fill: ROLE.brake.text });
-    F.text(grp, L.w / 2, outY + 24, 'Stops at hurdle 1: no mutant protein exists', 'fk-gloss', { anchor: 'middle', fill: INK.type2 });
-
+    F.text(grp, L.w / 2, G.out, 'Still G (glycine) — protein untouched', 'fk-head', { anchor: 'middle', fill: ROLE.brake.text });
+    F.text(grp, L.w / 2, G.out + 24, 'Stops at hurdle 1: no mutant protein exists', 'fk-gloss', { anchor: 'middle', fill: INK.type2 });
     return { grp, eqG, beadG };
   }
 
-  /** Part B 2: Unexpressed gene (faint dnaRibbon + ⊣ + empty lane — NO padlock! Ruling 7). */
+  /** A gene that is not used: shut in the nucleus with its changed base; past the block, the places of the message and the protein that are never made. */
   function drawPartBOff(p, L) {
-    const grp = g(p);
-    const nm = L.name;
-    const isD = nm === 'desktop', isT = nm === 'tablet';
-    const xPad = isD ? 32 : isT ? 24 : 16;
-    const yK = isD ? 148 : isT ? 142 : 118;
+    const grp = g(p), nm = L.name, isD = nm === 'desktop', isC = nm === 'compact';
+    const G = {
+      desktop: { yCap: 148, nuc: [44, 224, 436, 312], gene: { n: 11, pitch: 17, h: 25, th: 4.8, fork: 21, hot: 7, ribbon: 6.5 }, name: [262, 204], sub: [262, 566], way: [[496, 380], [630, 380]], say: [563, 350], sub2: [563, 420], ghost: [[716, 344, 136], [974, 344, 68]], head: [872, 466] },
+      tablet: { yCap: 142, shape: 'ellipse', nuc: [92, 204, 416, 218], gene: { n: 11, pitch: 16.5, h: 23, th: 4.6, fork: 20, hot: 7, ribbon: 6.5 }, name: [300, 184], way: [[300, 438], [300, 524]], say: [326, 474], sub2: [326, 494], ghost: [[150, 606, 120], [404, 606, 56]], head: [300, 706] },
+      compact: { yCap: 118, shape: 'ellipse', nuc: [16, 180, 296, 190], gene: { n: 8, pitch: 13.4, h: 20, th: 4.2, fork: 13, hot: 5, ribbon: 6.5 }, name: [164, 162], way: [[164, 384], [164, 466]], say: [188, 430], ghost: [[42, 556, 100], [230, 556, 46]], head: [164, 654] },
+    }[nm];
+    cytoplasm(grp, L, railBottom(L));
+    F.caps(grp, pad(L), G.yCap, 'A gene this cell never uses', { fill: INK.type });
+    const dnaG = g(grp), [x, y, w, h] = G.nuc, nw = F.nucleusWindow(dnaG, { x, y, w, h, shape: G.shape, gene: { w: G.gene.n * G.gene.pitch + 2 * G.gene.fork }, seed: 4, pores: 3 });
+    const gene = openGene(nw.inner, nw, G.gene);
+    F.leader(dnaG, [[nw.at.gene[0], G.name[1] + 8], [nw.at.gene[0], gene.top]], { dot: false });
+    F.text(dnaG, ...G.name, isD ? 'Unexpressed gene (with typo)' : isC ? 'Unexpressed gene (carries typo)' : 'Unexpressed gene (carries typo in DNA)', 'fk-name', { anchor: 'middle', fill: INK.type2 });
+    if (isD) F.text(dnaG, ...G.sub, 'DNA carries the mutation', 'fk-gloss', { anchor: 'middle', fill: INK.type2 });
 
-    F.caps(grp, xPad, yK, 'A gene this cell never uses', { fill: INK.type });
+    const blkG = g(grp), [[ax, ay], [bx, by]] = G.way, side = isD ? 'middle' : 'start';
+    el('path', { d: `M${ax},${ay}L${bx - (isD ? 24 : 0)},${by - (isD ? 0 : 24)}`, stroke: INK.lead, 'stroke-width': 2, 'stroke-dasharray': '5 4' }, blkG);
+    F.blockMark(blkG, { x: bx, y: by, ang: isD ? 0 : 90, stem: 26, bar: 34 });
+    F.text(blkG, ...G.say, 'Not expressed', 'fk-name', { anchor: side, fill: ROLE.brake.text });
+    if (G.sub2) F.text(blkG, ...G.sub2, 'not copied into mRNA here', 'fk-gloss', { anchor: side, fill: INK.type2 });
 
-    const silentTone = segmentTone('healthy', 'faint');
-    const dnaG = g(grp);
-    const blkG = g(grp);
-    const laneG = g(grp);
-
-    if (isD) {
-      const cy = 368;
-      // Left: Faint unexpressed gene on DNA ribbon with one vermilion typo mark
-      F.geneRow(dnaG, {
-        x: 78, y: cy, w: 340, h: 32, th: 8, over: 18,
-        parts: [{ w: 1 }, { w: 4.2, tone: silentTone }, { w: 1 }],
-      });
-      // Small vermilion typo mark on the unexpressed gene
-      dot(dnaG, 268, cy, 6.5, 'hot');
-      el('circle', { cx: 268, cy, r: 6.5, fill: 'none', stroke: ROLE.hot.line, 'stroke-width': 1.2 }, dnaG);
-      F.text(dnaG, 248, cy - 42, 'Unexpressed gene (with typo)', 'fk-name', { anchor: 'middle', fill: INK.type2 });
-      F.text(dnaG, 248, cy + 44, 'DNA carries the mutation', 'fk-gloss', { anchor: 'middle', fill: INK.type2 });
-
-      // Center: Blocked transcription arrow + carmine ⊣ (NO padlock!)
-      el('line', { x1: 458, y1: cy, x2: 590, y2: cy, stroke: INK.lead, 'stroke-width': 2, 'stroke-dasharray': '5 4' }, blkG);
-      blockMark(blkG, { x: 596, y: cy, len: 28, bar: 32 });
-      F.text(blkG, 536, cy - 28, 'Not expressed', 'fk-name', { anchor: 'middle', fill: ROLE.brake.text });
-      F.text(blkG, 536, cy + 38, 'not copied into mRNA here', 'fk-gloss', { anchor: 'middle', fill: INK.type2 });
-
-      // Right: Empty dashed expression lane (no mRNA, no protein)
-      el('rect', {
-        x: 656, y: cy - 58, width: 420, height: 116, rx: 14,
-        fill: INK.paper, stroke: INK.frame, 'stroke-width': 1.6, 'stroke-dasharray': '6 5', 'data-fk-ground': '',
-      }, laneG);
-      F.text(laneG, 866, cy - 8, 'No mRNA · no mutant protein', 'fk-head', { anchor: 'middle', fill: INK.type2 });
-      F.text(laneG, 866, cy + 20, 'Nothing enters the proteasome or reaches MHC class I', 'fk-gloss', { anchor: 'middle', fill: INK.type2 });
-    } else if (isT) {
-      const gx = 300;
-      F.geneRow(dnaG, { x: 110, y: 264, w: 380, h: 30, th: 8, over: 16, parts: [{ w: 1 }, { w: 4.5, tone: silentTone }, { w: 1 }] });
-      dot(dnaG, 326, 264, 6.2, 'hot');
-      F.text(dnaG, gx, 224, 'Unexpressed gene (carries typo in DNA)', 'fk-name', { anchor: 'middle', fill: INK.type2 });
-
-      el('line', { x1: gx, y1: 308, x2: gx, y2: 406, stroke: INK.lead, 'stroke-width': 2, 'stroke-dasharray': '5 4' }, blkG);
-      blockMark(blkG, { x: gx, y: 406, ang: 90, len: 26, bar: 30 });
-      F.text(blkG, gx + 28, 368, 'Not expressed', 'fk-name', { fill: ROLE.brake.text });
-      F.text(blkG, gx + 28, 388, 'not copied into mRNA here', 'fk-gloss', { fill: INK.type2 });
-
-      el('rect', { x: 84, y: 468, width: 432, height: 136, rx: 14, fill: INK.paper, stroke: INK.frame, 'stroke-width': 1.6, 'stroke-dasharray': '6 5', 'data-fk-ground': '' }, laneG);
-      F.text(laneG, gx, 526, 'No mRNA · no mutant protein', 'fk-head', { anchor: 'middle', fill: INK.type2 });
-      F.text(laneG, gx, 554, 'Nothing enters the proteasome or reaches MHC class I', 'fk-gloss', { anchor: 'middle', fill: INK.type2 });
-    } else {
-      const gx = 164;
-      F.geneRow(dnaG, { x: 34, y: 234, w: 260, h: 26, th: 7, over: 12, parts: [{ w: 1 }, { w: 4.5, tone: silentTone }, { w: 1 }] });
-      dot(dnaG, 184, 234, 5.5, 'hot');
-      F.text(dnaG, gx, 198, 'Unexpressed gene (carries typo)', 'fk-name', { anchor: 'middle', fill: INK.type2 });
-
-      el('line', { x1: gx, y1: 274, x2: gx, y2: 368, stroke: INK.lead, 'stroke-width': 2, 'stroke-dasharray': '5 4' }, blkG);
-      blockMark(blkG, { x: gx, y: 368, ang: 90, len: 22, bar: 26 });
-      F.text(blkG, gx + 22, 332, 'Not expressed', 'fk-name', { fill: ROLE.brake.text });
-
-      el('rect', { x: 24, y: 424, width: 280, height: 124, rx: 14, fill: INK.paper, stroke: INK.frame, 'stroke-width': 1.6, 'stroke-dasharray': '6 5', 'data-fk-ground': '' }, laneG);
-      F.text(laneG, gx, 476, 'No mRNA · no protein', 'fk-head', { anchor: 'middle', fill: INK.type2 });
-      F.lines(laneG, gx, 504, ['Nothing is made to degrade', 'or display on MHC class I'], 'fk-gloss', { anchor: 'middle', fill: INK.type2, lh: 17 });
-    }
-
+    // the empty places
+    const laneG = g(grp), [[gx, gy, len], [px, py, r]] = G.ghost, dash = { fill: 'none', stroke: INK.lead, 'stroke-width': 1.7, 'stroke-dasharray': '5 4.5', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' };
+    const wave = Array.from({ length: 41 }, (_, i) => [gx + (i / 40) * len, gy + Math.sin(i * 0.46) * (isC ? 12 : 16) * (0.8 + 0.2 * Math.cos(i * 0.21))]);
+    el('path', { ...dash, d: I.toD(I.spline(wave, false, 0.5), 1) }, laneG);
+    el('path', { ...dash, 'stroke-width': 1.4, 'stroke-dasharray': '2 5', d: `M${fx(gx + len + 14)},${gy}H${fx(px - r - 14)}` }, laneG);
+    el('path', { ...dash, d: I.toD(I.polar(px, py, (a) => r * (1 + 0.07 * Math.sin(3 * a + 1) + 0.05 * Math.cos(5 * a)) * (1 - 0.1 * Math.abs(Math.sin(a))), 18, 0.5), 1), fill: INK.paper, 'fill-opacity': 0.35 }, laneG);
+    F.text(laneG, ...G.head, isC ? 'No mRNA · no protein' : 'No mRNA · no mutant protein', 'fk-head', { anchor: 'middle', fill: INK.type2 });
+    if (isC) F.lines(laneG, 164, G.head[1] + 27, ['Nothing is made to degrade', 'or display on MHC class I'], 'fk-gloss', { anchor: 'middle', fill: INK.type2, lh: 18 });
+    else F.text(laneG, G.head[0], G.head[1] + 27, 'Nothing enters the proteasome or reaches MHC class I', 'fk-gloss', { anchor: 'middle', fill: INK.type2 });
     names.add(dnaG, { kind: 'silent-gene', name: 'Unexpressed gene', fill: INK.type2, gloss: 'Each cell type expresses only a subset of its genes. A mutation in an unexpressed gene is never transcribed (copied into mRNA).' });
     names.add(laneG, { kind: 'empty-lane', name: 'No mutant protein made', fill: ROLE.brake.text, gloss: 'Because no mRNA or protein is made, the mutation stops at hurdle 2.' });
     return { grp, blkG, laneG };
   }
 
-  /** Part B 4: Hidden in the groove (identical top views '=' over side cutaways exposing buried P9 diamond). */
+  /** Hidden in the groove: from above the two are the same; cut lengthwise, the changed residue lies in the floor's pocket. */
   function drawPartBHidden(p, L) {
-    const grp = g(p);
-    const nm = L.name;
-    const isD = nm === 'desktop', isT = nm === 'tablet';
-    const xPad = isD ? 32 : isT ? 24 : 16;
+    const grp = g(p), nm = L.name, isD = nm === 'desktop', isC = nm === 'compact';
+    const G = {
+      desktop: { yCap: 148, xs: [316, 842], top: [252, 30], cut: [[316, 470], [842, 470]], u: 39 },
+      tablet: { yCap: 138, xs: [158, 442], top: [246, 22.4], cut: [[318, 440], [318, 620]], u: 40 },
+      compact: { yCap: 114, xs: [84, 244], top: [186, 12.7], cut: [[164, 366], [164, 534]], u: 27 },
+    }[nm], [yT, uT] = G.top, [xl, xr] = G.xs, mx = (xl + xr) / 2;
+    F.caps(grp, pad(L), G.yCap, 'Hidden in the groove', { fill: INK.type });
+    const topG = g(grp);
+    for (const x of G.xs) {
+      groove(topG, { x, y: yT, u: uT, pockets: ['round', 'round'] });
+      F.peptideTop(topG, { u: uT, anchors: ['circle', 'circle'], face: 'MMM', role: 'pep', seated: true }).grp.setAttribute('transform', `translate(${x} ${yT})`);
+    }
+    equals(topG, mx, yT, isC ? 7 : 12, isC ? 4 : 5);
+    names.add(topG, { kind: 'hidden-top', name: isD ? 'Top view (what the T cell sees)' : 'Top view (identical)', fill: INK.type, gloss: per(L, 'Because the changed residue points down into the floor pocket, the exposed peptide surface matches the normal self peptide.', 'Upward-facing surface matches normal self.', 'T-cell-facing surface looks identical to normal self.') });
+    const cutL = grooveCutaway(grp, { x: G.cut[0][0], y: G.cut[0][1], u: G.u }), cutR = grooveCutaway(grp, { x: G.cut[1][0], y: G.cut[1][1], u: G.u, mutant: true });
+    const buried = per(L, 'The changed residue sits inside the floor pocket out of the T-cell receptor’s reach. (By contrast, a mutation that creates a new anchor can expose a previously undisplayed peptide.)', 'The changed residue sits inside the floor pocket.', 'Points down into the groove pocket.');
+    names.add(cutR.grp, { kind: 'hidden-cut', name: isC ? 'Buried anchor' : 'Buried anchor mutation', fill: ROLE.hot.text, gloss: buried });
+    const p9 = [cutR.at.p9[0], cutR.at.p9[1] + 0.34 * G.u];
 
     if (isD) {
-      F.caps(grp, xPad, 146, 'Hidden in the groove', { fill: INK.type });
-      F.text(grp, 1124, 146, 'Not a rule: a new anchor can sometimes create a target.', 'fk-gloss', {
-        anchor: 'end', fill: INK.type2, attrs: { style: `fill:${INK.type2};font-size:13px;font-style:italic;font-weight:450` },
-      });
-
-      const lx = 304, rx = 848, mx = 576;
-      F.text(grp, lx, 186, 'Normal self peptide', 'fk-name', { anchor: 'middle', fill: INK.type2 });
-      F.text(grp, rx, 186, 'Mutant peptide (buried change)', 'fk-name', { anchor: 'middle', fill: INK.type });
-
-      const topY = 252, uTop = 29;
-      F.caps(grp, xPad, topY - 4, 'View from', { fill: INK.type2 });
-      F.caps(grp, xPad, topY + 12, 'above', { fill: INK.type2 });
-      const topG = g(grp);
-      for (const cx of [lx, rx]) {
-        ch06GrooveTop(topG, { x: cx, y: topY, u: uTop, pockets: ['round', 'round'] });
-        const pep = F.peptideTop(topG, { u: uTop, anchors: ['circle', 'circle'], face: 'MMM', role: 'pep' });
-        pep.grp.setAttribute('transform', `translate(${cx} ${topY})`);
-      }
-      el('line', { x1: mx - 12, y1: topY - 5, x2: mx + 12, y2: topY - 5, stroke: INK.type, 'stroke-width': 2.4, 'stroke-linecap': 'round' }, topG);
-      el('line', { x1: mx - 12, y1: topY + 5, x2: mx + 12, y2: topY + 5, stroke: INK.type, 'stroke-width': 2.4, 'stroke-linecap': 'round' }, topG);
-      F.lines(topG, mx, topY + 30, ['From above:', 'identical'], 'fk-gloss', { anchor: 'middle', fill: INK.type2, lh: 16 });
-      names.add(topG, { kind: 'hidden-top', name: 'Top view (what the T cell sees)', fill: INK.type, gloss: 'Because the changed residue points down into the floor pocket, the exposed peptide surface matches the normal self peptide.' });
-
-      const sideY = 460, sideW = 396;
-      F.caps(grp, xPad, sideY - 4, 'Cutaway', { fill: INK.type2 });
-      F.caps(grp, xPad, sideY + 12, 'from side', { fill: INK.type2 });
-      const cutL = grooveCutaway(grp, { x: lx, y: sideY, w: sideW, mutant: false });
-      const cutR = grooveCutaway(grp, { x: rx, y: sideY, w: sideW, mutant: true });
-
-      el('line', { x1: lx, y1: topY + 46, x2: lx, y2: cutL.at.topFace[1] - 10, stroke: INK.frame, 'stroke-width': 1.2, 'stroke-dasharray': '3 3' }, grp);
-      el('line', { x1: rx, y1: topY + 46, x2: rx, y2: cutR.at.topFace[1] - 10, stroke: INK.frame, 'stroke-width': 1.2, 'stroke-dasharray': '3 3' }, grp);
-
-      F.label(grp, {
-        x: mx, y: cutL.at.topFace[1] - 6,
-        name: 'Surface T cell touches',
-        gloss: ['unchanged — looks like self'],
-        anchor: 'middle', fill: INK.type2,
-        to: [[lx + 68, cutL.at.topFace[1]], [rx - 68, cutR.at.topFace[1]]],
-      });
-      F.label(grp, {
-        x: rx + 32, y: cutR.at.bottom + 34,
-        name: 'Changed amino acid',
-        gloss: ['points down into the pocket, hidden from T cells'],
-        anchor: 'middle', fill: ROLE.hot.text,
-        to: [cutR.at.p9Anchor[0], cutR.at.p9Anchor[1] + 10],
-      });
-      names.add(cutR.grp, { kind: 'hidden-cut', name: 'Buried anchor mutation', fill: ROLE.hot.text, gloss: 'The changed residue sits inside the floor pocket out of the T-cell receptor’s reach. (By contrast, a mutation that creates a new anchor can expose a previously undisplayed peptide.)' });
+      F.text(grp, 1124, 148, 'Not a rule: a new anchor can sometimes create a target.', 'fk-gloss', { anchor: 'end', fill: INK.type2, attrs: { style: `fill:${INK.type2};font-size:13px;font-style:italic;font-weight:450` } });
+      F.text(grp, xl, 188, 'Normal self peptide', 'fk-name', { anchor: 'middle', fill: INK.type2 });
+      F.text(grp, xr, 188, 'Mutant peptide (buried change)', 'fk-name', { anchor: 'middle', fill: INK.type });
+      for (const [y, a, b] of [[yT, 'View from', 'above'], [cutL.at.surfL[1] - 6, 'Cutaway', 'from side']]) { F.caps(grp, 32, y - 4, a, { fill: INK.type2 }); F.caps(grp, 32, y + 13, b, { fill: INK.type2 }); }
+      F.lines(topG, mx, yT + 30, ['From above:', 'identical'], 'fk-gloss', { anchor: 'middle', fill: INK.type2, lh: 16 });
+      for (const c of [cutL, cutR]) F.arrow(grp, [[c.at.crest[0], yT + 1.6 * uT], [c.at.crest[0], c.at.crest[1] - 9]], { color: INK.lead, w: 1.3, head: 6 });
+      F.label(grp, { x: mx, y: cutL.at.surfL[1] - 8, name: 'Surface T cell touches', gloss: ['unchanged — looks like self'], anchor: 'middle', fill: INK.type2, to: [cutL.at.surfR, cutR.at.surfL] });
+      F.label(grp, { x: xr + 40, y: cutR.at.bottom + 38, name: 'Changed amino acid', gloss: ['points down into the pocket, hidden from T cells'], anchor: 'middle', fill: ROLE.hot.text, to: p9 });
       return { grp, cutR };
     }
-
-    if (isT) {
-      F.caps(grp, xPad, 138, 'Hidden in the groove', { fill: INK.type });
-      const lx = 160, rx = 440, mx = 300;
-      F.text(grp, lx, 174, 'Normal self', 'fk-name', { anchor: 'middle', fill: INK.type2 });
-      F.text(grp, rx, 174, 'Mutant (buried)', 'fk-name', { anchor: 'middle', fill: INK.type });
-
-      const topY = 234, uTop = 21.5;
-      F.caps(grp, xPad, 198, 'View from above', { fill: INK.type2 });
-      const topG = g(grp);
-      for (const cx of [lx, rx]) {
-        ch06GrooveTop(topG, { x: cx, y: topY, u: uTop, pockets: ['round', 'round'] });
-        const pep = F.peptideTop(topG, { u: uTop, anchors: ['circle', 'circle'], face: 'MMM', role: 'pep' });
-        pep.grp.setAttribute('transform', `translate(${cx} ${topY})`);
-      }
-      el('line', { x1: mx - 10, y1: topY - 4, x2: mx + 10, y2: topY - 4, stroke: INK.type, 'stroke-width': 2.2, 'stroke-linecap': 'round' }, topG);
-      el('line', { x1: mx - 10, y1: topY + 4, x2: mx + 10, y2: topY + 4, stroke: INK.type, 'stroke-width': 2.2, 'stroke-linecap': 'round' }, topG);
-      F.text(topG, mx, topY + 44, 'Identical from above', 'fk-gloss', { anchor: 'middle', fill: INK.type2 });
-      names.add(topG, { kind: 'hidden-top', name: 'Top view (identical)', fill: INK.type, gloss: 'Upward-facing surface matches normal self.' });
-
-      F.caps(grp, xPad, 344, 'Cutaway from side', { fill: INK.type2 });
-      const cutL = grooveCutaway(grp, { x: 300, y: 416, w: 360, mutant: false });
-      F.text(grp, 74, 424, 'Normal', 'fk-gloss', { anchor: 'end', fill: INK.type2 });
-      const cutR = grooveCutaway(grp, { x: 300, y: 586, w: 360, mutant: true });
-      F.text(grp, 74, 594, 'Mutant', 'fk-gloss', { anchor: 'end', fill: INK.type, attrs: { style: `fill:${INK.type};font-weight:600` } });
-      F.label(grp, {
-        x: 344, y: cutR.at.bottom + 32,
-        name: 'Changed amino acid buried in pocket',
-        anchor: 'middle', fill: ROLE.hot.text,
-        to: [cutR.at.p9Anchor[0], cutR.at.p9Anchor[1] + 8],
-      });
-      F.text(grp, 300, 748, 'Not a rule: a new anchor can sometimes create a target.', 'fk-note', { anchor: 'middle', fill: INK.type2 });
-      names.add(cutR.grp, { kind: 'hidden-cut', name: 'Buried anchor mutation', fill: ROLE.hot.text, gloss: 'The changed residue sits inside the floor pocket.' });
+    if (!isC) {
+      F.text(grp, xl, 194, 'Normal self', 'fk-name', { anchor: 'middle', fill: INK.type2 });
+      F.text(grp, xr, 194, 'Mutant (buried)', 'fk-name', { anchor: 'middle', fill: INK.type });
+      F.text(topG, mx, yT + 52, 'Identical from above', 'fk-gloss', { anchor: 'middle', fill: INK.type2 });
+      F.caps(grp, 24, 166, 'View from above', { fill: INK.type2 });
+      F.caps(grp, 24, 340, 'Cutaway from side', { fill: INK.type2 });
+      F.text(grp, 78, cutL.at.bottom - 30, 'Normal', 'fk-gloss', { anchor: 'end', fill: INK.type2 });
+      F.text(grp, 78, cutR.at.bottom - 30, 'Mutant', 'fk-gloss', { anchor: 'end', fill: INK.type, attrs: bold(INK.type, 600) });
+      F.label(grp, { x: 429, y: cutL.at.crest[1] - 2, name: 'Surface T cell touches', fill: INK.type2, to: cutL.at.surfR });
+      F.label(grp, { x: 429, y: cutR.at.crest[1] - 8, name: 'Unchanged', gloss: ['looks like self'], fill: INK.type2, to: cutR.at.surfR });
+      F.label(grp, { x: 350, y: cutR.at.bottom + 36, name: 'Changed amino acid buried in pocket', anchor: 'middle', fill: ROLE.hot.text, to: p9 });
+      F.text(grp, 300, 752, 'Not a rule: a new anchor can sometimes create a target.', 'fk-note', { anchor: 'middle', fill: INK.type2 });
       return { grp, cutR };
     }
-
-    // Compact (328×740)
-    F.caps(grp, xPad, 114, 'Hidden in the groove', { fill: INK.type });
-    F.text(grp, 164, 140, 'View from above: identical (=)', 'fk-gloss', { anchor: 'middle', fill: INK.type2 });
-    const topG = g(grp);
-    const topY = 186, uTop = 12.6;
-    for (const [cx, lbl] of [[84, 'Normal'], [244, 'Mutant']]) {
-      ch06GrooveTop(topG, { x: cx, y: topY, u: uTop, pockets: ['round', 'round'] });
-      const pep = F.peptideTop(topG, { u: uTop, anchors: ['circle', 'circle'], face: 'MMM', role: 'pep' });
-      pep.grp.setAttribute('transform', `translate(${cx} ${topY})`);
-      F.text(topG, cx, topY + 34, lbl, 'fk-gloss', { anchor: 'middle', fill: INK.type2 });
-    }
-    el('line', { x1: 156, y1: topY - 4, x2: 172, y2: topY - 4, stroke: INK.type, 'stroke-width': 2.2 }, topG);
-    el('line', { x1: 156, y1: topY + 4, x2: 172, y2: topY + 4, stroke: INK.type, 'stroke-width': 2.2 }, topG);
-    names.add(topG, { kind: 'hidden-top', name: 'Top view (identical)', fill: INK.type, gloss: 'T-cell-facing surface looks identical to normal self.' });
-
-    F.caps(grp, xPad, 266, 'Cutaway from side', { fill: INK.type2 });
-    F.text(grp, xPad, 286, 'Normal self peptide', 'fk-gloss', { fill: INK.type2 });
-    grooveCutaway(grp, { x: 164, y: 344, w: 280, mutant: false });
-    F.text(grp, xPad, 444, 'Mutant peptide (same top surface)', 'fk-gloss', { fill: INK.type, attrs: { style: `fill:${INK.type};font-weight:600` } });
-    const cutR = grooveCutaway(grp, { x: 164, y: 504, w: 280, mutant: true });
-    F.label(grp, {
-      x: 164, y: cutR.at.bottom + 36,
-      name: 'Changed residue buried in pocket',
-      gloss: ['hidden from T cells'],
-      anchor: 'middle', fill: ROLE.hot.text,
-      to: [cutR.at.p9Anchor[0], cutR.at.p9Anchor[1] + 8],
-    });
-    F.lines(grp, 164, 692, ['Not a rule: a new anchor can', 'sometimes create a target.'], 'fk-note', { anchor: 'middle', fill: INK.type2, lh: 15 });
-    names.add(cutR.grp, { kind: 'hidden-cut', name: 'Buried anchor', fill: ROLE.hot.text, gloss: 'Points down into the groove pocket.' });
+    F.text(grp, 164, 137, 'View from above: identical (=)', 'fk-gloss', { anchor: 'middle', fill: INK.type2 });
+    [['Normal', xl], ['Mutant', xr]].forEach(([t, x]) => F.text(topG, x, yT + 38, t, 'fk-gloss', { anchor: 'middle', fill: INK.type2 }));
+    F.caps(grp, 16, 262, 'Cutaway from side', { fill: INK.type2 });
+    F.text(grp, 16, 284, 'Normal self peptide', 'fk-gloss', { fill: INK.type2 });
+    F.text(grp, 16, 456, 'Mutant peptide (same top surface)', 'fk-gloss', { fill: INK.type, attrs: bold(INK.type, 600) });
+    // the surface a T cell touches: named over the first arc, and its words over the second tied to it
+    F.text(grp, 314, 298, 'Surface T cell touches', 'fk-gloss', { anchor: 'end', fill: INK.type2 });
+    for (const [c, y] of [[cutL, 304], [cutR, 462]]) F.leader(grp, [[c.at.surfR[0] + 12, y], c.at.surfR]);
+    F.label(grp, { x: 164, y: cutR.at.bottom + 38, name: 'Changed residue buried in pocket', gloss: ['hidden from T cells'], anchor: 'middle', fill: ROLE.hot.text, to: p9 });
+    F.lines(grp, 164, 700, ['Not a rule: a new anchor can', 'sometimes create a target.'], 'fk-note', { anchor: 'middle', fill: INK.type2, lh: 16 });
     return { grp, cutR };
   }
 
-  /** Part B 5: Frameshift (shifted codonBrackets, long vermilion run to early stop/NMD, 3 anchor-matched grooves, "Example, not guaranteed"). */
+  /** A frameshift: one pair lost, every codon after it read in a shifted frame, sixteen new residues to an early stop, and grooves for the peptides cut from them. */
   function drawPartBFrameshift(p, L) {
-    const grp = g(p);
-    const nm = L.name;
-    const isD = nm === 'desktop', isT = nm === 'tablet';
-    const xPad = isD ? 32 : isT ? 24 : 16;
-    const yK = isD ? 148 : isT ? 140 : 116;
+    const grp = g(p), nm = L.name, isD = nm === 'desktop', isC = nm === 'compact';
+    const G = {
+      desktop: { yCap: 148, seq: 'ATGGCTCGTACAGTAGCCCTGAAGAGT', pitch: 34, h: 28, size: 15.5, th: 4.8, y: 198, env: 306, pores: [210, 900], rows: [[0, 18, 360]], x0: 144, bp: 46, r: 16.5, sway: 4, arrow: [[576, 424], [576, 466]], tiles: [326, 576, 826], ty: 526, w: 176, th2: 78, r2: 9.5, lab: 586, out: 632 },
+      tablet: { yCap: 140, seq: 'ATGGCTCGTACAGTAGCCCTG', pitch: 24, h: 26, size: 13.5, th: 4.4, y: 194, env: 298, pores: [150, 440], rows: [[0, 10, 360], [10, 18, 416]], x0: 72, bp: 48, r: 16.5, sway: 3.5, arrow: [[300, 466], [300, 524]], tiles: [114, 300, 486], ty: 586, w: 162, th2: 74, r2: 9, lab: 646, out: 708 },
+      compact: { yCap: 116, seq: 'ATGGCTCGTACAGTA', pitch: 17.6, h: 24, size: 12.5, th: 3.8, y: 182, env: 282, pores: [114, 194], rows: [[0, 9, 336], [9, 18, 386]], x0: 33, bp: 30.4, r: 12.6, sway: 2.5, arrow: [[164, 472], [164, 508]], tiles: [58, 164, 270], ty: 560, w: 94, th2: 52, r2: 8.5, lab: 608, out: 656 },
+    }[nm];
+    nucleusOverCytoplasm(grp, L, { y0: railBottom(L), y: G.env, pores: G.pores });
+    F.caps(grp, pad(L), G.yCap, isD ? 'A frameshift · every amino acid after it is new' : 'A frameshift', { fill: INK.type });
+    F.text(grp, L.w - (isD ? 28 : isC ? 16 : 24), G.yCap, 'Example, not guaranteed', 'fk-gloss', { anchor: 'end', fill: INK.type2, attrs: { style: `fill:${INK.type2};font-style:italic` } });
 
-    F.caps(grp, xPad, yK, isD ? 'A frameshift · every amino acid after it is new' : 'A frameshift', { fill: INK.type });
-    F.text(grp, isD ? 1124 : isT ? 576 : 312, yK, 'Example, not guaranteed', 'fk-gloss', {
-      anchor: 'end', fill: INK.type2, attrs: { style: `fill:${INK.type2};font-style:italic` },
-    });
-
-    // 1. Shifted DNA reading frame (1 base deleted after codon 2 -> shifted vermilion codonBrackets, stop-free, exact translation)
-    const dnaG = g(grp);
-    const dnaSeq = isD ? 'ATGGCTCGTACAGTAGCCCTGAAGAGT' : isT ? 'ATGGCTCGTACAGTAGCCCTG' : 'ATGGCTCGTACAGTA';
-    const delAt = 6; // gap right after codon 2 (ATG GCT = M A)
-    const dPitch = isD ? 34 : isT ? 24 : 17.5;
-    const dArr = [];
-    for (let i = 0; i < dnaSeq.length; i++) {
-      if (i === delAt) dArr.push(null); // empty deleted place
-      dArr.push({
-        ch: dnaSeq[i],
-        tone: i >= delAt ? hotBarTone : ctxBarTone,
-        fill: i >= delAt ? ROLE.hot.text : INK.type2,
-      });
-    }
-    const ellipW = isD ? 18 : isT ? 14 : 12;
-    const dX0 = (L.w - dArr.length * dPitch - ellipW) / 2;
-    const dY = isD ? 216 : isT ? 214 : 182;
-    const dRow = F.letterRow(dnaG, dArr, { x: dX0, y: dY, pitch: dPitch, cls: isD ? 'fk-name fk-num' : isT ? 'fk-gloss fk-num' : 'fk-dom fk-num', barH: 6, barDy: 9 });
-    // Ellipsis showing sequence continues downstream to early stop
-    F.text(dnaG, dX0 + dArr.length * dPitch + (isD ? 8 : 5), dY, '…', isD ? 'fk-name' : isT ? 'fk-gloss' : 'fk-dom', { anchor: 'start', fill: ROLE.hot.text });
-    // Deletion marker at empty slot delAt
-    const delX = dRow.xs[delAt];
-    verdictMark(dnaG, { x: delX, y: dY - 4, kind: 'no', s: 11, color: ROLE.brake.lit, w: 2.2 });
-    F.text(dnaG, delX, dY - 22, '1 base deleted', 'fk-gloss', { anchor: 'middle', fill: ROLE.brake.text, attrs: { style: `fill:${ROLE.brake.text};font-weight:600` } });
-    // Normal grey brackets before deletion, shifted vermilion brackets after deletion!
-    F.codonBrackets(dnaG, { x: dX0, pitch: dPitch, from: 0, to: 6, y: dY + 20, dir: -1, d: 5, color: INK.frame, w: 1.4 });
-    F.codonBrackets(dnaG, { x: dX0, pitch: dPitch, from: 7, to: dArr.length, y: dY + 20, dir: -1, d: 6, color: ROLE.hot.lit, w: 2 });
+    // the reading frame: M A as before, then the letters that follow the lost pair read in new threes
+    const dnaG = g(grp), lost = 6, seq = [...G.seq.slice(0, lost), null, ...G.seq.slice(lost)], x0 = (L.w - seq.length * G.pitch) / 2;
+    const row = duplex(dnaG, { x0, yA: G.y, seq, pitch: G.pitch, h: G.h, size: G.size, th: G.th, toneAt: (i) => (i > lost ? BASE.shifted : BASE.by), ends: isD ? [x0 + 20, x0 + 20] : ['on', 'on'] });
+    const lx = row.xs[lost], by = row.yB + 13;
+    F.verdictMark(dnaG, { x: lx, y: (row.yA + row.yB) / 2, kind: 'no', s: isC ? 12 : 15, color: ROLE.brake.lit, w: 2.8 });
+    F.text(dnaG, lx, G.y - 13, '1 base deleted', 'fk-gloss', { anchor: 'middle', fill: ROLE.brake.text, attrs: bold(ROLE.brake.text, 600) });
+    F.codonBrackets(dnaG, { x: x0, pitch: G.pitch, from: 0, to: lost, y: by, dir: -1, d: 5, color: mix(INK.type3, INK.plate, 0.35), w: 1.4 });
+    F.codonBrackets(dnaG, { x: x0, pitch: G.pitch, from: lost + 1, to: seq.length, y: by, dir: -1, d: 6, color: ROLE.hot.lit, w: 2.1 });
+    if (!isD) F.text(dnaG, row.x1 + 3, G.y + G.h * 0.62, '…', 'fk-gloss', { anchor: 'start', fill: ROLE.hot.text });
     names.add(dnaG, { kind: 'fs-dna', name: 'Shifted reading frame', fill: ROLE.hot.text, gloss: 'Losing one base shifts how every downstream three-base codon is read, changing every amino acid until a premature stop codon.' });
 
-    // 2. Protein chain: 2 normal residues (M A) + 16 shifted vermilion residues (RTVALKSPGMYQNWDF) -> STOP
-    const chainG = g(grp);
-    const fsLetters = 'MA' + 'RTVALKSPGMYQNWDF'; // 2 self + 16 new shifted residues (18 total, aligned with DNA above)
+    // the protein: two residues as before, sixteen new, an early stop
+    const chainG = g(grp), fs = 'MARTVALKSPGMYQNWDF';
+    let end = null;
+    G.rows.forEach(([a, b, y]) => { end = aaChain(chainG, { x: G.x0, y, pitch: G.bp, letters: fs.slice(a, b), r: G.r, sway: G.sway, hot: Math.max(0, 2 - a) }).pts; });
+    const last = end[end.length - 1], rowY = G.rows[G.rows.length - 1][2];
+    const stopG = g(grp); chainG.prepend(stopG);
     if (isD) {
-      const pitch = 46, x0 = 150, cy = 330;
-      const { xs } = aaBeadRow(chainG, { x: x0, y: cy, letters: fsLetters, r: 15, pitch, hotFrom: 2 });
-      // STOP terminal cap
-      const stopX = xs[xs.length - 1] + 58;
-      el('line', { x1: fx(xs[xs.length - 1] + 15), y1: cy, x2: fx(stopX - 30), y2: cy, stroke: ROLE.hot.sh, 'stroke-width': 3 }, chainG);
-      solid(chainG, rrect(stopX, cy, 56, 28, 6), 'cond', { size: 28, line: true, lw: 1.3 }).grp.setAttribute('data-fk-ground', '');
-      F.text(chainG, stopX, cy + 4.5, 'STOP', 'fk-dom', { anchor: 'middle', fill: INK.white });
-      F.text(chainG, stopX + 28, cy + 36, 'early stop', 'fk-gloss', { anchor: 'end', fill: INK.type2, attrs: { style: `fill:${INK.type2};font-weight:600` } });
-      F.text(chainG, stopX + 28, cy + 52, '(faulty mRNA often degraded)', 'fk-note', { anchor: 'end', fill: INK.type2 });
-      // Bracket highlighting the 16 new residues (clear of "early stop" on the right)
-      el('path', { d: bracketD(xs[2] - 15, xs[17] + 10, cy + 24, -1, 6), fill: 'none', stroke: ROLE.hot.lit, 'stroke-width': 1.6 }, chainG);
-      F.text(chainG, (xs[2] + xs[17]) / 2, cy + 44, '16 new amino acids → many new peptides', 'fk-name', { anchor: 'middle', fill: ROLE.hot.text });
-    } else if (isT) {
-      const pitch = 46, x0 = 93;
-      aaBeadRow(chainG, { x: x0, y: 312, letters: fsLetters.slice(0, 10), r: 14, pitch, hotFrom: 2 });
-      const { xs: xs2 } = aaBeadRow(chainG, { x: x0, y: 368, letters: fsLetters.slice(10), r: 14, pitch, hotFrom: 0 });
-      const stopX = xs2[xs2.length - 1] + 56;
-      el('line', { x1: fx(xs2[xs2.length - 1] + 14), y1: 368, x2: fx(stopX - 28), y2: 368, stroke: ROLE.hot.sh, 'stroke-width': 2.8 }, chainG);
-      solid(chainG, rrect(stopX, 368, 52, 26, 5), 'cond', { size: 26, line: true, lw: 1.2 }).grp.setAttribute('data-fk-ground', '');
-      F.text(chainG, stopX, 372, 'STOP', 'fk-dom', { anchor: 'middle', fill: INK.white });
-      F.text(chainG, 300, 412, '16 new amino acids before early stop (faulty mRNA often degraded)', 'fk-gloss', { anchor: 'middle', fill: INK.type2 });
+      stopEnd(stopG, last, { len: 36, bar: 30 });
+      F.text(chainG, 1062, rowY + 38, 'early stop', 'fk-gloss', { anchor: 'end', fill: INK.type2, attrs: bold(INK.type2, 600) });
+      F.text(chainG, 1062, rowY + 56, '(faulty mRNA often degraded)', 'fk-note', { anchor: 'end', fill: INK.type2 });
+      el('path', { d: bracketD(end[2][0] - 16, last[0] + 16, rowY + 27, -1, 6), fill: 'none', stroke: ROLE.hot.lit, 'stroke-width': 1.7 }, chainG);
+      F.text(chainG, (end[2][0] + end[15][0]) / 2, rowY + 52, '16 new amino acids → many new peptides', 'fk-name', { anchor: 'middle', fill: ROLE.hot.text });
+    } else if (!isC) {
+      stopEnd(stopG, last, { len: 34, bar: 30 });
+      F.text(chainG, 300, rowY + 40, '16 new amino acids before early stop (faulty mRNA often degraded)', 'fk-gloss', { anchor: 'middle', fill: INK.type2 });
     } else {
-      const pitch = 30, x0 = 44;
-      aaBeadRow(chainG, { x: x0, y: 264, letters: fsLetters.slice(0, 9), r: 11, pitch, hotFrom: 2, showLetters: false });
-      const { xs: xs2 } = aaBeadRow(chainG, { x: x0, y: 306, letters: fsLetters.slice(9), r: 11, pitch, hotFrom: 0, showLetters: false });
-      const stopX = 284, stopY = 348;
-      solid(chainG, rrect(stopX, stopY, 48, 22, 5), 'cond', { size: 22, line: true, lw: 1.2 }).grp.setAttribute('data-fk-ground', '');
-      F.text(chainG, stopX, stopY + 4, 'STOP', 'fk-dom', { anchor: 'middle', fill: INK.white });
-      F.lines(chainG, 16, 344, ['16 new residues before', 'early stop (faulty mRNA', 'often degraded)'], 'fk-gloss', { fill: INK.type2, lh: 16 });
-      // Straight vertical connector from last bead down to the top edge of the STOP cap
-      el('line', { x1: fx(xs2[xs2.length - 1]), y1: 317, x2: fx(xs2[xs2.length - 1]), y2: stopY - 11, stroke: ROLE.hot.sh, 'stroke-width': 2.4 }, chainG);
+      stopEnd(stopG, last, { len: 22, bar: 25, below: true });
+      F.lines(chainG, 16, rowY + 36, ['16 new residues before early stop', '(faulty mRNA often degraded)'], 'fk-gloss', { fill: INK.type2, lh: 17 });
     }
     names.add(chainG, { kind: 'fs-protein', name: 'Frameshifted protein and early stop', fill: ROLE.hot.text, gloss: 'A long stretch of new sequence yields multiple distinct peptides before a premature stop codon, which often triggers the cell to degrade the faulty mRNA (nonsense-mediated decay).' });
 
-    // 3. Three anchor-matched grooves (all present in Patient A's repertoire, each with geometrically matched vermilion anchors!)
-    const grG = g(grp);
-    const fits3 = [
-      { pk: ['round', 'square'], lbl: 'Peptide 1' },
-      { pk: ['triangle', 'round'], lbl: 'Peptide 2' },
-      { pk: ['square', 'triangle'], lbl: 'Peptide 3' },
-    ];
-    if (isD) {
-      F.arrow(grG, [[576, 396], [576, 456]], { color: ROLE.go.lit, w: 2.2, head: 7, solidHead: true });
-      const gxs = [346, 576, 806];
-      fits3.forEach((it, idx) => {
-        grooveMini(grG, { x: gxs[idx], y: 512, w: 144, h: 58, pockets: it.pk, status: 'yes', highlight: true, label: it.lbl });
-      });
-      F.text(grG, 576, 608, 'Multiple new peptides bind grooves — higher chance one is recognized', 'fk-name', { anchor: 'middle', fill: ROLE.go.text });
-    } else if (isT) {
-      F.arrow(grG, [[300, 434], [300, 496]], { color: ROLE.go.lit, w: 2.2, head: 7, solidHead: true });
-      const gxs = [122, 300, 478];
-      fits3.forEach((it, idx) => {
-        grooveMini(grG, { x: gxs[idx], y: 556, w: 132, h: 52, pockets: it.pk, status: 'yes', highlight: true, label: it.lbl });
-      });
-      F.lines(grG, 300, 646, ['Multiple new peptides can bind grooves', '— better chance one is recognized'], 'fk-name', { anchor: 'middle', fill: ROLE.go.text, lh: 21 });
-    } else {
-      F.arrow(grG, [[164, 404], [164, 444]], { color: ROLE.go.lit, w: 2, head: 6.5, solidHead: true });
-      const gxs = [62, 164, 266];
-      fits3.forEach((it, idx) => {
-        grooveMini(grG, { x: gxs[idx], y: 492, w: 88, h: 40, pockets: it.pk, status: 'yes', highlight: true, label: it.lbl });
-      });
-      F.lines(grG, 164, 572, ['Multiple new peptides can bind', 'grooves — higher chance one', 'is recognized'], 'fk-name', { anchor: 'middle', fill: ROLE.go.text, lh: 20 });
-    }
+    // three of the peptides, each in one of Patient A's grooves
+    const grG = g(grp), shapes = { round: 'circle', square: 'square', triangle: 'triangle' };
+    F.arrow(grG, G.arrow, { color: ROLE.go.lit, w: 2.6, head: 8.5, solidHead: true });
+    [['round', 'square'], ['triangle', 'round'], ['square', 'triangle']].forEach((pk, i) => {
+      const x = G.tiles[i];
+      tile(grG, { x, y: G.ty, w: G.w, h: G.th2, pockets: pk, hit: true, seated: { anchors: pk.map((q) => shapes[q]), role: 'hot' } });
+      F.verdictDisc(grG, { x: x - (isC ? 34 : 40), y: G.lab - 5, r: G.r2, kind: 'yes' });
+      F.text(grG, x - (isC ? 21 : 25), G.lab, `Peptide ${i + 1}`, 'fk-gloss', { anchor: 'start', fill: INK.type, attrs: bold(INK.type) });
+    });
+    const say = isD ? ['Multiple new peptides bind grooves — higher chance one is recognized'] : isC ? ['Multiple new peptides can bind', 'grooves — higher chance one', 'is recognized'] : ['Multiple new peptides can bind grooves', '— better chance one is recognized'];
+    F.lines(grG, L.w / 2, G.out, say, 'fk-name', { anchor: 'middle', fill: ROLE.go.text, lh: isC ? 20 : 21 });
     names.add(grG, { kind: 'fs-grooves', name: 'Anchor-matched grooves', fill: ROLE.go.text, gloss: 'Having many new peptides raises the odds that at least one matches one of the patient’s HLA grooves.' });
-
     return { grp, dnaG, chainG, grG };
   }
 

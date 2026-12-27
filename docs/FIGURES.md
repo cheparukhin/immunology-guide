@@ -1,6 +1,6 @@
 # Building figures: the module contract
 
-Every interactive figure on the site is one ES module, `assets/js/figures/<figure-id>.js`, loaded only when the reader scrolls near it. This document is the contract between those modules and the page. Every figure in the guide is drawn in Focus on the kit in `assets/js/focus/` (API and conventions: its `README.md`); the builder's workflow is `docs/BUILD.md`, and the reference Focus figures are named there. The demo modules below show the rest of the contract (stepper, canvas, charts, the UI kit) on the dark and light stages of the sample page:
+Every interactive figure on the site is one ES module, `assets/js/figures/<figure-id>.js`, loaded only when the reader scrolls near it. This document is the contract between those modules and the page. Every figure in the guide stands on the plate (`stage: focus`) and is drawn with the kit in `assets/js/focus/` (API and conventions: its `README.md`); how a figure is made, checked and judged is `docs/BUILD.md`, which also names the figures to learn from. Below, a "Focus figure" is one on that stage. The demo modules below show the rest of the contract (stepper, canvas, charts, the UI kit) on the dark and light stages of the sample page:
 
 | File | Shows |
 |---|---|
@@ -10,7 +10,7 @@ Every interactive figure on the site is one ES module, `assets/js/figures/<figur
 | `assets/js/figures/demo-kit.js` | The **UI kit** (§6b) in an explorer: card chips, a multi-select chip tray, `infoCard` beside/under the stage, ✓ ≈ ✕ ~ badges (card + on stage), `ctx.tag`, art cells with signal icons and drug antibodies. `demo-sim.js` also shows `ctx.ui.clock`, two stage tags and `playPause({ loop })` |
 | `assets/js/figures/demo-hero.js` | A chapter **hero** figure drawn entirely with the art library (`tissueField`, `macrophage`, `bacterium`, `neutrophil`), with art animation helpers registered via `ctx.track` |
 
-All of them run on `_sample.html` (built from `content/drafts/_sample.md`). Visual rules (stages, colors, label sizes, phones) are in `docs/DESIGN.md` §8 and, binding, in `docs/aggregate/FIGURE-AUDIT.md` §4. Cells and molecules come from the Focus kit (§14).
+All of them run on `_sample.html` (built from `content/drafts/_sample.md`). The look is `docs/PLAN.md` §4, the rules `docs/aggregate/FIGURE-AUDIT.md` §4, label classes and room `docs/DESIGN.md` §8. Cells and molecules come from the kit (§14).
 
 ---
 
@@ -18,27 +18,32 @@ All of them run on `_sample.html` (built from `content/drafts/_sample.md`). Visu
 
 ```js
 // assets/js/figures/ch04-example.js
-export default function mount(fig, ctx) {
-  ctx.setAspect(16 / 9, 4 / 5);                       // landscape on desktop, portrait on phones
-  const svg = ctx.createSVG({ viewBox: '0 0 960 540' });
-  const cell = ctx.svg('circle', { cx: 480, cy: 270, r: 90, fill: ctx.colors.cd8 }, svg);
-  ctx.svg('text', { x: 480, y: 400, class: 't-label t-mid', text: 'Killer T cell' }, svg);
+import * as F from '../focus/index.js';
 
+export default async function mount(fig, ctx) {
+  let cell;
+  await F.focusStage(ctx, {
+    layouts: { desktop: { w: 1152, h: 560 }, tablet: { w: 600, h: 480 }, compact: { w: 328, h: 400 } },
+    draw(root, L) {                                   // called again when the layout changes
+      const x = L.w / 2, y = L.h / 2 - 20;
+      cell = F.killerT(root, { x, y, r: 90 });
+      F.label(root, { x, y: y + 140, anchor: 'middle', name: 'Killer T cell', fill: F.tone('cd8').text });
+    },
+  });
   ctx.ui.button({ label: 'Pulse', icon: 'play', onClick: () => {
-    ctx.gsap.fromTo(cell, { scale: 1, transformOrigin: '50% 50%' }, { scale: 1.1, yoyo: true, repeat: 1, duration: 0.4 });
+    ctx.gsap.fromTo(cell.grp, { scale: 1, transformOrigin: '50% 50%' }, { scale: 1.1, yoyo: true, repeat: 1, duration: 0.4 });
   } });
-
   return { destroy() {} };                            // optional
 }
 ```
 
-A Focus figure starts instead from the kit's quick start (`assets/js/focus/README.md`): `focusStage(ctx, { layouts, draw })` creates the SVG, picks and fits a layout and sets the aspect.
+`focusStage` creates the SVG, picks and fits a layout and sets the stage's aspect (`assets/js/focus/README.md`). A figure on a dark or light stage does this itself, with `ctx.setAspect` and `ctx.createSVG` (§4).
 
 Then:
 
 ```bash
 node tools/build-content.mjs --only 04          # (re)generate the page from the draft
-node tools/shot.mjs --page 04-presentation.html --figure ch04-example --viewport desktop,mobile --theme light,dark
+node tools/shot.mjs --page 04-presentation.html --figure ch04-example --viewport desktop,mobile
 ```
 
 ---
@@ -80,7 +85,7 @@ The build (`tools/build-content.mjs`) turns that into:
 | Draft field | Where it goes |
 |---|---|
 | `title` | figure header (and `ctx.title`) |
-| `stage` | `data-stage`: `focus` (the Focus plate, the same in both themes; every redrawn figure and every hero), `dark` (the same in both themes) or `light` (follows the page theme). Default `dark` |
+| `stage` | `data-stage`: `focus` (the plate, the same in both themes: every figure and hero of the guide), `dark` (the same in both themes) or `light` (follows the page theme). Default `dark` |
 | `alt` | the fallback text. It is shown if JS fails, and is the screen-reader description once mounted |
 | `steps` | `ctx.steps`: `[{ title, html, text }]`. Use them verbatim as stepper captions (`**Title** — caption` gives a title). A caption change is made here, never in the module |
 | `caption` *(optional)* | a static caption paragraph under the figure |
@@ -171,7 +176,7 @@ export default function mount(figureEl, ctx) → api | Promise<api> | undefined
 | `ctx.ui` | control factories (§6) |
 
 ### `ctx.colors`
-Cell & molecule palette (PLAN §4), read from the stage's CSS tokens: `healthy, cancer, cd8, cd4, treg, bcell, antibody, nk, macrophage, m2, dc, neutrophil, mdsc, fibroblast, bacteria, virus, mhc, selfPeptide, neoPeptide, inhibit, activate, drug, drugOutline`. A Focus figure reads the Polychromie palette (`tokens.css` defines it on `.fig[data-stage="focus"]`); a figure on a dark or light stage reads the `:root` palette. Inside its drawing a Focus figure takes colour from the kit (`PALETTE`, `ROLE`, `tone()`), and `ctx.colors` serves its HTML chrome (legends, chips, info cards).
+Cell & molecule palette (PLAN §4), read from the stage's CSS tokens: `healthy, cancer, cd8, cd4, treg, bcell, antibody, nk, macrophage, m2, dc, neutrophil, mdsc, fibroblast, bacteria, virus, mhc, selfPeptide, neoPeptide, inhibit, activate, drug, drugOutline`. A Focus figure reads the plate's palette (`tokens.css` defines it on `.fig[data-stage="focus"]`); a figure on a dark or light stage reads the `:root` palette. Inside its drawing a Focus figure takes colour from the kit (`PALETTE`, `ROLE`, `tone()`), and `ctx.colors` serves its HTML chrome (legends, chips, info cards).
 `ctx.colors.deep.<name>` gives darker variants (at least 4.6:1 on the stage's background). **`ctx.colors.stroke.<name>`** is the right color for *lines and text* of an entity on this stage: the deep variant on a Focus stage (in both themes) and on a light stage in the light theme, the base color otherwise. A light stage turns dark in the dark theme, so there always use `stroke.*` and redraw in `ctx.onThemeChange`; a Focus stage never changes.
 Stage-aware: `fg, fg2, fg3, line, grid, halo` (the Focus inks on a Focus stage, light on the dark stage, ink on the light stage).
 Page: `paper, surface, ink, ink2, ink3, rule, accent, success, danger, stageA, stageB`, plus charts: `chart[0..4], chartMuted, chartGrid, chartAxis`. On a Focus stage these are fixed to their light-theme values (the charts' are print inks for the cream).
@@ -338,7 +343,7 @@ Vocabulary (FIGURE-AUDIT §4 rule 10): **yes ✓** passes / recognized / works �
 const t = ctx.tag('Illustrative', 'top-right');   // corner: 'top-right' (default) | 'top-left' | 'bottom-right' | 'bottom-left'
 // → { el, set(text), remove() }
 ```
-Small caps, `--fg-3`, overlaid on the stage (no pointer events). Two at most per figure (FIGURE-AUDIT §4 rule 17).
+Small caps, `--fg-3`, stacked in their corner over the stage (no pointer events). Which a figure needs: FIGURE-AUDIT §4 rule 17.
 
 ### Clock HUD (`ctx.ui.clock`): time/phase badge, top-left of the stage
 ```js
@@ -346,7 +351,7 @@ const clock = ctx.ui.clock({ value: 'Day 0', icon: 'clock', corner: 'top-left' }
 clock.set('Day 12');        // any string or number; tabular figures
 // → { el, set(value), value }
 ```
-Use phrases ("Hours", "Day 3", "Week 6") and pair with `ctx.tag('Time compressed')` when time is compressed. Never count backward (FIGURE-AUDIT §4 rule 16).
+A figure drawn with the kit uses the kit's `clock()` instead, which the label audit can read. Use phrases ("Hours", "Day 3", "Week 6") and pair with `ctx.tag('Time compressed')` when time is compressed. Never count backward (FIGURE-AUDIT §4 rule 16).
 
 ### Icons
 More names for `icon(name)` (HTML) and `ctx.iconSVG(name, { x, y, size = 20, color }, parent?)` (in-stage `<g>`):

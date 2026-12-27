@@ -1,15 +1,16 @@
 # Design system
 
-The site is a calm, editorial reading experience: warm paper, impeccable long-form type, generous whitespace. Its figures are plates: exact, flat drawings on cream, in the Focus language, and the page around them is made of the same paper and type, so a figure and its page read as one piece. This document lists the tokens and every component with copy-paste markup, says when to use which, and gives visual rules for figure authors. The CSS lives in `assets/css/`:
+The site is a calm, editorial reading experience: warm paper, impeccable long-form type, generous whitespace. Its figures are plates on cream (how they look: `PLAN.md` §4), and the page around them is made of the same paper and type, so a figure and its page read as one piece. This document is about the page: its tokens, every component with copy-paste markup and when to use which, and what a stage takes from the site's CSS. The CSS lives in `assets/css/`:
 
 | File | Contents |
 |---|---|
 | `fonts.css` | `@font-face` for Jost with Didact Gothic (Greek only), Source Serif 4, Fraunces (the wordmark's ampersand, a one-glyph subset) and Inter, all self-hosted variable woff2. Fraunces and Inter otherwise serve only the old stages of the dev samples |
-| `tokens.css` | every color, size, duration; dark theme; the Focus plate and palette; the values a stage keeps (pinned on `.fig__stage`) |
+| `tokens.css` | every color, size, duration; dark theme; the plate; the entity colours of a figure's HTML chrome; the values a stage keeps (pinned on `.fig__stage`) |
 | `base.css` | reset, body, long-form typography (`.prose`) |
 | `layout.css` | header, progress bar, chapter menu, hero, content grid, TOC, sources, pager, footer |
 | `components.css` | callouts, Go deeper, takeaways, quiz, glossary terms, citations, popover, buttons, slider, switch, segmented, legend, stat, step dots |
-| `figures.css` | figure frame, stages (the Focus plate, plus dark and light), in-figure text classes (`fk-*` on the plate), controls bar, captions |
+| `figures.css` | figure frame, stages (the plate, plus dark and light), in-figure text classes (`fk-*` on the plate), controls bar, captions |
+| `home.css` | the home page |
 | `chapters/chNN.css` | optional per-chapter additions for prose (linked automatically by the build); figure CSS goes in the figure's module |
 
 Rule of thumb: **use tokens, never raw values.** If you need a value that doesn't exist, ask for a token.
@@ -19,10 +20,10 @@ Rule of thumb: **use tokens, never raw values.** If you need a value that doesn'
 ## 1. Principles
 
 1. **Reading first.** The text column is sacred: about 68 characters per line, 18–20px serif, nothing animated next to it.
-2. **Figures are plates.** Every figure and chart is drawn in Focus on a cream plate with a hairline frame: flat shapes with one step of form shading, the Polychromie palette, Jost type. In each state the subject is deep and saturated and the context pale. A hero's plate is filled with a flat ground colour, and the home page's cover is the one deep plate and the one that is lit (FIGURE-AUDIT §6).
+2. **Figures are plates.** Every figure and chart stands on a cream plate with a hairline frame, drawn as `PLAN.md` §4 says. A hero's plate is filled with a flat ground colour, and the home page's cover is the one deep plate and the one that is lit (FIGURE-AUDIT §6).
 3. **One paper, one type.** The page speaks the plates' language: a ground two steps lighter than the plate in its hue, so a plate reads as a panel at a glance; panels a step toward the plate, square, held by the plate frame's hairline; no shadows, gradients, glows or blur. Jost, the figures' type, sets every heading and all interface text; Source Serif 4 sets the reading text. The one serif accent is the italic swash ampersand of the wordmark. Rules mark structure: a hairline over each figure, a short ink mark over each section. Colour lives on the plates; the accent, Prussian, marks only links, focus and the current state.
 4. **Calm motion.** Figures move when the reader acts (FIGURE-AUDIT §4 F; the mechanics are FIGURES.md §8).
-5. **Two themes, equal care.** Every component is designed for both. The Focus plate is identical in both themes.
+5. **Two themes, equal care.** Every component is designed for both. The plate is identical in both.
 
 ---
 
@@ -45,25 +46,24 @@ The light page is the plates' paper and type. The dark page keeps its navy groun
 | `--rule` / `--rule-strong` | `#E6DED2` / `#BFB4A6` | `#2A2928` / `#5A554D` | hairlines / control borders and an unfilled slider track (1.9:1 / 2.5:1, visible on every ground) |
 | `--cover-line` | none | `#5A554D` | the frame that lifts the home page's deep cover off the navy ground |
 | `--section-rule` | `--ink` | `#8F887C` | the 2px rule a home section opens under (dark: muted, because full cream at that width would be the loudest mark on the page) |
-| `--accent` | `#13497E` | `#86AEDC` | links, focus, current state: Prussian, the Focus kit's ink, and its lighter partner (8.6:1 / 8.1:1 on the paper; `--accent-ink` on an accent fill 8.6:1 / 8.1:1) |
+| `--accent` | `#13497E` | `#86AEDC` | links, focus, current state: Prussian and its lighter partner (8.6:1 / 8.1:1 on the paper; `--accent-ink` on an accent fill 8.6:1 / 8.1:1) |
 | `--accent-strong` | `#003167` | `#A9C6E8` | hover, pressed |
 | `--accent-soft`, `--accent-line` | translucent accent | | hover fills, underlines |
 | `--success`, `--danger` (+ `-soft`) | | | quiz feedback only |
 | `--key`, `--clinic`, `--note` (+ `-ink`, `-tint`) | Prussian, teal, bronze | sand `#E2BD84`, teal, bronze | callout identities: the colour of a callout's rule and label |
-| `--chart-1…5`, `--chart-muted`, `--chart-grid`, `--chart-axis` | | | data series. On a Focus plate `figures.css` sets them to print inks for the cream, the same in both themes, and adds `--chart-context` (data marks that are not the subject) and `--chart-band` (FIGURE-AUDIT §4 rule 20) |
+| `--chart-1…5`, `--chart-muted`, `--chart-grid`, `--chart-axis` | | | data series. On a plate `figures.css` sets them to print inks for the cream, the same in both themes, and adds `--chart-context` (data marks that are not the subject) and `--chart-band` (FIGURE-AUDIT §4 rule 20) |
 
 ### Cell & molecule palette (both themes, PLAN §4)
-The Polychromie entity palette. `tokens.css` defines it on `.fig[data-stage="focus"]`, so a Focus figure and its HTML chrome (legend swatches, chips, info cards, badges) read it in both themes; `:root` holds the palette of the dark and light stages. Figures draw with the kit's `PALETTE`, `ROLE` and `tone()` (`assets/js/focus/tokens.js`), which hold the same anchors; keep the two in sync.
+A drawing takes its colours from the kit (`PALETTE`, `ROLE` and `tone()` in `assets/js/focus/tokens.js`). The CSS tokens `--c-<entity>` serve the HTML round it: legend swatches, chips, info cards, badges, the About page's colour key. They are flat stand-ins for the kit's washes, defined on `.fig[data-stage="focus"]` for both themes; when an entity's hue changes in the kit, change its token too. `:root` holds the palette of the dark and light stages.
 
-`--c-healthy #D0C2AF` · `--c-cancer #74417C` · `--c-cd8 #366C97` · `--c-cd4 #74A8B8` · `--c-treg #7D839D` · `--c-bcell #EDB87A` · `--c-antibody #EDB87A` · `--c-nk #B6744C` · `--c-macrophage #E58B55` · `--c-m2 #C0869C` · `--c-dc #3E6F54` · `--c-neutrophil #E6C8CE` · `--c-mast #B5A7B9` (granules `--c-mast-granule #454482`) · `--c-mdsc #7C813E` · `--c-fibroblast #BFB6AE` · `--c-bacteria #A6C15E` · `--c-virus #DA553A` · `--c-mhc #E7E4DD` · `--c-self-peptide #A79A91` · `--c-neo-peptide #DA553A` · `--c-inhibit #971140` · `--c-activate #49988B` · `--c-drug #EDB87A` (+ `--c-drug-outline #1D1C1A`: the drug's outline is ink; its sign, the dark hinge, is the kit's `ROLE.knot`, deep umber `#6D4200`). The kit's `PALETTE` also holds tones with no CSS token, such as the red blood cell's oxide red `#9F4A41`; the entities' names and silhouettes are in PLAN §4.
-
-Each has a `-deep` twin (e.g. `--c-cd4-deep #3D7281`): the identity tone darkened to at least 4.6:1 on the plate, for lines and text in that colour. Use the base colour for fills. In JS, `ctx.colors.stroke.<name>` gives the `-deep` value on a Focus stage (`ctx.colors.<name>` and `ctx.colors.deep.<name>` are the raw values), and so does the chart kit's `C.stroke(name)` on a Focus plate, in both page themes.
+Each has a `-deep` twin (e.g. `--c-cd4-deep`), darkened to at least 4.6:1 on the plate, for lines and text in that colour. Use the base colour for fills. In JS, `ctx.colors.stroke.<name>` gives the `-deep` value on a Focus stage (`ctx.colors.<name>` and `ctx.colors.deep.<name>` are the raw values), and so does the chart kit's `C.stroke(name)`, in both page themes.
 
 ### Stage tokens
-**The Focus plate** (the same in both themes; the kit's `INK` holds the same values): `--fk-plate #F4EDE2` (the plate), `--fk-paper #F8F4EA` (cream stock: loupe interiors, the gaps between cells), `--fk-frame #D5CCC1` (the hairline frame), `--fk-type #1D1C1A` (type, 14.6:1), `--fk-type-2 #4E4941` (glosses, 7.7:1), `--fk-type-3 #645E55` (context labels, 5.5:1), `--fk-lead #90847A` (leaders, rims, ticks).
+**The plate** (`stage: focus`; the same in both themes; the kit's `INK` holds the same values): `--fk-plate #F4EDE2` (the plate), `--fk-paper #F8F4EA` (cream stock: loupe interiors, the gaps between cells), `--fk-frame #D5CCC1` (the hairline frame), `--fk-type #1D1C1A` (type, 14.6:1), `--fk-type-2 #4E4941` (glosses, 7.7:1), `--fk-type-3 #645E55` (context labels, 5.5:1), `--fk-lead #90847A` (leaders, rims, ticks).
 Inside any `.fig__stage` use the **stage-aware** variables: `--fg`, `--fg-2`, `--fg-3`, `--line`, `--grid`, `--halo` (a background-coloured outline for text), `--stage-focus`. On a Focus stage they are the `--fk-*` inks, and the page tokens a stage can read (ink, paper, surface, rule, accent, the outcome colours and the chart colours) are fixed to their light values, so nothing from the dark page theme lands on the cream.
-**A stage keeps the page values it was drawn with.** The last blocks of `tokens.css` pin on every `.fig__stage` what the page has since changed: the interface sizes (`--text-2xs` 12, `--text-xs` 13, `--text-ui` 15 px), `--tracking-caps`, `--font-display` (Fraunces), the shadows, the focus ring and the key colour. The old stages (`dark`, `light`), which only the dev samples still use, also keep the old page palette and Inter (`--font-legacy-ui`). Controls and prose details drawn inside a stage (a button, a chip, a segmented control, a slider, a list bullet) keep their old look too: `figures.css` stops the page's flat restyling of them at the stage's edge. Change a page token or component, and if a stage could read it, pin its old value there.
+**A stage keeps the page values it was drawn with.** The last blocks of `tokens.css` pin on every `.fig__stage` what the page has since changed: the interface sizes (`--text-2xs` 12, `--text-xs` 13, `--text-ui` 15 px), `--tracking-caps`, `--font-display` (Fraunces), the shadows, the focus ring and the key colour. The old stages (`dark`, `light`), which only the dev samples use, also keep the old page palette and Inter (`--font-legacy-ui`). Controls and prose details drawn inside a stage (a button, a chip, a segmented control, a slider, a list bullet) keep their old look too: `figures.css` stops the page's flat restyling of them at the stage's edge. Change a page token or component, and if a stage could read it, pin its old value there.
 The dark stage's tokens (`--stage-dark-a`, `-b`, `-ink`, `-ink-2`, `-ink-3`, `-line`, `-grid`, `-border`) serve `stage: dark`.
+**When the dev samples (`_sample.md`, the `demo-*` modules) are moved to the plate or dropped,** the old stages go, and with them everything only they use: their tokens and pins, the `:root` entity palette (the plate's takes its place), the in-stage control rules in `figures.css`, the Inter and full Fraunces files, `assets/js/art/` with `ART.md`, and the shared modules that draw with it (`docs/shared/README.md`).
 
 ### Type
 | Token | Value | Use |
@@ -287,8 +287,8 @@ Step dots: `.step-dots > button.step-dot[aria-current="step"|.is-done][data-tip]
 Built by `ctx.ui.chips`, `ctx.ui.infoCard`, `ctx.ui.badge` / `badgeHTML`, `ctx.badgeSVG`, `ctx.tag`, `ctx.ui.clock` (API: FIGURES.md §6b). When to use which:
 * **Chips** (`.chips` › `.chip[aria-pressed]`, `variant: 'card'` for tiles with a description line): choosing *things* (targets, therapies, cell types), single or multi. Use a segmented control for 2–4 mutually exclusive *modes*, and a switch for on/off.
 * **Info card** (`.info-card`): the details of the current selection. It sits beside the stage on wide figures (`fig__main.has-side`, ≥ 900px) and becomes an inline panel under the stage on phones. Never a modal or bottom sheet.
-* **Outcome badges** (`.badge--yes|partial|no|varies`, glyphs ✓ ≈ ✕ ~; tokens `--yes --partial --no --varies`, fixed to their light values on a Focus plate): the verdict of a recognition, test or treatment. Shape and color always travel together.
-* **Stage HUD** (`.fig__hud`): corner stacks over the stage. **Tags** (`.fig-tag-caps`: "Illustrative", "Not to scale", "Time compressed", top right, two at most) and the **clock** (`.fig-clock`: clock icon + tabular time, top left). Both are quiet, in small caps or tabular figures (Jost on a Focus plate, where the clock sits on a cream chip with a hairline), and never interactive.
+* **Outcome badges** (`.badge--yes|partial|no|varies`, glyphs ✓ ≈ ✕ ~; tokens `--yes --partial --no --varies`, fixed to their light values on a plate): the verdict of a recognition, test or treatment. Shape and color always travel together.
+* **Stage HUD** (`.fig__hud`): corner stacks over the stage. **Tags** (`.fig-tag-caps`: "Illustrative", "Not to scale", "Time compressed", top right) and the **clock** (`.fig-clock`: clock icon + tabular time, top left). Both are quiet, in small caps or tabular figures (Jost on a plate, where the clock sits on a cream chip with a hairline; a figure drawn with the kit uses the kit's own `clock()`), and never interactive.
 
 ### Popover
 `.popover` (+ `.popover--tip` for small figure tooltips) is a single floating element managed by `ui/popover.js` (`new Floating().show(anchor, html)`). Don't build other tooltip systems.
@@ -302,7 +302,7 @@ Built by `ctx.ui.chips`, `ctx.ui.infoCard`, `ctx.ui.badge` / `badgeHTML`, `ctx.b
 
 | Draft | Page |
 |---|---|
-| frontmatter `title`, `subtitle`, `part`, `reading_time`, `hero`, `hero_stage` | hero |
+| frontmatter `title`, `subtitle`, `part`, `reading_time`, `hero`, `hero_stage` | hero (`description`, optional: the text for search engines, where the subtitle runs over 160 characters) |
 | first paragraph | `.lead` |
 | `## Heading` / `### Sub` | `h2`/`h3` with ids and anchor links; h2s feed the TOC |
 | `{{id|text}}`, `{{id}}` | glossary term link |
@@ -315,21 +315,12 @@ Built by `ctx.ui.chips`, `ctx.ui.infoCard`, `ctx.ui.badge` / `badgeHTML`, `ctx.b
 
 ---
 
-## 8. Visual guidance for figure authors
+## 8. Type and room in the stage
 
-The binding rules are FIGURE-AUDIT §4; how each part is drawn is in the kit's `assets/js/focus/README.md`; the builder's workflow is `docs/BUILD.md`. This section is the short version.
+The look is `PLAN.md` §4, the rules FIGURE-AUDIT §4, the parts the kit's `assets/js/focus/README.md`, the way of working `docs/BUILD.md`. What the site's CSS gives a stage:
 
-### Stages
-* **The Focus plate** (`stage: focus`) holds every figure, chart and hero: `--fk-plate` cream, square corners, a 1 px hairline frame drawn above the drawing (so art that runs to the edge keeps it), no shadow, no dust. It is identical in both page themes. The kit draws into it with `focusStage`, and a hero with `focusHero`, which fills it with the hero's flat ground (the cover's is the deep one); the page paints that ground before the module loads (`data-ground`, which the build reads from the module), so a hero's plate never shows cream first.
-* One stage per figure: no panels of another stage inside it. Charts inside a scene sit on the same plate.
-* `figures.css` also styles `stage: dark` (deep navy, identical in both themes) and `stage: light` (white, follows the page theme), which only the dev samples still use (PLAN §4, Figure stages). Those stages keep the old page palette, Fraunces and Inter (pinned in `tokens.css`).
-
-### Composition
-* One idea per figure. One subject per state, deep and saturated (`emph: 'subject'`); context pale (`'context'`); background faint (`'faint'`). To point at something, make it the subject: never a new hue, a glow or a flash.
-* Few objects. Stage the "why": show the mechanism, count the outcome, and name what changed where it changed.
-* Flat shapes with one step of form shading, lit from the upper left. No glow, blur, gradients, noise or fog; the cover's graded ground and halo are the one exception (FIGURE-AUDIT §6).
-* Leave air: about 6–8 % of the stage width round the subject. Fills that should reach the plate's edges (a cytoplasm wash, a membrane) run from `L.x0` to `L.x1`.
-* No faces or eyes on cells. A cell is known by its silhouette and nucleus, its tone, and its name.
+* **The plate** has square corners, no shadow and a 1 px hairline frame that lies above the drawing, so art that runs to the edge keeps it. The kit draws into it with `focusStage`, and a hero with `focusHero`, whose ground the page paints before the module loads (`data-ground`, which the build reads from the module), so a hero's plate never shows cream first.
+* **Room.** Leave about 6–8 % of the stage width round the subject. Fills that should reach the plate's edges (a cytoplasm wash, a membrane) run from `L.x0` to `L.x1`.
 
 ### Labels inside figures
 | Class | Size, weight | Use |
@@ -345,24 +336,13 @@ The binding rules are FIGURE-AUDIT §4; how each part is drawn is in the kit's `
 | `fk-read` | 40, 500, tabular | large readouts |
 | `fk-body`, `fk-body-l` | 15 / 17, 450, line height 1.45 | short in-stage prose, in SVG or in HTML over the stage |
 
-* Sizes are SVG user units, and a Focus layout is drawn at 1 unit = 1 CSS px at the narrowest stage it serves (`desktop` 1152, `tablet` 600, `compact` 328), so they are the rendered sizes: at least 12 px at every width from 360 to 1600 px. `fk-num` sets tabular figures.
-* Inside a Focus stage the kit's own text uses the kit's `fk-*` classes, at the sizes above. The site's `.t-*` classes, which scale with the stage, are used there only by charts drawn with `chart.js`, a chart inside an illustrated figure included, where they render in Jost and take the plate's inks.
-* Labels sit horizontally, never rotated. A leader (`fk-lead`, 1 px) leaves the side of the label that faces its target and ends on a dot. Labels never overlap, never sit on drawn art, and leaders never cross: the kit's `audit()` checks all three.
-* A label is a name and at most a few short gloss lines. Explanations belong in the caption. Entities a reader may ask about are named on hover, tap or keyboard (`namer()`), in a card inside the plate.
-* The kit sets text colour inline (`tone(…).text`, at least 4.6:1 on the plate).
-
-### Color
-* One palette everywhere: a killer T cell is always the `cd8` tone; molecules take the kit's roles (`ROLE`).
-* Inhibitory signals are a carmine "−" chip, activating ones a viridian "+" chip; a chip is on, silent or off. Never colour alone.
-* Highlight by emphasis, never by a new hue.
+* Sizes are SVG user units, and a layout is drawn at 1 unit = 1 CSS px at the narrowest stage it serves, so they are the rendered sizes. `fk-num` sets tabular figures.
+* The site's `.t-*` classes, which scale with the stage, are used on a plate only by charts drawn with `chart.js`, a chart inside an illustrated figure included, where they render in Jost and take the plate's inks.
+* A label is a name and at most a few short gloss lines, horizontal, its leader (`fk-lead`, 1 px) leaving the side that faces its target and ending on a dot. The kit sets text colour inline (`tone(…).text`).
 
 ### Phones and tablets
-* **Re-layout, don't shrink.** The kit picks `compact` below 600 px of stage width, otherwise the widest layout the stage can hold at scale 1 (`tablet` from 600, `desktop` from 1152). Stack side-by-side scenes vertically; move keys below the stage or into the name card.
-* The compact layout fits in about 1.3 screens of height.
-* Tap targets for controls are at least 44 px; the kit pads thin molecules to a hit area of at least 24 px. Never hide information behind hover alone: naming works on tap and keyboard too.
-
-### Motion
-The rule is FIGURE-AUDIT §4 F, the mechanics FIGURES.md §8, the eases and durations the kit's (`assets/js/focus/README.md`, Motion).
+* **Re-layout, don't shrink** (which layout serves which width: FIGURES.md §9). Stack side-by-side scenes vertically; move keys below the stage or into the name card.
+* Never hide information behind hover alone: naming works on tap and keyboard too.
 
 ---
 

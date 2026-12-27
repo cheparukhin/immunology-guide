@@ -474,7 +474,7 @@
     "wait": 500
    },
    {
-    "eval": "const g=fig.querySelector('[aria-label=\"CAR T cell\"]'); g.dispatchEvent(new MouseEvent('click',{bubbles:true}));",
+    "eval": "const g=fig.querySelector('[aria-label=\"CAR-T cell\"]'); g.dispatchEvent(new MouseEvent('click',{bubbles:true}));",
     "wait": 500
    }
   ],

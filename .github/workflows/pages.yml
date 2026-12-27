@@ -39,6 +39,13 @@ jobs:
             ./ _site/
           ls _site
 
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Compress the code
+        run: tools/minify-site.sh _site
+
       - uses: actions/configure-pages@v5
 
       - uses: actions/upload-pages-artifact@v3

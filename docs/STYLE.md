@@ -1,6 +1,6 @@
 # Language and voice (binding)
 
-Terminology (§A), canonical numbers (§C) and topic ownership (§D) in `docs/aggregate/EDITOR-REVIEW.md` are binding too; this guide overrides its metaphor canon (§B).
+Terminology (§A), canonical numbers (§C) and topic ownership (§D) in `docs/aggregate/EDITOR-REVIEW.md` (Global decisions) are binding too.
 
 ## The reader
 An intelligent, curious adult with an engineer's mind: comfortable with systems, signals, thresholds, feedback, probabilities and numbers, but with little biology. They want to understand how the mechanism actually works. They are put off by condescension, cuteness, hype and padding. Write for them the way a first-rate science journalist writes for a technical magazine: plain, exact, economical and confident, with vividness that comes from **real facts, numbers, experiments and cases**, not from imagery.
@@ -104,12 +104,14 @@ Examples:
 
 ## Editing an existing chapter
 - **Keep every fact, number, date, name and citation.** Keep every `[^n]` marker attached to the claim it supports, and every `{{id|text}}` glossary mark. You may change the display text; if you delete the sentence holding a term's first marked use, move the mark to the new first use. Keep `:::` directive syntax and the order of blocks.
-- **Don't add new content.** Remove content only when it is pure decoration (an image, an aside or a repeated recap). If you think a fact is wrong, flag it; don't change it.
+- **Don't add new content.** Remove content only when it is pure decoration (an image, an aside or a repeated recap). If you think a fact is wrong, flag it; don't change it in passing.
+- **Correcting a fact** takes a source, cited in the sentence and listed under `## Sources` (`docs/PLAN.md` §2). Then search for every other place that states it: the other drafts, figure captions, data and `alt`, `content/glossary.md`, `assets/js/figures/`, and the canonical numbers in EDITOR-REVIEW §C.
 - **Headings.** Rewrite a heading only if it relies on a dropped metaphor or is opaque. Headings generate anchors, so grep for links to the old anchor (`#old-slug`) across `content/drafts`, `index.html`, `about.html` and `assets/js` and report any you can't update yourself.
 - **Figure blocks:** edit only the reader-facing fields (`title`, the `steps` captions, `alt`). Leave `goal`, `spec` and `data` alone, except where a caption must match a renamed label.
 - **Also edit:** quiz questions and explanations, takeaways, callouts (key idea / in the clinic / note), deep dives, the chapter's front-matter `subtitle`, and the chapter's `## Glossary` definitions.
 - **Length:** about the same. Cut padding, but don't cut explanations; introducing a term with its gloss may add a few words.
 - **US spelling.** Keep the terminology table in EDITOR-REVIEW §A.
+- **Then** rebuild and check the page: `node tools/build-content.mjs --only NN`, `node tools/check.mjs NN-slug.html`.
 
 ## Calibration examples (from this site)
 **Before:** "How? Not by sight, because cells are blind, but by touch. Every act of recognition in the immune system comes down to one molecule bumping into another and fitting, or not fitting, like a hand in a glove."

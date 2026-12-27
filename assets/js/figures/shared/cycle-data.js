@@ -5,15 +5,17 @@
 // Every reader-facing string about a step, a therapy's mapping or a regulatory
 // status lives here. Figures import it; they never retype it.
 //
-// Sources in the drafts (October 2026):
-//   steps & therapy table ............. content/drafts/07-escape.md, figure ch07-cycle, with the figure's
-//                                       accuracy review: step 4 and 7 cards, anti-PD-1 at 7 (also 3), the
+// Sources in the drafts:
+//   steps & therapy table ............. written here (07-escape.md, figure ch07-cycle, refers to this file), with
+//                                       the figure's accuracy review: step 4 and 7 cards, anti-PD-1 at 7 (also 3), the
 //                                       engager family's name
 //   anti-CTLA-4 at priming, anti-PD-1 . 07-escape.md "The cancer-immunity cycle"; 08-checkpoints.md; 12-frontier.md
 //   CAR-T / satri-cel ................. 10-cell-therapy.md; NMPA approval June 2026 (supervisor-verified, not "conditional")
 //   TIL (lifileucel), TCR-T (afami-cel) 10-cell-therapy.md
 //   T-cell engagers, tebentafusp ...... 09-antibodies.md
-//   mRNA vaccine phase 3 .............. 11-vaccines.md (company-reported Aug 2026; not approved in US/EU)
+//   mRNA vaccine phase 3 .............. interlude-history.md, 11-vaccines.md (announced Aug 2026; results Oct 2026,
+//                                       N Engl J Med 2026;395:2401; not yet approved)
+//   TGF-β blockers .................... 07-escape.md (retlirafusp alfa, China, January 2026; an earlier one failed)
 //   resistance chips / profiles ....... 12-frontier.md, figures ch12-resistance / ch12-combinations
 //   chapter links (supervisor check) .. Ch 8 checkpoints (CTLA-4, PD-1, LAG-3, IDO) · Ch 9 engagers · Ch 10 CAR-T/TIL/TCR-T ·
 //                                       Ch 11 vaccines, oncolytic viruses · Ch 12 radiation, chemo, innate stimulants (STING), IL-2, anti-VEGF, TGF-β
@@ -119,8 +121,8 @@ export function step(key) {
 const STATUS_ = {
   // Recent, fragile claims ---------------------------------------------------
   'mrna-vaccine': {
-    tag: 'Company-reported, not yet approved',
-    text: 'A personalized mRNA vaccine given with pembrolizumab met its main goal in a phase 3 melanoma trial (company-reported, 2026); not yet approved',
+    tag: 'Clinical trial, not yet approved',
+    text: 'A personalized mRNA vaccine added to pembrolizumab after surgery reduced recurrences in a phase 3 melanoma trial (2026): at two years 82% of patients were alive without a recurrence, versus 70% on pembrolizumab alone; not yet approved',
     chapter: 11,
   },
   // Verified by the supervisor (CARsgen release, OncLive, June 2026): a regular NMPA approval.
@@ -138,7 +140,7 @@ const STATUS_ = {
   'anti-ctla4': { tag: 'Approved', text: 'Approved', chapter: 8 },
   il2: { tag: 'Approved; helps a minority', text: 'Approved; helps a minority, with heavy side effects', chapter: 12 },
   'anti-vegf': { tag: 'Approved in some combinations', text: 'Approved in some combinations', chapter: 12 },
-  'tgfb-block': { tag: 'In trials', text: 'In trials; early attempts failed', chapter: 12 },
+  'tgfb-block': { tag: 'One approved in China, 2026', text: 'One approved in China (2026), a drug that also blocks PD-L1; others failed or are in trials', chapter: 12 },
   'anti-pd1': { tag: 'Approved', text: 'Approved', chapter: 8 },
   'anti-lag3': { tag: 'Approved with anti-PD-1', text: 'Approved (with anti-PD-1, in melanoma)', chapter: 8 },
   'ido-inhib': { tag: 'Failed in phase 3', text: 'Failed in a phase 3 trial', chapter: 8 },
@@ -358,7 +360,7 @@ export const TRAY = freeze([
   tile({ id: 'anti-ctla4', n: 2, label: 'Anti-CTLA-4', subtitle: 'Boosts priming in lymph nodes', therapies: ['anti-ctla4'], add: { 3: 0.4 }, side: 2 }),
   tile({ id: 'kill-alert', n: 3, label: 'Kill and alert', subtitle: 'Radiation, some chemotherapy, oncolytic viruses', therapies: ['radiation', 'chemo-icd', 'oncolytic'], add: { 1: 0.4, 2: 0.2 }, side: 1.5 }),
   tile({ id: 'vaccine', n: 4, label: 'Cancer vaccine', subtitle: 'Delivers tumor antigens to dendritic cells', therapies: ['vaccine'], add: { 2: 0.4, 3: 0.4 }, side: 0.5 }),
-  tile({ id: 'gate-openers', n: 5, label: 'Gate openers', subtitle: 'Anti-VEGF drugs; TGF-β blockers (experimental)', therapies: ['anti-vegf', 'tgfb-block'], add: { 4: 0.2, 5: 0.3 }, side: 1 }),
+  tile({ id: 'gate-openers', n: 5, label: 'Gate openers', subtitle: 'Anti-VEGF drugs; TGF-β blockers (mostly experimental)', therapies: ['anti-vegf', 'tgfb-block'], add: { 4: 0.2, 5: 0.3 }, side: 1 }),
   tile({ id: 'engineered', n: 6, label: 'Engineered killers', subtitle: 'CAR-T cells, T-cell engagers', therapies: ['car-t', 'bispecific'], side: 2 }),
   tile({ id: 'ido-inhib', n: 7, label: 'IDO inhibitor', subtitle: 'Aims to stop T cells being starved', therapies: ['ido-inhib'], side: 0.5 }),
 ]);

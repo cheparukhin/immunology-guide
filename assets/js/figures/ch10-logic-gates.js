@@ -2,23 +2,22 @@
 //
 // One idea: requiring two markers (A AND B) spares healthy lung sharing marker A, at the cost of
 // escape when tumor cells drop marker B.
-//   • Left (top on tablet/phone): organic lung tissue patch (fk-ground) with sand lung cells
-//     (1–3 A squares, never B) surrounding a plum tumor nest (4 A squares + 3 B triangles; B-loss
-//     strips only B, leaving 4 A squares), patrolled by Prussian CAR-T cells.
-//   • Right (middle on tablet/phone): molecular loupe(s) at the fixed 18-nm two-slot synapse
-//     showing *why* each rule fires (+) or stays off (dashed off-ring). Under A AND B (0% loss),
-//     two stacked lenses on desktop (split magnifier on tablet/phone) show BOTH the tumor contact
-//     (anti-A sensor → nuclear envelope + anti-B CAR gene + clock → surface anti-B CAR on B, +)
-//     AND the healthy lung contact (sensor on A, no B → surface anti-B CAR off, spared).
-//   • Bottom: tumor cells over time (shared/chart.js, plate style, no area fill) and two 6-segment
-//     illustrative meters (no percentages). Under reduced motion, clearance states mark a snapshot
-//     dot on the descending curve with a dashed tail to 0 and matching meter sliver so the readouts
-//     never contradict the live cell being killed at the loupe.
+//   • The window (right; in the middle on tablet and phone) is the picture: one contact magnified, lying as it lies in the
+//     tissue, the target on the left, the CAR-T cell on the right. Under Attack A the CAR holds marker A on the cell being
+//     killed. Under A AND B one CAR-T cell touches two cells at once, a tumor cell above and a healthy lung cell below: its
+//     sensors hold marker A on both, in the two inner rows; the two outer rows are where they differ, B held by the anti-B
+//     CAR (+), or B's empty place, dashed. Wherever a CAR kills, a granule stands open beside it and its toxins reach the
+//     target's membrane; under A AND B that is over the tumor's rows alone, and with B lost the granules stay whole inside.
+//   • The tissue (left; on top): sand lung cells (1–3 A pins, never B) round a tumor nest (4 A + 3 B pins a cell; B-loss strips
+//     only B, leaving 4 A), patrolled by CAR-T cells; the ground and the nest's oval bed are the same in every state. The
+//     contact the window shows stands on its right-hand side in every still.
+//   • Below, quietly: tumor cells over time (shared/chart.js, plate style, no area fill) and two illustrative bars (no
+//     percentages). Under reduced motion, clearance states mark a snapshot dot on the descending curve with a dashed tail to 0
+//     and a matching sliver of the bar, so the readouts never contradict the live cell being killed at the contact.
 //
-// Kit requests (local Focus-grammar fallbacks below, zero hex):
-//   - segmentMeter, activeCarTicks (shared concept with ch10-build-a-car)
-//   - synNotchSensor, geneSwitchArc (with nuclear envelope arc), sensorPin, primingArc (solid track),
-//     miniClock, tissueGround, inlineMarkerKey
+// Drawn here in the kit's hand (F.PAINT), for want of a part in the kit: the synNotch sensor, whole and as a pin, and its
+// cleaved tail; marker B with its forked head, whole, missing and as a pin; the sensor's binding end, and the anti-B CAR's; 4-1BB's
+// domain; the phosphates on a signaling CAR's ITAMs, as ch10-build-a-car draws them; the gene as a stretch of the DNA itself.
 import * as F from '../focus/index.js';
 import { rng, fixedStep, spatialHash, walk, relax } from './shared/agents.js';
 import { C, scale as ckScale, chartRoot, axis as ckAxis, pathD } from './shared/chart.js';
@@ -27,30 +26,25 @@ const ID = 'ch10-logic-gates';
 const RUN_S = 46;
 const ARM_PAUSE = 1.6;     // visible pause standing in for hours of anti-B CAR gene induction
 const ARMED_FOR = 9.0;     // persistence window before induced anti-B CAR decays without re-priming
-const TAU = Math.PI * 2;
 const D2R = Math.PI / 180;
 
 const {
-  el, g, fx, uid, rrect, polyD, polar, solid, chain,
-  caps, text, lines, label, badge, key: drawKey, chip, recognition,
-  dnaRibbon, tile, membrane, synapseBands, loupe, magnifier,
-  INK, ROLE, PALETTE, SYN, tone, membraneTone, mix, emphOpacity,
-  clamp, lerp, setAutoAlpha,
+  el, g, fx, rrect, polyD, polar, solid, caps, text, lines, label, badge, key: drawKey, chip,
+  INK, ROLE, MOL, SYN, PAINT, I, put, tone, mix, clamp, lerp, setAutoAlpha,
 } = F;
 
 // Literal layouts (1 unit = 1 CSS px at narrowest width per tier) — parsed by build-content.mjs
 const LAYOUTS = {
   desktop: { w: 1152, h: 672 },
-  tablet:  { w: 600,  h: 704 },
-  compact: { w: 328,  h: 780 },
+  tablet:  { w: 600,  h: 748 },
+  compact: { w: 328,  h: 862 },
 };
 
+const NOTE_BARS = 'Illustrative bars, not data';
 const NOTE_A = 'How much healthy tissue is hit depends on how much antigen those cells carry.';
 const NOTE_AND = 'Another vital organ carries B — attacking B alone is unsafe.';
 
 const CSS = `
-[data-figure="${ID}"] .lg-labels { transition: opacity 0.18s ease-out; }
-[data-figure="${ID}"] .lg-labels.is-off { opacity: 0; visibility: hidden; }
 [data-figure="${ID}"] .lg-footer {
   display: inline-block; margin: 0.65rem 0 0; padding: 0.45rem 0.85rem;
   border-radius: var(--r-md, 10px); background: var(--paper-2);
@@ -70,9 +64,6 @@ const CSS = `
 [data-figure="${ID}"].is-compact .fig__controls .segmented__track { display: grid; grid-template-columns: repeat(2, 1fr); }
 [data-figure="${ID}"].is-compact .fig__controls .segmented__opt { justify-content: center; }
 [data-figure="${ID}"].is-compact .fig__controls .slider { flex: 1 1 100%; }
-@media (prefers-reduced-motion: reduce) {
-  [data-figure="${ID}"] .lg-labels { transition: none; }
-}
 `;
 
 function injectCSS() {
@@ -85,102 +76,155 @@ function injectCSS() {
 
 // ====================================================================== local Focus parts (kit grammar)
 
-function segmentMeter(p, { x, y, w, h = 19, count = 6, gap = 6, role = 'plum', title = null } = {}) {
-  const grp = g(p, { class: 'fk-seg-meter' });
-  if (title) caps(grp, x, y - 9, title, { fill: INK.type2 });
-  const sw = (w - gap * (count - 1)) / count;
-  const segs = [];
-  for (let i = 0; i < count; i++) {
-    const sx = x + i * (sw + gap);
-    el('rect', {
-      x: fx(sx), y: fx(y), width: fx(sw), height: fx(h), rx: 2,
-      fill: INK.paper, stroke: INK.frame, 'stroke-width': 1,
-    }, grp);
-    const fillSol = solid(grp, rrect(sx + sw / 2, y + h / 2, sw, h, 1.5), role, { size: h, e: 1.8 });
-    setAutoAlpha(fillSol.grp, 0);
-    segs.push({ sx, fillSol });
-  }
+/** an outcome's bar: one thin track, filled to the share set(0..1) gives; (x, y) its left end and top, its title over it */
+function slimBar(p, { x, y, w, h = 9, role = 'plum', title, small = false } = {}) {
+  const grp = g(p, { class: 'fk-slim-bar' });
+  if (small) text(grp, x, y - 7, title, 'fk-gloss', { fill: INK.type2 }); else caps(grp, x, y - 9, title, { fill: INK.type2 });
+  el('rect', { x: fx(x), y: fx(y), width: fx(w), height: fx(h), rx: 2, fill: INK.paper, stroke: INK.frame, 'stroke-width': 1 }, grp);
+  const fill = solid(grp, rrect(x + w / 2, y + h / 2, w, h, 1.5), role, { size: h, e: 1.2 });
+  setAutoAlpha(fill.grp, 0);
   function set(value = 0) {
-    const v = clamp(value, 0, 1);
-    for (let i = 0; i < count; i++) {
-      const vf = clamp(v * count - i, 0, 1);
-      const { sx, fillSol } = segs[i];
-      if (vf > 0.008) {
-        const vw = Math.max(2.5, sw * vf);
-        fillSol.set(rrect(sx + vw / 2, y + h / 2, vw, h, 1.5));
-        setAutoAlpha(fillSol.grp, 1);
-      } else {
-        setAutoAlpha(fillSol.grp, 0);
-      }
-    }
+    const vw = w * clamp(value, 0, 1);
+    if (vw > 0.5) fill.set(rrect(x + Math.max(3, vw) / 2, y + h / 2, Math.max(3, vw), h, 1.5));
+    setAutoAlpha(fill.grp, vw > 0.5 ? 1 : 0);
   }
-  return { grp, set, bottom: y + h };
+  return { grp, set };
 }
 
-function activeCarTicks(p, { carAt, s = 7.0, side = 1 } = {}) {
-  const grp = g(p, { class: 'fk-car-firing' });
-  const [zx, zy] = carAt.cd3z;
-  const tickW = Math.max(1.4, 0.3 * s);
-  for (const dy of [-1.92 * s, 0, 1.92 * s]) {
-    el('line', {
-      x1: fx(zx - 0.44 * s), y1: fx(zy + dy),
-      x2: fx(zx + 0.44 * s), y2: fx(zy + dy),
-      stroke: PALETTE.b7, 'stroke-width': fx(tickW), 'stroke-linecap': 'round',
-    }, grp);
-  }
-  const bx = zx + side * (1.05 * s);
-  const bIn = zx + side * (0.76 * s);
-  el('path', {
-    d: `M${fx(bIn)},${fx(zy - 1.92 * s)}H${fx(bx)}V${fx(zy + 1.92 * s)}H${fx(bIn)}`,
-    fill: 'none', stroke: ROLE.go.line, 'stroke-width': 1.4, 'stroke-linejoin': 'round',
-  }, grp);
-  return grp;
+// ångströms, y down, the membrane's outer face at 0, the molecule standing up from it (negative) and its tail inside
+const memoOf = (make) => { let v = null; return () => (v ??= make()); };
+const OUT = MOL.gc;                     // the sensor's Notch core and helix: pale grey blue
+const HEAD = Object.freeze({ VL: MOL.cd4, VH: MOL.sensor });   // its binding head: slate blue, where a CAR's is gold
+// marker B: a darker, warmer violet than marker A's lilac, its head a step deeper still
+const B_BODY = F.T(mix(MOL.antigen.deep, MOL.plum.base, 0.5), mix(MOL.antigen.core, MOL.plum.base, 0.5), mix(MOL.antigen.core, MOL.plum.core, 0.4), MOL.antigen.paper);
+const B_HEAD = F.T(mix(MOL.antigen.core, MOL.plum.deep, 0.6), mix(MOL.antigen.core, MOL.plum.core, 0.55), MOL.plum.core, mix(MOL.antigen.base, MOL.plum.paper, 0.4));
+const B_TEXT = mix(MOL.antigen.core, MOL.plum.core, 0.5);
+
+const A_HEAD = 'circle';               // marker A's head: the round dome of antigen() and antigenPin(), and what its receptors are cut to
+// marker B's head, forked where marker A's is round, and a third taller: points in shares of r about its centre, x across, u out
+const FORK = [[1.0, 0.02], [0.9, -0.56], [0.54, -0.96], [-0.04, -0.92], [-0.52, -1.0], [-0.94, -0.6], [-1.02, 0.0], [-1.14, 0.56], [-1.24, 1.06], [-1.08, 1.4],
+  [-0.8, 1.36], [-0.67, 1.0], [-0.58, 0.68], [-0.28, 0.46], [0.2, 0.44], [0.51, 0.66], [0.61, 1.06], [0.72, 1.5], [0.98, 1.62], [1.24, 1.26], [1.17, 0.62]];
+const FORK_TOP = 1.64;
+/** the forked head about (x, y), pointing along ang (path data), as antigenHeadD() is for the kit's heads */
+function forkD(x, y, r, ang) {
+  const c = Math.cos(ang * D2R), n = Math.sin(ang * D2R);
+  return I.toD(I.spline(FORK.map(([u, v]) => [x + (v * c - u * n) * r, y + (v * n + u * c) * r]), true, 0.5), 2);
+}
+const FV = -22, MARK = Object.freeze({ head: 68.5, r: 14 });   // an scFv's foot above its membrane; a marker's head: its centre and radius
+/**
+ * The binding end of a receptor, cut to the marker it holds: an scFv's two domains, their end a cup for marker A's
+ * round head ('A'), or a low shoulder and one blunt loop of the heavy chain that fills marker B's fork ('B'); along the
+ * surface that binds, a thin orange line, the six loops' own colour.
+ */
+const binder = { A: memoOf(() => makeBinder('A')), B: memoOf(() => makeBinder('B')) };
+function makeBinder(kind) {
+  const lib = PAINT.libMol('fab', { turned: false }), { head, r } = MARK, low = SYN.gap * 10 + FV - head - FORK_TOP * r - 1.5;
+  // the wall at x, in ångströms above the scFv's foot, a hair off the marker's outline (the head stands the other way round;
+  // of the fork's two prongs one is the shorter, and the shoulder rises to it, and falls away to both sides)
+  const wall = kind === 'A' ? (x) => 74.5 + Math.min(10.5, r * F.antigenDrop(A_HEAD, -x / r)) : (x) => low + 1.6 + 1.6 * Math.tanh(x / 6) - 0.028 * Math.max(0, Math.abs(x) - 10) ** 2;
+  // each domain's end is drawn out to the wall; for B squared up as well, so that both make one face with the loop in its middle
+  const flat = kind === 'A' ? 1 : 0.5, from = kind === 'A' ? 50 : 40;
+  const cutTo = (id, edge) => {
+    const src = PAINT.partOf(lib, id), fn = ([x, y]) => { const w = clamp((-y - from) / (edge - from), 0, 1), k = w * w * (3 - 2 * w); return [x, y - k * (wall(x) - edge * flat + y * (1 - flat)) + FV]; };
+    const lv = { outline: I.parse(src.M.outline).map((ch) => I.toD(I.mapChain(I.halve(I.halve(I.halve(ch))), fn), 2)).join('') };
+    return { ...src, id: `bd${kind}-${id}`, at: fn(src.at), M: lv, S: lv, pen: true, glint: true };
+  };
+  const line = (pts) => I.toD(I.spline(pts, false, 0.5), 2), run = (a, b, n = 12) => line(Array.from({ length: n + 1 }, (_, i) => { const x = a + ((b - a) * i) / n; return [x, FV - wall(x) + 1.9]; }));
+  const VL = cutTo('VL', 66), VH = cutTo('VH', 69);
+  if (kind === 'A') return { parts: [VL, VH], tint: [run(-15.6, 15.6, 20)] };
+  const at = ([u, v]) => [-u * r, -(SYN.gap * 10 - head - v * r)];
+  const loop = PAINT.hand('bdB-loop', 'heavy', PAINT.lump([[-0.58, 2.2], [-0.56, 1.7], [-0.54, 1.12], [-0.46, 0.78], [-0.2, 0.59], [0.17, 0.57], [0.4, 0.76], [0.48, 1.12], [0.53, 1.7], [0.6, 2.2], [0.0, 2.4]].map(at), 0.5), { depth: 3.4, glint: true });
+  return { parts: [VL, loop, VH], tint: [line([[-0.42, 1.34], [-0.41, 1.14], [-0.34, 0.88], [-0.15, 0.73], [0.13, 0.71], [0.29, 0.86], [0.35, 1.14], [0.36, 1.34]].map(at)), run(-15.5, -8.6, 5), run(8.8, 15.5, 5)] };
+}
+const binderSvg = (kind, o, before = []) => { const b = binder[kind](), c = F.quiet(MOL.cdr, F.emphOf(o.emph)); return PAINT.paintParts([...before, ...b.parts], o) + `<path d="${b.tint.join('')}" fill="none" stroke="${c.base}" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/>`; };
+
+/** the core of the sensor's outer part, Notch's regulatory region: one domain on the membrane, and over it the three small repeats that keep it shut */
+const coreParts = memoOf(() => {
+  const lobe = (id, pts, depth) => PAINT.hand(`sn-${id}`, 'gc', PAINT.lump(pts, 0.5), { depth, glint: true });
+  return [
+    lobe('hd', [[-13, -5], [-16.5, -13], [-15, -23], [-6, -28], [5, -27], [14.5, -22], [16, -12], [12, -4], [1, -2]], 5),
+    lobe('lnrC', [[7, -27], [10, -35], [18, -38], [25, -33], [25, -24], [19, -18], [11, -19]], 3),
+    lobe('lnrA', [[-9, -26], [-12, -34], [-20, -36], [-26, -30], [-25, -21], [-18, -16], [-11, -18]], 3),
+    lobe('lnrB', [[-13, -36], [-10, -45], [-1, -49], [9, -46], [12, -38], [7, -31], [-3, -29], [-10, -31]], 3.6),
+  ];
+});
+const sensorTone = (pt) => HEAD[pt.id.slice(4)] || null;
+
+/**
+ * Synthetic Notch anti-A sensor at molecular scale, set as the kit's molecules are ({ x, y } the foot, s px per nm, dir).
+ * Its tail is cleaved: the helix ends in a frayed stub, and freeTail() is what left it.
+ */
+function synNotchSensor(p, { x, y, s, dir = -1 }) {
+  const Fr = PAINT.pose({ x, y, s, dir }, -1), grp = g(p, { class: 'fk-synnotch' }), th = SYN.th * 10;
+  const o = { ...Fr.paint, id: 'synnotch', node: p, tones: sensorTone };
+  const run = (a, b, set, amp, per, w) => ({ d: PAINT.wavy(a, b, amp, per), set, w });
+  put(grp, PAINT.ropes([run([0, th + 1], [0, th + 7], MOL.pd1, 1, 9, 4.6), run([0, -44], [0, -60], OUT, 1, 14, 5.4)], o)
+    + PAINT.rods([[0, 0]], -1.2, th + 2, 6, OUT, o) + binderSvg('A', o, coreParts()), { transform: Fr.tf });
+  return { grp, at: { core: Fr.P(0, -24), head: Fr.P(0, -76), stub: Fr.P(0, th + 11) } };
+}
+
+/** the sensor's freed tail, a transcription factor: two deep blue lobes trailing the cut end of their chain; (x, y) its middle, on the page */
+const tailParts = memoOf(() => [
+  PAINT.hand('tf-a', 'pd1', PAINT.lump([[-15, -3], [-12, -11], [-3, -14], [4, -9], [4, 1], [0, 9], [-9, 10], [-15, 5]], 0.5), { depth: 4, glint: true }),
+  PAINT.hand('tf-b', 'pd1', PAINT.lump([[1, -4], [6, -12], [15, -12], [19, -3], [17, 7], [9, 12], [1, 9], [-2, 3]], 0.5), { depth: 4, glint: true }),
+]);
+function freeTail(p, { x, y, s }) {
+  const k = s / 10, o = { k, level: PAINT.levelFor(k), paint: PAINT.paintFor(k), id: 'synnotch-tf', node: p };
+  return put(p, PAINT.ropes([{ d: PAINT.wavy([-25, 1], [-10, 0], 2, 9), set: MOL.pd1, w: 4.6 }], o) + PAINT.paintParts(tailParts(), o), { transform: `translate(${fx(x)} ${fx(y)}) scale(${fx(k)})`, class: 'fk-synnotch-tail' });
 }
 
 /**
- * Synthetic Notch anti-A sensor at molecular scale (distinct from killing F.car()).
- * Jaws reach down around the upper half of square Marker A so the binding fit reads physically.
+ * Marker B on its cell, built as the kit's antigen() is (the same domain on its stalk) under its own forked head; set as
+ * antigen() is. missing: its empty place on a cell that does not carry it, the outline dashed.
  */
-function synNotchSensor(p, { x, y, s = 6.8, dir = 1, th = SYN.th, bound = true, showTail = true, emph = 'subject', opacity = null } = {}) {
-  const op = emphOpacity(emph, opacity);
-  const grp = g(p, { class: 'fk-synnotch', ...(op != null && op < 1 ? { opacity: op } : {}) });
-  const X = (n) => x + n * s;
-  const Y = (u) => y + dir * u * s;
-  const lw = Math.max(0.95, Math.min(1.5, 0.13 * s));
-  const cw = 0.34 * s;
-
-  chain(grp, X(0), Y(-th - 0.5), X(0), Y(5.5), ROLE.linker.line, cw);
-  solid(grp, rrect(X(0), Y(2.5), 2.1 * s, 1.9 * s, 0.65 * s), 'rcpt', { size: 2.0 * s, line: true, lw });
-
-  // Extracellular square-notched binder seating squarely over square A (top at ~10.68 nm, half-side 1.42 nm)
-  const hw = 2.45, sw = 1.56, topU = 5.4, cutU = 10.35, rimU = 12.1;
-  const pts = [
-    [-hw, topU], [hw, topU], [hw, rimU], [sw, rimU],
-    [sw, cutU], [-sw, cutU], [-sw, rimU], [-hw, rimU],
-  ].map(([xn, u]) => [X(xn), Y(u)]);
-  solid(grp, polyD(pts, true), 'corec', { size: 4.8 * s, line: true, lw });
-
-  const cleaveU = -th - 0.8;
-  const tfU = bound ? cleaveU - 2.4 : cleaveU - 1.0;
-  if (showTail) {
-    if (bound) {
-      el('line', {
-        x1: fx(X(-0.9)), y1: fx(Y(cleaveU - 0.45)),
-        x2: fx(X(0.9)), y2: fx(Y(cleaveU - 0.45)),
-        stroke: ROLE.ink.line, 'stroke-width': 1.1, 'stroke-dasharray': '2 2',
-      }, grp);
-    }
-    solid(grp, rrect(X(0), Y(tfU), 2.25 * s, 1.5 * s, 0.45 * s), 'ink', { size: 2.0 * s, line: true, lw });
+function markerB(p, { x, y, s, dir, emph, missing = false }) {
+  const Fr = PAINT.pose({ x, y, s, dir }, -1), { sg, k } = Fr, src = PAINT.partOf(PAINT.libMol('cd19', { turned: false }), 'D2'), b = PAINT.boxOf(src), up = -58.5 - b[1];
+  const body = PAINT.movePart(PAINT.partOf(PAINT.libMol('cd19', Fr), 'D2'), (sg * -(b[0] + b[2])) / 2, sg * up), headD = forkD(0, sg * -MARK.head, MARK.r, sg > 0 ? -90 : 90), stalk = PAINT.wavy([0, sg], [0, sg * (b[3] + up - 4)], 2.6, 15);
+  if (missing) {
+    const grp = g(p, { class: 'fk-missing', transform: Fr.tf, fill: INK.paper, stroke: INK.type3, 'stroke-width': fx(1.15 / k), 'stroke-dasharray': `${fx(3.2 / k)} ${fx(2.6 / k)}`, 'stroke-linejoin': 'round' });
+    el('path', { d: stalk, fill: 'none' }, grp);
+    el('path', { d: body.M.outline }, grp);
+    el('path', { d: headD }, grp);
+    return { grp };
   }
-  return {
-    grp,
-    at: {
-      foot: [X(0), Y(0)],
-      head: [X(0), Y(7.8)],
-      socket: [X(0), Y(cutU)],
-      tail: [X(0), Y(tfU)],
-    },
-  };
+  const th = Fr.th * 10, o = { ...Fr.paint, emph, id: `mkB${sg}`, node: p, tones: (pt) => (pt.tag === 'head' ? B_HEAD : B_BODY) };
+  const grp = put(p, PAINT.rods([[0, sg * -1.6]], sg * -1.2, sg * (th + 2), 5.8, B_BODY, o) + PAINT.ropes([{ d: stalk, set: B_BODY }], o)
+    + PAINT.paintParts([body, PAINT.hand(`fork${sg}`, 'antigen', headD, { at: [0, sg * -MARK.head], depth: 4.6, tag: 'head', glint: true })], o), { transform: Fr.tf, class: 'fk-marker-b' });
+  return { grp };
+}
+
+/** 4-1BB's signalling domain, three soft lobes on the CAR's tail */
+const costimParts = memoOf(() => {
+  const c = SYN.th * 10 + 19, lobe = (id, pts) => PAINT.hand(`cs-${id}`, 'cd28', PAINT.lump(pts.map(([x, y]) => [x, c + y]), 0.5), { depth: 3.6, glint: true });
+  return [
+    lobe('a', [[-14.5, -2], [-13.5, -10], [-6, -14], [2, -11], [4, -3], [-1, 4], [-9, 5]]),
+    lobe('b', [[0, -11], [8, -14], [14.5, -8], [14, 1], [7, 5], [0, 2], [-2, -5]]),
+    lobe('c', [[-9, 4], [-3, -2], [6, -1], [10.5, 5], [7, 12.5], [-1, 14.5], [-8, 11]]),
+  ];
+});
+/** a CAR of this figure at a molecule's foot { x, y, s, dir }: the kit's, its binding end cut to marker A by the kit or to marker B here, its 4-1BB domain modelled as its neighbours are */
+function carFor(p, kind, F0, emph) {
+  const car = F.car(p, { ...F0, costim: '41bb', binds: A_HEAD, labels: false, emph }), k = F0.s / 10, o = { k, level: PAINT.levelFor(k), paint: PAINT.paintFor(k), emph, node: p };
+  if (kind === 'B') {
+    const top = -34 + FV, sling = { d: `M-17 ${top - 5}Q0 ${top + 9} 17 ${top - 5}`, set: MOL.linker, w: 3.4 };
+    car.parts.scfv.innerHTML = PAINT.ropes([sling], o) + binderSvg('B', { ...o, id: 'cb' });
+  }
+  car.parts.costim.innerHTML = PAINT.paintParts(costimParts(), { ...o, id: 'cs' });
+  return car;
+}
+
+/** a CAR whose binding end holds nothing: its hinge slack, its head drawn back from the target's surface */
+function slacken(car, { x, y, s }) {
+  const k = s / 10;
+  car.parts.scfv.setAttribute('transform', `translate(${fx(x)} ${fx(y + 20 * k)}) scale(${fx(k)})`);
+  car.parts.hinge.setAttribute('transform', `translate(${fx(x)} ${fx(y)}) scale(${fx(k)} ${fx(k * 0.62)})`);
+}
+
+/** a CAR that signals: a phosphate at either edge of each of its tail's three ITAMs, beside the orange bars (ch10-build-a-car's sign; dir -1, 4-1BB) */
+function phosphorylate(car, { x, y, s }, emph) {
+  const k = s / 10, z0 = SYN.th * 10 + 37, r = Math.max(2.9, 1.9 / k);
+  const dots = [0.2, 0.5, 0.8].flatMap((f, i) => [-1, 1].map((sd) => { const at = [1.7 * Math.sin(f * 7.4 - 0.6) + sd * (6.7 + r), z0 + 64 * f]; return PAINT.hand(`phos${i}${sd}/${fx(r)}`, 'phos', I.ellipse(...at, r, r, 0, 8), { at, depth: 1, tag: 'phosphate' }); }));
+  put(car.grp, PAINT.paintParts(dots, { k, level: PAINT.levelFor(k), paint: PAINT.paintFor(k), id: 'itamP', node: car.grp, emph }), { transform: `translate(${fx(x)} ${fx(y)}) scale(${fx(k)})`, class: 'fk-car-firing' });
 }
 
 function miniClock(p, { x, y, r = 6.2, color = INK.type2 } = {}) {
@@ -193,287 +237,298 @@ function miniClock(p, { x, y, r = 6.2, color = INK.type2 } = {}) {
   return grp;
 }
 
-function arrowHead(p, [x, y], angDeg, color, len = 5.5) {
-  const a1 = polar(x, y, len, angDeg + 150);
-  const a2 = polar(x, y, len, angDeg - 150);
-  el('path', { d: polyD([a1, [x, y], a2], true), fill: color }, p);
-}
-
 /**
- * Intracellular synNotch gene-induction pathway inside the T cell (SHOULD-FIX 1):
- *   - curved nuclear envelope arc (fk-ground) holding the mini DNA ribbon + ochre anti-B CAR gene tile
- *   - pause clock beside/above the gene tile
- *   - solid arrow from cleaved sensor tail into the nucleus (DNA ribbon)
- *   - dashed ochre arrow from the nucleus aimed at the T-cell membrane insertion of surface anti-B CAR
+ * The T cell's nucleus cut open, (x, y) its middle: the anti-B CAR gene as the gold stretch of the DNA's own double strand,
+ * between two nucleosomes.
+ * → { at: { gene (where a leader ends), read, under (where a transcription factor lands on it, from above and from below) } }
  */
-function geneSwitchArc(p, { from, memTarget, geneAt, s = 6.8, small = false } = {}) {
-  const grp = g(p, { class: 'fk-gene-switch' });
-  const [gx, gy] = geneAt;
-  const k = clamp(s / 6.8, 0.58, 1.05);
-  const ribW = (small ? 14 : 21) * k;
-  const tileW = (small ? 12 : 19) * k;
-  const tileH = (small ? 8 : 11) * k;
-
-  // Curved nuclear envelope dome enclosing the DNA ribbon (kept cleanly left of CAR's CD3ζ rod)
-  const nucRx = ribW + (small ? 14 : 21) * k;
-  const nucRy = (small ? 18 : 26) * k;
-  const nucCx = gx - (small ? 2 : 3) * k;
-  const nucCy = gy - (small ? 5.5 : 7.5) * k;
-  const nucFill = mix(tone('cd8', 'faint').wash, tone('cd8', 'context').nuc, 0.28);
-  const nucStroke = mix(tone('cd8', 'subject').line, tone('cd8', 'context').line, 0.42);
-  el('ellipse', {
-    cx: fx(nucCx), cy: fx(nucCy), rx: fx(nucRx), ry: fx(nucRy),
-    fill: nucFill, stroke: nucStroke, 'stroke-width': 1.2,
-    class: 'fk-ground', 'data-fk-ground': '1',
-  }, grp);
-
-  // Mini double-stranded DNA ribbon + ochre anti-B CAR gene tile inside the nucleus
-  const geneHit = g(grp, { 'data-hit': 'gene' });
-  dnaRibbon(geneHit, { x0: gx - ribW, x1: gx + ribW, y: gy, th: Math.max(3.4, 4.6 * k) });
-  tile(geneHit, gx, gy, tileW, tileH, 2.2 * k, 'drug', { lw: 1.0 });
-
-  // Pause clock cleanly above the gene tile inside the nuclear dome
-  const clkR = Math.max(4.2, (small ? 4.4 : 5.8) * k);
-  const clockAt = [gx, gy - tileH * 0.5 - clkR - Math.max(3.0, 4.0 * k)];
-  miniClock(geneHit, { x: clockAt[0], y: clockAt[1], r: clkR, color: ROLE.ink.text });
-
-  // Arrow 1: cleaved sensor tail -> left end of gene ribbon inside nucleus
-  const [fx0, fy0] = from;
-  const a1Start = [fx0, fy0 - Math.max(3.5, 5.0 * k)];
-  const a1End = [gx - ribW - 3.0 * k, gy + 1.5 * k];
-  const c1 = [fx0 - 1 * k, gy + 3 * k];
-  el('path', {
-    d: `M${fx(a1Start[0])},${fx(a1Start[1])}Q${fx(c1[0])},${fx(c1[1])} ${fx(a1End[0])},${fx(a1End[1])}`,
-    fill: 'none', stroke: ROLE.ink.line, 'stroke-width': Math.max(1.15, 1.45 * k),
-  }, grp);
-  arrowHead(grp, a1End, Math.atan2(a1End[1] - c1[1], a1End[0] - c1[0]) / D2R, ROLE.ink.line, Math.max(3.8, 5.0 * k));
-
-  // Arrow 2: right end of gene ribbon -> sweeping cleanly between slots down to membrane insertion (clear of 4-1BB & CD3ζ)
-  const [mx, my] = memTarget;
-  const a2Start = [gx + ribW + 2.5 * k, gy + 2 * k];
-  const dropX = mx - Math.max(9, 15 * k);
-  const c2a = [dropX - 1 * k, gy + 10 * k];
-  const c2b = [dropX - 2 * k, my - 2 * k];
-  el('path', {
-    d: `M${fx(a2Start[0])},${fx(a2Start[1])}C${fx(c2a[0])},${fx(c2a[1])} ${fx(c2b[0])},${fx(c2b[1])} ${fx(mx)},${fx(my)}`,
-    fill: 'none', stroke: ROLE.drug.line, 'stroke-width': Math.max(1.15, 1.45 * k), 'stroke-dasharray': '3.5 2.5',
-  }, grp);
-  arrowHead(grp, [mx, my], Math.atan2(my - c2b[1], mx - c2b[0]) / D2R, ROLE.drug.line, Math.max(3.8, 5.0 * k));
-
-  return { grp, geneHit, at: { gene: [gx - ribW * 0.55, gy], clock: clockAt } };
-}
-
-function sensorPin(p, { x, y, ang, size = 6.6 } = {}) {
-  const grp = g(p);
-  const st = size * 0.56, w = size * 0.72, h = size * 0.44;
-  const [sx, sy] = polar(x, y, st, ang);
-  el('line', { x1: fx(x), y1: fx(y), x2: fx(sx), y2: fx(sy), stroke: ROLE.linker.line, 'stroke-width': Math.max(1.2, size * 0.19) }, grp);
-  const [cx, cy] = polar(x, y, st + h * 0.5, ang);
-  el('path', {
-    d: rrect(cx, cy, h, w, h * 0.25),
-    fill: ROLE.corec.lit, stroke: ROLE.ink.line, 'stroke-width': 0.9,
-    transform: `rotate(${fx(ang)} ${fx(cx)} ${fx(cy)})`,
-  }, grp);
-  return { grp, tip: polar(x, y, st + h, ang) };
-}
-
-/**
- * Progress arc round a pausing CAR-T cell expressing the anti-B CAR gene.
- * Uses a SOLID pale track (never dashed, preserving dashed ring exclusively for chip 'off', rule 10).
- */
-function primingArcD(x, y, R, frac) {
-  const f = clamp(frac, 0.04, 0.985);
-  const a0 = -90, a1 = a0 + 360 * f;
-  const [x0, y0] = polar(x, y, R, a0), [x1, y1] = polar(x, y, R, a1);
-  return `M${fx(x0)},${fx(y0)}A${fx(R)},${fx(R)} 0 ${f > 0.5 ? 1 : 0} 1 ${fx(x1)},${fx(y1)}`;
-}
-
-function primingArc(p, { x, y, r, frac = 0.62 } = {}) {
-  const grp = g(p, { class: 'fk-priming-arc' });
-  const R = r + 6.5;
-  el('circle', { cx: fx(x), cy: fx(y), r: fx(R), fill: 'none', stroke: INK.frame, 'stroke-width': 1.7 }, grp);
-  const arc = el('path', {
-    d: primingArcD(x, y, R, frac),
-    fill: 'none', stroke: ROLE.ink.lit, 'stroke-width': 2.6, 'stroke-linecap': 'round',
-  }, grp);
-  return { grp, arc, R };
-}
-
-function tissueGround(p, { cx, cy, rx, ry, seed = 7 } = {}) {
-  const pts = [];
-  const n = 72;
-  for (let i = 0; i < n; i++) {
-    const a = (i / n) * TAU;
-    const mod = 1 + 0.028 * Math.sin(3 * a + seed) + 0.02 * Math.cos(5 * a - seed * 0.7);
-    pts.push([cx + Math.cos(a) * rx * mod, cy + Math.sin(a) * ry * mod]);
+function geneNucleus(p, { x, y, w, h, emph }) {
+  const N = F.nucleusWindow(p, { x: x - w / 2, y: y - h / 2, w, h, shape: 'ellipse', entity: 'cd8', emph, pores: 3, seed: 5, dna: false });
+  const m = Math.min(w, h), run = w / 2 - 3, R = clamp(m * 0.115, 4.4, 6.8), amp = clamp(m * 0.12, 4.4, 7.4), half = run - 2 * R - 2.4;
+  const e = F.emphOf(emph), nuc = F.quiet(F.CELL.killer.nuc, e), line = F.innerInk(nuc, e), strand = F.quiet(MOL.dnaA, e), host = g(N.inner);
+  const pen = (d, c, sw) => el('path', { d, fill: 'none', stroke: c, 'stroke-width': fx(sw), 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, host), cased = (d, c, sw) => { pen(d, line, sw + 1.3); pen(d, c, sw); };
+  const u = half + R + 0.4, sw = clamp(R * 0.42, 1.8, 2.8);
+  for (const sg of [-1, 1]) cased(I.toD(I.spline([[x + sg * (run + 5), y - sg * R * 0.9], [x + sg * (u + R * 0.6), y - sg * R * 0.7], [x + sg * u, y - sg * R * 0.2]], false, 0.5), 1), strand.base, sw * 0.9);
+  F.dnaHelix(host, { x0: x - half - R * 0.5, x1: x + half + R * 0.5, y, amp, period: amp * 3, bw: clamp(amp * 0.4, 2.2, 3), emph, front: MOL.heavy, back: MOL.light });
+  for (const sg of [-1, 1]) {
+    const cx = x + sg * u, disc = I.toD(I.ellipse(cx, y, R, R * 1.06), 1);
+    el('path', { d: disc, fill: mix(nuc.base, INK.paper, 0.22), stroke: line, 'stroke-width': 1.1 }, host);
+    for (const o of [-0.42, 0.42]) cased(I.toD(I.spline([[cx + (o - 0.3) * R, y - R * 0.94], [cx + (o + 0.1) * R, y], [cx + (o + 0.24) * R, y + R * 0.94]], false, 0.5), 1), strand.base, sw * 0.72);
   }
-  return el('path', {
-    d: polyD(pts, true),
-    fill: mix(PALETTE.healthy, INK.plate, 0.87),
-    stroke: mix(PALETTE.healthy, INK.frame, 0.25),
-    'stroke-width': 1.1,
-    class: 'fk-ground', 'data-fk-ground': '1',
-  }, p);
+  return { at: { gene: [x + half * 0.5, y - amp * 0.7], read: [x - half * 0.15, y - amp - 3.4], under: [x - half * 0.15, y + amp + 3.4] } };
 }
 
-function inlineMarkerKey(p, { x, y, gap = 42, pr = 4.5, len = 6.5 } = {}) {
-  const grp = g(p, { class: 'fk-marker-key' });
-  const put = (px, shape, txt) => {
-    F.antigenPin(grp, { x: px, y: y + 4.5, ang: -90, len, r: pr, shape });
-    text(grp, px + pr + 6, y + 1, txt, 'fk-gloss', { fill: INK.type2 });
+/**
+ * The sensors' signal inside the CAR-T cell of a close-up, on the page: the tails cleaved from its two sensors go into its one
+ * nucleus, to the anti-B CAR gene they switch on, and the new receptor's way to the membrane, with the clock of the hours it
+ * takes. nuc: the nucleus's box; tf: the two freed tails' places, over and under it; way: the dashed route's points, its clock
+ * at the second; tails: the group the first freed tail is drawn in (its sensor's, over the nucleus), tails2 the other's.
+ */
+function geneSwitch(p, [tails, tails2], { nuc: [nx, ny, nw, nh], tf, way, s }) {
+  const geneHit = g(p, { 'data-hit': 'gene' }), N = geneNucleus(geneHit, { x: nx + nw / 2, y: ny + nh / 2, w: nw, h: nh });
+  const lw = clamp(s * 0.2, 1.2, 1.6), hd = clamp(s * 0.72, 4.6, 6), back = (c) => mix(c, INK.paper, 0.36);
+  const route = (pts, color, dash) => {
+    const ch = I.spline(pts, false, 0.5), a = pts[pts.length - 1], q = I.flat(ch, 8), b = q[q.length - 3], ang = Math.atan2(a[1] - b[1], a[0] - b[0]) / D2R;
+    el('path', { d: I.toD(ch, 1), fill: 'none', stroke: color, 'stroke-width': lw, 'stroke-linecap': 'round', 'stroke-dasharray': dash }, p);
+    el('path', { d: polyD([polar(a[0], a[1], hd, ang + 152), a, polar(a[0], a[1], hd, ang - 152)], true), fill: color }, p);
   };
-  put(x, 'square', 'A');
-  put(x + gap, 'triangle', 'B');
-  return grp;
+  tf.forEach(([x, y], i) => {
+    const host = i ? tails2 : tails, sd = i ? -1 : 1, [gx, gy] = i ? N.at.under : N.at.read;
+    freeTail(host, { x, y, s });
+    // where the tail was cut from the sensor
+    el('line', { x1: x - 3.1 * s, x2: x - 3.1 * s, y1: y - 1.5 * s, y2: y + 1.5 * s, stroke: ROLE.ink.line, 'stroke-width': 1.2, 'stroke-dasharray': '2.4 2' }, host);
+    route([[x + 2.2 * s, y + sd * 0.3 * s], [lerp(x + 2.2 * s, gx, 0.62), lerp(y, gy, 0.3)], [gx, gy]], i ? back(ROLE.ink.line) : ROLE.ink.line, null);
+  });
+  route(way, ROLE.drug.line, '3.5 3');
+  miniClock(p, { x: way[2][0], y: way[2][1], r: clamp(s * 0.8, 4.8, 7), color: ROLE.ink.text });
+  return { geneHit, at: N.at };
 }
 
-/** Crisp dashed off-ring sitting on a subtle paper disc so it never visually tangles with a cell outline. */
-function cleanOffChip(p, { x, y, r = 6.4 } = {}) {
-  const grp = g(p, { class: 'fk-off-chip' });
-  el('circle', { cx: fx(x), cy: fx(y), r: fx(r + 1.1), fill: INK.paper, 'fill-opacity': 0.88 }, grp);
-  chip(grp, { x, y, r, sign: 1, state: 'off' });
+// ---- pins at cell scale
+/** the sensor's pin, as tall as carPin() at the same size: a slate-blue head, flat-mouthed, on the bead of its Notch core */
+const SENSOR_PIN = memoOf(() => ({
+  core: PAINT.lump([[-0.08, 0.02], [-0.21, -0.16], [-0.18, -0.36], [0, -0.43], [0.19, -0.35], [0.21, -0.15], [0.08, 0.02]], 0.5),
+  head: I.parse('M-.08-.4C-.3-.42-.5-.52-.5-.72C-.5-.9-.48-1.05-.38-1.05C-.29-1.05-.27-.93-.2-.9C-.1-.87.1-.87.2-.9C.27-.93.29-1.05.38-1.05C.48-1.05.5-.9.5-.72C.5-.52.3-.42.08-.4Z')[0],
+}));
+function sensorPin(p, { x, y, ang, size = 7, emph = 'subject' }) {
+  const a = (ang + 90) * D2R, c = Math.cos(a) * size, n = Math.sin(a) * size, on = ([u, v]) => [x + u * c - v * n, y + u * n + v * c];
+  const e = F.emphOf(emph), ink = F.inkAt(e), lw = clamp(size / 9, 0.8, 1.2), core = F.quiet(OUT, e), head = F.quiet(MOL.sensor, e), G = SENSOR_PIN(), grp = g(p, { class: 'fk-pin' });
+  for (const [ch, fill] of [[G.core, core.base], [G.head, mix(head.base, head.paper, 0.12)]]) el('path', { d: I.toD(I.mapChain(ch, on), 2), fill, stroke: ink, 'stroke-width': fx(lw), 'stroke-linejoin': 'round' }, grp);
+  return { grp };
+}
+
+/** marker B's pin on a cell's edge, set as antigenPin() is: its shoulder on a stalk, under the forked head, which stays the darker of the two on a dead cell too */
+function forkPin(p, { x, y, ang, len = 6, r = 3.2, emph = 'subject' }) {
+  const e = F.emphOf(emph), ink = F.inkAt(e), lw = clamp((len + 2 * r) / 12, 0.85, 1.3), b = F.quiet(B_BODY, e), h = F.quiet(B_HEAD, (1 + e) / 2), a = ang * D2R, c = Math.cos(a), n = Math.sin(a), on = ([u, v]) => [x + v * c - u * n, y + v * n + u * c];
+  const lo = Math.max(len - 0.75 * r, 0.3 * len), hi = len + 0.5 * r, d = hi - lo, sh = Math.max(0.6, 0.2 * r), grp = g(p, { class: 'fk-pin fk-pin-b' });
+  const side = [[sh, -0.7], [sh, lo * 0.92], [r * 0.95, lo + d * 0.24], [r * 1.16, lo + d * 0.6], [r * 0.6, hi]], body = I.spline([...side, ...side.map(([u, v]) => [-u, v]).reverse()].map(on), true, 0.4);
+  const o = { stroke: ink, 'stroke-width': fx(lw), 'stroke-linejoin': 'round' }, H = on([0, len + 0.9 * r]);
+  el('path', { d: I.toD(body, 2), fill: mix(b.base, b.paper, 0.35), ...o }, grp);
+  el('path', { d: forkD(H[0], H[1], r, ang), fill: h.base, ...o }, grp);
+  return { grp };
+}
+/** a marker's pin by its name */
+const markerPin = (p, kind, o) => (kind === 'B' ? forkPin(p, o) : F.antigenPin(p, { ...o, shape: A_HEAD }));
+/** the stalk of a marker held in a contact: B's so long that its fork closes round the end of the CAR's pin */
+const heldLen = (kind, r) => (kind === 'B' ? 1.4 + 0.5 * r : 1.6);
+
+const ARC_OPEN = 34;   // degrees left open each side of the contact
+/** Progress round a pausing CAR-T cell that is making the anti-B CAR, clear of its pins and open toward the cell it holds (at `open` degrees); it fills clockwise. */
+function primingArcD(x, y, R, open, frac) {
+  const a0 = open + ARC_OPEN, a1 = a0 + (360 - 2 * ARC_OPEN) * clamp(frac, 0.03, 1);
+  const [x0, y0] = polar(x, y, R, a0), [x1, y1] = polar(x, y, R, a1);
+  return `M${fx(x0)},${fx(y0)}A${fx(R)},${fx(R)} 0 ${a1 - a0 > 180 ? 1 : 0} 1 ${fx(x1)},${fx(y1)}`;
+}
+
+function primingArc(p, { x, y, r: R, open, frac = 0.62 }) {
+  const grp = g(p, { class: 'fk-priming-arc', fill: 'none', 'stroke-linecap': 'round' });
+  el('path', { d: primingArcD(x, y, R, open, 1), stroke: INK.frame, 'stroke-width': 1.7 }, grp);
+  const arc = el('path', { d: primingArcD(x, y, R, open, frac), stroke: ROLE.ink.lit, 'stroke-width': 2.4 }, grp);
+  return { grp, arc, R, set: (f) => arc.setAttribute('d', primingArcD(x, y, R, open, f)) };
+}
+const arcR = (r) => r * 1.32 + pinSize(r) * 1.05 + 5;
+
+/**
+ * The edge of a patch of tissue: a line round the cells [x, y] that stand on it, pad px out from their middles, drawn in between
+ * them and smoothed, so that it follows its cells.
+ */
+function patchOf(cells, pad, ease = 9) {
+  const n = 120, cx = cells.reduce((v, c) => v + c[0], 0) / cells.length, cy = cells.reduce((v, c) => v + c[1], 0) / cells.length;
+  const far = Array.from({ length: n }, (_, i) => {
+    const a = (i / n) * 2 * Math.PI, ux = Math.cos(a), uy = Math.sin(a);
+    return Math.max(pad, ...cells.map(([x, y]) => { const b = (x - cx) * ux + (y - cy) * uy, off = Math.abs((x - cx) * uy - (y - cy) * ux); return off < pad ? b + Math.sqrt(pad * pad - off * off) : b > 0 ? b - (off - pad) * 0.55 : 0; }));
+  });
+  const m = Math.round((ease * 3 * n) / 360), w = Array.from({ length: 2 * m + 1 }, (_, j) => Math.exp(-0.5 * (((j - m) * 360) / n / ease) ** 2)), sum = w.reduce((a, b) => a + b, 0);
+  return far.map((_, i) => { const r = w.reduce((v, k, j) => v + k * far[(i + j - m + n) % n], 0) / sum, a = (i / n) * 2 * Math.PI; return [cx + Math.cos(a) * r, cy + Math.sin(a) * r]; });
+}
+/** lung tissue, one in every state: loose stroma that ends where its cells do, and in it the pale plum oval that the tumor nest stands on */
+function drawTissue(p, M) {
+  const [tx, ty] = PLACES[M.name].at, B = M.bed, turn = B.tilt * D2R;
+  const bed = Array.from({ length: 36 }, (_, i) => { const a = (i / 36) * 2 * Math.PI, u = B.rx * Math.cos(a), v = B.ry * Math.sin(a) * (1 + 0.03 * Math.sin(2 * a + 1)); return [B.cx + u * Math.cos(turn) - v * Math.sin(turn), B.cy + u * Math.sin(turn) + v * Math.cos(turn)]; });
+  F.tissueGround(p, { kind: 'stroma', cell: M.compact ? 22 : 30, seed: M.seed, pts: patchOf([...M.slots.map((q) => [q.x, q.y]), [tx, ty - 2.2 * M.rT], [tx + 0.5 * M.rT, ty], [tx, ty + 2.2 * M.rT]], M.rCell * 1.62, M.compact ? 13 : 10) });
+  F.tissueGround(p, { kind: 'tumour', fill: mix(F.GROUND.tumour, F.GROUND.stroma, 0.36), pts: bed });
+}
+
+function inlineMarkerKey(p, { x, y, gap = 86, pr = 4.5, len = 6.5 } = {}) {
+  const grp = g(p, { class: 'fk-marker-key' });
+  for (const [px, kind] of [[x, 'A'], [x + gap, 'B']]) {
+    markerPin(grp, kind, { x: px, y: y + 5.5, ang: -90, len, r: pr });
+    text(grp, px + pr + 7, y + 1, `marker ${kind}`, 'fk-gloss', { fill: INK.type2 });
+  }
   return grp;
 }
 
 // ====================================================================== cell factories (exact antigen counts)
-// MUST-FIX 1: Healthy lung carries 1–3 A squares (never B). Tumor carries strictly MORE A:
-// 4 A squares + 3 B triangles when B+; B-loss strips ONLY the 3 B triangles, leaving the exact 4 A squares.
-const TUMOR_PIN_SHAPES = ['square', 'triangle', 'square', 'triangle', 'square', 'triangle', 'square'];
-const HEALTHY_LINE_STRONG = mix(tone('healthy', 'subject').line, tone('healthy', 'context').line, 0.28);
-const HEALTHY_DEAD_LINE = mix(tone('healthy', 'subject').line, tone('healthy', 'context').line, 0.42);
-
-function strengthenOutline(cell, stroke, lw) {
-  const outer = cell?.body?.grp?.querySelector(':scope > path');
-  if (!outer) return;
-  outer.setAttribute('stroke', stroke);
-  if (lw != null) outer.setAttribute('stroke-width', String(fx(lw)));
-}
-
-function drawAntigenPinCrisp(p, opts) {
-  const pin = F.antigenPin(p, opts);
-  const head = pin.grp.querySelector('path');
-  if (head) head.setAttribute('stroke-width', '1.05');
-  return pin;
-}
+// Healthy lung carries 1–3 A pins (never B). Tumor carries strictly MORE A:
+// 4 A + 3 B when B+; B-loss strips ONLY the 3 B, leaving the exact 4 A.
+const TUMOR_PINS = ['A', 'B', 'A', 'B', 'A', 'B', 'A'];
+// Every cell wears its own pins; the dead are paler, body and pins, than the living of their kind.
+// (a third of a degree off the round number: edge() finds no outline on a ray that runs through one of its corners)
+const pinAt = (host, cell, deg, kind, o) => { const [x, y, ang] = cell.edge(deg + 0.3, 0.2); return markerPin(host, kind, { x, y, ang, ...o }); };
 
 // angs: this drawing's own pin angles; slotAngs: the slot's (a cell at the tissue edge keeps its pins inside)
 function drawLungCell(p, { x, y, r, nA = 2, seed = 1, state = 'healthy', emph = 'context', pinLen, pinR, angs: customAngs = null, slotAngs = null, hit = false } = {}) {
   const wrap = g(p, hit ? { 'data-hit': 'lung' } : {});
-  const cell = F.healthyCell(wrap, { x, y, r, sides: 6, seed, state, mhc: 0, emph });
-  // B.6: keep context lung cells crisp and readable against the lens rim; B.4: keep dead lung clearly pale sand
-  if (state === 'healthy' && emph === 'context') strengthenOutline(cell, HEALTHY_LINE_STRONG, 1.85);
-  if (state === 'apoptotic') strengthenOutline(cell, HEALTHY_DEAD_LINE, 1.45);
+  const cell = F.healthyCell(wrap, { x, y, r: r * sizeOf(seed), sides: 6, seed, state, mhc: 0, emph });
   const baseAng = ((seed * 53) % 360) - 180;
   const angs = customAngs || slotAngs || (
     nA === 1 ? [baseAng]
       : nA === 2 ? [baseAng - 45, baseAng + 135]
       : [baseAng - 70, baseAng + 48, baseAng + 166]
   );
-  const pinG = g(cell.grp, state === 'apoptotic' ? { opacity: 0.72 } : {});
-  for (const a0 of angs) {
-    const [px, py, ang] = cell.edge(a0, 0.2);
-    drawAntigenPinCrisp(pinG, { x: px, y: py, ang, len: pinLen, r: pinR, shape: 'square' });
-  }
+  const pinG = g(cell.grp);
+  for (const a0 of angs) pinAt(pinG, cell, a0, 'A', { len: pinLen, r: pinR, emph: state === 'apoptotic' ? 'context' : 'subject' });
   return { ...cell, wrap };
 }
+/** no two neighbors of one size */
+const sizeOf = (seed) => 0.96 + 0.08 * (((seed * 7) % 10) / 9);
 
 function drawTumorCell(p, { x, y, r, hasB = true, seed = 1, state = 'alive', emph = 'subject', ang = -25, pinLen, pinR, pinOff = null, hit = false } = {}) {
   const wrap = g(p, hit ? { 'data-hit': 'tumor' } : {});
-  // B.4: pass emph='subject' on apoptotic tumor so cells.js steps it down to 'context' plum (clearly deeper than dead sand lung!)
-  const cellEmph = state === 'apoptotic' ? 'subject' : emph;
-  const cell = F.cancerCell(wrap, { x, y, r, seed, state, mhc: 0, neo: false, emph: cellEmph, ang });
-  const pinG = g(cell.grp, state === 'apoptotic' ? { opacity: 0.78 } : {});
-  const pinAG = g(pinG, { class: 'fk-pins-a' });
-  const pinBG = g(pinG, { class: 'fk-pins-b' });
+  const dead = state === 'apoptotic', o = { len: pinLen, r: pinR, emph: dead ? 'context' : 'subject' };
+  if (state === 'dividing') {
+    // two daughters still joined at the furrow, together no smaller than a resting cell, sharing its 4 A pins (+ 3 B when hasB)
+    const cell = F.dividingCell(wrap, { x, y, r: r * 1.09, entity: 'cancer', progress: 0.8, spindle: false, ang, seed, emph }), pinG = g(cell.grp);
+    cell.at.halves.forEach((h, i) => {
+      const pole = ang + (i ? 0 : 180), set = (deg, kind) => { const [px, py] = polar(h.x, h.y, h.r - 0.4, pole + deg); markerPin(pinG, kind, { x: px, y: py, ang: pole + deg, ...o }); };
+      set(-64, 'A'); set(52, 'A');
+      if (hasB) { set(-6, 'B'); if (i) set(100, 'B'); }
+    });
+    return { ...cell, wrap };
+  }
+  const cell = F.cancerCell(wrap, { x, y, r: r * sizeOf(seed), seed, state, mhc: 0, neo: false, emph: dead ? 'context' : emph, ang });
+  const pinG = g(cell.grp);
   // pinOff: a staged still turns a cell's pins so none points straight at a close neighbour's
   const offset = pinOff ?? (((seed * 37) % 40) - 20);
-  if (state === 'dividing') {
-    // 4 A squares (+ 3 B triangles when hasB); B-loss strips only B (no added A)
-    for (let i = 0; i < 4; i++) {
-      const a0 = ang + 38 + i * 90;
-      const [px, py, normal] = cell.edge(a0, 0.2);
-      drawAntigenPinCrisp(pinAG, { x: px, y: py, ang: normal, len: pinLen, r: pinR, shape: 'square' });
-    }
-    if (hasB) {
-      for (let i = 0; i < 3; i++) {
-        const a0 = ang + 83 + i * 90;
-        const [px, py, normal] = cell.edge(a0, 0.2);
-        drawAntigenPinCrisp(pinBG, { x: px, y: py, ang: normal, len: pinLen, r: pinR, shape: 'triangle' });
-      }
-    }
-  } else {
-    const n = TUMOR_PIN_SHAPES.length;
-    for (let i = 0; i < n; i++) {
-      const shape = TUMOR_PIN_SHAPES[i];
-      if (shape === 'triangle' && !hasB) continue;
-      const a0 = offset + (i * 360) / n;
-      const [px, py, normal] = cell.edge(a0, 0.2);
-      drawAntigenPinCrisp(shape === 'triangle' ? pinBG : pinAG, { x: px, y: py, ang: normal, len: pinLen, r: pinR, shape });
-    }
-  }
-  return { ...cell, wrap, pinAG, pinBG };
+  TUMOR_PINS.forEach((kind, i) => {
+    if (kind === 'A' || hasB) pinAt(pinG, cell, offset + (i * 360) / TUMOR_PINS.length, kind, o);
+  });
+  return { ...cell, wrap };
 }
 
-function drawCarT(p, { x, y, r, polarity = 0, mode = 'a', emph = 'subject', seed = 1, docked = false, frac = 0.62, hit = false } = {}) {
+// a CAR-T cell's receptors by rule: anti-A CARs; sensors alone; sensors and, once primed, anti-B CARs
+const isCar = (mode, i) => mode === 'a' || (mode === 'primed' && i % 2 === 0);
+const pinSize = (r) => Math.max(6.6, r * 0.5);
+const receptorPin = (host, cell, deg, car, o) => { const [x, y, ang] = cell.edge(deg + 0.3, 0.2); return (car ? F.carPin : sensorPin)(host, { x, y, ang, ...o }); };
+
+function drawCarT(p, { x, y, r, polarity = 0, mode = 'a', emph = 'subject', seed = 1, docked = false, meets = null, turn = polarity * 0.15, frac = 0.62, hit = false } = {}) {
   const wrap = g(p, hit ? { 'data-hit': 'cart' } : {});
-  // SHOULD-FIX 3: front-polarize granules on docked killers; keep rear uropod granules on patrolling cells
+  // granules gather at the front of a docked killer and trail behind the nucleus of a patrolling one
   const cell = F.tCell(wrap, {
     x, y, r, kind: 'cd8', state: 'activated', polarity, emph, seed,
     granules: docked ? true : 'rear', car: false,
   });
-  const pinG = g(cell.grp);
-  const pinSz = Math.max(6.2, r * 0.48);
-  const angles = [-150, -90, -30, 30, 90, 150];
-  angles.forEach((a0, i) => {
-    const [px, py, ang] = cell.edge(a0 + polarity * 0.15, 0.2);
-    if (mode === 'a') {
-      F.carPin(pinG, { x: px, y: py, ang, size: pinSz });
-    } else if (mode === 'primed') {
-      if (i % 2 === 0) F.carPin(pinG, { x: px, y: py, ang, size: pinSz });
-      else sensorPin(pinG, { x: px, y: py, ang, size: pinSz * 0.94 });
-    } else {
-      sensorPin(pinG, { x: px, y: py, ang, size: pinSz * 0.94 });
-    }
+  const pinG = g(cell.grp), size = pinSize(r);
+  // meets { kind, r }: the marker its foremost receptor holds, on a target whose surface stands `reach` from this cell's middle
+  let reach = null;
+  if (meets) {
+    reach = cell.edge(0, 0)[0] - x + F.REACH.car({ size }).dock + F.REACH.antigen({ len: 1.6, r: meets.r }).dock - 0.3;
+    markerPin(pinG, meets.kind, { x: x + reach, y, ang: 180, len: heldLen(meets.kind, meets.r), r: meets.r });
+  }
+  (meets ? [0, 60, 120, 180, 240, 300] : [-150, -90, -30, 30, 90, 150]).forEach((a0, i) => receptorPin(pinG, cell, a0 + turn, isCar(mode, i), { size, emph }));
+  const pArc = mode === 'priming' ? primingArc(cell.grp, { x, y, r: arcR(r), open: 0, frac }) : null;
+  return { ...cell, wrap, pArc, reach };
+}
+
+/**
+ * A CAR-T cell pressed on its target, one receptor closed on marker A across the gap; (x, y): the CAR-T cell's middle, ang: the
+ * way from the target to it (0: it stands on the right). rule 'a': a CAR; 'prime': a sensor, inside the ring that tells how far
+ * the pause has run (frac). The pins left over stand round both cells, so that each still carries its full count (nA: a lung
+ * cell's; free: their angles).
+ * → { target, cart, x, y (the contact's middle), sign: [x, y] (the clear notch over it, for the chip), arcR }
+ */
+function drawContact(p, M, { x, y, ang = 0, target = 'tumor', hasB = true, rule = 'a', nA = 3, seed = 1, frac = 0.62, free = null }) {
+  const { rCell, rT, pinLen, pinR } = M, size = pinSize(rT), held = { len: 1.6, r: pinR }, A = { pin: 'antigen', shape: A_HEAD, ...held }, car = { pin: 'car', size }, [bx, by] = polar(x, y, -reachTo(M), ang);
+  const D = F.dock(p, {
+    a: { draw: F.tCell, r: rT, kind: 'cd8', state: 'activated', granules: rule === 'prime' ? 'rear' : true, seed: 5 },
+    b: { draw: target === 'lung' ? F.healthyCell : F.cancerCell, x: bx, y: by, r: rCell, seed, mhc: 0 },
+    ang, gap: gapOf(M), press: 0.1, pairs: [{ a: rule === 'a' ? car : null, b: A, off: 0 }],
   });
-  let pArc = null;
-  if (mode === 'priming') pArc = primingArc(cell.grp, { x, y, r: r * 1.12, frac });
-  return { ...cell, wrap, pArc };
+  const pins = g(D.grp);
+  if (rule !== 'a') { const f = D.contact.at(0).a; sensorPin(pins, { x: f[0], y: f[1], ang: ang + 180, size }); }
+  [-84, -42, 0, 42, 84].forEach((deg) => receptorPin(pins, D.a, ang + deg, rule === 'a', { size }));
+  const spare = target === 'lung' ? Array(nA - 1).fill('A') : hasB ? ['A', 'B', 'A', 'B', 'A', 'B'] : ['A', 'A', 'A'];
+  spare.forEach((kind, i) => pinAt(pins, D.b, free ? free[i] : ang + (spare.length < 3 ? 130 + 100 * i : 96 + (168 * i) / (spare.length - 1)), kind, { len: pinLen, r: pinR }));
+  if (rule === 'prime') primingArc(D.grp, { x: D.a.x, y: D.a.y, r: arcR(rT), open: ang + 180, frac });
+  D.b.grp.setAttribute('data-hit', target === 'lung' ? 'lung' : 'tumor');
+  D.a.grp.setAttribute('data-hit', 'cart');
+  return { target: D.b, cart: D.a, x: D.contact.x, y: D.contact.y, sign: polar(D.contact.x, D.contact.y, Math.max(rT, 0.8 * rCell) + 4, Math.cos(ang * D2R) < 0 ? ang + 90 : ang - 90), arcR: arcR(rT) };
+}
+/** the gap that a CAR on a marker closes, and how far apart that sets the middles of a CAR-T cell and its target */
+const gapOf = (M) => F.REACH.antigen({ len: 1.6, r: M.pinR }).dock + F.REACH.car({ size: pinSize(M.rT) }).dock - 0.3;
+const reachTo = (M) => 0.9 * (M.rCell + M.rT) + gapOf(M);
+
+const LEAN = 50;   // degrees off the level at which the two cells of drawBoth() stand
+/**
+ * One primed CAR-T cell pressed on two cells at once, a tumor cell above and a healthy lung cell below it on its left; (x, y): its
+ * middle. Its receptors stand as the window's rows do: the two sensors inside, each on marker A, the two anti-B CARs outside,
+ * the upper on marker B or facing bare membrane where the tumor has lost it (hasB), the lower always facing bare membrane. The
+ * markers' stalks are longer here than in drawContact(), so that each grip stands clear of its neighbor.
+ * seeds: the two cells'; nA: the lung cell's A pins. → { target (the tumor cell), lung, cart, x, y (the middle of the grips), sign }
+ */
+function drawBoth(p, M, { x, y, hasB, nA = 3, seeds = [34, 24] }) {
+  const { rCell, rT, pinLen, pinR } = M, size = pinSize(rT), off = rT * 0.56, more = 0.12 * rT, c = Math.cos(LEAN * D2R), n = Math.sin(LEAN * D2R), d = reachTo(M) + more, o = { gap: gapOf(M) + more, press: 0.1, pairs: [] };
+  const up = F.dock(p, {
+    a: { draw: F.tCell, r: rT, kind: 'cd8', state: 'activated', granules: hasB ? true : 'rear', polarity: 180 + LEAN, hof: 180, flat: { ang: 180 - LEAN, d: rT * 0.9 }, seed: 5 },
+    b: { draw: F.cancerCell, x: x - c * d, y: y - n * d, r: rCell, seed: seeds[0], mhc: 0 }, ang: LEAN, ...o,
+  });
+  const low = F.dock(p, { a: { draw: F.healthyCell, r: rCell, seed: seeds[1], mhc: 0 }, b: up.a, ang: 180 - LEAN, ...o });
+  const pins = g(p), put1 = (draw, [px, py], ang, own) => draw(pins, { x: px, y: py, ang, ...own });
+  // a grip: the marker's stalk as long as closing on the receptor takes there; [the target's face, the receptor's]
+  const grip = (kind, at, [mk, rc], ang) => {
+    const len = at.gap - F.REACH.car({ size }).dock - 2 * pinR + 0.3;
+    put1((q, w) => markerPin(q, kind, w), at[mk], ang, { len: kind === 'B' ? len + 0.5 * pinR - 0.2 : len, r: pinR });
+    put1(kind === 'B' ? F.carPin : sensorPin, at[rc], ang + 180, { size });
+  };
+  grip('A', up.contact.at(off), ['b', 'a'], LEAN);
+  if (hasB) grip('B', up.contact.at(-off), ['b', 'a'], LEAN); else put1(F.carPin, up.contact.at(-off).a, LEAN + 180, { size });
+  grip('A', low.contact.at(off), ['a', 'b'], -LEAN);
+  put1(F.carPin, low.contact.at(-off).b, 180 - LEAN, { size });
+  [-57, -19, 19, 57].forEach((deg, i) => receptorPin(pins, up.a, deg, i % 2 === 0, { size }));
+  const spare = hasB ? ['A', 'B', 'A', 'B', 'A'] : ['A', 'A', 'A'], round = hasB ? 42 : 62;
+  spare.forEach((kind, i) => pinAt(pins, up.b, 224 + (i - (spare.length - 1) / 2) * round, kind, { len: pinLen, r: pinR }));
+  (nA > 2 ? [82, 168] : [128]).forEach((deg) => pinAt(pins, low.a, deg, 'A', { len: pinLen, r: pinR }));
+  up.b.grp.setAttribute('data-hit', 'tumor');
+  low.a.grp.setAttribute('data-hit', 'lung');
+  up.a.grp.setAttribute('data-hit', 'cart');
+  return { target: up.b, lung: low.a, cart: up.a, x: x - rT * 0.95, y, sign: [up.contact.x + n * (rT + 7), up.contact.y - c * (rT + 7)] };
 }
 
 // ====================================================================== slot geometry per layout
+// (a tumor slot's turn sets its pins off its neighbours')
 // Desktop: 14 healthy lung (4 nA=1, 5 nA=2, 5 nA=3) + 10 tumor = 24 enlarged cells (B.2)
 const DESK_SLOTS = [
   { x: 86,  y: 160, kind: 'lung', nA: 1, seed: 11 }, // 0: surviving 1-A top-left (label target)
-  { x: 168, y: 140, kind: 'lung', nA: 2, seed: 12 }, // 1
-  { x: 254, y: 136, kind: 'lung', nA: 3, seed: 13 }, // 2: destroyed lung label target
+  { x: 163, y: 142, kind: 'lung', nA: 2, seed: 12 }, // 1
+  { x: 262, y: 134, kind: 'lung', nA: 3, seed: 13 }, // 2: destroyed lung label target
   { x: 340, y: 142, kind: 'lung', nA: 1, seed: 14 }, // 3: surviving 1-A top-right
   { x: 420, y: 158, kind: 'lung', nA: 2, seed: 15 }, // 4
   { x: 70,  y: 242, kind: 'lung', nA: 3, seed: 16 }, // 5: nA=3 (good for priming)
   { x: 152, y: 226, kind: 'lung', nA: 2, seed: 17 }, // 6: nA=2 (priming CAR-T neighbor!)
   { x: 76,  y: 326, kind: 'lung', nA: 1, seed: 18 }, // 7: surviving 1-A mid-left
-  { x: 158, y: 312, kind: 'lung', nA: 3, seed: 19 }, // 8: nA=3 (priming CAR-T neighbor!)
+  { x: 160, y: 318, kind: 'lung', nA: 3, seed: 19 }, // 8: nA=3 (priming CAR-T neighbor!)
   { x: 118, y: 396, kind: 'lung', nA: 2, seed: 20, angs: [-140, 10] }, // 9 (pins kept inside the tissue edge)
   { x: 202, y: 406, kind: 'lung', nA: 3, seed: 21, angs: [-145, -99, 19] }, // 10 (pins kept inside the tissue edge)
-  { x: 288, y: 408, kind: 'lung', nA: 1, seed: 22 }, // 11: surviving 1-A bottom
-  { x: 370, y: 398, kind: 'lung', nA: 2, seed: 23 }, // 12
-  { x: 444, y: 368, kind: 'lung', nA: 3, seed: 24 }, // 13: lower-right lung (featured in and-no-loss bottom lens & attack-a)
+  { x: 288, y: 408, kind: 'lung', nA: 1, seed: 22, angs: [-150] }, // 11: surviving 1-A bottom
+  { x: 378, y: 404, kind: 'lung', nA: 2, seed: 23, angs: [-20, 160] }, // 12
+  { x: 452, y: 377, kind: 'lung', nA: 3, seed: 24, angs: [-40, 70, 170] }, // 13: lower-right lung (in a still, the lung cell of the contact)
 
   // Tumor nest (10 cells: indices 14..23; bRank selects 20% = 2, 40% = 4 cleanly)
-  { x: 238, y: 214, kind: 'tumor', bRank: 0.08, seed: 31 }, // 14
-  { x: 320, y: 210, kind: 'tumor', bRank: 0.55, seed: 32 }, // 15
-  { x: 396, y: 228, kind: 'tumor', bRank: 0.30, seed: 33 }, // 16
-  { x: 458, y: 224, kind: 'tumor', bRank: 0.36, seed: 34, featured: true }, // 17: featured right-flank tumor
-  { x: 244, y: 288, kind: 'tumor', bRank: 0.72, seed: 35 }, // 18
-  { x: 318, y: 282, kind: 'tumor', bRank: 0.16, seed: 36 }, // 19
-  { x: 386, y: 294, kind: 'tumor', bRank: 0.85, seed: 37 }, // 20
-  { x: 288, y: 344, kind: 'tumor', bRank: 0.62, seed: 38 }, // 21
-  { x: 362, y: 342, kind: 'tumor', bRank: 0.04, seed: 39 }, // 22
-  { x: 448, y: 298, kind: 'tumor', bRank: 0.90, seed: 40 }, // 23
+  { x: 243, y: 221, kind: 'tumor', bRank: 0.08, seed: 31, turn: -72 }, // 14
+  { x: 316, y: 208, kind: 'tumor', bRank: 0.55, seed: 32, turn: -159 }, // 15
+  { x: 390, y: 221, kind: 'tumor', bRank: 0.30, seed: 33, turn: -47 }, // 16
+  { x: 454, y: 232, kind: 'tumor', bRank: 0.36, seed: 34, turn: 66 }, // 17: in a still, the tumor cell of the contact
+  { x: 239, y: 289, kind: 'tumor', bRank: 0.72, seed: 35, turn: 103 }, // 18
+  { x: 315, y: 281, kind: 'tumor', bRank: 0.16, seed: 36, turn: -178 }, // 19
+  { x: 385, y: 286, kind: 'tumor', bRank: 0.85, seed: 37, turn: -173 }, // 20
+  { x: 281, y: 346, kind: 'tumor', bRank: 0.62, seed: 38, turn: -101 }, // 21
+  { x: 355, y: 343, kind: 'tumor', bRank: 0.04, seed: 39, turn: 101 }, // 22
+  { x: 454, y: 303, kind: 'tumor', bRank: 0.90, seed: 40, turn: -96 }, // 23
 ];
 
 // Tablet: 11 lung (3 nA=1, 4 nA=2, 4 nA=3) + 8 tumor = 19 cells
 const TAB_SLOTS = [
-  { x: 74,  y: 120, kind: 'lung', nA: 1, seed: 11 }, // 0
+  { x: 74,  y: 120, kind: 'lung', nA: 1, seed: 11, angs: [-130] }, // 0
   { x: 146, y: 108, kind: 'lung', nA: 2, seed: 12 }, // 1
   { x: 220, y: 104, kind: 'lung', nA: 3, seed: 13 }, // 2
   { x: 294, y: 106, kind: 'lung', nA: 1, seed: 14 }, // 3
@@ -485,55 +540,89 @@ const TAB_SLOTS = [
   { x: 250, y: 264, kind: 'lung', nA: 2, seed: 20 }, // 9
   { x: 328, y: 260, kind: 'lung', nA: 3, seed: 21 }, // 10
 
-  { x: 226, y: 174, kind: 'tumor', bRank: 0.10, seed: 31 }, // 11
-  { x: 300, y: 172, kind: 'tumor', bRank: 0.55, seed: 32 }, // 12
-  { x: 374, y: 178, kind: 'tumor', bRank: 0.28, seed: 33 }, // 13
-  { x: 446, y: 134, kind: 'tumor', bRank: 0.72, seed: 34 }, // 14
-  { x: 448, y: 204, kind: 'tumor', bRank: 0.18, seed: 35, featured: true }, // 15
-  { x: 404, y: 252, kind: 'tumor', bRank: 0.84, seed: 36 }, // 16
-  { x: 514, y: 164, kind: 'tumor', bRank: 0.36, seed: 37 }, // 17
-  { x: 512, y: 234, kind: 'tumor', bRank: 0.65, seed: 38 }, // 18
+  { x: 228, y: 174, kind: 'tumor', bRank: 0.10, seed: 31, turn: -97 }, // 11
+  { x: 297, y: 173, kind: 'tumor', bRank: 0.55, seed: 32, turn: -23 }, // 12
+  { x: 373, y: 178, kind: 'tumor', bRank: 0.28, seed: 33, turn: 43 }, // 13
+  { x: 445, y: 135, kind: 'tumor', bRank: 0.72, seed: 34, turn: 86 }, // 14
+  { x: 449, y: 203, kind: 'tumor', bRank: 0.18, seed: 35, turn: 95 }, // 15
+  { x: 405, y: 252, kind: 'tumor', bRank: 0.84, seed: 36, turn: 20 }, // 16
+  { x: 514, y: 162, kind: 'tumor', bRank: 0.36, seed: 37, turn: 159 }, // 17
+  { x: 511, y: 229, kind: 'tumor', bRank: 0.65, seed: 38, turn: -77 }, // 18
 ];
 
 // Compact phone: 8 lung (2 nA=1, 3 nA=2, 3 nA=3) + 5 tumor = 13 enlarged cells (B.2, B.6)
 const PHONE_SLOTS = [
   { x: 46,  y: 96,  kind: 'lung', nA: 1, seed: 11 }, // 0: 1-A survivor
-  { x: 108, y: 86,  kind: 'lung', nA: 3, seed: 12 }, // 1
+  { x: 108, y: 86,  kind: 'lung', nA: 3, seed: 12, angs: [-95, 165, 97] }, // 1
   { x: 172, y: 88,  kind: 'lung', nA: 2, seed: 13 }, // 2
-  { x: 236, y: 94,  kind: 'lung', nA: 1, seed: 14 }, // 3: 1-A survivor
+  { x: 216, y: 88,  kind: 'lung', nA: 1, seed: 14 }, // 3: 1-A survivor
   { x: 40,  y: 150, kind: 'lung', nA: 2, seed: 15 }, // 4
   { x: 92,  y: 146, kind: 'lung', nA: 3, seed: 16 }, // 5: nA=3
   { x: 64,  y: 198, kind: 'lung', nA: 3, seed: 17, angs: [-130, -80, -28] }, // 6 (pins kept inside the tissue edge)
-  { x: 128, y: 204, kind: 'lung', nA: 2, seed: 18 }, // 7
+  { x: 125, y: 209, kind: 'lung', nA: 2, seed: 18 }, // 7
 
-  { x: 168, y: 140, kind: 'tumor', bRank: 0.12, seed: 31 }, // 8
-  { x: 228, y: 144, kind: 'tumor', bRank: 0.56, seed: 32 }, // 9
-  { x: 284, y: 136, kind: 'tumor', bRank: 0.32, seed: 33 }, // 10
-  { x: 184, y: 196, kind: 'tumor', bRank: 0.78, seed: 34 }, // 11
-  { x: 274, y: 194, kind: 'tumor', bRank: 0.06, seed: 35, featured: true }, // 12
+  { x: 162, y: 144, kind: 'tumor', bRank: 0.12, seed: 31, turn: -6 }, // 8
+  { x: 227, y: 145, kind: 'tumor', bRank: 0.56, seed: 32, turn: -164 }, // 9
+  { x: 283, y: 136, kind: 'tumor', bRank: 0.32, seed: 33, turn: 144 }, // 10
+  { x: 187, y: 197, kind: 'tumor', bRank: 0.78, seed: 34, turn: 128 }, // 11
+  { x: 279, y: 195, kind: 'tumor', bRank: 0.06, seed: 35, turn: -4 }, // 12
 ];
+
+/**
+ * Where a still's cells stand, so that no receptor or marker of one touches another it does not bind: tumor cells by slot
+ * { slot: [x, y, turn of its pins (a dividing pair's axis)] }, patrolling CAR-T cells [x, y, polarity, turn of its pins].
+ * at: the middle of the CAR-T cell in the contact that the window shows under A AND B; both: the slots of the tumor and the lung
+ * cell it touches; prime: the lung slot a priming CAR-T cell holds and that cell's middle. a: Attack A (dead, gone: the lung
+ * slots killed and cleared; onLung, onTumor: the CAR-T cell of the window's contact, on either; last: with the window on the
+ * tumor, the lung cell that is being killed meanwhile, [x, y, the way to its CAR-T cell], by the patrol cell `by`, so that both
+ * stills count the same lung cells dead); none: A AND B before any loss; part, full: some and all of the tumor grown back without B
+ * (divide, dead, open: the slots that divide, that was killed, and that empty as fewer are alive).
+ */
+const PLACES = {
+  desktop: {
+    at: [474, 290], both: [17, 13], prime: { slot: 8, at: [212, 314], free: [82, 250] },
+    a: { onLung: [488, 342], onTumor: [486, 284], last: { at: [452, 384, 218], by: 3 }, dead: [1, 2, 5, 10, 12], gone: [4, 6, 8, 9], tumor: { 14: [253, 229, 112], 16: [366, 223, 92], 18: [216, 293, -92], 21: [297, 344, 36], 22: [354, 324, -56] }, patrol: [[172, 228, -150, 117], [320, 269, 18, -123], [158, 340, 18, 162], [421, 171, -35, -111]] },
+    none: { tumor: { 14: [259, 217, 168], 19: [361, 263, -28], 21: [308, 335, 68] } },
+    part: { divide: [14, 19], dead: 16, open: [20, 23, 21, 18, 22], tumor: { 14: [254, 217, -104], 15: [309, 197, -92], 16: [381, 203, -92], 18: [237, 333, -164], 19: [286, 291, -116], 21: [307, 358, 72], 22: [359, 336, -108], 23: [380, 289, 72] }, patrol: [[202, 232, 16, -117], [333, 251, -28, -78], [213, 287, 155, -120]] },
+    full: { tumor: { 14: [253, 216, -164], 15: [306, 199, -88], 16: [393, 201, -116], 18: [246, 276, 68], 19: [348, 303, 180], 20: [406, 292, -112], 21: [242, 335, -124], 22: [302, 350, -72], 23: [369, 349, -156] }, patrol: [[187, 266, 16, -30], [302, 263, -18, 24], [348, 235, 140, -174]] },
+  },
+  tablet: {
+    at: [530, 194], both: [17, 10], prime: { slot: 6, at: [188, 184], free: [96] },
+    a: { onLung: [530, 236], onTumor: [532, 192], last: { at: [330, 262, 215], by: 1 }, dead: [1, 2, 5, 8], gone: [4, 6, 9], tumor: { 11: [238, 200, 72], 13: [348, 207, 20], 14: [316, 156, 36], 16: [391, 169, 120] }, patrol: [[160, 199, 20, 45], [225, 254, -25, -39]] },
+    none: { tumor: { 12: [252, 179, -56], 13: [338, 173, 100], 16: [421, 232, 108] } },
+    part: { divide: [11], dead: 16, open: [18, 14, 13, 12, 15], tumor: { 11: [284, 197, 116], 12: [227, 213, 108], 13: [333, 143, -68], 14: [425, 137, 88], 15: [435, 224, 76], 16: [375, 235, -104], 18: [343, 200, 152] }, patrol: [[302, 260, 14, -78], [237, 158, -30, -105]] },
+    full: { tumor: { 11: [243, 175, 4], 12: [272, 208, -168], 13: [305, 156, 76], 14: [445, 139, 120], 15: [449, 215, -124], 16: [404, 237, 160], 18: [351, 221, 128] }, patrol: [[201, 222, 14, 147], [383, 175, -30, -60]] },
+  },
+  compact: {
+    at: [290, 148], both: [10, 2], prime: { slot: 5, at: [133, 147], free: [110, 215] },
+    a: { onLung: [296, 190], onTumor: [294, 148], last: { at: [163, 93, 135], by: 0 }, dead: [1, 4, 6], gone: [5, 7], tumor: { 8: [194, 139, 76], 11: [166, 187, 56], 12: [212, 192, 60] }, patrol: [[98, 161, 30, -90]] },
+    none: { tumor: { 9: [185, 119, -112], 11: [193, 196, -72] } },
+    part: { divide: [8], dead: 9, open: [12, 11], tumor: { 8: [190, 130, 132], 9: [228, 152, -44], 11: [151, 168, 148], 12: [190, 192, 160] }, patrol: [[145, 112, 12, 0]] },
+    full: { tumor: { 8: [179, 115, -100], 9: [228, 148, 144], 11: [153, 173, -148], 12: [205, 196, 100] }, patrol: [[133, 122, 12, 132]] },
+  },
+};
 
 function layoutMeta(name) {
   if (name === 'compact') {
     return {
       name, compact: true, tablet: false,
-      slots: PHONE_SLOTS, rCell: 17.2, rT: 11.8, pinLen: 4.5, pinR: 3.8, nT: 3,
-      ground: { cx: 164, cy: 146, rx: 148, ry: 78, seed: 5 },
+      slots: PHONE_SLOTS, rCell: 17.2, rT: 11.8, pinLen: 3.4, pinR: 3.4, nT: 3,
+      seed: 5, bed: { cx: 211, cy: 150, rx: 78, ry: 56, tilt: -16 },
       bounds: { x0: 26, y0: 74, x1: 302, y1: 218 },
     };
   }
   if (name === 'tablet') {
     return {
       name, compact: false, tablet: true,
-      slots: TAB_SLOTS, rCell: 19.6, rT: 13.6, pinLen: 5.2, pinR: 4.3, nT: 4,
-      ground: { cx: 298, cy: 184, rx: 266, ry: 102, seed: 6 },
+      slots: TAB_SLOTS, rCell: 19.6, rT: 13.6, pinLen: 3.8, pinR: 3.6, nT: 4,
+      seed: 6, bed: { cx: 368, cy: 190, rx: 160, ry: 66, tilt: -6 },
       bounds: { x0: 44, y0: 90, x1: 552, y1: 278 },
     };
   }
   return {
     name, compact: false, tablet: false,
-    slots: DESK_SLOTS, rCell: 22.8, rT: 15.5, pinLen: 6.2, pinR: 4.8, nT: 5,
-    ground: { cx: 266, cy: 272, rx: 246, ry: 164, seed: 7 },
+    slots: DESK_SLOTS, rCell: 22.8, rT: 15.5, pinLen: 4.4, pinR: 4.1, nT: 5,
+    seed: 7, bed: { cx: 335, cy: 270, rx: 138, ry: 100, tilt: -14 },
     bounds: { x0: 38, y0: 116, x1: 506, y1: 428 },
   };
 }
@@ -575,18 +664,18 @@ function splitCurve(pts, tSnap) {
 
 function stillSpec(rule, loss, nTumor, nLung, nLungLow) {
   const pct = Math.round(loss * 100);
-  const dmgFull = (nLung - nLungLow) / nLung;
+  const dmgA = (nLung - nLungLow - 1) / nLung;   // losing B changes nothing for the lung: the same cells are dead, the same one is under attack
   if (rule === 'a') {
     const base = [[0, 1], [0.14, 1], [0.22, 0.90], [0.30, 0.72], [0.38, 0.48], [0.46, 0.24], [0.54, 0.08], [0.60, 0], [1, 0]];
     if (pct === 0) {
-      // All tumor cells apoptotic (0/6); 9 of 10 higher-A lung dead while 10th (featured 3-A) is being killed right now
+      // every tumor cell dead, and all but one of the higher-A lung cells; the last of them is being killed right now
       return {
         rule, loss, pct,
         cap: 'ATTACK A · SINGLE TARGET',
         capShort: 'ATTACK A',
         loupeTarget: 'lung',
         curve: base, tSnap: 0.60,
-        tumorVal: 0, dmgVal: (nLung - nLungLow - 1) / nLung,
+        tumorVal: 0, dmgVal: dmgA,
         note: NOTE_A,
       };
     }
@@ -601,7 +690,7 @@ function stillSpec(rule, loss, nTumor, nLung, nLungLow) {
       capShort: `ATTACK A · ${pct}% NO B`,
       loupeTarget: 'tumor-a',
       curve, tSnap,
-      tumorVal: liveFrac, dmgVal: dmgFull,
+      tumorVal: liveFrac, dmgVal: dmgA,
       note: NOTE_A,
     };
   }
@@ -614,146 +703,135 @@ function stillSpec(rule, loss, nTumor, nLung, nLungLow) {
       rule, loss, pct,
       cap: 'A AND B',
       capShort: 'A AND B',
-      loupeTarget: 'dual',
+      loupeTarget: 'tumor-ab',
       curve, tSnap,
       tumorVal: liveFrac, dmgVal: 0,
       note: NOTE_AND,
     };
   }
   const u = clamp(loss / 0.4, 0, 1); // 0.5 at 20%, 1.0 at 40%
-  const dip = lerp(0.12, 0.62, Math.pow(u, 0.85));
-  const dipT = lerp(0.54, 0.40, u);
   const endLive = pct >= 35 ? nTumor : Math.max(2, Math.round(nTumor * lerp(0.45, 0.92, u)));
   const endFrac = pct === 20 ? (nTumor === 10 ? 0.80 : Math.min(0.85, Math.round(nTumor * 0.8) / nTumor)) : endLive / nTumor;
-  const curve = pct >= 35
-    ? [[0, 1], [0.24, 1], [0.32, 0.80], [0.40, 0.62], [0.50, 0.78], [0.60, 0.94], [0.66, 1], [1, 1]]
-    : [[0, 1], [0.24, 1], [0.32, 0.76], [0.40, lerp(0.42, 0.62, u)], [dipT, dip], [lerp(dipT, 0.82, 0.5), lerp(dip, endFrac, 0.52)], [0.84, lerp(dip, endFrac, 0.92)], [1, endFrac]];
+  // the cells with B die at the pace they do when none lacks it, so that the low point is the share without B, and a little regrowth; from there it climbs
+  // (to a level it holds, or still climbing)
+  const low = loss * 1.08, lowT = 0.61, full = pct >= 35, endT = full ? 0.92 : 1;
+  const curve = [[0, 1], [0.24, 1], ...[[0.32, 0.82], [0.40, 0.54], [0.48, 0.28], [0.55, 0.10]].map(([t, v]) => [t, loss + (1 - loss) * v]),
+    ...[0, 0.25, 0.5, 0.75, 1].map((w) => [lerp(lowT, endT, w), full ? lerp(low, endFrac, w * w * (3 - 2 * w)) : low * Math.pow(endFrac / low, w)]), ...(full ? [[1, endFrac]] : [])];
   return {
     rule, loss, pct,
     cap: `A AND B · ${pct}% LACK B`,
     capShort: `A AND B · ${pct}% NO B`,
     loupeTarget: 'tumor-a',
-    curve, tSnap: 1.0,
+    curve, tSnap: 1.0, turns: true,
     tumorVal: endFrac, dmgVal: 0,
     endLiveCount: Math.round(endFrac * nTumor),
     note: NOTE_AND,
   };
 }
 
-// ====================================================================== molecular synapse drawing
-function drawSynapse(inner, {
-  cx = 0, cy = 0, s = 6.8, dy = 22, slotDx = 42,
-  rule = 'a', target = 'lung', showGene = true, small = false, span = 186,
-  registerHit = null,
-} = {}) {
-  const bands = synapseBands(s);
-  const yT = cy + bands.yT + dy, yTf = cy + bands.yTf + dy;
-  const yB = cy + bands.yB + dy, yBf = cy + bands.yBf + dy;
-  const th = bands.th;
-
-  const isLung = target === 'lung';
-  const targetEntity = isLung ? 'healthy' : 'cancer';
-  const hasB = target === 'tumor-ab';
-  const isAnd = rule === 'and';
-
-  // Cytoplasm washes (fk-ground)
-  el('rect', {
-    x: fx(cx - span), y: fx(cy - 180), width: fx(span * 2), height: fx(yT - (cy - 180)),
-    fill: tone('cd8', 'faint').wash, class: 'fk-ground', 'data-fk-ground': '1',
-  }, inner);
-  el('rect', {
-    x: fx(cx - span), y: fx(yB), width: fx(span * 2), height: fx((cy + 180) - yB),
-    fill: tone(targetEntity, 'context').wash, class: 'fk-ground', 'data-fk-ground': '1',
-  }, inner);
-
-  membrane(inner, cx - span, cx + span, yT, th, membraneTone('cd8', 'subject'));
-  membrane(inner, cx - span, cx + span, yB, th, membraneTone(targetEntity, 'subject'));
-
-  const lx = cx - slotDx;
-  const rx = cx + slotDx;
-  const at = { yT, yB, yTf, yBf };
-
-  // Bottom membrane: Marker A density (tumor strictly >= lung; B-loss keeps exact same A)
-  const agAW = g(inner, { 'data-hit': 'agA' });
-  const agA = F.antigen(agAW, { x: lx, y: yBf, s, dir: -1, shape: 'square', labels: false, tm: !small });
-  at.agA = agA.at.head;
-  registerHit?.(agAW, 'agA');
-
-  if (!isAnd) {
-    // Second A copy on both; tumor-a gets a third faint A to reinforce strictly higher tumor A density
-    F.antigen(inner, { x: cx + (small ? 0 : 2), y: yBf, s, dir: -1, shape: 'square', labels: false, emph: 'context', tm: !small });
-    if (!isLung && slotDx >= 34) {
-      F.antigen(inner, { x: lx - 4.8 * s, y: yBf, s, dir: -1, shape: 'square', labels: false, emph: 'context', tm: !small });
-    }
-  } else if (!isLung && slotDx >= 24) {
-    // Tumor under A AND B shows 2 A squares (vs lung's 1 A in the companion lens), unchanged on B-loss
-    F.antigen(inner, { x: cx - 0.5 * s, y: yBf, s, dir: -1, shape: 'square', labels: false, emph: 'context', tm: !small });
+// ====================================================================== the close-up
+/**
+ * What stands in the window, from the top: { rows, sac, mid }. rows: y its height (a share of the window's), ag the marker on the
+ * target ('A', 'B', or null: B's empty place), rec the receptor facing it (null: none), cell which target (under A AND B: 0 the
+ * tumor cell, 1 the lung cell below it), dim: a second copy, drawn back. sac: the height at which a lytic granule opens on the
+ * target; mid: where the tumor cell ends and the lung cell begins. tall: the window's height in nm.
+ * Marker A stands at the density of its cell: under Attack A the tumor shows one more copy than the lung, and B-loss changes nothing.
+ * Under A AND B the rows keep their places when B is lost, and the granules' place, over the anti-B CAR, with them.
+ */
+function rowsOf(rule, target, tall) {
+  const B = target === 'tumor-ab' ? 'B' : null;
+  if (rule === 'and') {
+    // the least that each step from row to row takes, in nm, and its part of what the window has to spare
+    const spare = tall - 46.8, at = (nm, share) => (nm + share * spare) / tall;
+    return { sac: at(6.8, 0.06), mid: at(29.7, 0.46), rows: [{ y: at(15.1, 0.1), ag: B, rec: 'carB', cell: 0 }, { y: at(24.1, 0.36), ag: 'A', rec: 'sensor', cell: 0 }, { y: at(35.3, 0.56), ag: 'A', rec: 'sensor', cell: 1 }, { y: at(43.6, 0.8), ag: null, rec: 'carB', cell: 1 }] };
   }
+  if (target === 'lung') return { sac: 0.685, rows: [{ y: 0.17, ag: 'A', rec: 'carA' }, { y: 0.43, ag: 'A', rec: 'carA', dim: true }, { y: 0.9, ag: null }] };
+  return { sac: 0.718, rows: [{ y: 0.09, ag: 'A', dim: true }, { y: 0.265, ag: 'A', rec: 'carA' }, { y: 0.485, ag: 'A', rec: 'carA', dim: true }, { y: 0.925, ag: B }] };
+}
+/**
+ * The contact at molecular scale in a window, lying as it lies in the tissue: the target on the left, the CAR-T cell on the
+ * right. The kit builds a contact standing, so the cells and their molecules are drawn standing with the target above and set
+ * on the page with x and y exchanged, which keeps the light upper left.
+ *   box     [x, y, w, h]; s: px per nm; strip: px of the target's cytoplasm (its name goes there)
+ *   from    the source ring; rule, target: what rowsOf() takes. Under A AND B the target is two cells, their edges turned
+ *           away from each other, and the CAR-T cell shows its nucleus and the gene the sensors switch on
+ * → page points: { xB, xT (the two outer faces), xIn (the T cell's inner face), mid (between the two targets), tail (where a CAR's tail ends), rows: [y, …], and
+ *   the box of the nucleus, nuc, where the window shows it, and that of the granule, sac: { x1, y0, y1, open } }
+ */
+const SWAP = 'matrix(0 1 1 0 0 0)';
+function drawCloseUp(p, { box: [x, y, w, h], s, strip, from = null, rule = 'a', target = 'lung', registerHit = null }) {
+  const mg = F.magnifier(p, { x, y, w, h, from }), turned = () => g(mg.inner, { transform: SWAP }), isAnd = rule === 'and', hasB = target === 'tumor-ab', plan = rowsOf(rule, target, h / s), rows = plan.rows, yOf = (r) => y + h * r.y;
+  const th = SYN.th * s, xB = x + strip + th, xT = xB + SYN.gap * s, xIn = xT + th, mid = y + h * (plan.mid ?? 0.5), bend = 2.1 * s, edge = 0.5 * s + th / 2 + bend;
+  const top = isAnd ? [{ entity: 'cancer', x1: mid, turn: { x: mid - edge, r: bend, side: 1 } }, { entity: 'healthy', x0: mid, turn: { x: mid + edge, r: bend, side: -1 } }] : target === 'lung' ? 'healthy' : 'cancer';
+  const ground = F.contactGround(turned(), { box: [y, x, y + h, x + w], s, top, bottom: 'cd8', face: xB, wave: { amp: th * 0.08, length: 26 * s }, over: 6 });
+  const at = { xB, xT, xIn, mid, tail: xT + 14.2 * s, rows: rows.map(yOf), nuc: null, sac: null };
+  // the two lines to the source leave its ring on the window's side, clear of the cells it stands on
+  mg.source?.lines.forEach((ln, i) => { const [x1, y1] = polar(from.x, from.y, from.r, i ? 42 : -42); ln.setAttribute('x1', fx(x1)); ln.setAttribute('y1', fx(y1)); });
 
-  // Bottom membrane right slot: Marker B (triangle) or bare membrane
-  if (hasB) {
-    const agBW = g(inner, { 'data-hit': 'agB' });
-    const agB = F.antigen(agBW, { x: rx, y: yBf, s, dir: -1, shape: 'triangle', labels: false, tm: !small });
-    at.agB = agB.at.head;
-    registerHit?.(agBW, 'agB');
-  } else {
-    const bareW = g(inner, { 'data-hit': 'bareB' });
-    const bw = Math.max(9, 2.0 * s);
-    el('rect', { x: fx(rx - bw), y: fx(yBf - 5.5 * s), width: fx(bw * 2), height: fx(5.5 * s), fill: 'transparent' }, bareW);
-    el('line', {
-      x1: fx(rx - bw), y1: fx(yBf - 2.6), x2: fx(rx + bw), y2: fx(yBf - 2.6),
-      stroke: INK.lead, 'stroke-width': 1.35, 'stroke-dasharray': '3 3',
-    }, bareW);
-    at.bareB = [rx, yBf - 1.8 * s];
-    registerHit?.(bareW, isLung ? 'bareBLung' : 'bareBTumor');
+  // the nucleus lies in the T cell's cytoplasm, behind the receptors' tails, and the ring of an open card behind them all
+  const ringG = g(mg.inner), geneG = isAnd ? g(mg.inner) : null;
+  const mol = turned(), foot = (side, r) => ({ ...ground.foot(side, yOf(r)), s });
+  // an open card's ring: a receptor's begins at its binding end, a marker's ends at the top of its head
+  const ringOf = (o) => ({ ring: { host: ringG, ...o } });
+  const holds = (r) => r.rec === 'sensor' ? r.ag === 'A' : r.rec === 'carB' ? r.ag === 'B' : r.ag === 'A';
+  // the far copies first, then the markers, and the receptors closing over them
+  for (const r of rows.filter((q) => q.dim)) {
+    F.antigen(mol, { ...foot('top', r), shape: A_HEAD, labels: false, emph: 'context' });
+    if (r.rec) { const F0 = foot('bottom', r); phosphorylate(carFor(mol, 'A', F0, 'context'), F0, 'context'); }
   }
-
-  // Top membrane receptors
-  if (!isAnd) {
-    const carAW = g(inner, { 'data-hit': 'carA' });
-    const carA = F.car(carAW, { x: lx, y: yTf, s, dir: 1, costim: '41bb', labels: false });
-    activeCarTicks(carAW, { carAt: carA.at, s, side: 1 });
-    registerHit?.(carAW, 'carA');
-    const contactY = (carA.at.tip[1] + agA.at.face[1]) / 2;
-    recognition(inner, { x: lx, y: contactY, r: 3.1 * s, line: 'cd8', chip: true, chipR: small ? 7.0 : 9.2, ang: -35 });
-    at.carA = carA.at.scfv;
-    at.cd3z = carA.at.cd3z;
+  for (const r of rows.filter((q) => !q.dim)) {
+    const lung = rule === 'and' ? r.cell === 1 : target === 'lung', kind = r.ag === 'A' ? 'agA' : r.ag === 'B' ? 'agB' : 'bareB', host = g(mol, { 'data-hit': kind });
+    if (r.ag === 'A') F.antigen(host, { ...foot('top', r), shape: A_HEAD, labels: false });
+    else markerB(host, { ...foot('top', r), missing: !r.ag });
+    registerHit?.(host, r.ag ? kind : lung ? 'bareBLung' : 'bareBTumor', ringOf({ x1: xB + (r.ag === 'A' ? 8.4 : 9.3) * s }), rows.indexOf(r));
+  }
+  // where a receptor kills, one of the CAR-T cell's lytic granules stands open to the cleft beside it, and its toxins cross to the
+  // target: granzymes, and perforin, whose first molecules stand on the target's membrane, foot in. With B lost they wait, whole
+  const yc = y + h * plan.sac;
+  if (!isAnd || hasB) {
+    const t = clamp(0.19 * s, 1.25, 1.6), way = 2.5 * s, G = F.fusedGranule(ground.grp, { band: ground.bottom, x: yc, rx: (isAnd || s < 7 ? 2.3 : 2.7) * s, neck: isAnd || s < 7 ? 0.2 * th : null, s: t, run: SYN.gap * s - 13.5 * t, spread: way, lane: [yc - way - 2.5 * t, yc + way + 2.5 * t], seed: 4 });
+    for (const [u, ang] of [[-0.86, 188], [0.1, 173], [0.92, 184]]) { const q = yc + u * way; F.perforin(G.grp, { x: q, y: ground.at(q).yTf + 5 * t, ang, s: t }); }
+    at.sac = { x1: G.box[3], y0: G.box[0], y1: G.box[2], open: true };
   } else {
-    const sensW = g(inner, { 'data-hit': 'sensor' });
-    const sensor = synNotchSensor(sensW, { x: lx, y: yTf, s, dir: 1, bound: true, showTail: true });
-    registerHit?.(sensW, 'sensor');
-    at.sensor = sensor.at.head;
-
-    const carBW = g(inner, { 'data-hit': 'carB' });
-    const carB = F.car(carBW, { x: rx, y: yTf, s, dir: 1, costim: '41bb', labels: false });
-    if (hasB) activeCarTicks(carBW, { carAt: carB.at, s, side: 1 });
-    registerHit?.(carBW, 'carB');
-    at.carB = carB.at.scfv;
-    at.cd3z = carB.at.cd3z;
-
-    if (showGene) {
-      const geneY = yT - (small ? 6.0 * s : 7.4 * s);
-      const gs = geneSwitchArc(inner, {
-        from: sensor.at.tail,
-        memTarget: [rx - 0.5 * s, yT - th * 0.55],
-        geneAt: [cx - 2.0 * s, geneY],
-        s, small,
-      });
-      registerHit?.(gs.geneHit, 'gene');
-      at.gene = gs.at.gene;
-      at.clock = gs.at.clock;
-    }
-
-    const contactY = (carB.at.tip[1] + (yBf - 7.8 * s)) / 2;
-    if (hasB) {
-      recognition(inner, { x: rx, y: contactY, r: 3.1 * s, line: 'cd8', chip: true, chipR: small ? 6.6 : 9.0, ang: -35 });
+    const set = [[3.3, -1.5, 1.7], [6.4, 1.1, 1.45], [2.7, 2.3, 1.2]];
+    set.forEach(([u, v, r], i) => F.granule(mg.inner, { x: xIn + u * s, y: yc + v * s, r: r * s, seed: i + 2 }));
+    at.sac = { x1: xIn + 7.9 * s, y0: yc - 3.2 * s, y1: yc + 3.5 * s, open: false };
+  }
+  const tails = [];
+  for (const r of rows.filter((q) => q.rec && !q.dim)) {
+    const F0 = foot('bottom', r), on = holds(r);
+    if (r.rec === 'sensor') {
+      const host = g(mg.inner, { 'data-hit': 'sensor' });
+      synNotchSensor(g(host, { transform: SWAP }), F0);
+      tails.push(host);
     } else {
-      const chipAt = [rx + (small ? 3.5 * s : 4.2 * s), contactY - (small ? 0.5 * s : 0.8 * s)];
-      cleanOffChip(inner, { x: chipAt[0], y: chipAt[1], r: small ? 6.2 : 9.0 });
-      at.offChip = chipAt;
+      const host = g(mol, { 'data-hit': r.rec }), car = carFor(host, r.rec === 'carA' ? 'A' : 'B', F0);
+      if (on) phosphorylate(car, F0); else slacken(car, F0);
+      registerHit?.(host, r.rec, ringOf({ x0: xT - (on ? 10.9 : 8.95) * s }), rows.indexOf(r));
     }
+    // the + of a killing receptor that holds its marker, over the fit; where it holds nothing there is no sign
+    if (on && r.rec !== 'sensor') {
+      const cr = clamp(1.05 * s, 5.8, 9), [cx, cy] = polar(xB + 8.4 * s, yOf(r), 2.75 * s + cr + (s < 7 ? 2 : 5), s < 7 ? 62 : -58);
+      chip(g(mg.inner, { class: 'fk-over' }), { x: cx, y: cy, r: cr, sign: 1 });
+    }
+  }
+  if (isAnd) {
+    // its two sensors' freed tails go to the one nucleus between them; the new receptor goes out to the membrane
+    const [yB, yA1, yA2] = at.rows, small = s < 7, nw = (small ? 8.4 : 8.8) * s, nh = (small ? 6.8 : 7.1) * s, nx = xIn + (small ? 7.6 : 8.9) * s, xF = xIn + (small ? 4.1 : 4.7) * s;
+    const way = [[nx + nw * 0.72, mid - nh * 0.42], [nx + nw * 0.62, lerp(yB, yA1, small ? 0.6 : 0.74)], [xIn + (small ? 7.4 : 8.6) * s, lerp(yB, yA1, small ? 0.44 : 0.46)], [xIn + 2, yB + 2.3 * s]];
+    const G = geneSwitch(geneG, tails, { nuc: [nx, mid - nh / 2, nw, nh], tf: [[xF, yA1], [xF, yA2]], way, s });
+    registerHit?.(G.geneHit, 'gene');
+    at.nuc = { x0: nx, x1: nx + nw, y0: mid - nh / 2, y1: mid + nh / 2 };
+    tails.forEach((host, i) => registerHit?.(host, 'sensor', ringOf({ x0: xT - 10.9 * s }), i + 1, at.nuc));
   }
   return at;
+}
+/** the target cell's name in its strip of cytoplasm, on two short lines */
+const CELL_NAME = { lung: ['Healthy', 'lung'], 'tumor-ab': ['Tumor', '(A + B)'], 'tumor-a': ['Tumor', '(B lost)'] };
+const SHORT_NAME = { lung: ['Lung'], 'tumor-ab': ['Tumor', '(A+B)'], 'tumor-a': ['Tumor', '(no B)'] };
+function nameCell(p, target, x, y, words = CELL_NAME[target]) {
+  const fill = target === 'lung' ? tone('healthy', 'subject').text : ROLE.plum.text;
+  return words.map((w, i) => caps(p, x, y + (i - (words.length - 1) / 2) * 16 + 4, w, { anchor: 'middle', fill }));
 }
 
 // ====================================================================== population chart
@@ -778,18 +856,20 @@ function createChart(root, { x0, x1, y0, y1, titleX, titleY, compact = false } =
   }, ck);
   const mainPath = el('path', {
     d: '', fill: 'none', stroke: C.stroke('cancer'),
-    'stroke-width': compact ? 2.6 : 3.2,
+    'stroke-width': compact ? 2.2 : 2.6,
     'stroke-linecap': 'round', 'stroke-linejoin': 'round',
   }, ck);
   const dotEl = el('circle', {
-    cx: fx(x0), cy: fx(ys(1)), r: compact ? 3.8 : 4.5,
+    cx: fx(x0), cy: fx(ys(1)), r: compact ? 3.6 : 4.2,
     fill: C.stroke('cancer'), stroke: INK.plate, 'stroke-width': 1.5,
     opacity: 0, visibility: 'hidden',
   }, ck);
   const snapLbl = text(ck, x0, y0 - 4, 'shown', 'fk-gloss', { anchor: 'middle', fill: INK.type3 });
-  setAutoAlpha(snapLbl, 0);
+  const lowLbl = text(ck, x0, y1, 'cells with B killed', 'fk-gloss', { anchor: 'middle', fill: INK.type3 });
+  setAutoAlpha([snapLbl, lowLbl], 0);
 
-  function setCurve(pts, tSnap = 1.0) {
+  /** the curve pts [t, share], solid up to the moment tSnap that the still shows; turns: it falls and rises again, and its low point is named */
+  function setCurve(pts, tSnap = 1.0, turns = false) {
     if (!pts || !pts.length) {
       mainPath.setAttribute('d', '');
       tailPath.setAttribute('d', '');
@@ -816,7 +896,15 @@ function createChart(root, { x0, x1, y0, y1, titleX, titleY, compact = false } =
       setAutoAlpha(snapLbl, 1);
     } else {
       setAutoAlpha(snapLine, 0);
-      setAutoAlpha(snapLbl, 0);
+      snapLbl.setAttribute('x', fx(x1 - 16));
+      setAutoAlpha(snapLbl, turns ? 1 : 0);
+    }
+    setAutoAlpha(lowLbl, turns ? 1 : 0);
+    if (turns) {
+      // under the low point; where the axis leaves no room for it there, under the axis, on the line of 'time' and clear of that word
+      const low = pts.reduce((a, b) => (b[1] < a[1] ? b : a)), y = ys(low[1]) + (compact ? 13.5 : 15), fits = y <= y1 - 4;
+      lowLbl.setAttribute('x', fx(fits ? xs(low[0]) : Math.min(xs(low[0]), x1 - 108)));
+      lowLbl.setAttribute('y', fx(fits ? y : y1 + (compact ? 14 : 17)));
     }
   }
   return { ck, setCurve };
@@ -842,11 +930,11 @@ function buildNamerDefs(getState) {
       'Induced by A, it persists for hours before decaying. Triggers killing only on B; distant B-carrying organs remain at risk if primed cells reach them before decay.',
     ],
     agA: () => [
-      'Marker A (square)',
+      'Marker A (round head)',
       'Shared surface protein, drawn as 4 pins on tumor and 1–3 on lung to show relative density (real cells carry thousands). Under a synNotch gate, losing A lets tumor cells escape only if A disappears across the local priming niche.',
     ],
     agB: () => [
-      'Marker B (triangle)',
+      'Marker B (forked head)',
       'Second surface protein, absent from lung here but on another vital organ. In cis AND gates (both markers on one cell), losing either marker lets tumor cells escape.',
     ],
     bareBLung: () => [
@@ -866,8 +954,8 @@ function buildNamerDefs(getState) {
     tumor: () => {
       const s = getState();
       return s.loss > 0
-        ? ['Tumor cell', 'Carries 4 A squares plus 3 B triangles, or 4 A only when B is lost. Losing B keeps the same A density; survivors divide into open space.']
-        : ['Tumor cell', 'Irregular cancer cell carrying strictly more A (4 squares) than healthy lung, plus marker B (3 triangles).'];
+        ? ['Tumor cell', 'Carries 4 of marker A plus 3 of marker B, or the 4 A only when B is lost. Losing B keeps the same A density; survivors divide into open space.']
+        : ['Tumor cell', 'Irregular cancer cell carrying strictly more A (4 pins) than healthy lung, plus marker B (3 pins).'];
     },
     cart: () => {
       const s = getState();
@@ -914,40 +1002,46 @@ export default async function mount(fig, ctx) {
     order: () => (state.rule === 'a'
       ? ['carA', 'agA', 'agB', 'bareBLung', 'bareBTumor', 'cart', 'lung', 'tumor']
       : ['sensor', 'gene', 'carB', 'agB', 'bareBLung', 'bareBTumor', 'agA', 'cart', 'tumor', 'lung']),
-    // Resolve leaf <text> elements to root-unit boxes (kit's shownBox skips childless nodes)
-    keepOut: () => {
-      if (!V?.keepOutEls) return [];
-      const inv = V.root?.getScreenCTM?.()?.inverse();
-      return V.keepOutEls.filter(Boolean).map((k) => {
-        if (k instanceof Element && k.childElementCount === 0 && typeof k.getBBox === 'function') {
-          if (!k.isConnected) return null;
-          let b;
-          try { b = k.getBBox(); } catch { return null; }
-          if (!b || (!b.width && !b.height)) return null;
-          const s = inv && k.getScreenCTM?.();
-          if (!s) return [b.x, b.y, b.width, b.height];
-          const m = inv.multiply(s);
-          const pts = [[b.x, b.y], [b.x + b.width, b.y], [b.x, b.y + b.height], [b.x + b.width, b.y + b.height]]
-            .map(([px, py]) => [m.a * px + m.c * py + m.e, m.b * px + m.d * py + m.f]);
-          return {
-            x0: Math.min(...pts.map((q) => q[0])), x1: Math.max(...pts.map((q) => q[0])),
-            y0: Math.min(...pts.map((q) => q[1])), y1: Math.max(...pts.map((q) => q[1])),
-          };
-        }
-        return k;
-      }).filter(Boolean);
-    },
-    onChange: (rec) => {
-      V?.labelLayer?.classList.toggle('is-off', !!rec);
-    },
+    keepOut: () => V?.keepOutEls || [],
+    onChange: (rec) => ringBehind(rec),
   });
+
+  /** in a close-up the ring of an open card passes behind the molecules, and stops where the named one meets its partner; so does the
+   *  leader of a card above the window (ring.lead: { x, y }, the way it goes down in the cleft, between the toxins, and the window's top).
+   *  rec.seat: () => { x, y }, a place of its own for the card, right of the ring and lower, whose leader runs behind the molecules too; without
+   *  y the card stands on the ring and needs no leader */
+  let cardRing = null, cardLead = null;
+  function ringBehind(rec) {
+    cardRing?.remove(); cardRing = null;
+    cardLead?.remove(); cardLead = null;
+    const kit = rec?.ring && V?.root.querySelector('.fk-card > rect:first-child');
+    if (!kit) return;
+    const n = (a) => Number(kit.getAttribute(a)), x0 = rec.ring.x0 ?? n('x'), x1 = rec.ring.x1 ?? n('x') + n('width');
+    cardRing = el('rect', { x: fx(x0), y: n('y'), width: fx(x1 - x0), height: n('height'), rx: 6, fill: 'none', stroke: kit.getAttribute('stroke'), 'stroke-width': kit.getAttribute('stroke-width') }, rec.ring.host);
+    kit.setAttribute('visibility', 'hidden');
+    const card = V.root.querySelector('.fk-card'), plate = card.querySelector('.fk-card-plate'), line = card.querySelector('.fk-lead'), way = rec.ring.lead;
+    const p = (a) => Number(plate.getAttribute(a));
+    if (rec.seat) {
+      const words = plate.nextElementSibling, top = n('y'), { x, y = top - 3 - p('height') } = rec.seat(), foot = top + n('height'), from = clamp((top + foot) / 2, y + 14, y + p('height') - 14);
+      words.setAttribute('transform', `translate(${fx(x - p('x'))},${fx(y - p('y'))}) ${words.getAttribute('transform') || ''}`);
+      plate.setAttribute('x', fx(x)); plate.setAttribute('y', fx(y));
+      line?.remove();
+      if (y + p('height') > top) cardLead = el('path', { d: F.polyD([[x, from], from <= foot ? [x1, from] : [x1 - 18, foot]]), class: 'fk-lead' }, rec.ring.host);
+      return;
+    }
+    if (!way || !line || !plate) return;
+    const y0 = p('y') + p('height');
+    if (y0 > way.y || way.x < Math.max(x0, p('x')) + 8 || way.x > Math.min(x1, p('x') + p('width')) - 8) return;
+    line.setAttribute('d', F.polyD([[way.x, y0], [way.x, way.y]]));
+    cardLead = el('path', { d: F.polyD([[way.x, way.y], [way.x, n('y')]]), class: 'fk-lead' }, rec.ring.host);
+  }
 
   function regHit(node, kind, extra = null) {
     if (!node || !nameDefs[kind]) return;
     const fillMap = {
       carA: ROLE.drug.text, carB: ROLE.drug.text,
       sensor: ROLE.ink.text, gene: ROLE.ink.text, cart: ROLE.ink.text,
-      agA: ROLE.antigen.text, agB: ROLE.antigen.text,
+      agA: ROLE.antigen.text, agB: B_TEXT,
       bareBLung: INK.type2, bareBTumor: ROLE.plum.text,
       lung: tone('healthy', 'subject').text, tumor: ROLE.plum.text,
     };
@@ -1002,7 +1096,7 @@ export default async function mount(fig, ctx) {
     onChange: (v) => {
       if (v === state.rule) return;
       state.rule = v;
-      state.liveLoupe = v === 'a' ? (state.loss > 0 ? 'tumor-a' : 'lung') : (state.loss > 0 ? 'tumor-a' : 'dual');
+      state.liveLoupe = v === 'a' ? (state.loss > 0 ? 'tumor-a' : 'lung') : (state.loss > 0 ? 'tumor-a' : 'tumor-ab');
       if (ctx.reducedMotion) {
         enterStill();
       } else {
@@ -1019,7 +1113,7 @@ export default async function mount(fig, ctx) {
     const next = clamp(Number(v) || 0, 0, 40) / 100;
     if (Math.abs(next - state.loss) < 1e-4) return;
     state.loss = next;
-    state.liveLoupe = state.rule === 'a' ? (next > 0 ? 'tumor-a' : 'lung') : (next > 0 ? 'tumor-a' : 'dual');
+    state.liveLoupe = state.rule === 'a' ? (next > 0 ? 'tumor-a' : 'lung') : (next > 0 ? 'tumor-a' : 'tumor-ab');
     if (ctx.reducedMotion) {
       enterStill();
     } else {
@@ -1161,10 +1255,12 @@ export default async function mount(fig, ctx) {
         const d = Math.hypot(c.x - a.x, c.y - a.y);
         if (d < bd) { bd = d; goal = c; }
       }
+      a.goal = goal?.id ?? null;
       const speed = (M.compact ? 42 : M.tablet ? 50 : 58) * (inside ? 1 : 1.25);
       const bias = !inside ? { angle: 0, strength: 3.2 } : goal ? { x: goal.x, y: goal.y, strength: 1.9 } : null;
       walk(a, dt, { speed, turn: 1.35, bias, bounds: inside ? B : null });
-      if (!inside) continue;
+      // it takes up no cell while another CAR-T cell already stands there
+      if (!inside || ts.some((b) => b !== a && (b.busy > 0 || b.arming > 0) && Math.hypot(b.x - a.x, b.y - a.y) < 2 * a.r + 12)) continue;
 
       hash.near(a.x, a.y, a.r + M.rCell + 5, near);
       for (const c of near) {
@@ -1182,7 +1278,7 @@ export default async function mount(fig, ctx) {
         if (a.armed > 0) {
           if (c.hasB) {
             beginKill(a, c);
-            maybeUpdateLiveLoupe(state.loss > 0 ? 'tumor-ab' : 'dual');
+            maybeUpdateLiveLoupe('tumor-ab');
             break;
           }
           if (c.nA >= 2) a.armed = ARMED_FOR;
@@ -1202,7 +1298,17 @@ export default async function mount(fig, ctx) {
         break;
       }
     }
-    relax(ts.filter((a) => a.x > B.x0), { strength: 0.45, pad: 3 });
+    // the patrols keep their pins clear of one another, and ease off the cells they pass, living or dead; one held by a cell stays
+    for (const a of ts) {
+      a.fixed = a.busy > 0 || a.arming > 0;
+      if (a.fixed || a.x < B.x0) continue;
+      for (const c of cells) {
+        if (c.id === a.goal) continue;
+        const dx = a.x - c.x, dy = a.y - c.y, d = Math.hypot(dx, dy) || 1, min = a.r + c.r * (c.state === 'apoptotic' ? 0.9 : 1) + 7;
+        if (d < min) { const k = ((min - d) * 0.14) / d; a.x += dx * k; a.y += dy * k; }
+      }
+    }
+    relax(ts.filter((a) => a.x > B.x0), { strength: 0.3, pad: 1.7 * pinSize(M.rT) });
 
     // Surviving tumor cells divide into freed neighboring tumor slots, keeping hasB
     for (const c of cells) {
@@ -1287,7 +1393,7 @@ export default async function mount(fig, ctx) {
   function startLive(withFade = false) {
     state.mode = 'live';
     state.ended = false;
-    state.liveLoupe = state.rule === 'a' ? (state.loss > 0 ? 'tumor-a' : 'lung') : (state.loss > 0 ? 'tumor-a' : 'dual');
+    state.liveLoupe = state.rule === 'a' ? (state.loss > 0 ? 'tumor-a' : 'lung') : (state.loss > 0 ? 'tumor-a' : 'tumor-ab');
     if (st) {
       sim = initSim(layoutMeta(st.layout.name));
       st.redraw();
@@ -1313,12 +1419,12 @@ export default async function mount(fig, ctx) {
         if (isHit) regHit(alive.wrap, 'lung');
         return { kind: 'lung', alive: alive.wrap, dead: dead.wrap };
       }
-      const aliveB = drawTumorCell(wrap, { x: c.x, y: c.y, r: c.r, hasB: true, seed: c.seed, state: 'alive', pinLen: M.pinLen, pinR: M.pinR, hit: isHit });
-      const aliveNoB = drawTumorCell(wrap, { x: c.x, y: c.y, r: c.r, hasB: false, seed: c.seed, state: 'alive', pinLen: M.pinLen, pinR: M.pinR });
-      const divB = drawTumorCell(wrap, { x: c.x, y: c.y, r: c.r * 0.94, hasB: true, seed: c.seed, state: 'dividing', pinLen: M.pinLen, pinR: M.pinR, ang: (idx % 2 ? 22 : -28) });
-      const divNoB = drawTumorCell(wrap, { x: c.x, y: c.y, r: c.r * 0.94, hasB: false, seed: c.seed, state: 'dividing', pinLen: M.pinLen, pinR: M.pinR, ang: (idx % 2 ? 22 : -28) });
-      const deadB = drawTumorCell(wrap, { x: c.x, y: c.y, r: c.r, hasB: true, seed: c.seed, state: 'apoptotic', pinLen: M.pinLen, pinR: M.pinR });
-      const deadNoB = drawTumorCell(wrap, { x: c.x, y: c.y, r: c.r, hasB: false, seed: c.seed, state: 'apoptotic', pinLen: M.pinLen, pinR: M.pinR });
+      const aliveB = drawTumorCell(wrap, { x: c.x, y: c.y, r: c.r, hasB: true, seed: c.seed, state: 'alive', pinLen: M.pinLen, pinR: M.pinR, pinOff: c.slot.turn, hit: isHit });
+      const aliveNoB = drawTumorCell(wrap, { x: c.x, y: c.y, r: c.r, hasB: false, seed: c.seed, state: 'alive', pinLen: M.pinLen, pinR: M.pinR, pinOff: c.slot.turn });
+      const divB = drawTumorCell(wrap, { x: c.x, y: c.y, r: c.r * 0.84, hasB: true, seed: c.seed, state: 'dividing', pinLen: M.pinLen, pinR: M.pinR, ang: (idx % 2 ? 22 : -28) });
+      const divNoB = drawTumorCell(wrap, { x: c.x, y: c.y, r: c.r * 0.84, hasB: false, seed: c.seed, state: 'dividing', pinLen: M.pinLen, pinR: M.pinR, ang: (idx % 2 ? 22 : -28) });
+      const deadB = drawTumorCell(wrap, { x: c.x, y: c.y, r: c.r, hasB: true, seed: c.seed, state: 'apoptotic', pinLen: M.pinLen, pinR: M.pinR, pinOff: c.slot.turn });
+      const deadNoB = drawTumorCell(wrap, { x: c.x, y: c.y, r: c.r, hasB: false, seed: c.seed, state: 'apoptotic', pinLen: M.pinLen, pinR: M.pinR, pinOff: c.slot.turn });
       if (isHit) regHit(aliveB.wrap, 'tumor');
       return { kind: 'tumor', aliveB: aliveB.wrap, aliveNoB: aliveNoB.wrap, divB: divB.wrap, divNoB: divNoB.wrap, deadB: deadB.wrap, deadNoB: deadNoB.wrap };
     });
@@ -1326,17 +1432,17 @@ export default async function mount(fig, ctx) {
     const tNodes = sim.ts.map((a, idx) => {
       const wrap = g(tG);
       const isHit = idx === 0;
-      const mk = (mode, docked, emph = 'subject') => drawCarT(wrap, { x: 0, y: 0, r: a.r, polarity: 0, mode, emph, seed: idx + 1, docked, hit: isHit && docked === false && mode === (state.rule === 'a' ? 'a' : 'primed') });
+      const mk = (mode, docked, emph = 'subject', kind = null) => drawCarT(wrap, { x: 0, y: 0, r: a.r, polarity: 0, mode, emph, seed: idx + 1, docked, meets: kind && { kind, r: M.pinR }, hit: isHit && docked === false && mode === (state.rule === 'a' ? 'a' : 'primed') });
       const aRear = state.rule === 'a' ? mk('a', false) : null;
-      const aFront = state.rule === 'a' ? mk('a', true) : null;
+      const aFront = state.rule === 'a' ? mk('a', true, 'subject', 'A') : null;
       const unp = state.rule === 'and' ? mk('unprimed', false, 'context') : null;
-      const prm = state.rule === 'and' ? mk('priming', false, 'subject') : null;
+      const prm = state.rule === 'and' ? mk('priming', false, 'subject', 'A') : null;
       const pRear = state.rule === 'and' ? mk('primed', false, 'subject') : null;
-      const pFront = state.rule === 'and' ? mk('primed', true, 'subject') : null;
+      const pFront = state.rule === 'and' ? mk('primed', true, 'subject', 'B') : null;
       if (isHit) regHit((aRear || pRear).wrap, 'cart');
-      const ring = recognition(fxG, { x: 0, y: 0, r: M.rT * 0.65, line: 'cd8', chip: true, chipR: M.compact ? 5.2 : 6.0, ang: -45 });
-      setAutoAlpha(ring.grp, 0);
-      return { wrap, aRear, aFront, unp, prm, pRear, pFront, ring };
+      const plus = chip(fxG, { x: 0, y: 0, r: M.compact ? 5.2 : 6, sign: 1 });
+      setAutoAlpha(plus, 0);
+      return { wrap, aRear, aFront, unp, prm, pRear, pFront, plus, near: 0 };
     });
     return { cNodes, tNodes };
   }
@@ -1370,8 +1476,15 @@ export default async function mount(fig, ctx) {
       const a = ts[i], nd = tNodes[i];
       const vis = a.x > B.x0 - a.r * 1.4;
       setAutoAlpha(nd.wrap, vis ? 1 : 0);
-      const deg = (a.heading / D2R) * (a.busy > 0 ? 1 : 0.35); // full aim when docked so granules face the synapse; gentle tilt while patrolling
-      nd.wrap.setAttribute('transform', `translate(${fx(a.x)} ${fx(a.y)}) rotate(${fx(deg)})`);
+      // held by a cell, it aims straight at it and settles where its foremost receptor meets the marker; patrolling, it only tilts
+      const held = (a.busy > 0 || a.arming > 0) && a.prey, deg = (a.heading / D2R) * (held ? 1 : 0.35);
+      let px = a.x, py = a.y;
+      nd.near = held ? Math.min(1, nd.near + 0.2) : 0;
+      if (held) {
+        const dx = a.x - a.prey.x, dy = a.y - a.prey.y, d = Math.hypot(dx, dy) || 1, D = lerp(d, a.prey.r * 0.98 + (nd.aFront || (a.arming > 0 ? nd.prm : nd.pFront)).reach, nd.near);
+        px = a.prey.x + (dx / d) * D; py = a.prey.y + (dy / d) * D;
+      }
+      nd.wrap.setAttribute('transform', `translate(${fx(px)} ${fx(py)}) rotate(${fx(deg)})`);
       if (state.rule === 'a') {
         setAutoAlpha(nd.aRear.wrap, a.busy > 0 ? 0 : 1);
         setAutoAlpha(nd.aFront.wrap, a.busy > 0 ? 1 : 0);
@@ -1383,510 +1496,203 @@ export default async function mount(fig, ctx) {
         setAutoAlpha(nd.pRear.wrap, isArmed && a.busy <= 0 ? 1 : 0);
         setAutoAlpha(nd.pFront.wrap, isArmed && a.busy > 0 ? 1 : 0);
         if (isArming && nd.prm.pArc) {
-          nd.prm.pArc.arc.setAttribute('d', primingArcD(0, 0, nd.prm.pArc.R, 1 - a.arming / ARM_PAUSE));
+          nd.prm.pArc.set(1 - a.arming / ARM_PAUSE);
         }
       }
+      // the + stands beside the contact, on its upper side
       if (a.busy > 0.2 && a.prey) {
-        const mx = (a.x + a.prey.x) / 2, my = (a.y + a.prey.y) / 2;
-        nd.ring.grp.setAttribute('transform', `translate(${fx(mx)} ${fx(my)})`);
-        setAutoAlpha(nd.ring.grp, 1);
-      } else {
-        setAutoAlpha(nd.ring.grp, 0);
-      }
+        const dx = px - a.prey.x, dy = py - a.prey.y, d = Math.hypot(dx, dy) || 1, up = dx >= 0 ? -1 : 1, f = (a.prey.r + 5) / d, out = a.r + 7;
+        nd.plus.setAttribute('transform', `translate(${fx(a.prey.x + dx * f - (dy / d) * up * out)} ${fx(a.prey.y + dy * f + (dx / d) * up * out)})`);
+        setAutoAlpha(nd.plus, 1);
+      } else setAutoAlpha(nd.plus, 0);
     }
     V.chart.setCurve(series, 1.0);
     V.mTumor.set(aliveTumor / nTumor0);
     V.mDmg.set(deadLung / nLung0);
   }
 
-  // -------------------------------------------------------------------- staged still field: DESKTOP
-  function drawStillDesktop(fieldG, labelG, M, spec) {
-    const { slots, rCell, rT, pinLen, pinR } = M;
-    const targets = {};
-    let sources = { main: { x: 482, y: 264, r: 38 } };
+  // -------------------------------------------------------------------- the staged field of a still
+  /** draws a still's cells; → { source: the ring's place, and the cells its labels point at, by name } */
+  function drawStill(fieldG, M, spec) {
+    const { slots, rCell, rT, pinLen, pinR } = M, S = PLACES[M.name], pinO = { r: rCell, pinLen, pinR }, [tx, ty] = S.at, [tumSlot, lungSlot] = S.both, out = {}, named = new Set();
+    // one cell of each kind answers to its name
+    const name1 = (c, kind) => { if (!named.has(kind)) { named.add(kind); regHit(c.wrap || c.grp, kind); } return c; };
+    const lung = (idx, state, emph, more = {}) => { const q = slots[idx]; return name1(drawLungCell(fieldG, { x: q.x, y: q.y, ...pinO, nA: q.nA, seed: q.seed, state, emph, slotAngs: q.angs, hit: !named.has('lung'), ...more }), 'lung'); };
+    const tumor = (idx, [x, y, turn], o) => drawTumorCell(fieldG, { x, y, ...pinO, seed: slots[idx].seed, ang: turn, pinOff: turn, ...o });
+    const patrols = (list, mode) => list.map(([x, y, polarity, turn], i) => name1(drawCarT(fieldG, { x, y, r: rT, polarity, turn, mode, seed: i + 1, hit: !named.has('cart') }), 'cart'));
+    const lungs = slots.map((q, i) => i).filter((i) => slots[i].kind === 'lung' && i !== lungSlot), cr = M.compact ? 5.2 : M.tablet ? 5.8 : 6.4;
+    const plus = (c) => chip(fieldG, { x: c.sign[0], y: c.sign[1], r: cr, sign: 1 });
 
     if (spec.rule === 'a') {
-      const apoLungIdx = new Set([1, 2, 5, 10, 12]);
-      const apoTumorIdx = new Set([14, 16, 18, 21, 22]);
-      // pins turned off the line to a close neighbour, so no two glyphs touch in the cluster's centre
-      const tumorPinOff = { 18: 25, 22: 11.5 };
-      const lungPinAngs = { 11: [-150], 12: [-20, 160] };
-      let lungHitDone = false, tumorHitDone = false;
-      slots.forEach((slot, idx) => {
-        if (slot.kind === 'lung') {
-          if (slot.nA === 1) {
-            const c = drawLungCell(fieldG, { x: slot.x, y: slot.y, r: rCell, nA: 1, seed: slot.seed, state: 'healthy', emph: 'subject', pinLen, pinR, angs: lungPinAngs[idx] ?? null, slotAngs: slot.angs, hit: !lungHitDone });
-            if (!lungHitDone) { regHit(c.wrap, 'lung'); lungHitDone = true; }
-            if (idx === 0) targets.survLung = c;
-          } else if (idx === 13 && spec.pct === 0) {
-            // Featured higher-A (3-A) lung cell on right flank being killed
-            drawLungCell(fieldG, { x: 460, y: 264, r: rCell, nA: 3, seed: slot.seed, state: 'healthy', emph: 'subject', pinLen, pinR, angs: [-4, 118, -124] });
-            sources = { main: { x: 482, y: 264, r: 38 } };
-          } else if (apoLungIdx.has(idx) || (idx === 13 && spec.pct > 0)) {
-            const c = drawLungCell(fieldG, { x: slot.x, y: slot.y, r: rCell, nA: slot.nA, seed: slot.seed, state: 'apoptotic', emph: 'context', pinLen, pinR, angs: lungPinAngs[idx] ?? null, slotAngs: slot.angs });
-            if (idx === 2) targets.apoLung = c;
-          }
-        } else {
-          const hasB = spec.pct === 0 ? true : (slot.bRank >= spec.loss);
-          if (slot.featured && spec.pct > 0) {
-            // 1 remaining B-loss tumor cell being killed at the loupe (matches 1/10 meter sliver!)
-            const c = drawTumorCell(fieldG, { x: 460, y: 264, r: rCell, hasB: false, seed: slot.seed, state: 'alive', pinLen, pinR, hit: true });
-            regHit(c.wrap, 'tumor'); tumorHitDone = true;
-            sources = { main: { x: 482, y: 264, r: 38 } };
-          } else if (apoTumorIdx.has(idx)) {
-            const c = drawTumorCell(fieldG, { x: slot.x, y: slot.y, r: rCell, hasB, seed: slot.seed, state: 'apoptotic', pinLen, pinR, pinOff: tumorPinOff[idx] ?? null, hit: !tumorHitDone && idx === 16 });
-            if (!tumorHitDone && idx === 16) { regHit(c.wrap, 'tumor'); tumorHitDone = true; }
-            if (idx === 16) targets.apoTumor = c;
-          }
-        }
-      });
-
-      const patrols = [
-        { x: 148, y: 208, pol: -150, seed: 1 },
-        { x: 300, y: 226, pol: 18, seed: 2 },
-        { x: 338, y: 282, pol: -35, seed: 3 },
-        { x: 174, y: 344, pol: 18, seed: 4 },
-      ];
-      patrols.forEach((tp, i) => {
-        const ct = drawCarT(fieldG, { x: tp.x, y: tp.y, r: rT, polarity: tp.pol, mode: 'a', seed: tp.seed, docked: false, hit: i === 3 });
-        if (i === 3) { regHit(ct.wrap, 'cart'); targets.cart = ct; }
-      });
-      // Featured docked killer CAR-T with front-polarized granules (SHOULD-FIX 3)
-      drawCarT(fieldG, { x: 506, y: 264, r: rT, polarity: 180, mode: 'a', seed: 5, docked: true });
-      recognition(fieldG, { x: 483, y: 264, r: 10.5, line: 'cd8', chip: true, chipR: 6.2, ang: -45 });
-
-      // Minimal, crisp field labels in open cream (B.5)
-      label(labelG, { x: 28, y: 68, name: 'Surviving lung', gloss: ['1 A only'], fill: tone('healthy', 'subject').text, to: targets.survLung.edge(-110, 2) });
-      label(labelG, { x: 210, y: 68, name: 'Killed lung', gloss: ['2–3 A'], fill: INK.type2, to: targets.apoLung.edge(-100, 2) });
-      label(labelG, { x: 350, y: 68, name: 'Killed tumor', gloss: [spec.pct > 0 ? 'A+B & B-loss' : '4 A + 3 B'], fill: ROLE.plum.text, to: targets.apoTumor.edge(-88, 2) });
-      label(labelG, { x: 28, y: 446, name: 'CAR-T cell', fill: ROLE.ink.text, to: targets.cart.edge(135, 2) });
-
-    } else {
-      // A AND B: all 14 healthy lung cells stay intact with strengthened outlines (B.6)
-      slots.forEach((slot, idx) => {
-        if (slot.kind !== 'lung') return;
-        const isBotLensLung = idx === 13 && spec.pct === 0;
-        // lower-left lung cell stands clear of the unprimed CAR-T cell's leader
-        const isLeaderSide = idx === 9 && spec.pct === 0;
-        // pins turned off the "Killed tumor" leader (top) and the unprimed CAR-T cell's leader (lower left)
-        const stillAngs = isBotLensLung ? [-4, 128, -128]
-          : isLeaderSide ? [-100, 30]
-          : idx === 2 && spec.pct === 0 ? [112, 197, 315]
-          : null;
-        const c = drawLungCell(fieldG, {
-          x: isBotLensLung ? 444 : isLeaderSide ? slot.x + 20 : slot.x, y: isBotLensLung ? 372 : slot.y,
-          r: rCell, nA: slot.nA, seed: slot.seed, state: 'healthy', emph: 'context',
-          pinLen, pinR, hit: idx === 0,
-          angs: stillAngs, slotAngs: slot.angs,
-        });
-        if (idx === 0) { regHit(c.wrap, 'lung'); targets.lung = c; }
-      });
-
-      if (spec.pct === 0) {
-        // 3 apoptotic plum tumor remnants; 1 last live A+B tumor cell at top lens (matches 1/10 sliver, MUST-FIX 4)
-        [14, 19, 21].forEach((idx, k) => {
-          const s = slots[idx];
-          const c = drawTumorCell(fieldG, { x: s.x, y: s.y, r: rCell, hasB: true, seed: s.seed, state: 'apoptotic', pinLen, pinR });
-          if (k === 2) targets.apoTumor = c;
-        });
-        const featT = drawTumorCell(fieldG, { x: 452, y: 218, r: rCell, hasB: true, seed: 34, state: 'alive', pinLen, pinR, hit: true });
-        regHit(featT.wrap, 'tumor');
-
-        // Unprimed pale-blue CAR-T (sensor only) clearly separated & labeled (B.3)
-        const unp = drawCarT(fieldG, { x: 112, y: 274, r: rT, polarity: 14, mode: 'unprimed', emph: 'context', seed: 1 });
-        targets.unp = unp;
-        // Priming CAR-T directly beside nA=2 lung cell (slot 6 at 152,226) and nA=3 (slot 8 at 158,312) — NEVER beside 1-A! (SHOULD-FIX 5)
-        const prm = drawCarT(fieldG, { x: 196, y: 256, r: rT, polarity: -155, mode: 'priming', emph: 'subject', seed: 2, frac: 0.64 });
-        targets.prm = prm;
-        // Primed CAR-T docked at top lens killing the last A+B tumor cell (front-polarized granules!)
-        drawCarT(fieldG, { x: 500, y: 218, r: rT, polarity: 180, mode: 'primed', seed: 5, docked: true });
-        recognition(fieldG, { x: 477, y: 218, r: 10.2, line: 'cd8', chip: true, chipR: 6.0, ang: -45 });
-        // Primed CAR-T at bottom lens beside intact 3-A lung cell (off-chip in clean gap!)
-        const skipT = drawCarT(fieldG, { x: 492, y: 372, r: rT, polarity: 180, mode: 'primed', seed: 4, docked: false, hit: true });
-        regHit(skipT.wrap, 'cart');
-        cleanOffChip(fieldG, { x: 470, y: 372, r: 6.2 });
-
-        sources = {
-          top: { x: 476, y: 218, r: 36 },
-          bot: { x: 468, y: 372, r: 34 },
-        };
-
-        // Clean, zero-crossing labels in open cream (B.3 + B.5; dropped "Tumor cleared" per MUST-FIX 4)
-        label(labelG, { x: 28, y: 68, name: 'Healthy lung', gloss: ['A only'], fill: tone('healthy', 'subject').text, to: targets.lung.edge(-110, 2) });
-        label(labelG, { x: 182, y: 68, name: 'Priming (hours)', fill: ROLE.ink.text, to: targets.prm.edge(-86, 4) });
-        label(labelG, { x: 344, y: 68, name: 'Killed tumor', fill: ROLE.plum.text, to: slots[14] ? [slots[14].x + 2, slots[14].y - rCell * 0.85] : [240, 194] });
-        label(labelG, { x: 28, y: 446, name: 'Unprimed CAR-T cell', gloss: ['sensor only'], fill: ROLE.ink.text, to: targets.unp.edge(118, 2) });
-
-      } else {
-        const liveTarget = spec.endLiveCount ?? 10;
-        const isFull = liveTarget >= 10;
-        const dividingIdx = isFull ? new Set() : new Set([14, 19]);
-        const openIdx = isFull ? new Set() : new Set([20, 23, 21, 18, 22].slice(0, Math.max(0, 10 - liveTarget - 1)));
-        const apoIdx = isFull ? new Set() : new Set([16]);
-        let tumorHitDone = false;
-
-        slots.forEach((slot, idx) => {
-          if (slot.kind !== 'tumor') return;
-          if (openIdx.has(idx)) return;
-          if (apoIdx.has(idx)) {
-            drawTumorCell(fieldG, { x: slot.x, y: slot.y, r: rCell, hasB: true, seed: slot.seed, state: 'apoptotic', pinLen, pinR });
-            return;
-          }
-          if (dividingIdx.has(idx)) {
-            const c = drawTumorCell(fieldG, { x: slot.x, y: slot.y, r: rCell * 0.94, hasB: false, seed: slot.seed, state: 'dividing', pinLen, pinR, ang: idx === 14 ? 18 : -30 });
-            if (idx === 14) targets.dividing = c;
-            return;
-          }
-          const tx = slot.featured ? 454 : (idx === 23 ? 430 : slot.x);
-          const ty = slot.featured ? 264 : (idx === 23 ? 314 : slot.y);
-          const c = drawTumorCell(fieldG, { x: tx, y: ty, r: rCell, hasB: false, seed: slot.seed, state: 'alive', pinLen, pinR, hit: !tumorHitDone && idx === 15 });
-          if (!tumorHitDone && idx === 15) { regHit(c.wrap, 'tumor'); tumorHitDone = true; targets.escape = c; }
-        });
-        sources = { main: { x: 478, y: 264, r: 38 } };
-
-        const patrols = isFull
-          ? [{ x: 196, y: 268, pol: 16, seed: 1 }, { x: 278, y: 238, pol: -18, seed: 2 }, { x: 356, y: 258, pol: 140, seed: 3 }]
-          : [{ x: 198, y: 262, pol: 16, seed: 1 }, { x: 382, y: 292, pol: -28, seed: 2 }, { x: 356, y: 250, pol: 155, seed: 3 }];
-        patrols.forEach((tp, i) => {
-          const ct = drawCarT(fieldG, { x: tp.x, y: tp.y, r: rT, polarity: tp.pol, mode: 'primed', seed: tp.seed, docked: false, hit: i === 0 });
-          if (i === 0) regHit(ct.wrap, 'cart');
-        });
-        // Featured primed CAR-T facing B-loss tumor with clean gap for dashed off-chip
-        drawCarT(fieldG, { x: 502, y: 264, r: rT, polarity: 180, mode: 'primed', seed: 5, docked: false });
-        cleanOffChip(fieldG, { x: 480, y: 264, r: 6.2 });
-
-        label(labelG, { x: 28, y: 68, name: 'Healthy lung', gloss: ['A only'], fill: tone('healthy', 'subject').text, to: targets.lung.edge(-110, 2) });
-        if (!isFull && targets.dividing) {
-          label(labelG, { x: 222, y: 68, name: 'B-loss tumor dividing', fill: ROLE.plum.text, to: targets.dividing.edge(-86, 2) });
-        } else if (targets.escape) {
-          label(labelG, { x: 286, y: 68, name: 'B-loss tumor', gloss: ['A only'], fill: ROLE.plum.text, to: targets.escape.edge(-86, 2) });
-        }
+      const P = S.a, onLung = spec.pct === 0;
+      for (const idx of lungs) {
+        if (slots[idx].nA === 1) { const c = lung(idx, 'healthy', 'subject'); if (idx === 0) out.survLung = c; }
+        else if (P.dead.includes(idx)) { const c = lung(idx, 'apoptotic', 'context', { hit: false }); if (idx === 2) out.deadLung = c; }
       }
+      for (const [key, place] of Object.entries(P.tumor)) {
+        const idx = Number(key), c = name1(tumor(idx, place, { hasB: onLung || slots[idx].bRank >= spec.loss, state: 'apoptotic', hit: !named.has('tumor') }), 'tumor');
+        if (idx === 16) out.deadTumor = c;
+      }
+      // the last higher-A lung cell being killed, or the one B-loss tumor cell left (it is the bar's sliver)
+      const [ax, ay] = onLung ? P.onLung : P.onTumor, { seed, nA } = slots[lungSlot];
+      const c = drawContact(fieldG, M, onLung ? { x: ax, y: ay, target: 'lung', rule: 'a', seed, nA } : { x: ax, y: ay, target: 'tumor', hasB: false, rule: 'a', seed: slots[tumSlot].seed });
+      plus(c);
+      if (!onLung) { const [lx, ly, ang] = P.last.at, [x, y] = polar(lx, ly, reachTo(M), ang); plus(drawContact(fieldG, M, { x, y, ang, target: 'lung', rule: 'a', seed, nA })); }
+      out.source = { x: c.x, y: c.y, r: rCell * 1.62 };
+      const walk1 = patrols(onLung ? P.patrol : P.patrol.filter((q, i) => i !== P.last.by), 'a');
+      out.cart = walk1[Math.min(2, walk1.length - 1)];
+      if (!named.has('cart')) name1(c.cart, 'cart');
+      return out;
     }
-    return sources;
+
+    // A AND B: every healthy lung cell stays whole
+    const prime = spec.pct === 0 ? S.prime : null;
+    for (const idx of lungs) {
+      if (idx === prime?.slot) continue;
+      // at 0 % on the desktop two cells stand clear of the leaders that pass them
+      const still = prime && M.name === 'desktop' ? { 2: { x: slots[2].x - 9, angs: [112, 197, 315] }, 9: { x: slots[9].x + 20, angs: [-100, 30] } }[idx] : null;
+      const c = lung(idx, 'healthy', 'context', still || {});
+      if (idx === 0) out.lung = c;
+    }
+    const Q = prime ? S.none : (spec.endLiveCount ?? 99) >= slots.filter((q) => q.kind === 'tumor').length ? S.full : S.part;
+    const nTumor = slots.filter((q) => q.kind === 'tumor').length, open = Q.open ? Q.open.slice(0, Math.max(0, nTumor - spec.endLiveCount - 1)) : [];
+    for (const [key, place] of Object.entries(Q.tumor)) {
+      const idx = Number(key);
+      if (open.includes(idx)) continue;
+      const dead = prime || idx === Q.dead, splits = Q.divide?.includes(idx), c = tumor(idx, place, { hasB: !!dead, state: dead ? 'apoptotic' : splits ? 'dividing' : 'alive', hit: !dead && !named.has('tumor') });
+      if (!dead) name1(c, 'tumor');
+      if (idx === (prime ? 14 : 15)) out.tumor = c;
+    }
+    if (prime) {
+      // a priming CAR-T cell: its sensor holds A on a lung cell; and one still unprimed, sensors only, holding nothing yet
+      out.prm = drawContact(fieldG, M, { x: prime.at[0], y: prime.at[1], target: 'lung', rule: 'prime', nA: slots[prime.slot].nA, seed: slots[prime.slot].seed, frac: 0.64, free: prime.free });
+      const at = M.compact ? null : M.tablet ? [100, 158] : [107, 285];
+      if (at) out.unp = drawCarT(fieldG, { x: at[0], y: at[1], r: rT, polarity: 14, turn: M.tablet ? -12 : 9, mode: 'unprimed', emph: 'context', seed: M.tablet ? 3 : 1 });
+    } else patrols(Q.patrol, 'primed');
+    // the primed CAR-T cell of the window, on a tumor cell and on a lung cell at once
+    const c = drawBoth(fieldG, M, { x: tx, y: ty, hasB: !!prime, nA: slots[lungSlot].nA, seeds: [slots[tumSlot].seed, slots[lungSlot].seed] });
+    if (prime) plus(c);
+    if (!named.has('cart')) name1(c.cart, 'cart');
+    if (!named.has('tumor')) name1(c.target, 'tumor');
+    out.source = { x: c.x, y: c.y, r: rCell * 1.45 };
+    return out;
   }
-
-  // -------------------------------------------------------------------- staged still field: TABLET & COMPACT
-  function drawStillCompactOrTablet(fieldG, labelG, M, spec, isTab) {
-    const { slots, rCell, rT, pinLen, pinR } = M;
-    const fT = isTab ? [464, 198] : [206, 152];
-    const fCar = isTab ? [508, 198] : [244, 152];
-    const fChip = isTab ? [486, 198] : [226, 152];
-
+  const lungInk = () => tone('healthy', 'subject').text;
+  function labelDesktop(p, T, spec) {
+    const put1 = (x, name, gloss, fill, to, more = {}) => label(p, { x, y: 68, name, gloss, fill, to, ...more });
     if (spec.rule === 'a') {
-      const apoLung = isTab ? new Set([1, 2, 5, 8, 10]) : new Set([1, 4, 6]);
-      const apoTumor = isTab ? new Set([11, 13, 14, 16]) : new Set([8, 10, 11]);
-      let lungHit = false, tumHit = false;
-      slots.forEach((slot, idx) => {
-        if (slot.kind === 'lung') {
-          if (slot.nA === 1) {
-            const c = drawLungCell(fieldG, { x: slot.x, y: slot.y, r: rCell, nA: 1, seed: slot.seed, state: 'healthy', emph: 'subject', pinLen, pinR, slotAngs: slot.angs, hit: !lungHit });
-            if (!lungHit) { regHit(c.wrap, 'lung'); lungHit = true; }
-          } else if (apoLung.has(idx)) {
-            drawLungCell(fieldG, { x: slot.x, y: slot.y, r: rCell, nA: slot.nA, seed: slot.seed, state: 'apoptotic', emph: 'context', pinLen, pinR, slotAngs: slot.angs });
-          }
-        } else {
-          const hasB = spec.pct === 0 ? true : slot.bRank >= spec.loss;
-          if (apoTumor.has(idx)) {
-            const c = drawTumorCell(fieldG, { x: slot.x, y: slot.y, r: rCell, hasB, seed: slot.seed, state: 'apoptotic', pinLen, pinR, hit: !tumHit });
-            if (!tumHit) { regHit(c.wrap, 'tumor'); tumHit = true; }
-          }
-        }
-      });
-      if (spec.pct === 0) {
-        drawLungCell(fieldG, { x: fT[0], y: fT[1], r: rCell, nA: 3, seed: 99, state: 'healthy', emph: 'subject', pinLen, pinR, angs: [-4, 120, -124] });
-      } else {
-        const c = drawTumorCell(fieldG, { x: fT[0], y: fT[1], r: rCell, hasB: false, seed: 99, state: 'alive', pinLen, pinR, hit: true });
-        regHit(c.wrap, 'tumor');
-      }
-      const dk = drawCarT(fieldG, { x: fCar[0], y: fCar[1], r: rT, polarity: 180, mode: 'a', seed: 1, docked: true, hit: true });
-      regHit(dk.wrap, 'cart');
-      recognition(fieldG, { x: fChip[0], y: fChip[1], r: isTab ? 9.5 : 8.5, line: 'cd8', chip: true, chipR: isTab ? 5.8 : 5.2, ang: -45 });
-      if (isTab) {
-        drawCarT(fieldG, { x: 146, y: 162, r: rT, polarity: 20, mode: 'a', seed: 2 });
-        drawCarT(fieldG, { x: 268, y: 214, r: rT, polarity: -25, mode: 'a', seed: 3 });
-        text(labelG, 20, 314, '1 A lung survives', 'fk-gloss', { fill: tone('healthy', 'subject').text });
-        text(labelG, 580, 314, spec.pct > 0 ? '2–3 A lung & B-loss tumor killed' : '2–3 A lung & tumor killed', 'fk-gloss', { anchor: 'end', fill: INK.type2 });
-      } else {
-        drawCarT(fieldG, { x: 112, y: 136, r: rT, polarity: 30, mode: 'a', seed: 2 });
-        text(labelG, 14, 244, '1 A survives', 'fk-gloss', { fill: tone('healthy', 'subject').text });
-        text(labelG, 314, 244, spec.pct > 0 ? 'Lung & B-loss killed' : '2–3 A & tumor killed', 'fk-gloss', { anchor: 'end', fill: INK.type2 });
-      }
+      put1(28, 'Surviving lung', ['little marker A'], lungInk(), T.survLung.edge(-110, 2));
+      put1(206, 'Killed lung', ['more marker A'], INK.type2, T.deadLung.edge(-100, 2));
+      put1(362, 'Killed tumor', [spec.pct > 0 ? 'with or without B' : 'markers A and B'], ROLE.plum.text, T.deadTumor.edge(-88, 2));
+      label(p, { x: 28, y: 466, name: 'CAR-T cell', fill: ROLE.ink.text, to: T.cart.edge(102, 2) });
+      return;
+    }
+    put1(28, 'Healthy lung', ['A only'], lungInk(), T.lung.edge(-110, 2));
+    if (spec.pct === 0) {
+      put1(182, 'Priming (hours)', null, ROLE.ink.text, polar(T.prm.cart.x, T.prm.cart.y, T.prm.arcR + 2, -92));
+      put1(344, 'Killed tumor', null, ROLE.plum.text, T.tumor.edge(-64, 2));
+      label(p, { x: 28, y: 466, name: 'Unprimed CAR-T cell', gloss: ['sensor only'], fill: ROLE.ink.text, to: T.unp.edge(95, 2) });   // (down between two lung cells)
     } else {
-      slots.forEach((slot, idx) => {
-        if (slot.kind !== 'lung') return;
-        const c = drawLungCell(fieldG, { x: slot.x, y: slot.y, r: rCell, nA: slot.nA, seed: slot.seed, state: 'healthy', emph: 'context', pinLen, pinR, slotAngs: slot.angs, hit: idx === 0 });
-        if (idx === 0) regHit(c.wrap, 'lung');
-      });
-      if (spec.pct === 0) {
-        const apoT = isTab ? [11, 13, 16] : [8, 11];
-        apoT.forEach((idx) => {
-          const s = slots[idx];
-          drawTumorCell(fieldG, { x: s.x, y: s.y, r: rCell, hasB: true, seed: s.seed, state: 'apoptotic', pinLen, pinR });
-        });
-        const ft = drawTumorCell(fieldG, { x: fT[0], y: fT[1], r: rCell, hasB: true, seed: 35, state: 'alive', pinLen, pinR, hit: true });
-        regHit(ft.wrap, 'tumor');
-        const dk = drawCarT(fieldG, { x: fCar[0], y: fCar[1], r: rT, polarity: 180, mode: 'primed', seed: 1, docked: true, hit: true });
-        regHit(dk.wrap, 'cart');
-        recognition(fieldG, { x: fChip[0], y: fChip[1], r: isTab ? 9.2 : 8.2, line: 'cd8', chip: true, chipR: isTab ? 5.6 : 5.0, ang: -45 });
-        // Priming CAR-T beside nA=2/3 lung cell
-        if (isTab) {
-          drawCarT(fieldG, { x: 184, y: 196, r: rT, polarity: -155, mode: 'priming', seed: 2, frac: 0.62 });
-          drawCarT(fieldG, { x: 106, y: 152, r: rT, polarity: 10, mode: 'unprimed', emph: 'context', seed: 3 });
-          text(labelG, 20, 314, 'Lung spared (A only)', 'fk-gloss', { fill: tone('healthy', 'subject').text });
-          text(labelG, 580, 314, 'Last tumor cell targeted', 'fk-gloss', { anchor: 'end', fill: ROLE.plum.text });
-        } else {
-          drawCarT(fieldG, { x: 126, y: 148, r: rT, polarity: -160, mode: 'priming', seed: 2, frac: 0.62 });
-          text(labelG, 14, 244, 'Lung spared', 'fk-gloss', { fill: tone('healthy', 'subject').text });
-          text(labelG, 314, 244, 'Tumor targeted', 'fk-gloss', { anchor: 'end', fill: ROLE.plum.text });
-        }
-      } else {
-        const nTumor = slots.filter((s) => s.kind === 'tumor').length;
-        const liveTarget = spec.endLiveCount ?? nTumor;
-        const isFull = liveTarget >= nTumor;
-        const openPool = isTab ? [13, 14, 18, 12, 17] : [9, 10];
-        const openIdx = isFull ? new Set() : new Set(openPool.slice(0, Math.max(0, nTumor - liveTarget - 1)));
-        let tumHit = false;
-        slots.forEach((slot, idx) => {
-          if (slot.kind !== 'tumor') return;
-          if (openIdx.has(idx)) return;
-          if (!isFull && ((isTab && idx === 16) || (!isTab && idx === 11))) {
-            drawTumorCell(fieldG, { x: slot.x, y: slot.y, r: rCell, hasB: true, seed: slot.seed, state: 'apoptotic', pinLen, pinR });
-            return;
-          }
-          if (!isFull && ((isTab && idx === 11) || (!isTab && idx === 8))) {
-            drawTumorCell(fieldG, { x: slot.x, y: slot.y, r: rCell * 0.94, hasB: false, seed: slot.seed, state: 'dividing', pinLen, pinR, ang: -24 });
-            return;
-          }
-          const c = drawTumorCell(fieldG, { x: slot.x, y: slot.y, r: rCell, hasB: false, seed: slot.seed, state: 'alive', pinLen, pinR, hit: !tumHit });
-          if (!tumHit) { regHit(c.wrap, 'tumor'); tumHit = true; }
-        });
-        if (isTab) {
-          const p1 = drawCarT(fieldG, { x: 262, y: 214, r: rT, polarity: 14, mode: 'primed', seed: 1, hit: true });
-          regHit(p1.wrap, 'cart');
-          drawCarT(fieldG, { x: 386, y: 214, r: rT, polarity: -30, mode: 'primed', seed: 2 });
-          drawCarT(fieldG, { x: 486, y: 196, r: rT, polarity: 165, mode: 'primed', seed: 3 });
-          cleanOffChip(fieldG, { x: 468, y: 196, r: 5.8 });
-          text(labelG, 20, 314, 'Lung spared (A only)', 'fk-gloss', { fill: tone('healthy', 'subject').text });
-          text(labelG, 580, 314, isFull ? 'B-loss tumor regrows' : 'B-loss tumor dividing', 'fk-gloss', { anchor: 'end', fill: ROLE.plum.text });
-        } else {
-          // B.6: keep patrolling CAR-Ts & dashed off-chip cleanly spaced in open gaps, never overlapping outlines
-          const p1 = drawCarT(fieldG, { x: 132, y: 162, r: rT, polarity: 12, mode: 'primed', seed: 1, hit: true });
-          regHit(p1.wrap, 'cart');
-          drawCarT(fieldG, { x: 230, y: 196, r: rT, polarity: 0, mode: 'primed', seed: 2 });
-          cleanOffChip(fieldG, { x: 251, y: 195, r: 5.0 });
-          text(labelG, 14, 244, 'Lung spared', 'fk-gloss', { fill: tone('healthy', 'subject').text });
-          text(labelG, 314, 244, isFull ? 'B-loss regrows' : 'B-loss dividing', 'fk-gloss', { anchor: 'end', fill: ROLE.plum.text });
-        }
-      }
+      const full = spec.endLiveCount >= 10;   // the leader comes down between two lung cells, and between two pins of the cell it names
+      put1(280, full ? 'Regrown tumor' : 'Tumor regrowing', [`from the ${spec.pct}% without B`], ROLE.plum.text, T.tumor.edge(-115, 2));
     }
   }
+  /** tablet and phone: the outcome in a line under the tissue, the lung's at the left, the tumor's at the right (on the phone in two lines where it must) */
+  function labelUnder(p, M, spec) {
+    const tab = M.tablet, y = tab ? 316 : 244, full = spec.endLiveCount >= M.slots.filter((q) => q.kind === 'tumor').length;
+    const [left, right, fill] = spec.rule === 'a'
+      ? [tab ? 'Lung with little marker A survives' : 'Lung with little A survives', tab ? 'Lung with more A and tumor killed' : ['Lung with more A', 'dies, as does the tumor'], INK.type2]
+      : spec.pct === 0 ? [tab ? 'Lung spared (A only)' : 'Lung spared', tab ? 'Last tumor cell targeted' : 'Tumor targeted', ROLE.plum.text]
+        : ['Lung spared' + (tab ? ' (A only)' : ''), `${full ? 'Tumor regrown' : 'Tumor regrowing'}${tab ? ` from the ${spec.pct}% without B` : ' without B'}`, ROLE.plum.text];
+    text(p, tab ? 20 : 14, y, left, 'fk-gloss', { fill: lungInk() });
+    lines(p, tab ? 580 : 314, y, [right].flat(), 'fk-gloss', { anchor: 'end', fill, lh: 14.5 });
+  }
 
-  // -------------------------------------------------------------------- molecular loupe builders
-  function drawDesktopLoupes(container, labelG, targetKind, spec, sources) {
+  // -------------------------------------------------------------------- the window of each layout
+  const CART = 'CAR-T cell';
+  function drawDesktopCloseUp(container, labelG, target, spec, from) {
     container.replaceChildren();
-    const isLive = state.mode === 'live';
-    const capY = targetKind === 'dual' ? 30 : 76;
-    const capEl = caps(container, 790, capY, spec.cap, { anchor: 'middle', fill: INK.type2 });
-
-    if (targetKind === 'dual') {
-      // B.1: Two stacked circular lenses showing BOTH tumor kill (top) AND healthy lung sparing (bottom)
-      const topLp = loupe(container, { cx: 790, cy: 160, r: 108, from: isLive ? null : sources?.top, k: 1, layout: 'desktop' });
-      // the sensor's name card keeps off the lens's working half and off the docked pair it magnifies
-      const src = sources?.top || { x: 476, y: 218, r: 36 };
-      const sensorCardOff = { keepOut: [[770, 52, 128, 216], [src.x - src.r - 20, src.y - src.r, 2 * src.r + 50, 2 * src.r]] };
-      const topSyn = drawSynapse(topLp.inner, {
-        cx: 0, cy: 0, s: 4.85, dy: 10, slotDx: 32,
-        rule: 'and', target: 'tumor-ab', showGene: true, small: false, span: 130,
-        registerHit: (node, kind) => regHit(node, kind, kind === 'sensor' ? sensorCardOff : null),
-      });
-      const topBotCap = caps(topLp.labels, 790, 160 + 86, 'Tumor (A + B)', { anchor: 'middle', fill: ROLE.plum.text });
-
-      const botLp = loupe(container, { cx: 790, cy: 374, r: 84, from: isLive ? null : sources?.bot, k: 1, layout: 'desktop' });
-      const botSyn = drawSynapse(botLp.inner, {
-        cx: 0, cy: 0, s: 3.6, dy: 1, slotDx: 25,
-        rule: 'and', target: 'lung', showGene: false, small: true, span: 104, registerHit: regHit,
-      });
-      // caption raised where the circle is wide enough for it
-      const botBotCap = caps(botLp.labels, 790, 374 + 60, 'Healthy lung', { anchor: 'middle', fill: tone('healthy', 'subject').text });
-
-      // Left labels cross no connector: the top one's leader runs above the lens and drops onto the gene
-      // (entering clear of the upper tangent); the bottom one sits inside its lens's connector cone
-      const rxTop = 922, rxBot = 898;
-      const geneT = topLp.map(topSyn.gene[0] - 3, topSyn.gene[1]);
-      label(labelG, {
-        x: 656, y: 52, anchor: 'end',
-        name: '1. Primed by A', gloss: ['induces anti-B CAR', 'gene (hours)'],
-        fill: ROLE.ink.text, to: geneT, via: [[geneT[0], 47]],
-      });
-      label(labelG, {
-        x: rxTop, y: 138,
-        name: '2. Surface anti-B CAR', gloss: ['kills on B (+)'],
-        fill: ROLE.drug.text, to: topLp.map(topSyn.carB[0] + 13, topSyn.carB[1]),
-      });
-      label(labelG, {
-        x: rxTop, y: 206,
-        name: 'Marker B', gloss: ['on tumor'],
-        fill: ROLE.antigen.text, to: topLp.map(topSyn.agB[0] + 11, topSyn.agB[1]),
-      });
-      const sensT = botLp.map(botSyn.sensor[0] - 10, botSyn.sensor[1]);
-      label(labelG, {
-        x: 680, y: sensT[1] + 5, anchor: 'end',
-        name: 'Anti-A sensor',
-        fill: ROLE.ink.text, to: sensT,
-      });
-      label(labelG, {
-        x: rxBot, y: 348,
-        name: 'Anti-B CAR', gloss: ['off (primed)'],
-        fill: ROLE.drug.text, to: botLp.map(botSyn.carB[0] + 11, botSyn.carB[1]),
-      });
-      label(labelG, {
-        x: rxBot, y: 408,
-        name: 'No B', gloss: ['spared'],
-        fill: tone('healthy', 'subject').text, to: botLp.map(botSyn.bareB[0] + 7, botSyn.bareB[1]),
-      });
-      return [capEl, topBotCap, botBotCap];
+    const x = 548, y = 62, w = 576, h = 454, s = 8.4, strip = 72, box = [x, y, w, h], and = spec.rule === 'and', hasB = target === 'tumor-ab';
+    const capEl = caps(container, x, y - 12, spec.cap, { fill: INK.type2 });
+    // a card lies in the window, off what it speaks of: on the other of the two cells (the gene's under the lower sensor), or, under
+    // Attack A, between its own row and the granule with its toxins (a CAR's on the lung stands on its ring, right of the plus, so that
+    // both pairs of A it counts stay in sight); the longer glosses are set to fit there. A sensor's lies over the
+    // window's lower right corner, on words alone, so that both sensors and the gene they switch on stay in sight
+    const band = (y0, y1) => [x, y0, w, y1 - y0], at = (share) => y + h * share, chars = and ? { sensor: 31 } : { agA: 60 };
+    const clear = (kind, row) => {
+      if (kind === 'gene') return [band(y, at(0.7))];
+      if (and) return [row < 2 ? band(y, at(0.56)) : band(at(row === 2 ? 0.66 : 0.6), y + h)];
+      return [band(C.sac.y0, C.sac.y1), ...(kind === 'agA' ? [band(y, C.rows[row] + 2.9 * s), [0, y, x, h]] : [])];
+    };
+    const C = drawCloseUp(container, { box, s, strip, from, rule: spec.rule, target, registerHit: (node, kind, extra, row, nuc) => regHit(node, kind, {
+      keepOut: () => [...clear(kind, row), ...(nuc ? [{ ...nuc, x0: nuc.x0 + 3 }] : [])],
+      ...(chars[kind] ? { gloss: () => F.wrap(nameDefs[kind]()[1], chars[kind]) } : {}), ...(and && kind === 'sensor' ? { seat: () => ({ x: C.tail + 16, y: C.nuc.y1 + 15 }) } : kind === 'carA' && target === 'lung' ? { seat: () => ({ x: C.xB + 12.4 * s }) } : {}), ...extra,
+    }) });
+    const put1 = (px, py, name, gloss, fill, more = {}) => label(labelG, { x: px, y: py, name, gloss, fill, ...more });
+    const col = C.tail + 12, by = C.xB + 5, R = C.rows, ends = [capEl], ySac = (C.sac.y0 + C.sac.y1) / 2;
+    // the two steps of priming carry their numbers on discs, as in the phone's key
+    const step = (n, px, py, name, gloss, fill) => { badge(labelG, px + 8.4, py - 5, n, { fill, r: 8.4 }); put1(px + 23, py, name, gloss, fill); };
+    ends.push(caps(container, x + w - 14, y + h - 14, CART, { anchor: 'end', fill: ROLE.ink.text }));
+    if (!and) {
+      const lung = target === 'lung', [main, last] = lung ? [R[0], R[2]] : [R[1], R[3]];
+      ends.push(...nameCell(container, target, x + strip / 2, y + h / 2));
+      put1(col, main - 3, 'Anti-A CAR', ['kills on A (+)'], ROLE.drug.text);
+      put1(by, main + 44, 'Marker A', [lung ? 'on lung too' : hasB ? 'on tumor' : 'kept on tumor'], ROLE.antigen.text);
+      put1(C.sac.x1 + 26, ySac + 1, 'Granules released', ['their toxins kill', `the ${lung ? 'lung' : 'tumor'} cell`], ROLE.pay.text, { from: [C.sac.x1 + 21, ySac - 4], to: [C.sac.x1 - 1, ySac - 4] });
+      put1(C.xB + 10.4 * s, last - 2, hasB ? 'Marker B' : 'No B', [lung ? 'on lung' : 'ignored'], INK.type2);
+      return ends;
     }
-
-    // Single large circular loupe (Attack A or A AND B with B-loss)
-    const lcx = 790, lcy = 258, lr = 158;
-    const lp = loupe(container, { cx: lcx, cy: lcy, r: lr, from: isLive ? null : sources?.main, k: 1, layout: 'desktop' });
-    const syn = drawSynapse(lp.inner, {
-      cx: 0, cy: 0, s: 6.9, dy: 24, slotDx: 44,
-      rule: spec.rule, target: targetKind, showGene: spec.rule === 'and', small: false, span: 186, registerHit: regHit,
-    });
-    const botCap = targetKind === 'lung' ? 'Healthy lung' : targetKind === 'tumor-ab' ? 'Tumor (A + B)' : 'Tumor (B lost)';
-    const botCapEl = caps(lp.labels, lcx, lcy + 132, botCap, { anchor: 'middle', fill: targetKind === 'lung' ? tone('healthy', 'subject').text : ROLE.plum.text });
-
-    const rx = 974;
-    if (spec.rule === 'a') {
-      label(labelG, { x: rx, y: 170, name: 'Anti-A CAR', gloss: ['kills on A (+)'], fill: ROLE.drug.text, to: lp.map(syn.carA[0] + 18, syn.carA[1]) });
-      label(labelG, { x: rx, y: 262, name: 'Marker A', gloss: [targetKind === 'lung' ? 'on lung too' : targetKind === 'tumor-a' ? 'kept on tumor' : 'on tumor'], fill: ROLE.antigen.text, to: lp.map(syn.agA[0] + 14, syn.agA[1]) });
-      if (targetKind === 'tumor-ab' && syn.agB) {
-        label(labelG, { x: rx, y: 344, name: 'Marker B', gloss: ['ignored'], fill: INK.type2, to: lp.map(syn.agB[0] + 14, syn.agB[1]) });
-      } else if (syn.bareB) {
-        label(labelG, { x: rx, y: 344, name: 'No B', gloss: targetKind === 'lung' ? [] : ['ignored'], fill: INK.type2, to: lp.map(syn.bareB[0], syn.bareB[1]) });
-      }
-    } else {
-      label(labelG, {
-        x: 642, y: 112, anchor: 'end',
-        name: '1. Primed by A', gloss: ['induces anti-B CAR', 'gene (hours)'],
-        fill: ROLE.ink.text, to: lp.map(syn.gene[0] - 10, syn.gene[1]),
-      });
-      label(labelG, {
-        x: 632, y: 398, anchor: 'end',
-        name: 'Anti-A sensor',
-        fill: ROLE.ink.text, to: lp.map(syn.sensor[0] - 18, syn.sensor[1]),
-      });
-      label(labelG, {
-        x: rx, y: 228,
-        name: '2. Surface anti-B CAR', gloss: targetKind === 'tumor-ab' ? ['kills on B (+)'] : ['off'],
-        fill: ROLE.drug.text, to: lp.map(syn.carB[0] + 16, syn.carB[1]),
-      });
-      if (targetKind === 'tumor-ab' && syn.agB) {
-        label(labelG, { x: rx, y: 326, name: 'Marker B', gloss: ['on tumor'], fill: ROLE.antigen.text, to: lp.map(syn.agB[0] + 14, syn.agB[1]) });
-      } else if (syn.bareB) {
-        label(labelG, { x: rx, y: 326, name: 'No B', gloss: ['tumor escapes'], fill: ROLE.plum.text, to: lp.map(syn.bareB[0] + 12, syn.bareB[1]) });
-      }
-    }
-    return [capEl, botCapEl];
+    ends.push(...nameCell(container, target, x + strip / 2, (y + C.mid) / 2), ...nameCell(container, 'lung', x + strip / 2, (C.mid + y + h) / 2 + 8));
+    if (hasB) put1(C.sac.x1 + 26, ySac - 7, 'Granules released', ['onto the tumor cell only'], ROLE.pay.text, { from: [C.sac.x1 + 21, ySac - 4], to: [C.sac.x1 - 1, ySac - 4] });
+    else put1(C.sac.x1 + 12, ySac - 3, 'Granules held back', ['nothing is released'], ROLE.pay.text);
+    step(2, col, R[0] - 3, 'Surface anti-B CAR', [hasB ? 'kills on B (+)' : 'off'], ROLE.drug.text);
+    step(1, C.nuc.x1 + 6, R[1] + 6, 'Primed by A', ['induces the', 'anti-B CAR gene', '(hours)'], ROLE.ink.text);
+    put1(col, R[2] + 17, 'Anti-A sensor', null, ROLE.ink.text);
+    put1(col, R[3] - 3, 'Anti-B CAR', ['off (primed)'], ROLE.drug.text);
+    put1(by, R[0] + 38, hasB ? 'Marker B' : 'No B', [hasB ? 'on tumor' : 'tumor escapes'], hasB ? B_TEXT : ROLE.plum.text);
+    put1(by + 14, C.mid - 2, 'Marker A', ['on both'], ROLE.antigen.text);
+    put1(by, R[3] - 40, 'No B', ['spared'], lungInk());
+    return ends;
   }
 
-  function drawBoxedSynapse(container, keyG, { x, y, w, h, keyY, chars, targetKind, spec, useCircle = false } = {}) {
+  /** tablet and phone: the window with its parts numbered, and their key below */
+  function drawBoxedCloseUp(container, keyG, { x, y, w, h, keyY, chars, target, spec }) {
     container.replaceChildren();
     keyG.replaceChildren();
-    const badgeLayer = g(container, { class: 'fk-mag-badges' });
-    let items = [];
-
-    if (targetKind === 'dual') {
-      // Split rectangular magnifier: left = Tumor (A + B), right = Healthy lung (spared)
-      const mg = magnifier(container, { x, y, w, h });
-      const splitX = x + Math.round(w * 0.56);
-      const s = h >= 200 ? 4.0 : 3.7;
-      const leftG = g(mg.inner);
-      const lid = uid(container, 'cl');
-      const cpL = el('clipPath', { id: lid }, container);
-      el('rect', { x: fx(x), y: fx(y), width: fx(splitX - x), height: fx(h) }, cpL);
-      leftG.setAttribute('clip-path', `url(#${lid})`);
-      const synL = drawSynapse(leftG, {
-        cx: (x + splitX) / 2, cy: y + h * 0.49, s, dy: 9, slotDx: h >= 200 ? 27 : 25,
-        rule: 'and', target: 'tumor-ab', showGene: true, small: true, span: (splitX - x) * 0.6, registerHit: regHit,
-      });
-      const rightG = g(mg.inner);
-      const rid = uid(container, 'cr');
-      const cpR = el('clipPath', { id: rid }, container);
-      el('rect', { x: fx(splitX), y: fx(y), width: fx(x + w - splitX), height: fx(h) }, cpR);
-      rightG.setAttribute('clip-path', `url(#${rid})`);
-      const synR = drawSynapse(rightG, {
-        cx: (splitX + x + w) / 2, cy: y + h * 0.49, s, dy: 9, slotDx: h >= 200 ? 22 : 20,
-        rule: 'and', target: 'lung', showGene: false, small: true, span: (x + w - splitX) * 0.6, registerHit: regHit,
-      });
-      el('line', { x1: fx(splitX), y1: fx(y), x2: fx(splitX), y2: fx(y + h), stroke: INK.lead, 'stroke-width': 1.2 }, container);
-      caps(badgeLayer, (x + splitX) / 2, y + h - 8, 'Tumor (A+B)', { anchor: 'middle', fill: ROLE.plum.text });
-      caps(badgeLayer, (splitX + x + w) / 2, y + h - 8, 'Lung', { anchor: 'middle', fill: tone('healthy', 'subject').text });
-
-      badge(badgeLayer, synL.sensor[0] - 28, synL.sensor[1], 1, { fill: ROLE.ink.text });
-      badge(badgeLayer, synL.carB[0] + 24, synL.carB[1] - 15, 2, { fill: ROLE.drug.text });
-      badge(badgeLayer, synR.bareB[0] + 18, synR.bareB[1] - 11, 3, { fill: tone('healthy', 'subject').text });
+    const box = [x, y, w, h], strip = 58, s = Math.min(5.65, (w - strip - 28) / 36.1), and = spec.rule === 'and', hasB = target === 'tumor-ab', lung = target === 'lung', edge = x + w - 12;
+    const C = drawCloseUp(container, { box, s, strip, rule: spec.rule, target, registerHit: (node, kind, extra) => regHit(node, kind, { keepOut: [box], ...extra, ring: extra?.ring && { ...extra.ring, lead: { x: x + strip + (SYN.th + 13) * s, y } } }) }), R = C.rows, ySac = (C.sac.y0 + C.sac.y1) / 2;
+    const top = g(container, { class: 'fk-mag-badges' }), signs = [], at = (px, py, n, fill) => signs.push([px, py, n, fill]), cellAt = (t, share) => nameCell(top, t, x + strip / 2 - 1, y + h * share, SHORT_NAME[t]);
+    let items;
+    if (!and) {
+      const [main, last] = lung ? [R[0], R[2]] : [R[1], R[3]];
+      cellAt(target, 0.5);
+      at(edge, main, 1, ROLE.drug.text);
+      if (lung) at(C.xB + 4.4 * s, main - 3.5 * s, 2, ROLE.antigen.text); else at(C.xB + 11.2 * s, R[0], 2, ROLE.antigen.text);
+      at(edge, ySac, 3, ROLE.pay.text);
+      at(C.xB + 11.4 * s, last, 4, INK.type2);
       items = [
-        { n: 1, name: 'Anti-A sensor → anti-B CAR gene (hours)', fill: ROLE.ink.text },
-        { n: 2, name: 'Surface anti-B CAR (kills on B, +)', fill: ROLE.drug.text },
-        { n: 3, name: 'Lung: no B (primed CAR off, spared)', fill: tone('healthy', 'subject').text },
+        { n: 1, name: 'Anti-A CAR (kills on A, +)', fill: ROLE.drug.text },
+        { n: 2, name: lung ? 'Marker A (on lung too)' : hasB ? 'Marker A (on tumor)' : 'Marker A (kept on tumor)', fill: ROLE.antigen.text },
+        { n: 3, name: 'Granules released: toxins kill the cell', fill: ROLE.pay.text },
+        { n: 4, name: lung ? 'No B' : hasB ? 'Marker B (ignored)' : 'No B (ignored)', fill: INK.type2 },
       ];
     } else {
-      let inner, cx, cy, s;
-      if (useCircle) {
-        const r = Math.min(w, h) / 2;
-        cx = x + w / 2; cy = y + h / 2; s = 5.0;
-        const lp = loupe(container, { cx, cy, r, from: null, k: 1 });
-        inner = lp.inner;
-        const syn = drawSynapse(inner, {
-          cx: 0, cy: 0, s, dy: 14, slotDx: 34,
-          rule: spec.rule, target: targetKind, showGene: spec.rule === 'and', small: true, span: r + 8, registerHit: regHit,
-        });
-        const botCap = targetKind === 'lung' ? 'Healthy lung' : targetKind === 'tumor-ab' ? 'Tumor (A + B)' : 'Tumor (B lost)';
-        caps(badgeLayer, cx, cy + r - 20, botCap, { anchor: 'middle', fill: targetKind === 'lung' ? tone('healthy', 'subject').text : ROLE.plum.text });
-        const map = (pt) => lp.map(pt[0], pt[1]);
-        items = placeSingleBadges(badgeLayer, syn, spec, targetKind, map);
-      } else {
-        const mg = magnifier(container, { x, y, w, h });
-        cx = x + w / 2; cy = y + h * 0.48; s = h >= 200 ? 4.6 : 4.2;
-        const syn = drawSynapse(mg.inner, {
-          cx, cy, s, dy: h >= 200 ? 11 : 9, slotDx: 40,
-          rule: spec.rule, target: targetKind, showGene: spec.rule === 'and', small: true, span: w * 0.55, registerHit: regHit,
-        });
-        const botCap = targetKind === 'lung' ? 'Healthy lung' : targetKind === 'tumor-ab' ? 'Tumor (A + B)' : 'Tumor (B lost)';
-        caps(badgeLayer, cx, y + h - 8, botCap, { anchor: 'middle', fill: targetKind === 'lung' ? tone('healthy', 'subject').text : ROLE.plum.text });
-        items = placeSingleBadges(badgeLayer, syn, spec, targetKind, (pt) => pt);
-      }
-    }
-    // Lift badgeLayer above the magnifier/loupe paper fill so badges & bottom caps render on top
-    container.append(badgeLayer);
-    return drawKey(keyG, x, keyY, items, { chars, gap: 2 });
-  }
-
-  function placeSingleBadges(badgeLayer, syn, spec, targetKind, map) {
-    if (spec.rule === 'a') {
-      const p1 = map(syn.carA), p2 = map(syn.agA), p3 = map(syn.bareB || syn.agB || [syn.carA[0] + 64, syn.agA[1]]);
-      badge(badgeLayer, p1[0] - 42, p1[1] - 4, 1, { fill: ROLE.drug.text });
-      badge(badgeLayer, p2[0] - 42, p2[1] + 2, 2, { fill: ROLE.antigen.text });
-      badge(badgeLayer, p3[0] + 38, syn.bareB ? p3[1] - 12 : p3[1] + 2, 3, { fill: INK.type2 });
-      return [
-        { n: 1, name: 'Anti-A CAR (kills on A, +)', fill: ROLE.drug.text },
-        { n: 2, name: targetKind === 'lung' ? 'Marker A (on lung too)' : targetKind === 'tumor-a' ? 'Marker A (kept on tumor)' : 'Marker A (on tumor)', fill: ROLE.antigen.text },
-        { n: 3, name: targetKind === 'lung' ? 'No B' : targetKind === 'tumor-ab' ? 'Marker B (ignored)' : 'No B (ignored)', fill: INK.type2 },
+      cellAt(target, (C.mid - y) / 2 / h);
+      cellAt('lung', (C.mid - y + h) / 2 / h);
+      at(edge - 1, C.nuc.y1 + 10, 1, ROLE.ink.text);
+      at(edge, R[0], 2, ROLE.drug.text);
+      at(edge, ySac, 3, ROLE.pay.text);
+      if (!hasB) at(C.xB + 4.4 * s, R[0] + 3.4 * s, 4, INK.type2);
+      at(C.xB + 4.4 * s, R[3] - 3.4 * s, 4, INK.type2);
+      items = [
+        { n: 1, name: 'Anti-A sensor → anti-B CAR gene (hours)', fill: ROLE.ink.text },
+        { n: 2, name: hasB ? 'Surface anti-B CAR (kills on B, +)' : 'Surface anti-B CAR (off)', fill: ROLE.drug.text },
+        { n: 3, name: hasB ? 'Granules released onto the tumor only' : 'Granules held back', fill: ROLE.pay.text },
+        { n: 4, name: hasB ? 'Lung: no B (primed CAR off, spared)' : 'No B: tumor escapes, lung spared', fill: INK.type2 },
       ];
     }
-    const p1 = map(syn.sensor), p2 = map(syn.carB), p3 = map(syn.bareB || syn.agB);
-    const b3Fill = targetKind === 'tumor-ab' ? ROLE.antigen.text : ROLE.plum.text;
-    badge(badgeLayer, p1[0] - 40, p1[1], 1, { fill: ROLE.ink.text });
-    badge(badgeLayer, p2[0] + 44, p2[1] - 10, 2, { fill: ROLE.drug.text });
-    badge(badgeLayer, p3[0] + 42, syn.bareB ? p3[1] - 11 : p3[1] + 2, 3, { fill: b3Fill });
-    return [
-      { n: 1, name: 'Anti-A sensor → anti-B CAR gene (hours)', fill: ROLE.ink.text },
-      { n: 2, name: targetKind === 'tumor-ab' ? 'Surface anti-B CAR (kills on B, +)' : 'Surface anti-B CAR (off)', fill: ROLE.drug.text },
-      { n: 3, name: targetKind === 'tumor-ab' ? 'Marker B (on tumor)' : 'No B (tumor escapes)', fill: b3Fill },
-    ];
+    signs.forEach(([px, py, n, fill]) => badge(top, px, py, n, { fill, r: 8.4 }));
+    return drawKey(keyG, x, keyY, items, { chars, gap: 2 });
   }
 
   // -------------------------------------------------------------------- master draw per layout
@@ -1904,99 +1710,65 @@ export default async function mount(fig, ctx) {
     if (state.mode === 'live' && (!sim || sim.M.name !== M.name)) sim = initSim(M);
     let chart, mTumor, mDmg, live = null;
 
+    const still = state.mode === 'still' || !sim, target = state.mode === 'live' ? state.liveLoupe : spec.loupeTarget, live0 = (fieldG) => { live = buildLiveField(fieldG, M); };
     if (L.name === 'desktop') {
-      // No redundant 17-px in-plate headline (B.5); single crisp top-left header + marker key
       const hdr = caps(root, 28, 30, 'Lung tissue with a tumor', { fill: INK.type2 });
-      const mk = inlineMarkerKey(root, { x: 244, y: 28, gap: 44, pr: 4.7, len: 6.4 });
-      keepOutEls.push(hdr, mk);
+      const mk = inlineMarkerKey(root, { x: 250, y: 28, pr: 4.4, len: 4.8 });
+      drawTissue(sceneG, M);
+      const fieldG = g(sceneG, { class: 'fk-field' }), winG = g(sceneG, { class: 'fk-loupes' });
+      let T = null;
+      if (still) { T = drawStill(fieldG, M, spec); labelDesktop(labelLayer, T, spec); } else live0(fieldG);
+      const winEls = drawDesktopCloseUp(winG, g(labelLayer, { class: 'lg-loupe-labels' }), target, spec, T?.source);
 
-      tissueGround(sceneG, M.ground);
-      const fieldG = g(sceneG, { class: 'fk-field' });
-      const loupeG = g(sceneG, { class: 'fk-loupes' });
-
-      let sources = null;
-      if (state.mode === 'live' && sim) {
-        live = buildLiveField(fieldG, M);
-      } else {
-        sources = drawStillDesktop(fieldG, labelLayer, M, spec);
-      }
-      const loupeLabelsG = g(labelLayer, { class: 'lg-loupe-labels' });
-      const tgt = state.mode === 'live' ? state.liveLoupe : spec.loupeTarget;
-      const loupeCapEls = drawDesktopLoupes(loupeG, loupeLabelsG, tgt, spec, sources);
-      if (loupeCapEls) keepOutEls.push(...loupeCapEls);
-
-      el('line', { x1: 28, y1: 472, x2: L.w - 28, y2: 472, stroke: INK.frame, 'stroke-width': 1 }, root);
-      chart = createChart(root, { x0: 84, x1: 564, y0: 516, y1: 626, titleX: 28, titleY: 496 });
-
-      const mx = 626, mw = 498;
-      // "Illustrative" appears once top-right; meters say "Not measured" (B.5 + rule 19)
-      const nm = caps(root, mx + mw, 496, 'Not measured', { anchor: 'end', fill: INK.type3 });
-      mTumor = segmentMeter(root, { x: mx, y: 524, w: mw, h: 19, count: 6, gap: 6, role: 'plum', title: 'Tumor cells remaining' });
-      mDmg = segmentMeter(root, { x: mx, y: 582, w: mw, h: 19, count: 6, gap: 6, role: 'brake', title: 'Healthy tissue damage' });
-      const nt = lines(root, mx, 634, F.wrap(spec.note, 88), 'fk-note', { fill: INK.type2, lh: 16 });
-      keepOutEls.push(nm, mTumor.grp, mDmg.grp, nt);
+      chart = createChart(root, { x0: 84, x1: 500, y0: 566, y1: 632, titleX: 28, titleY: 544 });
+      const x = 548, w = 276, y = 553;
+      mTumor = slimBar(root, { x, y, w, role: 'plum', title: 'Tumor cells remaining' });
+      mDmg = slimBar(root, { x: x + w + 24, y, w, role: 'brake', title: 'Healthy tissue damage' });
+      const nt = lines(root, x, 588, [NOTE_BARS, ...F.wrap(spec.note, 88)], 'fk-note', { fill: INK.type2, lh: 24 });
+      keepOutEls.push(hdr, mk, ...winEls, mTumor.grp, mDmg.grp, nt);
 
     } else if (L.name === 'tablet') {
       const hdr = caps(root, 20, 28, 'Lung tissue with a tumor', { fill: INK.type2 });
-      const mk = inlineMarkerKey(root, { x: 232, y: 26, gap: 40, pr: 4.4, len: 5.8 });
-      keepOutEls.push(hdr, mk);
-
-      tissueGround(sceneG, M.ground);
+      const mk = inlineMarkerKey(root, { x: 238, y: 26, gap: 80, pr: 4.2, len: 4.6 });
+      drawTissue(sceneG, M);
       const fieldG = g(sceneG, { class: 'fk-field' });
-      if (state.mode === 'live' && sim) live = buildLiveField(fieldG, M);
-      else drawStillCompactOrTablet(fieldG, labelLayer, M, spec, true);
+      if (still) { F.sourceRing(fieldG, drawStill(fieldG, M, spec).source); labelUnder(labelLayer, M, spec); } else live0(fieldG);
 
-      el('line', { x1: 20, y1: 328, x2: L.w - 20, y2: 328, stroke: INK.frame, 'stroke-width': 1 }, root);
-      const capEl = caps(root, 20, 352, spec.capShort, { fill: INK.type2 });
-      keepOutEls.push(capEl);
-      const boxG = g(sceneG);
-      const keyG = g(root, { class: 'lg-key' });
-      const tgt = state.mode === 'live' ? state.liveLoupe : spec.loupeTarget;
-      drawBoxedSynapse(boxG, keyG, { x: 20, y: 364, w: 288, h: 214, keyY: 604, chars: 38, targetKind: tgt, spec, useCircle: false });
+      const capEl = caps(root, 20, 352, spec.capShort, { fill: INK.type2 }), boxG = g(sceneG), keyG = g(root, { class: 'lg-key' });
+      drawBoxedCloseUp(boxG, keyG, { x: 20, y: 364, w: 300, h: 264, keyY: 652, chars: 38, target, spec });
 
-      chart = createChart(root, { x0: 380, x1: 580, y0: 380, y1: 464, titleX: 332, titleY: 352 });
-      const mx = 332, mw = 248;
-      caps(root, mx + mw, 508, 'Not measured', { anchor: 'end', fill: INK.type3 });
-      mTumor = segmentMeter(root, { x: mx, y: 538, w: mw, h: 17, count: 6, gap: 5, role: 'plum', title: 'Tumor cells remaining' });
-      mDmg = segmentMeter(root, { x: mx, y: 590, w: mw, h: 17, count: 6, gap: 5, role: 'brake', title: 'Healthy tissue damage' });
-      const nt = lines(root, mx, 638, F.wrap(spec.note, 38), 'fk-note', { fill: INK.type2, lh: 16 });
-      keepOutEls.push(keyG, chart.ck, mTumor.grp, mDmg.grp, nt);
+      chart = createChart(root, { x0: 392, x1: 580, y0: 384, y1: 484, titleX: 344, titleY: 352 });
+      const x = 344, w = 236;
+      mTumor = slimBar(root, { x, y: 556, w, role: 'plum', title: 'Tumor cells remaining' });
+      mDmg = slimBar(root, { x, y: 608, w, role: 'brake', title: 'Healthy tissue damage' });
+      const nt = lines(root, x, 642, [NOTE_BARS, ...F.wrap(spec.note, 36)], 'fk-note', { fill: INK.type2, lh: 18 });
+      keepOutEls.push(hdr, mk, capEl, keyG, chart.ck, mTumor.grp, mDmg.grp, nt);
 
     } else {
-      // Compact phone (328 × 772 — 102 px shorter than proto's 874! Fixes B.6)
-      // Left-stacked header + marker key stay completely clear of top-right HTML ctx.tag pills
+      // the header and the marker key keep to the left, clear of the stage's two tags
       const hdr = caps(root, 14, 24, 'Lung tissue', { fill: INK.type2 });
-      const mk = inlineMarkerKey(root, { x: 20, y: 46, gap: 38, pr: 4.0, len: 5.0 });
-      keepOutEls.push(hdr, mk);
-
-      tissueGround(sceneG, M.ground);
+      const mk = inlineMarkerKey(root, { x: 20, y: 46, gap: 80, pr: 4.0, len: 4.2 });
+      drawTissue(sceneG, M);
       const fieldG = g(sceneG, { class: 'fk-field' });
-      if (state.mode === 'live' && sim) live = buildLiveField(fieldG, M);
-      else drawStillCompactOrTablet(fieldG, labelLayer, M, spec, false);
+      if (still) { F.sourceRing(fieldG, drawStill(fieldG, M, spec).source); labelUnder(labelLayer, M, spec); } else live0(fieldG);
 
-      const capEl = caps(root, 14, 266, spec.capShort, { fill: INK.type2 });
-      keepOutEls.push(capEl);
-      const boxG = g(sceneG);
-      const keyG = g(root, { class: 'lg-key' });
-      const tgt = state.mode === 'live' ? state.liveLoupe : spec.loupeTarget;
-      const afterKey = drawBoxedSynapse(boxG, keyG, { x: 14, y: 274, w: 300, h: 176, keyY: 472, chars: 44, targetKind: tgt, spec, useCircle: false });
+      const capEl = caps(root, 14, 268, spec.capShort, { fill: INK.type2 }), boxG = g(sceneG), keyG = g(root, { class: 'lg-key' });
+      drawBoxedCloseUp(boxG, keyG, { x: 14, y: 276, w: 300, h: 264, keyY: 564, chars: 44, target, spec });
 
-      const chY = Math.max(554, afterKey + 6);
-      chart = createChart(root, { x0: 62, x1: 314, y0: chY + 24, y1: chY + 66, titleX: 14, titleY: chY, compact: true });
-      const mY = chY + 98;
-      caps(root, L.w - 14, mY + 11, 'Not measured', { anchor: 'end', fill: INK.type3 });
-      mTumor = segmentMeter(root, { x: 14, y: mY + 20, w: 300, h: 14, count: 6, gap: 5, role: 'plum', title: 'Tumor cells remaining' });
-      mDmg = segmentMeter(root, { x: 14, y: mY + 64, w: 300, h: 14, count: 6, gap: 5, role: 'brake', title: 'Healthy tissue damage' });
-      const nt = lines(root, 14, mY + 98, F.wrap(spec.note, 50), 'fk-note', { fill: INK.type2, lh: 14.5 });
-      keepOutEls.push(keyG, mTumor.grp, mDmg.grp, nt);
+      chart = createChart(root, { x0: 62, x1: 314, y0: 690, y1: 744, titleX: 14, titleY: 666, compact: true });
+      const w = 142, y = 786;
+      mTumor = slimBar(root, { x: 14, y, w, h: 8, role: 'plum', title: 'Tumor cells remaining', small: true });
+      mDmg = slimBar(root, { x: 172, y, w, h: 8, role: 'brake', title: 'Healthy tissue damage', small: true });
+      const nt = lines(root, 14, 814, [NOTE_BARS, ...F.wrap(spec.note, 50)], 'fk-note', { fill: INK.type2, lh: 15.5 });
+      keepOutEls.push(hdr, mk, capEl, keyG, mTumor.grp, mDmg.grp, nt);
     }
 
     if (state.mode === 'still') {
-      chart.setCurve(spec.curve, spec.tSnap);
+      chart.setCurve(spec.curve, spec.tSnap, spec.turns);
       mTumor.set(spec.tumorVal);
       mDmg.set(spec.dmgVal);
     }
-    V = { root, L, M, sceneG, labelLayer, keepOutEls, chart, mTumor, mDmg, live };
+    V = { root, L, M, sceneG, keepOutEls, chart, mTumor, mDmg, live };
     if (state.mode === 'live' && live) syncLiveDOM();
   }
 

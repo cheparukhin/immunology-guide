@@ -18,7 +18,7 @@
   {"name": "name-kir", "actions": [{"selector": "[aria-label='Inhibitory receptor (a KIR)']", "wait": 600}], "wait": 800},
   {"name": "name-everyday", "actions": [{"selector": "[aria-label='Everyday activating signals']", "wait": 600}], "wait": 800},
   {"name": "infected-name-mica", "actions": [{"click": "Virus-infected cell hiding from T cells", "wait": 3500}, {"selector": "[aria-label='Stress ligand (MICA)']", "wait": 600}], "wait": 800},
-  {"name": "emptied-name-nk-after-kill", "actions": [{"click": "Cancer cell that emptied its window", "wait": 3500}, {"selector": "[aria-label='NK cell']", "wait": 600}], "wait": 800},
+  {"name": "emptied-name-nk-after-kill", "actions": [{"click": "Cancer cell that emptied its window", "wait": 3500}, {"selector": "[aria-label='NK cell, after the kill']", "wait": 600}], "wait": 800},
   {"name": "emptied-name-dying-target", "actions": [{"click": "Cancer cell that emptied its window", "wait": 3500}, {"selector": "[aria-label='Dying target']", "wait": 600}], "wait": 800},
   {"name": "infected-name-dying-target", "actions": [{"click": "Virus-infected cell hiding from T cells", "wait": 3500}, {"selector": "[aria-label='Dying target']", "wait": 600}], "wait": 800},
   {"name": "kept-name-mhc", "actions": [{"click": "Cancer cell that kept its window", "wait": 2500}, {"eval": "const els=[...fig.querySelectorAll(\"[aria-label='MHC class I']\")];els[els.length-1].dispatchEvent(new MouseEvent('click',{bubbles:true}))", "wait": 600}], "wait": 800},

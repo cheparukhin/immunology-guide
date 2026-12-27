@@ -1,244 +1,257 @@
 // ch09-wiring · Figure 9.2 "When blocking the receptor stops working", on the Focus kit.
 //
 // One route, from the cancer cell's surface to its nucleus, at molecular scale: a pair of EGFR
-// receptors on the membrane (the guide's one bespoke receptor, FIGURE-AUDIT §4 rule 4), a run along
-// the membrane's inner face to KRAS, relay proteins (two drawn, for a longer chain), a gene in the nucleus. Each link is a viridian
-// arrow when the signal passes and a hairline when it does not, so every state shows where the signal
-// starts; each part of the route is deep while it signals and pale while silent (the receptors'
-// kinases, KRAS, the relays), and the "+" chip at the gene is filled (on) or a dashed ring (off).
+// receptors in the membrane, KRAS on its lipid tail at the membrane's inner face, relay kinases (two
+// drawn, for a longer chain), a gene in the nucleus. Each link is a viridian arrow when the signal
+// passes and a hairline when it does not, so every state shows where the signal starts; each part of
+// the route inside the cell is deep while it signals and pale while silent, and the "+" chip at the
+// gene is filled (on) or a dashed ring (off).
 //
-//   a  normal, no drug    a growth factor sits in each receptor's cup, the receptors pair, KRAS's lever
-//                         stands up, every link is lit: signal to divide
-//   b  normal + drug      cetuximab's tip fills each cup (Fc away); the growth factors wait outside
-//                         behind a carmine ⊣, the receptors part, their kinases pale, the lever folds
-//                         down, every link goes dark
+//   a  normal, no drug    a growth factor sits in each receptor between its first and third domains and
+//                         holds it upright; the pairing arms of the second domains meet, the kinases
+//                         touch, KRAS's switch stands open, every link is lit: signal to divide
+//   b  normal + drug      cetuximab's tip lies on the third domain, where the growth factor would sit
+//                         (Fc away); a carmine ⊣ from that tip shuts the growth factors out, each receptor
+//                         folds down on itself, its pairing arm tucked against its own fourth domain,
+//                         the kinases part and pale, the switch shuts, every link goes dark
 //   c  mutant, no drug    as a, the receptor end at full strength (it still signals), but a vermilion
-//                         segment of KRAS's own hinge props the lever up: stuck on
-//   d  mutant + drug      above the membrane exactly as b (the drug present and blocking), the kinases
-//                         pale, yet three arrows start at KRAS
+//                         residue is lodged in KRAS's hinge, so that the switch cannot shut: stuck on
+//   d  mutant + drug      above the membrane the same picture as b (the drug present and blocking), the
+//                         kinases a step paler still, yet three arrows start at KRAS
 //
-// The lever stands for KRAS's switch regions, the vermilion hinge segment for the mutation (one changed
-// amino acid) that removes its off-step; KRAS is drawn no larger than one kinase lobe.
+// EGFR's two shapes are the two its structures show: extended with a growth factor bound (the first two
+// domains swing up as one body), folded and held by its own arm without one, which is also how cetuximab
+// holds it. KRAS's arm stands for its switch regions, the vermilion residue for the mutation (one changed
+// amino acid) that removes its off-step. KRAS is what the figure is about: the deepest thing on the plate, though the
+// smallest protein of the chain, and so drawn only a sixth over the scale of its neighbours; the relays after it
+// grow lighter.
 //
 // Captions are the draft's steps (content/drafts/09-antibodies.md), one per state: a, b, c, d.
-// Everything every state can show is drawn once per layout; springs (F.settle) drive the change, the
-// links switching one by one downstream, and reduced motion lands on the end state. Hover, tap or
-// keyboard names each part (F.namer).
+// Everything every state can show is drawn once per layout, what the first state does not need a moment
+// later (F.later); springs (F.settle) drive the change, the links switching one by one downstream, and
+// reduced motion lands on the end state. Hover, tap or keyboard names each part (F.namer).
 //
-// Parts the kit lacks, drawn here in its grammar (kit requests): egfr, growthFactor, kras, relay,
-// nucleusEnvelope, link, mouseTips; blockMark is copied unchanged from ch04-mhc1-pathway.
+// Drawn here with the kit's painter (F.PAINT), for want of a moving form in the kit: EGFR's four domains
+// in two poses and the growth factor that fits between them. KRAS is the kit's, on laid over off.
 import * as F from '../focus/index.js';
 
 const ID = 'ch09-wiring';
-const { INK, ROLE, IG, g, el, fx, polar, polyD, rrect, circleD, solid, mix, ramp } = F;
+const { INK, ROLE, MOL, PAINT, g, el, fx, polar, polyD, circleD, mix, put } = F;
 const c01 = (v) => F.clamp(v, 0, 1);
 const { seg, smooth, lerp } = F;
 const op = (node, o) => F.setAlpha(node, o);
 const shift = (node, dx, dy = 0) => node.setAttribute('transform', `translate(${fx(dx)},${fx(dy)})`);
+/** the box round some points, m px clear of them: { x0, y0, x1, y1 } */
+const boxOf = (pts, m = 0) => { const X = pts.map((q) => q[0]), Y = pts.map((q) => q[1]); return { x0: Math.min(...X) - m, y0: Math.min(...Y) - m, x1: Math.max(...X) + m, y1: Math.max(...Y) + m }; };
 const ang2 = (a, b) => Math.atan2(b[1] - a[1], b[0] - a[0]) / F.D2R;
 
-const LAYOUTS = { desktop: { w: 1152, h: 720 }, tablet: { w: 600, h: 660 }, compact: { w: 328, h: 620 } };
+const LAYOUTS = { desktop: { w: 1152, h: 720 }, tablet: { w: 600, h: 640 }, compact: { w: 328, h: 630 } };
 const NOTE = 'Simplified: real cells have several parallel chains';
 
-// The growth factor's own token: the activating anchor (viridian), a round head on a short tail.
 const GF_ROLE = ROLE.cd28;
-// Cetuximab's mouse-derived variable domains (the `mouse` anchor, hatched, FIGURE-AUDIT §4 rule 9): one
-// light slate for VH and VL, hatched in the anchor's own rim, so the tips read as one quiet part of the
-// drug and never outweigh the receptor they cover.
-const MOUSE = (() => { const R = ramp('mouse'); return { lit: mix(R.body, R.mid, 0.45), sh: mix(R.body, R.mid, 0.8), line: INK.type, hatch: R.rim, text: F.textOn(R.rim) }; })();
-// KRAS's lever: the body's plum, a step lighter, so the moving part reads apart from the body.
-const LEVER = { lit: mix(ROLE.plum.lit, INK.white, 0.3), sh: mix(ROLE.plum.lit, INK.white, 0.12), line: ROLE.plum.line };
-const AB = { fab1: -135, fab2: -19, fc: 103 };   // a right-hand antibody's angles (compass); mirrored on the left
+// the cancer cell's own proteins: EGFR's lobes and, a step lighter, its two rod-like domains; inside the
+// cell, deep while a part signals (the relays turned a little toward violet), pale while it is silent
+const LOBE = MOL.plum;
+const ROD = F.T(mix(LOBE.base, LOBE.paper, 0.34), mix(LOBE.deep, LOBE.paper, 0.3), LOBE.core, LOBE.paper);
+const MEMBRANE = { ...F.membraneTone('cancer', 'subject'), level: 'bands' };
+const DEEP = F.roleSet('plum');
+// KRAS is the deepest thing inside the cell; the relays grow a step lighter down the route
+const RELAY = [F.turned(DEEP, -10, 0.07), F.turned(DEEP, -20, 0.11)];
+const RELAY_TEXT = F.textOn(RELAY[1].base, INK.plate, 7);
+const PALE = { role: MOL.plumIn, emph: 0.72 };
 
 // ------------------------------------------------------------------ geometry per layout (1 unit = 1 px)
-// leverOn / leverOff: the lever's angle (compass from the hinge, 0 = right, 90 = down) when on and off;
-// hang: KRAS's extra drop below the inner face (in nm), so the raised lever clears the membrane;
-// free: growth factors loose in the fluid outside ([x, y, tail angle]), where the plate has room
+// s: px per nm, for the membrane, EGFR, its kinases and the antibodies (k = s / 10 per ångström); ks: KRAS's px per
+// ångström; feet: how far each receptor's foot stands from the pair's axis, paired and apart; kin: the kinases'
+// places from the axis and below the inner face, [left, right] paired, then apart; axA: the axis once they are apart;
+// ab: a right-hand antibody's angles (compass) and, in nm, the ring that names it and (low) how far that reaches below the bound tip; wait: where a growth factor waits, shut out, from the apart
+// receptor's foot (on the narrow plate on the inner side, where there is room), and block: the way from it to the tip that shuts it out;
+// geneCard: the gene's card, its left side, its foot and where its line drops, or its clearance from the ring and its foot (beside the
+// gene, whole over the near pore); tipCard: where the card of the bound mouse tip stands, and mutDx: how far the mutation's is moved, off the nucleus's pore; capsIn: the baseline of "Inside the cell", under the relays' name;
+// free: growth factors loose in the fluid outside ([x, y, turn, emphasis])
 function geom(name) {
   if (name === 'compact') {
     return {
-      s: 7.3, apex: [150, 246], rad: 1500, gap: 11, sw: 2.8, head: 8,
-      krasX: 248, ks: 1.0, leverOn: -18, leverOff: 92, hang: 0.8, relayR: 17, relays: [[290, 398, -24], [214, 454, -24]],
-      nuc: { cx: 164, cy: 836, r: 316 }, gene: { x: 108, y: 550, w: 100, h: 22 }, chipOut: [236, 550, 16],
-      outcome: [158, 583, 'middle'], free: [],
+      s: 7.3, apex: [142, 256], rad: 1500, feet: [12, 63.5], axA: 134.5, kin: { pair: [[-15, 30], [16, 38]], apart: [-59.5, 53.5], y: 39 }, sw: 2.4, head: 8,
+      ab: { fab1: -178, fab2: -72, fc: 20, ring: 6.5, low: 0.35 }, wait: [-10, -84], block: 0,
+      kras: [255, 343], ks: 0.86, relayR: 21, relays: [[293, 412, 16], [276, 478, -18]],
+      nuc: { cx: 176, cy: 1000, r: 484 }, gene: { x: 134, y: 556, n: 2, period: 30, amp: 9 }, chipOut: [246, 556, 10],
+      outcome: [178, 584, 'middle'], geneCard: [14, 500, 150], capsIn: 498, free: [[202, 68, 25, 0.5], [292, 114, 205, 0.62]],
     };
   }
   if (name === 'tablet') {
     return {
-      s: 8.5, apex: [196, 272], rad: 2800, gap: 13, sw: 3, head: 9,
-      krasX: 372, ks: 1.0, leverOn: -20, leverOff: 92, hang: 0.8, relayR: 20, relays: [[456, 372, 28], [512, 450, 28]],
-      nuc: { cx: 520, cy: 862, r: 330 }, gene: { x: 430, y: 578, w: 116, h: 24 }, chipOut: [574, 578, 17],
-      outcome: [492, 624, 'middle'], free: [[466, 112, -35], [566, 152, -160]],
+      s: 8.6, apex: [200, 250], rad: 2800, feet: [14, 89], axA: 221, kin: { pair: [[-18, 35], [19, 45]], apart: [-85, 80], y: 38 }, sw: 2.6, head: 9,
+      ab: { fab1: -170, fab2: -45, fc: 58, ring: 5.65 }, wait: [73, -96], block: 178,
+      kras: [392, 341], ks: 1, relayR: 26, relays: [[544, 366, 18], [534, 462, -16]],
+      nuc: { cx: 540, cy: 1100, r: 588 }, gene: { x: 412, y: 568, n: 3, period: 34, amp: 11 }, chipOut: [566, 568, 11],
+      outcome: [463, 604, 'middle'], tipCard: [391, 180], geneCard: [7, 600], free: [[522, 206, 40, 0.62], [560, 98, 200, 0.5]],
     };
   }
   return {
-    s: 14, apex: [318, 350], rad: 6000, gap: 24, sw: 4.4, head: 12, big: true,
-    krasX: 552, ks: 1.0, leverOn: -22, leverOff: 92, hang: 0.85, relayR: 28, relays: [[760, 462, 24], [900, 490, 28]],
-    nuc: { cx: 1124, cy: 1024, r: 520 }, gene: { x: 890, y: 624, w: 160, h: 30 }, chipOut: [1092, 624, 21],
-    outcome: [970, 684, 'middle'], nucCaps: [742, 702, 'start'], relayL: [760, 530, 'middle'],
-    free: [[770, 250, -150], [905, 140, -40], [1010, 285, -165]],
+    s: 14.5, apex: [372, 368], rad: 6000, feet: [24, 150], axA: 386, kin: { pair: [[-31, 60], [33, 80]], apart: [-146, 128], y: 66 }, sw: 3, head: 11,
+    ab: { fab1: -170, fab2: -45, fc: 62, ring: 5.65 }, wait: [130, -172], block: 176,
+    kras: [660, 515], ks: 1.68, mutDx: -34, relayR: 42, relays: [[868, 504, 18], [1010, 506, -16]],
+    nuc: { cx: 1100, cy: 1500, r: 905 }, gene: { x: 912, y: 656, n: 3, period: 42, amp: 15 }, chipOut: [1104, 656, 13],
+    outcome: [975, 698, 'middle'], nucCaps: [776, 704, 'start'], relayL: [864, 577, 'middle'],
+    free: [[796, 268, 25, 0.62], [956, 178, 140, 0.5], [1046, 292, 250, 0.62], [1100, 128, 320, 0.42]],
   };
 }
 
-// ------------------------------------------------------------------ parts (kit requests)
+// the nucleus's dressing, in degrees from the pore the signal takes: th the envelope's thickness, other pores, patches of
+// dense chromatin [from, depth, span], loose threads [from, depth below the envelope, span]; bow: how far each link curves
+const NUC = {
+  desktop: { th: 14, bow: [-6, 6, 0, 4], pores: [-10.5, 7.5], patches: [[-27, 34, 6], [-16.5, 22, 4.6], [2.4, 18, 3.6], [9.5, 40, 7]], threads: [[-24, 62, 12], [-19, 96, 13], [-9, 118, 11], [4, 100, 9], [-14, 44, 7]] },
+  tablet: { th: 12, bow: [-3, 4, 3, 3], pores: [-14], patches: [[-30, 24, 8], [-11, 14, 5.5], [3.5, 26, 9]], threads: [[-26, 46, 11], [-20, 66, 10], [-9, 78, 10]] },
+  compact: { th: 12, bow: [-2, 3, 4, 15], pores: [-14.5], patches: [[-24, 18, 7], [-12, 12, 5], [2.5, 12, 6.5], [14, 22, 7]], threads: [[-20, 34, 9], [6, 30, 10], [-9, 76, 14]] },
+};
+
+// ------------------------------------------------------------------ parts
+// Outlines in ångströms, y down. paint(): parts back to front in the kit's hand, k px per ångström, in a frame turned
+// by rot (so that the light stays put).
+const paint = (parts, k, o) => PAINT.paintParts(parts, { k, level: PAINT.levelFor(k), paint: PAINT.paintFor(k), lines: true, ...o });
+const lineD = (pts) => F.I.toD(F.I.spline(pts, false, 0.5), 2);
+/** a part from its outline and inner lines, each a run of points; q -1 mirrors it left to right */
+const PARTS = new Map();
+function shape(id, pts, { at = [0, 0], lines = [], glint = true, q = 1, t = 0.46, chain = 'plum' } = {}) {
+  const key = `${id}/${q}`;
+  if (!PARTS.has(key)) {
+    const m = (list) => list.map(([x, y]) => [q * x, y]);
+    const p = PAINT.hand(`wi-${key}`, chain, PAINT.lump(m(pts), t), { at: [q * at[0], at[1]], glint });
+    const lv = { ...p.M, lines: lines.map((l) => lineD(m(l))) };
+    PARTS.set(key, { ...p, M: lv, S: lv });
+  }
+  return PARTS.get(key);
+}
+
+// EGFR's outer domains, the right-hand receptor of a pair, extended, its foot at (0, 0): I and III are the two lobes
+// that hold the growth factor between them on the outer side, II and IV jointed rods. II's pairing arm is a finger that
+// tapers toward the partner and ends in a hollow of the partner's II: on the right-hand receptor the finger is above
+// the hollow, on the left-hand one below it, so that the two lie side by side.
+const EG = {
+  I: { at: [28, -143], pts: [[-2, -133], [-3, -146], [5, -157], [15, -160], [24, -168], [38, -166], [47, -158], [57, -153], [60, -141], [54, -131], [44, -130], [34, -124], [22, -124], [14, -119], [5, -123]],
+    lines: [[[15, -160], [18, -147], [14, -133]], [[33, -166], [31, -150], [35, -138], [33, -125]], [[47, -158], [50, -148], [46, -138]]] },
+  II: { at: [3, -106], pts: (hi) => [[3, -141], [-7, -137], ...(hi > 0
+    ? [[-11, -129], [-14, -123.5], [-20, -120.5], [-25, -118], [-27, -113.5], [-24, -109.5], [-17, -107.5], [-10.5, -106], [-6, -103], [-4.5, -98], [-6, -93], [-10, -89], [-7, -82]]
+    : [[-11, -130], [-10, -123], [-6, -119], [-4.5, -114], [-6, -109], [-10.5, -106], [-17, -104.5], [-24, -102.5], [-27, -98.5], [-25, -94], [-20, -91.5], [-14, -88.5], [-8, -82]]),
+    [-3, -76], [5, -71], [13, -76], [14, -87], [11, -96], [14, -106], [11, -116], [14, -127], [11, -137]],
+    lines: [[[-3, -122], [4, -119], [11, -116]], [[-2, -95], [4, -94], [11, -96]]] },
+  III: { at: [32, -83], pts: [[3, -73], [2, -85], [9, -95], [18, -98], [25, -105], [37, -102], [45, -95], [55, -95], [63, -86], [62, -74], [54, -69], [50, -60], [38, -58], [28, -54], [15, -59], [10, -66]],
+    lines: [[[18, -98], [22, -86], [17, -73]], [[35, -102], [33, -86], [38, -73], [37, -58]], [[52, -95], [48, -84], [54, -70]]] },
+  IV: { at: [12, -36], pts: [[-7, -5], [-9, -15], [-4, -24], [-5, -34], [2, -43], [2, -54], [9, -63], [20, -69], [30, -63], [31, -53], [25, -45], [26, -35], [17, -27], [17, -17], [10, -11], [7, -3], [0, -1]],
+    lines: [[[-4, -24], [6, -26], [17, -27]], [[2, -43], [12, -42], [25, -45]]] },
+};
+const HINGE = [8, -82], FOLD = 148;      // domains I and II swing as one body about their joint with III, until the arm lies on IV
+const CUP = [53, -113], SEAT = [36, -102];   // the growth factor's place, and the face of III the drug's tip lies on
 /**
- * EGFR. (x, y): the foot on the membrane's outer face; it grows up. side +1: its cup faces right (the
- * right-hand receptor of a pair), -1 left. th: the membrane's thickness (px). The pair stands back to
- * back. → { grp, outer, kin, at: { cup, cupAng, kinase, kinaseOut, kinaseEnd, flank, top } }
+ * EGFR's outer part and helix. (x, y): the foot on the membrane's outer face; k px per ångström; side +1: its open
+ * side faces right (the right-hand receptor of a pair), -1 left. pose(f): 0 extended, 1 folded.
  */
-function egfr(p, { x, y, s, side = 1, th, role = 'plum' }) {
-  const grp = g(p), R = F.roleOf(role), lw = 1.3;
-  const outer = g(grp), kin = g(grp);
-  const X = (n) => x + side * n * s, Y = (u) => y - u * s;
-  // the chain through the membrane, and the short stretch to the kinase
-  F.chain(outer, X(0.35), Y(1.5), X(0.35), y + th + 1.0 * s, R.sh, 0.62 * s);
-  // lower lobe (domain IV), set a little outward, so a pair meets at the upper lobes
-  solid(outer, rrect(X(0.35), Y(3.7), 3.7 * s, 5.4 * s, 1.7 * s), role, { size: 3.7 * s, line: true, lw });
-  // upper lobe (domains I–III): the cup on the outer shoulder is where I and III clamp the growth
-  // factor; II, on the inner side, is where the pair touches
-  const c = [2.15, 10.75], r = 1.62;
-  const x0 = -2.4, x1 = 2.4, u0 = 5.9, u1 = 11.4, cr = 1.9;
-  const uA = c[1] - Math.sqrt(r * r - (x1 - c[0]) ** 2), xB = c[0] - Math.sqrt(r * r - (u1 - c[1]) ** 2);
-  const P = (n, u) => `${fx(X(n))},${fx(Y(u))}`;
-  const A = (rr, sw, n, u) => `A${fx(rr * s)},${fx(rr * s)} 0 0 ${side > 0 ? sw : 1 - sw} ${P(n, u)}`;
-  const d = `M${P(x0 + cr, u0)}L${P(x1 - cr, u0)}${A(cr, 0, x1, u0 + cr)}L${P(x1, uA)}${A(r, 1, xB, u1)}L${P(x0 + cr, u1)}${A(cr, 0, x0, u1 - cr)}L${P(x0, u0 + cr)}${A(cr, 0, x0 + cr, u0)}Z`;
-  solid(outer, d, role, { size: 4.8 * s, line: true, lw });
-  // the kinase inside the cell: a small lobe over a larger one
-  const ky = y + th + 0.9 * s, kx = X(0.1);
-  solid(kin, rrect(kx, ky + 4.0 * s, 4.5 * s, 3.9 * s, 1.7 * s), role, { size: 3.9 * s, line: true, lw });
-  solid(kin, rrect(X(0.3), ky + 1.35 * s, 3.4 * s, 2.9 * s, 1.3 * s), role, { size: 2.9 * s, line: true, lw });
+function egfr(p, { x, y, k, side, defer }) {
+  const grp = g(p), q = side, tf = `translate(${fx(x)} ${fx(y)}) scale(${k})`;
+  const dom = (id) => shape(`eg${id}`, EG[id].pts, { ...EG[id], q }), II = (hi) => shape(hi > 0 ? 'egIIa' : 'egIIb', EG.II.pts(hi), { ...EG.II, q });
+  const tones = (pt) => (/eg(II[ab]|IV)\//.test(pt.id) ? ROD : LOBE);
+  put(grp, PAINT.rods([0], -3, 42, 7, LOBE, { k, paint: 'M' }), { transform: tf });
+  // the swinging half is painted for the light at both ends of its swing, and one is laid over the other on the way:
+  // upright it stands behind IV, folded it lies on it (the finger, the upper one here on either receptor, across IV)
+  const half = (rot, hi) => paint([dom('I'), II(hi)], k, { id: `wi-top${q}`, tones, rot });
+  const up = g(grp);
+  put(up, half(0, q));
+  put(grp, paint([dom('IV')], k, { id: `wi-iv${q}`, tones }), { transform: tf });
+  const down = g(grp), H = `${fx(q * HINGE[0])} ${fx(HINGE[1])}`;
+  defer(() => put(down, half(-q * FOLD, 1)));
+  put(grp, paint([dom('III')], k, { id: `wi-iii${q}`, tones }), { transform: tf });
+  const P = ([u, v]) => [x + q * u * k, y + v * k];
   return {
-    grp, outer, kin,
-    at: { cup: [X(c[0]), Y(c[1])], cupAng: side > 0 ? -45 : -135, kinase: [kx, ky + 3 * s], kinaseOut: [kx + side * 2.25 * s, ky + 4.0 * s], kinaseEnd: [kx, ky + 5.95 * s], flank: [X(2.2), Y(4)], top: [x, Y(u1)] },
+    grp, at: { cup: P(CUP), seat: P(SEAT) },
+    pose(f) {
+      for (const n of [up, down]) n.setAttribute('transform', `${tf} rotate(${fx(-q * FOLD * f)} ${H})`);
+      op(up, f > 0.999 ? 0 : 1); op(down, smooth(seg(f, 0.25, 0.75)));
+    },
   };
 }
 
-/** growth factor: a round head at (0, 0) with a short tail along 0°; rotate `tail` to point it */
-function growthFactor(p, { s }) {
-  const grp = g(p), r = 1.5 * s;
-  const tail = g(grp);
-  F.chain(tail, 0, 0, r * 1.55, 0, GF_ROLE.line, 0.95 * s);
-  F.chain(tail, 0, 0, r * 1.55, 0, GF_ROLE.sh, 0.95 * s - 2.4);
-  solid(grp, circleD(0, 0, r), GF_ROLE, { size: 2 * r, line: true, lw: 1.3 });
-  return { grp, tail, r };
-}
+/** a growth factor of the EGF family: a small three-lobed protein about (0, 0), turned by rot */
+const GF = { pts: [[-15, 1], [-14, -8], [-6, -13], [2, -10], [9, -14], [16, -8], [15, 2], [8, 6], [5, 13], [-4, 15], [-12, 11]], lines: [[[2, -10], [-1, -2], [-9, 1]], [[8, 6], [3, 2], [-1, -2]]] };
+const growthFactor = (p, { k, rot = 0, emph }) => put(p, paint([shape('gf', GF.pts, { lines: GF.lines, chain: 'cd28' })], k, { id: 'wi-gf', rot, emph }), { transform: `rotate(${fx(rot)}) scale(${k})` });
 
 /**
- * KRAS, a switch hanging from the membrane's inner face by its lipid anchor: a body and a lever hinged
- * at its upper right corner. The lever folds down against the body (off) or swings up (on); the
- * mutant's joint is recoloured vermilion (the mutation), so the lever stays up.
- * (x, y): where the anchor meets the inner face; hang: the anchor's extra length (nm). Size: no larger
- * than one EGFR kinase lobe.
+ * KRAS with its middle at (x, y), k px per ångström, hung from the membrane's inner face (yIn; th: the membrane): the kit's
+ * switch, on, over the same one off, which is drawn when there is time.
+ * pose(a, on, mut): the arm's turn (0 shut, 1 open), how far KRAS is on, how far it is mutant.
  */
-function kras(p, pm, { x, y, s, hang = 0 }) {
-  const grp = g(p), mut = g(pm), R = ROLE.plum, lw = 1.3;
-  const bw = 4.2 * s, bh = 3.6 * s, cx = x, cy = y + (1.15 + hang) * s + bh / 2;
-  // the lipid anchor: a short zigzag from the inner face down to the body's top
-  const top = y - 0.5 * s, bot = cy - bh / 2 + 2, span = bot - top;
-  const zz = [[x, bot], [x - 0.3 * s, bot - span * 0.22], [x + 0.3 * s, bot - span * 0.42], [x - 0.3 * s, bot - span * 0.62], [x + 0.22 * s, bot - span * 0.8], [x, top]];
-  const anchor = el('path', { d: polyD(zz), fill: 'none', stroke: R.line, 'stroke-width': Math.max(1.6, 0.28 * s), 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }, grp);
-  const hx = cx + bw / 2 - 0.1 * s, hy = cy - bh / 2 + 0.75 * s;
-  const len = 4.0 * s, tk = 1.4 * s;
-  const body = solid(grp, rrect(cx, cy, bw, bh, 1.4 * s), R, { size: bh, line: true, lw });
-  // the lever, drawn pointing down from the hinge (folded); rotated about the hinge by render
-  const lever = g(grp);
-  const lx = hx + tk / 2 - 0.05 * s, ly = hy + len / 2 - tk * 0.4;
-  solid(lever, rrect(lx, ly, tk, len, tk / 2), LEVER, { size: tk, line: R.line, lw });
-  el('circle', { cx: hx + tk / 2, cy: hy + tk * 0.1, r: Math.max(2, 0.26 * s), fill: R.line }, grp);
-  // the mutation, drawn over KRAS in its own layer (named apart): no added shape, the joint itself
-  // recoloured: the body's corner and the lever's root, inside one disc round the hinge, in vermilion,
-  // so the joint reads as one rigid piece that holds the lever out
-  const rc = 1.9 * s;
-  const cid = F.uid(pm, 'kc'), cp = el('clipPath', { id: cid }, mut);
-  el('path', { d: circleD(hx + tk / 2, hy + tk * 0.1, rc) }, cp);
-  const corner = g(mut, { 'clip-path': `url(#${cid})` });
-  solid(corner, rrect(cx, cy, bw, bh, 1.4 * s), 'hot', { size: bh, line: true, lw });
-  const root = g(mut);
-  const rootClip = g(root, { 'clip-path': `url(#${cid})` });
-  solid(rootClip, rrect(lx, ly, tk, len, tk / 2), 'hot', { size: tk, line: ROLE.hot.line, lw });
-  el('circle', { cx: hx + tk / 2, cy: hy + tk * 0.1, r: Math.max(2, 0.26 * s), fill: ROLE.hot.line }, mut);
-  // the mutation's own hit area for its name card (a clipped group's box would cover all of KRAS)
-  const hit = g(pm);
-  el('circle', { cx: hx + tk / 2, cy: hy + tk * 0.1, r: rc * 0.85, fill: 'none' }, hit);
-  const at = {
-    body: [cx, cy], bw, bh, hinge: [hx, hy], len, tk,
-    left: [cx - bw / 2, cy], top: [cx, cy - bh / 2], bottom: [cx, cy + bh / 2],
-    tip: (a) => polar(hx + tk / 2, hy, len - tk * 0.15, a),
-    joint: [hx + tk / 2, hy + tk * 0.1, rc],
-    box: { x0: cx - bw / 2, x1: cx + bw / 2 + tk, y0: y, y1: cy + bh / 2 },
+function kras(p, { x, y, k, yIn, th, defer }) {
+  const grp = g(p), under = g(grp), o = { x, y: yIn, s: 10 * k, hang: ((y - yIn) / k - 34.5) / 10, th: th / (10 * k) }, lit = F.kras(grp, { ...o, state: 'on', mutant: true }), at = lit.at;
+  let off = null, now = [1, 1, 0];
+  const pose = (a, on, m) => {
+    now = [a, on, m]; lit.swing(a); op(lit.grp, on); op(lit.mut, m); op(hit, m > 0.5 ? 1 : 0);
+    if (off) { off.swing(a); op(under, on > 0.999 ? 0 : 1); }
   };
-  return { grp, mut, hit, body: body.grp, anchor, lever, root, at };
+  // the mutation's own hit area for its name card
+  const hit = g(p);
+  el('circle', { cx: at.joint[0], cy: at.joint[1], r: at.joint[2], fill: 'none' }, hit);
+  defer(() => { off = F.kras(under, { ...o, emph: PALE.emph }); pose(...now); });
+  return { grp, hit, at: { c: at.body, left: at.left, tip: at.tip(), side: at.right, bottom: at.bottom, joint: at.joint }, pose };
 }
 
-/** relay protein: a two-lobed kinase centred on (x, y), r its half-height */
-function relay(p, { x, y, r, ang = 28, role = 'plum' }) {
-  const grp = g(p);
-  const inner = g(grp, { transform: `rotate(${fx(ang)} ${fx(x)} ${fx(y)})` });
-  solid(inner, rrect(x, y - r * 0.62, r * 1.5, r * 1.0, r * 0.45), role, { size: r, line: true, lw: 1.3, rot: ang });
-  solid(inner, rrect(x, y + r * 0.38, r * 1.9, r * 1.3, r * 0.6), role, { size: r * 1.3, line: true, lw: 1.3, rot: ang });
-  return { grp, at: { c: [x, y], r } };
+/** one kinase in its two states, deep over pale; r its half-height. lit(o) sets how deep */
+function kinase(p, { x, y, r, ang, set, defer }) {
+  const grp = g(p), off = g(grp), on = F.relay(grp, { x, y, r, ang, role: set }).grp;
+  defer(() => F.relay(off, { x, y, r, ang, role: PALE.role, emph: PALE.emph }));
+  return { grp, lit(o) { op(on, o); op(off, o > 0.999 ? 0 : 1); } };
 }
 
 /**
- * The nucleus as ground: a disc in the cancer cell's pale nucleus tone, bounded by its envelope, two
- * membranes drawn as a cased line broken by pores at `pores` (screen deg).
+ * The nucleus as ground: its plasm, dense chromatin lying in patches along the envelope and loose threads of it
+ * behind, and the envelope with its pores (pores: screen degrees), drawn from a0 to a1.
  */
-function nucleusEnvelope(p, { cx, cy, r, a0 = 180, a1 = 360, pores = [], fill, line, gap = 3.2, w = 7 }) {
-  const grp = g(p);
-  el('path', { d: circleD(cx, cy, r), fill, class: 'fk-ground' }, grp);
-  const stops = [a0, ...pores.flatMap((a) => [a - gap, a + gap]), a1];
-  for (let i = 0; i < stops.length; i += 2) {
-    const A = polar(cx, cy, r, stops[i]), B = polar(cx, cy, r, stops[i + 1]);
-    const d = `M${fx(A[0])},${fx(A[1])}A${fx(r)},${fx(r)} 0 0 1 ${fx(B[0])},${fx(B[1])}`;
-    el('path', { d, fill: 'none', stroke: line, 'stroke-width': w }, grp);
-    el('path', { d, fill: 'none', stroke: fill, 'stroke-width': w * 0.37 }, grp);
+function nucleus(p, { cx, cy, r, a0, a1, th, pores, patches, threads }) {
+  const t = F.tone('cancer', 'context'), plasm = mix(t.nuc, INK.paper, 0.72), dense = mix(t.nuc, INK.paper, 0.5), loose = mix(plasm, dense, 0.42);
+  el('path', { d: circleD(cx, cy, r), fill: plasm, class: 'fk-ground' }, p);
+  const R = F.rng(11), at = (a, d) => polar(cx, cy, r - d, a);
+  let d = '';
+  for (const [a, dep, span] of threads) d += lineD(Array.from({ length: 9 }, (_, i) => at(a + (span * i) / 8, dep + (R() - 0.5) * th * 1.5)));
+  el('path', { d, fill: 'none', stroke: loose, 'stroke-width': fx(th * 0.42), 'stroke-linecap': 'round', class: 'fk-ground' }, p);
+  d = '';
+  for (const [a, dep, span] of patches) {
+    const inner = Array.from({ length: 8 }, (_, i) => at(a + (span * i) / 7, th * 0.4 + dep * Math.pow(Math.sin(((i + 0.35) / 7.7) * Math.PI), 0.7) * (0.75 + 0.5 * R())));
+    d += F.I.toD(F.I.spline([...inner, at(a + span, 0), at(a + span * 0.66, 0), at(a + span * 0.33, 0), at(a, 0)], true, 0.45), 1);
   }
-  return grp;
+  el('path', { d, fill: dense, class: 'fk-ground' }, p);
+  return F.nuclearEnvelope(p, { cx, cy, r, a0, a1, th, pores, entity: 'cancer', emph: 'context', ribosomes: false });
 }
 
-/** one link of the route through pts: a hairline (silent) and a viridian arrow (passing), to cross-fade */
-function link(p, pts, ptsOff, { w, head }) {
-  const off = F.arrow(p, ptsOff || pts, { color: INK.lead, w: 1.1, head: 5 });
-  const on = g(p);
-  const end = pts[pts.length - 1], prev = pts[pts.length - 2], a = ang2(prev, end);
-  const stop = polar(end[0], end[1], head * 0.8, a + 180);
-  el('path', { d: polyD([...pts.slice(0, -1), stop]), fill: 'none', stroke: ROLE.go.lit, 'stroke-width': w, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, on);
-  el('path', { d: polyD([polar(end[0], end[1], head * 1.25, a + 152), end, polar(end[0], end[1], head * 1.25, a - 152)], true), fill: ROLE.go.lit, stroke: ROLE.go.lit, 'stroke-width': 1, 'stroke-linejoin': 'round' }, on);
-  return { on, off };
+/** the two control points of a link from s to e, bowed to its left by bow px */
+function bowed(s, e, bow) {
+  const l = Math.hypot(e[0] - s[0], e[1] - s[1]) || 1, n = [(e[1] - s[1]) / l, -(e[0] - s[0]) / l];
+  return [0.35, 0.68].map((t) => [lerp(s[0], e[0], t) + n[0] * bow, lerp(s[1], e[1], t) + n[1] * bow]);
+}
+/** one link of the route from a to b, bowed to its left by bow px: a hairline (silent) and a viridian arrow that
+ *  gathers toward its head (passing), to cross-fade; aOff, bOff: the hairline's ends where they differ */
+function link(p, a, b, { w, head, bow = 0, aOff = a, bOff = b }) {
+  const [o1, o2] = bowed(aOff, bOff, bow);
+  const off = F.arrow(p, F.I.flat({ p: aOff, segs: [[...o1, ...o2, ...bOff]], closed: false }, 10), { color: INK.lead, w: 1.1, head: 6 });
+  const [c1, c2] = bowed(a, b, bow), t = ang2(c2, b), stop = polar(b[0], b[1], head * 0.7, t + 180);
+  const on = g(p), c2s = [c2[0] + (stop[0] - b[0]) * 0.6, c2[1] + (stop[1] - b[1]) * 0.6];
+  el('path', { d: F.I.stroke({ p: a, segs: [[...c1, ...c2s, ...stop]], closed: false }, w * 0.5, w), fill: ROLE.go.lit }, on);
+  el('path', { d: polyD([polar(b[0], b[1], head * 1.12, t + 152), b, polar(b[0], b[1], head * 1.12, t - 152), polar(b[0], b[1], head * 0.78, t + 180)], true), fill: ROLE.go.lit, stroke: ROLE.go.lit, 'stroke-width': 1.2, 'stroke-linejoin': 'round' }, on);
+  return { on, off, ends: [a, b, aOff, bOff] };
 }
 
-/** ⊣, a blocked step (copied unchanged from ch04-mhc1-pathway's blockMark; kit request) */
-function blockMark(p, { x, y, ang = 0, len = 20, bar = 16 }) {
-  const grp = g(p, ang ? { transform: `rotate(${ang} ${fx(x)} ${fx(y)})` } : {});
-  const c = ROLE.brake.lit;
-  el('line', { x1: x - len, y1: y, x2: x, y2: y, stroke: c, 'stroke-width': 2.4, 'stroke-linecap': 'round' }, grp);
-  el('line', { x1: x, y1: y - bar / 2, x2: x, y2: y + bar / 2, stroke: c, 'stroke-width': 3, 'stroke-linecap': 'round' }, grp);
-  return grp;
-}
-
-/** a chimeric antibody's mouse-derived variable domains (VH and VL of both Fabs), over a kit igg */
-function mouseTips(p, { hinge, s, k = 0.6, fabs = [] }) {
-  const grp = g(p);
-  const w = IG.w * k * s, h = IG.h * k * s, gp = IG.gap * s, off = 1.0 * s, lat = w / 2 + 0.08 * s;
-  for (const a of fabs) {
-    const pg = g(grp, { transform: `translate(${fx(hinge[0])},${fx(hinge[1])}) rotate(${fx(a)})` });
-    for (const cx of [-lat, lat]) {
-      const cy = -(off + h / 2 + (h + gp));
-      F.igDomain(pg, { cx, cy, w, h, role: MOUSE, line: true, lw: Math.max(1, Math.min(1.5, 0.1 * s)), turn: a });
-      const id = F.uid(p, 'mh'), cp = el('clipPath', { id }, pg);
-      el('path', { d: rrect(cx, cy, w - 1.6, h - 1.6, w * 0.36) }, cp);
-      let d = '';
-      for (let t = -h; t < h; t += 5) d += `M${fx(cx - w)},${fx(cy + t + w)}L${fx(cx + w)},${fx(cy + t - w)}`;
-      el('path', { d, fill: 'none', stroke: MOUSE.hatch, 'stroke-width': 1, opacity: 0.6, 'clip-path': `url(#${id})` }, pg);
-    }
-  }
-  return grp;
+/** a stretch of DNA with a gene on it, n turns long with a turn of plain DNA at either end, deep over pale */
+function gene(p, { x, y, n, period, amp, defer }) {
+  const grp = g(p), o = { y, amp, period, bw: Math.min(3.1, amp * 0.27) };
+  F.dnaHelix(grp, { ...o, x0: x - period, x1: x + (n + 1) * period, emph: 'context' });
+  const over = (host, set, emph) => F.dnaHelix(host, { ...o, x0: x, x1: x + n * period, front: set, back: set, emph });
+  const off = g(grp), on = over(grp, DEEP, 1).grp;
+  defer(() => over(off, MOL.plumIn, 0.8));
+  return { grp, lit(v) { op(on, v); op(off, v > 0.999 ? 0 : 1); } };
 }
 
 // ------------------------------------------------------------------ name cards (hover, tap, keyboard)
 const NAMES = {
   gf: () => ['Growth factor', 'A small protein of the EGF family; tumors often make their own. One binds each receptor.'],
-  egfr: (s) => ['EGFR', `Epidermal growth factor receptor. ${s.drug ? 'With its cup covered, it stays apart from its partner and sends nothing.' : 'Bound by a growth factor, two receptors pair.'}`],
+  egfr: (s) => ['EGFR', `Epidermal growth factor receptor. ${s.drug ? 'With its binding site covered, it stays folded and sends nothing.' : 'Bound by a growth factor, each receptor straightens and pairs.'}`],
   kin: (s) => ['Kinase domains', `EGFR’s working part inside the cell. ${s.drug ? 'Apart, they stay silent.' : 'Paired, the two kinases switch each other on and start the signal.'}`],
   drug: () => ['Cetuximab (the drug)', 'An antibody against EGFR. It binds over the site where the growth factor would bind, and keeps the receptors apart.'],
   mouse: () => ['Mouse variable domains', 'Cetuximab is chimeric: these variable domains (hatched) come from a mouse antibody; the rest is human.'],
@@ -252,14 +265,12 @@ const runs = (s) => s.mutant || !s.drug;
 
 const CSS = `
 [data-figure="${ID}"] .wi-cap { min-height: 3.2em; }
-[data-figure="${ID}"] .wi-labels { transition: opacity 0.2s ease-out; }
-[data-figure="${ID}"] .wi-labels.is-off { opacity: 0; }
 [data-figure="${ID}"] .wi-kras { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--s-2) var(--s-4); transition: opacity 0.6s ease, transform 0.6s ease; }
 [data-figure="${ID}"] .wi-kras[hidden] { display: none; }
 [data-figure="${ID}"] .wi-kras.is-new { opacity: 0; transform: translateY(4px); }
 [data-figure="${ID}"] .wi-prompt { margin: 0; font-family: var(--font-ui); font-size: var(--text-sm); color: var(--ink-2); }
 [data-figure="${ID}"] .wi-prompt::before { content: "→ "; color: var(--accent); }
-@media (prefers-reduced-motion: reduce) { [data-figure="${ID}"] .wi-labels, [data-figure="${ID}"] .wi-kras { transition: none; } }
+@media (prefers-reduced-motion: reduce) { [data-figure="${ID}"] .wi-kras { transition: none; } }
 `;
 function injectCSS() {
   if (document.getElementById(`${ID}-css`)) return;
@@ -276,7 +287,6 @@ const W = {
   mutC: (v) => c01(v.mut) * (1 - c01(v.drug)), mutD: (v) => c01(v.mut) * c01(v.drug),
   run: (v) => c01(v.l2), idle: (v) => 1 - c01(v.l2), out: (v) => c01(v.out), noOut: (v) => 1 - c01(v.out),
 };
-const unwrap = (from, to) => { let d = to - from; while (d > 180) d -= 360; while (d < -180) d += 360; return from + d; };
 
 // caption index (ctx.steps) for a state: a, b, c, d
 const captionIndex = (s) => (s.mutant ? 2 : 0) + (s.drug ? 1 : 0);
@@ -295,7 +305,7 @@ export default async function mount(fig, ctx) {
   ctx.tag('Illustrative');
   ctx.tag('Not to scale');
 
-  // springs: drug (antibodies on, receptors apart), mut (the mutant hinge), k (KRAS's lever out),
+  // springs: drug (antibodies on, receptors apart and folded), mut (the changed residue), k (KRAS's arm open),
   // l1..l4 (the links: receptor → KRAS, KRAS → relay, relay → relay, relay → gene), out (the gene's chip)
   const springs = {
     drug: new F.Spring(0, 1.25, 0.86), mut: new F.Spring(0, 1.5, 0.9), k: new F.Spring(1, 1.7, 0.72),
@@ -305,9 +315,41 @@ export default async function mount(fig, ctx) {
   const S = F.settle(ctx, springs, (v) => { if (V.ready) render(v); });
 
   const names = F.namer(ctx, {
-    onChange: (rec) => V.labs?.classList.toggle('is-off', !!rec),
+    minHit: 40,
     order: ['gf', 'egfr', 'kin', 'drug', 'mouse', 'kras', 'mutation', 'relay', 'gene'],
+    onChange: (rec) => { if (V.ready) seat(rec); },
   });
+  /** Once a card is open. On the phone an antibody's has no place clear of the other one: it stands on that one's upper
+   *  part, toward the plate's far edge, and leaves its bound end in sight. On the tablet that of the bound mouse tip stands
+   *  clear of the membrane's lipid tail; and under KRAS a card leaves its body whole. The phone's card of the gene stands over
+   *  the nucleus's envelope, its line down between the near pore and the arrow that ends at the gene; the tablet's covers that pore whole. */
+  function seat(rec) {
+    const layer = rec && V.root.querySelector('.fk-card'), [plate, body, ring] = ['.fk-card-plate', ':scope > g', ':scope > circle'].map((q) => layer?.querySelector(q));
+    if (!plate || !body) return;
+    const n = (node, key) => Number(node.getAttribute(key)), [x, y, w, h] = ['x', 'y', 'width', 'height'].map((key) => n(plate, key)), { left, side, bottom } = V.K.at;
+    const put = (to) => {
+      body.setAttribute('transform', `translate(${fx(to[0] - x)},${fx(to[1] - y)}) ${body.getAttribute('transform')}`);
+      plate.setAttribute('x', fx(to[0])); plate.setAttribute('y', fx(to[1]));
+      layer.querySelector('.fk-lead')?.remove();
+    };
+    if (V.G.geneCard && rec.kind === 'gene') {
+      const frame = layer.querySelector(':scope > rect:not(.fk-card-plate)'), [fx0, fy0, fh] = ['x', 'y', 'height'].map((key) => n(frame, key)), [cx, foot, lx] = V.G.geneCard, line = (pts) => el('path', { d: polyD(pts), class: 'fk-lead' }, layer);
+      if (lx != null) { put([cx, foot - h]); line([[lx, foot], [lx, fy0]]); }
+      else { const my = fy0 + fh / 2; put([fx0 - cx - w, foot - h]); line([[fx0 - cx, my], [fx0, my]]); }
+    }
+    if (!ring) return;
+    const a = V.L.name === 'compact' && state.drug ? V.ab.find((q) => [q.wrap, ...q.tips].includes(rec.node)) : null;
+    let to = [x, y];
+    if (a) {
+      const by = V.ab.find((q) => q !== a).boundTop, near = n(ring, 'cx') + a.side * -(n(ring, 'r') + 10), [x0, x1] = [6, V.L.w - 6 - w];
+      to = [a.side > 0 ? Math.max(x0, near - w) : a.tips[0] === rec.node ? Math.min(x1, near) : x1, by - h];
+    } else if (V.G.tipCard && V.ab[1].tips[0] === rec.node) to = V.G.tipCard;
+    else if (x < side[0] && x + w > left[0] && Math.abs(y - bottom[1]) < 12) to = [x + (rec.kind === 'mutation' ? V.G.mutDx || 0 : 0), bottom[1] + 9];
+    if (to[0] === x && to[1] === y) return;
+    put(to);
+    const c = [n(ring, 'cx'), n(ring, 'cy')], from = [F.clamp(c[0], to[0], to[0] + w), F.clamp(c[1], to[1], to[1] + h)];
+    if (Math.hypot(from[0] - c[0], from[1] - c[1]) > n(ring, 'r') + 4) el('path', { d: polyD([from, polar(c[0], c[1], n(ring, 'r'), ang2(c, from))]), class: 'fk-lead' }, layer);
+  }
   await F.focusStage(ctx, {
     layouts: LAYOUTS,
     names,
@@ -317,171 +359,191 @@ export default async function mount(fig, ctx) {
 
   // ---------------------------------------------------------------- draw (once per layout)
   function draw(root, L) {
-    const G = geom(L.name), { s } = G, [ax, ay] = G.apex, th = 2.2 * s, W = L.w, H = L.h;
-    V = { ready: false, G, L, labels: [] };
+    const G = geom(L.name), { s } = G, k = s / 10, [ax, ay] = G.apex, th = F.SYN.th * s, H = L.h;
+    V.later?.cancel();
+    V = { ready: false, G, L, root, labels: [] };
+    // what the first state does not show (the pale and the folded forms, the drug) is drawn in idle time after it, or
+    // at the first change of state, whichever comes sooner
+    const todo = [], defer = (fn) => todo.push(fn);
     const ro = G.rad + th / 2, ri = G.rad - th / 2, cyc = ay + ro;
     const yOut = (x) => cyc - Math.sqrt(ro * ro - (x - ax) ** 2), yIn = (x) => cyc - Math.sqrt(ri * ri - (x - ax) ** 2);
     const aOf = (x) => -90 + Math.asin((x - ax) / G.rad) / F.D2R;
-    const cancer = F.tone('cancer', 'subject'), cctx = F.tone('cancer', 'context');
+    const cancer = F.tone('cancer', 'subject');
 
-    // ground: the cytoplasm under the membrane, the nucleus, the membrane
+    // ground: the cytoplasm under the membrane, the nucleus with a pore on the signal's way, the membrane
     const pts = []; for (let x = L.x0 - 40; x <= L.x1 + 40; x += 20) pts.push([x, yIn(x) - th / 2]);
     el('path', { d: polyD([...pts, [L.x1 + 40, H + 40], [L.x0 - 40, H + 40]], true), fill: cancer.wash, class: 'fk-ground' }, root);
-    const nucFill = mix(cancer.wash, cctx.nuc, 0.34);
-    const relays = G.relays;
-    const geneIn = [G.gene.x + G.gene.w * 0.5, G.gene.y - G.gene.h / 2 - 6];
-    const r2 = [relays[1][0], relays[1][1]];
-    let poreA = -90;
-    for (let t = 0; t <= 1; t += 0.004) {
-      const x = lerp(r2[0], geneIn[0], t), y = lerp(r2[1], geneIn[1], t);
-      if (Math.hypot(x - G.nuc.cx, y - G.nuc.cy) <= G.nuc.r) { poreA = Math.atan2(y - G.nuc.cy, x - G.nuc.cx) / F.D2R; break; }
-    }
-    nucleusEnvelope(root, { cx: G.nuc.cx, cy: G.nuc.cy, r: G.nuc.r, a0: 180, a1: 360, pores: [poreA], fill: nucFill, line: cctx.line, gap: L.name === 'desktop' ? 2.6 : 3.2, w: L.name === 'compact' ? 6 : 7 });
-    F.arcMembrane(root, ax, cyc, G.rad, aOf(L.x0 - 40), aOf(L.x1 + 40), th, F.membraneTone('cancer', 'subject'));
+    const [r1, r2] = G.relays, rr = G.relayR, gen = G.gene, geneIn = [gen.x + (gen.n * gen.period) / 2, gen.y - gen.amp - 7];
+    const N = NUC[L.name], pad = Math.max(5, 0.5 * s), edge = (a, b, d) => polar(a[0], a[1], d, ang2(a, b));
+    // the last link, and the pore where it crosses the envelope
+    const last = L.name === 'compact' ? [r2[0] - 5, r2[1] + rr + pad * 0.6] : edge(r2, geneIn, rr * 1.04 + pad), way = F.I.flat({ p: last, segs: [[...bowed(last, geneIn, N.bow[3]).flat(), ...geneIn]], closed: false }, 60);
+    const door = way.find(([x, y]) => Math.hypot(x - G.nuc.cx, y - G.nuc.cy) <= G.nuc.r) || geneIn, poreA = Math.atan2(door[1] - G.nuc.cy, door[0] - G.nuc.cx) / F.D2R;
+    // (the envelope only where it is on the plate)
+    const edgeA = (x, sg) => { const q = Math.min(G.nuc.r, Math.abs(x - G.nuc.cx)), foot = Math.asin(F.clamp((G.nuc.cy - H - 20) / G.nuc.r, 0, 1)); return -90 + sg * Math.min(Math.asin(q / G.nuc.r), Math.PI / 2 - foot) / F.D2R; };
+    nucleus(root, { ...G.nuc, a0: edgeA(L.x0 - 20, -1), a1: edgeA(L.x1 + 20, 1), th: N.th, pores: [poreA, ...N.pores.map((d) => poreA + d)], patches: N.patches.map(([d, ...q]) => [poreA + d, ...q]), threads: N.threads.map(([d, ...q]) => [poreA + d, ...q]) });
+    F.arcMembrane(root, ax, cyc, G.rad, aOf(L.x0 - 40), aOf(L.x1 + 40), th, MEMBRANE);
 
-    const route = g(root), mol = g(root), marks = g(root);
-    const labs = g(root, { class: 'wi-labels', style: 'pointer-events:none' });
-    V.labs = labs;
-    V.fixed = g(root, { style: 'pointer-events:none' });   // region names and the note stay when a card opens
+    const route = g(root), mol = g(root), top = g(mol), marks = g(root);
+    const labs = g(root, { style: 'pointer-events:none' });
+    V.fixed = g(root, { style: 'pointer-events:none' });   // region names and the note
 
-    // ---- receptors, each with its growth factor; the drug and the block on the flanks
-    const d0 = 2.4 * s;
-    V.rec = [-1, 1].map((side) => {
-      const wrapR = g(mol);
-      const x = ax + side * d0;
-      const R = egfr(wrapR, { x, y: yOut(x), s, side, th });
-      R.outer.setAttribute('data-hit', 'egfr');
-      R.kin.setAttribute('data-hit', 'kin');
-      return { side, wrap: wrapR, R };
+    // ---- receptors: the outer part and helix, which part and fold; the kinase, which follows on its loose tether
+    const [f0, f1] = G.feet;
+    V.rec = [-1, 1].map((side, i) => {
+      const kin = g(top, { 'data-hit': 'kin' }), wrapR = g(top, { 'data-hit': 'egfr' });
+      const x0 = ax + side * f0, x1 = G.axA + side * f1, y0 = yOut(x0), y1 = yOut(x1);
+      const R = egfr(wrapR, { x: x0, y: y0, k, side, defer });
+      // the kinase's middle, paired and apart, and its tether, from the helix's inner end to the small lobe's top
+      const r = 3.25 * s, [px, py] = G.kin.pair[i], pair = [ax + px, yIn(ax) + py], xa = G.axA + G.kin.apart[i], apart = [xa, yIn(xa) + G.kin.y], ang = side < 0 ? -4 : 8;
+      const tie = g(kin), wrapK = g(kin), w = 0.6 * s;
+      const cas = el('path', { fill: 'none', stroke: INK.pen, 'stroke-width': fx(w + 2.3), 'stroke-linecap': 'round' }, tie);
+      const rope = el('path', { fill: 'none', stroke: mix(ROD.base, ROD.deep, 0.35), 'stroke-width': fx(w), 'stroke-linecap': 'round' }, tie);
+      const kn = kinase(wrapK, { x: pair[0], y: pair[1], r, ang, set: DEEP, defer });
+      return { side, wrap: wrapR, R, kin, x0, x1, dy: y1 - y0, pair, apart, r, place(t) {
+        shift(wrapR, (x1 - x0) * t, (y1 - y0) * t);
+        const dx = (apart[0] - pair[0]) * t, dy = (apart[1] - pair[1]) * t;
+        shift(wrapK, dx, dy);
+        const a = [lerp(x0, x1, t), lerp(y0, y1, t) + th + 0.5 * k], b = [pair[0] + dx + 2 * k, pair[1] + dy - r * 0.8], m = (a[1] + b[1]) / 2;
+        for (const n of [cas, rope]) n.setAttribute('d', `M${fx(a[0])} ${fx(a[1])}C${fx(a[0])} ${fx(m)} ${fx(b[0])} ${fx(m)} ${fx(b[0])} ${fx(b[1])}`);
+      }, lit: kn.lit };
     });
-    V.gf = V.rec.map(({ side, R }) => {
-      const wrapG = g(mol, { 'data-hit': 'gf' });
-      const gf = growthFactor(wrapG, { s });
-      // seated: the head in the cup (paired receptor); shut out: beside the parted receptor's flank
-      const cup = R.at.cup, seatAng = R.at.cupAng;
-      const fl = [R.at.flank[0] + side * (G.gap + 3.9 * s), R.at.flank[1] - 0.4 * s];
-      const cupApart = [cup[0] + side * G.gap, cup[1]];
-      const toCup = ang2(fl, cupApart);
-      // shut out, the tail still points up and outward, away from the membrane (a free protein, not a
-      // marker tethered to the cell surface)
-      return { side, wrap: wrapG, gf, from: cup, to: fl, a0: seatAng, a1: side > 0 ? -60 : -120, toCup, cupApart };
+    V.gf = V.rec.map(({ side, R, x1, x0, dy }) => {
+      const wrapG = g(top, { 'data-hit': 'gf' });
+      growthFactor(wrapG, { k, rot: side > 0 ? 0 : 205 });
+      // shut out: beside the drug's tip, which lies on the face of the folded receptor that it would bind
+      const to = [x1 + side * G.wait[0], yOut(x1) + G.wait[1]], seat = [R.at.seat[0] + x1 - x0, R.at.seat[1] + dy];
+      return { side, wrap: wrapG, from: R.at.cup, to, seat };
     });
-    // more growth factor loose in the fluid, where the plate has room: present in every state, so with
-    // the drug on it is plain that the factor is still there and only its seat is covered; idle, so
-    // at context
-    V.free = G.free.map(([x, y, a]) => {
-      const wrapF = g(mol, { 'data-hit': 'gf', transform: `translate(${fx(x)},${fx(y)})` });
-      const gf = growthFactor(wrapF, { s });
-      gf.tail.setAttribute('transform', `rotate(${fx(a)})`);
-      op(wrapF, 0.8);
+    // more growth factor loose in the fluid: present in every state, so with
+    // the drug on it is plain that the factor is still there and only its seat is covered
+    V.free = G.free.map(([x, y, a, e]) => {
+      const wrapF = g(top, { 'data-hit': 'gf', transform: `translate(${fx(x)},${fx(y)})` });
+      growthFactor(wrapF, { k, rot: a, emph: e });
       return { wrap: wrapF };
     });
-    const abL = g(mol), tipsL = g(mol);
-    V.ab = V.rec.map(({ side, R }, i) => {
-      const wrapA = g(abL, { 'data-hit': 'drug' });
-      const cupApart = V.gf[i].cupApart;
-      const A = { fab1: side * AB.fab1, fab2: side * AB.fab2, fc: side * AB.fc };
-      const tip = polar(cupApart[0], cupApart[1], -0.55 * s, R.at.cupAng);
-      const m = F.igg(wrapA, { tip, s, k: 0.6, ...A, variant: 'drug', labels: false });
-      const tipsW = g(tipsL, { 'data-hit': 'mouse' });
-      mouseTips(tipsW, { hinge: m.at.hinge, s, fabs: [A.fab1, A.fab2] });
-      return { side, wrap: wrapA, m, tipsW, A };
+    // cetuximab: its mouse-derived variable domains are drawn as a part of their own, to be named apart
+    const variable = (d) => d.name === 'VH' || d.name === 'VL' || d.name === 'loop';
+    V.ab = V.rec.map(({ side }, i) => {
+      const wrapA = g(top, { 'data-hit': 'drug' }), tips = ['fab1', 'fab2'].map(() => g(top, { 'data-hit': 'mouse' }));
+      // (the left one swings its free arm and its stem a little further in: two molecules, not one and its mirror image)
+      const sw = side < 0 ? 8 : 0, o = { tip: V.gf[i].seat, s, k: 0.6, fab1: side * G.ab.fab1, fab2: side * (G.ab.fab2 + sw), fc: side * (G.ab.fc - sw), variant: 'drug', origin: 'chimeric', labels: false };
+      defer(() => F.igg(wrapA, { ...o, only: (d) => !variable(d) }));
+      tips.forEach((w, j) => defer(() => F.igg(w, { ...o, hinge: false, only: (d) => variable(d) && d.part === `fab${j + 1}` })));
+      // the stem's far end, for the drug's name (an arm and the stem are each (1.3 + 2 k IG.h) nm from the hinge), and,
+      // for the name cards, the box round its three ends and a ring round the whole of it
+      const arm = (1.3 + 2 * 0.6 * F.IG.h) * s, hinge = polar(...o.tip, -arm, o.fab1 - 90), ends = [o.tip, polar(...hinge, arm, o.fab2 - 90), polar(...hinge, arm, o.fc - 90)];
+      const box = boxOf(ends, 0.9 * s), R = G.ab.ring * s;
+      // (boundTop: over the tip that lies on the receptor and a little of the arm above it)
+      return { side, wrap: wrapA, tips, fcEnd: ends[2], box, boundTop: o.tip[1] - 3.7 * s, ring: [(box.x0 + box.x1) / 2, o.tip[1] + (G.ab.low ?? 0.8) * s - R, R] };
     });
+    // the sign runs from the drug's tip, which blocks, to a bar in front of the growth factor, which is blocked
     V.blocks = V.gf.map((q) => {
-      const b = polar(q.to[0], q.to[1], q.gf.r + 4 + 2.1 * s, q.toCup);
-      return blockMark(marks, { x: b[0], y: b[1], ang: fx(q.toCup), len: 2.1 * s, bar: 1.6 * s });
+      const a = q.side > 0 ? G.block : 180 - G.block, b = polar(q.to[0], q.to[1], 2.1 * s, a);
+      return F.blockMark(marks, { x: b[0], y: b[1], ang: a + 180, stem: 1.2 * s, bar: Math.max(13, 1.7 * s), w: s > 10 ? 3 : 2.4 });
     });
 
-    // ---- the receptors' signal: the first link runs from the right-hand kinase along the inner face to
-    // KRAS (its tail follows the kinase as the receptors part)
-    const K = kras(mol, marks, { x: G.krasX, y: yIn(G.krasX), s: s * G.ks, hang: G.hang || 0 });
-    K.grp.setAttribute('data-hit', 'kras');
+    // ---- KRAS and the relays, then the links between the parts: the first starts at the right-hand kinase, where it
+    // stands paired (the arrow) and apart (the hairline)
+    const krasW = g(mol, { 'data-hit': 'kras' });
+    const K = kras(krasW, { x: G.kras[0], y: G.kras[1], k: G.ks, yIn: yIn(G.kras[0]), th, defer });
+    marks.append(K.hit);
     K.hit.setAttribute('data-hit', 'mutation');
     V.K = K;
-    const kOut = V.rec[1].R.at.kinaseOut, kEnd = V.rec[1].R.at.kinaseEnd;
-    const below = [ax, kEnd[1] + 18];   // a reference point under the kinases, for the compact labels
-    const kIn = [K.at.left[0] - 6, K.at.left[1]];
-    const pad = Math.max(5, 0.45 * s);
+    V.rel = G.relays.map(([x, y, a], i) => { const w = g(mol, { 'data-hit': 'relay' }); return { wrap: w, c: [x, y], ...kinase(w, { x, y, r: rr, ang: a, set: RELAY[i], defer }) }; });
+    const R1 = V.rec[1], out = [0.74 * R1.r + pad, 0.12 * R1.r], kIn = [K.at.left[0] - pad, K.at.left[1]];
+    // (KRAS shut: the silent link leaves its flank, or, where the relays stand under it, its foot)
+    const tip = K.at.tip, side = L.name === 'compact' ? [K.at.bottom[0] + 8 * G.ks, K.at.bottom[1] + pad] : [K.at.side[0] + pad * 0.6, K.at.side[1]];
     const lk = { w: G.sw, head: G.head };
-    V.links = [link(route, [[kOut[0] + pad, kOut[1]], kIn], [[kOut[0] + G.gap + pad, kOut[1]], kIn], lk)];
-
-    // ---- relays, the gene, the outcome
-    V.rel = relays.map(([x, y, a]) => { const w = g(mol, { 'data-hit': 'relay' }); relay(w, { x, y, r: G.relayR, ang: a }); return { wrap: w, c: [x, y] }; });
-    const edge = (a, b, pad) => polar(a[0], a[1], pad, ang2(a, b));
-    const c1 = V.rel[0].c, c2 = V.rel[1].c, rr = G.relayR * 1.3;
-    const tipOn = K.at.tip(G.leverOn), tipOff = [K.at.box.x1 + 2, K.at.body[1] + K.at.bh * 0.1];
-    V.links.push(link(route, [polar(tipOn[0], tipOn[1], 5, ang2(tipOn, c1)), edge(c1, tipOn, rr + 3)], [tipOff, edge(c1, tipOff, rr + 3)], lk));
-    V.links.push(link(route, [edge(c1, c2, rr + 2), edge(c2, c1, rr + 3)], null, lk));
-    V.links.push(link(route, [edge(c2, geneIn, rr + 2), geneIn], null, lk));
+    V.links = [
+      link(route, [R1.pair[0] + out[0], R1.pair[1] + out[1]], kIn, { ...lk, aOff: [R1.apart[0] + out[0], R1.apart[1] + out[1]], bow: N.bow[0] }),
+      link(route, edge(tip, r1, pad * 1.2), edge(r1, tip, rr * 0.86 + pad), { ...lk, aOff: side, bOff: edge(r1, side, rr * 0.86 + pad), bow: N.bow[1] }),
+      link(route, edge(r1, r2, rr * 0.86 + pad), edge(r2, r1, rr * 0.86 + pad), { ...lk, bow: N.bow[2] }),
+      link(route, last, geneIn, { ...lk, bow: N.bow[3] }),
+    ];
 
     const geneW = g(mol, { 'data-hit': 'gene' });
-    const gOn = g(geneW), gOff = g(geneW);
-    F.geneRow(gOn, { x: G.gene.x, y: G.gene.y, w: G.gene.w, parts: [{ w: 1 }, { w: 3, tone: F.segmentTone('cancer', 'subject') }, { w: 1 }], h: G.gene.h, th: 7, over: 10 });
-    F.geneRow(gOff, { x: G.gene.x, y: G.gene.y, w: G.gene.w, parts: [{ w: 1 }, { w: 3, tone: F.segmentTone('cancer', 'faint') }, { w: 1 }], h: G.gene.h, th: 7, over: 10 });
-    V.gene = { on: gOn, off: gOff };
+    V.gene = gene(geneW, { ...gen, defer });
     const [ox, oy, orr] = G.chipOut;
     V.chipOut = { on: F.chip(marks, { x: ox, y: oy, r: orr, sign: 1, state: 'on' }), off: F.chip(marks, { x: ox, y: oy, r: orr, sign: 1, state: 'off' }) };
 
-    // the mutation is named apart from KRAS (the recoloured joint)
-    V.Z = { ax, ay, yIn, yOut, below, kIn, tipOn, c1, c2, geneIn };
+    V.Z = { ax, ay, c2: r2, rr, axA: (V.rec[0].apart[0] + V.rec[1].apart[0]) / 2 };
     (L.name === 'compact' ? labelsCompact : L.name === 'tablet' ? labelsTablet : labelsDesktop)(labs, root);
 
     // ---------------------------------------------------------- names
-    const nameOf = (kind, fill) => ({ kind, fill, name: () => NAMES[kind](state)[0], gloss: () => NAMES[kind](state)[1] });
-    [...V.gf, ...V.free].forEach((q) => names.add(q.wrap, nameOf('gf', GF_ROLE.text)));
-    V.rec.forEach((r) => { names.add(r.R.outer, nameOf('egfr', ROLE.plum.text)); names.add(r.R.kin, nameOf('kin', ROLE.plum.text)); });
-    V.ab.forEach((a) => { names.add(a.wrap, nameOf('drug', ROLE.drug.text)); names.add(a.tipsW, nameOf('mouse', MOUSE.text)); });
-    names.add(K.grp, nameOf('kras', ROLE.plum.text));
-    names.add(K.hit, { ...nameOf('mutation', ROLE.hot.text), at: () => K.at.joint });
-    V.rel.forEach((r) => names.add(r.wrap, nameOf('relay', ROLE.plum.text)));
-    names.add(geneW, nameOf('gene', ROLE.plum.text));
+    // (chars: a card's text set narrower than the namer's own measure, where its place is; a number or a function)
+    const nameOf = (kind, fill, keepOut = null, chars = 0) => ({ kind, fill, keepOut, name: () => NAMES[kind](state)[0], gloss: () => { const n = typeof chars === 'function' ? chars() : chars; return n ? F.wrap(NAMES[kind](state)[1], n) : NAMES[kind](state)[1]; } });
+    // the cards of what touches the receptors keep off them (each receptor's outer part, upright or folded, as boxes),
+    // and a part's own card off its molecule
+    const narrow = L.name === 'compact', mid = L.name === 'tablet', caps = [narrow ? [8, G.capsIn - 12, 128, 16] : [16, mid ? 20 : 28, 142, 16]];
+    const outer = () => V.rec.flatMap(({ side, x0, x1, dy }) => {
+      const at = ([u, v]) => (state.drug ? [x1 + side * u * k, yOut(x1) + v * k] : [x0 + side * u * k, yOut(x1) - dy + v * k]);
+      return (state.drug ? [[[-2, -100], [64, 0]], [[-72, -66], [0, 0]]] : [[[-14, -170], [64, 0]]]).map((q) => boxOf(q.map(at)));
+    });
+    // the kinases are named as a pair while they are one: a ring round both, and a card clear of the relays
+    const ringK = (r) => () => {
+      const [a, b] = V.rec;
+      return state.drug ? [...r.apart, r.r * 1.12] : [(a.pair[0] + b.pair[0]) / 2, (a.pair[1] + b.pair[1]) / 2, Math.hypot(b.pair[0] - a.pair[0], b.pair[1] - a.pair[1]) / 2 + a.r];
+    };
+    const slim = narrow ? 26 : 0, relays = V.rel.map((q) => q.wrap), kins = V.rec.map((q) => q.kin);
+    // the card of a part of the route keeps off the others and, on the narrower plates, off what is outside the cell; on
+    // the narrowest also off the nucleus
+    const sky = narrow || mid ? [[0, 0, L.w, yIn(ax)]] : [], krasBox = { x0: K.at.left[0], y0: yIn(ax), x1: K.at.tip[0], y1: K.at.bottom[1] - 6 };
+    const inside = (...own) => () => [krasBox, ...relays, ...kins, ...sky, ...own, ...(narrow ? [[0, G.capsIn + 6, L.w, L.h]] : [])];
+    [...V.gf, ...V.free].forEach((q) => names.add(q.wrap, nameOf('gf', GF_ROLE.text, narrow ? outer : null)));
+    // the first receptor, antibody and tip named are those with open ground beside them for the card
+    const first = (list, last) => (last ? list.slice().reverse() : list);
+    first(V.rec, mid).forEach((r) => names.add(r.wrap, nameOf('egfr', ROLE.plum.text, () => [krasBox, ...relays, ...kins, ...(state.drug ? V.ab.map((q) => q.box) : [])], () => (state.drug && !narrow ? (mid ? 28 : 24) : 0))));
+    V.rec.forEach((r) => names.add(r.kin, { ...nameOf('kin', ROLE.plum.text, () => [...outer(), krasBox, ...relays, ...caps, ...(state.drug ? kins.filter((q) => q !== r.kin) : [])], slim), at: ringK(r) }));
+    first(V.ab, mid).forEach((a) => {
+      const slimA = narrow && a.side > 0 ? 25 : 0;   // (left of the right-hand one the phone has less room)
+      const off = () => (narrow ? [a.box, ...outer()] : [...outer(), ...caps, ...(mid && a.side > 0 ? V.ab.map((q) => q.box) : [a.box])]);
+      names.add(a.wrap, { ...nameOf('drug', ROLE.drug.text, off, mid ? 26 : slimA), at: () => a.ring });
+      first(a.tips, !mid).forEach((w) => names.add(w, nameOf('mouse', F.textOn(MOL.mouse.core), off, mid ? 28 : slimA)));
+    });
+    names.add(krasW, nameOf('kras', ROLE.plum.text, inside(), slim));
+    names.add(K.hit, { ...nameOf('mutation', ROLE.hot.text, () => inside(boxOf(V.links[0].ends))()), at: () => K.at.joint });
+    V.rel.forEach((r) => names.add(r.wrap, nameOf('relay', RELAY_TEXT, inside(), slim)));
+    names.add(geneW, nameOf('gene', ROLE.plum.text, () => [...relays, ...(narrow ? [boxOf(V.links[3].ends)] : [])], narrow ? 30 : 0));
 
     V.ready = true;
     render(now());
+    V.later = F.later(() => { todo.shift()?.(); return !todo.length; });
+    if (state.drug || state.mutant) V.later.flush();
   }
 
   // ---------------------------------------------------------------- labels
-  // On the desktop plate the labels are a step larger (names 17 px, glosses 15 px, the outcome 21 px):
-  // the kit's own classes one size up, so the words hold their own beside parts drawn at 14 px per nm.
   function addLabel(p, opts, f) {
-    let grp;
-    if (V.G.big) {
-      const { x, y, name, gloss = [], anchor = 'start', fill = INK.type } = opts;
-      grp = g(p, { class: 'fk-label' });
-      if (name) F.text(grp, x, y, name, 'fk-head', { anchor, fill });
-      if (gloss.length) F.lines(grp, x, y + (name ? 21 : 0), gloss, 'fk-body', { anchor, fill: INK.type2, lh: 19 });
-    } else grp = F.label(p, { ...opts }).grp;
+    const { grp } = F.label(p, { ...opts });
     V.labels.push({ grp, f });
     return grp;
   }
-  function addText(p, x, y, str, cls, fill, f, anchor = 'start', size = null) {
-    const t = F.text(p, x, y, str, cls, { fill, anchor, attrs: size ? { style: `fill:${fill};font-size:${size}px` } : {} });
-    const w = g(p); w.append(t);
+  function addText(p, x, y, str, cls, fill, f, anchor = 'start') {
+    const w = g(p);
+    F.text(w, x, y, str, cls, { fill, anchor });
     V.labels.push({ grp: w, f });
     return w;
   }
 
-  function commonLabels(p, { kras, relayL, outcome, egfr, gfL, drugL, blockedL, blockedR, caps, glossOne = false }) {
+  function commonLabels(p, { kras, relayL, outcome, egfr, egfrApart = egfr, gfL, drugL, blocked, caps, glossOne = false }) {
     const plum = ROLE.plum.text, go = ROLE.go.text, gfT = GF_ROLE.text;
     // growth factors
     if (gfL.split) {
-      // two lines of name, for a narrow flank: "Growth" over "factor", then the gloss
-      for (const [o, gl, f] of [[gfL.seated, gfL.seatedGloss, W.rx], [gfL.out, null, W.blocked]]) {
-        const w = g(p);
+      // two lines of name, for a narrow flank: "Growth" over "factor", then its state
+      for (const [o, last, cls, fill, f] of [[gfL.seated, gfL.seatedGloss, 'fk-gloss', INK.type2, W.rx], [gfL.out, 'Blocked', 'fk-name', ROLE.brake.text, W.blocked]]) {
+        const w = g(p, { class: 'fk-label' });
         F.text(w, o.x, o.y, 'Growth', 'fk-name', { fill: gfT, anchor: o.anchor });
-        F.label(w, { x: o.x, y: o.y + 17, name: 'factor', gloss: gl || [], fill: gfT, anchor: o.anchor });
+        F.text(w, o.x, o.y + 17, 'factor', 'fk-name', { fill: gfT, anchor: o.anchor });
+        F.text(w, o.x, o.y + 34, last, cls, { fill, anchor: o.anchor });
         V.labels.push({ grp: w, f });
       }
     } else {
       addLabel(p, { ...gfL.seated, name: 'Growth factor', gloss: gfL.seatedGloss ?? ['bound to the receptor'], fill: gfT }, W.rx);
       addLabel(p, { ...gfL.out, name: 'Growth factor', fill: gfT }, W.blocked);
     }
-    const nameCls = V.G.big ? 'fk-head' : 'fk-name';
-    addText(p, blockedL.x, blockedL.y, 'Blocked', nameCls, ROLE.brake.text, W.blocked, blockedL.anchor);
-    addText(p, blockedR.x, blockedR.y, 'Blocked', nameCls, ROLE.brake.text, W.blocked, blockedR.anchor);
+    for (const o of blocked) addText(p, o.x, o.y, 'Blocked', 'fk-name', ROLE.brake.text, W.blocked, o.anchor);
     // EGFR
     addLabel(p, { ...egfr, name: 'EGFR', gloss: glossOne ? ['paired, signaling'] : ['growth receptors,', 'paired and signaling'], fill: plum }, W.rx);
-    addLabel(p, { ...egfr, name: 'EGFR', gloss: glossOne ? ['apart, silent'] : ['growth receptors,', 'apart and silent'], fill: plum }, W.blocked);
+    addLabel(p, { ...egfrApart, name: 'EGFR', gloss: glossOne ? ['apart, silent'] : ['growth receptors,', 'apart and silent'], fill: plum }, W.blocked);
     // the drug
     addLabel(p, { ...drugL, name: 'Cetuximab', gloss: drugL.gloss }, W.blocked);
     // KRAS
@@ -490,28 +552,24 @@ export default async function mount(fig, ctx) {
     addLabel(p, { ...kras, name: 'Mutant KRAS', gloss: kras.c, fill: ROLE.hot.text }, W.mutC);
     addLabel(p, { ...kras, name: 'Mutant KRAS', gloss: kras.d, fill: ROLE.hot.text }, W.mutD);
     // relays
-    addLabel(p, { ...relayL, name: 'Relay proteins', gloss: ['pass the signal on'], fill: plum }, W.run);
-    addLabel(p, { ...relayL, name: 'Relay proteins', gloss: ['no signal'], fill: plum }, W.idle);
+    addLabel(p, { ...relayL, name: 'Relay proteins', gloss: ['pass the signal on'], fill: RELAY_TEXT }, W.run);
+    addLabel(p, { ...relayL, name: 'Relay proteins', gloss: ['no signal'], fill: RELAY_TEXT }, W.idle);
     // the outcome
-    const oSize = V.G.big ? 21 : null;
-    addText(p, outcome.x, outcome.y, 'Signal to divide', outcome.cls || 'fk-head', go, W.out, outcome.anchor, oSize);
-    addText(p, outcome.x, outcome.y, 'No signal to divide', outcome.cls || 'fk-head', INK.type3, W.noOut, outcome.anchor, oSize);
+    addText(p, outcome.x, outcome.y, 'Signal to divide', 'fk-name', go, W.out, outcome.anchor);
+    addText(p, outcome.x, outcome.y, 'No signal to divide', 'fk-name', INK.type3, W.noOut, outcome.anchor);
     for (const [x, y, str, anchor] of caps) F.caps(V.fixed, x, y, str, { anchor });
   }
 
   function labelsDesktop(p) {
-    const { G, L, Z, K } = V, H = L.h;
-    const gl = V.gf[0], gr = V.gf[1];
-    const kb = K.at.box;
-    const kinL = V.rec[0].R.at.kinase;
+    const { G, L, Z, K } = V, H = L.h, [gl, gr] = V.gf, [kl] = V.rec, fc = V.ab[1].fcEnd;
     F.note(V.fixed, 28, H - 26, NOTE);
     commonLabels(p, {
-      gfL: { seated: { x: gl.from[0] - 44, y: gl.from[1] - 4, anchor: 'end' }, out: { x: gl.to[0] - 30, y: gl.to[1] - 8, anchor: 'end' } },
-      blockedL: { x: gl.to[0] - 30, y: gl.to[1] + 14, anchor: 'end' },
-      blockedR: { x: gr.to[0] + 30, y: gr.to[1] + 6, anchor: 'start' },
-      egfr: { x: kinL[0] - 66, y: kinL[1] - 4, anchor: 'end' },
-      drugL: { x: V.ab[1].m.at.fcEnd[0] + 22, y: V.ab[1].m.at.fcEnd[1] - 6, anchor: 'start', fill: ROLE.drug.text, gloss: ['an antibody drug that covers', 'the growth factor’s binding site'] },
-      kras: { x: kb.x0 + 10, y: kb.y1 + 34, anchor: 'end', on: ['a switch, held on', 'by the receptor’s signal'], off: ['a switch: off'], c: ['stuck on, whatever', 'the receptor does'], d: ['stuck on: the signal', 'starts here'] },
+      gfL: { seated: { x: gl.from[0] - 34, y: gl.from[1] - 4, anchor: 'end' }, out: { x: gl.to[0] - 26, y: gl.to[1] + 56, anchor: 'middle' } },
+      blocked: [{ x: gl.to[0] - 26, y: gl.to[1] + 77, anchor: 'middle' }, { x: gr.to[0] + 34, y: gr.to[1] + 6, anchor: 'start' }],
+      egfr: { x: kl.pair[0] - 74, y: kl.pair[1] + 2, anchor: 'end' }, egfrApart: { x: Z.axA, y: kl.apart[1] - 14, anchor: 'middle' },
+      drugL: { x: fc[0] + 34, y: fc[1] - 2, anchor: 'start', fill: ROLE.drug.text, gloss: ['an antibody drug that covers', 'the growth factor’s binding site'] },
+      // (clear of the gene's card)
+      kras: { x: K.at.c[0], y: K.at.bottom[1] + 24, anchor: 'middle', on: ['a switch, held on', 'by the receptor’s signal'], off: ['a switch: off'], c: ['stuck on, whatever', 'the receptor does'], d: ['stuck on: the signal', 'starts here'] },
       relayL: { x: G.relayL[0], y: G.relayL[1], anchor: G.relayL[2] },
       outcome: { x: G.outcome[0], y: G.outcome[1], anchor: G.outcome[2] },
       caps: [[28, 40, 'Outside the cell'], [28, H - 52, 'Inside the cancer cell'], [G.nucCaps[0], G.nucCaps[1], 'Nucleus', G.nucCaps[2]]],
@@ -519,86 +577,70 @@ export default async function mount(fig, ctx) {
   }
 
   function labelsTablet(p) {
-    const { G, L, Z, K } = V, H = L.h;
-    const gl = V.gf[0], gr = V.gf[1];
-    const kb = K.at.box;
-    const kinL = V.rec[0].R.at.kinase;
+    const { G, L, Z, K } = V, H = L.h, [gl, gr] = V.gf, [kl] = V.rec, fc = V.ab[1].fcEnd;
     F.note(V.fixed, 20, 546, NOTE);
     commonLabels(p, {
       glossOne: true,
-      gfL: { seated: { x: gr.from[0] + gr.gf.r + 16, y: gr.from[1] - 2, anchor: 'start' }, seatedGloss: ['bound to the receptor'], out: { x: gr.to[0] + gr.gf.r + 14, y: gr.to[1] - 8, anchor: 'start' } },
-      blockedL: { x: gl.to[0] - gl.gf.r - 14, y: gl.to[1] + 6, anchor: 'end' },
-      blockedR: { x: gr.to[0] + gr.gf.r + 14, y: gr.to[1] + 13, anchor: 'start' },
-      egfr: { x: kinL[0] - 40, y: kinL[1] - 2, anchor: 'end' },
-      drugL: { x: V.ab[1].m.at.fcEnd[0] + 16, y: V.ab[1].m.at.fcEnd[1] - 4, anchor: 'start', fill: ROLE.drug.text, gloss: ['covers the growth', 'factor’s binding site'] },
-      kras: { x: kb.x0 + 4, y: kb.y1 + 30, anchor: 'end', on: ['a switch: on'], off: ['a switch: off'], c: ['stuck on'], d: ['stuck on: the', 'signal starts here'] },
-      relayL: { x: Z.c2[0] - 36, y: Z.c2[1] + 2, anchor: 'end' },
+      gfL: { seated: { x: gr.from[0] + 26, y: gr.from[1] - 2, anchor: 'start' }, seatedGloss: ['bound to the receptor'], out: { x: gr.to[0] + 24, y: gr.to[1] - 6, anchor: 'start' } },
+      blocked: [{ x: gl.to[0] + 8, y: gl.to[1] + 37, anchor: 'end' }, { x: gr.to[0] + 24, y: gr.to[1] + 13, anchor: 'start' }],
+      egfr: { x: kl.pair[0] - 48, y: kl.pair[1] + 2, anchor: 'end' }, egfrApart: { x: Z.axA, y: kl.apart[1] - 4, anchor: 'middle' },
+      drugL: { x: fc[0] + 24, y: fc[1] - 4, anchor: 'start', fill: ROLE.drug.text, gloss: ['covers the growth', 'factor’s binding site'] },
+      kras: { x: K.at.c[0], y: K.at.bottom[1] + 24, anchor: 'middle', on: ['a switch: on'], off: ['a switch: off'], c: ['stuck on'], d: ['stuck on: the', 'signal starts here'] },
+      relayL: { x: Z.c2[0] - Z.rr - 12, y: Z.c2[1] + 2, anchor: 'end' },
       outcome: { x: G.outcome[0], y: G.outcome[1], anchor: G.outcome[2] },
       caps: [[20, 32, 'Outside the cell'], [20, 522, 'Inside the cancer cell'], [304, H - 16, 'Nucleus']],
     });
   }
 
   function labelsCompact(p) {
-    const { G, L, Z, K } = V, H = L.h, Wd = L.w;
-    const gl = V.gf[0], gr = V.gf[1];
-    const kb = K.at.box;
-    const kinL = V.rec[0].R.at.kinase;
-    // the note is a caveat on the chain: inside the cell, one line across the foot of the nucleus
+    const { G, L, Z, K } = V, H = L.h, Wd = L.w, [gl, gr] = V.gf, yName = K.at.bottom[1] + 22;
+    // the note is a caveat on the chain: inside the cell, one line across the foot of the nucleus, well under the outcome
     F.note(V.fixed, Wd / 2, H - 13, NOTE, { anchor: 'middle' });
     commonLabels(p, {
       glossOne: true,
-      gfL: { split: true, seated: { x: gr.from[0] + gr.gf.r + 14, y: gr.from[1] - 14, anchor: 'start' }, seatedGloss: ['bound'], out: { x: gr.to[0] + gr.gf.r + 8, y: gr.to[1] - 22, anchor: 'start' } },
-      blockedL: { x: gl.to[0] - gl.gf.r - 8, y: gl.to[1] + 6, anchor: 'end' },
-      blockedR: { x: gr.to[0] + gr.gf.r + 8, y: gr.to[1] + 29, anchor: 'start' },
-      egfr: { x: 14, y: kinL[1] - 4, anchor: 'start' },
-      drugL: { x: Z.ax, y: Z.ay - 140, anchor: 'middle', fill: ROLE.drug.text, gloss: ['the drug'] },
-      // KRAS's name stands right under it, below the chip's run and left of the lever's link, so no
-      // leader joins the two links there
-      kras: { x: K.at.body[0] + 14, y: Z.below[1] + 22, anchor: 'end', on: ['a switch: on'], off: ['a switch: off'], c: ['stuck on'], d: ['stuck on: the', 'signal starts here'] },
-      relayL: { x: Z.c2[0] - 32, y: Z.c2[1] - 2, anchor: 'end' },
+      gfL: { split: true, seated: { x: gr.from[0] + 20, y: gr.from[1] - 14, anchor: 'start' }, seatedGloss: 'bound', out: { x: G.axA, y: gr.to[1] - 3, anchor: 'middle' } },
+      blocked: [],   // (one word for the two that are shut out, in the label between them)
+      egfr: { x: 14, y: yName, anchor: 'start' },
+      drugL: { x: G.axA, y: Z.ay - 150, anchor: 'middle', fill: ROLE.drug.text, gloss: ['the drug'] },
+      // KRAS's name stands left of the link that runs down from its arm
+      kras: { x: K.at.c[0] - 10, y: yName, anchor: 'end', on: ['a switch: on'], off: ['a switch: off'], c: ['stuck on'], d: ['stuck on: the', 'signal starts here'] },
+      relayL: { x: Z.c2[0] - Z.rr - 10, y: Z.c2[1] - 22, anchor: 'end' },
       outcome: { x: G.outcome[0], y: G.outcome[1], anchor: G.outcome[2] },
-      caps: [[14, 26, 'Outside the cell'], [14, Z.below[1] + 96, 'Inside the cell'], [Wd - 14, G.outcome[1], 'Nucleus', 'end']],
+      caps: [[14, 26, 'Outside the cell'], [14, G.capsIn, 'Inside the cell'], [14, G.outcome[1], 'Nucleus']],
     });
   }
 
   // ---------------------------------------------------------------- render (every spring frame)
   function render(v) {
     const { G, K } = V, s = G.s;
-    const dr = c01(v.drug), mu = c01(v.mut), kk = v.k;
+    const dr = c01(v.drug), mu = c01(v.mut), on = c01(v.k);
     const ls = [v.l1, v.l2, v.l3, v.l4].map(c01);
-    // the receptors part as the antibodies come in; their kinases (the inside half) pale while silent,
-    // in b and d alike, so above KRAS the two drug states are the same picture
-    const part = smooth(seg(dr, 0.25, 0.85));
-    V.rec.forEach((r) => { shift(r.wrap, r.side * G.gap * part); op(r.R.kin, 0.5 + 0.5 * ls[0]); });
-    // growth factors leave the cup for the flank
+    // the growth factors leave; each receptor folds and steps away from its partner, and the kinases with it (pale
+    // while silent)
+    // (apart first, then down: the swinging halves need the room; and the other way round when the factor returns)
+    const part = smooth(seg(dr, 0.1, 0.6)), fold = smooth(seg(dr, 0.36, 0.9));
+    ls[0] = Math.min(ls[0], 1 - seg(part, 0, 0.4));   // the pair is what signals: no signal once it comes apart
+    V.rec.forEach((r) => { r.place(part); r.R.pose(fold); r.lit(ls[0]); });
+    // with mutant KRAS the silent kinases step back once more, and the hairline from them with them: KRAS leads
+    const still = 1 - 0.26 * mu * smooth(dr);
+    V.rec.forEach((r) => op(r.kin, still));
     V.gf.forEach((q) => {
-      const t = smooth(seg(dr, 0.05, 0.7));
-      const x = lerp(q.from[0], q.to[0], t), y = lerp(q.from[1], q.to[1], t) - Math.sin(t * Math.PI) * 1.2 * s;
-      q.wrap.setAttribute('transform', `translate(${fx(x)},${fx(y)})`);
-      q.gf.tail.setAttribute('transform', `rotate(${fx(lerp(q.a0, unwrap(q.a0, q.a1), t))})`);
+      const t = smooth(seg(dr, 0, 0.5));
+      q.wrap.setAttribute('transform', `translate(${fx(lerp(q.from[0], q.to[0], t))},${fx(lerp(q.from[1], q.to[1], t) - Math.sin(t * Math.PI) * 1.6 * s)})`);
     });
-    // the antibodies slide in from outside and fade up; the drug and its block stay at full strength
-    // with mutant KRAS too: present and working, only no longer deciding the outcome
+    // the antibodies slide in from outside and fade up
     V.ab.forEach((a) => {
-      const t = seg(dr, 0, 0.6), e = 1 - smooth(t);
-      for (const w of [a.wrap, a.tipsW]) { shift(w, a.side * 3.5 * s * e, -3.5 * s * e); op(w, smooth(t)); }
+      const t = seg(dr, 0.5, 0.98), e = 1 - smooth(t);
+      for (const w of [a.wrap, ...a.tips]) { shift(w, a.side * 2.5 * s * e, -4 * s * e); op(w, smooth(seg(t, 0, 0.7))); }
     });
-    V.blocks.forEach((b) => op(b, smooth(seg(dr, 0.7, 1))));
-    // KRAS: the lever's angle (folded down off, up on), the mutant joint; context while off
-    const a = lerp(G.leverOff, G.leverOn, kk);
-    const [hx, hy] = K.at.hinge;
-    const rot = `rotate(${fx(a - 90)} ${fx(hx)} ${fx(hy)})`;
-    K.lever.setAttribute('transform', rot);
-    K.root.setAttribute('transform', rot);
-    op(K.mut, mu);
-    op(K.hit, mu > 0.5 ? 1 : 0);
-    op(K.grp, 0.5 + 0.5 * c01(Math.max(kk, mu)));
-    // the links
-    V.links.forEach((lk, i) => { op(lk.on, ls[i]); op(lk.off, 1 - ls[i]); });
+    V.blocks.forEach((b) => op(b, smooth(seg(dr, 0.86, 1))));
+    // KRAS: the arm (shut, open), deep while on; the residue lodged in its hinge
+    K.pose(v.k, on, mu);
+    V.links.forEach((lk, i) => { op(lk.on, ls[i]); op(lk.off, (1 - ls[i]) * (i ? 1 : still)); });
     // relays and gene: deep while the signal passes
-    V.rel.forEach((r, i) => op(r.wrap, 0.5 + 0.5 * ls[i + 1]));
+    V.rel.forEach((r, i) => r.lit(ls[i + 1]));
     const o = c01(v.out);
-    op(V.gene.on, o); op(V.gene.off, 1 - o);
+    V.gene.lit(o);
     op(V.chipOut.on, o); op(V.chipOut.off, 1 - o);
     // labels: the old text leaves before the new arrives
     for (const l of V.labels) op(l.grp, smooth(seg(l.f(v), 0.45, 0.95)));
@@ -616,6 +658,7 @@ export default async function mount(fig, ctx) {
   }
   function go(next) {
     const was = { ...state };
+    V.later?.flush();
     Object.assign(state, next);
     setCaption();
     names.hide();
@@ -625,7 +668,7 @@ export default async function mount(fig, ctx) {
     const later = (ms, fn) => steps.push([ms, fn]);
     // upstream first: the drug and the mutation, then the links one by one downstream
     later(0, () => { S.to('drug', state.drug ? 1 : 0); S.to('mut', state.mutant ? 1 : 0); });
-    const t0 = state.drug !== was.drug ? (state.drug ? 650 : 250) : 0;
+    const t0 = state.drug !== was.drug ? (state.drug ? 450 : 350) : 0;
     later(t0, () => S.to('l1', rx ? 1 : 0));
     const t1 = t0 + (state.mutant !== was.mutant ? 450 : 300);
     later(t1, () => S.to('k', run ? 1 : 0));
@@ -673,6 +716,6 @@ export default async function mount(fig, ctx) {
   krasWrap.append(prompt);
 
   return {
-    destroy() { clearTimers(); S.loop?.pause?.(); names.hide(); },
+    destroy() { clearTimers(); V.later?.cancel(); S.loop?.pause?.(); names.hide(); },
   };
 }

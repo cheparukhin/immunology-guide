@@ -28,7 +28,7 @@ The brakes are essential: mice born without CTLA-4 die within weeks, their organ
 
 Every {{checkpoint-inhibitor|checkpoint inhibitor}} approved in the United States is a {{monoclonal-antibody|monoclonal antibody}}, made as identical copies of one Y-shaped antibody whose two arms (the {{fab|Fab arms}}) each end in the same binding site for a single target ([Chapter 3](03-adaptive.html)).
 
-An anti-PD-1 antibody binds the same patch of PD-1 that PD-L1 would otherwise bind. While the antibody is bound, PD-L1 cannot reach that site, and the inhibitory signal is never sent. These antibodies bind with high {{affinity|affinity}}, so each stays bound for a long time, and the body clears them slowly. The share of target molecules with drug bound is called {{receptor-occupancy|receptor occupancy}}; after one infusion, most of the target stays occupied for weeks, often two months or more.[^39] Because the drug circulates in the blood, it releases the brake throughout the body, not only in the tumor.
+An anti-PD-1 antibody binds PD-1 at a site that overlaps the one PD-L1 would otherwise bind.[^52] While the antibody is bound, PD-L1 cannot reach that site, and the inhibitory signal is never sent. These antibodies bind with high {{affinity|affinity}}, so each stays bound for a long time, and the body clears them slowly. The share of target molecules with drug bound is called {{receptor-occupancy|receptor occupancy}}; after one infusion, most of the target stays occupied for weeks, often two months or more.[^39] Because the drug circulates in the blood, it releases the brake throughout the body, not only in the tumor.
 
 Pembrolizumab and nivolumab (Opdivo) block PD-1 on T cells, atezolizumab (Tecentriq) blocks PD-L1 on the tumor and the immune cells around it, and ipilimumab (Yervoy) blocks CTLA-4, also on T cells. Others work the same way; by 2023, eleven checkpoint inhibitors had been approved in the United States for 20 types of advanced cancer, and more have followed.[^3]
 
@@ -42,18 +42,19 @@ goal: After using this, the reader understands that a checkpoint inhibitor physi
 kind: explorer
 stage: focus
 spec: |
-  The book's only drug close-up, drawn at molecular scale: the gap between a killer T cell (top band) and a cancer cell (bottom band). One TCR (with CD3) reads a neoantigen on one MHC class I; PD-1–PD-L1 pairs stand on either side (four on desktop, two on narrower stages). PD-1 is on the T cell only, PD-L1 on the cancer cell. Each contact sends its signal up its own tail as a chip: "+" for recognition, "−" for a brake. A tally counts the chips.
-  ACTIVITY BAR. Three zones, resting · held back · attacking, with a "needed to kill" mark where attacking starts: killing needs less TCR signal than proliferation, so the bar names no division zone (docs/reviews/08-clarity.md item 15). No drug: held back. Either drug: attacking, and the granules dock and release perforin and granzymes across the gap. Neoantigen not displayed: resting, whatever the drug. Illustrative levels.
-  CONTROLS. "Drug": None · Anti-PD-1 · Anti-PD-L1. Toggle "Cancer cell displays its neoantigen" (on). Anti-PD-1 binds only PD-1, anti-PD-L1 only PD-L1. The drug IgG covers its target's binding face and its partner slides aside; its Fc lies in the cleft, clear of both membranes, so it never bridges the two cells and touches neither the TCR nor MHC. Without the neoantigen the groove holds self peptides, the TCR draws back and sends no "+"; the brakes stay bound but send nothing (hollow "−" chips: engaged, nothing to hold back), because PD-1 signals only while the TCR does.
+  A close-up of the drug at work, drawn at molecular scale: the gap between a killer T cell (top, blue membrane) and a cancer cell (bottom, mauve membrane). In the middle one TCR (with CD3) reads a neoantigen on one MHC class I, and CD8, the co-receptor, holds the side of the same MHC. PD-1–PD-L1 pairs stand on either side (four on desktop, two on narrower stages): PD-1 on the T cell only, PD-L1 on the cancer cell. Each contact sends its signal up its own tail as a chip above the membrane: "+" for recognition, "−" for a brake. A tally counts the chips.
+  ACTIVITY BAR (top right; at the top on narrower stages). Three zones, resting · held back · attacking, with a "needed to kill" mark where attacking starts: killing needs less TCR signal than proliferation, so the bar names no division zone (docs/reviews/08-clarity.md item 15). No drug: held back. Either drug: attacking. Neoantigen not displayed: resting, whatever the drug. Illustrative levels.
+  GRANULES. Three wait inside the T cell, the largest cut open to show its perforin and granzymes. In an attack that one fuses with the membrane beside the receptor and lets them out into the gap.
+  CONTROLS. "Drug": None · Anti-PD-1 · Anti-PD-L1. Toggle "Cancer cell displays its neoantigen" (on). Anti-PD-1 binds only PD-1, anti-PD-L1 only PD-L1. One arm of the drug IgG covers its target's binding face; the partner stands aside and pales, and the chip goes out (a dashed ring). The IgG lies on its side in the cleft, clear of both membranes, so it never bridges the two cells and touches neither the TCR nor MHC. Without the neoantigen the groove holds a self peptide, the TCR draws back and sends no "+", and CD8 stands aside; the brakes stay bound but send nothing (hollow "−" chips: engaged, nothing to hold back), because PD-1 signals only while the TCR does.
   CAPTIONS are the steps below, one per state: no drug, anti-PD-1, anti-PD-L1 (neoantigen displayed); any drug, then no drug (not displayed).
-  Molecules are drawn by their architecture: TCR α and β with six CDR loops; MHC class I whose α3 alone crosses the membrane, β2-microglobulin beside it; PD-1 one IgV domain on a stalk; PD-L1 IgC and IgV; the drug an IgG drawn smaller than domain scale ("Not to scale; illustrative" on the stage). Hover, tap or keyboard names each molecule.
+  Molecules are drawn by their architecture: TCR α and β with six CDR loops (orange); MHC class I whose α3 alone crosses the membrane, β2-microglobulin beside it; the neoantigen a row of grey beads with one vermilion bead, the changed residue, and a self peptide grey throughout; PD-1 one IgV domain on a stalk; PD-L1 IgC and IgV; the drug an ochre IgG, drawn smaller than domain scale (stamps "Not to scale", "Illustrative"). Hover, tap or keyboard names each molecule.
 steps:
   1. The T cell recognizes the cancer cell, but every PD-1–PD-L1 contact sends an inhibitory (brake) signal, holding the attack below the level needed to kill.
   2. Antibodies bind PD-1 on the T cell, so PD-L1 cannot bind it. With the brake blocked, the recognition signal gets through, and the T cell attacks.
   3. This time the antibodies bind PD-L1 on the cancer cell. The contact is blocked from the other side, with the same result.
   4. With no neoantigen on display, blocking the brake changes nothing: releasing it cannot help a T cell that cannot recognize the cancer.
   5. This cancer cell has stopped displaying its neoantigen. The T cell has no reason to attack, brake or no brake.
-alt: A close-up of the gap between a killer T cell and a cancer cell. The T cell's receptor recognizes a mutated peptide presented on MHC class I by the cancer cell, but PD-1 on the T cell binds PD-L1 on the cancer cell and sends an inhibitory signal that keeps the T cell's activity low. When antibodies bind PD-1, or PD-L1, the two cannot bind each other and the T cell's activity rises high enough to attack. If the cancer cell stops displaying its peptide, blocking the brake makes no difference.
+alt: A close-up of the gap between a killer T cell, above, and a cancer cell, below. The T cell's receptor, steadied by CD8, recognizes a mutated peptide presented on MHC class I by the cancer cell, but on either side PD-1 on the T cell binds PD-L1 on the cancer cell and sends an inhibitory signal that keeps the T cell's activity below the level needed to kill. When antibodies cover PD-1, or PD-L1, the two cannot bind each other; the T cell's activity rises high enough to attack, and a granule opens and releases its toxins into the gap. If the cancer cell stops displaying its mutated peptide, the receptor finds nothing to recognize, and blocking the brake makes no difference.
 :::
 
 :::deep-dive Anatomy of a checkpoint drug
@@ -88,9 +89,9 @@ That reserve also sits in the lymph nodes that drain the tumor, where PD-L1 on d
 :::deep-dive Where do the responding T cells come from?
 For years the favored explanation was "reinvigoration": PD-1 blockade revives exhausted T cells already in the tumor. Newer evidence suggests that much of the response comes from elsewhere.
 
-First, as [Chapter 5](05-t-cells.html) described, the burst after PD-1 blockade comes mainly from the stem-like, TCF1-positive reserve, which sits largely in lymphoid tissue.[^13]
+First, as [Chapter 5](05-t-cells.html) described, in mice with a chronic viral infection the burst after PD-1 blockade came almost entirely from the stem-like, TCF1-positive reserve, which sat in lymphoid tissue.[^13]
 
-Second, in 2019 a Stanford team sequenced the receptors of tens of thousands of single T cells (each clone's receptor sequence is unique) in skin cancers (basal-cell and squamous-cell carcinomas) sampled before and after anti-PD-1 treatment. The expanded clones with the hallmarks of tumor-reactive cells were mostly clones that had not been detected in the tumor beforehand. The team called this {{clonal-replacement|clonal replacement}}.[^10] (Biopsies sample only part of a tumor, so "not detected" is not quite "absent".)
+Second, in patients, a Stanford team in 2019 sequenced the receptors of tens of thousands of single T cells (each clone's receptor sequence is unique) in skin cancers (basal-cell and squamous-cell carcinomas) sampled before and after anti-PD-1 treatment. The expanded clones with the hallmarks of tumor-reactive cells were mostly clones that had not been detected in the tumor beforehand. The team called this {{clonal-replacement|clonal replacement}}.[^10] (Biopsies sample only part of a tumor, so "not detected" is not quite "absent".)
 
 Third, a study of 47 biopsies from 36 patients with lung cancer found a mixture of local expansion and clonal replacement.[^11] In tumors that responded, a population of precursor exhausted cells (overlapping with, though not identical to, the TCF1-positive cells) accumulated, both by dividing locally and by being replenished from the blood — with new clones as well as old ones. The authors called this "clonal revival." Terminally exhausted cells were unlikely to be the source.
 
@@ -108,42 +109,48 @@ spec: |
   `ctx.ui.stepper`; the last step unlocks the two switches. Follow FIGURE-AUDIT §4; where this spec and §4 differ, §4
   wins. Keep it spare: few cells, large and labeled.
 
-  LAYOUT. Steps 1–4 make one place the subject: its cell scene, a loupe on the contact where that step's drug acts
-  (molecules by architecture), a count of the outcome, and a route map along the bottom (lymph node → blood → tumor)
-  with that place lit. Step 5 halves the plate: both places, each with a smaller loupe captioned by its switch
-  ("Anti-CTLA-4 on · CD28 can bind B7: second signal", "Anti-PD-1 / PD-L1 on · PD-1 can’t bind PD-L1: no brake signal"), its count,
-  and a word-tier bar ("Risk to healthy tissue", "Attack on the tumor") tagged "Illustrative, not measured". There is
-  no legend: stage labels name what each state needs, and hover, tap or keyboard name cards name the rest.
+  LAYOUT. One picture: a lymph node (left) and a tumor (right) joined by the blood vessel that runs under both. Each
+  place is drawn once, at one size and in one spot, for all steps. In steps 1–4 a loupe on the contact where that step's
+  drug acts (molecules by architecture) stands where the other place will be, and that place is a small sign on the
+  vessel. Step 5 shows both places without a loupe, each captioned by its switch ("Anti-CTLA-4 on · caps CTLA-4, so B7
+  is free for CD28", "Anti-PD-1 / PD-L1 on · PD-1 can’t bind PD-L1: no brake signal"). Under the vessel stand the
+  counts ("Leaving the node", "Cancer cells … of 6 killed") and, in step 5, two word-tier bars ("Risk to healthy
+  tissue", "Attack on the tumor") tagged "Illustrative, not measured". There is no legend: stage labels name what each
+  state needs, and hover, tap or keyboard name cards name the rest.
 
-  LYMPH NODE (the rule 14 interior). One mature dendritic cell with tumor peptides on MHC I and B7 (no sign). Four
-  naive killer T cells round it, each with a clone key (rule 13) on its receptor, matched by the key on the peptide it
-  fits: strong match (triangle), weak match (diamond), a weak match to a self peptide (square, on a self peptide) and
-  one that fits nothing (circle). Each carries CD28. A regulatory T cell's CTLA-4 holds most of the B7 and takes some
-  into the Treg. CTLA-4 appears only on the Treg and on T cells once activated. The loupe shows the Treg and the weak
-  match on the dendritic cell: CTLA-4 dimers on B7, and CD28 with no B7 to bind (its "+" off).
+  LYMPH NODE (a bean in its capsule, with follicles and an outlet to the vessel). One mature dendritic cell with tumor
+  peptides on MHC I and B7. Three naive killer T cells on it, each clone known by the hollow in its
+  receptor's tip (a blue cup lined in orange gold), matched by the raised knob of the peptide it fits, one of the kit's
+  clone keys: strong match (finger), weak match (hook) and a weak match to a self peptide (bell, grey). A fourth, which
+  fits nothing here (slab), passes by without touching. Each match carries CD28. A regulatory T
+  cell's CTLA-4 holds the B7 beside the weak match and takes some into the Treg. CTLA-4 appears only on the Treg and on
+  the strong match once activated. The copies that leave ride in the vessel, named under it. The loupe shows the Treg
+  and the weak match side by side on the dendritic cell: CTLA-4 dimers on B7, and CD28 with no B7 to bind (its "+" off).
 
-  TUMOR. Five cancer cells with PD-L1 (one divides in step 3, making six), a macrophage with PD-L1, and a blood vessel
-  where T cells enter. Two terminally exhausted cells (TCF1 lost, much PD-1) docked on cancer cells, each with a "−";
-  one stem-like cell (TCF1 on, one PD-1). The loupe shows PD-1 on PD-L1 in the contact, or, with the drug, PD-1 capped
-  beyond the cancer cell's edge. Every arrival carries its clone key: the tumor receives only the clones the node sent
-  out, plus, with anti-PD-1, clones primed in other nodes (star, pentagon), whose keys appear nowhere in the node.
+  TUMOR. A nest of cancer cells with PD-L1 (five; one divides in step 3, making the six of the count), a macrophage
+  with PD-L1 (orange, ruffled), and the vessel, where T cells enter. One terminally exhausted cell (TCF1 lost, much
+  PD-1, its nucleus dark and banded) docked on a cancer cell, with a "−" at each PD-1 that touches PD-L1; one stem-like
+  cell (TCF1 on, one PD-1). The loupe shows PD-1 on PD-L1 in the contact, or, with the drug, PD-1 capped beyond the
+  cancer cell's edge. Every arrival carries its clone's receptor: the tumor receives only the clones the node sent out,
+  plus, with anti-PD-1, clones primed in other nodes (twin, bulb), whose shapes appear nowhere in the node.
 
   STEP STATES.
   1. Node, no drug. Only the strong match's CD28 reaches B7: it activates and its 3 copies leave. "1 clone, 3 T cells."
-  2. Node + anti-CTLA-4. Drug IgGs cap CTLA-4 on the Treg and on activated cells; the Treg lets go of B7 and stops
+  2. Node + anti-CTLA-4. Drug IgGs cap CTLA-4 on the Treg and on the strong match; the Treg lets go of B7 and stops
      taking it in. The weak and self-reactive matches meet the freed B7 through CD28 and activate. "3 clones, 7 T
-     cells", the square marked self-reactive. The Treg is not destroyed.
-  3. Tumor, no drug. PD-L1 brakes the terminal cells through PD-1; the stem-like cell divides once and its daughter
-     dims; a cancer cell divides; a copy of the strong match arrives and is braked. 0 of 6 killed.
+     cells" (3 strong, 2 weak, 2 self-reactive). The Treg is not destroyed.
+  3. Tumor, no drug. PD-L1 brakes the terminal cell through PD-1; the stem-like cell divides once and its daughter
+     wears out; a cancer cell divides; a copy of the strong match arrives and is braked. 0 of 6 killed.
   4. Tumor + anti-PD-1. Drug IgGs cap PD-1 on T cells only, never on cancer cells. The stem-like reserve makes a fresh
-     killer; the braked copy is released; new clones arrive (star, pentagon). The terminal cells barely change. 2 of 6
-     killed.
+     killer and the braked copy is released; each kills one cancer cell. New clones (twin, bulb) come out of the
+     blood. The terminal cell barely changes. 2 of 6 killed.
   5. Both places; both switches on by default; each change replays both scenes. The tumor's arrivals follow what the
-     node sends: none = triangle, braked (0 killed); anti-CTLA-4 = triangle braked, two diamonds, one of which kills
-     (1); anti-PD-1 = triangle, star and pentagon (2); both = triangle, diamond, star and pentagon (3). A line under the
-     node's count says where the self-reactive clone ends up. Tiers (attack / risk), words only: none = low / low;
-     anti-CTLA-4 = moderate / raised; anti-PD-1 = strong / modest; both = stronger / highest (not "strongest":
-     CheckMate 067 was not powered to show the pair beats nivolumab alone).
+     node sends: none = the strong match, braked (0 killed); anti-CTLA-4 = the strong match braked, one weak match
+     that kills and one just arrived (1); anti-PD-1 = the fresh killer and the strong match kill, twin and bulb arriving
+     (2; "clones primed in other nodes", its leader on the cell crossing the vessel's wall); both = a weak match kills
+     as well (3). A line by the risk bar says where the self-reactive clone ends up. Tiers (attack / risk), words
+     only: none = low / low; anti-CTLA-4 = moderate / raised; anti-PD-1 = strong / modest; both = stronger / highest
+     (not "strongest": CheckMate 067 was not powered to show the pair beats nivolumab alone).
 
   SCIENTIFIC GUARDRAILS. CTLA-4 competes with CD28 for B7 and strips B7 off; Tregs carry the most. PD-1 is on T cells
   only; PD-L1 on cancer cells and myeloid cells. Anti-PD-1 binds T cells; anti-CTLA-4 binds T cells and Tregs; neither
@@ -153,9 +160,10 @@ spec: |
   tumor (PD-L1 on dendritic cells there restrains priming); the arrival name card says so, and the node is not redrawn
   for it.
 
-  MOBILE. Compact (328 wide): each loupe sits above its scene; step 5 adds a two-tab switch ("Lymph node" / "Tumor")
-  above the stage, with the switches and bars below. Tablet: the loupe beside its scene in steps 1–4, above it in
-  step 5.
+  MOBILE. Compact (328 wide): the loupe sits above its scene in steps 1–4; in step 5 the scene moves up into its place,
+  a two-tab switch ("Lymph node" / "Tumor") shows one place at a time, the other staying a small sign on the vessel (under
+  the Tumor tab the node's sign says what it sends: "sends 1 clone" or "anti-CTLA-4: sends 3 clones"), and both bars
+  stand under either tab. Tablet: laid out like the desktop, closer.
 
   MOTION. Nothing moves on its own; steps fade and move on the stepper's timeline. Reduced motion lands on the end
   states.
@@ -165,7 +173,7 @@ steps:
   3. In the tumor, T cells have been stimulated for weeks, and most are exhausted. PD-L1 on cancer cells and on immune cells around them keeps engaging the T cells' PD-1, holding them back, and the tumor keeps growing.
   4. Add anti-PD-1. With the brake released, the stem-like reserve produces new killer cells, and new clones arrive from the lymph nodes and blood. The most exhausted cells barely change.
   5. Try the drugs together. The combination broadens the response in the lymph node and releases it in the tumor, increasing both the attack and the risk to healthy tissue.
-alt: Two scenes, a lymph node and a tumor. In the lymph node, CTLA-4 on a regulatory T cell binds the B7 molecules on a dendritic cell, so only a strongly matching T cell is activated; blocking CTLA-4 frees B7 and lets more varied T cells be activated, including one that reacts weakly to a self peptide. In the tumor, PD-L1 on cancer cells and on a macrophage holds back exhausted T cells, and a newly arrived one, through PD-1; blocking PD-1 lets the stem-like reserve produce a fresh killer and lets the arrivals, including new clones primed elsewhere, attack, while the most exhausted cells barely change and most cancer cells survive. With both drugs, more clones attack and more cancer cells die, and the risk to healthy tissue is highest.
+alt: A lymph node and a tumor joined by a blood vessel, with a magnified view of the contact where each drug acts. In the lymph node, CTLA-4 on a regulatory T cell holds most of the B7 molecules on a dendritic cell, so only a strongly matching T cell is activated and only its copies leave in the blood; blocking CTLA-4 frees B7 and lets two weaker matches be activated too, one of them a T cell that reacts weakly to a self peptide. In the tumor, the cancer cells and a nearby macrophage carry PD-L1; on the cancer cells it holds back an exhausted T cell and a newly arrived one through PD-1, and none of six cancer cells is killed; blocking PD-1 lets the stem-like reserve produce a fresh killer and releases the arrival, so two cancer cells die, while new clones primed elsewhere come out of the blood and the most exhausted cell barely changes. With both drugs, more clones attack, three of the six cancer cells die, and the risk to healthy tissue is highest.
 :::
 
 :::deep-dive Does anti-CTLA-4 also deplete regulatory T cells?
@@ -188,7 +196,7 @@ In {{randomized-trial|randomized trials}}, where chance decides who gets which t
 
 The clearest data come from CheckMate 067, in which 945 people with untreated advanced melanoma were randomly assigned to ipilimumab, nivolumab or both in 2013–14, then followed for at least ten years.[^7] Median survival was 19.9 months with ipilimumab, 36.9 months with nivolumab and 71.9 months — six years — with the combination. At ten years, 19%, 37% and 43% of each group were alive. The ipilimumab median is longer than in the earlier trials, which enrolled different patients years before, and part of that group's tail reflects later treatment: by year three, 43% of them had gone on to a PD-1 blocker.[^15]
 
-After year three the curves kept sloping down, but gently: about two percentage points a year, instead of fifteen or twenty early on. Some of those later deaths had nothing to do with melanoma; 52% of the combination group had not died of melanoma by year ten.[^7]
+After year three the curves kept sloping down, but gently: about two percentage points a year, instead of roughly thirty in the first year.[^59] Some of those later deaths had nothing to do with melanoma; 52% of the combination group had not died of melanoma by year ten.[^7]
 
 Melanoma is the most favorable case. Even on the combination, only half of patients had confirmed tumor shrinkage (58% by a looser count), and nearly half died of melanoma within ten years. Nor was the trial designed to prove that the combination beats nivolumab alone; the difference favors the combination, but could be partly chance.[^7]
 
@@ -212,9 +220,9 @@ spec: |
 
   ALWAYS-VISIBLE TEXT (on every viewport, never collapsed — FIGURE-AUDIT §7.10):
   - Footnote under the chart (verbatim): "Simplified: smooth curves drawn through published survival percentages (dots), not the trials' actual curves. Chemotherapy comes from a different, earlier trial, so compare with caution."
-  - Source line (ink-3, 12 px): "Sources: CheckMate 067 [15][19][7]; chemotherapy [14]."
+  - Source line (ink-3, 12 px): "Sources: CheckMate 067 [15][19][7][59]; chemotherapy [14][60]."
 
-  CHART. X axis: "Years since starting treatment", 0–10 (ticks every year; data are in months, divide by 12). Y axis:
+  CHART. X axis: "Years since starting treatment", 0–10 (ticks every year, on phones numbered every second; data are in months, divide by 12). Y axis:
   "% of patients alive", 0–100 (gridlines every 20). Curves: monotone (non-increasing) interpolation
   (`line(..., { curve:'monotone' })`) through the data points below, starting at (0, 100). Published points are small
   filled dots with a tooltip giving the exact value and source. Each curve ends at its last data point — do not
@@ -224,58 +232,64 @@ spec: |
     - Nivolumab: `--chart-2`, medium solid. Label "Nivolumab".
     - Ipilimumab: `--chart-3`, medium long-dash. Label "Ipilimumab".
     - Chemotherapy: `--chart-5`, thin dotted, 50% opacity after step 1. Label "Chemotherapy (earlier trial)"; at its end
-      a small note "no data after year 3".
-  A faint `threshold` line at 50% labeled "half alive (median)".
+      a small note "no data after year 5" (on phones "earlier trial; data to year 5").
+  A faint dashed `threshold` line at 50%, named "half" on the y axis; each median is a short tick on it in its curve's
+  ink. A key under the plot names the signs: dot = published value, empty ring = read off the curve, tick = median:
+  half alive.
 
   INTERACTIONS (keep to these):
   1. A vertical time cursor (`cursor`; drag on the chart, or the slider under it; arrow keys step 6 months). A readout
      lists each curve's value at the cursor, rounded to whole percent, one line per curve; values at published points
-     carry their source number, values between points are marked "≈"; past a curve's last point, "no data". Between 0
-     and 24 months no CheckMate 067 points exist, so readouts there are always approximate. Each value on the chart
-     takes the nearest free place by its crossing, clear of the curves, the other values and the curve names.
-  2. "100 people" panel (`unitGrid`, 10×10, shape 'person') to the right of the chart, below it on phones: filled =
-     alive at the cursor time, outline = died, for the selected curve (tap a curve or its label; default:
-     Nivolumab + ipilimumab). Text: "At [t] years: about [n] of 100 alive."
-  3. Button "Show the long tail": `band` shading years 3–10 and a light brace beside the two nivolumab-containing curves,
-     labeled "the long tail", with this caption (verbatim): "After year 3 the curves keep sloping down, but gently. Counting only deaths from melanoma, the ten-year figures are higher: 52%, 44% and 23%."
+     carry a dot and their source number, values between points an empty ring and "≈"; past a curve's last point, "no
+     data". The marker rings each curve where it crosses it: round the dot at a published value, empty between two. Between 0
+     and 24 months the only CheckMate 067 points besides the ipilimumab median are at 12 months [59]; other readouts
+     there are approximate. Each value on the chart takes the nearest free place by its crossing, clear of the curves,
+     the other values and the curve names.
+  2. "100 people" panel (`unitGrid`, 10×10, on phones 20×5; head-and-shoulders figures) to the right of the chart,
+     below it on tablets and phones: filled = alive at the cursor time, outline = had died, for the selected curve (tap
+     a curve, its label or its readout line; each step sets its own, the newest treatment shown). Text: "At [t] years,
+     about [n] of 100 alive"; for a value read off the curve, "At [t] years ≈[n] of 100 alive".
+  3. Button "Show the long tail" (free in step 5, where it is on): `band` shading years 3–10, labeled "The long tail",
+     with this caption (verbatim): "After year 3 the curves keep sloping down, but gently. Counting only deaths from melanoma, the ten-year figures are higher: 52%, 44% and 23%."
      On the desktop the caption stands in the band, on the side the time marker is not; on the tablet it stands under
-     the readout, on the phone first in the foot, under the heading "The long tail".
+     the readout, on the phone first in the foot, without a heading (the band carries the name).
 
   STEP STATES:
-  1. Only chemotherapy visible (full opacity in this step); cursor at 3 years.
-  2. Add ipilimumab; chemotherapy fades to 50%; cursor at 10 years.
+  1. Only chemotherapy visible (full opacity in this step); cursor at 3 years; the grid shows chemotherapy.
+  2. Add ipilimumab; chemotherapy fades to 50%; cursor at 10 years; the grid shows ipilimumab.
   3. Add nivolumab and the combination; cursor at 10 years; the grid shows the combination.
   4. "Show the long tail" on; cursor at 3 years.
-  5. Everything available; cursor at 5 years.
+  5. Everything available; the long tail on; cursor at 5 years.
 
-  MOBILE (<600 px). Chart full width (aspect ~4:3); the footnote and source line directly under it (always visible);
-  then the time slider, the 100-people grid (glyphs ≥ 14 px) and the readout as a compact list.
+  MOBILE (<600 px). Chart full width, then the key, the readout in two columns, the 100-people grid and, at the foot of
+  the plate, the long-tail caption, the footnote and the source line (always visible); the time slider sits under the
+  stage.
 
   REDUCED MOTION. No transitions between steps beyond a quick fade; no draw-in animation.
 steps:
   1. A survival curve starts with everyone alive and steps down as patients die. With chemotherapy, the standard treatment before 2011, half of the patients in one large trial had died by nine months, and only 12% were alive three years later.
   2. In randomized trials, ipilimumab added only a few months to median survival. (Its median looks much longer here because CheckMate 067 ran years later, in different patients.) The change was in the tail: about one in five patients was still alive ten years later, although many in this trial later also received a PD-1 blocker.
   3. Nivolumab, which blocks PD-1, raised the tail: 37% of patients were alive at ten years. Nivolumab plus ipilimumab raised it to 43%, and half of those patients were still alive at six years.
-  4. After about year three, the curves keep sloping down, but gently: about two percentage points a year instead of fifteen or twenty. Some of those later deaths were from other causes.
+  4. After about year three, the curves keep sloping down, but gently: about two percentage points a year, instead of roughly thirty in the first year. Some of those later deaths were from other causes.
   5. Drag the time marker to see how many people out of 100 were alive at any point. The faded chemotherapy curve comes from a different, earlier trial, so compare it with caution.
 data: |
   All values = % of patients alive (overall survival). Time in months from randomization (x axis shows years = months/12).
   "median" points sit at 50% by definition of median overall survival. (0, 100) is the start of every curve.
 
   Chemotherapy — dacarbazine + placebo arm of a phase 3 trial in previously untreated metastatic melanoma (n = 252) [14]:
-    (0, 100); (9.1, 50) median; (12, 36.3); (24, 17.9); (36, 12.2). Curve ends at 36 months.
+    (0, 100); (9.1, 50) median; (12, 36.3); (24, 17.9); (36, 12.2) [14]; (48, 9.7) [60]; (60, 8.8) [60]. Curve ends at 60 months.
 
   CheckMate 067, previously untreated advanced melanoma, randomized 1:1:1 (N = 945):
-    Ipilimumab alone (n = 315):        (0, 100); (19.9, 50) median [7]; (24, 45) [15]; (36, 34) [15]; (60, 26) [19]; (90, 22) [7]; (120, 19) [7].
-    Nivolumab alone (n = 316):         (0, 100); (24, 59) [15]; (36, 52) [15]; (36.9, 50) median [7]; (60, 44) [19]; (90, 42) [7]; (120, 37) [7].
-    Nivolumab + ipilimumab (n = 314):  (0, 100); (24, 64) [15]; (36, 58) [15]; (60, 52) [19]; (71.9, 50) median [7]; (90, 48) [7]; (120, 43) [7].
+    Ipilimumab alone (n = 315):        (0, 100); (12, 67) [59]; (19.9, 50) median [7]; (24, 45) [15]; (36, 34) [15]; (60, 26) [19]; (90, 22) [7]; (120, 19) [7].
+    Nivolumab alone (n = 316):         (0, 100); (12, 74) [59]; (24, 59) [15]; (36, 52) [15]; (36.9, 50) median [7]; (60, 44) [19]; (90, 42) [7]; (120, 37) [7].
+    Nivolumab + ipilimumab (n = 314):  (0, 100); (12, 73) [59]; (24, 64) [15]; (36, 58) [15]; (60, 52) [19]; (71.9, 50) median [7]; (90, 48) [7]; (120, 43) [7].
     (90-month values = 7.5-year overall survival as reported in the introduction of [7].)
     Context for tooltips: by the 3-year analysis, 43% of the ipilimumab group had received a PD-1 blocker [15].
 
   Annotation values, all from [7]:
     Melanoma-specific survival at 10 years: combination 52%, nivolumab 44%, ipilimumab 23%.
     Progression-free at 3 years: 31.8%, 24.7%, 6.7% of patients; of these, 10-year melanoma-specific survival 96%, 97%, 88%.
-alt: Survival curves for advanced melanoma. With chemotherapy, from an earlier trial, half of patients had died by nine months and 12% were alive at three years. In the CheckMate 067 trial, the ipilimumab, nivolumab and nivolumab-plus-ipilimumab curves fall less steeply, then slope down only gently after about three years, ending at 19%, 37% and 43% alive at ten years; median survival was 19.9, 36.9 and 71.9 months. The curves are simplified redrawings through published values.
+alt: Survival curves for advanced melanoma, with a grid of 100 figures showing how many of 100 people on one chosen treatment would be alive at the time marked on the chart. With chemotherapy, from an earlier trial, half of patients had died by nine months, 12% were alive at three years and 9% at five. In the CheckMate 067 trial, the ipilimumab, nivolumab and nivolumab-plus-ipilimumab curves fall less steeply, then slope down only gently after about three years, ending at 19%, 37% and 43% alive at ten years; median survival was 19.9, 36.9 and 71.9 months. The curves are simplified redrawings through published values.
 :::
 
 :::key-idea
@@ -333,15 +347,15 @@ Self-tolerance is built in layers, none of them complete ([Chapter 5](05-t-cells
 
 A PD-1 blocker alone is the most common treatment. In CheckMate 067, 86% of patients on nivolumab had some treatment-related side effect, mostly mild, such as rash or itching. About one in five (21%) had a severe one — "grade 3 or 4," meaning severe (often needing hospital care) or life-threatening — against 28% on ipilimumab and 59% on the combination.[^15] Ipilimumab is more likely to inflame the gut and the pituitary gland (the master gland at the base of the brain); PD-1 blockers more often affect the thyroid.[^32][^33]
 
-Most side effects appear in the first few months but can arise at any time, even a year or more after treatment ends.[^32] Caught early, most can be controlled: doctors pause the drug and give {{corticosteroid|corticosteroids}}, strong anti-inflammatory hormones such as prednisone, plus other immunosuppressive drugs for stubborn cases.[^32] Treatment is needed because an attack on a healthy organ does not end on its own: unlike a pathogen, the organ is never cleared. The drug also persists: in an early nivolumab trial, receptor occupancy on blood T cells was still above 70% two months after one infusion.[^39]
+Most side effects appear in the first few months but can arise at any time, even a year or more after treatment ends.[^32] Caught early, most can be controlled. Mild ones usually need only monitoring while treatment continues.[^53] For more serious ones, doctors pause the drug and give {{corticosteroid|corticosteroids}}, strong anti-inflammatory hormones such as prednisone, plus other immunosuppressive drugs for stubborn cases.[^32] A severe attack on a healthy organ may not end on its own, because the organ, unlike a pathogen, is not cleared. The drug also persists: in an early nivolumab trial, receptor occupancy on blood T cells was still above 70% two months after one infusion.[^39]
 
-Suppressing these side effects did not appear to weaken the attack on the cancer: in a later analysis of CheckMate 067, patients who needed immunosuppressive drugs in their first six months were no more likely to die of melanoma over ten years than those who did not.[^7] At least one study suggests that very high steroid doses may reduce the benefit, so doctors try to use no more than needed.[^34]
+Suppressing these side effects did not appear to weaken the attack on the cancer: in a later analysis of CheckMate 067, patients who needed immunosuppressive drugs in their first six months were no more likely to die of melanoma over ten years than those who did not.[^7] The dose may matter, though. Among 834 patients in six trials of the combination who needed such drugs, those given a higher peak dose of corticosteroids had shorter survival, while the total dose showed no such link.[^54] An earlier, smaller study of patients with pituitary inflammation from ipilimumab also linked higher doses to shorter survival.[^34] These are associations, and patients with worse side effects may have been given more, but they are a reason to start with a lower dose where that is safe.
 
 Most severe side effects in CheckMate 067 resolved within three to four weeks.[^15] The main exception is the endocrine glands, whose hormone-producing cells do not grow back once T cells destroy them. The glands most often damaged are the thyroid, the pituitary (whose inflammation is called {{hypophysitis|hypophysitis}}) and the adrenal glands, each more often with the combination than with either drug alone; rarely, T cells destroy the pancreas's insulin-making cells.[^33] Patients may then need thyroid hormone, insulin or {{cortisol|cortisol}} for life. Cortisol, the main stress hormone, is made by the adrenal glands on instructions from the pituitary, so damage to either gland can stop its production. Occasionally damage elsewhere lasts too, such as lung scarring after severe inflammation.[^32]
 
-Deaths are rare. Pooled across trials, side effects proved fatal for about 1 in 270 patients on a PD-1 or PD-L1 blocker, 1 in 90 on anti-CTLA-4 and 1 in 80 on the combination.[^32] The most dangerous is inflammation of the heart muscle, {{myocarditis|myocarditis}}. In the manufacturer's safety records, severe cases were reported in about 1 in 1,700 patients on nivolumab and 1 in 370 on the combination,[^35] and nearly half of reported cases have been fatal.[^32]
+Deaths are rare. Pooled across trials, side effects proved fatal for about 1 in 270 patients on a PD-1 or PD-L1 blocker, 1 in 90 on anti-CTLA-4 and 1 in 80 on the combination.[^32] The most dangerous is inflammation of the heart muscle, {{myocarditis|myocarditis}}. In the manufacturer's safety records, severe cases were reported in about 1 in 1,700 patients on nivolumab and 1 in 370 on the combination,[^35] and nearly half of reported cases have been fatal.[^32] Safety reports can miss cases: at one Boston hospital, 11 of 964 patients given checkpoint inhibitors (1.1%) developed myocarditis of any severity.[^55]
 
-All of this is far milder than the disease of Chapter 5's mice lacking CTLA-4, because an antibody blocks the brake only partly, and only while the drug is in the body.
+All of this is far milder than the disease of Chapter 5's mice born without CTLA-4, probably for two reasons. An antibody blocks the brake only partly, and only while the drug is in the body. And those mice lacked the brake while their immune systems were forming: when researchers deleted the CTLA-4 gene in adult mice instead, the animals survived, with inflammation in several organs in one study[^56] and no spontaneous autoimmunity in another.[^57]
 
 :::figure ch08-side-effects
 title: Side effects by organ
@@ -350,8 +364,9 @@ kind: explorer
 stage: focus
 spec: |
   BUILD. Shared `chart.js` in the Focus chart style (FIGURE-AUDIT §4, Charts) on the cream plate; ch08-tail, on the
-  same page, is its sibling. A body map drawn in the module in the kit's grammar (front-facing, gender-neutral, no
-  face; flat, one contour, organs as simple named shapes). Organ details in the plate's right column on the desktop
+  same page, is its sibling. A body map drawn in the module as an anatomical plate in the kit's hand: the trunk from the
+  front, the head in profile, gender-neutral; the 13 organs true in shape and place, tinted by band; parts that carry no
+  data (brain, airways, great vessels, stomach, small bowel, bones) in pale sand. Organ details in the plate's right column on the desktop
   layout, in `ctx.ui.infoCard()` under the stage on narrower ones (no bottom sheets). Real numbers, visible source
   line (FIGURE-AUDIT §4 rule 19). Where the notes below differ, the style rules win: the finding stands top left,
   each band is drawn on its organ and on its label, the header's rates are a small bar table in the plate, and the
@@ -371,16 +386,16 @@ spec: |
   inflamed". Unit: "Share of patients affected, any severity". Under it the band key: rare under 1% · uncommon
   1–5% · common 5–20% · very common over 20%.
 
-  HOTSPOTS. 13 organs drawn as simple named shapes on the body map, each with a label and leader line: eyes,
-  pituitary (inside the head), thyroid (neck), lungs, heart, liver, adrenal glands, pancreas, gut (colon), kidneys,
-  joints (knees), nerves & muscles (a thigh), skin (a patch on the forearm). Each shows a frequency band for the
-  selected drug three ways: the organ's tint (series 1 ink, deeper for more common), a four-step meter on its
-  label (one to four cells; "uncommon–common" fills two and hatches the third) and the band's name. Switching drugs
-  retints the organs (0.45 s). The four hormone glands (pituitary, thyroid, adrenals, pancreas) carry the pill sign
-  with the words "often permanent" (on phones the sign alone, keyed under the band key). The selected organ is
-  ringed in ink and its label stands on a band.
+  HOTSPOTS. 13 organs on the body map, each with a label and leader line: eyes, pituitary (inside the head), thyroid
+  (neck), lungs, heart, liver, adrenal glands, pancreas, gut (colon), kidneys, joints (both knees), nerves & muscles
+  (the front of one thigh with its nerve), skin (patches of rash on one forearm). Each shows a frequency band for the
+  selected drug three ways: the organ's tint (series 1 ink, deeper for more common), a four-step meter on its label
+  (one to four cells; "uncommon–common" fills two and hatches the third) and the band's name; on phones the tint and
+  the name alone. Switching drugs retints the organs (0.45 s). The four hormone glands (pituitary, thyroid, adrenals,
+  pancreas) carry the pill sign with the words "often permanent" (on phones the sign alone, keyed under the band key).
+  The selected organ is ringed in ink and its label stands on a band.
 
-  BAND FOOTNOTE (verbatim, always visible): "Bands count patients diagnosed with inflammation of that organ, of any severity — not symptoms such as tiredness or diarrhea alone. Skin figures come from one melanoma trial; most others are pooled across trials and cancer types, and real rates vary with dose and cancer."
+  BAND FOOTNOTE (verbatim, always visible): "Bands count patients diagnosed with inflammation of that organ, of any severity — not symptoms such as tiredness or diarrhea alone. The heart's band rests on reported severe cases. Skin figures come from one melanoma trial; most others are pooled across trials and cancer types, and real rates vary with dose and cancer."
 
   BANDS (PD-1/PD-L1 alone · CTLA-4 alone · both) with their basis:
     skin                very common · very common · very common   any-grade skin events 46% · 56% · 62% (CheckMate 067) [15]
@@ -391,7 +406,7 @@ spec: |
     pituitary           rare · uncommon · common                  0.4% · 3.2% · 6.4% [33]
     adrenal glands      rare · rare · uncommon                    about 1% or less with one drug; 4.2% with both [33]
     pancreas (diabetes) rare · rare · rare                        about 0.2% overall [33]; ≤1% [32]
-    heart (myocarditis) rare · rare · rare                        severe cases reported in 0.06% (nivolumab) and 0.27% (combination) [35]
+    heart (myocarditis) rare · rare · rare                        severe cases reported in 0.06% (nivolumab) and 0.27% (combination) [35]; any severity 1.1% at one hospital [55]
     nerves & muscles    rare · rare · rare                        serious forms are rare: myositis ~0.6% [32]; myasthenia about 0.1% in a survey of nearly 10,000 nivolumab-treated patients [37]
     joints (arthritis)  uncommon · uncommon · uncommon            joint aches ~8%, arthritis ~1% [32]
     kidneys (nephritis) uncommon · uncommon · uncommon            kidney injury ~2% overall [32]
@@ -410,25 +425,25 @@ spec: |
   - Pituitary: "Hypophysitis, inflammation of the master hormone gland at the base of the brain, causes headaches and fatigue. It is typical of ipilimumab: about 3% of patients on ipilimumab and 6% on both, but under 1% on PD-1 blockers [33]. Lost hormones, especially cortisol, usually need lifelong replacement [32]."
   - Adrenal glands: "Damage to the adrenal glands themselves is rare with a single drug (about 1% or less) but affected about 4% of patients on the combination in one large analysis. Cortisol must then be replaced for life [33]."
   - Pancreas: "Very rarely, about 0.2% of patients, T cells destroy the insulin-making cells, causing sudden diabetes that needs insulin for life [33]."
-  - Heart: "Myocarditis, inflammation of the heart muscle, is rare but the most dangerous side effect. Severe cases were reported in about 1 in 1,700 patients on nivolumab and 1 in 370 on the combination, usually within weeks of starting [35]; nearly half of reported cases have been fatal [32]."
+  - Heart: "Myocarditis, inflammation of the heart muscle, is rare but the most dangerous side effect. Severe cases were reported in about 1 in 1,700 patients on nivolumab and 1 in 370 on the combination, usually within weeks of starting [35]; nearly half of reported cases have been fatal [32]. At one hospital, 11 of 964 treated patients (1.1%) developed myocarditis of any severity [55]."
   - Nerves & muscles: "Serious inflammation of muscles (myositis) or of the nerve–muscle junction (a myasthenia-like weakness) is rare, affecting well under 1% of patients [32][37]. It can occur together with myocarditis."
   - Joints: "Joint aches affect about 8% of patients; true arthritis about 1% [32]."
   - Kidneys: "Kidney inflammation is uncommon (kidney injury in about 2% of patients overall) and is usually found on blood tests [32]."
   - Eyes: "Inflammation inside the eye (uveitis) is rare, under 1% of patients [32]."
 
   "WHY?" TOGGLE. A switch "Show the brakes in healthy tissue": overlays the brake chip (a carmine "−" disc) on every
-  organ, keyed "A brake that holds back T cells in this tissue", and shows this caption (verbatim): "Healthy tissues use the same brakes. Many express PD-L1, especially when inflamed — in two patients who died of heart inflammation, the injured heart muscle expressed it [35] — and CTLA-4 keeps T cells that could attack them from being activated. A checkpoint inhibitor releases these brakes everywhere it reaches."
+  organ, keyed "A brake that holds back T cells in this tissue" (on phones "the tissue’s own brake"), and shows this caption (verbatim): "Healthy tissues use the same brakes. Many express PD-L1, especially when inflamed — in two patients who died of heart inflammation, the injured heart muscle expressed it [35] — and CTLA-4 keeps T cells that could attack them from being activated. A checkpoint inhibitor releases these brakes everywhere it reaches."
 
   ACCESSIBILITY. An equivalent "List view" swaps the body for the same organs as rows (name, band, gland sign), which
   open the same details. Organs are one keyboard stop, in head-to-toe order (arrow keys move, Enter pins, Escape
   clears).
 
-  MOBILE (<600 px). Every organ keeps its own label (name over band, short names); where the torso is too narrow,
-  the liver's label stands on the right and the kidneys' and joints' on the left. The trial-wide rates and the band
+  MOBILE (<600 px). Every organ keeps its own label (name over band, short names); the joints' label stands on
+  the left, where the right column is full. The trial-wide rates and the band
   footnote stay visible under the map; details open inline under the stage.
 
   REDUCED MOTION. No ring animation; switch instantly.
-alt: A human silhouette with markers on the organs that checkpoint inhibitors can inflame: skin, gut, liver, lungs, thyroid, pituitary, adrenal glands, pancreas, heart, nerves and muscles, joints, kidneys and eyes. With a PD-1 or PD-L1 blocker alone, skin problems are very common and thyroid problems common, while most other organs are affected uncommonly or rarely; with a CTLA-4 blocker, gut and pituitary inflammation become more frequent; the combination raises most rates. Hormone-gland damage is often permanent, and inflammation of the heart is rare but the most often fatal.
+alt: An anatomical drawing of the human body with the 13 organs that checkpoint inhibitors can inflame, each tinted darker the more often it is affected: skin, gut, liver, lungs, thyroid, pituitary, adrenal glands, pancreas, heart, nerves and muscles, joints, kidneys and eyes. With a PD-1 or PD-L1 blocker alone, skin problems are very common and thyroid problems common, while the other organs are affected uncommonly or rarely; with a CTLA-4 blocker, gut and pituitary inflammation become more frequent. With both together, six of the 13 organs are commonly inflamed (skin, gut, liver, lungs, thyroid and pituitary), and bars for one melanoma trial show severe side effects in 59% of patients, against 21% on nivolumab alone and 28% on ipilimumab alone. Hormone-gland damage is often permanent, and inflammation of the heart is rare but the most often fatal.
 :::
 
 :::key-idea
@@ -456,7 +471,7 @@ Checkpoint inhibitors often act slowly, because the responding T-cell population
 Treatment usually continues for up to about two years.[^8] Once a tumor responds, the response often lasts for years after the last infusion, probably because the drug leaves behind an expanded population of T cells, including long-lived {{memory-cell|memory cells}}.
 
 :::deep-dive Pseudoprogression and hyperprogression
-The standard rules for judging a cancer treatment, called RECIST, declare "progression" when the summed size of the measured tumors grows by at least 20% over its smallest earlier value, or when new tumors appear. These rules were designed in the chemotherapy era and fit immunotherapy poorly; they also count only shrinkage, though long-lasting stable disease can be a benefit too.
+The standard rules for judging a cancer treatment, called RECIST, declare "progression" when the summed size of the measured tumors grows by at least 20% over its smallest earlier value, or when new tumors appear.[^58] These rules were designed in the chemotherapy era and fit immunotherapy poorly. The response rate calculated from them also counts only shrinkage, though long-lasting stable disease can be a benefit too.
 
 **Pseudoprogression** is real but uncommon: in a French study of 406 patients with lung cancer treated with PD-1 or PD-L1 blockers, it occurred in 4.7%.[^38] Modified rules let doctors confirm progression with a second scan before stopping treatment in a patient who is otherwise doing well.
 
@@ -469,22 +484,13 @@ The standard rules for judging a cancer treatment, called RECIST, declare "progr
 
 ## More brakes, more partners, expensive lessons
 
-The measure that matters most is {{overall-survival|overall survival}}, but it takes years and many patients to measure, especially when treatments work well. So trials often report faster measures, called **surrogate endpoints**, such as progression-free survival: the time until the cancer grows or the patient dies. For treatment given after surgery, trials use {{recurrence-free-survival|recurrence-free survival}}, the time until the cancer comes back or the patient dies. For treatment given before surgery, they use {{event-free-survival|event-free survival}} (the time until any of several setbacks) and {{pathologic-response|pathologic response}} (how much living cancer a pathologist then finds in the tissue removed). A gain on a surrogate does not guarantee a longer life,[^20] so read the results of such trials in Chapters 11 and 12 with this caveat in mind.
+The measure that matters most is {{overall-survival|overall survival}}, but it takes years and many patients to measure, especially when treatments work well. So trials often report faster measures, called **surrogate endpoints**, such as progression-free survival: the time until the cancer grows or the patient dies. For treatment given after surgery, trials use {{recurrence-free-survival|recurrence-free survival}}, the time until the cancer comes back or the patient dies. For treatment given before surgery, they use {{event-free-survival|event-free survival}} (the time until any of several setbacks: growth that prevents surgery, recurrence or death) and {{pathologic-response|pathologic response}} (how much living cancer a pathologist then finds in the tissue removed).
+
+A gain on a surrogate often supports an approval but does not guarantee a longer life: in one review across oncology, more than half of the reported correlations between a surrogate endpoint and survival were weak.[^20] Immunotherapy adds complications: slow responses and pseudoprogression can make early scans look worse than the final outcome, and a drug that lifts the tail may barely move a median. Read the results of such trials in Chapters 11 and 12 with these caveats in mind.
 
 Adding ipilimumab to nivolumab, releasing two brakes at once, raises response rates in melanoma, and probably survival, at a steep price in side effects. The pair is also used, usually with less ipilimumab, in kidney, lung, MSI-high colorectal and other cancers.
 
 T cells carry other brakes, such as **{{lag-3|LAG-3}}**. In a trial of 714 people with untreated advanced melanoma, adding the anti-LAG-3 antibody relatlimab to nivolumab lengthened the median time before the cancer grew from 4.6 to 10.1 months, while severe side effects rose from 10% to 19%.[^21] People on the pair also tended to live longer, but that difference fell just short of statistical significance in the trial's planned analysis.[^22] The pair was approved in 2022.
-
-:::deep-dive Survival versus surrogate endpoints
-Surrogate endpoints are earlier stand-ins for overall survival:
-
-- **Progression-free survival:** time until the cancer grows or the patient dies.
-- **Recurrence-free (or disease-free) survival:** after surgery, time until the cancer comes back or the patient dies.
-- **Event-free survival:** when treatment starts before surgery, time until any of several setbacks — growth that prevents surgery, recurrence or death.
-- **Pathologic response:** how much living cancer a pathologist finds in tissue removed after treatment given before surgery ("complete" if none).
-
-Surrogates are faster and often support approvals. But a delay in cancer growth does not automatically mean longer life: in one review of trial-level analyses across oncology, more than half of the reported correlations between a surrogate endpoint and survival were weak.[^20] The relatlimab trial above is one example: the pair clearly delayed melanoma growth, but its survival gain fell just short of statistical significance.[^21][^22] Immunotherapy adds complications: slow responses and pseudoprogression can make early scans look worse than the final outcome, and a drug that lifts the tail may barely move a median.
-:::
 
 Other add-ons have failed, and the failures are informative. **{{ido|IDO1}}** is an enzyme that some tumors use to suppress T cells ([Chapter 7](07-escape.html)): it degrades tryptophan, an amino acid T cells need. In early studies without a comparison group, the IDO1 blocker epacadostat plus pembrolizumab looked promising. Then, in 2018, a randomized trial in 706 melanoma patients found no benefit at all: the median time before the cancer progressed was 4.7 months with epacadostat and 4.9 months with a placebo.[^27]
 
@@ -645,3 +651,12 @@ Q: Why do most pancreatic cancers and ordinary (mismatch-repair-proficient) colo
 49. Schubert D, Bode C, Kenefeck R, et al. Autosomal dominant immune dysregulation syndrome in humans with CTLA4 mutations. *Nat Med* 2014;20(12):1410–1416. doi:10.1038/nm.3746
 50. Schwab C, Gabrysch A, Olbrich P, et al. Phenotype, penetrance, and treatment of 133 cytotoxic T-lymphocyte antigen 4–insufficient subjects. *J Allergy Clin Immunol* 2018;142(6):1932–1946. doi:10.1016/j.jaci.2018.02.055
 51. Viola A, Lanzavecchia A. T cell activation determined by T cell receptor number and tunable thresholds. *Science* 1996;273(5271):104–106. doi:10.1126/science.273.5271.104
+52. Tan S, Zhang H, Chai Y, et al. An unexpected N-terminal loop in PD-1 dominates binding by nivolumab. *Nat Commun* 2017;8:14369. doi:10.1038/ncomms14369
+53. Schneider BJ, Naidoo J, Santomasso BD, et al. Management of immune-related adverse events in patients treated with immune checkpoint inhibitor therapy: ASCO guideline update. *J Clin Oncol* 2021;39(36):4073–4126. doi:10.1200/JCO.21.01440
+54. Verheijden RJ, de Groot JS, Fabriek BO, et al. Corticosteroids for immune-related adverse events and checkpoint inhibitor efficacy: analysis of six clinical trials. *J Clin Oncol* 2024;42(31):3713–3724. doi:10.1200/JCO.24.00191
+55. Mahmood SS, Fradley MG, Cohen JV, et al. Myocarditis in patients treated with immune checkpoint inhibitors. *J Am Coll Cardiol* 2018;71(16):1755–1764. doi:10.1016/j.jacc.2018.02.037
+56. Klocke K, Sakaguchi S, Holmdahl R, Wing K. Induction of autoimmune disease by deletion of CTLA-4 in mice in adulthood. *Proc Natl Acad Sci USA* 2016;113(17):E2383–E2392. doi:10.1073/pnas.1603892113
+57. Paterson AM, Lovitch SB, Sage PT, et al. Deletion of CTLA-4 on regulatory T cells during adulthood leads to resistance to autoimmunity. *J Exp Med* 2015;212(10):1603–1621. doi:10.1084/jem.20141030
+58. Eisenhauer EA, Therasse P, Bogaerts J, et al. New response evaluation criteria in solid tumours: revised RECIST guideline (version 1.1). *Eur J Cancer* 2009;45(2):228–247. doi:10.1016/j.ejca.2008.10.026
+59. European Medicines Agency. Opdivo (nivolumab): EPAR product information, section 5.1, Figure 8 (study CA209067, overall survival, minimum follow-up 90 months). https://www.ema.europa.eu/en/documents/product-information/opdivo-epar-product-information_en.pdf
+60. Maio M, Grob JJ, Aamdal S, et al. Five-year survival rates for treatment-naive patients with advanced melanoma who received ipilimumab plus dacarbazine in a phase III trial. *J Clin Oncol* 2015;33(10):1191–1196. doi:10.1200/JCO.2014.56.6018

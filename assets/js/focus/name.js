@@ -1,3 +1,4 @@
+//# allFunctionsCalledOnLoad
 // Focus kit · naming: hover, keyboard focus or tap names any cell or molecule with a ring round it and
 // a paper name card (hairline frame) inside the stage.
 //
@@ -10,7 +11,8 @@
 // gloss lines; anything longer belongs in the caption or the figure's info card.
 import { el, g, fx, polyD, clamp } from './svg.js';
 import { INK } from './tokens.js';
-import { text, lines, wrap as wrapText } from './labels.js';
+import { text, lines, wrap as wrapText, drawing } from './labels.js';
+import { later } from './motion.js';
 
 /**
  * const names = namer(ctx, { onChange, chars, pad, minHit, ring, order, keepOut })
@@ -25,6 +27,13 @@ import { text, lines, wrap as wrapText } from './labels.js';
  *     at     () => [x, y, r] in root units, for a ring that tracks something other than the bbox
  *     pad    px added round the node's box for a hit target (default 4; never under minHit across)
  *     keepOut  boxes this entity's card keeps off, added to the namer's own (below)
+ * The ring is the one frame round a named entity: while its card is open the browser's focus outline is
+ * off, and it comes back when the card closes (Escape) with the focus still there. Text the card lies on,
+ * even by a corner, goes whole while the card is open (class fk-under, figures.css), so that no word is cut
+ * by the plate and none is left without the rest of its phrase: a label goes with its leaders, and texts drawn
+ * apart that read as one go together (a number with its unit or its caption, a gloss with the name close over
+ * it); keepOut is for text that must stay. A numbered disc (badge()) is a pin on the drawing: the card covers
+ * it as it covers the rest of the art.
  * Behaviour: a mouse hover previews; a tap or click pins (again to unpin); Tab reaches one entity of
  * each kind, focus previews and announces it, Enter or Space pins; Escape, a tap elsewhere or
  * leaving the entity clears.
@@ -47,10 +56,15 @@ import { text, lines, wrap as wrapText } from './labels.js';
  * array read each time a card is placed, of { x0, y0, x1, y1 } (a label()'s box), [x, y, w, h] (root
  * units) or an SVG element (its shown box; skipped while hidden). A card takes the first place beside
  * its entity that is inside the stage and clear of them; when there is none, it is pulled inside the
- * stage, and if it then lies on one of them it takes the clear place nearest its entity.
+ * stage, and if it then lies on one of them it takes the clear place nearest its entity. It gives the boxes
+ * up, text first, only where it would otherwise hide the very thing it names.
  * → { add, show(node | rec, { pin }), hide(), sync(), syncAfter(stepper), refresh(), mount(root, st), reset(),
  *     current, pinned, records }
- *   sync()     reassign the keyboard stops after a state change shows or hides entities
+ *   refresh()  place the open card again (its entity moved). It may be called every frame: the text under
+ *              the card is looked for again only once the plate has moved over 2 px, and at every sync()
+ *   sync()     reassign the keyboard stops after a state change shows or hides entities. With no card open the
+ *              pads and stops are fitted a little later, while the page is idle, and at the latest when a
+ *              pointer comes to the stage, a Tab is pressed or a card is asked for
  *   syncAfter(stepper)  sync() once the site stepper's timeline comes to rest on its current step;
  *              call it from the stepper's onChange (any way of reaching a step: animated, jumped, reduced
  *              motion). With no stepper (or no timeline yet) it syncs at once.
@@ -64,11 +78,20 @@ export function namer(ctx, { onChange = null, chars = null, pad = 4, minHit = 24
   let current = null, pinned = false, still = null;
   let tabDir = 0;   // +1 / -1 while a Tab / Shift+Tab is moving the focus (order only)
   const recs = new Map();
-  // Entities registered and not measured yet. Their boxes are read together, by the next sync() or at
+  // Entities registered and not measured yet. Their boxes are read together, by the next fitting or at
   // the end of the task that registered them: reading each one in add() would force a layout per
   // entity while the scene is still being drawn.
   const pending = [];
   let flushQueued = false;
+  // The fitting a sync() asked for and that waits for an idle moment: nobody sees a pad or a stop, so it does not
+  // hold up the step that asked. settled(): do it now, before anything reads it.
+  let job = null;
+  // what visible() found, kept while nothing else runs: to the end of a slice of the reads
+  const seen = new Map(); let kept = false;
+  const known = () => { if (!kept) { kept = true; seen.clear(); queueMicrotask(() => { kept = false; }); } return seen; };
+  const settled = () => { if (job) { const j = job; job = null; j.flush(); } };
+  let framed = null;    // { node, was }: the entity whose focus outline is off, and the inline outline it had
+  let under = new Set(), coveredAt = null, coverQueued = false;   // the text the open card lies on, and where the plate was then
   const api = {
     get current() { return current; },
     get pinned() { return !!current && pinned; },
@@ -77,6 +100,7 @@ export function namer(ctx, { onChange = null, chars = null, pad = 4, minHit = 24
       root = r; st = s;
       root.classList.add('fk-named');
       ctx.on(root, 'pointerover', (e) => {
+        settled();
         if (e.pointerType !== 'mouse' || pinned) return;
         const rec = shownAt(e.target, e);
         if (rec && rec !== current) show(rec, {});
@@ -95,6 +119,7 @@ export function namer(ctx, { onChange = null, chars = null, pad = 4, minHit = 24
         if (rec && rec !== current) show(rec, {}); else if (!rec && current) hide();
       });
       ctx.on(root, 'click', (e) => {
+        settled();
         const rec = shownAt(e.target, e);
         if (!rec) { if (current) hide(); return; }
         if (rec === current && pinned) hide();
@@ -110,6 +135,7 @@ export function namer(ctx, { onChange = null, chars = null, pad = 4, minHit = 24
         if (rec === current && pinned) hide(); else show(rec, { pin: true, say: true });
       });
       ctx.on(root, 'focusin', (e) => {
+        settled();
         const rec = recFrom(e.target);
         if (!rec || (order && tabDir && enter(rec, e))) return;
         if (rec !== current) show(rec, { say: true });
@@ -120,13 +146,15 @@ export function namer(ctx, { onChange = null, chars = null, pad = 4, minHit = 24
       });
       ctx.on(document, 'pointerdown', (e) => { if (current && !(root.contains(e.target) && shownAt(e.target, e))) hide(); });
       ctx.on(document, 'keydown', (e) => { if (e.key === 'Escape' && current) hide(); });
+      // a press anywhere may move the focus here or start the next step
+      for (const type of ['pointerdown', 'keydown']) ctx.on(document, type, settled, { capture: true });
       if (order) {
         // which way a Tab moves the focus, seen before the browser moves it (capture), until it has
         ctx.on(document, 'keydown', (e) => { if (e.key === 'Tab') { tabDir = e.shiftKey ? -1 : 1; setTimeout(() => { tabDir = 0; }, 0); } }, { capture: true });
       }
       return api;
     },
-    reset() { hide(); recs.clear(); pending.length = 0; layer = null; stopStill(); },
+    reset() { hide(); recs.clear(); pending.length = 0; job?.cancel(); job = null; layer = null; stopStill(); },
     add(node, spec) {
       if (!node) return null;
       const id = `n${++seq}`;
@@ -139,28 +167,41 @@ export function namer(ctx, { onChange = null, chars = null, pad = 4, minHit = 24
       recs.set(id, rec);
       nesting(rec);
       pending.push(rec);
-      if (!flushQueued) { flushQueued = true; queueMicrotask(flush); }
+      // (what focusStage draws with this namer it fits right after)
+      if (!flushQueued && !(drawing() && st?.names === api)) { flushQueued = true; queueMicrotask(flush); }
       return rec;
     },
-    show: (x, o) => show(typeof x?.id === 'string' && recs.has(x.id) ? x : recFrom(x), o || {}),
+    show: (x, o) => settled() || show(typeof x?.id === 'string' && recs.has(x.id) ? x : recFrom(x), o || {}),
     hide: () => hide(),
     sync() {
+      job?.cancel();
+      const steps = api.fitting();
+      job = later(() => steps.next().done, { wait: 120 });
+      if (current) settled();   // (the open card may be about something this state hides)
+      return api;
+    },
+    /** what sync() does, in small steps, for focusStage, whose mount gives the page a turn between them */
+    *fitting() {
+      const all = [...recs.values()], firsts = new Set();
+      kept = false;
       flush();
-      const seen = new Set();
-      const all = [...recs.values()];
+      yield 'small';
       // Reads first, writes last, so the browser lays the scene out once. Every box first: a pad is cut
       // by the boxes of the entities round it.
       for (const rec of all) {
-        rec.vis = rec.node.isConnected && visible(rec.node);   // a removed entity never takes its kind's stop
+        rec.vis = rec.node.isConnected && visible(rec.node, known());   // a removed entity never takes its kind's stop
         measure(rec);   // hidden entities too, so a pad depends on the state, not on the path to it
+        yield 'small';
       }
-      const shapes = all.map((rec) => padShape(rec, rec.vis));
+      const shapes = [];
+      for (const rec of all) { shapes.push(padShape(rec, rec.vis)); yield 'small'; }
       for (const rec of all) nesting(rec);
+      yield 'small';
       all.forEach((rec, i) => {
         writePad(rec, shapes[i], true);
-        rec.stop = rec.vis && !rec.gone && !seen.has(rec.kind ?? rec.id);
+        rec.stop = rec.vis && !rec.gone && !firsts.has(rec.kind ?? rec.id);
         if (rec.stop) {
-          seen.add(rec.kind ?? rec.id);
+          firsts.add(rec.kind ?? rec.id);
           attr(rec.node, 'tabindex', '0');
           attr(rec.node, 'role', 'button');
           attr(rec.node, 'aria-label', read(rec.label) || read(rec.name));
@@ -172,8 +213,9 @@ export function namer(ctx, { onChange = null, chars = null, pad = 4, minHit = 24
       // contains is presentational to assistive technology, which would lose the names inside it.
       const stops = all.filter((r) => r.stop);
       for (const rec of stops) if (stops.some((o) => o !== rec && rec.node.contains(o.node))) attr(rec.node, 'role', 'group');
+      job = null;   // (hide() may have the figure ask for more)
       if (current && !shown(current)) hide();
-      return api;
+      if (current) { coveredAt = null; coverSoon(); }   // the state's text may have changed under a still card
     },
     syncAfter(stepper) {
       stopStill();
@@ -284,6 +326,7 @@ export function namer(ctx, { onChange = null, chars = null, pad = 4, minHit = 24
   function hide() {
     const was = current;
     current = null; pinned = false;
+    frame(null); uncover();
     layer?.replaceChildren();
     layer?.removeAttribute('data-fk-for');
     layer?.removeAttribute('data-fk-pinned');
@@ -294,7 +337,13 @@ export function namer(ctx, { onChange = null, chars = null, pad = 4, minHit = 24
     if (!gl) return [];
     return Array.isArray(gl) ? gl : wrapText(gl, n);
   };
-  const spoken = (rec) => [read(rec.name), ...glossOf(rec, 999)].filter(Boolean).join('. ');
+  /** the card as it is read out: the name, then the gloss as running text (its lines are broken by hand to
+   *  fit the card, not where a sentence ends). A line may be parts, [[str, cls, fill], ...], as lines() takes */
+  function spoken(rec) {
+    const str = (L) => (Array.isArray(L) ? L.map((q) => (Array.isArray(q) ? q[0] : q)).join('') : String(L ?? '')).trim();
+    const name = str(read(rec.name)), gloss = glossOf(rec, 999).map(str).filter(Boolean).join(' ');
+    return name && gloss ? `${name}${/[.?!:]$/.test(name) ? '' : '.'} ${gloss}` : name || gloss;
+  }
 
   function draw(rec) {
     if (!layer || !layer.isConnected) layer = g(root, { class: 'fk-card', 'pointer-events': 'none', 'aria-hidden': 'true' });
@@ -307,7 +356,7 @@ export function namer(ctx, { onChange = null, chars = null, pad = 4, minHit = 24
     let cx, cy, rw, rh;
     if (rec.at) { fit(rec); const [x, y, r] = rec.at(); cx = x; cy = y; rw = rh = 2 * r; } else {
       const b = rootBox(rec);
-      if (!b) return;
+      if (!b) { frame(null); uncover(); return; }
       cx = (b.x0 + b.x1) / 2; cy = (b.y0 + b.y1) / 2; rw = b.x1 - b.x0; rh = b.y1 - b.y0;
     }
     const roundish = rec.at || Math.max(rw, rh) / Math.max(1, Math.min(rw, rh)) <= 1.6;
@@ -321,6 +370,7 @@ export function namer(ctx, { onChange = null, chars = null, pad = 4, minHit = 24
       el('rect', { x: x0, y: y0, width: w, height: h, rx: 6, fill: 'none', stroke: ringInk, 'stroke-width': 1.5 }, layer);
       hit = { x0, x1: x0 + w, y0, y1: y0 + h, edge: (px, py) => [clamp(px, x0, x0 + w), clamp(py, y0, y0 + h)] };
     }
+    frame(rec.node);   // the ring stands: it is the focus mark too
     // the card: name over gloss lines on paper, hairline frame
     const n = chars || (V.w * V.s < 600 ? 30 : 38);
     const plate = el('rect', { x: 0, y: 0, width: 10, height: 10, class: 'fk-card-plate', fill: INK.paper, stroke: INK.frame, 'stroke-width': 1 }, layer);
@@ -340,7 +390,7 @@ export function namer(ctx, { onChange = null, chars = null, pad = 4, minHit = 24
     const fits = ([x, y]) => x >= box.x0 && y >= box.y0 && x + w <= box.x1 && y + h <= box.y1;
     // the figure's HTML overlays (the HUD's clock and tags) sit over the stage: keep the card off them,
     // and off the boxes the figure asks for (keepOut)
-    const over = [...overlays(), ...keepBoxes(rec)];
+    const tags = overlays(), keep = keepBoxes(rec), over = [...tags, ...keep];
     const on = ([x, y], o) => x < o.x1 && x + w > o.x0 && y < o.y1 && y + h > o.y0;
     const clear = (c) => !over.some((o) => on(c, o));
     const pull = ([x, y]) => [clamp(x, box.x0, Math.max(box.x0, box.x1 - w)), clamp(y, box.y0, Math.max(box.y0, box.y1 - h))];
@@ -350,12 +400,23 @@ export function namer(ctx, { onChange = null, chars = null, pad = 4, minHit = 24
       // and if that lies on a tag or a keep-out box, the clear place nearest the entity, off its ring
       // if one is: each place round it pulled inside the stage, and that first one slid off what it is on
       spot = pull(cands.find(fits) || cands[0]);
+      const alt = cands.map(pull);
       if (!clear(spot)) {
-        const [sx, sy] = spot, g2 = 4, alt = cands.map(pull);
+        const [sx, sy] = spot, g2 = 4;
         for (const o of over) if (on(spot, o)) alt.push(pull([o.x1 + g2, sy]), pull([o.x0 - g2 - w, sy]), pull([sx, o.y1 + g2]), pull([sx, o.y0 - g2 - h]));
         const onRing = (c) => on(c, hit), far = (c) => Math.hypot(c[0] + w / 2 - mx, c[1] + h / 2 - my);
         const free = alt.filter(clear).sort((a, b) => (onRing(a) - onRing(b)) || (far(a) - far(b)));
         if (free.length) spot = free[0];
+      }
+      // a card on the very thing it names is worse than one on what it was asked to keep off: when it would
+      // hide close to half of the ring, it goes beside the ring, over the least of the keep-out boxes (text
+      // counts a quarter of art, for it steps back whole: cover()), and still off the HTML tags
+      const lap = ([x, y], o) => Math.max(0, Math.min(x + w, o.x1) - Math.max(x, o.x0)) * Math.max(0, Math.min(y + h, o.y1) - Math.max(y, o.y0));
+      const hides = (c) => lap(c, hit) / ((hit.x1 - hit.x0) * (hit.y1 - hit.y0) || 1);
+      if (hides(spot) > 0.45) {
+        const cost = (c) => keep.reduce((n, o) => n + lap(c, o) * (o.text ? 0.25 : 1), 0) + lap(c, hit);
+        const beside = alt.filter((c) => hides(c) < 0.25 && !tags.some((o) => on(c, o))).sort((a, b) => cost(a) - cost(b));
+        if (beside.length) spot = beside[0];
       }
     }
     const [bx, by] = spot;
@@ -365,6 +426,62 @@ export function namer(ctx, { onChange = null, chars = null, pad = 4, minHit = 24
     const px = clamp(mx, bx, bx + w), py = clamp(my, by, by + h);
     const q = hit.edge(px, py);
     if (Math.hypot(q[0] - px, q[1] - py) > 4 && !(px > hit.x0 && px < hit.x1 && py > hit.y0 && py < hit.y1)) el('path', { d: polyD([[px, py], q]), class: 'fk-lead' }, layer);
+    coverSoon();
+  }
+
+  /** the ring is the only frame round `node`: its focus outline is off until the ring goes (null) or moves on */
+  function frame(node) {
+    if (framed?.node === node) return;
+    if (framed) {
+      framed.node.style.outline = framed.was;
+      if (!framed.node.getAttribute('style')) framed.node.removeAttribute('style');
+    }
+    framed = node ? { node, was: node.style.outline } : null;
+    if (node) node.style.outline = 'none';
+  }
+
+  /** look for the text under the card once this task is done: a figure may still move the card in its
+   *  onChange, or after refresh() */
+  function coverSoon() {
+    if (!coverQueued) { coverQueued = true; queueMicrotask(cover); }
+  }
+  /**
+   * Text that the open card lies on is clear while it does, whole: a label (`.fk-label`) with its leaders, a
+   * clock() with its sign, else the <text>; and with it the texts it reads as one with (goesWith()), such as a
+   * number's unit. It counts when the plate and its 2 px margin reach the letters of one of its lines. All
+   * boxes are read before any write.
+   */
+  function cover() {
+    coverQueued = false;
+    const plate = current && layer?.isConnected ? layer.querySelector('.fk-card-plate') : null;
+    if (!plate) { uncover(); return; }
+    const p = plate.getBoundingClientRect(), o = root.getBoundingClientRect(), M = 2;
+    const at = [p.left - o.left, p.top - o.top, p.right - o.left, p.bottom - o.top];
+    if (coveredAt && coveredAt.rec === current && at.every((v, i) => Math.abs(v - coveredAt.at[i]) <= M)) return;
+    coveredAt = { rec: current, at };
+    const meets = (r) => r.left < p.right + M && r.right > p.left - M && r.top < p.bottom + M && r.bottom > p.top - M;
+    const next = new Set(), gone = [], rest = [];
+    const take = (t, rows) => {
+      const whole = t.closest('.fk-label, .fk-clock') || t;
+      if (next.has(whole) || whole.contains(current.node) || !visible(t)) return;   // (never the thing the ring is round)
+      next.add(whole);
+      gone.push(rows);
+      if (whole !== t) for (const q of whole.querySelectorAll('text')) if (q !== t && visible(q)) gone.push(rowsOf(q));
+    };
+    for (const t of root.querySelectorAll('text')) {
+      if (!t.getBoundingClientRect().width || t.closest('.fk-card, .fk-badge')) continue;
+      const rows = rowsOf(t);
+      if (rows.some(meets)) take(t, rows); else rest.push([t, rows]);
+    }
+    // a label written as several texts goes as one: with a text, those that read on from it, and from them (`gone` grows)
+    for (const rows of gone) for (const [t, r] of rest) if (!current.node.contains(t) && r.some((b) => rows.some((a) => goesWith(a, b)))) take(t, r);
+    for (const n of under) if (!next.has(n)) n.classList.remove('fk-under');
+    for (const n of next) if (!under.has(n)) n.classList.add('fk-under');
+    under = next;
+  }
+  function uncover() {
+    for (const n of under) n.classList.remove('fk-under');
+    under = new Set(); coveredAt = null;
   }
 
   /** the boxes (root units, with a 2 px margin) of the HTML the figure lays over its stage: the HUD's
@@ -384,7 +501,7 @@ export function namer(ctx, { onChange = null, chars = null, pad = 4, minHit = 24
     return out;
   }
   /** the boxes (root units, with a 3 px margin) a card keeps off at the figure's request: the namer's
-   *  keepOut and the entity's own */
+   *  keepOut and the entity's own; text: the box is a <text>'s or a label's */
   function keepBoxes(rec) {
     const out = [], m = 3;
     const inv = root.getScreenCTM?.()?.inverse();
@@ -395,14 +512,17 @@ export function namer(ctx, { onChange = null, chars = null, pad = 4, minHit = 24
         if (Array.isArray(k)) b = { x0: k[0], y0: k[1], x1: k[0] + k[2], y1: k[1] + k[3] };
         else if (k instanceof Element) {
           if (!inv || !k.isConnected || !visible(k)) continue;
-          const lb = shownBox(k), s = k.getScreenCTM?.();
+          // a shape or a <text> has no parts to measure: its own box (a text's, to its letters)
+          const tag = k.tagName.toLowerCase(), lb = HOLDS.has(tag) ? shownBox(k) : localBox(k), s = k.getScreenCTM?.();
           if (!lb || !s) continue;
+          if (tag === 'text') { const em = parseFloat(getComputedStyle(k).fontSize) || 0; lb.y += ABOVE * em; lb.height = Math.max(1, lb.height - (ABOVE + BELOW) * em); }
           const mm = inv.multiply(s);
           const pts = [[lb.x, lb.y], [lb.x + lb.width, lb.y], [lb.x, lb.y + lb.height], [lb.x + lb.width, lb.y + lb.height]].map(([x, y]) => [mm.a * x + mm.c * y + mm.e, mm.b * x + mm.d * y + mm.f]);
           b = { x0: Math.min(...pts.map((q) => q[0])), x1: Math.max(...pts.map((q) => q[0])), y0: Math.min(...pts.map((q) => q[1])), y1: Math.max(...pts.map((q) => q[1])) };
         } else if (k.x0 != null) b = k;
         else if (k.width != null) b = { x0: k.x, y0: k.y, x1: k.x + k.width, y1: k.y + k.height };
-        if (b && b.x1 > b.x0 && b.y1 > b.y0) out.push({ x0: b.x0 - m, y0: b.y0 - m, x1: b.x1 + m, y1: b.y1 + m });
+        const words = k instanceof Element && (k.tagName.toLowerCase() === 'text' || k.classList.contains('fk-label'));
+        if (b && b.x1 > b.x0 && b.y1 > b.y0) out.push({ x0: b.x0 - m, y0: b.y0 - m, x1: b.x1 + m, y1: b.y1 + m, text: words });
       }
     }
     return out;
@@ -430,9 +550,9 @@ export function namer(ctx, { onChange = null, chars = null, pad = 4, minHit = 24
   function measure(rec) {
     if (pending.length) flush();
     const b = shownBox(rec.node);
-    // a group with drawn parts, none of which shows now: it answers nothing until one shows again
-    // (a shape named itself has no parts to measure and keeps its own box)
-    rec.gone = !b && !rec.at && rec.node.childElementCount > 0 && (!!rec.hit || !!localBox(rec.node));
+    // a group with nothing in it that shows now (none drawn at this size, or all hidden): it answers nothing
+    // until something does (a shape named itself has no parts to measure and keeps its own box)
+    rec.gone = !b && !rec.at && (HOLDS.has(rec.node.tagName.toLowerCase()) || (rec.node.childElementCount > 0 && !!localBox(rec.node)));
     if (b) { rec.box = b; makePad(rec); }   // an entity named before it was drawn gets its pad at its first fit
     else if (rec.hit) rec.box = null;       // nothing shows: no pad, whatever showed before
     rec.rb = rec.box && !rec.gone ? span(padBox(rec), toRoot(rec)) : null;
@@ -502,13 +622,20 @@ export function namer(ctx, { onChange = null, chars = null, pad = 4, minHit = 24
     const pts = [[b.x, b.y], [b.x + b.width, b.y], [b.x, b.y + b.height], [b.x + b.width, b.y + b.height]].map(([x, y]) => [m.a * x + m.c * y + m.e, m.b * x + m.d * y + m.f]);
     return { x0: Math.min(...pts.map((p) => p[0])), x1: Math.max(...pts.map((p) => p[0])), y0: Math.min(...pts.map((p) => p[1])), y1: Math.max(...pts.map((p) => p[1])) };
   }
-  function visible(node) {
+  /** whether nothing hides a node, up to the root; known: a Map that keeps the answers of one pass of reads */
+  function visible(node, known = null) {
+    const path = []; let ok = true;
     for (let n = node; n && n !== root?.parentNode; n = n.parentNode) {
       if (!(n instanceof Element)) break;
+      const had = known?.get(n);
+      if (had !== undefined) { ok = had; break; }
+      path.push(n);
       const cs = getComputedStyle(n);
-      if (cs.display === 'none' || cs.visibility === 'hidden' || parseFloat(cs.opacity) < 0.05) return false;
+      if (cs.display === 'none' || cs.visibility === 'hidden' || faded(n, cs)) { ok = false; break; }
     }
-    return true;
+    // what is hidden hides all below it; a shown path is shown at every step
+    if (known) for (const n of path) known.set(n, ok);
+    return ok;
   }
   return api;
 }
@@ -541,19 +668,22 @@ function beside(node, B, pad, minHit, others) {
   // every disputed cell whose centre passes `inside`, among those the box x0..x1, y0..y1 touches, is held
   const mark = (x0, y0, x1, y1, inside) => each(x0, y0, x1, y1, (k, gx, gy) => { if (grid[k] === 1 && inside(gx, gy)) { grid[k] = 2; n--; } });
   // how far (x, y) is from the centre of the nearest cell still disputed
-  let openList = null;
+  let openList = null, openX = null, openY = null;
   const nearestOpen = (x, y) => {
-    if (!openList) { openList = []; for (let k = 0; k < grid.length; k++) if (grid[k] === 1) openList.push(k); }
+    if (!openList) {
+      openList = []; for (let k = 0; k < grid.length; k++) if (grid[k] === 1) openList.push(k);
+      openX = Float64Array.from(openList, (k) => B.x + ((k % nx) + 0.5) * cw); openY = Float64Array.from(openList, (k) => B.y + (Math.floor(k / nx) + 0.5) * ch);
+    }
     let best = Infinity, w = 0;
     for (let q = 0; q < openList.length; q++) {
       const k = openList[q];
       if (grid[k] !== 1) continue;
-      openList[w++] = k;
-      const dd = Math.hypot(B.x + ((k % nx) + 0.5) * cw - x, B.y + (Math.floor(k / nx) + 0.5) * ch - y);
+      const dx = openX[q] - x, dy = openY[q] - y, dd = dx * dx + dy * dy;
+      openList[w] = k; openX[w] = openX[q]; openY[w++] = openY[q];
       if (dd < best) best = dd;
     }
     openList.length = w;
-    return best;
+    return Math.sqrt(best);
   };
   const pt = node.ownerSVGElement?.createSVGPoint?.();
   const leaf = (el2, m) => {
@@ -584,7 +714,7 @@ function beside(node, B, pad, minHit, others) {
         // little for the browser's flattening of curves), so while the nearest disputed cell is farther
         // than that from the read one, i cannot hold it and is not read. Every fourth sample first, then
         // every second, then the rest: the cells held are the same as if every sample were read.
-        const kx = stretch(m), step = len / steps, got = new Array(steps + 1);
+        const kx = stretch(m), step = len / steps, got = new Array(steps + 1), far = [];
         const read1 = (i) => {
           const lp = along.at(i, steps), q = to(lp[0], lp[1]), [px, py] = q;
           got[i] = q;
@@ -594,7 +724,11 @@ function beside(node, B, pad, minHit, others) {
           for (let d = 1; d <= steps; d++) {
             const c = i - d >= 0 && got[i - d] ? i - d : i + d <= steps && got[i + d] ? i + d : -1;
             if (c < 0) continue;
-            return ((nearestOpen(got[c][0], got[c][1]) - R - 0.5) / kx - 2) / (step * 1.02) > d;
+            // (as cells are held the nearest open one only gets farther: an older answer that is far enough still holds)
+            const reach = () => ((far[c].d - R - 0.5) / kx - 2) / (step * 1.02) > d;
+            if (far[c] && (reach() || far[c].n === n)) return reach();
+            far[c] = { d: nearestOpen(got[c][0], got[c][1]), n };
+            return reach();
           }
           return false;
         };
@@ -624,7 +758,7 @@ function beside(node, B, pad, minHit, others) {
       if (SKIP.has(tag) || n2.classList.contains('fk-hitpad') || (test && hiddenEl(n2, pv))) continue;
       let m2 = m;
       if (moved(n2, tag)) { const s = n2.getScreenCTM?.(); if (!s) continue; m2 = inv.multiply(s); }
-      if (tag === 'g' || tag === 'a' || tag === 'svg') {
+      if (HOLDS.has(tag)) {
         const t2 = !!n2.querySelector(MAYHIDE);
         if (!walk(n2, t2 ? getComputedStyle(n2).visibility : pv, t2, m2)) return false;
       } else {
@@ -705,11 +839,40 @@ function drawnIn(node) {
 
 // what a hit pad never fits: other pads, and parts that draw nothing themselves
 const SKIP = new Set(['clippath', 'defs', 'mask', 'title', 'desc', 'lineargradient', 'radialgradient', 'pattern', 'symbol', 'style', 'script']);
+// a line of Jost as the browser boxes it, in em: its height, the room above the capitals and below the descenders,
+// and its baseline from the top
+const LINE = 1.445, ABOVE = 0.29, BELOW = 0.2, BASE = 1.07;
+/** the lines of a <text> on the screen, each cut to its letters: { left, top, right, bottom, em, base }, em its type
+ *  size, base its baseline; a turned text is one box, uncut, with em 0 */
+function rowsOf(t) {
+  const m = t.getScreenCTM?.(), turned = m && Math.abs(m.b) > 0.02 * Math.abs(m.a);
+  const bare = [...t.childNodes].some((c) => c.nodeType === 3 && c.data.trim());   // letters outside any tspan
+  const spans = bare || turned ? [] : [...t.querySelectorAll('tspan')].filter((s) => !s.firstElementChild && s.textContent.trim());
+  return (spans.length ? spans : [t]).map((s) => {
+    const r = s.getBoundingClientRect(), em = turned ? 0 : r.height / LINE;
+    return { left: r.left, top: r.top + ABOVE * em, right: r.right, bottom: r.bottom - BELOW * em, em, base: r.top + BASE * em };
+  }).filter((r) => r.right > r.left);
+}
+/** whether line b goes when line a does, because the two read as one: side by side, at most 0.6 em of the larger
+ *  type apart (the letters on a row of drawn tiles stand wider); or one under the other, on the same left edge,
+ *  middle or right edge, as close as lines of the lower one's type are set, a little looser under larger type. A
+ *  line over one in smaller type stays: a name without its gloss still stands, a gloss without its name does not */
+function goesWith(a, b) {
+  if (!a.em || !b.em) return false;
+  if (Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 0.5 * Math.min(a.em, b.em)) return Math.max(a.left, b.left) - Math.min(a.right, b.right) < 0.6 * Math.max(a.em, b.em);
+  const [up, low] = a.base < b.base ? [a, b] : [b, a], head = up.em > low.em + 0.5;
+  if (head && up === b) return false;
+  return low.base - up.base < (head ? 1.65 : 1.4) * low.em && [a.left - b.left, a.right - b.right, (a.left + a.right - b.left - b.right) / 2].some((d) => Math.abs(d) < 2);
+}
+const HOLDS = new Set(['g', 'a', 'svg']);   // the elements a shown box is measured part by part in
+/** whether a part is drawn clear (opacity under 0.05). One that is clear only because the open card lies on
+ *  it (fk-under) counts as shown, so that a card changes neither the box nor the stop of what it covers */
+const faded = (n, cs) => parseFloat(n.classList.contains('fk-under') ? n.style.opacity || n.getAttribute('opacity') || 1 : cs.opacity) < 0.05;
 const MAYHIDE = '[style], [opacity], [display], [visibility], .fk-hitpad';
 /** a part hidden in its own right (not by an ancestor of the entity: a hidden entity still gets a fit) */
 function hiddenEl(n, parentVis) {
   const cs = getComputedStyle(n);
-  if (cs.display === 'none' || parseFloat(cs.opacity) < 0.05) return true;
+  if (cs.display === 'none' || faded(n, cs)) return true;
   return cs.visibility === 'hidden' && (parentVis !== 'hidden' || n.style.visibility === 'hidden' || n.getAttribute('visibility') === 'hidden');
 }
 /**
@@ -739,7 +902,7 @@ function shownBox(node) {
     for (const c of n.children) {
       const tag = c.tagName.toLowerCase();
       if (SKIP.has(tag) || c.classList.contains('fk-hitpad') || hiddenEl(c, pv)) continue;
-      if (tag === 'g' || tag === 'a' || tag === 'svg') { if (c.querySelector(MAYHIDE)) walk(c, getComputedStyle(c).visibility); else add(c); } else add(c);
+      if (HOLDS.has(tag)) { if (c.querySelector(MAYHIDE)) walk(c, getComputedStyle(c).visibility); else add(c); } else add(c);
     }
   };
   walk(node, getComputedStyle(node).visibility);

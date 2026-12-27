@@ -1,9 +1,10 @@
 // ch05-whole-team · Figure 5.5 "One infection, start to finish", on the Focus kit (assets/js/focus/).
 //
 // Part I's recap: one airway virus infection in place and time. One route map in every state: the
-// airway (lumen, lining, tissue) on the left; its lymph vessel, drawn along its length from a blind
-// start in the tissue, to the lymph node; the node's efferent lymph joining the blood, which runs back
-// under everything to the airway.
+// airway, cut across (its lumen, its ciliated lining on a basement membrane, the connective tissue under
+// it), on the left; its lymph vessel, drawn along its length from a blind start in the tissue, to the
+// lymph node, whose T-cell zone is packed with resting T cells; the node's efferent lymph joining the
+// blood, which runs back under everything to the airway.
 // Tablets and phones stack the map: the airway on top, the lymph down the right to the node, the blood
 // up the left. Each player enters at its step and stays, pale, where it last was (the value rule).
 //   1 hour 0      virions in the lumen; one lining cell infected
@@ -13,27 +14,32 @@
 //                 has killed; the dendritic cell, mature, rides the lymph; free virus drains to a follicle
 //   4 days 2–5    one helper and one killer docked on the dendritic cell (ring + "+"); "licensed"; a
 //                 second helper of the clone gives the virus-bound B cell "help"
-//   5 days 4–7    the clones ("thousands of copies"); plasma cells; killers leave by the efferent lymph
+//   5 days 4–7    the clones, some cells dividing ("thousands of copies"); plasma cells; killers leave by
+//                 the efferent lymph
 //   6 a week      killers in the airway pass a healthy cell and dock on an infected one; antibodies coat
 //                 free virus; a macrophage takes a coated virion by the antibodies' tails
-//   7 weeks 2–3   most expanded T cells die (apoptotic fragments); the airway nearly cleared (no free
-//                 virus, fresh lining cells); a killer on one of the last infected cells, its PD-1 bound
-//                 by PD-L1: "−"
+//   7 weeks 2–3   most expanded T cells die by apoptosis; the airway nearly cleared (no free virus, fresh
+//                 lining cells); a killer on one of the last infected cells, its PD-1 bound by PD-L1: "−"
 //   8 later       memory T and B cells; a long-lived plasma cell in the bone marrow; steady antibodies
-// Under the map, the "Who's working" ribbon: five equal zones of stretched time, three overlapping
+// The immune cells meet the lining from below, where its MHC class I stands: at the feet of its cells,
+// through openings in the basement membrane that are drawn only while one is at work there.
+// Under the map the "Who's working" ribbon: a stretched time axis (five equal zones), three overlapping,
 // illustrative bands named on the bands, and a playhead. "Show molecular contacts" adds one loupe at
 // nm scale in steps 4, 6 and 7. Hover, tap or keyboard names any cell (F.namer); after step 8 a tapped
+// cell also opens the "Who did what" card under the stage, with a link to the chapter that introduced
 // it. Tab starts at the step's subject. Captions are the draft's steps (content/drafts/05-t-cells.md).
 // Nothing moves on its own; steps are spring-eased tweens on the stepper's timeline, and reduced motion
 // lands on end states.
 //
 // The players are actors: a wrapper the steps move, holding one look per (state, emphasis) the plan
-// gives it, cross-faded between steps. PLAN below is the whole story, one column per state.
+// gives it, cross-faded between steps. PLAN below is the whole story, one column per state. Cells in
+// contact are drawn by the kit's dock(), at the place where they meet; a look drawn away from its
+// actor's home is shifted back to it (shifted()), so that the plan's spots stay the only positions.
 //
-// From the kit: vesselAlong (a vessel along its length, on a spline()) and ifn1 (type I interferon's
-// sign). Parts the kit lacks are drawn below with its grammar: cd40Pair (CD40L–CD40 at nm scale),
-// blindEnd (the lymph's closed start), boneMarrow (a marrow pocket), wordChip (a word on a pill with
-// its signal chip) and ribbon (the "Who's working" bands).
+// Drawn here with the kit's parts: airwayCell (a ciliated liningCell with what a step asks of it),
+// coatedVirus (a virion in antibodies), zoneCrowd (the T-cell zone's resting cells, as ground), redCells (in the
+// blood), signWord (a word beside its signal chip), ribbon (the "Who's working" bands) and realSizes (what is drawn out
+// of proportion, with its true size).
 import * as F from '../focus/index.js';
 
 const ID = 'ch05-whole-team';
@@ -45,7 +51,7 @@ const fx = F.fx;
 const HUD = ['Hour 0', 'Hours', 'Days 1–3', 'Days 2–5', 'Days 4–7', 'About a week in', 'Weeks 2–3', 'Months to years'];
 const FACTS = {
   0: 'Inside cells: out of antibodies’ reach',
-  6: 'No virus, no signal: most expanded T cells die',
+  6: 'As the virus disappears, most expanded T cells die',
   7: 'Same virus again: a response within days',
 };
 const CLOSING = '<b>Swap the virus for a tumor</b> and the same sequence must run, usually without step 2’s alarm. <a href="07-escape.html">Chapter 7</a> calls it the cancer-immunity cycle.';
@@ -82,9 +88,12 @@ const LINING_GLOSS = {
   i: 'Infected: the virus copies itself inside, and viral peptides show on its MHC class I.',
   ic: 'Infected: the virus copies itself inside.',
   if: 'Infected: the virus copies itself inside.',
+  ik: 'Infected: the virus copies itself inside, and viral peptides show on its MHC class I.',
   nk: 'Infected, with less MHC class I and stress signals: what an NK cell reads.',
   a: 'Dying by apoptosis: shrunken, its nucleus broken up. Macrophages clear the pieces.',
   af: 'Killed by an NK cell: dying by apoptosis.',
+  ac: 'Killed by an NK cell: dying by apoptosis.',
+  at: 'Killed by a killer T cell: dying by apoptosis.',
   pl: 'Infected, and interferon-gamma from the attack made it display PD-L1, which brakes T cells.',
 };
 
@@ -102,6 +111,9 @@ const ZONES2 = [['Hours'], ['Days'], ['About', 'a week'], ['Weeks'], ['Months–
 // the playhead per state (0 = before step 1); band labels sit in the gaps between these
 const STEP_U = [0, 0.12, 0.55, 1.35, 1.72, 2.15, 2.5, 3.3, 4.5];
 const ACTIVE = [[], ['innate'], ['innate'], ['innate'], ['innate', 't'], ['innate', 't', 'ab'], ['innate', 't', 'ab'], ['t', 'ab'], ['t', 'ab']];
+// on a phone the T cells' name has little room between the playheads of steps 6 and 7: it stands this far off its place, away
+// from the one on show (px)
+const T_NAME_DX = { 6: 6, 7: -6 };
 const bandAt = (pts, u) => {
   for (let i = 1; i < pts.length; i++) {
     if (u <= pts[i][0]) { const [a, b] = [pts[i - 1], pts[i]]; const k = (u - a[0]) / (b[0] - a[0]); const s = k * k * (3 - 2 * k); return a[1] + (b[1] - a[1]) * s; }
@@ -110,109 +122,136 @@ const bandAt = (pts, u) => {
 };
 
 // ================================================================== layouts (1 unit = 1 px)
-const LAYOUTS = { desktop: { w: 1152, h: 756 }, tablet: { w: 600, h: 884 }, compact: { w: 328, h: 838 } };
+const LAYOUTS = { desktop: { w: 1152, h: 786 }, tablet: { w: 600, h: 884 }, compact: { w: 328, h: 838 } };
 
-/** each layout's places, its players' spots in the tissue, and where its labels sit */
+/**
+ * Each layout's places, its players' spots, and the sizes of what it draws.
+ *   air      the airway: the lining's walls (six x for the five named cells c0..c4), its end cells e0, e1 (cut by the
+ *            section's edge or the plate's), its free faces (top) and feet (foot), and the section's cut edge: on the
+ *            wide map its right side, on the stacked ones its foot
+ *   virAt    the virions' places in the lumen (f1in: where f1 comes in, clear of the virions entering cells)
+ *   ifn      the interferons; cyto: the arcs [from, to, how many] in which a macrophage's (m) and a dendritic
+ *            cell's (d) cytokines drift off
+ *   lymph    the lymph vessel's course, wide enough for the dendritic cell that rides in it at t = dc; v: the two
+ *            virions carried with it, each its t and px off the middle
+ *   blood    the vessel's course, from the node back to the airway (where it stands, cut across level with the node's lower
+ *            rim, clear of the strip of sizes). What rides in it (rbc, bloodAt) is placed by x, or
+ *            by y where the vessel stands (along: 0 | 1); red: a red cell's radius;
+ *            bloodAt.ab: the antibodies that names point at, abSpan: the stretch the rest are strewn over
+ *   loupe    s px per nm; fT the upper cell's outer face; cols the pairs' places; rival CTLA-4's; cone its lines
+ *            (drawLoupes)
+ *   R        the players' radii; copies: how many the clones' crowd shows
+ *   pin      the peptide pins (len, r) and the receptors that meet them (tcr, cup); yBlood: the size of an antibody in the blood
+ *   tis      spots in the tissue; cupDeg: the side on which the macrophage takes its coated virion
+ *   nodeAt   spots in the node, in shares of its radii (dcOld: where the dendritic cell has withdrawn to in step 5);
+ *            res: the resting T cells named one by one; bays: the boxes in the T-cell zone where names stand, by when
+ *            they do (names: steps 3, 4 and 8; help: step 4; lens4, lens7: with that step's loupe open)
+ *   dcLie    the dendritic cell whose processes lie along the lymph vessel: its seed, how many it has
+ *   dcSeed   the dendritic cell whose notches face h1Deg and k0Deg, where the helper and the killer dock; h2Deg: the
+ *            side of the B cell its helper docks on; preyDeg: the side that holds its virion
+ *   skip     players this layout has no room for
+ *   sizes    the strip of true sizes: at the foot of the wide map, under the node of the stacked ones, where it gives way to
+ *            the names of steps 4, 5, 7 and 8
+ *   kPath    the immune cells' ways through the tissue, clear of what stands there: where the killers k1, k2 and k3
+ *            leave the blood, the points each passes, and how far k1 dips on its way to its second cell
+ */
 function geom(name) {
   if (name === 'desktop') {
-    const xs = [76, 158, 240, 322, 404];
     return {
       name, wide: true,
-      air: { x0: 24, x1: 456, lum: [60, 194], y: 194, r: 33, xs, tis: [194, 568] },
-      lumAt: { l2: [0.22, 0.5], l3: [0.76, 0.42], f1: [0.48, 0.38], f2: [0.2, 0.55], f3: [0.8, 0.5] },
+      air: { walls: [56, 138, 220, 302, 384, 466], ends: [[-26, 56]], top: 152, foot: 246, cut: [[474, -20], [481, 60], [468, 150], [471, 246], [488, 322], [475, 404], [490, 486], [480, 606]] },
+      virAt: { l2: [70, 104], l3: [398, 98], f1: [160, 88], f1in: [160, 88], f2: [66, 106], f3: [430, 98] },
+      ifn: [[132, 288], [214, 300], [300, 286], [386, 302], [452, 282]],
+      cyto: { m: [[-196, -62, 6], [-14, 34, 3]], d: [[150, 192, 2], [-112, 34, 5]] },
       // the lymph begins as a blind-ended capillary in the tissue, beside the dendritic cell
-      lymph: { from: [[384, 328], [470, 306], [570, 282], [670, 266], [750, 260]], w: 28, toDeg: -166, valves: [0.36, 0.74] },
-      node: { cx: 962, cy: 312, rx: 166, ry: 212, hilum: 78, follicles: [-150, -110, -70], fr: 0.2 },
-      blood: { ctrl: [[1134, 588], [600, 588], [20, 588]], w: 40, rbc: [0.04, 0.16, 0.27, 0.38, 0.47, 0.58, 0.7, 0.8, 0.91] },
-      effW: 22,
-      marrow: { x: 520, y: 420, w: 264, h: 126 },
-      ribbon: { x: 24, y: 626, w: 1104, h: 122, narrow: false },
-      loupe: { 4: { cx: 626, cy: 424, r: 156, s: 4.6, fT: -48.5, cols: [-84, -2, 80], capT: 40 }, 6: { cx: 630, cy: 428, r: 148, s: 5.2 }, 7: { cx: 630, cy: 428, r: 148, s: 5.2, cols: [-50, 50] } },
-      cellR: { mac: 32, dc: 19, dcN: 26, nk: 21, t: 18, tN: 17, mem: 15, b: 16, plasma: 18, clone: 9.5, res: 11, vir: 8 },
-      tis: { mac: [116, 440], dcT: [326, 348], t1: [300, 292], t2: [164, 396], nkAfter: [250, 474], k1Mem: [262, 296], k2Pass: [98, 253], k3Up: [340, 492], mt2: [168, 316], dc2: [336, 488] },
-      res: [[-0.52, 0.5, 'cd8'], [0.6, 0.12, 'cd4'], [-0.1, 0.78, 'cd8'], [0.62, 0.5, 'cd8'], [-0.7, -0.12, 'cd4'], [0.1, -0.5, 'cd8'], [-0.36, -0.46, 'cd4']],
-      nodeAt: { dcN: [-0.24, -0.06], h1Rest: [-0.62, 0.22], k0Rest: [0.56, -0.32], clone: [0.18, 0.4], p1: [-0.34, 0.76], p2: [0.56, 0.68] },
-      bloodAt: { k2: 0.3, k3: 0.5, nk: 0.76, ab: [0.2, 0.34, 0.6, 0.72, 0.86] },
+      lymph: { from: [[410, 428], [482, 404], [566, 358], [660, 308], [744, 276]], w: 52, toDeg: -164, valves: [0.32, 0.75], flaps: [0.125, 0.24], dc: 0.52, v: [[0.7, 0], [0.23, 0]] },
+      node: { cx: 962, cy: 314, rx: 172, ry: 214, hilum: 78, follicles: [-152, -110, -68], fr: 0.215 },
+      blood: { pts: [[1160, 590], [900, 586], [600, 591], [300, 586], [-8, 589]], w: 44, along: 0, rbc: [44, 164, 206, 338, 384, 508, 612, 716, 752, 878, 1024, 1086], red: 13 },
+      effW: 30,
+      marrow: { x: 512, y: 430, w: 286, h: 128, sinusoid: 'right', rim: 11 }, lp: [564, 494],
+      ribbon: { x: 24, y: 626, w: 1104, h: 122, narrow: false }, clock: [18, 34],
+      sizes: { caps: [24, 772], y: 768, at: [172, 372, 578, 790] },
+      loupe: { 4: { cx: 630, cy: 405, r: 160, s: 4.6, fT: -48.5, cols: [-86, -7, 79], rival: 39, capT: 42, cone: [[-128, -42], [118, 22]] }, 6: { cx: 640, cy: 404, r: 146, s: 5.2, fT: -38.7, cone: [[-8, -148], [22, -165]] }, 7: { cx: 640, cy: 410, r: 146, s: 5.2, fT: -38.7, cols: [-46, 54], cone: [[36, -130], [60, -152]] } },
+      R: { mac: 42, dc: 31, dcL: 21.6, dcN: 46, nk: 29, t: 25, tN: 25, mem: 18, b: 23, plasma: 23, lp: 29, clone: 10.8, res: 10, crowd: 6, vir: 10.5, tBlood: 15, eff: 13 }, copies: 25,
+      pin: { len: 6.5, r: 3.7, tcr: 7.5, cup: 4.5 }, yBlood: 4.6,
+      tis: { mac: [104, 432], dcT: [332, 390], t1: [294, 360], t2: [148, 395], nkAfter: [230, 514], k1Mem: [312, 322], k3Up: [368, 502], mt2: [186, 308], dc2: [372, 502] }, cupDeg: -10,
+      res: [[-0.62, 0.42, 'cd8'], [0.8, -0.26, 'cd4'], [0.34, -0.3, 'cd8'], [0.74, 0.2, 'cd8'], [-0.7, -0.08, 'cd4'], [0.16, -0.56, 'cd8'], [0.64, -0.37, 'cd4']],
+      nodeAt: { dcN: [-0.13, 0.08], h1Rest: [-0.58, 0.2], k0Rest: [0.46, 0.02], clone: [0.25, 0.42], p1: [-0.5, 0.57], p2: [-0.3, 0.78] }, dcOld: [-0.37, -0.09], bays: { names: [[846, 412, 948, 466], [958, 434, 1050, 472]], help: [[1000, 210, 1048, 224]], lens4: [[1020, 284, 1112, 328]], lens7: [[884, 280, 1062, 306]] },
+      dcSeed: 16, dcLie: [58, 5], h1Deg: -163, k0Deg: 53, h2Deg: 58, preyDeg: -166, bOff: [6, 7],
+      bloodAt: { k2: 804, k3: 556, nk: 300, ab: [656, 952], abSpan: [10, 1140] },
+      kPath: { leave: [296, 176, 380], nk: [[272, 500], [292, 380]], k1: [[299, 500], [278, 380]], k2: [[172, 500], [222, 430], [214, 350], [152, 312]], dip: 14 },
     };
   }
-  // phones (and, stretched, tablets): the airway on top, the lymph down the right to the node, the
-  // blood up the left back to the airway, the bone marrow under the node
-  const C = {
-    name: 'compact', wide: false,
-    air: { x0: 0, x1: 328, lum: [62, 184], y: 184, r: 24, xs: [38, 101, 164, 227, 290], tis: [184, 380] },
-    lumAt: { l2: [0.22, 0.5], l3: [0.76, 0.42], f1: [0.4, 0.66], f2: [0.12, 0.64], f3: [0.9, 0.7] },
-    lymph: { from: [[304, 318], [308, 362], [298, 404]], w: 18, toDeg: -40, valves: [0.45] },
-    node: { cx: 186, cy: 524, rx: 122, ry: 118, hilum: 166, follicles: [-128, -90, -52], fr: 0.25 },
-    blood: { ctrl: [[22, 728], [22, 552], [22, 322]], w: 24, rbc: [0.06, 0.24, 0.42, 0.6, 0.78, 0.93] },
-    effW: 14,
-    marrow: { x: 42, y: 650, w: 270, h: 72 },
-    ribbon: { x: 12, y: 728, w: 304, h: 102, narrow: true },
-    loupe: { 4: { cx: 164, cy: 250, r: 152, s: 3.8, fT: -43, cols: [-79, -3, 80] }, 6: { cx: 186, cy: 524, r: 118, s: 4.0, yT: 0.34 }, 7: { cx: 180, cy: 550, r: 140, s: 4.0, fT: -54.2, cols: [-46, 46] } },
-    cellR: { mac: 24, dc: 14, dcN: 20, nk: 17, t: 14, tN: 13, mem: 12, b: 13, plasma: 14, clone: 7.5, res: 9, vir: 6.5 },
-    tis: { mac: [104, 328], dcT: [250, 330], t1: [210, 312], t2: [172, 334], nkAfter: [204, 232], k1Mem: [258, 244], k2Pass: [62, 230], k3Up: [160, 352], mt2: [120, 232], dc2: [236, 352] },
-    skip: ['k3'],
-    res: [[0.62, -0.06, 'cd4']],
-    nodeAt: { dcN: [0, -0.1], h1Rest: [-0.6, 0.3], k0Rest: [0.56, -0.3], clone: [0.3, 0.26], p1: [-0.42, 0.62], p2: [0.68, 0.58] },
-    bloodAt: { k2: 0.36, k3: 0.62, nk: 0.97, ab: [0.12, 0.3, 0.5, 0.7, 0.86] },
-  };
-  if (name === 'compact') return C;
-  // the tablet keeps its own map (the phone's earlier one), stretched; its band under the node is
-  // tightened like the phone's
-  return stretch({
-    ...C,
-    air: { ...C.air, tis: [184, 386] },
-    lymph: { ...C.lymph, from: [[304, 318], [308, 364], [296, 414]] },
-    node: { ...C.node, cy: 530, ry: 118 },
-    blood: { ...C.blood, ctrl: [[22, 742], [22, 560], [22, 322]] },
-    nodeAt: { ...C.nodeAt, dcN: [-0.3, -0.12] },
-  }, 600 / 328, 1.04, 1.3);
-}
-/** the tablet layout: the phone's, wider and a little taller, its cells larger; two more lining cells
- *  (e0, e1) close the epithelium at the ends */
-function stretch(C, sx, sy, sr) {
-  const X = (x) => x * sx, Y = (y) => y * sy, P = ([x, y]) => [X(x), Y(y)];
-  const A = C.air;
-  const xs = [129, 215, 300, 386, 472];
+  if (name === 'tablet') {
+    return {
+      name, wide: false,
+      air: { walls: [85, 171, 257, 343, 429, 515], ends: [[-1, 85], [515, 601]], top: 160, foot: 252, cut: [[624, 420], [520, 428], [400, 418], [270, 430], [140, 420], [-24, 428]] },
+      virAt: { l2: [150, 112], l3: [450, 108], f1: [208, 112], f1in: [96, 114], f2: [70, 116], f3: [560, 110] },
+      ifn: [[176, 292], [262, 304], [346, 290], [430, 304], [512, 292]],
+      cyto: { m: [[-158, -66, 5]], d: [[-128, 30, 5]] },
+      lymph: { from: [[556, 356], [566, 398], [544, 446]], w: 46, toDeg: -40, valves: [0.43], flaps: [0.17], dc: 0.31, v: [[0.7, 4], [0.86, -4]] },
+      node: { cx: 340, cy: 572, rx: 206, ry: 130, hilum: 166, follicles: [-134, -92, -36], fr: 0.26 },
+      blood: { pts: [[44, 704], [44, 664], [48, 560], [43, 430], [46, 336]], w: 34, along: 1, rbc: [354, 404, 448, 510, 558, 590, 676], red: 11 },
+      effW: 24,
+      marrow: { x: 74, y: 700, w: 170, h: 72, sinusoid: false, rim: 9 }, lp: [159, 739],
+      ribbon: { x: 16, y: 776, w: 568, h: 100, narrow: true }, clock: [16, 30],
+      sizes: { caps: [16, 742], y: 738, at: [140, 260, 376, 496], under: true },
+      loupe: { 4: { cx: 318, cy: 254, r: 160, s: 4.6, fT: -48.5, cols: [-86, -7, 79], rival: 39, cone: [[-160, 118], [-40, 70]] }, 6: { cx: 372, cy: 580, r: 136, s: 4.6, fT: -41.2, cone: [[72, -100], [20, -76]] }, 7: { cx: 340, cy: 592, r: 150, s: 4.6, fT: -57, cols: [-46, 54], cone: [[165, -125], [105, -55]] } },
+      R: { mac: 38, dc: 27, dcL: 17.6, dcN: 37, nk: 27, t: 24, tN: 23, mem: 16, b: 21, plasma: 21, lp: 24, clone: 10, res: 9.6, crowd: 5.6, vir: 10, tBlood: 13.5, eff: 11.5 }, copies: 23,
+      pin: { len: 6.2, r: 3.5, tcr: 7, cup: 4.3 }, yBlood: 4.4,
+      tis: { mac: [120, 380], dcT: [468, 366], t1: [432, 346], t2: [160, 356], nkAfter: [408, 384], k1Mem: [470, 318], k3Up: [470, 372], mt2: [196, 316], dc2: [490, 380] }, cupDeg: -28,
+      res: [[0.78, 0.2, 'cd4'], [-0.36, -0.44, 'cd8'], [0.66, -0.14, 'cd8'], [0.24, 0.72, 'cd4']],
+      nodeAt: { dcN: [0.12, 0.19], h1Rest: [-0.6, 0.24], k0Rest: [0.42, -0.2], clone: [0.44, 0.14], p1: [-0.46, 0.52], p2: [-0.16, 0.76] }, dcOld: [-0.52, -0.1], bays: { names: [[174, 548, 292, 604], [208, 614, 308, 664]] },
+      dcSeed: 16, dcLie: [49, 4], h1Deg: -163, k0Deg: 53, h2Deg: 60, preyDeg: -166, bOff: [2, 2],
+      skip: ['f2'],
+      bloodAt: { k2: 640, k3: 480, nk: 350, ab: [532], abSpan: [344, 696] },
+      kPath: { leave: [344, 344, 344], nk: [[64, 318], [200, 322], [330, 318]], k1: [[62, 318], [170, 330], [262, 326]], k2: [[60, 316], [96, 300]], k3: [[62, 318], [210, 326], [424, 318]], dip: 14 },
+    };
+  }
+  // phones: the airway on top, the lymph down the right to the node, the blood up the left back to the
+  // airway, the bone marrow under the node
   return {
-    ...C, name: 'tablet', sx, sy,
-    air: { x0: 0, x1: 600, lum: A.lum.map(Y), y: Y(A.y), r: 34, xs, tis: A.tis.map(Y), edge: [43, 558] },
-    lymph: { ...C.lymph, from: C.lymph.from.map(([x, y]) => [x * sx * 0.995 - (x > 300 ? 0 : 0), Y(y)]), w: 24 },
-    node: { ...C.node, cx: X(C.node.cx), cy: Y(C.node.cy), rx: C.node.rx * sx * 0.9, ry: C.node.ry * sy * 1.06 },
-    blood: { ...C.blood, ctrl: C.blood.ctrl.map(([x, y]) => [x + 8, Y(y)]), w: 30 },
-    effW: 18,
-    marrow: { x: 62, y: 692, w: 170, h: 78 },
-    ribbon: { x: 16, y: 776, w: 568, h: 100, narrow: true },
-    loupe: { 4: { cx: 308, cy: Y(256), r: 162, s: 4.6, fT: -48.5, cols: [-84, -2, 80] }, 6: { cx: X(C.node.cx), cy: Y(C.node.cy), r: 136, s: 4.6, yT: 0.34 }, 7: { cx: X(C.node.cx), cy: 574, r: 150, s: 4.6, fT: -57, cols: [-50, 50] } },
-    cellR: Object.fromEntries(Object.entries(C.cellR).map(([k, v]) => [k, k === 'vir' ? 8 : Math.round(v * sr * 10) / 10])),
-    tis: { mac: [130, 360], dcT: [460, 350], t1: [410, 330], t2: [200, 330], nkAfter: [530, 372], k1Mem: [472, 262], k2Pass: [150, 252], k3Up: [420, 376], mt2: [215, 252], dc2: [430, 372] },
-    skip: [],
-    res: [[-0.86, 0.0, 'cd8'], [0.86, 0.06, 'cd4'], [-0.3, 0.86, 'cd8']],
+    name: 'compact', wide: false,
+    air: { walls: [14, 74, 134, 194, 254, 314], ends: [[-46, 14], [314, 374]], top: 138, foot: 204, cut: [[350, 368], [286, 375], [214, 365], [140, 376], [60, 366], [-22, 374]] },
+    virAt: { l2: [74, 104], l3: [268, 100], f1: [122, 108], f1in: [52, 100], f2: [40, 104], f3: [294, 108] },
+    ifn: [[104, 230], [150, 238], [198, 229], [246, 238]],
+    cyto: { m: [[16, 40, 1], [146, 214, 4]], d: [[-8, 46, 4], [150, 178, 1]] },
+    lymph: { from: [[290, 327], [298, 362], [291, 398]], w: 36, toDeg: -38, valves: [0.45], flaps: [0.167], dc: 0.295, v: [[0.72, 5], [0.87, -5]] },
+    node: { cx: 188, cy: 517, rx: 124, ry: 113, hilum: 166, follicles: [-134, -92], fr: 0.27 },
+    blood: { pts: [[21, 628], [21, 602], [24, 540], [20, 430], [22, 334]], w: 24, along: 1, rbc: [386, 436, 464, 526, 562], red: 8.2 },
+    effW: 17,
+    marrow: { x: 107, y: 645, w: 216, h: 82, sinusoid: false, rim: 8 }, lp: [137, 688],
+    ribbon: { x: 12, y: 733, w: 304, h: 100, narrow: true }, clock: [12, 26],
+    sizes: { caps: [12, 652], y: 674, at: [44, 124, 204, 284], stacked: true },
+    loupe: { 4: { cx: 164, cy: 240, r: 152, s: 3.8, fT: -43, cols: [-84, -6, 80], rival: 38, cone: [[-150, 112], [-50, 84]] }, 6: { cx: 188, cy: 588, r: 122, s: 4.0, fT: -35.7, cone: [[15, -78], [-12, -22]] }, 7: { cx: 182, cy: 580, r: 136, s: 4.0, fT: -54.2, cols: [-42, 50], cone: [[165, -100], [190, -145]] } },
+    R: { mac: 27, dc: 20, dcL: 13.2, dcN: 28, nk: 20, t: 18, tN: 17.5, mem: 13.5, b: 17, plasma: 17, lp: 20, clone: 7.8, res: 8, crowd: 4.4, vir: 8, tBlood: 9.6, eff: 8.4 }, copies: 22,
+    pin: { len: 5, r: 2.9, tcr: 5.6, cup: 3.5 }, yBlood: 3.9,
+    tis: { mac: [100, 338], dcT: [205, 336], t1: [178, 311], t2: [138, 322], nkAfter: [240, 240], nkLate: [210, 246], k1Mem: [284, 246], k3Up: [160, 352], mt2: [118, 246], dc2: [232, 342] }, cupDeg: -38,
+    skip: ['k3', 'f2'],
+    res: [[0.76, -0.14, 'cd4']],
+    nodeAt: { dcN: [-0.18, 0.12], h1Rest: [-0.54, 0.34], k0Rest: [0.4, -0.2], clone: [0.46, 0.28], p1: [-0.5, 0.56], p2: [-0.18, 0.74] }, dcOld: [-0.46, -0.16], bays: { names: [[80, 484, 206, 540]], help: [[222, 461, 276, 476]] },
+    dcSeed: 16, dcLie: [49, 4], h1Deg: -163, k0Deg: 53, h2Deg: 128, preyDeg: 4, bOff: [2, 2],
+    bloodAt: { k2: 587, k3: 480, nk: 345, ab: [410, 612], abSpan: [342, 620] },
+    kPath: { leave: [340, 340, 340], nk: [[50, 298], [130, 282]], k1: [[50, 300], [110, 286], [150, 266]], k2: [[36, 284]], dip: 46 },
   };
 }
 
 /** named spots, from the places just drawn (N: the node, V: the vessels) */
 function spots(G, N, V) {
-  const A = G.air, R = G.cellR, xs = A.xs;
-  const lum = (u, v) => [A.x0 + u * (A.x1 - A.x0), A.lum[0] + v * (A.y - A.r - A.lum[0])];
-  const apex = (i) => [xs[i], A.y - A.r - R.vir * 0.4];
-  const under = (i, d) => [xs[i], A.y + A.r + d];
+  const A = G.air, R = G.R, xs = A.xs;
   const nd = ([u, v]) => [N.cx + u * N.rx, N.cy + v * N.ry];
   const at = (c, t) => c.at(t).slice(0, 2);
-  const f1 = N.follicles[1];
-  const S = { lum, apex, under, ...G.tis };
-  S.nk = under(3, R.nk + 1);
-  S.k1Dock = under(2, R.t + 1);
-  S.k1Brake = under(4, R.t + 6);
+  const S = { apex: (i) => [xs[i], A.top - R.vir * 1.9], ...G.virAt, ...G.tis };
   for (const [k, uv] of Object.entries(G.nodeAt)) S[k] = nd(uv);
-  S.b0 = [f1.x, f1.y];
-  S.bCopy = [f1.x + f1.r * 0.62, f1.y + f1.r * 0.3];
-  S.b0Act = [f1.x - f1.r * 0.34, f1.y - f1.r * 0.12];
-  S.lp = [G.marrow.x + G.marrow.w * (G.name === 'tablet' ? 0.5 : 0.18) + 6, G.marrow.y + G.marrow.h / 2 + 4];
-  S.dcL = at(V.lymph, 0.5);
-  S.t1L = at(V.lymph, 0.74); S.t2L = at(V.lymph, 0.28);
-  S.k1Eff = at(V.eff, 0.55);
-  S.k2Blood = at(V.blood, G.bloodAt.k2); S.k3Blood = at(V.blood, G.bloodAt.k3);
-  S.nkFrom = at(V.blood, G.bloodAt.nk);
+  S.dcOld = nd(G.dcOld);
+  const f1 = N.follicles[1];
+  S.b0 = [f1.x + G.bOff[0], f1.y + G.bOff[1]];
+  S.lp = G.lp;
+  S.dcL = at(V.lymph, G.lymph.dc);
+  [S.t1L, S.t2L] = G.lymph.v.map(([t, d]) => { const [x, y, deg] = V.lymph.at(t); return F.polar(x, y, d, deg + 90); });
+  S.nkLate = S.nkLate || S.nkAfter;
+  S.k1Eff = at(V.eff, 0.5);
+  S.k2Blood = V.ride(G.bloodAt.k2); S.k3Blood = V.ride(G.bloodAt.k3); S.nkFrom = V.ride(G.bloodAt.nk);
   return S;
 }
 
@@ -223,56 +262,61 @@ function spots(G, N, V) {
 const _ = null;
 const PLAN = {
   // airway lining: h healthy, hn a fresh one (it replaced a dead cell), hs subject, hf faint, i/ic/if
-  // infected, nk the NK cell's target, a/af dying, pl one of the last infected cells, displaying PD-L1
+  // infected, nk the NK cell's target, ik the killer T cell's, pl one of the last infected cells, displaying
+  // PD-L1; a, ac, af dying by the NK cell, at by the killer T cell
   // (weeks 2–3: fresh cells have replaced the ones the NK cell killed, which go first and leave a beat
   // before the new ones come in; the one the killer destroyed is dying; one infected cell is left)
   c0: ['h', 'h', 'h', 'h', 'hf', 'hf', 'hs', 'h', 'h'],
-  c1: ['h', 'h', 'i', 'a', 'af', 'af', 'af', ['hn', _, { swap: 0.7 }], 'h'],
-  c2: ['h', 'i', 'i', 'ic', 'if', 'if', 'i', 'af', 'h'],
-  c3: ['h', 'h', 'i', 'nk', 'af', 'af', 'af', ['hn', _, { swap: 0.7 }], 'h'],
+  c1: ['h', 'h', 'i', 'a', 'af', 'af', 'ac', ['hn', _, { swap: 0.7 }], 'h'],
+  c2: ['h', 'i', 'i', 'ic', 'if', 'if', 'ik', 'at', 'h'],
+  c3: ['h', 'h', 'i', 'nk', 'af', 'af', 'ac', ['hn', _, { swap: 0.7 }], 'h'],
   c4: ['h', 'h', 'h', 'h', 'hf', 'hf', 'ic', 'pl', 'h'],
   e0: ['h', 'h', 'h', 'h', 'hf', 'hf', 'h', 'h', 'h'],   // tablets: the lining's two end cells
   e1: ['h', 'h', 'h', 'h', 'hf', 'hf', 'h', 'h', 'h'],
+  // the basement membrane: whole, or open where a cell has slipped through to the lining's feet
+  bm: ['w', 'w', 'w', 'o3', 'w', 'w', 'o6', 'o7', 'w'],
   inflamed: [0, 0, 1, 1, 0.5, 0.5, 0.5, 0, 0],
   // virions entering (s1–2), then free virus in the lumen, coated by antibodies in s6
   l1: [_, 'v', _, _, _, _, _, _, _],
   l2: [_, 'v', ['v', 'apex1'], _, _, _, _, _, _],
   l3: [_, 'v', ['v', 'apex3'], _, _, _, _, _, _],
-  f1: [_, _, 'v', 'vc', 'vf', 'vf', 'coat', _, _],
+  f1: [_, _, ['v', 'f1in'], 'vc', 'vf', 'vf', 'coat', _, _],
   f2: [_, _, _, 'vc', 'vf', 'vf', 'coat', _, _],
   f3: [_, _, _, 'vc', 'vf', 'vf', 'coat', _, _],
-  t1: [_, _, 'v', ['vc', 't1L', { dur: 1.6 }], _, _, _, _, _],
-  t2: [_, _, 'v', ['vc', 't2L', { dur: 1.4 }], _, _, _, _, _],
+  t1: [_, _, 'v', ['vl', 't1L', { dur: 1.6 }], _, _, _, _, _],
+  t2: [_, _, 'v', ['vl', 't2L', { dur: 1.4 }], _, _, _, _, _],
   folV: [_, _, _, 'v', _, _, _, _, _],
   ifn: [_, _, 's', _, _, _, _, _, _],
   cytoM: [_, _, 's', _, _, _, _, _, _],
   cytoD: [_, _, 's', _, _, _, _, _, _],
-  mac: [_, _, 's', 'c', 'f', 'f', 's', 'eat', 'f'],
+  mac: [_, _, 's', 'c', 'f', 'f', 'take', 'eat', 'f'],
   macVir: [_, _, _, _, _, _, 1, _, _],
-  dc: [_, _, 'imm', ['mat', 'dcL', { path: 'dcPath', dur: 2.2, fade: 0.2 }], ['n', 'dcN', { dur: 1.4, fade: 0.9 }], ['nc', 'dcN'], _, _, _],
-  dc2: [_, _, _, _, _, _, _, _, 'c'],
-  nk: [['', 'nkFrom'], ['', 'nkFrom'], ['', 'nkFrom'], ['s', 'nk', { path: 'nkPath', dur: 1.8 }], ['f', 'nkAfter'], ['f', 'nkAfter'], ['f', 'nkAfter'], ['f', 'nkAfter'], ['f', 'nkAfter']],
-  gran: [_, _, _, 1, _, _, _, _, _],
+  dc: [_, _, 'imm', ['mat', 'dcL', { path: 'dcPath', dur: 2.2, fade: 0.2 }], ['n', 'dcN', { dur: 1.4, fade: 0.9 }], ['nf', 'dcOld'], _, _, _],
+  dc2: [_, _, _, _, _, _, _, _, 'f'],
+  nk: [['', 'nkFrom'], ['', 'nkFrom'], ['', 'nkFrom'], ['s', 'nk', { path: 'nkPath', dur: 1.8 }], ['f', 'nkAfter'], ['f', 'nkAfter'], ['f', 'nkAfter'], ['f', 'nkLate'], ['f', 'nkLate']],
   // the node: residents (faint) and the rare matching cells
-  nodeSub: [0, 0, 0, 0, 1, 1, 0, 0, 1],
+  nodeSub: [0, 0, 0, 0, 1, 1, 0, 1, 1],
+  // (the crowd of the T-cell zone where names stand in steps 3, 4 and 8, and where "Help" does in step 4)
+  bayC: [1, 1, 1, 0, 0, 1, 1, 1, 0], bayS: [1, 1, 1, 0, 0, 1, 1, 1, 0], helpS: [1, 1, 1, 1, 0, 1, 1, 1, 1],
   res: [1, 1, 1, 1, 1, 1, 1, 1, 1],
   h1: ['naive', 'naive', 'naive', 'naive', ['act', 'h1Dock', { dur: 1.1 }], _, _, _, _],
   k0: ['naive', 'naive', 'naive', 'naive', ['act', 'k0Dock', { dur: 1.1, at: 0.5 }], _, _, _, _],
   rings4: [0, 0, 0, 0, 1, 0, 0, 0, 0],
+  ringB: [0, 0, 0, 0, 1, 0, 0, 0, 0],
   b0: ['rest', 'rest', 'rest', 'rest', 'bound', ['act', 'b0Act'], ['actc', 'b0Act'], ['actc', 'b0Act'], ['mem', 'b0Act']],
   bCopy: [_, _, _, _, _, 'act', 'actc', 'actc', 'mem'],
   h2: [_, _, _, _, 's', _, _, _, _],
   cloneDie: [_, _, _, _, _, 's', 'c', _, _],
-  frags: [_, _, _, _, _, _, _, 'c', _],
-  keepK: [_, _, _, _, _, 's', 'c', 'c', 'mem'],
-  keepH: [_, _, _, _, _, 's', 'c', 'c', 'mem'],
+  frags: [_, _, _, _, _, _, _, 's', _],
+  keepK: [_, _, _, _, _, 's', 'c', 's', 'mem'],
+  keepH: [_, _, _, _, _, 's', 'c', 's', 'mem'],
   p1: [_, _, _, _, _, 's', 'c', 'c', _],
   p2: [_, _, _, _, _, 's', 'c', 'dead', _],
   marrow: [0, 0, 0, 0, 0, 0, 0, 0, 1],
   lp: [_, _, _, _, _, _, _, _, 's'],
   abBlood: [_, _, _, _, _, 's', 'c', 'c', 's'],
   // the killers that leave the node and reach the airway
-  k1: [_, _, _, _, _, ['eff', 'k1Eff'], ['dock', 'k1Dock', { path: 'k1Path', dur: 2.6, fade: 1.6 }], ['brake', 'k1Brake', { dur: 1.1, fade: 0.4 }], ['mem', 'k1Mem', { dur: 1.0, fade: 0.3 }]],
+  k1: [_, _, _, _, _, ['eff', 'k1Eff'], ['dock', 'k1Dock', { path: 'k1Path', dur: 2.6, fade: 1.6 }], ['brake', 'k1Brake', { path: 'k1Path2', dur: 1.1, fade: 0.4 }], ['mem', 'k1Mem', { dur: 1.0, fade: 0.3 }]],
   k2: [_, _, _, _, _, ['blood', 'k2Blood'], ['pass', 'k2Pass', { path: 'k2Path', dur: 2.4, fade: 1.6 }], ['dead', 'k2Pass'], _],
   k3: [_, _, _, _, _, ['blood', 'k3Blood'], ['up', 'k3Up', { path: 'k3Path', dur: 2.0, fade: 1.4 }], ['dead', 'k3Up'], _],
   ring6: [0, 0, 0, 0, 0, 0, 1, 0, 0],
@@ -288,83 +332,146 @@ const TAB = [[], ['virus', 'lining'], ['ifn', 'mac', 'dc'], ['nk', 'dc', 'lining
 const PLACES = ['pAir', 'pLym', 'pNode', 'pBlood'];
 const LABELS = [
   [],
-  ['virus1', 'inf1'],
-  ['ifn2', 'mac2', 'dc2', 'infl2'],
-  ['nk3', 'tgt3', 'killed3', 'dc3', 'free3'],
+  ['virus1', 'inf1', 'sizes'],
+  ['ifn2', 'mac2', 'dc2', 'infl2', 'sizes'],
+  ['nk3', 'tgt3', 'killed3', 'dc3', 'free3', 'sizes'],
   ['dc4', 'h4', 'k4', 'b4', 'lic4', 'help4'],
   ['copies5', 'plasma5', 'eff5', 'ab5'],
-  ['kill6', 'inf6', 'pass6', 'ab6', 'mac6'],
+  ['kill6', 'inf6', 'pass6', 'ab6', 'mac6', 'sizes'],
   ['die7', 'brake7', 'last7', 'clear7'],
   ['memA8', 'memN8', 'memB8', 'lp8', 'ab8', 'pMarrow'],
 ];
 const CONTACT_LABELS = {
 // (labels a loupe or its connector lines would cover or cross are dropped or moved)
-  desktop: { 4: { drop: ['h4', 'lic4'], add: ['lic4c'] }, 6: { drop: ['mac6', 'kill6', 'inf6'], add: ['mac6c'] }, 7: { drop: ['brake7', 'die7'], add: ['die7c'] } },
-  tablet: { 4: { drop: ['pLym', 'pNode', 'b4'] }, 6: { drop: ['mac6', 'kill6'], add: ['mac6c'] }, 7: { drop: ['die7', 'brake7', 'pNode', 'pLym'] } },
-  compact: { 4: { drop: ['pLym', 'pNode', 'pBlood', 'b4'] }, 6: { drop: ['mac6', 'kill6'], add: ['mac6c'] }, 7: { drop: ['die7', 'brake7', 'pNode', 'clear7'] } },
+  desktop: { 4: { drop: ['pLym', 'h4', 'dc4'], add: ['pLymC', 'dc4c'] }, 6: { drop: ['pLym', 'mac6', 'kill6'], add: ['pLymC', 'mac6c'] }, 7: { drop: ['pLym', 'brake7', 'die7'], add: ['pLymC', 'die7c'] } },
+  tablet: { 4: { drop: ['pLym', 'pNode', 'b4'] }, 6: { drop: ['mac6', 'kill6', 'pNode', 'pLym', 'sizes'], add: ['mac6c'] }, 7: { drop: ['die7', 'brake7', 'pNode', 'pLym'] } },
+  compact: { 4: { drop: ['pLym', 'pNode', 'pBlood', 'b4'] }, 6: { drop: ['mac6', 'kill6', 'pNode', 'pLym', 'pBlood', 'sizes'], add: ['mac6c', 'pBloodC'] }, 7: { drop: ['die7', 'brake7', 'pNode', 'pLym', 'clear7'] } },
 };
+// the players that stand in the node: on stacked maps they leave with it while a loupe takes its place (syncLoupes)
+const IN_NODE = ['res', 'b0', 'bCopy', 'cloneDie', 'frags', 'keepK', 'keepH', 'p1', 'p2'];
+// every label there is: each has its group from the start, and is written when its step nears
+const LABEL_KEYS = [...new Set([...PLACES, ...LABELS.flat(), ...Object.values(CONTACT_LABELS).flatMap((steps) => Object.values(steps).flatMap((c) => c.add || []))])];
 // with contacts off: on phones the step-4 B-cell label takes the place of "Blood"
 const PLAIN_LABELS = { compact: { 4: { drop: ['pBlood'] } } };
 
-// ================================================================== parts the kit lacks
-/** CD40L–CD40 (the helper's licensing contact) at nm scale: CD40L, a TNF-family trimer (a bell-shaped
- *  head on a stalk, in the helper's line) hanging from the T-cell membrane face at yT, meets CD40 (a rod
- *  of four cysteine-rich modules, in the dendritic cell's green) standing on the face at yA. s px/nm. */
-function cd40Pair(p, { x, yT, yA, s }) {
-  const grp = F.g(p);
-  const h = F.tone('cd4', 'subject'), d = F.tone('dc', 'subject');
-  const mid = yT + (yA - yT) * 0.5;
-  const n = 4, mh = (yA - mid) / n;
-  for (let i = 0; i < n; i++) F.solid(grp, F.rrect(x, yA - mh * (i + 0.5), 2.4 * s, mh - 0.35 * s, 0.8 * s), { lit: d.lit, sh: d.sh, line: d.line }, { size: 2.4 * s, line: true, lw: 1 });
-  const headH = 5.2 * s, top = mid - headH;
-  F.el('line', { x1: x, y1: yT, x2: x, y2: top, stroke: h.line, 'stroke-width': Math.max(1.6, 0.5 * s) }, grp);
-  const bell = `M${fx(x - 1.4 * s)},${fx(top)} C${fx(x - 3.6 * s)},${fx(top + 1.2 * s)} ${fx(x - 3.8 * s)},${fx(mid - 0.6 * s)} ${fx(x - 3.2 * s)},${fx(mid)} L${fx(x + 3.2 * s)},${fx(mid)} C${fx(x + 3.8 * s)},${fx(mid - 0.6 * s)} ${fx(x + 3.6 * s)},${fx(top + 1.2 * s)} ${fx(x + 1.4 * s)},${fx(top)} Z`;
-  F.solid(grp, bell, { lit: h.lit, sh: h.sh, line: h.line }, { size: 6 * s, line: true, lw: 1 });
-  for (const dx of [-1.15, 1.15]) F.el('line', { x1: x + dx * s, y1: top + 0.8 * s, x2: x + dx * 1.3 * s, y2: mid - 0.4 * s, stroke: h.line, 'stroke-width': 0.9, opacity: 0.7 }, grp);
-  return { grp, face: [x, mid], head: [x, top + headH / 2] };
+// ================================================================== parts of this figure
+/** a look drawn at `from` for an actor whose home is `home`: a group that carries it there */
+const shifted = (p, from, home) => F.g(p, { transform: `translate(${fx(home[0] - from[0])} ${fx(home[1] - from[1])})` });
+
+/**
+ * airwayCell: one cell of the airway's lining, a ciliated column between the walls x0 and x1 (the kit's liningCell),
+ * with what a step asks of it at its feet, where immune cells meet it: `pins`, [[u, kind]], u in shares of its width
+ * from its middle, kind 'pep' (MHC class I with a self peptide) | 'hot' (with a viral one). virions: it is infected.
+ * mouth: no cilia over its middle, where a virion enters.
+ */
+function airwayCell(p, { x0, x1, top, foot, seed, emph, pins = [], pin, virions = false, mouth = false }) {
+  const w = x1 - x0, xm = (x0 + x1) / 2, H = foot - top, q = F.rng(seed * 7 + 1), t = F.tone('healthy', emph);
+  const c = F.liningCell(p, { x0, x1, top, bot: foot, seed, emph, nucleus: { at: [0.5 + (q() - 0.5) * 0.08, 0.6 + q() * 0.05] } });
+  // an infected cell that is the step's subject is a step deeper than the sheet it stands in
+  if (virions && emph === 'subject') c.body.recolor({ lit: F.mix(t.lit, t.sh, 0.62), sh: F.mix(t.sh, t.line, 0.3) });
+  // the cilia, all leaning a little the way they beat; the pins under the cell's own line
+  const n = Math.max(7, Math.round(w / 5.4)), len = Math.max(6, w * 0.125);
+  let d = '';
+  for (let i = 0; i < n; i++) {
+    const u = 0.06 + (0.88 * i) / (n - 1);
+    if (mouth && Math.abs(u - 0.5) < 0.21) continue;
+    const [x, y, a] = c.face(u, -1), L = len * (0.84 + q() * 0.32), b = a + (q() - 0.5) * 9, [mx, my] = F.polar(x, y, L * 0.6, b), [ex, ey] = F.polar(x, y, L, b + 13);
+    d += `M${fx(x)},${fx(y)}Q${fx(mx)},${fx(my)} ${fx(ex)},${fx(ey)}`;
+  }
+  const under = F.g(null);
+  F.el('path', { d, fill: 'none', stroke: F.mix(t.ink, t.lit, 0.3), 'stroke-width': fx(Math.max(0.9, w * 0.015)), 'stroke-linecap': 'round' }, under);
+  c.pins = F.g(under, { class: 'fk-pins' });
+  c.grp.insertBefore(under, c.grp.firstChild);
+  for (const [u, role] of pins) F.mhcPin(c.pins, { x: xm + u * w, y: foot, ang: 90, len: pin.len, r: pin.r, role, emph });
+  if (virions) F.virions(c.grp, { x: xm, y: top + H * 0.5, r: 1, size: Math.max(3.3, w * 0.066), emph, at: [[-0.3, -0.31], [0.07, -0.36], [0.33, -0.2], [-0.34, -0.02], [0.34, 0.2], [-0.27, 0.33]].map(([u, v]) => [u * w, v * H]) });
+  return c;
 }
 
-/** a pocket of bone marrow: a bone rim with its lamellae round a pale marrow space (ground) → { grp, box } */
-function boneMarrow(p, { x, y, w, h }) {
-  const grp = F.g(p, { class: 'wt-marrow' });
-  const bone = F.tone('ecm', 'context');
-  // the bone is a ring round the marrow space (so text inside sits on the marrow, not on the bone)
-  F.solid(grp, F.rrect(x + w / 2, y + h / 2, w, h, 22) + F.rrect(x + w / 2, y + h / 2, w - 22, h - 22, 14), { lit: bone.lit, sh: bone.sh }, { size: Math.min(w, h), line: bone.line, lw: 1.2, evenodd: true });
-  F.el('path', { d: F.rrect(x + w / 2, y + h / 2, w - 22, h - 22, 14), fill: F.mix(F.tone('rbc', 'faint').wash, INK.paper, 0.55), stroke: bone.line, 'stroke-width': 1, class: 'fk-ground' }, grp);
-  for (let i = 0; i < 2; i++) F.el('path', { d: F.rrect(x + w / 2, y + h / 2, w - 8 - i * 6, h - 8 - i * 6, 19 - i * 2), fill: 'none', stroke: F.mix(bone.line, bone.lit, 0.6), 'stroke-width': 0.7 }, grp);
-  return { grp, box: { x: x + 11, y: y + 11, w: w - 22, h: h - 22 } };
+/** an antibody that coats a virion of radius r: its size, its two arms on the heads of neighbouring spikes, and how far
+ *  from the virion's middle its hinge stands (F.virus: twelve spikes, their heads at 1.38 r) */
+const coatOf = (r) => { const size = (2 * 1.42 * r * Math.sin(15 * F.D2R) * 7) / 11, at = 1.42 * r * Math.cos(15 * F.D2R) + (size * 6) / 7; return { size, at, out: at + size }; };
+/**
+ * coatedVirus: a virion in its coat of antibodies, six of them, each with both arms on two neighbouring spikes and its
+ * stem (Fc) out, the first at `ang` (screen degrees); `lean`: the one that holds by a single arm, tilted.
+ */
+function coatedVirus(p, { x, y, r, ang = -90, lean = null, emph = 'subject' }) {
+  const { size, at } = coatOf(r);
+  F.virus(p, { x, y, r, ang: ang + 15, emph });
+  for (let i = 0; i < 6; i++) {
+    const a = ang + 60 * i;
+    if (i === lean) { const tip = F.polar(x, y, 1.44 * r, a + 15); F.yPin(p, { x: tip[0], y: tip[1], tip, ang: a + 22, size, variant: 'antibody', emph }); continue; }
+    const [hx, hy] = F.polar(x, y, at, a);
+    F.yPin(p, { x: hx, y: hy, ang: a, size, variant: 'antibody', emph });
+  }
 }
 
-/** a word on a paper pill with its signal chip at the left ("Licensed", "Help"): a change named where
- *  it happens. → { grp, w, h } */
-function wordChip(p, { x, y, word, sign = 1 }) {
-  const grp = F.g(p, { class: 'wt-chip' });
-  const tmp = F.text(grp, 0, 0, word, 'fk-caps');
-  let tw = word.length * 9;
-  try { tw = tmp.getBBox().width || tw; } catch { /* not rendered */ }
-  tmp.remove();
-  const w = tw + 34, h = 24;
-  F.el('rect', { x, y: y - h / 2, width: w, height: h, rx: h / 2, fill: INK.paper, stroke: sign > 0 ? ROLE.go.line : ROLE.brake.line, 'stroke-width': 1.2, 'data-fk-ground': '' }, grp);
-  F.chip(grp, { x: x + 12, y, r: 7, sign, state: 'on' });
-  F.caps(grp, x + 24, y + 4.2, word, { fill: sign > 0 ? ROLE.go.text : ROLE.brake.text });
-  return { grp, w, h };
+/**
+ * zoneCrowd: the resting T cells that pack a node's T-cell zone, as ground: tone on tone, of the size of the follicles'
+ * B cells, thinner toward the middle and none over a follicle. Those in and about the boxes of `bays` ({ when:
+ * [[x0, y0, x1, y1]] }), where names stand in some states, are parts of their own, so that they can fade while a name is
+ * up. → { [the bays' names a part lies in, joined by a space; '' for the rest]: [bodies, nuclei] as path data, for
+ * paintCrowd(p, part, strong) }
+ */
+function zoneCrowd(N, { r, bays = {} }) {
+  const q = F.rng(29), pitch = r * 2.5, parts = {}, near = (boxes, x, y) => Math.min(...boxes.map(([ax, ay, bx, by]) => Math.hypot(Math.max(ax - x, 0, x - bx), Math.max(ay - y, 0, y - by))));
+  for (let j = 0, y = N.cy - N.ry; y < N.cy + N.ry; j++, y += pitch * 0.87) for (let x = N.cx - N.rx + (j % 2) * pitch * 0.5; x < N.cx + N.rx; x += pitch) {
+    const px = x + (q() - 0.5) * r * 1.1, py = y + (q() - 0.5) * r * 1.1, rr = r * (0.88 + q() * 0.24), d = Math.hypot((px - N.cx) / (N.rx * 0.82), (py - N.cy) / (N.ry * 0.8));
+    if (q() > 0.42 + 0.54 * d * d || d > 0.985 || !N.inside(px, py, r * 2) || Math.hypot(px - N.medulla.x, py - N.medulla.y) < N.medulla.r * 1.6) continue;
+    if (N.follicles.some((f) => Math.hypot(px - f.x, py - f.y) < f.r + rr)) continue;
+    const m = rr * (1.4 + 3 * q()), P = (parts[Object.keys(bays).filter((k) => near(bays[k], px, py) < m).join(' ')] ||= ['', '']);
+    P[0] += F.circleD(px, py, rr); P[1] += F.circleD(px + rr * 0.1, py + rr * 0.08, rr * 0.7);
+  }
+  return parts;
+}
+function paintCrowd(p, [body, nuc], strong) {
+  const zone = F.GROUND.zone, c = F.tone('cd4', 'context'), k = strong ? 1 : 0.62, ground = { class: 'fk-ground', 'data-fk-ground': '' };
+  F.el('path', { d: body, fill: F.mix(zone, INK.paper, 0.35 * k), stroke: F.mix(zone, c.line, 0.42 * k), 'stroke-width': 0.8, ...ground }, p);
+  F.el('path', { d: nuc, fill: F.mix(zone, c.nuc, 0.42 * k), ...ground }, p);
 }
 
-/** the lymph's blind start in the tissue: a rounded cap bulging back against the flow, in vesselAlong's
- *  wash and wall (kit request: vesselAlong's own `blind` cap bulges into the lumen, so the vessel reads
- *  as an open pipe) */
-function blindEnd(p, c, w) {
-  const [x, y, deg] = c.pts[0];
-  const [lx, ly] = F.polar(x, y, -w / 2, deg - 90), [rx, ry] = F.polar(x, y, w / 2, deg - 90);
-  const arc = `M${fx(lx)},${fx(ly)}A${fx(w / 2)},${fx(w / 2)} 0 0 1 ${fx(rx)},${fx(ry)}`;
-  F.el('path', { d: `${arc}Z`, fill: F.mix(F.tone('lymph', 'context').wash, INK.paper, 0.15), stroke: 'none', class: 'fk-ground' }, p);
-  F.el('path', { d: arc, fill: 'none', stroke: F.tone('endothelium', 'faint').line, 'stroke-width': 2 }, p);
+/** the red cells of a vessel, at `at` (t along it) in its lumen: face on, tilted and edge on, two to two to one, each turned its own way */
+function redCells(V, { at, r }) {
+  const q = F.rng(8), room = Math.max(0, V.w / 2 - V.wall - r);
+  at.forEach((t, i) => {
+    const [x, y, deg] = V.at(t), view = ['tilt', 'face', 'side', 'tilt', 'face'][i % 5], [dx, dy] = F.polar(0, 0, (q() - 0.5) * 2 * room, deg + 90);
+    F.redBloodCell(V.grp, { x: x + dx, y: y + dy, r: r * (0.94 + q() * 0.1), view, lie: 0.52 + q() * 0.26, ang: deg + (view === 'side' ? (i % 2 ? 1 : -1) * (48 + q() * 34) : 15 + q() * 60), emph: 0.36 });
+  });
+}
+
+/** a word in capitals beside its signal chip ("Licensed", "Help"): a change named where it happens; `to`: a leader
+ *  from under the chip or over it to the cell that changed */
+function signWord(p, { x, y, word, sign = 1, to = null }) {
+  if (to) F.leader(p, [[x + 7, y - 4.3 + (to[1] < y ? -9.5 : 9.5)], to]);
+  F.chip(p, { x: x + 7, y: y - 4.3, r: 7, sign, state: 'on' });
+  F.caps(p, x + 20, y, word, { fill: sign > 0 ? ROLE.go.text : ROLE.brake.text });
+}
+
+/**
+ * realSizes: what the stamp's "Illustrative" stands for: the antibody, the virus, a red cell and a body cell as the map
+ * draws them, each with its true size. y: the row's middle; at: each one's x, its words beside it, or centred under it
+ * (`stacked`).
+ */
+function realSizes(p, { caps, y, at, stacked = false, under = false }) {
+  F.caps(p, ...caps, 'Real sizes', { fill: INK.type2 });
+  const S = [
+    ['Antibody', '~15 nm', ROLE.ab.text, 5, (x) => F.yPin(p, { x, y: y + 1, ang: -90, size: 5, variant: 'antibody' })],
+    ['Virus', '~100 nm', ROLE.virus.text, 8, (x) => F.virus(p, { x, y, r: 5.2 })],
+    ['Red cell', '7–8 µm', F.tone('rbc').text, 10, (x) => F.redBloodCell(p, { x, y, r: 9, view: 'tilt', ang: 24, emph: 'context' })],
+    ['Body cell', '10–20 µm', F.tone('healthy').text, 15, (x) => F.healthyCell(p, { x, y, r: 14, seed: 4, emph: 'context' })],
+  ];
+  S.forEach(([name, size, fill, r, draw], i) => {
+    draw(at[i]);
+    if (stacked) { F.text(p, at[i], y + 28, name, 'fk-name', { anchor: 'middle', fill }); F.text(p, at[i], y + 43, size, 'fk-gloss', { anchor: 'middle', fill: INK.type2 }); return; }
+    if (under) { F.text(p, at[i] + r + 7, y - 2, name, 'fk-name', { fill }); F.text(p, at[i] + r + 7, y + 13, size, 'fk-gloss', { fill: INK.type2 }); return; }
+    F.text(p, at[i] + r + 8, y + 4, [[`${name} `, 'fk-name', fill], [size, 'fk-gloss', INK.type2]], 'fk-gloss');
+  });
 }
 
 /**
  * ribbon(p, { x, y, w, h, narrow }) — "Who's working": five equal zones of stretched time, three
  * overlapping bands told apart by line style and named on the bands, and a playhead.
- * → { grp, X, bands: { key: { on, off } }, zones: [{ on, off }], head, place(u) → transform }
+ * → { grp, X, bands: { key: { on, off } }, zones: [{ on, off }], head, place(u) → transform, nameAt(s) → the T cells' name's
+ * transform in state s }
  */
 function ribbon(p, { x, y, w, h, narrow }) {
   const grp = F.g(p, { class: 'wt-ribbon' });
@@ -397,7 +504,8 @@ function ribbon(p, { x, y, w, h, narrow }) {
   // the names, on the bands: above each band's line where it is the topmost, in a gap between playheads
   for (const k of ['innate', 't', 'ab']) {
     const B = BANDS[k], u = B.lab;
-    const yy = Y(bandAt(B.pts, u)) - 7;
+    // (the antibodies' line falls under their name: it stands clear of the highest point beneath it)
+    const span = k === 'ab' && lw > 400 ? (36 / lw) * 5 : 0, yy = Y(Math.max(...[-1, -0.5, 0].map((d) => bandAt(B.pts, u + d * span)))) - 7;
     const cls = narrow ? 'fk-gloss' : 'fk-name';
     bands[k].onLab = F.text(grp, X(u), yy, B.name, cls, { anchor: 'middle', fill: k === 'innate' ? 'var(--chart-2)' : ink[k] });
     bands[k].offLab = F.text(grp, X(u), yy, B.name, 'fk-gloss', { anchor: 'middle', fill: INK.type3 });
@@ -407,7 +515,8 @@ function ribbon(p, { x, y, w, h, narrow }) {
   F.el('line', { x1: 0, y1: top - 2, x2: 0, y2: bot, stroke: INK.type, 'stroke-width': 1.6 }, head);
   F.el('path', { d: F.polyD([[-6, top - 9], [6, top - 9], [0, top - 2]], true), fill: INK.type }, head);
   const place = (u) => `translate(${fx(X(u))} 0)`;
-  return { grp, X, Y, bands, zones, head, place };
+  const nameAt = (s) => `translate(${lw < 400 ? T_NAME_DX[s] || 0 : 0} 0)`;
+  return { grp, X, Y, bands, zones, head, place, nameAt };
 }
 
 const CSS = `
@@ -420,20 +529,33 @@ const CSS = `
 }
 [data-figure="${ID}"] .wt-closing b { color: var(--ink); font-weight: 650; }
 [data-figure="${ID}"] .wt-hint { font: 500 var(--text-xs, 13px)/1.4 var(--font-ui); color: var(--ink-3); }
+[data-figure="${ID}"] .is-back { opacity: 0 !important; }
 [data-figure="${ID}"] .wt-card-ch { margin-top: 0.35rem; color: var(--ink-3); font-size: 0.875em; }
-[data-figure="${ID}"] .wt-fades { transition: opacity 0.2s ease-out; }
-[data-figure="${ID}"] .wt-fades.is-off { opacity: 0; }
-@media (prefers-reduced-motion: reduce) { [data-figure="${ID}"] .wt-fades { transition: none; } }
-[data-figure="${ID}"].wt-narrow .fig__hud .fig-tag-caps { white-space: normal; max-width: 9.5rem; text-align: right; line-height: 1.35; }
 `;
+
+/**
+ * A label that the open name card's ring would cut, or whose leader runs under the card, steps back with it, whole (the
+ * kit does so for one whose words the card covers).
+ */
+function stepBack(root, open) {
+  const layer = open ? root.querySelector('.fk-card') : null, p = layer?.querySelector('.fk-card-plate')?.getBoundingClientRect(), ring = layer?.firstElementChild, R = ring?.getBoundingClientRect();
+  const under = (q) => { const M = q.getScreenCTM(), n = q.getTotalLength(); return M && Array.from({ length: 21 }, (_, i) => q.getPointAtLength((n * i) / 20).matrixTransform(M)).some((c) => c.x > p.left - 2 && c.x < p.right + 2 && c.y > p.top - 2 && c.y < p.bottom + 2); };
+  const cut = ({ left: x0, right: x1, top: y0, bottom: y1 }) => {
+    if (x0 >= R.right || x1 <= R.left || y0 >= R.bottom || y1 <= R.top) return false;
+    if (ring.tagName !== 'circle') return x0 < R.left || x1 > R.right || y0 < R.top || y1 > R.bottom;
+    const cx = (R.left + R.right) / 2, cy = (R.top + R.bottom) / 2, r = R.width / 2, far = Math.hypot(Math.max(cx - x0, x1 - cx), Math.max(cy - y0, y1 - cy)), near = Math.hypot(Math.max(x0 - cx, cx - x1, 0), Math.max(y0 - cy, cy - y1, 0));
+    return near < r && far > r;
+  };
+  for (const l of root.querySelectorAll('.wt-l, .wt-lp .fk-label')) l.classList.toggle('is-back', !!(p && l.childNodes.length && ([...l.querySelectorAll('path.fk-lead')].some(under) || [...l.querySelectorAll('text')].some((q) => cut(q.getBoundingClientRect())))));
+}
 
 // ================================================================== the figure
 export default async function mount(fig, ctx) {
   const { gsap } = ctx;
   if (!document.getElementById(`${ID}-css`)) document.head.append(ctx.h('style', { id: `${ID}-css`, text: CSS }));
 
-  ctx.tag('Illustrative · timings vary by pathogen', 'top-right');
-  const clock = ctx.ui.clock({ value: HUD[0], corner: 'top-left' });
+  ctx.tag('Illustrative');
+  ctx.tag('Timings vary by pathogen');
 
   let E = null;          // what draw() made: actors, labels, loupes, the ribbon
   let stepper = null;
@@ -448,8 +570,7 @@ export default async function mount(fig, ctx) {
   const names = F.namer(ctx, {
     order: () => TAB[stateNow()] || [],
     onChange(rec) {
-      // an open card takes the place of the stage's own labels
-      for (const n of E?.fades || []) n.classList.toggle('is-off', !!rec);
+      if (E) stepBack(E.root, rec);
       if (!(rec && names.pinned && unlocked && stepNow() === 7 && rec.who)) return;
       const W0 = WHO[rec.who];
       card.show({ kicker: 'Who did what', title: W0.name, body: `<p>${W0.does}</p><p class="wt-card-ch">${W0.ch}</p>` });
@@ -460,62 +581,73 @@ export default async function mount(fig, ctx) {
   function draw(root, L) {
     const G = geom(L.name);
     const e = { G, actors: {}, labels: {}, lp: {} };
-    fig.classList.toggle('wt-narrow', !G.wide);
-    const R = G.cellR, A = G.air;
+    // the mount draws what steps 0 and 1 show, and what the plan's positions are read from; the looks of later
+    // steps are drawn into their groups in idle moments, or all at once when the reader moves on first
+    const todo = [], wait = (work) => { todo.push(work); };
+    const R = G.R, A = G.air, W = G.wide;
+    A.xs = Array.from({ length: 5 }, (_, i) => (A.walls[i] + A.walls[i + 1]) / 2);
     const back = F.g(root, { class: 'wt-back' });
     const places = F.g(root, { class: 'wt-places' });
     const mid = F.g(root, { class: 'wt-mid' });
     const front = F.g(root, { class: 'wt-front' });
     const ribG = F.g(root, { class: 'wt-rib' });
-    const labs = F.g(root, { class: 'wt-labs wt-fades' });
-    const loupes = F.g(root, { class: 'wt-loupes wt-fades' });
+    const labs = F.g(root, { class: 'wt-labs' });
+    const loupes = F.g(root, { class: 'wt-loupes' });
+    // a loupe's two lines lie on the ground, under the players
+    const cones = F.g(root, { class: 'wt-cones' });
+    root.insertBefore(cones, mid);
     e.root = root;
 
-    // ---- places: the airway (lumen, tissue), the vessels, the node, the bone marrow
-    const ax0 = G.wide ? A.x0 : L.x0, ax1 = G.wide ? A.x1 : L.x1;
-    F.el('rect', { x: ax0, y: A.lum[0], width: ax1 - ax0, height: A.y - A.lum[0], fill: INK.paper, class: 'fk-ground', 'data-fk-ground': '' }, back);
-    const tisFill = F.mix(F.tone('healthy', 'faint').wash, INK.plate, 0.35);
-    F.el('rect', { x: ax0, y: A.y, width: ax1 - ax0, height: A.tis[1] - A.y, fill: tisFill, class: 'fk-ground', 'data-fk-ground': '' }, back);
-    const infl = F.el('rect', { x: ax0, y: A.y, width: ax1 - ax0, height: A.tis[1] - A.y, fill: F.mix(F.tone('macrophage', 'faint').wash, tisFill, 0.35), class: 'fk-ground', 'data-fk-ground': '' }, back);
-    // the node first (its spots feed the vessels), the vessels drawn under it
+    // ---- the airway's grounds: the lumen, and the connective tissue under its lining, both running off the
+    //      plate and ending inside it at the section's uneven cut
+    const X0 = L.x0 - 12, X1 = L.x1 + 12;
+    const cut = F.spline(A.cut).pts.map(([x, y]) => [x, y]);
+    const lumen = W ? [[X0, -20], ...cut.filter(([, y]) => y < A.foot), [cut.find(([, y]) => y >= A.foot)[0], A.foot], [X0, A.foot]] : [[X0, -20], [X1, -20], [X1, A.foot], [X0, A.foot]];
+    const tissue = W ? [[X0, A.foot], ...cut.filter(([, y]) => y >= A.foot), [X0, cut[cut.length - 1][1]]] : [[X0, A.foot], [X1, A.foot], [X1, cut[0][1]], ...cut, [X0, cut[cut.length - 1][1]]];
+    F.el('path', { d: F.polyD(lumen, true), fill: INK.paper, class: 'fk-ground', 'data-fk-ground': '' }, back);
+    const cellK = W ? 40 : 30;
+    F.tissueGround(back, { kind: 'stroma', pts: tissue, cell: cellK, seed: 30 });
+    const infl = F.g(back);
+    F.tissueGround(infl, { kind: 'stroma', pts: tissue, cell: cellK, seed: 30, fill: F.mix(F.GROUND.stroma, F.tone('macrophage', 'faint').lit, 0.62) });
+
+    // ---- the vessels, the node, the bone marrow (the node first: its spots feed the vessels, drawn under it)
     const vesG = F.g(places), nodeG = F.g(places);
-    const N = { ...G.node, ...F.lymphNode(nodeG, { ...G.node, emph: 'context' }) };
-    const nodeSub = F.g(nodeG);
-    F.lymphNode(nodeSub, { ...G.node, emph: 'subject' });
-    const lymphC = F.spline([...G.lymph.from, N.rim(G.lymph.toDeg)]);
-    const bloodC = F.spline(G.blood.ctrl);
-    // efferent lymph: from the hilum to the blood vessel's near wall
-    const [hx, hy] = N.hilum;
-    const bt = nearestT(bloodC, [hx, hy]);
-    const [bx, by, bdeg] = bloodC.at(bt);
-    const [wx, wy] = F.polar(bx, by, G.blood.w / 2 - 2, Math.atan2(hy - by, hx - bx) / F.D2R);
-    void bdeg;
-    const effC = F.spline(G.wide ? [[hx - 4, hy - 8], [hx + 6, hy + 16], [wx + 14, wy - 12], [wx + 18, wy]] : [[hx + 8, hy], [hx - 14, hy + 10], [wx + 8, wy - 6], [wx, wy]]);
-    const V = { lymph: lymphC, blood: bloodC, eff: effC };
-    F.vesselAlong(vesG, { c: bloodC, w: G.blood.w, kind: 'blood', rbc: G.blood.rbc });
-    F.vesselAlong(vesG, { c: lymphC, w: G.lymph.w, kind: 'lymph', valves: G.lymph.valves });
-    blindEnd(vesG, lymphC, G.lymph.w);
-    F.vesselAlong(vesG, { c: effC, w: G.effW, kind: 'lymph', valves: [0.5] });
+    const bp = G.blood.pts.map((q) => [...q]);
+    if (W) { bp[0][0] = Math.max(bp[0][0], L.x1 + 8); bp[bp.length - 1][0] = Math.min(bp[bp.length - 1][0], L.x0 - 8); }
+    const bloodC = F.spline(bp, 240);
+    // the two lymph vessels run on a little under the node, which opens where each crosses its rim: the one from the
+    // tissue, and the efferent, from the hilum to the blood vessel's near wall
+    const bw = G.blood.w / 2 - 1, lymphOf = ({ rim }) => { const lr = rim(G.lymph.toDeg), lz = G.lymph.from[G.lymph.from.length - 1], la = Math.atan2(lr[1] - lz[1], lr[0] - lz[0]) / F.D2R; return F.spline([...G.lymph.from, lr, F.polar(lr[0], lr[1], G.lymph.w * 0.45, la)]); };
+    const effOf = ({ rim }) => { const [hx, hy] = rim(G.node.hilum), [bx, by] = bloodC.at(nearestT(bloodC, W ? [hx + 14, hy] : [hx, hy + 8])); return F.spline(W ? [[hx - 3, hy - 10], [hx + 5, hy + 14], [bx - 2, by - bw - 14], [bx - 1, by - bw]] : [[hx + 8, hy - 2], [hx - (hx - bx) * 0.3, hy + 3], [bx + bw + (hx - bx) * 0.22, by - 3], [bx + bw, by]]); };
+    const node = { ...G.node, cells: R.crowd, ports: [{ c: lymphOf, w: G.lymph.w, emph: 'context' }, { c: effOf, w: G.effW, emph: 'context' }] };
+    const N = { ...G.node, ...F.lymphNode(nodeG, { ...node, emph: 'faint' }) };
+    const crowd = zoneCrowd(N, { r: R.crowd, bays: G.bays });
+    const bayC = F.g(null), nodeSub = F.g(null), subArt = F.g(nodeSub), bayS = F.g(nodeSub), helpS = F.g(nodeSub);
+    for (const [k, part] of Object.entries(crowd)) paintCrowd(k.includes('names') ? bayC : nodeG, part, false);
+    nodeG.append(bayC, nodeSub);
+    e.lensBay = { 4: [], 6: [], 7: [] };
+    wait(() => {
+      F.lymphNode(subArt, { ...node, emph: 'subject' });
+      for (const [k, part] of Object.entries(crowd)) {
+        const g = F.g(k.includes('names') ? bayS : k.includes('help') ? helpS : subArt);
+        paintCrowd(g, part, true);
+        for (const n of [4, 7]) if (k.includes(`lens${n}`)) e.lensBay[n].push(g);
+      }
+    });
+    // a place in the blood by its x (its y, where the vessel stands)
+    const tAt = (v) => { const P = bloodC.pts, k = G.blood.along; let b = 0; P.forEach((q, i) => { if (Math.abs(q[k] - v) < Math.abs(P[b][k] - v)) b = i; }); return b / (P.length - 1); };
+    const ride = (v) => bloodC.at(tAt(v)).slice(0, 2);
+    const [lymphC, effC] = N.ports.map((q) => q.c), bt = nearestT(bloodC, W ? [N.hilum[0] + 14, N.hilum[1]] : [N.hilum[0], N.hilum[1] + 8]);
+    const V = { lymph: lymphC, blood: bloodC, eff: effC, ride, tAt };
+    redCells(F.vesselAlong(vesG, { c: bloodC, w: G.blood.w, kind: 'blood' }), { at: G.blood.rbc.map(tAt), r: G.blood.red });
+    e.lymph = F.lymphCapillary(vesG, { c: lymphC, w: G.lymph.w, valves: G.lymph.valves, flaps: G.lymph.flaps, anchors: false, seed: 2 });
+    const eff = F.vesselAlong(vesG, { c: effC, w: G.effW, kind: 'lymph', valves: [0.62] });
+    e.lymphSide = [nodeG, e.lymph.grp, eff.grp];
     const marrowG = F.g(places);
-    const M = boneMarrow(marrowG, G.marrow);
-    void M;
+    wait(() => F.boneMarrow(marrowG, { ...G.marrow, seed: 4 }));
     const S = spots(G, N, V);
     e.S = S; e.V = V; e.N = N;
-    // spots that depend on the dendritic cell's place in the node
-    S.h1Dock = F.polar(S.dcN[0], S.dcN[1], R.dcN + R.tN + 3, -150);
-    S.k0Dock = F.polar(S.dcN[0], S.dcN[1], R.dcN + R.tN + 3, -24);
-    S.h2 = F.polar(S.b0[0], S.b0[1], R.b + R.tN + 3, G.wide ? 42 : 125);
-    S.apex1 = S.apex(1); S.apex3 = S.apex(3);
-    // paths
-    const along = (c, t0, t1, n = 6) => Array.from({ length: n + 1 }, (_, i) => c.at(t0 + ((t1 - t0) * i) / n).slice(0, 2));
-    const PATHS = {
-      dcPath: [S.dcT, ...along(lymphC, 0.02, 0.5, 5)],
-      nkPath: [S.nkFrom, ...(G.wide ? [[S.nk[0] - 40, 500], [S.nk[0] - 20, 330]] : [[S.nkFrom[0] + 40, S.nkFrom[1] - 30], [S.nk[0], S.nk[1] + 40]]), S.nk],
-      k1Path: [S.k1Eff, ...along(effC, 0.75, 1, 2), ...along(bloodC, bt + 0.02, G.wide ? 0.8 : 0.97, 5), ...(G.wide ? [[S.k1Dock[0] + 10, 510], [S.k1Dock[0], S.k1Dock[1] + 80]] : [[S.k1Dock[0] - 80, S.k1Dock[1] + 70]]), S.k1Dock],
-      k2Path: [S.k2Blood, ...along(bloodC, G.wide ? 0.32 : 0.38, G.wide ? 0.84 : 0.98, 5), ...(G.wide ? [[196, 510], [150, 330]] : [[S.k2Pass[0] + 10, S.k2Pass[1] + 50]]), S.k2Pass],
-      k3Path: [S.k3Blood, ...along(bloodC, G.wide ? 0.52 : 0.64, G.wide ? 0.74 : 0.86, 4), S.k3Up],
-    };
-    e.PATHS = PATHS;
+    S.apex1 = S.apex(1); S.apex3 = S.apex(3); S.apex2 = S.apex(2);
 
     // ---- actors
     const actor = (key, home, looks, layer = mid, nm = null) => {
@@ -527,230 +659,269 @@ export default async function mount(fig, ctx) {
       const used = new Set(PLAN[key].map((s) => (s == null || typeof s === 'number' ? null : Array.isArray(s) ? s[0] : s)).filter(Boolean));
       for (const [lk, fn] of Object.entries(looks)) {
         if (!a.alpha && !used.has(lk)) continue;
-        const lg = F.g(w);
-        a.obj[lk] = fn(lg, home[0], home[1]);
+        // a look that is another's drawing under a second name shares its group
+        if (typeof fn === 'string') { a.looks[lk] = a.looks[fn]; a.obj[lk] = a.obj[fn]; continue; }
+        const lg = F.g(w), draw = () => { a.obj[lk] = fn(lg, home[0], home[1]); };
         a.looks[lk] = lg;
+        if (fn.now || (a.alpha ? PLAN[key][0] || PLAN[key][1] : lookAt(key, 0) === lk || lookAt(key, 1) === lk)) draw(); else wait(draw);
       }
       if (nm) names.add(w, nm);
       e.actors[key] = a;
       return a;
     };
+    // a docked cell's card keeps off the cells it is docked with
+    const off = (...keys) => keys.map((k) => e.actors[k]?.w).filter(Boolean);
     const whoGloss = (key, map) => () => map[lookAt(key, stateNow())] ?? Object.values(map)[0];
 
-    // airway lining
+    // ---- the airway's lining, on its basement membrane
+    const bmX0 = X0, bmX1 = W ? A.walls[5] + 4 : X1, slot = R.t * 1.25;
+    const bm = (at) => (p) => F.basementMembrane(p, { x0: bmX0, x1: bmX1, y: A.foot + 0.6, th: W ? 3.6 : 3, gaps: at.map((i) => [A.xs[i] - slot, A.xs[i] + slot]), seed: 3 });
+    actor('bm', [0, 0], { w: bm([]), o3: bm([3]), o6: bm([0, 2]), o7: bm([4]) }, places);
+    // (the four cells that immune cells dock on are drawn at once: the docks' places come from them)
+    const now = (fn) => Object.assign(fn, { now: true });
+    const col = (i) => ({ x0: A.walls[i], x1: A.walls[i + 1], top: A.top, foot: A.foot, seed: 3 + i, pin: G.pin });
+    const SELF = [[-0.29, 'pep'], [0.27, 'pep']], VIRAL = [[-0.28, 'hot'], [0.02, 'pep'], [0.3, 'hot']];
+    // a cell that dies rounds up and shrinks on the membrane, its neighbours' walls left standing
+    const dead = (i, emph) => (p) => F.dyingCell(p, { x: A.xs[i], y: A.foot - R.t * 1.28, r: R.t * 1.5, entity: 'healthy', seed: 4 + i * 3, emph });
     A.xs.forEach((x, i) => {
-      const key = `c${i}`;
-      const looks = {
-        h: (p) => F.healthyCell(p, { x, y: A.y, r: A.r, sides: 6, seed: 3 + i, mhc: 6, emph: 'context' }),
-        hn: (p) => F.healthyCell(p, { x, y: A.y, r: A.r, sides: 6, seed: 3 + i, mhc: 6, emph: 'context' }),
-        hs: (p) => F.healthyCell(p, { x, y: A.y, r: A.r, sides: 6, seed: 3 + i, mhc: 6, emph: 'subject' }),
-        hf: (p) => F.healthyCell(p, { x, y: A.y, r: A.r, sides: 6, seed: 3 + i, mhc: 6, emph: 'faint' }),
-        i: (p) => F.healthyCell(p, { x, y: A.y, r: A.r, sides: 6, seed: 3 + i, mhc: 6, state: 'infected', emph: 'subject' }),
-        ic: (p) => F.healthyCell(p, { x, y: A.y, r: A.r, sides: 6, seed: 3 + i, mhc: 6, state: 'infected', emph: 'context' }),
-        if: (p) => F.healthyCell(p, { x, y: A.y, r: A.r, sides: 6, seed: 3 + i, mhc: 6, state: 'infected', emph: 'faint' }),
-        nk: (p) => {
-          const c = F.healthyCell(p, { x, y: A.y, r: A.r, sides: 6, seed: 3 + i, mhc: 2, state: 'infected', emph: 'subject' });
-          for (const deg of [30, 150, 210]) { const [px, py, ang] = c.edge(deg, 0.4); F.stressPin(p, { x: px, y: py, ang, len: Math.max(3.5, A.r * 0.18), r: Math.max(2, A.r * 0.1) }); }
-          return c;
-        },
-        a: (p) => F.healthyCell(p, { x, y: A.y, r: A.r, sides: 6, seed: 3 + i, state: 'apoptotic', emph: 'subject' }),
-        af: (p) => F.healthyCell(p, { x, y: A.y, r: A.r, sides: 6, seed: 3 + i, state: 'apoptotic', emph: 'context' }),
-        pl: (p) => {
-          const c = F.healthyCell(p, { x, y: A.y, r: A.r, sides: 6, seed: 3 + i, mhc: 4, state: 'infected', emph: 'subject' });
-          for (const deg of [90, 35, 145, -25]) { const [px, py, ang] = c.edge(deg, 0.4); F.pdl1Pin(p, { x: px, y: py, ang, len: Math.max(4, A.r * 0.2), r: Math.max(2.2, A.r * 0.1) }); }
-          return c;
-        },
-      };
-      actor(key, [x, A.y], looks, mid, { kind: 'lining', who: 'lining', name: () => (lookAt(key, stateNow()) === 'pl' ? 'One of the last infected cells' : /^(i|ic|if|nk)$/.test(lookAt(key, stateNow())) ? 'Infected lining cell' : /^a/.test(lookAt(key, stateNow())) ? 'Dying lining cell' : 'Airway lining cell'), gloss: whoGloss(key, LINING_GLOSS), fill: F.tone('healthy').text });
+      const key = `c${i}`, cell = (o) => (p) => airwayCell(p, { ...col(i), ...o });
+      const docks = { 3: { c3: 'nk' }, 6: { c0: 'k2', c2: 'k1' }, 7: { c4: 'k1' } };
+      actor(key, [x, A.foot], {
+        h: cell({ emph: 'context', pins: SELF }), hn: 'h',
+        hs: now(cell({ emph: 'subject', pins: [[-0.36, 'pep'], [0.35, 'pep']] })), hf: cell({ emph: 'faint', pins: SELF }),
+        i: cell({ emph: 'subject', virions: true, pins: VIRAL, mouth: true }), ic: cell({ emph: 'context', virions: true, pins: VIRAL }), if: cell({ emph: 'faint', virions: true, pins: VIRAL }),
+        // (the pins of a contact are set by dock(), below)
+        nk: now(cell({ emph: 'subject', virions: true, pins: [[-0.37, 'hot']] })),
+        ik: now(cell({ emph: 'subject', virions: true, pins: [[-0.36, 'hot'], [0.36, 'pep']] })),
+        pl: now((p) => { const c = airwayCell(p, { ...col(i), emph: 'subject', virions: true, pins: [[-0.4, 'pep']] }); F.pdl1Pin(c.pins, { x: x - (A.walls[i + 1] - A.walls[i]) * 0.267, y: A.foot, ang: 90, len: G.pin.len * 1.1, r: G.pin.r * 0.86 }); return c; }),
+        a: dead(i, 'subject'), ac: dead(i, 'context'), af: dead(i, 'faint'), at: dead(i, 'context'),
+      }, mid, { kind: 'lining', who: 'lining', keepOut: () => off(docks[stateNow()]?.[key]), name: () => (lookAt(key, stateNow()) === 'pl' ? 'One of the last infected cells' : /^(i|ic|if|ik|nk)$/.test(lookAt(key, stateNow())) ? 'Infected lining cell' : /^a/.test(lookAt(key, stateNow())) ? 'Dying lining cell' : 'Airway lining cell'), gloss: whoGloss(key, LINING_GLOSS), fill: F.tone('healthy').text });
     });
-    (A.edge || []).forEach((x, i) => actor(`e${i}`, [x, A.y], {
-      h: (p) => F.healthyCell(p, { x, y: A.y, r: A.r, sides: 6, seed: 9 + i, mhc: 6, emph: 'context' }),
-      hf: (p) => F.healthyCell(p, { x, y: A.y, r: A.r, sides: 6, seed: 9 + i, mhc: 6, emph: 'faint' }),
-    }, mid, { kind: 'lining', who: 'lining', name: 'Airway lining cell', gloss: LINING_GLOSS.h, fill: F.tone('healthy').text }));
+    const endCell = (i, xa, xb, emph) => (p) => airwayCell(p, { x0: xa, x1: xb, top: A.top, foot: A.foot, seed: 9 + i, emph, pins: SELF, pin: G.pin });
+    A.ends.forEach(([xa, xb], i) => actor(`e${i}`, [(xa + xb) / 2, A.foot], { h: endCell(i, xa, xb, 'context'), hf: endCell(i, xa, xb, 'faint') }, mid, { kind: 'lining', who: 'lining', name: 'Airway lining cell', gloss: LINING_GLOSS.h, fill: F.tone('healthy').text }));
+    // on a plate wider than the layout the lining runs on to its edge
+    { const w = A.walls[1] - A.walls[0]; let k = 20; for (let x = A.ends[0][0]; x > X0 + 12; x -= w) endCell(k++, x - w, x, 'faint')(places); if (!W) for (let x = A.ends[1][1]; x < X1 - 12; x += w) endCell(k++, x, x + w, 'faint')(places); }
     e.actors.inflamed = { key: 'inflamed', w: infl, home: [0, 0], looks: {}, obj: {}, alpha: true };
 
-    // virions
-    const vir = (p, x, y, emph, coat = false) => {
-      const v = F.virus(p, { x, y, r: R.vir, emph });
-      if (coat) for (const ang of [-70, 20, 110, 200]) { const [px, py] = F.polar(x, y, R.vir + 6, ang); F.yPin(p, { x: px, y: py, ang, size: Math.max(5.5, R.vir * 0.8), variant: 'antibody' }); }
-      return v;
+    // ---- the contacts: cells pressed on one another, their receptors closed (F.dock), each drawn where it meets
+    const P = G.pin, TCR = { pin: 'tcr', len: P.tcr, cup: P.cup }, NEO = { pin: 'neo', len: P.len, r: P.r }, dk = F.g(mid);
+    const at = (D) => [D.a.x, D.a.y];
+    const killer = { draw: F.tCell, kind: 'cd8', state: 'activated', granules: true, r: R.t };
+    const STRESS = { pin: 'stress', len: P.len, r: P.r * 1.12 };
+    const dNK = F.dock(dk, { a: { draw: F.nkCell, r: R.nk, seed: 5, granules: 'contact' }, b: e.actors.c3.obj.nk, ang: 90, pairs: [-0.6, -0.04, 0.5].map((u) => ({ a: null, b: STRESS, off: u * R.nk })) });
+    const dK = F.dock(dk, { a: { ...killer, seed: 2 }, b: e.actors.c2.obj.ik, ang: 90, pairs: [{ a: TCR, b: NEO }] });
+    // (over a self peptide the receptor stands off: it reads, and finds nothing to hold)
+    const dP = F.dock(dk, { a: { ...killer, seed: 6, polarity: -8, granules: 'rear' }, b: e.actors.c0.obj.hs, ang: 90, lift: W ? 3.4 : 2.6, pairs: [{ a: TCR, b: { pin: 'mhc', len: P.len, r: P.r } }] });
+    const dB = F.dock(dk, { a: { ...killer, seed: 4 }, b: e.actors.c4.obj.pl, ang: 90, pairs: [{ a: TCR, b: NEO, off: R.t * 0.42 }, { a: { pin: 'pd1', len: P.len * 1.2, r: P.r * 1.05 }, b: { pin: 'pdl1', len: P.len * 1.1, r: P.r * 0.92 }, off: -R.t * 0.4 }] });
+    e.selfAt = dP.pairs[0].b.head;
+    S.nk = at(dNK); S.k1Dock = at(dK); S.k2Pass = at(dP); S.k1Brake = at(dB);
+    e.contact6 = dK.pairs[0].at; e.contact7 = [dB.contact.x, dB.contact.y];
+    // in the node: the dendritic cell with a helper and a killer in two of its notches, and the B cell with its helper
+    const dcAt = F.g(dk), DC = F.dendritic(dcAt, { x: S.dcN[0], y: S.dcN[1], r: R.dcN, arms: 5, state: 'mature', pins: 'b7', emph: 'subject', seed: G.dcSeed });
+    const cell4 = { draw: F.tCell, state: 'activated', r: R.tN };
+    const dH1 = F.dock(dk, { a: { ...cell4, kind: 'cd4', seed: 3 }, b: DC, ang: G.h1Deg, pairs: [{ a: TCR, b: { ...NEO, pin: 'mhc2' } }] });
+    const dK0 = F.dock(dk, { a: { ...cell4, kind: 'cd8', seed: 5, granules: true }, b: DC, ang: G.k0Deg, pairs: [{ a: TCR, b: NEO }] });
+    const dH2 = F.dock(dk, { a: { ...cell4, kind: 'cd4', seed: 8 }, b: { draw: F.bCell, x: S.b0[0], y: S.b0[1], r: R.b, seed: 3, emph: 'subject' }, ang: G.h2Deg, pairs: [{ a: TCR, b: { ...NEO, pin: 'mhc2' } }] });
+    S.h1Dock = at(dH1); S.k0Dock = at(dK0); S.h2 = at(dH2);
+    { // the virion the B cell bound, on one of its receptors
+      const [px, py, a] = dH2.b.edge(G.preyDeg, 0), sz = R.b * 0.36; F.bcrPin(dH2.b.pins || dH2.b.grp, { x: px, y: py, ang: a, size: sz });
+      const [vx, vy] = F.polar(px, py, sz * 1.1 + R.vir * 1.2, a); F.virus(dH2.b.grp, { x: vx, y: vy, r: R.vir * 0.86, emph: 'subject' });
+    }
+    /** a contact's cell as an actor's look: its drawing, carried from where it was drawn to the actor's home */
+    const docked = (node, from, cell) => now((p, x, y) => { shifted(p, from, [x, y]).append(node); return cell; });
+
+    // ---- paths
+    const along = (c, t0, t1, n = 6) => Array.from({ length: n + 1 }, (_, i) => c.at(t0 + ((t1 - t0) * i) / n).slice(0, 2));
+    const by6 = (v0, v1) => along(bloodC, tAt(v0), tAt(v1), 5), K = G.kPath;
+    e.PATHS = {
+      dcPath: [S.dcT, ...along(lymphC, 0.03, G.lymph.dc, 5)],
+      nkPath: [S.nkFrom, ...K.nk, S.nk],
+      k1Path: [S.k1Eff, ...along(effC, 0.75, 1, 2), ...along(bloodC, bt + 0.02, tAt(K.leave[0]), 5), ...K.k1, S.k1Dock],
+      k1Path2: [S.k1Dock, [(S.k1Dock[0] + S.k1Brake[0]) / 2, S.k1Dock[1] + K.dip], S.k1Brake],
+      k2Path: [S.k2Blood, ...by6(G.bloodAt.k2 - 10, K.leave[1]), ...K.k2, S.k2Pass],
+      k3Path: [S.k3Blood, ...by6(G.bloodAt.k3 - 10, K.leave[2]), ...(K.k3 || []), S.k3Up],
     };
-    const virLooks = { v: (p, x, y) => vir(p, x, y, 'subject'), vc: (p, x, y) => vir(p, x, y, 'context'), vf: (p, x, y) => vir(p, x, y, 'faint'), coat: (p, x, y) => vir(p, x, y, 'subject', true) };
+
+    // ---- virions
+    const vir = (emph) => (p, x, y) => F.virus(p, { x, y, r: R.vir, emph });
+    const coatAt = { f1: { ang: -88, lean: 2 }, f2: { ang: -66, lean: 4 }, f3: { ang: -110, lean: 5 } };
+    // (vl: carried in the lymph, beside the dendritic cell: a third of its size, as in the follicle)
+    const small = R.vir * 0.74, virLooks = (key) => ({ v: vir('subject'), vc: vir('context'), vl: (p, x, y) => F.virus(p, { x, y, r: small, emph: 'context' }), vf: vir('faint'), coat: (p, x, y) => coatedVirus(p, { x, y, r: R.vir, ...coatAt[key] }) });
     const virName = { kind: 'virus', name: 'Virus', gloss: () => (stateNow() === 6 ? 'Coated by antibodies, it can no longer enter cells.' : 'Free virus: it enters cells and copies itself inside them.'), fill: ROLE.virus.text, pad: 8 };
-    actor('l1', S.apex(2), virLooks, front, virName);
-    for (const k of ['l2', 'l3', 'f1', 'f2', 'f3']) actor(k, S.lum(...G.lumAt[k]), virLooks, front, virName);
-    actor('t1', S.t1, virLooks, front, virName);
-    actor('t2', S.t2, virLooks, front, virName);
+    actor('l1', S.apex2, virLooks('f1'), front, virName);
+    for (const k of ['l2', 'l3', 'f1', 'f2', 'f3']) actor(k, S[k], virLooks(k), front, virName);
+    actor('t1', S.t1, virLooks('f1'), front, virName);
+    actor('t2', S.t2, virLooks('f1'), front, virName);
     const fol = N.follicles[0];
     actor('folV', [fol.x, fol.y], {
-      v: (p) => { for (const [u, v] of [[-0.3, -0.25], [0.32, 0.12], [-0.05, 0.42]]) F.virus(p, { x: fol.x + u * fol.r, y: fol.y + v * fol.r, r: R.vir * 0.85, emph: 'subject' }); },
-      vc: (p) => { for (const [u, v] of [[-0.3, -0.25], [0.32, 0.12]]) F.virus(p, { x: fol.x + u * fol.r, y: fol.y + v * fol.r, r: R.vir * 0.85, emph: 'context' }); },
+      v: (p) => { for (const [u, v] of [[-0.3, -0.18], [0.38, 0.08], [-0.02, 0.5]]) F.virus(p, { x: fol.x + u * fol.r, y: fol.y + v * fol.r, r: small, emph: 'subject' }); },
     }, front, { kind: 'virus', name: 'Virus in a B-cell follicle', gloss: 'Free virus drained with the lymph to the node.', fill: ROLE.virus.text });
 
-    // the alarm: interferons from the infected cells, cytokines from the sentinels
-    const [u1, u2, u3] = [A.xs[1], A.xs[2], A.xs[3]], ry = A.y, rr = A.r;
-    const ifnPts = [[(u1 + u2) / 2, ry + rr * 1.3], [(u2 + u3) / 2, ry + rr * 1.4], [u2, ry + rr * 1.95], [(u1 + u2) / 2 - 4, ry - rr * 1.5], [(u2 + u3) / 2 + 4, ry - rr * 1.75], [u1 - rr * 0.7, ry + rr * 2.0], [u3 + rr * 0.7, ry + rr * 2.1]];
-    e.ifnPts = ifnPts;
+    // ---- the alarm: interferons from the infected cells, cytokines from the sentinels
     actor('ifn', [0, 0], {
-      s: (p) => ifnPts.forEach(([x, y], k) => {
+      s: (p) => G.ifn.forEach(([x, y], k) => {
         const g = F.g(p);
-        F.ifn1(g, { x, y, r: G.wide ? 6 : 5, ang: 20 + k * 25 });
+        F.ifn1(g, { x, y, r: W ? 8.4 : 6.6, ang: 20 + k * 47 });
         names.add(g, { kind: 'ifn', name: 'Type I interferon', gloss: 'The antiviral alarm: neighboring cells resist the virus.', fill: F.tone('healthy').text, pad: 6 });
       }),
     }, front, null);
-    const cyto = (p, c, from, n, rad, emph = 'subject', a0 = -20, span = 300) => {
-      const g = F.g(p, emph === 'subject' ? {} : { opacity: F.EMPH.faint });
-      for (let k = 0; k < n; k++) { const [x, y] = F.polar(c[0], c[1], rad + (k % 2) * 9, a0 + k * (span / n)); F.cytokine(g, { x, y, r: G.wide ? 2.8 : 2.4, from }); }
+    // (cytokines drift out from their sender, thinning; they are named by the sender's card, since a ring of
+    // dots would cover its cell's hit area)
+    const cyto = (p, c, from, r0, arcs, seed) => {
+      const q = F.rng(seed); let i = 0;
+      for (const [a0, a1, n] of arcs) for (let k = 0; k < n; k++, i++) { const [x, y] = F.polar(c[0], c[1], r0 + [4, 18, 9, 27, 1, 14][i % 6] * (W ? 1 : 0.6), a0 + ((k + 0.2 + q() * 0.6) * (a1 - a0)) / n); F.cytokine(p, { x, y, r: (W ? 3.6 : 2.9) * (0.9 + q() * 0.25), from }); }
     };
-    // cytokines are named by their senders' cards (a ring of dots would cover its cell's hit area)
-    actor('cytoM', [0, 0], { s: (p) => cyto(p, S.mac, 'macrophage', 9, R.mac + 12) }, front, null);
-    actor('cytoD', [0, 0], { s: (p) => cyto(p, S.dcT, 'dc', 5, R.dc * 2 + 6, 'subject', G.wide ? -20 : -80, G.wide ? 300 : 150) }, front, null);
+    actor('cytoM', [0, 0], { s: (p) => cyto(p, S.mac, 'macrophage', R.mac * 1.24 + 6, G.cyto.m, 5) }, front, null);
+    actor('cytoD', [0, 0], { s: (p) => cyto(p, S.dcT, 'dc', R.dc * 1.4 + 6, G.cyto.d, 9) }, front, null);
 
-    // the innate cells
-    const macLooks = {
-      s: (p, x, y) => F.macrophage(p, { x, y, r: R.mac, emph: 'subject' }),
-      c: (p, x, y) => F.macrophage(p, { x, y, r: R.mac, emph: 'context' }),
-      f: (p, x, y) => F.macrophage(p, { x, y, r: R.mac, emph: 'faint' }),
-      eat: (p, x, y) => F.macrophage(p, { x, y, r: R.mac, emph: 'subject', engulfed: true }),
-    };
-    actor('mac', S.mac, macLooks, mid, { kind: 'mac', who: 'mac', name: 'Macrophage', gloss: () => ({ 2: 'Senses the virus and releases cytokines (the dots), which call in more immune cells.', 6: 'Its Fc receptors grip antibody-coated virus.', 7: 'Clears the dead cells.' }[stateNow()] || 'A resident sentinel in the tissue.'), fill: F.tone('macrophage').text });
-    const mv = F.polar(S.mac[0], S.mac[1], R.mac + R.vir + 3, -38);
-    e.macVirAt = mv;
-    actor('macVir', mv, { _: (p, x, y) => vir(p, x, y, 'subject', true) }, front, null);
+    // ---- the innate cells
+    const mac = (emph, o = {}) => (p, x, y) => F.macrophage(p, { x, y, r: R.mac, emph, ...o });
+    actor('mac', S.mac, {
+      s: mac('subject'), c: mac('context'), f: mac('faint'), eat: mac('subject', { engulfed: true }),
+      // its arms closing round a coated virion, the antibodies' tails against its membrane
+      take: (p, x, y) => {
+        const Y = coatOf(R.vir), c = F.macrophage(p, { x, y, r: R.mac, emph: 'subject', cup: { deg: G.cupDeg, prey: { r: Y.out }, close: 0.5 } });
+        const [px, py] = c.cup.at.prey, a = Math.atan2(py - y, px - x) / F.D2R + 180;
+        e.macVirAt = F.polar(px, py, Y.at + Y.size * 0.5, a - 30);
+        coatedVirus(e.actors.macVir.looks._, { x: px, y: py, r: R.vir, ang: a - 30 });
+        return c;
+      },
+    }, mid, { kind: 'mac', who: 'mac', name: 'Macrophage', gloss: () => ({ 2: 'Senses the virus and releases cytokines (the small beads), which call in more immune cells.', 6: 'Its Fc receptors grip antibody-coated virus.', 7: 'Clears the dead cells.' }[stateNow()] || 'A resident sentinel in the tissue.'), fill: F.tone('macrophage').text });
+    actor('macVir', [0, 0], { _: () => null }, front, null);   // drawn with the cup that takes it (above)
     actor('dc', S.dcT, {
       imm: (p, x, y) => F.dendritic(p, { x, y, r: R.dc, arms: 5, state: 'immature', emph: 'subject', seed: 2 }),
-      mat: (p, x, y) => F.dendritic(p, { x, y, r: G.wide ? 12 : 9, arms: 5, state: 'mature', emph: 'subject', seed: 2 }),
-      n: (p, x, y) => F.dendritic(p, { x, y, r: R.dcN, arms: 6, state: 'mature', pins: true, emph: 'subject', seed: 4 }),
-      nc: (p, x, y) => F.dendritic(p, { x, y, r: R.dcN, arms: 6, state: 'mature', emph: 'context', seed: 4 }),
-    }, mid, { kind: 'dc', name: 'Dendritic cell', gloss: () => ({ 2: 'Senses the virus in the tissue and releases cytokines (the dots).', 3: 'Matured by the alarm, it carries viral proteins to the node.', 4: 'Shows viral peptides on MHC class I and II, with B7.', 5: 'Its job done, it dies in the node within days.' }[stateNow()] || 'A scout: it samples the tissue.'), fill: F.tone('dc').text });
-    actor('dc2', S.dc2, { c: (p, x, y) => F.dendritic(p, { x, y, r: R.dc, arms: 5, state: 'immature', emph: 'context', seed: 6 }) }, mid, { kind: 'dc', who: 'dc', name: 'Dendritic cell', gloss: 'A fresh one samples the tissue.', fill: F.tone('dc').text });
+      mat: (p, x, y) => F.dendritic(p, { x, y, r: R.dcL, arms: G.dcLie[1], state: 'mature', emph: 'subject', seed: G.dcLie[0] }),
+      n: docked(dcAt, S.dcN, DC),
+      nf: (p, x, y) => F.dendritic(p, { x, y, r: R.dcN * 0.74, arms: 5, state: 'mature', emph: 'faint', seed: G.dcSeed }),
+    }, mid, { kind: 'dc', name: 'Dendritic cell', keepOut: () => (stateNow() === 4 ? off('h1', 'k0') : []), gloss: () => ({ 2: 'Senses the virus in the tissue and releases cytokines (the small beads).', 3: 'Matured by the alarm, it carries viral proteins to the node.', 4: 'Shows viral peptides on MHC class I and II, with B7.', 5: 'Its job done, it dies in the node within days.' }[stateNow()] || 'A scout: it samples the tissue.'), fill: F.tone('dc').text });
+    actor('dc2', S.dc2, { f: (p, x, y) => F.dendritic(p, { x, y, r: R.dc * 0.94, arms: 5, state: 'immature', emph: 'faint', seed: 6 }) }, mid, { kind: 'dc', who: 'dc', name: 'Dendritic cell', gloss: 'A fresh one samples the tissue.', fill: F.tone('dc').text });
     actor('nk', S.nk, {
-      s: (p, x, y) => F.nkCell(p, { x, y, r: R.nk, emph: 'subject' }),
-      f: (p, x, y) => F.nkCell(p, { x, y, r: R.nk, emph: 'faint' }),
-    }, mid, { kind: 'nk', who: 'nk', name: 'NK cell', gloss: () => (stateNow() === 3 ? 'Innate, with no T-cell receptor: it kills cells with less MHC I or stress signals.' : 'An innate killer, no T-cell receptor.'), fill: F.tone('nk').text });
-    const gp = [S.nk[0], S.nk[1] - R.nk + 1];
-    actor('gran', gp, { _: (p, x, y) => F.granule(p, { x, y, r: G.wide ? 6 : 5, docked: true, dir: -1 }) }, front, null);
+      s: docked(dNK.lifted, S.nk, dNK.a),
+      f: (p, x, y) => F.nkCell(p, { x, y, r: R.nk * 0.94, seed: 9, emph: 'faint' }),
+    }, mid, { kind: 'nk', who: 'nk', name: 'NK cell', keepOut: () => (stateNow() === 3 ? off('c3', 'dc') : []), gloss: () => (stateNow() === 3 ? 'Innate, with no T-cell receptor: it kills cells with less MHC I or stress signals.' : 'An innate killer, no T-cell receptor.'), fill: F.tone('nk').text });
 
-    // the node: places, residents and the rare matching cells
+    // ---- the node: places, residents and the rare matching cells
     e.actors.nodeSub = { key: 'nodeSub', w: nodeSub, home: [0, 0], looks: {}, obj: {}, alpha: true };
+    for (const [k, w] of [['bayC', bayC], ['bayS', bayS], ['helpS', helpS]]) e.actors[k] = { key: k, w, home: [0, 0], looks: {}, obj: {}, alpha: true };
     e.actors.marrow = { key: 'marrow', w: marrowG, home: [0, 0], looks: {}, obj: {}, alpha: true };
     // resting T cells: under every player, each named on its own (a group's hit pad would cover the node)
     const resO = F.g(places, { class: 'wt-o' });
     const resG = F.g(resO, { class: 'wt-a wt-res' });
-    for (const [u, v, k] of G.res) {
-      const c = F.tCell(resG, { x: N.cx + u * N.rx, y: N.cy + v * N.ry, r: R.res, kind: k, state: 'naive', emph: 'faint' });
+    G.res.forEach(([u, v, k], i) => {
+      const c = F.tCell(resG, { x: N.cx + u * N.rx, y: N.cy + v * N.ry, r: R.res, kind: k, state: 'naive', emph: 'faint', seed: 2 + i });
       names.add(c.grp, { kind: 'resident', name: k === 'cd4' ? 'Naive helper T cell' : 'Naive killer T cell', gloss: 'Resting, with its own receptor; most never meet their target.', fill: F.tone(k).text });
-    }
+    });
     e.actors.res = { key: 'res', o: resO, w: resG, home: [0, 0], looks: {}, obj: {}, alpha: true };
-    const tN = R.tN;
-    actor('h1', S.h1Rest, {
-      naive: (p, x, y) => F.tCell(p, { x, y, r: R.res, kind: 'cd4', state: 'naive', emph: 'faint' }),
-      act: (p, x, y) => F.tCell(p, { x, y, r: tN, kind: 'cd4', state: 'activated', polarity: 30 }),
-    }, mid, { kind: 'helper', name: 'Helper T cell', gloss: () => (stateNow() === 4 ? 'Its receptor fits a viral peptide on MHC class II. It licenses the dendritic cell.' : 'A naive helper T cell: its receptor will fit a viral peptide.'), fill: F.tone('cd4').text });
-    actor('k0', S.k0Rest, {
-      naive: (p, x, y) => F.tCell(p, { x, y, r: R.res, kind: 'cd8', state: 'naive', emph: 'faint' }),
-      act: (p, x, y) => F.tCell(p, { x, y, r: tN, kind: 'cd8', state: 'activated', polarity: 156 }),
-    }, mid, { kind: 'killer', name: 'Killer T cell', gloss: () => (stateNow() === 4 ? 'Its receptor fits a viral peptide on MHC class I: both signals, so it activates.' : 'A naive killer T cell: its receptor will fit a viral peptide.'), fill: F.tone('cd8').text });
-    // the recognition rings of step 4 (on the dendritic cell, and on the B cell)
-    const ring4 = F.g(front, { class: 'wt-a wt-rings4' });
-    const ch1 = F.polar(S.dcN[0], S.dcN[1], R.dcN + 1, -150), ck0 = F.polar(S.dcN[0], S.dcN[1], R.dcN + 1, -24), cb = F.polar(S.b0[0], S.b0[1], R.b + 1, G.wide ? 42 : 125);
-    F.recognition(ring4, { x: ch1[0], y: ch1[1], r: 7, line: 'cd4', ang: -150 + 90 });
-    F.recognition(ring4, { x: ck0[0], y: ck0[1], r: 7, line: 'cd8', ang: -60 });
-    F.recognition(ring4, { x: cb[0], y: cb[1], r: 6.5, line: 'cd4', ang: G.wide ? -40 : 200 });
+    const naive = (kind, seed) => (p, x, y) => F.tCell(p, { x, y, r: R.res, kind, state: 'naive', emph: 'faint', seed });
+    actor('h1', S.h1Rest, { naive: naive('cd4', 12), act: docked(dH1.lifted, S.h1Dock, dH1.a) }, mid, { kind: 'helper', name: 'Helper T cell', keepOut: () => (stateNow() === 4 ? off('dc') : []), gloss: () => (stateNow() === 4 ? 'Its receptor fits a viral peptide on MHC class II. It licenses the dendritic cell.' : 'A naive helper T cell: its receptor will fit a viral peptide.'), fill: F.tone('cd4').text });
+    actor('k0', S.k0Rest, { naive: naive('cd8', 14), act: docked(dK0.lifted, S.k0Dock, dK0.a) }, mid, { kind: 'killer', name: 'Killer T cell', keepOut: () => (stateNow() === 4 ? off('dc') : []), gloss: () => (stateNow() === 4 ? 'Its receptor fits a viral peptide on MHC class I: both signals, so it activates.' : 'A naive killer T cell: its receptor will fit a viral peptide.'), fill: F.tone('cd8').text });
+    // the recognition rings of step 4 (on the dendritic cell, and on the B cell), their "+" on the T cell's side
+    const ring4 = F.g(front, { class: 'wt-a wt-rings4' }), rr = P.r * 2.7, cr = W ? 7 : 6;
+    e.contact4 = dH1.pairs[0].at;
+    const ringOn = (p, D, line, da) => { const [x, y] = D.pairs[0].at; F.recognition(p, { x, y, r: rr, line, chipR: cr, ang: D.ang + da }); };
+    ringOn(ring4, dH1, 'cd4', 100); ringOn(ring4, dK0, 'cd8', -100);
+    actor('ringB', [0, 0], { _: (p) => ringOn(p, dH2, 'cd4', G.h2Deg > 90 ? -102 : 102) }, front, null);
     e.actors.rings4 = { key: 'rings4', w: ring4, home: [0, 0], looks: {}, obj: {}, alpha: true };
-    e.contact4 = ch1;
-    const bLooks = {
-      rest: (p, x, y) => F.bCell(p, { x, y, r: R.b, emph: 'faint' }),
-      bound: (p, x, y) => { const b = F.bCell(p, { x, y, r: R.b, emph: 'subject' }); const tip = b.at.pins[6] || [x - R.b, y - R.b]; const [vx, vy] = F.polar(tip[0], tip[1], R.vir * 0.8, Math.atan2(tip[1] - y, tip[0] - x) / F.D2R); F.virus(p, { x: vx, y: vy, r: R.vir * 0.8, emph: 'subject' }); return b; },
-      act: (p, x, y) => F.bCell(p, { x, y, r: R.b * 0.9, state: 'activated', polarity: 200, emph: 'subject' }),
-      actc: (p, x, y) => F.bCell(p, { x, y, r: R.b * 0.9, state: 'activated', polarity: 200, emph: 'context' }),
-      mem: (p, x, y) => F.bCell(p, { x, y, r: R.mem, state: 'memory', emph: 'subject' }),
-    };
-    const bName = { kind: 'bcell', who: 'bcell', name: () => (stateNow() === 8 ? 'Memory B cell' : 'B cell'), gloss: () => ({ 4: 'Its receptors bound the whole virus; it shows viral peptides on MHC class II.', 5: 'Helped, it divides; some copies become plasma cells.', 8: 'More than the clone began with: a faster response next time.' }[stateNow()] || 'A B cell in a follicle, its receptors antibodies.'), fill: F.tone('bCell').text };
-    // b0's looks move with it, so they are drawn at its home and the actor moves by spots
-    actor('b0', S.b0, bLooks, mid, bName);
-    actor('bCopy', S.bCopy, bLooks, mid, bName);
-    actor('h2', S.h2, { s: (p, x, y) => F.tCell(p, { x, y, r: tN, kind: 'cd4', state: 'activated', polarity: (G.wide ? 42 : 125) + 180 }) }, mid, { kind: 'helper', name: 'Helper T cell', gloss: 'Same clone: it reads viral peptide on the B cell’s MHC class II and helps it.', fill: F.tone('cd4').text });
-    // the clone (step 5): 19 copies round the T zone; 4 survive the die-off as memory
-    const cl = [];
-    cl.push([0, 0]);
-    for (let k = 0; k < 6; k++) cl.push(F.polar(0, 0, R.clone * 2.25, k * 60 + 10));
-    for (let k = 0; k < 12; k++) cl.push(F.polar(0, 0, R.clone * 4.4, k * 30 + 25));
-    const keep = new Set([0, 3, 9, 15]), keepHelper = 9;
-    const cq = F.rng(11);
-    const cKind = (k) => (k === keepHelper || k % 3 === 2 ? 'cd4' : 'cd8');
-    const clonePos = cl.map(([u, v]) => [S.clone[0] + u + (cq() - 0.5) * 3, S.clone[1] + v + (cq() - 0.5) * 3, cq() * 360]);
-    actor('cloneDie', S.clone, {
-      s: (p) => clonePos.forEach(([x, y, pol], k) => { if (!keep.has(k)) F.tCell(p, { x, y, r: R.clone, kind: cKind(k), state: 'activated', polarity: pol, emph: 'subject' }); }),
-      c: (p) => clonePos.forEach(([x, y, pol], k) => { if (!keep.has(k)) F.tCell(p, { x, y, r: R.clone, kind: cKind(k), state: 'activated', polarity: pol, emph: 'context' }); }),
-    }, mid, { kind: 'clone', name: 'Copies of the matching T cells', gloss: () => (stateNow() === 5 ? 'Thousands of copies of each, all with the same receptor.' : 'Killer and helper copies; most die once the virus is gone.'), fill: F.tone('cd8').text });
+    const b1 = (r, o) => (p, x, y) => F.bCell(p, { x, y, r, ...o });
+    const bLooks = (seed) => ({
+      rest: b1(R.b * 0.62, { emph: 'faint', seed }),
+      bound: docked(dH2.b.grp, S.b0, dH2.b),
+      act: b1(R.b * 0.86, { state: 'activated', polarity: seed * 70, emph: 'subject', seed }),
+      actc: b1(R.b * 0.86, { state: 'activated', polarity: seed * 70, emph: 'context', seed }),
+      mem: b1(R.mem, { state: 'memory', emph: 'subject', seed }),
+    });
+    S.bCopy = [S.b0[0] + R.b * 1.05, S.b0[1] + R.b * 0.62]; S.b0Act = [S.b0[0] - R.b * 0.74, S.b0[1] - R.b * 0.1];
+    const bName = { kind: 'bcell', who: 'bcell', keepOut: () => (stateNow() === 4 ? off('h2') : []), name: () => (stateNow() === 8 ? 'Memory B cell' : 'B cell'), gloss: () => ({ 4: 'Its receptors bound the whole virus; it shows viral peptides on MHC class II.', 5: 'Helped, it divides; some copies become plasma cells.', 8: 'More than the clone began with: a faster response next time.' }[stateNow()] || 'A B cell in a follicle, its receptors antibodies.'), fill: F.tone('bCell').text };
+    actor('b0', S.b0, bLooks(3), mid, bName);
+    actor('bCopy', S.bCopy, bLooks(5), mid, bName);
+    actor('h2', S.h2, { s: docked(dH2.lifted, S.h2, dH2.a) }, mid, { kind: 'helper', name: 'Helper T cell', keepOut: () => off('b0'), gloss: 'Same clone: it reads viral peptide on the B cell’s MHC class II and helps it.', fill: F.tone('cd4').text });
+
+    // ---- the clones (step 5): a packed crowd of copies, the helper's to the left, some of them dividing; four
+    //      that stand well apart survive the die-off as memory
+    const cq = F.rng(11), nC = G.copies;
+    const clone = Array.from({ length: nC }, (_, k) => {
+      const d = R.clone * 1.13 * Math.sqrt(k + 0.4), a = k * 137.5 + 20, [u, v] = F.polar(0, 0, d, a);
+      return { x: S.clone[0] + u + (cq() - 0.5) * R.clone * 0.3, y: S.clone[1] + v + (cq() - 0.5) * R.clone * 0.3, pol: cq() * 360, seed: 1 + k, r: R.clone * (0.92 + cq() * 0.2), kind: u < -R.clone * 1.5 ? 'cd4' : 'cd8', div: k % 6 === 4 };
+    });
+    const keep = [clone.reduce((b, c, k) => (c.kind === 'cd4' && c.y < S.clone[1] && Math.hypot(c.x - S.clone[0], c.y - S.clone[1]) > (b < 0 ? 0 : Math.hypot(clone[b].x - S.clone[0], clone[b].y - S.clone[1])) ? k : b), -1)];
+    while (keep.length < 4) { let b = -1, bd = -1; clone.forEach((c, k) => { if (c.kind !== 'cd8') return; const d = Math.min(...keep.map((j) => Math.hypot(c.x - clone[j].x, c.y - clone[j].y))); if (d > bd) { bd = d; b = k; } }); keep.push(b); }
+    clone.forEach((c, k) => { c.keep = keep.includes(k); if (c.keep) c.div = false; });
+    e.clone = clone; e.cloneR = R.clone * 1.13 * Math.sqrt(nC) + R.clone;
+    const copies = (test, emph) => (p) => { for (const c of clone) if (test(c)) F.tCell(p, c.div ? { x: c.x, y: c.y, r: c.r * 1.16, kind: c.kind, state: 'dividing', ang: c.pol, emph, seed: c.seed } : { x: c.x, y: c.y, r: c.r, kind: c.kind, state: 'activated', polarity: c.pol, emph, seed: c.seed }); };
+    actor('cloneDie', S.clone, { s: copies((c) => !c.keep, 'subject'), c: copies((c) => !c.keep, 'faint') }, mid, { kind: 'clone', name: 'Copies of the matching T cells', gloss: () => (stateNow() === 5 ? 'Thousands of copies of each, all with the same receptor.' : 'Killer and helper copies; most die once the virus is gone.'), fill: F.tone('cd8').text });
+    // dying: shrunken and blebbed, some already in pieces
     actor('frags', S.clone, {
-      c: (p) => clonePos.forEach(([x, y], k) => { if (!keep.has(k)) F.apoptoticBody(p, { x, y, r: R.clone * 0.62, entity: cKind(k), seed: k, emph: 'context' }); }),
-    }, mid, { kind: 'clone', name: 'Dying T cells', gloss: 'No virus, no signal: most expanded T cells die by apoptosis.', fill: F.tone('cd8').text });
+      s: (p) => clone.forEach((c, k) => {
+        if (c.keep) return;
+        if (k % 3) F.dyingCell(p, { x: c.x, y: c.y, r: c.r * 0.9, entity: c.kind, seed: c.seed, bodies: k % 2 });
+        else { F.apoptoticBody(p, { x: c.x - c.r * 0.36, y: c.y - c.r * 0.2, r: c.r * 0.46, entity: c.kind, seed: k }); F.apoptoticBody(p, { x: c.x + c.r * 0.46, y: c.y + c.r * 0.34, r: c.r * 0.3, entity: c.kind, seed: k + 3 }); }
+      }),
+    }, mid, { kind: 'clone', name: 'Dying T cells', gloss: 'Most expanded T cells die by apoptosis, on a schedule largely set early in the response.', fill: F.tone('cd8').text });
     const keepLooks = (kind) => ({
-      s: (p) => clonePos.forEach(([x, y, pol], k) => { if (keep.has(k) && (k === keepHelper) === (kind === 'cd4')) F.tCell(p, { x, y, r: R.clone, kind, state: 'activated', polarity: pol, emph: 'subject' }); }),
-      c: (p) => clonePos.forEach(([x, y, pol], k) => { if (keep.has(k) && (k === keepHelper) === (kind === 'cd4')) F.tCell(p, { x, y, r: R.clone, kind, state: 'activated', polarity: pol, emph: 'context' }); }),
-      mem: (p) => clonePos.forEach(([x, y], k) => { if (keep.has(k) && (k === keepHelper) === (kind === 'cd4')) F.tCell(p, { x, y, r: R.mem, kind, state: 'memory', emph: 'subject' }); }),
+      s: copies((c) => c.keep && c.kind === kind, 'subject'), c: copies((c) => c.keep && c.kind === kind, 'faint'),
+      mem: (p) => { for (const c of clone) if (c.keep && c.kind === kind) F.tCell(p, { x: c.x, y: c.y, r: R.mem, kind, state: 'memory', emph: 'subject', seed: c.seed }); },
     });
     actor('keepK', S.clone, keepLooks('cd8'), mid, { kind: 'killerNode', who: 'killerNode', name: () => (stateNow() === 8 ? 'Memory killer T cells' : 'Killer T cells'), gloss: () => (stateNow() === 8 ? 'More than the clone began with: a response within days next time.' : 'Copies of the matching killer T cell.'), fill: F.tone('cd8').text });
     actor('keepH', S.clone, keepLooks('cd4'), mid, { kind: 'helper', who: 'helper', name: () => (stateNow() === 8 ? 'Memory helper T cell' : 'Helper T cell'), gloss: () => (stateNow() === 8 ? 'A copy of the helper, kept as memory.' : 'A copy of the matching helper T cell.'), fill: F.tone('cd4').text });
-    const pLooks = (ang) => ({
-      s: (p, x, y) => F.plasmaCell(p, { x, y, r: R.plasma, ang, secreting: true, emph: 'subject' }),
-      c: (p, x, y) => F.plasmaCell(p, { x, y, r: R.plasma, ang, secreting: false, emph: 'context' }),
-      dead: (p, x, y) => F.apoptoticBody(p, { x, y, r: R.plasma * 0.6, entity: 'bCell', seed: 5, emph: 'context' }),
+    const pLooks = (ang, seed) => ({
+      s: (p, x, y) => F.plasmaCell(p, { x, y, r: R.plasma, ang, seed, secreting: true, emph: 'subject' }),
+      c: (p, x, y) => F.plasmaCell(p, { x, y, r: R.plasma, ang, seed, secreting: false, emph: 'context' }),
+      dead: (p, x, y) => F.dyingCell(p, { x, y, r: R.plasma * 0.8, entity: 'plasma', seed: 5, emph: 'context' }),
     });
     const pName = { kind: 'plasma', name: 'Plasma cell', gloss: () => (stateNow() === 7 ? 'Most plasma cells die after the infection.' : 'A B cell turned antibody factory: the first antibodies.'), fill: F.tone('bCell').text };
-    actor('p1', S.p1, pLooks(200), mid, pName);
-    actor('p2', S.p2, pLooks(-20), mid, pName);
-    actor('lp', S.lp, { s: (p, x, y) => F.plasmaCell(p, { x, y, r: R.plasma * 1.3, ang: 200, secreting: true, emph: 'subject' }) }, front, { kind: 'plasma', who: 'plasma', name: 'Long-lived plasma cell', gloss: 'In the bone marrow, it keeps antibodies in the blood for years.', fill: F.tone('bCell').text });
-    // antibodies in the blood
-    actor('abBlood', [0, 0], {
-      s: (p) => { for (const t of G.bloodAt.ab) { const [x, y, deg] = bloodC.at(t); F.yPin(p, { x, y, ang: deg + 90 * (t > 0.5 ? 1 : -1), size: G.wide ? 7 : 6, variant: 'antibody' }); } },
-      c: (p) => { const g = F.g(p, { opacity: F.EMPH.context }); for (const t of G.bloodAt.ab) { const [x, y, deg] = bloodC.at(t); F.yPin(g, { x, y, ang: deg + 90 * (t > 0.5 ? 1 : -1), size: G.wide ? 7 : 6, variant: 'antibody' }); } },
-    }, front, { kind: 'antibody', who: 'antibody', name: 'Antibodies', gloss: () => (stateNow() === 8 ? 'A raised, steady level in the blood for years.' : 'Made by plasma cells, carried by the blood.'), fill: ROLE.ab.text, pad: 8 });
+    actor('p1', S.p1, pLooks(208, 4), mid, pName);
+    actor('p2', S.p2, pLooks(166, 7), mid, pName);
+    actor('lp', S.lp, { s: (p, x, y) => F.plasmaCell(p, { x, y, r: R.lp, ang: 204, secreting: true, emph: 'subject' }) }, front, { kind: 'plasma', who: 'plasma', name: 'Long-lived plasma cell', gloss: 'In the bone marrow, it keeps antibodies in the blood for years.', fill: F.tone('bCell').text });
+    // antibodies in the blood: far smaller than its cells and many, tumbling at every angle, in the plasma between them
+    const inBlood = (() => {
+      const q = F.rng(31), k = G.blood.along, room = G.blood.w / 2 - 6 - G.yBlood, [v0, v1] = G.bloodAt.abSpan, cells = [...G.blood.rbc.map((v) => [v, G.blood.red]), [G.bloodAt.k2, R.tBlood], ...(G.skip?.includes('k3') ? [] : [[G.bloodAt.k3, R.tBlood]])], out = [];
+      for (const [i, v] of G.bloodAt.ab.entries()) { const [x, y] = ride(v); out.push([x, y, i * 137 - 70]); }
+      for (let v = v0; v < v1; v += G.yBlood * (4.4 + 4 * q())) {
+        const o = (q() - 0.5) * 2 * room, [x, y] = ride(v), p = k ? [x + o, y] : [x, y + o];
+        if (cells.some(([c, r]) => Math.abs(c - v) < r + G.yBlood * 1.9) || out.some((b) => Math.hypot(b[0] - p[0], b[1] - p[1]) < G.yBlood * 3.4)) continue;
+        out.push([...p, q() * 360]);
+      }
+      return out;
+    })();
+    const abs = (emph) => (p) => inBlood.forEach(([x, y, ang]) => F.yPin(p, { x, y, ang, size: G.yBlood, variant: 'antibody', emph }));
+    actor('abBlood', [0, 0], { s: abs('subject'), c: abs('faint') }, front, { kind: 'antibody', who: 'antibody', name: 'Antibodies', keepOut: () => off('lp'), gloss: () => (stateNow() === 8 ? 'A raised, steady level in the blood for years.' : 'Made by plasma cells, carried by the blood.'), fill: ROLE.ab.text, pad: 8 });
 
-    // the killers that leave for the airway
-    const kLooks = (extra = {}) => ({
-      eff: (p, x, y) => F.tCell(p, { x, y, r: R.t * 0.55, kind: 'cd8', state: 'activated', polarity: 90, emph: 'subject' }),
-      blood: (p, x, y) => F.tCell(p, { x, y, r: R.t * 0.62, kind: 'cd8', state: 'activated', polarity: G.wide ? 180 : -90, emph: 'subject' }),
+    // ---- the killers that leave for the airway
+    const kLooks = (extra, seed) => ({
+      eff: (p, x, y) => F.tCell(p, { x, y, r: R.eff, kind: 'cd8', state: 'activated', polarity: W ? 90 : 180, emph: 'subject', seed }),
+      blood: (p, x, y) => F.tCell(p, { x, y, r: R.tBlood, kind: 'cd8', state: 'activated', polarity: W ? 180 : -90, emph: 'subject', seed }),
+      dead: (p, x, y) => F.dyingCell(p, { x, y, r: R.t * 0.8, entity: 'cd8', seed: seed + 2, emph: 'context' }),
       ...extra,
     });
-    const kName = (key) => ({ kind: 'killer', who: 'killer', name: () => (stateNow() === 8 ? 'Memory killer T cell' : 'Killer T cell'), gloss: () => ({ 5: 'Leaves the node in the lymph, then travels in the blood.', 6: key === 'k1' ? 'Its receptor found viral peptide on the infected cell’s MHC class I: it kills it.' : key === 'k2' ? 'The lining cell’s MHC class I shows only self: it passes on.' : 'Arriving from the blood.', 7: key === 'k1' ? 'Its receptor finds viral peptide on the last infected cell, but PD-1 bound by PD-L1 brakes it: the attack stays in proportion.' : 'No virus, no signal: it dies by apoptosis.', 8: 'Stays in the airway as memory.' }[stateNow()] || 'A killer T cell.'), fill: F.tone('cd8').text });
+    const kName = (key) => ({ kind: 'killer', who: 'killer', keepOut: () => (key === 'k1' ? off(...({ 6: ['c2', 'mac'], 7: ['c4'] }[stateNow()] || [])) : key === 'k2' && stateNow() === 6 ? off('c0') : []), name: () => (stateNow() === 8 ? 'Memory killer T cell' : 'Killer T cell'), gloss: () => ({ 5: 'Leaves the node in the lymph, then travels in the blood.', 6: key === 'k1' ? 'Its receptor found viral peptide on the infected cell’s MHC class I: it kills it.' : key === 'k2' ? 'The lining cell’s MHC class I shows only self: it passes on.' : 'Arriving from the blood.', 7: key === 'k1' ? 'Its receptor finds viral peptide on the last infected cell, but PD-1 bound by PD-L1 brakes it: the attack stays in proportion.' : 'Like most of its clone, it dies by apoptosis as the virus disappears.', 8: 'Stays in the airway as memory.' }[stateNow()] || 'A killer T cell.'), fill: F.tone('cd8').text });
+    const chipB = [S.k1Brake[0] + R.t * 0.42 + P.r * 2.6 + (W ? 9 : 8), e.contact7[1] + 1];
+    e.brakeChip = chipB;
     actor('k1', S.k1Dock, kLooks({
-      dock: (p, x, y) => F.tCell(p, { x, y, r: R.t, kind: 'cd8', state: 'activated', polarity: -90, granules: true }),
-      brake: (p, x, y) => {
-        const c = F.tCell(p, { x, y, r: R.t, kind: 'cd8', state: 'activated', polarity: -90, granules: true });
-        const [px, py, ang] = c.edge(-90, 0);
-        F.pd1Pin(p, { x: px, y: py, ang, len: Math.max(3.5, R.t * 0.24), r: Math.max(2, R.t * 0.12) });
-        F.chip(p, { x: px + R.t * 0.9 + 6, y: py + 4, r: G.wide ? 8 : 7, sign: -1, state: 'on' });
-        return c;
-      },
-      mem: (p, x, y) => F.tCell(p, { x, y, r: R.mem, kind: 'cd8', state: 'memory' }),
-    }), front, kName('k1'));
-    actor('k2', S.k2Pass, kLooks({
-      pass: (p, x, y) => F.tCell(p, { x, y, r: R.t, kind: 'cd8', state: 'activated', polarity: 0, granules: true }),
-      dead: (p, x, y) => F.apoptoticBody(p, { x, y, r: R.t * 0.6, entity: 'cd8', seed: 3, emph: 'context' }),
-    }), front, kName('k2'));
-    actor('k3', S.k3Up, kLooks({
-      up: (p, x, y) => F.tCell(p, { x, y, r: R.t, kind: 'cd8', state: 'activated', polarity: -100, granules: true }),
-      dead: (p, x, y) => F.apoptoticBody(p, { x, y, r: R.t * 0.6, entity: 'cd8', seed: 7, emph: 'context' }),
-    }), front, kName('k3'));
+      dock: docked(dK.lifted, S.k1Dock, dK.a),
+      brake: now((p, x, y) => { const g = shifted(p, S.k1Brake, [x, y]); g.append(dB.lifted); F.chip(g, { x: chipB[0], y: chipB[1], r: W ? 8.5 : 7, sign: -1, state: 'on' }); return dB.a; }),
+      mem: (p, x, y) => F.tCell(p, { x, y, r: R.mem, kind: 'cd8', state: 'memory', seed: 4 }),
+    }, 2), front, kName('k1'));
+    actor('k2', S.k2Pass, kLooks({ pass: docked(dP.lifted, S.k2Pass, dP.a) }, 6), front, kName('k2'));
+    actor('k3', S.k3Up, kLooks({ up: (p, x, y) => F.tCell(p, { x, y, r: R.t, kind: 'cd8', state: 'activated', polarity: -105, granules: 'rear', seed: 7 }) }, 7), front, kName('k3'));
     // the docked killer's recognition ring (step 6)
     const ring6 = F.g(front, { class: 'wt-a wt-ring6' });
-    const c6 = [S.k1Dock[0], A.y + A.r];
-    F.recognition(ring6, { x: c6[0], y: c6[1], r: 6.5, line: 'cd8', ang: 0 });
+    F.recognition(ring6, { x: e.contact6[0], y: e.contact6[1], r: rr, line: 'cd8', chipR: cr, ang: 0 });
     e.actors.ring6 = { key: 'ring6', w: ring6, home: [0, 0], looks: {}, obj: {}, alpha: true };
-    e.contact6 = c6;
-    e.contact7 = [S.k1Brake[0], A.y + A.r];
-    actor('mt2', S.mt2, { mem: (p, x, y) => F.tCell(p, { x, y, r: R.mem, kind: 'cd8', state: 'memory' }) }, front, { kind: 'killer', who: 'killer', name: 'Memory killer T cell', gloss: 'Stays in the airway as memory.', fill: F.tone('cd8').text });
+    actor('mt2', S.mt2, { mem: (p, x, y) => F.tCell(p, { x, y, r: R.mem, kind: 'cd8', state: 'memory', seed: 7 }) }, front, { kind: 'killer', who: 'killer', name: 'Memory killer T cell', gloss: 'Stays in the airway as memory.', fill: F.tone('cd8').text });
+    dk.remove();
 
     // ---- the labels
-    drawLabels(e, labs);
-    // ---- the loupes (contacts on)
-    drawLoupes(e, loupes);
-    // ---- the ribbon
+    e.labels = Object.fromEntries(LABEL_KEYS.map((key) => [key, F.g(labs, { class: `wt-l wt-l-${key}` })]));
+    const first = new Set([...PLACES, ...LABELS[1]]);
+    drawLabels(e, (key) => first.has(key));
+    wait(() => drawLabels(e, (key) => !first.has(key)));
+    // ---- the loupes, drawn when the contacts are first asked for
+    e.openLoupes = () => { e.openLoupes = null; drawLoupes(e, loupes, cones); };
+    // ---- the clock, the ribbon and the sizes
+    e.clock = F.clock(ribG, { x: G.clock[0], y: G.clock[1], value: HUD[stepNow()] });
     e.rib = ribbon(ribG, G.ribbon);
-    e.fades = [labs, loupes];
+    if (W) realSizes(ribG, G.sizes); else realSizes(e.labels.sizes, G.sizes);
+    e.rest = F.later(() => { todo.shift()?.(); if (todo.length) return false; names.sync(); return true; });
     return e;
   }
 
@@ -765,145 +936,153 @@ export default async function mount(fig, ctx) {
   }
 
   // ---------------------------------------------------------------- labels
-  /** where each label sits, per layout: [x, y, anchor] (stage units) */
-  function labelPos(G, S, N, V) {
-    const A = G.air, M = G.marrow;
-    const ke = V.eff.at(0.5);
-    const L = N.cx - N.rx - 12, f0 = N.follicles[0];
+  /** where each label sits and what it points at, per layout: [x, y, anchor, to, from, via] (stage units) */
+  function labelPos(e) {
+    const { G, S, N, V } = e, A = G.air, M = G.marrow, R = G.R, xs = A.xs, B = V.ride, coat = coatOf(R.vir).out;
+    const ex = (c, deg, out = 0) => F.polar(c[0], c[1], out, deg);
+    // a point on the drawn outline of a player's look, where that look stands at `spot`
+    const rim = (key, lk, deg, spot = null) => { const h = e.actors[key]?.obj[lk]; if (!h) return null; const [x, y] = h.edge(deg, -1); return spot ? [x + spot[0] - h.x, y + spot[1] - h.y] : [x, y]; };
+    const crown = (i, u = 0) => [xs[i] + u, A.top - 5], f0 = N.follicles[0], ring = R.mem * 1.28;
+    // the nearest of the clone's memory cells
+    const kept = e.clone.filter((c) => c.keep), mem = (x, y) => { const c = kept.reduce((b, q) => (Math.hypot(q.x - x, q.y - y) < Math.hypot(b.x - x, b.y - y) ? q : b)); return ex([c.x, c.y], Math.atan2(y - c.y, x - c.x) / F.D2R, ring); };
+    // the outermost copy of the clone in a direction, on its rim
+    const cl = (deg, all = true) => { const [u, v] = F.polar(0, 0, 1, deg), c = e.clone.filter((q) => all || !q.keep).reduce((b, q) => (q.x * u + q.y * v > b.x * u + b.y * v ? q : b)); return ex([c.x, c.y], deg, c.r * 0.96); };
     if (G.name === 'desktop') {
-      const b3 = V.blood.at(0.3), ab5 = V.blood.at(0.6), ab8 = V.blood.at(0.2);
+      const LX = N.cx - N.rx - 14;   // the column left of the node
       return {
-        pAir: [40, 84], pLym: [684, 238], pNode: [N.cx + 20, 88], pBlood: [1084, b3[1] - G.blood.w / 2 - 10], pMarrow: [M.x + 4, M.y - 10],
-        virus1: [170, 92], inf1: [480, 218],
-        ifn2: [480, 206], mac2: [40, 514], dc2: [204, 392], infl2: [214, 556],
-        nk3: [480, 240], tgt3: [480, 146], killed3: [40, 300], dc3: [S.dcL[0] - 30, S.dcL[1] + 44], free3: [780, 132, 'end'],
-        dc4: [N.cx - 30, N.cy + 120], h4: [L, N.cy - 4, 'end'], k4: [N.cx + 40, N.cy - 70], b4: [L, N.cy - N.ry + 50, 'end'], lic4: [S.dcN[0] - 120, S.dcN[1] + 44], lic4c: [S.dcN[0] + 46, S.dcN[1] + 70], help4: [S.b0[0] + 40, S.b0[1] - 4],
-        copies5: [L, N.cy + 60, 'end'], plasma5: [L, N.cy + 170, 'end'], eff5: [ke[0] - 30, ke[1] + 12, 'end'], ab5: [ab5[0] - 20, ab5[1] - 34],
-        kill6: [480, 240], inf6: [480, 140], pass6: [40, 330], ab6: [480, 92], mac6: [40, 514], mac6c: [40, 500],
-        die7: [L, N.cy + 60, 'end'], die7c: [N.cx + 150, N.cy - 46, 'end'], brake7: [480, 230], clear7: [40, 514], last7: [480, 146],
-        memA8: [200, 404], memN8: [L, N.cy + 60, 'end'], memB8: [L, N.cy - N.ry + 50, 'end'], lp8: [S.lp[0] + 42, S.lp[1] - 2], ab8: [ab8[0] - 20, ab8[1] - 36, 'end'],
+        pAir: [18, 66], pLym: [628, 262], pLymC: [676, 237, 'end'], pNode: [N.cx, 86, 'middle'], pBlood: [1140, 556, 'end'], pMarrow: [M.x + 46, M.y - 9],
+        virus1: [100, 86, 'start', ex(S.l2, -32, R.vir * 1.5)], inf1: [196, 308, 'start', [xs[2] - 8, A.foot - 8]],
+        ifn2: [506, 250, 'start', ex(G.ifn[4], -10, 8)], mac2: [38, 510, 'start', rim('mac', 's', 112)], dc2: [282, 456, 'start', rim('dc', 'imm', 98)], infl2: [330, 552],
+        nk3: [506, 268, 'start', rim('nk', 's', -4)], tgt3: [214, 84, 'start', crown(3, 4)], killed3: [132, 298, 'start', rim('c1', 'a', 84)], dc3: [566, 420, 'start', rim('dc', 'mat', 84, S.dcL)], free3: [766, 142, 'end', ex([f0.x, f0.y], 200, f0.r * 0.62)],
+        dc4: [LX, 412, 'end', rim('dc', 'n', 161)], h4: [LX, 350, 'end', rim('h1', 'act', 172)], k4: [964, 450, 'start', rim('k0', 'act', 84)], b4: [LX, 208, 'end', rim('b0', 'bound', 150)],
+        lic4: [850, 428], help4: [S.h2[0] + R.tN + 16, S.h2[1] + 10], dc4c: [1022, 296, 'start', rim('dc', 'n', -30)],
+        copies5: [LX, 378, 'end', cl(186)], plasma5: [LX, 456, 'end', rim('p1', 's', 182)], eff5: [974, 541, 'end', rim('k1', 'eff', 176, S.k1Eff)], ab5: [548, 548, 'start', [B(656)[0] - 5, B(656)[1] - 7]],
+        kill6: [222, 354, 'start', rim('k1', 'dock', 96)], inf6: [208, 72, 'start', crown(2)], pass6: [22, 356, 'start', [e.selfAt[0] - R.t * 0.2, e.selfAt[1] + 1], [36, 340], [[54, e.selfAt[1] + 13]]], ab6: [506, 88, 'start', ex(S.f3, 10, coat)], mac6: [38, 510, 'start', rim('mac', 'take', 112)], mac6c: [38, 510, 'start', e.macVirAt, [122, 497]],
+        die7: [LX, 396, 'end', cl(186, false)], die7c: [884, 290, 'start', cl(-96, false)], brake7: [506, 262, 'start', [e.brakeChip[0] + 9, e.brakeChip[1]]], clear7: [38, 510, 'start', rim('mac', 'eat', 112)], last7: [506, 170, 'start', [A.walls[5] - 3, 196]],
+        memA8: [214, 390, 'start', [ex(S.mt2, 78, ring), ex(S.k1Mem, 122, ring)]], memN8: [LX, 378, 'end', mem(LX, 378)], memB8: [LX, 186, 'end', ex(S.b0Act, 172, ring)], lp8: [S.lp[0] + R.lp + 26, S.lp[1] - 4, 'start', rim('lp', 's', -16)], ab8: [898, 536, 'end', [B(952)[0] - 4, B(952)[1] - 8]],
       };
     }
     if (G.name === 'tablet') {
-      const LL = 56;
+      const LL = 74;
       return {
-        pAir: [16, 88], pLym: [530, 420, 'end'], pNode: [N.cx, 414, 'middle'], pBlood: [LL - 8, 418], pMarrow: [M.x + 4, M.y - 8],
-        virus1: [152, 106], inf1: [330, 290],
-        ifn2: [330, 92], mac2: [LL, 290], dc2: [400, 290], infl2: [250, 396],
-        nk3: [420, 290], tgt3: [300, 92], killed3: [LL, 290], dc3: [532, 360, 'end'], free3: [LL, 470],
-        dc4: [300, 660], h4: [LL, 520], k4: [380, 530], b4: [LL, 440], lic4: [170, 604], help4: [S.b0[0] + 28, S.b0[1] - 4],
-        copies5: [300, 704], plasma5: [LL, 704], eff5: [LL, 652],
-        kill6: [330, 290], inf6: [330, 92], pass6: [LL, 290], ab6: [120, 92], mac6: [180, 342], mac6c: [180, 342],
-        die7: [300, 704], brake7: [400, 292], clear7: [180, 342], last7: [560, 104, 'end'],
-        memA8: [300, 300], memN8: [462, 650], memB8: [LL, 440], lp8: [M.x + M.w + 12, 726], ab8: [LL, 486],
+        pAir: [16, 66], pLym: [500, 436, 'end'], pNode: [N.cx, 434, 'middle'], pBlood: [LL, 444], pMarrow: [M.x + M.w + 14, M.y + 22],
+        virus1: [178, 94, 'start', ex(S.l2, -32, R.vir * 1.5)], inf1: [244, 308, 'start', [xs[2] - 6, A.foot - 8]],
+        ifn2: [298, 326, 'start', ex(G.ifn[2], 90, 8)], mac2: [176, 378, 'start', rim('mac', 's', 14)], dc2: [326, 384, 'start', rim('dc', 'imm', 178)], infl2: [16, 292],
+        nk3: [430, 302, 'start', rim('nk', 's', 14)], tgt3: [288, 92, 'start', crown(3)], killed3: [178, 302, 'start', rim('c1', 'a', 84)], dc3: [522, 366, 'end', rim('dc', 'mat', 156, S.dcL), [528, 388]], free3: [LL, 464, 'start', ex([f0.x, f0.y], 190, f0.r * 0.6)],
+        dc4: [228, 726, 'start', rim('dc', 'n', 89)], h4: [164, 566, 'start', rim('h1', 'act', 180)], k4: [436, 720, 'start', rim('k0', 'act', 62)], b4: [LL, 468, 'start', rim('b0', 'bound', 160)], lic4: [212, 628], help4: [S.b0[0] + R.b + 14, S.b0[1] - 2],
+        copies5: [404, 726, 'start', cl(92)], plasma5: [252, 728, 'start', rim('p1', 's', 84)], eff5: [LL, 702, 'start', rim('k1', 'eff', 96, S.k1Eff)], ab5: null,
+        kill6: [340, 302, 'start', rim('k1', 'dock', 4)], inf6: [248, 78, 'start', crown(2)], pass6: [14, 100, 'start', crown(0)], ab6: [440, 92, 'start', ex(S.f3, 190, coat)], mac6: [212, 384, 'start', rim('mac', 'take', 20)], mac6c: [208, 347, 'start', e.macVirAt, [202, 388]],
+        die7: [392, 726, 'start', cl(92, false)], brake7: [318, 306, 'start', rim('k1', 'brake', 176, S.k1Brake)], clear7: [186, 384, 'start', rim('mac', 'eat', 10)], last7: [580, 92, 'end', crown(4)],
+        memA8: [270, 324, 'start', [ex(S.mt2, 0, ring), ex(S.k1Mem, 180, ring)]], memN8: [178, 566, 'start', mem(270, 566)], memB8: [LL, 468, 'start', ex(S.b0Act, 188, ring)], lp8: [M.x + M.w + 14, M.y + 44, 'start', rim('lp', 's', 4)], ab8: [LL, 490, 'start', [B(532)[0] + 6, B(532)[1]]],
       };
     }
     return {
-      pAir: [12, 53], pLym: [292, 310, 'end'], pNode: [166, 400, 'middle'], pBlood: [38, 400], pMarrow: [M.x + 4, M.y - 8],
-      virus1: [92, 104], inf1: [120, 262],
-      ifn2: [186, 84], mac2: [40, 262], dc2: [186, 366], infl2: [12, 244],
-      nk3: [196, 262], tgt3: [96, 82], killed3: [40, 262], dc3: [280, 340, 'end'], free3: [140, 516],
-      h4: [90, 548], k4: [226, 546], b4: [40, 398], lic4: [132, 584], help4: [206, 440],
-      copies5: [176, 664], plasma5: [40, 664], eff5: [40, 702],
-      kill6: [176, 262], inf6: [168, 82], pass6: [40, 262], ab6: [70, 84], mac6: [150, 336], mac6c: [150, 336],
-      die7: [150, 664], brake7: [176, 262], clear7: [140, 330], last7: [310, 100, 'end'],
-      memA8: [100, 270], memN8: [84, 506], memB8: [40, 444], lp8: [S.lp[0] + 30, S.lp[1] - 2], ab8: [44, 470],
+      pAir: [12, 60], pLym: [262, 397, 'end'], pNode: [152, 389, 'middle'], pBlood: [40, 384], pBloodC: [42, 492], pMarrow: [40, 692],
+      virus1: [92, 90, 'start', ex(S.l2, -40, R.vir * 1.5)], inf1: [100, 246, 'start', [xs[2] - 5, A.foot - 6]],
+      ifn2: [124, 268, 'start', ex(G.ifn[1], 90, 7)], mac2: [12, 268, 'start', rim('mac', 's', -100)], dc2: [234, 297, 'start', rim('dc', 'imm', -46)], infl2: [12, 234],
+      nk3: [168, 282, 'start', rim('nk', 's', 100)], tgt3: [122, 74, 'start', crown(3)], killed3: [48, 246, 'start', rim('c1', 'a', 84)], dc3: [262, 336, 'end', rim('dc', 'mat', 156, S.dcL), [268, 364]], free3: [92, 502, 'start', ex([f0.x, f0.y], 100, f0.r * 0.6)],
+      dc4: [130, 682, 'start', rim('dc', 'n', 89)], h4: [40, 650, 'start', rim('h1', 'act', 104)], k4: [236, 650, 'start', rim('k0', 'act', 70)], b4: [40, 405, 'start', rim('b0', 'bound', 196)], lic4: [130, 700], help4: [S.b0[0] + R.b + 16, S.b0[1] + 46],
+      copies5: [172, 650, 'start', cl(92)], plasma5: [142, 704, 'start', rim('p2', 's', 128)], eff5: [40, 650, 'start', rim('k1', 'eff', 90, S.k1Eff)], ab5: [46, 411, 'start', [B(410)[0] + 5, B(410)[1] - 2]],
+      kill6: [150, 282, 'start', rim('k1', 'dock', 90)], inf6: [152, 71, 'start', crown(2)], pass6: [12, 282, 'start', [e.selfAt[0] - R.t * 0.2, e.selfAt[1] + 1], [15, 268], [[17, e.selfAt[1] + 9]]], ab6: [12, 94, 'start', ex(S.f1, 212, coat)], mac6: [160, 332, 'start', rim('mac', 'take', 20)], mac6c: [48, 403, 'start', e.macVirAt],
+      die7: [130, 650, 'start', cl(92, false)], brake7: [227, 281, 'start', [e.brakeChip[0] + 4, e.brakeChip[1] + 6], [315, 270]], clear7: [142, 342, 'start', rim('mac', 'eat', 10)], last7: [316, 86, 'end', crown(4)],
+      memA8: [96, 285, 'start', [ex(S.mt2, 90, ring), ex(S.k1Mem, 130, ring)]], memN8: [92, 502, 'start', mem(190, 502)], memB8: [40, 408, 'start', ex(S.b0Act, 188, ring)], lp8: [S.lp[0] + R.lp + 12, S.lp[1] - 3, 'start', rim('lp', 's', -16)], ab8: [40, 623, 'start', [B(612)[0] + 5, B(612)[1]]],
     };
   }
 
-  function drawLabels(e, labs) {
-    const { G, S, N, V } = e;
-    const A = G.air, R = G.cellR, W = G.wide;
-    const lt = (k) => F.tone(k).text;
-    const pos = labelPos(G, S, N, V);
-    const ex = (c, deg, out = 0) => F.polar(c[0], c[1], out, deg);
-    const cellTop = (i) => [A.xs[i], A.y - A.r - 2];
-    const cellBot = (i) => [A.xs[i], A.y + A.r - 2];
-    const f0 = N.follicles[0];
-    // text, colour and target of every label (its place comes from labelPos)
+  /** the labels `which(key)` picks, drawn into their groups */
+  function drawLabels(e, which) {
+    const { G } = e, small = G.name === 'compact', lt = (k) => F.tone(k).text;
+    const pos = labelPos(e);
+    // text and colour of every label (its place and target come from labelPos)
     const DEF = {
-      pAir: { caps: 'Airway' }, pLym: { caps: 'Lymph' }, pNode: { caps: 'Lymph node' }, pBlood: { caps: 'Blood' }, pMarrow: { caps: 'Bone marrow' },
-      virus1: { name: 'Virus', fill: ROLE.virus.text, to: ex(S.lum(...G.lumAt.l2), W ? -40 : 0, R.vir + 2) },
-      inf1: { name: 'Infected lining cell', gloss: ['the virus copies itself inside'], fill: lt('healthy'), to: W ? ex([A.xs[2], A.y], 30, A.r) : cellBot(2) },
-      ifn2: { name: 'Interferons', gloss: ['the antiviral alarm'], fill: lt('healthy'), to: W ? e.ifnPts[6] : e.ifnPts[4] },
-      mac2: { name: 'Macrophage', gloss: ['senses the virus,', 'releases cytokines'], fill: lt('macrophage'), to: ex(S.mac, W ? 110 : -90, R.mac + 2) },
-      dc2: { name: 'Dendritic cell', gloss: ['senses the virus'], fill: lt('dc'), to: ex(S.dcT, W ? 150 : 90, R.dc * 1.3) },
+      pAir: { caps: 'Airway' }, pLym: { caps: 'Lymph' }, pLymC: { caps: 'Lymph' }, pNode: { caps: 'Lymph node' }, pBlood: { caps: 'Blood' }, pBloodC: { caps: 'Blood' }, pMarrow: { caps: small ? ['Bone', 'marrow'] : 'Bone marrow' },
+      virus1: { name: 'Virus', fill: ROLE.virus.text },
+      inf1: { name: 'Infected lining cell', gloss: ['the virus copies itself inside'], fill: lt('healthy') },
+      ifn2: { name: 'Interferons', gloss: ['the antiviral alarm'], fill: lt('healthy') },
+      mac2: { name: 'Macrophage', gloss: ['senses the virus,', 'releases cytokines'], fill: lt('macrophage') },
+      dc2: { name: 'Dendritic cell', gloss: ['senses the virus'], fill: lt('dc') },
       infl2: { caps: 'Inflamed', fill: lt('macrophage') },
-      nk3: { name: 'NK cell', gloss: ['no T-cell receptor'], fill: lt('nk'), to: ex(S.nk, W ? 20 : 60, R.nk + 2) },
-      tgt3: { name: 'Less MHC I, stress signals', fill: lt('healthy'), to: cellTop(3) },
-      killed3: { name: 'Killed', gloss: ['by an NK cell'], fill: INK.type2, to: cellBot(1) },
-      dc3: { name: 'Dendritic cell', gloss: ['matured, carries', 'viral proteins'], fill: lt('dc'), to: ex(S.dcL, W ? 90 : 180, W ? 14 : 11) },
-      free3: { name: 'Free virus', gloss: ['drained to a', 'B-cell follicle'], fill: ROLE.virus.text, to: [f0.x - f0.r * 0.3, f0.y + f0.r * 0.1] },
-      dc4: { name: 'Dendritic cell', gloss: ['shows viral peptides'], fill: lt('dc'), to: ex(S.dcN, 100, R.dcN * 1.3) },
-      h4: { name: 'Helper T cell', gloss: ['reads MHC II'], fill: lt('cd4'), to: ex(S.h1Dock, W ? 180 : G.name === 'compact' ? 120 : 200, R.tN + 2) },
-      k4: { name: 'Killer T cell', gloss: ['reads MHC I'], fill: lt('cd8'), to: ex(S.k0Dock, W || G.name === 'compact' ? 0 : 80, R.tN + 2) },
-      b4: { name: 'B cell', gloss: G.name === 'compact' ? ['bound', 'the virus'] : ['bound the virus'], fill: lt('bCell'), to: ex(S.b0, 200, R.b + 2), from: G.name === 'compact' ? [92, 408] : null },
-      lic4: { chip: 'Licensed', gloss: ['primes killers', 'more strongly'], fill: lt('dc') },
-      lic4c: { chip: 'Licensed', gloss: ['primes killers', 'more strongly'], fill: lt('dc') },
-      help4: { chip: 'Help' },
-      copies5: { name: 'Thousands of copies', gloss: ['of each matching cell'], fill: lt('cd8'), to: ex(S.clone, W ? 180 : 100, R.clone * 5.2) },
-      plasma5: { name: 'Plasma cells', gloss: ['the first antibodies'], fill: lt('bCell'), to: ex(S.p1, W ? 180 : 120, R.plasma + 2) },
-      eff5: { name: 'Efferent lymph → blood', gloss: ['killer T cells leave'], fill: lt('lymph'), to: G.name === 'compact' ? ex(S.k2Blood, 0, R.t * 0.62 + 2) : ex(S.k1Eff, W ? 180 : 90, R.t * 0.6 + 2) },
-      ab5: { name: 'Antibodies', fill: ROLE.ab.text, to: W ? ex(V.blood.at(0.6), -90, 8) : ex(V.blood.at(0.3), 0, 8) },
-      kill6: { name: 'Killer T cells', gloss: ['arrived by the blood'], fill: lt('cd8'), to: ex(S.k1Dock, 20, R.t + 2) },
-      inf6: { name: 'Infected: being killed', gloss: G.name === 'compact' ? ['its MHC I shows', 'viral peptide'] : ['its MHC I shows viral peptide'], fill: lt('healthy'), to: cellTop(2) },
-      pass6: { name: 'Healthy: passed', gloss: G.name === 'compact' ? ['its MHC I shows', 'only self'] : ['its MHC I shows only self'], fill: lt('healthy'), to: ex([A.xs[0], A.y], G.name === 'compact' ? 132 : 125, A.r) },
-      ab6: { name: 'Antibodies', gloss: ['coat free virus'], fill: ROLE.ab.text, to: W ? ex(S.lum(...G.lumAt.f3), 0, R.vir + 10) : ex(S.lum(...G.lumAt.f1), -90, R.vir + 10) },
-      mac6: { name: 'Macrophage', gloss: ['takes coated virus', 'by antibody tails'], fill: lt('macrophage'), to: ex(S.mac, W ? 110 : G.name === 'compact' ? 20 : 90, R.mac + 2) },
-      mac6c: { name: 'Fc · Fc receptor', gloss: ['the macrophage grips the', 'antibodies’ tails; some', 'antibody drugs use it'], fill: lt('macrophage'), to: e.macVirAt },
-      die7: { name: 'Most expanded T cells die', gloss: ['no virus, no signal'], fill: lt('cd8'), to: ex(S.clone, W ? 180 : 100, R.clone * 5) },
-      die7c: { name: 'Most expanded T cells die', gloss: ['no virus, no signal'], fill: lt('cd8'), to: ex(S.clone, -90, R.clone * 5) },
-      brake7: { name: 'PD-1 brake', gloss: ['keeps the attack', 'in proportion'], fill: ROLE.brake.text, to: ex(S.k1Brake, W ? 20 : 120, R.t + 2) },
-      last7: { name: 'One of the last infected cells', gloss: ['the virus is nearly gone'], fill: lt('healthy'), to: cellTop(4) },
-      clear7: { name: 'Macrophage', gloss: ['clears the dead cells'], fill: lt('macrophage'), to: ex(S.mac, W ? 110 : G.name === 'compact' ? 20 : 90, R.mac + 2) },
-      memA8: { name: 'Memory T cells', gloss: ['stay in the airway'], fill: lt('cd8'), to: [ex(S.mt2, 90, R.mem + 4), ex(S.k1Mem, W ? 160 : 120, R.mem + 4)] },
-      memN8: { name: 'Memory T cells', gloss: ['more than the clone', 'began with'], fill: lt('cd8'), to: ex(S.clone, W ? 180 : 100, R.clone * 5) },
-      memB8: { name: 'Memory B cells', fill: lt('bCell'), to: ex(S.b0Act, 200, R.mem + 4) },
-      lp8: { name: 'Long-lived plasma cell', gloss: ['antibodies for years'], fill: lt('bCell'), to: ex(S.lp, 0, R.plasma * 1.3 + 2) },
-      ab8: { name: 'Antibodies', gloss: ['a steady level'], fill: ROLE.ab.text, to: W ? ex(V.blood.at(0.2), -90, 8) : ex(V.blood.at(0.7), 0, 8) },
+      nk3: { name: 'NK cell', gloss: ['no T-cell receptor'], fill: lt('nk') },
+      tgt3: { name: 'Less MHC I, stress signals', fill: lt('healthy') },
+      killed3: { name: 'Killed', gloss: ['by an NK cell'], fill: INK.type2 },
+      dc3: { name: 'Dendritic cell', gloss: ['matured, carries', 'viral proteins'], fill: lt('dc') },
+      free3: { name: 'Free virus', gloss: ['drained to a', 'B-cell follicle'], fill: ROLE.virus.text },
+      dc4: { name: 'Dendritic cell', gloss: small ? [] : ['shows viral peptides'], fill: lt('dc') },
+      dc4c: { name: 'Dendritic cell', gloss: ['shows viral', 'peptides'], fill: lt('dc') },
+      h4: { name: 'Helper T cell', gloss: ['reads MHC II'], fill: lt('cd4') },
+      k4: { name: 'Killer T cell', gloss: ['reads MHC I'], fill: lt('cd8') },
+      b4: { name: 'B cell', gloss: small ? ['bound', 'the virus'] : ['bound the virus'], fill: lt('bCell') },
+      lic4: { sign: 'Licensed', gloss: small ? ['primes killers more strongly'] : ['primes killers', 'more strongly'], fill: lt('dc') },
+      help4: { sign: 'Help' },
+      copies5: { name: 'Thousands of copies', gloss: ['of each matching cell'], fill: lt('cd8') },
+      plasma5: { name: 'Plasma cells', gloss: ['the first antibodies'], fill: lt('bCell') },
+      eff5: { name: small ? ['Efferent lymph', '→ blood'] : 'Efferent lymph → blood', gloss: ['killer T cells leave'], fill: lt('lymph') },
+      ab5: { name: 'Antibodies', fill: ROLE.ab.text },
+      kill6: { name: 'Killer T cells', gloss: ['arrived by the blood'], fill: lt('cd8') },
+      inf6: { name: 'Infected: being killed', gloss: small ? ['its MHC I shows', 'viral peptide'] : ['its MHC I shows viral peptide'], fill: lt('healthy') },
+      pass6: { name: 'Healthy: passed', gloss: small ? ['its MHC I shows', 'only self'] : ['its MHC I shows only self'], fill: lt('healthy') },
+      ab6: { name: 'Antibodies', gloss: ['coat free virus'], fill: ROLE.ab.text },
+      mac6: { name: 'Macrophage', gloss: ['takes coated virus', 'by antibody tails'], fill: lt('macrophage') },
+      mac6c: { name: 'Fc · Fc receptor', gloss: small ? ['the macrophage grips', 'the antibodies’ tails;', 'some antibody drugs', 'use it'] : !G.wide ? ['the macrophage', 'grips the', 'antibodies’ tails;', 'some antibody', 'drugs use it'] : ['the macrophage grips the', 'antibodies’ tails; some', 'antibody drugs use it'], fill: lt('macrophage') },
+      die7: { name: 'Most expanded T cells die', gloss: ['as the virus disappears'], fill: lt('cd8') },
+      die7c: { name: 'Most expanded T cells die', gloss: ['as the virus disappears'], fill: lt('cd8') },
+      brake7: { name: 'PD-1 brake', gloss: ['keeps the attack', 'in proportion'], fill: ROLE.brake.text },
+      last7: { name: 'One of the last infected cells', gloss: ['the virus is nearly gone'], fill: lt('healthy') },
+      clear7: { name: 'Macrophage', gloss: ['clears the dead cells'], fill: lt('macrophage') },
+      memA8: { name: 'Memory T cells', gloss: ['stay in the airway'], fill: lt('cd8') },
+      memN8: { name: 'Memory T cells', gloss: ['more than the clone', 'began with'], fill: lt('cd8') },
+      memB8: { name: small ? ['Memory', 'B cells'] : 'Memory B cells', fill: lt('bCell') },
+      lp8: { name: 'Long-lived plasma cell', gloss: ['antibodies for years'], fill: lt('bCell') },
+      ab8: { name: 'Antibodies', gloss: ['a steady level'], fill: ROLE.ab.text },
     };
     const B = F.labelBatch();   // the labels measured in one pass
     for (const [key, o] of Object.entries(DEF)) {
       const pp = pos[key];
-      if (!pp) continue;
-      const [x, y, anchor] = pp;
-      const g = F.g(labs, { class: `wt-l wt-l-${key}` });
-      if (o.caps) F.caps(g, x, y, o.caps, { fill: o.fill || INK.type2, anchor: anchor || null });
-      else if (o.chip) {
-        const c = wordChip(g, { x, y, word: o.chip });
-        if (o.gloss) F.lines(g, x + 4, y + c.h / 2 + 16, o.gloss, 'fk-gloss', { fill: o.fill || INK.type2 });
-      } else B.add(g, { x, y, name: o.name, gloss: o.gloss || [], anchor: anchor || 'start', fill: o.fill || INK.type, to: o.to || null, from: o.from || null });
-      e.labels[key] = g;
+      if (!pp || !which(key)) continue;
+      const [x, y, anchor, to, from, via] = pp, g = e.labels[key];
+      if (o.caps) [].concat(o.caps).forEach((w, i) => F.caps(g, x, y + i * 14, w, { fill: o.fill || INK.type2, anchor: anchor || null }));
+      else if (o.sign) {
+        // (a label to the name card too: covered, it goes whole, its chip with its words)
+        const w = F.g(g, { class: 'fk-label' });
+        signWord(w, { x, y, word: o.sign, to: to || null });
+        if (o.gloss) F.lines(w, x, y + 18, o.gloss, 'fk-gloss', { fill: o.fill || INK.type2 });
+      } else {
+        // (a name that runs on over a second line: the rest is written into the label's block before it is measured)
+        const [name, more] = [].concat(o.name), gloss = o.gloss || [], fill = o.fill || INK.type;
+        const L = B.add(g, { x, y, name, gloss: more ? [] : gloss, anchor: anchor || 'start', fill, to: to || null, from: from || null, via: via || null });
+        if (more) { F.lines(L.grp, x, y + 17, [more], 'fk-name', { fill }); if (gloss.length) F.lines(L.grp, x, y + 34, gloss, 'fk-gloss', { fill: INK.type2 }); }
+      }
     }
     B.end();
   }
 
   // ---------------------------------------------------------------- the loupes (contacts on)
-  function drawLoupes(e, layer) {
+  function drawLoupes(e, layer, coneLayer) {
     const { G } = e;
     const W = G.wide;
     const lt = (k) => F.tone(k).text;
     const mk = (i, from, top, bottom, build) => {
       const Q = G.loupe[i], s = Q.s, Rr = Q.r;
       const g = F.g(layer, { class: `wt-lp wt-lp${i}` });
-      const lp = F.loupe(g, { cx: Q.cx, cy: Q.cy, r: Rr, from: { x: from[0], y: from[1], r: 13 }, k: 1, layout: G.name });
+      const src = { x: from[0], y: from[1], r: W ? 15 : 13 };
+      const lp = F.loupe(g, { cx: Q.cx, cy: Q.cy, r: Rr, from: src, connector: false, k: 1, layout: G.name });
+      // the lines from the source's ring to the loupe, by the angles they leave the one and reach the other at: laid
+      // so that they pass clear of the cells in contact
+      const cone = F.g(coneLayer, { class: `wt-cone wt-cone${i}` });
+      for (const [a, b] of Q.cone) { const p = F.polar(src.x, src.y, src.r, a), q = F.polar(Q.cx, Q.cy, Rr, b); F.el('line', { x1: fx(p[0]), y1: fx(p[1]), x2: fx(q[0]), y2: fx(q[1]), stroke: INK.lead, 'stroke-width': 1 }, cone); }
       const I = lp.inner, th = SYN.th * s;
-      // the T cell's membrane: its outer face at fT (local units), or its middle at -r · yT
-      const yT = Q.fT != null ? Q.fT + th / 2 : -Rr * (Q.yT ?? 0.3), yTf = yT + th / 2, yCf = yTf + SYN.gap * s, yC = yCf + th / 2;
-      F.el('rect', { x: -Rr, y: -Rr, width: 2 * Rr, height: Rr + yT, fill: F.tone(top[0]).wash, class: 'fk-ground' }, I);
-      F.el('rect', { x: -Rr, y: yC, width: 2 * Rr, height: Rr - yC, fill: F.tone(bottom[0]).wash, class: 'fk-ground' }, I);
-      F.membrane(I, -Rr, Rr, yT, th, F.membraneTone(top[0], 'subject'));
-      F.membrane(I, -Rr, Rr, yC, th, F.membraneTone(bottom[0], 'subject'));
+      // the two cells, their outer faces a cleft apart (contactGround); fT: the upper one's outer face (local units)
+      const C = F.contactGround(I, { box: [-Rr, -Rr, Rr, Rr], s, top: top[0], bottom: bottom[0], face: Q.fT, round: Rr });
+      const { yTf, yBf: yCf, yT, yB: yC } = C;
       F.caps(g, Q.cx, Q.cy - Rr + (Q.capT ?? 28), top[1], { anchor: 'middle', fill: lt(top[0]) });
       F.caps(g, Q.cx, Q.cy + Rr - 18, bottom[1], { anchor: 'middle', fill: lt(bottom[0]) });
       build({ g, I, lp, Q, s, yT, yTf, yCf, yC, th, Rr, yG: Q.cy + yC + 22 });
-      e.lp[i] = g;
-      F.setAlpha(g, 0);
-      g._v = 0;
+      e.lp[i] = Object.assign([g, cone], { shown: 0 });
+      F.setAlpha(e.lp[i], 0);
     };
     // a drug's one line: beside the loupe on wide stages (a label with a leader), inside it on narrow ones
-    const drugLine = (g, Q, lines, to, side) => {
-      if (W) F.label(g, { x: side < 0 ? Q.cx - Q.r - 14 : Q.cx + Q.r + 14, y: Q.cy + Q.r - 52, anchor: side < 0 ? 'end' : 'start', name: lines[0], gloss: lines.slice(1), fill: INK.type2, to });
+    const drugLine = (g, Q, lines, to, side, via = null) => {
+      if (W) F.label(g, { x: side < 0 ? Q.cx - Q.r - 14 : Q.cx + Q.r - 30, y: Q.cy + Q.r - (side < 0 ? 52 : 32), anchor: side < 0 ? 'end' : 'start', name: lines[0], gloss: lines.slice(1), fill: INK.type2, to, via });
       else F.lines(g, Q.cx, Q.drugY, [lines[0] + ' ' + lines[1], lines[2]], 'fk-gloss', { anchor: 'middle', fill: INK.type2 });
     };
     // step 4: the helper on the dendritic cell. Signals 1 and 2 go into the helper (their "+" above its
@@ -916,7 +1095,7 @@ export default async function mount(fig, ctx) {
       F.cd4(I, { beside: m2, y: yTf, s, dir: 1, labels: false });
       F.cd28(I, { x: xs[1], y: yTf, s, dir: 1, labels: false });
       F.b7(I, { x: xs[1], y: yCf, s, dir: -1, labels: false });
-      cd40Pair(I, { x: xs[2], yT: yTf, yA: yCf, s });
+      F.cd40Pair(I, { x: xs[2], yT: yTf, yA: yCf, s });
       const pk = m2.at.groove || t.at.tip;
       F.recognition(I, { x: pk[0], y: pk[1], r: 3.2 * s, line: 'cd4', chip: false });
       const yUp = yT - th / 2 - cg - cr, yDn = yC + th / 2 + cg + cr;
@@ -932,16 +1111,21 @@ export default async function mount(fig, ctx) {
       F.text(g, Q.cx + xs[1], yG, 'CD28 · B7', 'fk-gloss', { anchor: 'middle', fill: INK.type2 });
       F.text(g, Q.cx + xs[2], yG, 'CD40L · CD40', 'fk-gloss', { anchor: 'middle', fill: INK.type2 });
       if (!W) Q.drugY = yG + 20;
-      if (G.name === 'tablet') F.label(g, { x: 16, y: Q.cy + 30, name: 'Anti-CTLA-4', gloss: ['blocks CTLA-4, CD28’s', 'rival for B7 · Chapter 8'], fill: INK.type2, to: [Q.cx + xs[1] - 2.6 * s, Q.cy + yC + 8] });
-      else drugLine(g, Q, ['Anti-CTLA-4', 'blocks CTLA-4, CD28’s', 'rival for B7 · Chapter 8'], [Q.cx + xs[1] - 2.6 * s, yG + 14], -1);
+      // CD28's rival, waiting beside the pair, and the drug's leader to its open face
+      const rival = F.ctla4(I, { x: Q.rival, y: yTf, s, dir: 1, labels: false, emph: 'context' }), xm = Q.cx + rival.at.face[0], rivalAt = [xm, Q.cy + rival.at.face[1] + 3];
+      F.text(g, Q.cx + Q.rival, Q.cy + yT - th / 2 - 7, 'CTLA-4', 'fk-gloss', { anchor: 'middle', fill: INK.type2 });
+      if (G.name === 'tablet') F.label(g, { x: 14, y: Q.cy + yC - 1, name: 'Anti-CTLA-4', gloss: ['blocks CTLA-4, CD28’s', 'rival for B7 (Chapter 8)'], fill: INK.type2, to: rivalAt, via: [[Q.cx - Q.r * 0.8, Q.cy + yC + th / 2 + 8], [xm, Q.cy + yC + th / 2 + 8]] });
+      else drugLine(g, Q, ['Anti-CTLA-4', 'blocks CTLA-4, CD28’s', 'rival for B7 (Chapter 8)'], rivalAt, -1, [[xm, yG + 12]]);
     });
-    // step 6: the killer's receptor on viral peptide–MHC I, with CD8
-    mk(6, e.contact6, ['cd8', 'Killer T cell'], ['healthy', 'Infected cell'], ({ g, I, Q, s, yTf, yCf, yG }) => {
+    // step 6: the killer's receptor on viral peptide–MHC I, with CD8, and its "+" in the killer
+    mk(6, e.contact6, ['cd8', 'Killer T cell'], ['healthy', 'Infected cell'], ({ g, I, Q, s, yT, yTf, yCf, th, yG }) => {
       const m1 = F.mhc1(I, { x: 0, y: yCf, s, dir: -1, peptide: 'foreign', labels: false });
       F.tcr(I, { x: 0, y: yTf, s, dir: 1, labels: false });
       F.cd8(I, { beside: m1, y: yTf, s, dir: 1, labels: false });
       const pk = m1.at.groove;
-      F.recognition(I, { x: pk[0], y: pk[1], r: 3.2 * s, line: 'cd8', ang: -30, chipR: W ? 9 : 8 });
+      const cr = W ? 9 : 8;
+      F.recognition(I, { x: pk[0], y: pk[1], r: 3.2 * s, line: 'cd8', chip: false });
+      F.chip(I, { x: 0, y: yT - th / 2 - 5 - cr, r: cr, sign: 1, state: 'on' });
       const sx = Q.r * 0.64;
       F.mhc1(I, { x: sx, y: yCf, s, dir: -1, peptide: 'self', labels: false, emph: 'context' });
       F.mhc1(I, { x: -sx - 0.5 * s, y: yCf, s, dir: -1, peptide: 'self', labels: false, emph: 'context' });
@@ -956,6 +1140,7 @@ export default async function mount(fig, ctx) {
       const [xt, xp] = Q.cols, cr = W ? 10 : 9;
       const m1 = F.mhc1(I, { x: xt, y: yCf, s, dir: -1, peptide: 'foreign', labels: false, emph: 'context' });
       F.tcr(I, { x: xt, y: yTf, s, dir: 1, labels: false, emph: 'context' });
+      F.cd8(I, { beside: m1, y: yTf, s, dir: 1, labels: false, emph: 'context' });
       F.recognition(I, { x: m1.at.groove[0], y: m1.at.groove[1], r: 3.2 * s, line: 'cd8', chip: false });
       F.pdl1(I, { x: xp, y: yCf, s, dir: -1, labels: false });
       F.pd1(I, { x: xp, y: yTf, s, dir: 1, labels: false });
@@ -966,7 +1151,7 @@ export default async function mount(fig, ctx) {
       F.text(g, Q.cx + xt, yG + 16, 'viral peptide', 'fk-gloss', { anchor: 'middle', fill: ROLE.virus.text });
       F.text(g, Q.cx + xp, yG, 'PD-1 · PD-L1', 'fk-gloss', { anchor: 'middle', fill: INK.type2 });
       if (!W) Q.drugY = yG + 36;
-      drugLine(g, Q, ['Anti-PD-1 / PD-L1', 'block this pair', '· Chapter 8'], [Q.cx + xp + 1.8 * s, Q.cy + yCf - 2.5 * s], 1);
+      drugLine(g, Q, ['Anti-PD-1 / PD-L1', 'block this pair', '(Chapter 8)'], [Q.cx + xp + 1.8 * s, Q.cy + yCf - 2.5 * s], 1);
     });
   }
 
@@ -986,7 +1171,7 @@ export default async function mount(fig, ctx) {
       const v = row[s];
       if (a.alpha) { F.setAutoAlpha(a.w, typeof v === 'number' ? v : 0); continue; }
       const lk = lookAt(key, s), ck = canon(key, s);
-      for (const [k, lg] of Object.entries(a.looks)) F.setAutoAlpha(lg, k === ck ? 1 : 0);
+      for (const lg of new Set(Object.values(a.looks))) F.setAutoAlpha(lg, lg === a.looks[ck] ? 1 : 0);
       F.setAutoAlpha(a.w, lk ? 1 : 0);   // an actor with no look is hidden whole, so its name's hit pad is too
       const [dx, dy] = offsetOf(a, v);
       gsap.set(a.w, { x: dx, y: dy });
@@ -1005,6 +1190,7 @@ export default async function mount(fig, ctx) {
     const rb = E.rib;
     rb.head.setAttribute('transform', rb.place(STEP_U[s]));
     F.setAutoAlpha(rb.head, s ? 1 : 0);
+    rb.bands.t.onLab.setAttribute('transform', rb.nameAt(s));
     for (const k of Object.keys(BANDS)) { const on = ACTIVE[s].includes(k); F.setAutoAlpha(rb.bands[k].on, on ? 1 : 0); F.setAutoAlpha(rb.bands[k].off, on ? 0 : 1); }
     const z = zoneOf(s);
     rb.zones.forEach((Z, i) => { F.setAutoAlpha(Z.on, i === z ? 1 : 0); F.setAutoAlpha(Z.off, i === z ? 0 : 1); });
@@ -1044,22 +1230,23 @@ export default async function mount(fig, ctx) {
         if (path) tl.to(a.w, { motionPath: { path: path.map(([x, y]) => ({ x: x - a.home[0], y: y - a.home[1] })), curviness: 0.8 }, duration: dur, ease: 'power1.inOut' }, at);
         else tl.to(a.w, { x: x1, y: y1, duration: dur, ease: MOVE }, at);
       } else if (x0 !== x1 || y0 !== y1) tl.set(a.w, { x: x1, y: y1 }, l1 ? at : at + 0.6);
-      const c0 = canon(key, p), c1 = canon(key, s);
+      const c0 = canon(key, p), c1 = canon(key, s), same = a.looks[c0] === a.looks[c1];
       const tf = moves && l0 ? at + (o.fade ?? dur * 0.6) : at;
       if (l0 && l1) {
         // (`swap`: a replacement, not a change: the old look leaves before the new one arrives)
-        if (c0 !== c1) { fade(a.looks[c0], 0, tf, 0.45); fade(a.looks[c1], 1, tf + 0.1 + (o.swap ?? 0), 0.5); }
+        if (!same) { fade(a.looks[c0], 0, tf, 0.45); fade(a.looks[c1], 1, tf + 0.1 + (o.swap ?? 0), 0.5); }
       } else if (l1) {
         // appearing: the right look under the hidden wrapper, then the wrapper fades in
-        if (c0 !== c1) { tl.set(a.looks[c0], { autoAlpha: 0 }, tf); tl.set(a.looks[c1], { autoAlpha: 1 }, tf); }
+        if (!same) { tl.set(a.looks[c0], { autoAlpha: 0 }, tf); tl.set(a.looks[c1], { autoAlpha: 1 }, tf); }
         fade(a.w, 1, tf + 0.05, 0.5);
       } else if (l0) fade(a.w, 0, tf, 0.45);
-      else if (c0 !== c1) { tl.set(a.looks[c0], { autoAlpha: 0 }, at); tl.set(a.looks[c1], { autoAlpha: 1 }, at); }
+      else if (!same) { tl.set(a.looks[c0], { autoAlpha: 0 }, at); tl.set(a.looks[c1], { autoAlpha: 1 }, at); }
     }
     // the ribbon: the playhead walks to this step's time; the bands in play deepen
     const rb = E.rib;
     if (p === 0) fade(rb.head, 1, 0, 0.3);
     tl.fromTo(rb.head, { attr: { transform: rb.place(STEP_U[p]) } }, { attr: { transform: rb.place(STEP_U[s]) }, duration: 1.2, ease: MOVE }, 0);
+    if (rb.nameAt(p) !== rb.nameAt(s)) tl.to(rb.bands.t.onLab, { attr: { transform: rb.nameAt(s) }, duration: 0.6, ease: MOVE }, 0.3);
     for (const k of Object.keys(BANDS)) {
       const on0 = ACTIVE[p].includes(k), on1 = ACTIVE[s].includes(k);
       if (on0 !== on1) { fade(rb.bands[k].on, on1 ? 1 : 0, 0.5, 0.6); fade(rb.bands[k].off, on1 ? 0 : 1, 0.5, 0.6); }
@@ -1070,7 +1257,7 @@ export default async function mount(fig, ctx) {
   // when each state's labels arrive (after its players)
   const LABEL_AT = { 1: 1.0, 2: 1.3, 3: 2.3, 4: 1.8, 5: 1.4, 6: 3.0, 7: 1.6, 8: 1.4 };
   // when a one-look actor arrives, if not with the step's start: after the cells it marks
-  const ALPHA_AT = { gran: { 3: 2.0 }, rings4: { 4: 1.6 }, ring6: { 6: 2.8 }, macVir: { 6: 1.0 }, marrow: { 8: 0.4 } };
+  const ALPHA_AT = { rings4: { 4: 1.6 }, ring6: { 6: 2.8 }, macVir: { 6: 1.0 }, marrow: { 8: 0.4 } };
 
   // ---------------------------------------------------------------- loupes (outside the timeline)
   let lpTween = null;
@@ -1094,20 +1281,30 @@ export default async function mount(fig, ctx) {
   }
   function syncLoupes(i, animate) {
     lpTween?.kill(); lpTween = null;
+    if (contacts && E.openLoupes) { E.rest.flush(); E.openLoupes(); }
     const s = i + 1, cover = coverSet(s);
+    // (a cell goes with the one it is docked on)
+    if (cover.has('b0') || cover.has('h2')) for (const k of ['b0', 'h2', 'ringB']) cover.add(k);
+    // on stacked maps the loupes of steps 6 and 7 take the node's place, which leaves with its vessels and its cells
+    const aside = !E.G.wide && contacts && (s === 6 || s === 7);
+    if (aside) for (const k of IN_NODE) cover.add(k);
+    // the lymph vessel that runs under a loupe is its ground while it is up (for the label audit)
+    E.lymph.grp.toggleAttribute('data-fk-ground', !!(contacts && E.G.loupe[s] && E.G.wide));
     for (const a of Object.values(E.actors)) {
       if (!a.o) continue;
       const hide = cover.has(a.key);
       if (!!a.covered !== hide) { a.covered = hide; F.setAlpha(a.o, hide ? 0 : 1); }
     }
-    const tw = [];
-    for (const [k, g] of Object.entries(E.lp)) {
-      const v = contacts && Number(k) === s ? 1 : 0;
-      if (g._v === v) continue;
-      g._v = v;
+    const tw = [], show = (g, v) => {
+      if ((g.shown ?? 1) === v) return;
+      g.shown = v;
       if (!animate || ctx.reducedMotion) F.setAlpha(g, v);
       else tw.push(gsap.to(g, { autoAlpha: v, duration: 0.4, delay: v ? 0.3 : 0, ease: F.EASE.fade, onComplete: () => F.setAlpha(g, v) }));
-    }
+    };
+    for (const [k, g] of Object.entries(E.lp)) show(g, contacts && Number(k) === s ? 1 : 0);
+    show(E.lymphSide, aside ? 0 : 1);
+    // the crowd clears where a name stands in the node while the loupe is open
+    for (const [k, g] of Object.entries(E.lensBay)) if (g.length) show(g, contacts && Number(k) === s ? 0 : 1);
     if (tw.length) lpTween = gsap.timeline({ onComplete: () => names.sync() }).add(tw, 0);
   }
 
@@ -1116,7 +1313,7 @@ export default async function mount(fig, ctx) {
   const closing = ctx.h('p', { class: 'wt-closing', hidden: true, html: CLOSING });
   const hint = ctx.h('span', { class: 'wt-hint', text: 'Tap or click any cell to see what it did.', hidden: true });
   function syncControls(i) {
-    clock.set(HUD[i] ?? HUD[0]);
+    E.clock.set(HUD[i] ?? HUD[0]);
     const f = FACTS[i];
     fact.textContent = f || '';
     fact.hidden = !f;
@@ -1131,7 +1328,7 @@ export default async function mount(fig, ctx) {
     layouts: LAYOUTS,
     names,
     svg: { interactive: true, label: 'Figure 5.5: one virus infection, from the airway to the lymph node and back, over time' },
-    draw: (root, L) => { E = draw(root, L); },
+    draw: (root, L) => { E?.rest.cancel(); E = draw(root, L); if (stepNow() > 0) E.rest.flush(); },
     onLayout: () => { names.hide(); stepper?.rebuild(); if (stepper) { syncControls(stepper.index); syncLoupes(stepper.index, false); } names.sync(); },
   });
 
@@ -1140,6 +1337,7 @@ export default async function mount(fig, ctx) {
     reset,
     defaults: { duration: 0.9, ease: MOVE },
     onChange(i) {
+      if (i > 0) E.rest.flush();
       names.hide();
       syncControls(i);
       syncLoupes(i, true);
@@ -1177,7 +1375,7 @@ export default async function mount(fig, ctx) {
   syncControls(0);
 
   return {
-    destroy() { names.hide(); lpTween?.kill(); fact.remove(); closing.remove(); hint.remove(); },
+    destroy() { names.hide(); E?.rest.cancel(); lpTween?.kill(); fact.remove(); closing.remove(); hint.remove(); },
   };
 }
 

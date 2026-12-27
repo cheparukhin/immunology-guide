@@ -1,3 +1,4 @@
+//# allFunctionsCalledOnLoad
 // Focus kit · label audit, measured in the page (CSS px, as rendered), at whatever width the stage
 // has now; nothing in it depends on the viewport (it works on parts of the stage scrolled off-screen).
 //   small       text rendered below `min` px (12 by default)
@@ -38,7 +39,42 @@
 // stage. When the audit covers a whole stage (no root, or a root holding the stage), the stage's
 // HTML text outside its svgs counts too, one block per element: the HUD's tags and clock pills.
 // Visually hidden text (the screen-reader description) does not count.
+//
+// Leaders on the drawing, for review only (it never changes `ok`): where each leader runs and ends.
+//   leaders       how many leaders were read (a name card's own pointer is not one)
+//   leaderEnds    each leader with what its end lands on: "<label> → <what>"
+//   leaderBare    leaders whose end lands on bare ground: nothing drawn within 2 px of it but the
+//                 plate, a loupe's or magnifier's paper window, another fill of the paper's colour, or
+//                 the ground painted under a crowd. An end on a coloured wash of the svg (a cytoplasm
+//                 band, a region's fill) has landed.
+//   leaderThrough leaders that run through drawn art other than the thing they name: a cell, a
+//                 molecule, a pin, a membrane, a lens rim or its rays. The thing a leader names is
+//                 whatever is drawn at its end, with everything stacked under that point (a nucleus
+//                 and the cell that holds it): a point of the leader on any of those shapes is still
+//                 inside the named thing, and so is one within 3.5 px of entering them (its own
+//                 contour). The first 3 px and the last 4.5 px of a leader are not tested. Ground
+//                 (as for onArt) is never "through".
+// A crowd (sprites.js) is drawn on a canvas under the svg (canvas.fk-crowd), and the leaders' lists see it
+// too. Each cell shown there is a disc of its kind's radius, by what the canvas carries (canvas.__fkCrowd:
+// agents [{ kind, x, y, scale, alpha, hidden }] and radius(kind), both in the svg's units; a figure whose
+// crowd is laid out in other units sets one to the same shape). An end within 2 px of a disc, or on its
+// outline (ink within a third of its radius), has landed on "crowd (<kind>)", kinds drawn on one centre
+// named together; a leader over other cells runs "through" them, with how many. The rest of the canvas is
+// only colours, so it is told apart by tone. Tissue, a node's zones and what fills a vessel are painted in
+// the kit's ground tints (GROUND in tokens.js): an end with nothing else within 2 px of it is on "the
+// crowd's bare ground", and in leaderBare, or a leader that misses its cell on painted tissue would pass.
+// Any other colour is a drawn thing (a vessel's wall, a capsule, a fibre): "the crowd's canvas". Both are
+// given with the colour. An svg shape over the canvas comes first, and a paper window hides it. A canvas not
+// painted yet (its stage never on screen) is bare. The other checks do not see the canvas.
+// What a shape is called in onArt: the nearest kit class on it or above it (fk-membrane →
+// "membrane", fk-pin → "pin", fk-loupe → "loupe"; the pen's own fk-pen and fk-rim are passed over),
+// with the name it is registered under for naming when it has one (its aria-label, else its
+// data-fk-name). The leaders' lists name the whole thing instead, once: the outermost kit class
+// inside the part registered for naming (a cell's own, not its nucleus's), or "pin of <cell>" for
+// the marks that are things by themselves.
 // Run it from the console (window.__fk.audit()), from tools/shot.mjs, or in code.
+import { GROUND, groundAt as tintAt, hexToRgb } from './tokens.js';
+
 const EPS = 0.75;
 
 function opacityOf(node, stop, cache = null) {
@@ -90,7 +126,8 @@ function leaderLines(svg) {
     const nums = (p.getAttribute('d') || '').match(/-?\d*\.?\d+(?:e-?\d+)?/g)?.map(Number) || [];
     const pts = [];
     for (let i = 0; i + 1 < nums.length; i += 2) pts.push([m.a * nums[i] + m.c * nums[i + 1] + m.e, m.b * nums[i] + m.d * nums[i + 1] + m.f]);
-    out.push({ owner: p.getAttribute('data-fk-label'), pts, name: p.closest('.fk-label')?.textContent.trim().slice(0, 24) || '(leader)' });
+    const lab = p.closest('.fk-label');
+    out.push({ owner: p.getAttribute('data-fk-label'), pts, card: !!p.closest('.fk-card'), name: (lab?.querySelector('text')?.textContent || lab?.textContent || '').trim().slice(0, 32) || '(leader)' });
   }
   return out;
 }
@@ -117,15 +154,16 @@ const boxesMeet = (a, b) => a.l < b.r && a.r > b.l && a.t < b.b && a.b > b.t;
 const GEOM = 'path, circle, ellipse, rect, polygon, polyline, line';
 const visiblePaint = (paint, op) => paint && paint !== 'none' && !/^rgba\([^)]*,\s*0\)$/.test(paint) && paint !== 'transparent' && parseFloat(op || '1') > 0.05;
 
-/** the drawn shapes of an svg that text can collide with, each with its screen box */
-function artShapes(svg, sr, cache) {
+/** the drawn shapes of an svg that text can collide with, each with its screen box, in document order;
+ *  grounds, when given, collects the shapes left out as ground */
+function artShapes(svg, sr, cache, grounds = null) {
   const out = [];
   const frames = new Map();
   const ppu = sr.width / (svg.viewBox?.baseVal?.width || sr.width);   // stage px per user unit
   for (const s of svg.querySelectorAll(GEOM)) {
     if (s.closest('defs, clipPath, mask, marker, pattern, symbol')) continue;
-    if (s.classList.contains('fk-lead') || s.classList.contains('fk-hitpad')) continue;
-    if (s.closest('.fk-ground, [data-fk-ground]')) continue;
+    if (s.classList.contains('fk-lead') || s.classList.contains('fk-lead-dot') || s.classList.contains('fk-hitpad')) continue;
+    if (s.closest('.fk-ground, [data-fk-ground]')) { grounds?.push(s); continue; }
     const r = s.getBoundingClientRect();
     if (!r.width && !r.height) continue;
     // ground by size, measured against its frame (the stage, or the loupe it is drawn in): a large
@@ -133,8 +171,8 @@ function artShapes(svg, sr, cache) {
     // even at loupe scale, is thinner)
     // (never a label's, badge's or card's own shape: those back their own text)
     const fr = frameOf(s, sr, frames), owned = !!s.closest(OWNERS);
-    if (!owned && r.width * r.height >= 0.12 * fr.area && Math.min(r.width, r.height) >= 0.2 * fr.side) continue;
-    if (!owned && Math.min(r.right, fr.r) - Math.max(r.left, fr.l) >= 0.6 * fr.w && r.height >= 48 * ppu) continue;
+    if (!owned && r.width * r.height >= 0.12 * fr.area && Math.min(r.width, r.height) >= 0.2 * fr.side) { grounds?.push(s); continue; }
+    if (!owned && Math.min(r.right, fr.r) - Math.max(r.left, fr.l) >= 0.6 * fr.w && r.height >= 48 * ppu) { grounds?.push(s); continue; }
     const cs = getComputedStyle(s);
     const fill = s.tagName !== 'line' && visiblePaint(cs.fill, cs.fillOpacity);
     const stroke = visiblePaint(cs.stroke, cs.strokeOpacity) && parseFloat(cs.strokeWidth) > 0;
@@ -183,14 +221,147 @@ function inShape(sh, x, y, svg) {
   }
   return true;
 }
+// the pen's own classes say how a shape is drawn, not what it is
+// classes that name no thing: the pen's own, and the layers of a cell's body and nucleus (fk-b-*, fk-n-*)
+const generic = (k) => /^fk-(hit|pen|rim|svg|b-.*|n-.*)$/.test(k);
+// what a part registered for naming is called: the name it is read out by (name.js), else its id there
+const nameOf = (n) => (n?.hasAttribute?.('data-fk-name') ? (n.getAttribute('aria-label') || n.getAttribute('data-fk-name')).slice(0, 28) : null);
 const what = (el) => {
   for (let n = el; n && n.tagName?.toLowerCase() !== 'svg'; n = n.parentNode) {
-    const c = [...(n.classList || [])].find((k) => k.startsWith('fk-') && k !== 'fk-hit');
-    if (c) return c.slice(3);
+    const c = [...(n.classList || [])].find((k) => k.startsWith('fk-') && !generic(k));
+    const name = nameOf(c ? n.closest?.('[data-fk-name]') : n);
+    if (c) return name ? `${c.slice(3)} (${name})` : c.slice(3);
+    if (name) return name;
   }
   const d = el.getAttribute('d');
   return `a ${el.tagName.toLowerCase()}${d ? ` (${d.slice(0, 18)}…)` : ''}`;
 };
+
+// ------------------------------------------------------------------ leaders on the drawing (for review)
+// kit classes that name a thing by themselves, wherever it stands; any other class names a part of what holds it
+const THINGS = new Set(['pin', 'membrane', 'loupe', 'magnifier', 'source', 'chip', 'granule', 'payload', 'messenger', 'collagen', 'key', 'engager', 'recognition', 'arrow', 'knot', 'sign', 'capsule', 'scalpel', 'syringe', 'vial']);
+/** the thing a shape belongs to, for the leaders' lists: one name for all the shapes of one cell or molecule */
+function thingOf(el) {
+  let inner = null, outer = null, name = null;
+  for (let n = el; n && n.tagName?.toLowerCase() !== 'svg'; n = n.parentNode) {
+    const c = [...(n.classList || [])].find((k) => k.startsWith('fk-') && !generic(k));
+    if (c) { inner = inner || c.slice(3); outer = c.slice(3); }
+    if (n.hasAttribute?.('data-fk-name')) { name = nameOf(n); break; }
+  }
+  if (!inner) return name || what(el);
+  const base = THINGS.has(inner) ? (outer !== inner ? `${inner} of ${outer}` : inner) : outer;
+  return name ? `${base} (${name})` : base;
+}
+const PAPERS = [[244, 237, 226], [248, 244, 234], [250, 247, 242], [255, 255, 255]];
+const nearPaper = (r, g, b) => PAPERS.some((q) => Math.abs(q[0] - r) + Math.abs(q[1] - g) + Math.abs(q[2] - b) <= 12);
+const paperLike = (paint) => {
+  const m = /rgba?\(\s*([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)/.exec(paint || '');
+  return !!m && nearPaper(+m[1], +m[2], +m[3]);
+};
+const AROUND = [[0, 0], [2, 0], [-2, 0], [0, 2], [0, -2]];   // an end and the points 2 px round it
+const WITHIN = [-2, -1, 0, 1, 2].flatMap((x) => [-2, -1, 0, 1, 2].map((y) => [x, y])).filter((q) => Math.hypot(...q) <= 2).sort((a, b) => Math.hypot(...a) - Math.hypot(...b));   // every pixel within 2 px, nearest first
+// the tints grounds are painted in, whole and paled; the walls and nuclei of a tissue drawn tone on tone lie within 20 of them
+const TINTS = Object.values(GROUND).flatMap((c) => [hexToRgb(c), hexToRgb(tintAt(c, 'faint'))]);
+const groundTone = (rgb) => TINTS.some((q) => q.reduce((s, v, k) => s + Math.abs(v - rgb[k]), 0) <= 20);
+/**
+ * the crowds drawn on canvases under one svg (canvas.fk-crowd, one or several), in screen px: discs, one per
+ * place where cells are shown, bottom first ({ x, y, r, kinds }); and ink(x, y), the colour painted there and
+ * whether it is a ground's ({ hex, ground }), null where it is the paper's
+ */
+function crowdsUnder(svg, sr) {
+  const discs = [], inks = [];
+  for (const canvas of svg.parentElement?.children || []) {
+    if (!canvas.matches('canvas.fk-crowd') || !canvas.width || !canvas.height || opacityOf(canvas, canvas.parentElement) < 0.05) continue;
+    const api = canvas.__fkCrowd, m = svg.getScreenCTM(), places = new Map();
+    for (const a of (m && api?.agents) || []) {
+      const r = api.radius(a.kind) * (a.scale ?? 1) * Math.hypot(m.a, m.b);
+      if (!(r > 0) || a.hidden || (a.alpha ?? 1) < 0.35) continue;
+      if (4 * r * r >= 0.12 * sr.width * sr.height && 2 * r >= 0.2 * Math.min(sr.width, sr.height)) continue;   // ground by size
+      const x = m.a * a.x + m.c * a.y + m.e, y = m.b * a.x + m.d * a.y + m.f, key = `${Math.round(x)},${Math.round(y)}`;
+      const at = places.get(key);
+      if (at) { at.r = Math.max(at.r, r); if (!at.kinds.includes(a.kind)) at.kinds.push(a.kind); }
+      else places.set(key, { x, y, r, kinds: [a.kind] });
+    }
+    discs.push(...places.values());
+    const box = canvas.getBoundingClientRect(), W = canvas.width, H = canvas.height;
+    let px = null;
+    inks.unshift((x, y) => {   // the topmost canvas first
+      const i = Math.floor(((x - box.left) * W) / box.width), j = Math.floor(((y - box.top) * H) / box.height);
+      if (!(i >= 0 && j >= 0 && i < W && j < H)) return null;
+      if (!px) {   // read from a copy: reading the canvas itself could change how the browser draws it from then on
+        const c = document.createElement('canvas');
+        c.width = W; c.height = H;
+        const q = c.getContext('2d', { willReadFrequently: true });
+        q.drawImage(canvas, 0, 0);
+        px = q.getImageData(0, 0, W, H).data;
+      }
+      const o = (j * W + i) * 4, al = px[o + 3] / 255, on = [0, 1, 2].map((k) => Math.round(px[o + k] * al + PAPERS[0][k] * (1 - al)));
+      return nearPaper(...on) ? null : { hex: `#${on.map((v) => v.toString(16).padStart(2, '0')).join('')}`, ground: groundTone(on) };
+    });
+  }
+  const discsAt = (x, y, by, k = 1) => discs.filter((d) => Math.hypot(x - d.x, y - d.y) <= k * d.r + by);
+  const ink = (x, y) => { for (const f of inks) { const c = f(x, y); if (c) return c; } return null; };
+  return { discsAt, ink, any: discs.length > 0 };
+}
+const crowdName = (d) => `crowd (${d.kinds.join('+')})`;
+/** where the leaders L of one svg run and end, against its art S (document order), its ground shapes and the crowds under it */
+function leaderChecks(svg, sr, L, S, grounds, rep) {
+  const art = S.filter((s) => !s.el.closest(OWNERS));
+  const hitsAt = (list, x, y) => list.filter((q) => x >= q.box.l && x <= q.box.r && y >= q.box.t && y <= q.box.b && inShape(q, x, y, svg));
+  let G = null;
+  const groundAt = (x, y) => {
+    G = G || grounds.map((el) => { const r = el.getBoundingClientRect(), cs = getComputedStyle(el); return { el, box: { l: r.left, r: r.right, t: r.top, b: r.bottom }, fill: el.tagName !== 'line' && visiblePaint(cs.fill, cs.fillOpacity), stroke: false, clip: [], paint: cs.fill, op: parseFloat(cs.fillOpacity || '1') * opacityOf(el, svg) }; }).filter((q) => q.fill && q.op >= 0.05);
+    return hitsAt(G, x, y).pop() || null;
+  };
+  const crowds = crowdsUnder(svg, sr);
+  const papered = (g) => !!g && g.op > 0.5 && paperLike(g.paint);   // a paper window: what lies under it is not seen
+  for (const l of L) {
+    const n = l.pts.length;
+    if (n < 2 || l.card) continue;
+    rep.leaders++;
+    const E = l.pts[n - 1];
+    const atEnd = new Set();
+    for (const [dx, dy] of AROUND) for (const q of hitsAt(art, E[0] + dx, E[1] + dy)) atEnd.add(q);
+    if (atEnd.size) rep.leaderEnds.push(`${l.name} → ${thingOf(art.filter((q) => atEnd.has(q)).pop().el)}`);
+    else {
+      const g = AROUND.map(([dx, dy]) => groundAt(E[0] + dx, E[1] + dy)), wash = g.find((q) => q && !paperLike(q.paint)), open = !papered(g[0]);
+      const on = open && crowds.discsAt(E[0], E[1], 2).pop();
+      const inks = open && !on && !wash ? WITHIN.map(([dx, dy]) => crowds.ink(E[0] + dx, E[1] + dy)).filter(Boolean) : [], ink = inks.find((q) => !q.ground);
+      const cell = on || (ink && crowds.discsAt(E[0], E[1], 0, 1.35).pop());   // ink just outside a disc is the cell's outline: an activated T cell is drawn out to 1.28 of its radius
+      if (cell) rep.leaderEnds.push(`${l.name} → ${crowdName(cell)}`);
+      else if (wash) rep.leaderEnds.push(`${l.name} → a wash (${thingOf(wash.el)})`);
+      else if (ink) rep.leaderEnds.push(`${l.name} → the crowd's canvas ${ink.hex}`);
+      else { rep.leaderEnds.push(`${l.name} → ${inks.length ? `the crowd's bare ground ${inks[0].hex}` : 'bare ground'}`); rep.leaderBare.push(l.name); }
+    }
+    let total = 0;
+    for (let i = 0; i + 1 < n; i++) total += Math.hypot(l.pts[i + 1][0] - l.pts[i][0], l.pts[i + 1][1] - l.pts[i][1]);
+    const through = new Set(), over = new Set(), named = new Set(crowds.discsAt(E[0], E[1], 2));
+    let run = 0;
+    for (let i = 0; i + 1 < n; i++) {
+      const a = l.pts[i], b = l.pts[i + 1], len = Math.hypot(b[0] - a[0], b[1] - a[1]);
+      for (let d = 0; d < len; d += 2) {
+        const at = run + d;
+        if (at < 3 || at > total - 4.5) continue;
+        const ux = (b[0] - a[0]) / len, uy = (b[1] - a[1]) / len, x = a[0] + ux * d, y = a[1] + uy * d;
+        const hs = hitsAt(art, x, y);
+        if (!hs.length) {
+          const ds = crowds.any ? crowds.discsAt(x, y, -1).filter((c) => !named.has(c) && !over.has(c)) : [];
+          if (ds.length && !papered(groundAt(x, y))) ds.forEach((c) => over.add(c));
+          continue;
+        }
+        if (hs.some((q) => atEnd.has(q))) continue;
+        // the named thing's own contour lies just outside its fill: a point about to enter it is not "through"
+        if (hitsAt(art, x + ux * 3.5, y + uy * 3.5).some((q) => atEnd.has(q))) continue;
+        through.add(thingOf(hs[hs.length - 1].el));
+      }
+      run += len;
+    }
+    const kinds = new Map();
+    for (const c of over) kinds.set(crowdName(c), (kinds.get(crowdName(c)) || 0) + 1);
+    for (const [k, times] of kinds) through.add(times > 1 ? `${k} ×${times}` : k);
+    if (through.size) rep.leaderThrough.push(`${l.name} through ${[...through].join(', ')}`);
+  }
+}
 
 // ------------------------------------------------------------------ text load (for review)
 const HAS_WORD = /[\p{L}\p{N}]/u;
@@ -296,7 +467,7 @@ function htmlBlocks(stage) {
   return out;
 }
 
-/** audit(root = every Focus svg on the page, { min = 12, art = true }) → report */
+/** audit(root = every Focus svg on the page, { min = 12, art = true }) → report (art: false skips onArt and the leaders' report) */
 export function audit(root = null, { min = 12, art = true } = {}) {
   let svgs;
   if (!root) svgs = [...document.querySelectorAll('svg.fk-svg')];
@@ -306,7 +477,7 @@ export function audit(root = null, { min = 12, art = true } = {}) {
     // a stage drawn without the kit: audit its outermost svgs
     if (!svgs.length) svgs = [...root.querySelectorAll('svg')].filter((s) => !s.parentElement?.closest('svg'));
   }
-  const rep = { texts: 0, min: Infinity, small: [], overlaps: [], offStage: [], crossings: [], throughText: [], onArt: [], haloOnArt: [], domains: [], words: 0, domainWords: 0, blocks: 0, blockTexts: [] };
+  const rep = { texts: 0, min: Infinity, small: [], overlaps: [], offStage: [], crossings: [], throughText: [], onArt: [], haloOnArt: [], domains: [], words: 0, domainWords: 0, blocks: 0, blockTexts: [], leaders: 0, leaderEnds: [], leaderBare: [], leaderThrough: [] };
   const blocks = [];
   const stages = new Set();
   for (const svg of svgs) {
@@ -346,7 +517,9 @@ export function audit(root = null, { min = 12, art = true } = {}) {
       for (let a = 0; a + 1 < l.pts.length; a++) if (segHitsBox(l.pts[a], l.pts[a + 1], t.box)) { rep.throughText.push(`${l.name} through "${t.text}"`); break; }
     }
     if (!art) continue;
-    const S = artShapes(svg, sr, cache);
+    const grounds = [];
+    const S = artShapes(svg, sr, cache, grounds);
+    leaderChecks(svg, sr, L, S, grounds, rep);
     for (const t of T) {
       if (t.dom || t.ok) continue;
       const meet = S.filter((s) => boxesMeet(s.box, t.box));

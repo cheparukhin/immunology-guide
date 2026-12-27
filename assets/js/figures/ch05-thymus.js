@@ -1,13 +1,16 @@
 // ch05-thymus · Figure 5.1 "Selection in the thymus", on the Focus kit (assets/js/focus/).
 //
 // Each test is read where the thymocyte decides: the contact between its T-cell receptor and a self
-// peptide on MHC, magnified in a loupe. Fit is drawn as distance and contacts (none: a gap; loose:
-// two open contact circles; tight: every loop seated). A "Binding to self" dial reads the contact
-// out; its zones are sized by the share of candidates that land in them (79 · 3 · 18 %), so the
-// sweet spot is the sliver it is. One verdict line (the kit's ✓ or ✕ and the outcome) marks the fate.
-// A small locator of the lobule (cortex, medulla, the route from bone marrow to blood) says where the
-// test happens: precursors enter at the cortex–medulla junction and move out into the cortex. The loupe
-// leads steps 1–4 and the medullary cell (AIRE) step 5; in the run the tally leads.
+// peptide on MHC, magnified in a loupe that keeps the scene's order, thymocyte above and presenting cell
+// below. It is the figure's subject, and the scene it is taken from comes second. Fit is drawn as distance and
+// contacts (none: a gap; loose: only the two longest loops touch, each under an open circle; tight: every loop
+// seated). Two numbered discs name the receptor and the peptide in a key; CD4 and CD8 are named in the loupe; the
+// letters of the molecules' domains show while a molecule's card is open.
+// A "Binding to self" dial reads the contact out; its zones are sized by the share of candidates that land in them
+// (79 · 3 · 18 %), so the sweet spot is the sliver it is. One verdict line (the kit's ✓ or ✕ and the outcome) marks
+// the fate. A small map of the lobule (cortex, medulla, the route from bone marrow to blood) says where the
+// test happens: precursors enter at the cortex–medulla junction and move out into the cortex. In the run the tally
+// leads.
 //   Steps 1–5  stepper timeline: one candidate per step (cortex 1–4, medulla 5). Test 1 is read on
 //              a cortical epithelial cell (steps 1–3); the cortex's round of Test 2 on a dendritic
 //              cell (step 4), since cortical epithelial cells delete poorly.
@@ -15,15 +18,19 @@
 //              Replay), and the AIRE switch, which re-sorts the same candidates with AIRE off.
 //              Binding does not change with AIRE, so the run's dial holds 79 · 3 · 18; what changes
 //              is how many strong binders escape untested (ringed).
+// Every peptide here is the body's own, insulin's too, so all are grey; red is for deletion alone.
 // Captions are the draft's steps (content/drafts/05-t-cells.md), through the site stepper.
 // Hover, focus or tap names any part (F.namer: a ring and a card inside the plate); the stage shows
 // only what each step needs.
 // Nothing moves on its own: step changes are spring-eased tweens on the stepper's timeline, the run
 // plays only when the reader starts it, and reduced motion lands on end states.
+// The mount draws what step 1 shows; what each later step brings is drawn in idle time, or at once when it is asked for
+// (shared/late.js): late.at(i, …) draws a part that no step before i (from 0) needs, late.veil(i, …) keeps its place.
 import * as F from '../focus/index.js';
+import { lateSteps } from './shared/late.js';
 
 const ID = 'ch05-thymus';
-const { INK, ROLE } = F;
+const { INK, ROLE, SYN, MOL, mix } = F;
 const SPRING = F.EASE.move;
 const fmt = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
 
@@ -35,7 +42,7 @@ const ZONES = (none, weak, strong) => [
 ];
 const ZONE_TIP = {
   none: ['None → neglect', 'About 79 in 100 candidates: no binding to self MHC, no survival signal.'],
-  weak: ['Weak → sweet spot', 'About 3 in 100: the cell survives and matures as a CD4 helper (it fits MHC class II) or a CD8 killer (it fits class I).'],
+  weak: ['Weak → sweet spot', 'About 3 in 100: the cell survives and matures as a CD4 helper (it fits MHC class\u00a0II) or a CD8 killer (it fits class\u00a0I).'],
   strong: ['Strong → deletion', 'About 18 in 100: too self-reactive, deleted, unless its self peptide is never shown.'],
 };
 // needle positions (0..1 along the dial) inside each zone of the 79 · 3 · 18 scale
@@ -45,18 +52,33 @@ const OUTCOMES = [
   { text: 'Fits MHC class I → CD8 killer', role: 'ink' },
   { text: 'Too self-reactive → deleted', role: 'hot' },
 ];
-// the TCR side of the cortex loupe: how far the thymocyte sits (nm, up) and the receptor's lift
-const UP = { far: -1.4, none: -1.4, loose: 0, tight: 0, away: -2.4 };
-const LIFT = { far: 0.9, none: 0.9, loose: 0.9, tight: 0 };
+// how far the thymocyte's side stands off (nm, up), and what its receptor's reach is short of a full fit
+// (nm): at LIFT only the two longest loops come down to the peptide. In a tight fit the receptor settles
+// SEAT nm further, until the outer loops rest on MHC too. On class I its foot stands ASIDE nm to the right of
+// MHC's, over the middle of the platform
+const UP = { far: -1.8, none: -1.8, loose: 0, away: -2.4 };
+const SEAT = { class1: 0.95, class2: 0.9 };
+const ASIDE = { class1: 0.5, class2: 0 };
+const LIFT = 0.4;
+const CD8_OFF = 1.1;   // nm CD8 stands off MHC before a receptor binds
+// where a thymocyte's receptors stand, in degrees from the one that faces the presenting cell (none on the
+// near side of the loupe, where its cone leaves); a dying one's nucleus in four pieces, and where a body has
+// come away from it, clear of the receptors
+const PINS = [0, 46, -83, 92, -127, 139, -172];
+const DYING = { state: 'dying', fragments: 4, bodies: [[-150, 1.2, 0.12, true]] };
+// AIRE in the nucleus: a violet that nothing else on the plate has
+const AIRE = (() => { const base = mix(MOL.dnaA.core, MOL.granM.base, 0.3); return { base, ink: mix(base, INK.pen, 0.72), lit: mix(base, MOL.dnaA.paper, 0.55), text: mix(base, INK.pen, 0.2) }; })();
+// its bodies: places in the nucleus, as shares of its half width and half height
+const AIRE_AT = [[-0.56, -0.1], [-0.24, -0.5], [0.16, -0.16], [0.52, -0.4], [0.55, 0.26], [0.02, 0.44], [-0.36, 0.34]];
 // The run: the live figure's deck (illustrative, from mouse studies). Organ-reactive cells are
 // deleted in the medulla only while AIRE shows their organ's protein: 18 of 20 with AIRE on, 6 off.
 // The rest bind self strongly yet escape (ringed): 2 with AIRE on, 14 off. So binding is the same in
 // both states (790 none · 28 weak · 182 strong); only the strong binders' fate changes.
-const RUN ={ N: 1000, neglect: 790, delCortex: 135, delMed: 27, organ: 20, organDelOn: 18, organDelOff: 6, grad: 28, secs: 5.2 };
+const RUN = { N: 1000, neglect: 790, delCortex: 135, delMed: 27, organ: 20, organDelOn: 18, organDelOff: 6, grad: 28, secs: 5.2 };
 // name cards (hover, tap, keyboard): a name and two or three short lines
 const TIP = {
   thymocyte: ['Thymocyte', 'A developing T cell with one random receptor. It carries CD4 and CD8 until a test decides which it keeps.'],
-  others: ['Other thymocytes', 'The cortex is packed with them, each with its own random receptor.'],
+  others: ['Other thymocytes', 'The cortex is packed with them, each with its own random receptor, tested in the same way.'],
   ctec: ['Cortical epithelial cell', 'Shows self peptides on MHC: the material of Test 1.'],
   mac: ['Macrophage', 'Eats the thymocytes that die in the tests.'],
   mtec: ['Medullary epithelial cell', 'AIRE in its nucleus switches on genes of other organs, so it shows their proteins on MHC.'],
@@ -68,12 +90,12 @@ const TIP = {
   saliva: ['Salivary-gland protein', 'Normally made in the salivary gland; shown here because of AIRE.'],
   stomach: ['Stomach protein', 'Normally made in the stomach; shown here because of AIRE.'],
   insulin: ['Insulin (pancreas)', 'Made in the pancreas; shown here because of AIRE.'],
-  tcr: ['T-cell receptor', 'Chains α and β. The gold loops at its tip touch the peptide and MHC; their sequence is random.'],
-  mhc1: ['MHC class I', 'Holds a self peptide in a groove between two helices. CD8 binds its α3 domain.'],
-  mhc2: ['MHC class II', 'Its open groove holds a longer insulin peptide. CD4 binds its β2 domain, near the membrane.'],
+  tcr: ['T-cell receptor', 'Chains α and β, each a constant domain (C) and a variable one (V). The orange loops touch the peptide and MHC; their sequence is random. Gray CD3 carries the signal.'],
+  mhc1: ['MHC class I', 'Holds a self peptide in a groove between two helices. CD8 binds its α3 domain; β2m is its small second chain.'],
+  mhc2: ['MHC class II', 'Its open groove holds a longer insulin peptide. CD4 binds its β2 domain, near the membrane; α2 stands beside it.'],
   cd8: ['CD8', 'A co-receptor of two chains, CD8α and CD8β, that binds MHC class I at α3.'],
   cd4idle: ['CD4', 'A co-receptor that binds MHC class II. Class I has no site for it.'],
-  cd4: ['CD4', 'Four domains; D1 binds class II’s β2 domain. It does not touch the peptide.'],
+  cd4: ['CD4', 'Four domains; D1, at the tip, binds class II’s β2 domain. It does not touch the peptide.'],
   contacts: ['Contacts', 'Where the receptor’s loops touch the peptide or MHC. More contacts, stronger binding.'],
   cortex: ['Cortex', 'The outer layer, packed with thymocytes: Test 1, and a first round of Test 2.'],
   medulla: ['Medulla', 'The inner part: Test 2 continues, with organ proteins shown through AIRE.'],
@@ -82,74 +104,82 @@ const TIP = {
 
 // ------------------------------------------------------------------ layouts (1 unit = 1 px)
 const LAYOUTS = { desktop: { w: 1152, h: 744 }, tablet: { w: 600, h: 664 }, compact: { w: 328, h: 848 } };
-// map: the locator (lobule, medulla, route); cLab/mLab: its zone names; inLab/outLab: the route's
+// map: the lobule (medulla, route); cLab/mLab: its zone names; inLab/outLab: the route's
 // names, inFrom/outTo: where their arrows start or end, from the name; cmj/exit: angles (rad) on the
 // medulla where the route enters and leaves; cStop: the angle (rad) of the candidate's stop in the
-// cortex, on the entry's side; names: the route's names at name size. thyLab: the candidate's name
-// (at: fixed, or dx/dy from its dock). loupe and loupeM are one circle, so the lens holds still from
-// the cortex to the medulla.
+// cortex, on the entry's side; names: the route's names at name size. In the scenes the presenting cell
+// holds a peptide up on one process (cortex.epi.ang, dc.dock) or on its upper side (medulla.dock) and the
+// thymocyte stands over it, so that the loupe's cone (cone: its two ends' heights on the rim; coneAt: where on the
+// source's ring it starts, in degrees) leaves between the two cells, and on the phone, whose lens is under the
+// scene, passes the presenting cell on its left. The dendritic cell of step 4 takes the epithelial cell's place.
+// others: thymocytes on the epithelial cell's other arms [arm, radius, seed, fit]; clear: where the dead cell goes
+// from view, on its way to the macrophage (mac). thyLab: the candidate's name, from its own centre (dx/dy). loupe and loupeM are
+// one circle, so the lens holds still from the cortex to the medulla; dy: the contact's height in it. col: the key's
+// left edge, keyY its first line.
 const GEO = {
   desktop: {
     head: { x: 24, y: 32 },
-    map: { cx: 112, cy: 152, rx: 90, ry: 51, mrx: 44, mry: 24, mdx: 8, mdy: 5, cLab: [42, 136], mLab: [-8, 4], inLab: [218, 124], outLab: [222, 212], inFrom: [-6, 10], outTo: [-8, -6], cmj: -0.75, dot: 6, hi: 2.4, names: true },
-    cortex: { epi: { x: 120, y: 490, r: 42, reach: 60, ang: -32 }, thyR: 34, mac: [334, 664, 26], stage: [44, -66],
-      dc: { x: 306, y: 590, r: 19, seed: 2, dock: -90 }, leave4: [-44, -100], onArms: [1, 3], armR: 13, othersLab: true,
-      epiLab: [24, 642], epiTo: 146, macLab: [334, 716], thyLab: { dx: -22, dy: -76, anchor: 'end' }, thyLab1: { dx: -22, dy: -92, anchor: 'end' }, thyLab4: { at: [306, 424], anchor: 'end' } },
-    medulla: { epi: { x: 190, y: 524, rx: 134, ry: 88 }, thyR: 34, dc: [396, 650, 15], dock: -34, aireR: 7, pin: { len: 16, r: 7 }, pinS: { len: 5, r: 2.6 },
-      generic: [-46, 14, 44, 74, 104, 134, 164, 194], hit: [8, 10],
-      organs: [{ deg: -172, at: [24, 462], anchor: 'start' }, { deg: -146, at: [24, 418], anchor: 'start' }, { deg: -120, at: [76, 380], anchor: 'start' }, { deg: -94, at: [158, 356], anchor: 'start' }],
-      mtecLab: [24, 672], cd4Lab: { at: [304, 390], anchor: 'end' } },
-    loupe: { cx: 636, cy: 384, r: 234, s: 15.2, src: 20 },
-    loupeM: { cx: 636, cy: 384, r: 234, s: 15.2, src: 20 },
-    col: 878, colM: 878, cd8Lab: [470, 612], pepLab: [472, 166],
-    dial: { cx: 976, cy: 494, r: 92, w: 26 },
-    verdict: [868, 606],
-    run: { dial: { cx: 200, cy: 372, r: 108, w: 26 }, res: [24, 492], tally: { x: 448, y: 150, pitch: 17, r: 6.2 }, inset: { x: 604, y: 672, rx: 60, ry: 40 } },
+    map: { cx: 118, cy: 150, rx: 94, ry: 56, mrx: 47, mry: 27, mdx: 8, mdy: 6, cLab: [41, 130], mLab: [-8, 4], inLab: [232, 126], outLab: [232, 214], inFrom: [-6, 6], outTo: [-6, -6], cmj: -0.62, dot: 6, names: true },
+    cortex: { epi: { x: 202, y: 560, r: 50, reach: 66, ang: -100 }, thyR: 42, pin: { len: 9, r: 5 }, mac: [310, 292, 31], clear: [250, 286], stage: [-34, -52], cone: [398, 474],
+      dc: { x: 176, y: 540, r: 48, seed: 38, dock: -84 }, leave4: [-30, -96], others: [[1, 26, 4, 'none'], [3, 24, 7, 'loose']], pinO: { len: 6, r: 3.4 }, othersLab: [24, 652],
+      epiLab: [240, 692], epiTo: 32, macLab: [310, 346], thyLab: { dy: -94, anchor: 'middle' }, thyLab1: { dy: -110, anchor: 'middle' }, dcLab: [176, 668, 'middle'] },
+    medulla: { epi: { x: 186, y: 568, rx: 126, ry: 86 }, thyR: 40, dc: [380, 656, 24], dock: -50, pin: { len: 15, r: 6.6 }, pinS: { len: 6, r: 3 }, cone: [472, 534],
+      generic: [-14, 10, 38, 72, 110, 136, 163], hit: [8, 10],
+      organs: [{ deg: -173, at: [24, 494], anchor: 'start' }, { deg: -150, at: [24, 446], anchor: 'start' }, { deg: -121, at: [76, 404], anchor: 'start' }, { deg: -98, at: [112, 366], anchor: 'start' }],
+      mtecLab: [24, 694], dcLab: [380, 716, 'middle'], cd4Lab: { dy: -120, anchor: 'middle' } },
+    loupe: { cx: 636, cy: 384, r: 262, s: 15.2, dy: 6 },
+    loupeM: { cx: 636, cy: 384, r: 262, s: 15.2, dy: 6 },
+    src: 19, col: 914, keyY: 132,
+    dial: { cx: 970, cy: 502, r: 84, w: 24 },
+    verdict: [884, 610],
+    run: { dial: { cx: 200, cy: 372, r: 108, w: 26 }, res: [24, 492], tally: { x: 448, y: 150, pitch: 17, r: 6.2 }, inset: { x: 134, y: 634, rx: 92, ry: 62 } },
   },
   // phone (stage 328 px at a 360 px phone), in rows: the title; the locator left and the scene right,
   // under the candidate's name; the loupe; its key; the fit beside the dial; the verdict
   compact: {
     head: { x: 16, y: 22, wrap: 30 },
-    map: { cx: 68, cy: 128, rx: 54, ry: 31, mrx: 30, mry: 16, mdx: 15, mdy: 7, cLab: [24, 123], mLab: [0, 6], mDot: [0, -9], inLab: [16, 200], inFrom: [12, -13], outLab: [122, 180], outAnchor: 'end', outTo: [-16, -13], cmj: 2.4, exit: 1.15, cStop: 2.75, dot: 4, hi: 2 },
-    cortex: { epi: { x: 190, y: 172, r: 21, reach: 31, ang: -30 }, thyR: 18, mac: [146, 226, 11], stage: [34, -12],
-      dc: { x: 294, y: 212, r: 10, seed: 2, dock: -90, labTo: 90 }, leave4: [-24, -30], onArms: [1, 3], armR: 8,
-      epiLab: [312, 254], epiAnchor: 'end', epiTo: 96, dcLab: { at: [312, 254], anchor: 'end' }, thyLab: { at: [312, 100], anchor: 'end' }, thyLab4: { at: [312, 122], anchor: 'end', lead: true } },
-    medulla: { epi: { x: 200, y: 180, rx: 68, ry: 40 }, thyR: 17, dc: [112, 238, 9], dock: -18, pin: { len: 8, r: 3.8 }, pinS: { len: 3.5, r: 2 },
-      generic: [20, 60, 100, 140, 180], hit: [6, 7], aireLab: [200, 256, 'middle'],
-      organs: [{ deg: -156 }, { deg: -124 }, { deg: -92 }, { deg: -60 }], cd4Lab: { at: [312, 104], anchor: 'end' } },
-    loupe: { cx: 164, cy: 420, r: 140, s: 9.5, src: 12, caps: 'corner' },
-    loupeM: { cx: 164, cy: 420, r: 140, s: 9.4, src: 12, caps: 'corner', capsName: 'CD4 cell' },
-    key: { x: 16, y: 590, fit: [16, 680], fitChars: 20, chars: 44 },
+    map: { cx: 68, cy: 128, rx: 54, ry: 32, mrx: 30, mry: 16, mdx: 15, mdy: 7, cLab: [22, 121], mLab: [0, 6], mDot: [0, -9], inLab: [16, 200], inFrom: [12, -13], outLab: [122, 180], outAnchor: 'end', outTo: [-16, -13], cmj: 2.4, exit: 1.15, cStop: 2.75, dot: 4 },
+    cortex: { epi: { x: 236, y: 223, r: 24, reach: 31, ang: -98 }, thyR: 24, pin: { len: 5, r: 3 }, mac: [56, 247, 15], clear: [190, 160], stage: [26, -10], cone: [308, 298], coneAt: 180,
+      dc: { x: 234, y: 228, r: 25, seed: 38, dock: -84 }, leave4: [-20, -30], others: [], macLab: [56, 279, 'middle'],
+      epiLab: [312, 290], epiAnchor: 'end', epiTo: 36, dcLab: [312, 290, 'end'], dcTo: 40, thyLab: { at: [312, 90], anchor: 'end' } },
+    medulla: { epi: { x: 233, y: 228, rx: 68, ry: 41 }, thyR: 22, dc: [55, 247, 13.5], dcLab: [56, 284, 'middle'], dock: -130, pin: { len: 8, r: 3.8 }, pinS: { len: 3.5, r: 2 }, cone: [308, 298], coneAt: 156,
+      generic: [-166, 160, 120, 60, 20], hit: [7, 12], aireLab: [252, 290, 'middle'],
+      organs: [{ deg: -8 }, { deg: -30 }, { deg: -54 }, { deg: -78 }], cd4Lab: { at: [312, 115], anchor: 'end' } },
+    loupe: { cx: 164, cy: 434, r: 140, s: 8.3, dy: -6, caps: 'corner' },
+    loupeM: { cx: 164, cy: 434, r: 140, s: 8.3, dy: -6, caps: 'corner', capsName: 'CD4 cell' },
+    src: 12,
+    key: { x: 16, y: 602, fit: [16, 680], fitChars: 20, chars: 44 },
     dial: { cx: 200, cy: 752, r: 44, w: 15 },
     verdict: [16, 834],
-    run: { dial: { cx: 128, cy: 196, r: 62, w: 19 }, res: [16, 734], tally: { x: 16, y: 284, pitch: 7.4, r: 2.96 }, inset: { x: 58, y: 656, rx: 42, ry: 27 }, note: [16, 796] },
+    run: { dial: { cx: 128, cy: 196, r: 62, w: 19 }, res: [16, 611], tally: { x: 16, y: 284, pitch: 7.4, r: 2.96 }, inset: { x: 86, y: 705, rx: 60, ry: 43 }, note: [16, 810] },
   },
   // tablet (600-1151 px): the locator, the scene, the dial and the verdict on the left; the loupe on
   // the right with its key and fit under it. The run: the dial and the result on top, the tally under
   // them, its readouts under it, AIRE's cell lower left
   tablet: {
     head: { x: 16, y: 22 },
-    map: { cx: 68, cy: 118, rx: 54, ry: 31, mrx: 30, mry: 16, mdx: 12, mdy: 6, cLab: [24, 109], mLab: [0, 6], mDot: [0, -9], inLab: [136, 102], inFrom: [-6, 4], outLab: [136, 152], cmj: -1.0, dot: 4, hi: 2.2, names: true },
-    cortex: { epi: { x: 80, y: 280, r: 30, reach: 42, ang: -30 }, thyR: 25, mac: [46, 362, 15], stage: [36, -40],
-      dc: { x: 186, y: 340, r: 13, seed: 2, dock: -90, labTo: 240 }, leave4: [-30, -36], onArms: [1, 3], armR: 10,
-      epiLab: [16, 396], epiTo: 150, thyLab: { at: [230, 176], anchor: 'end' }, thyLab4: { at: [230, 176], anchor: 'end', lead: true } },
-    medulla: { epi: { x: 110, y: 280, rx: 86, ry: 54 }, thyR: 22, dc: [214, 366, 11], dock: -32, aireR: 5.5, pin: { len: 11, r: 5 }, pinS: { len: 4.5, r: 2.4 },
-      generic: [20, 50, 80, 110, 140, 170], hit: [7, 9], aireLab: [16, 384],
-      organs: [{ deg: -156 }, { deg: -124 }, { deg: -94 }, { deg: -64 }], cd4Lab: { dx: 0, dy: -36, anchor: 'middle' } },
-    loupe: { cx: 418, cy: 272, r: 166, s: 12.4, src: 14, caps: 'above', capsGap: 14 },
-    loupeM: { cx: 418, cy: 272, r: 166, s: 11, src: 14, caps: 'above', capsGap: 14, labels: true },
-    dial: { cx: 116, cy: 532, r: 60, w: 18 },
-    key: { x: 248, y: 474, fit: [248, 548], chars: 52 },
-    verdict: [16, 618],
-    run: { dial: { cx: 124, cy: 172, r: 64, w: 20 }, res: [300, 112], tally: { x: 145, y: 262, pitch: 11, r: 4.1 }, inset: { x: 68, y: 596, rx: 50, ry: 30 }, note: [16, 652] },
+    map: { cx: 68, cy: 118, rx: 54, ry: 32, mrx: 30, mry: 16, mdx: 12, mdy: 6, cLab: [23, 108], mLab: [0, 6], mDot: [0, -9], inLab: [136, 102], inFrom: [-6, 4], outLab: [136, 152], cmj: -0.75, dot: 4, names: true },
+    cortex: { epi: { x: 86, y: 358, r: 31, reach: 42, ang: -75 }, thyR: 29, pin: { len: 6, r: 3.6 }, mac: [198, 216, 17], clear: [160, 224], stage: [-24, -30], cone: [276, 330],
+      dc: { x: 88, y: 354, r: 30, seed: 38, dock: -84 }, leave4: [-20, -40], others: [], macLab: [196, 250, 'middle'],
+      epiLab: [232, 426], epiAnchor: 'end', epiTo: 52, dcLab: [232, 426, 'end'], dcTo: 58, thyLab: { dy: -48, anchor: 'middle' } },
+    medulla: { epi: { x: 116, y: 358, rx: 80, ry: 54 }, thyR: 28, dc: [50, 214, 13], dcLab: [50, 254, 'middle'], dock: -50, pin: { len: 11, r: 5 }, pinS: { len: 4.5, r: 2.4 }, cone: [290, 338],
+      generic: [-14, 16, 50, 90, 130, 160], hit: [8, 14], aireLab: [196, 442, 'middle'],
+      organs: [{ deg: -173 }, { deg: -150 }, { deg: -127 }, { deg: -103 }], cd4Lab: { dy: -48, anchor: 'middle' } },
+    loupe: { cx: 408, cy: 284, r: 176, s: 11, dy: -5, caps: 'above', capsGap: 14, labels: true },
+    loupeM: { cx: 408, cy: 284, r: 176, s: 11, dy: -5, caps: 'above', capsGap: 14, labels: true },
+    src: 14,
+    dial: { cx: 116, cy: 554, r: 60, w: 18 },
+    key: { x: 248, y: 496, fit: [248, 570], chars: 52 },
+    verdict: [16, 646],
+    run: { dial: { cx: 124, cy: 172, r: 64, w: 20 }, res: [300, 112], tally: { x: 145, y: 262, pitch: 11, r: 4.1 }, inset: { x: 70, y: 594, rx: 50, ry: 33 }, note: [16, 652] },
   },
 };
 
 const STYLE = `
-[data-figure="${ID}"] .fk-svg.th-naming :is(.fk-label, .fk-dial-label):has(.fk-lead) { opacity: 0 !important; }
+[data-figure="${ID}"] .fk-loupe .fk-dom { visibility: hidden; }
+[data-figure="${ID}"] .fk-loupe .th-named .fk-dom { visibility: visible; }
 [data-figure="${ID}"] .th-run { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-3, 0.75rem); }
 [data-figure="${ID}"] .th-run[hidden] { display: none !important; }
-[data-figure="${ID}"] .fk-dom.th-quiet { opacity: 0.6; }
 `;
 
 export default async function mount(fig, ctx) {
@@ -166,27 +196,57 @@ export default async function mount(fig, ctx) {
   let stepper = null;
 
   // ---------------------------------------------------------------- identification on hover / tap
-  // while a name card is open, the labels with leaders step back
-  const names = F.namer(ctx, { onChange: (rec) => ctx.stage.querySelector('svg.fk-svg')?.classList.toggle('th-naming', !!rec) });
+  // while a molecule's card is open, its domains carry the letters that the card speaks of
+  let named = null;
+  const names = F.namer(ctx, { minHit: 40, onChange: (rec) => { named?.classList.remove('th-named'); named = rec?.node || null; named?.classList.add('th-named'); if (rec?.capsule) capsuleRing(rec.capsule()); } });
   const tipOn = (node, [name, gloss], kind = name) => { names.add(node, { kind, name, gloss }); return node; };
 
+  /** the open card's ring drawn as a capsule along a long part's own axis (through: places along it, root units; over:
+   *  how far it runs on past the first and the last; hw: half its width), where a circle round the part would take in
+   *  its neighbours; the card's leader goes to the capsule's near side */
+  function capsuleRing({ through, over, hw }) {
+    const layer = ctx.stage.querySelector('.fk-card'), ring = layer?.querySelector(':scope > circle'), plate = layer?.querySelector('.fk-card-plate');
+    if (!ring || !plate) return;
+    const run = F.I.flat(F.I.spline(through, false, 0.5), 6), m = run.length - 1;
+    const past = (a, b) => { const l = Math.hypot(a[0] - b[0], a[1] - b[1]) || 1; return [a[0] + ((a[0] - b[0]) / l) * over, a[1] + ((a[1] - b[1]) / l) * over]; };
+    const pts = [past(run[0], run[1]), ...run, past(run[m], run[m - 1])];
+    const n = pts.length, ang = (i) => { const a = pts[Math.max(0, i - 1)], b = pts[Math.min(n - 1, i + 1)]; return Math.atan2(b[1] - a[1], b[0] - a[0]); };
+    const side = (i, da) => { const a = ang(i) + da; return [pts[i][0] + Math.cos(a) * hw, pts[i][1] + Math.sin(a) * hw]; };
+    const out = [];
+    for (let i = 0; i < n; i++) out.push(side(i, -Math.PI / 2));
+    for (const a of [-1, 0, 1]) out.push(side(n - 1, a * Math.PI / 4));
+    for (let i = n - 1; i >= 0; i--) out.push(side(i, Math.PI / 2));
+    for (const a of [3, 4, 5]) out.push(side(0, a * Math.PI / 4));
+    const cap = F.el('path', { d: F.I.toD(F.I.spline(out, true, 0.5), 1), fill: 'none', stroke: INK.type, 'stroke-width': 1.5 });
+    ring.replaceWith(cap);
+    layer.querySelector(':scope > .fk-lead')?.remove();
+    const [x, y, w, h] = ['x', 'y', 'width', 'height'].map((k) => +plate.getAttribute(k)), near = (q) => [F.clamp(q[0], x + 8, x + w - 8), F.clamp(q[1], y, y + h)];
+    const [from, to, d] = out.map((q) => { const p = near(q); return [p, q, Math.hypot(p[0] - q[0], p[1] - q[1])]; }).reduce((a, b) => (b[2] < a[2] ? b : a));
+    if (d > 4) F.leader(layer, [from, to], { dot: false });
+  }
+
   // ================================================================ drawing
-  function draw(root, L) {
+  function* draw(root, L) {
+    late.begin(root);
     const G = GEO[L.name];
     const phone = L.name !== 'desktop';   // tablet and phone: short names, a numbered key under the loupe
     const narrow = L.name === 'compact';
     const e = { phone, narrow, G, L };
     e.steps = F.g(root, { class: 'th-steps' });
-    e.run = F.g(root, { class: 'th-runview' });
+    e.run = late.veil(5, F.g(root, { class: 'th-runview' }));
     drawHeaders(e);
     drawMap(e);
+    yield;
     drawCortex(e);
-    drawMedulla(e);
+    e.sceneM = late.veil(4, F.g(e.steps, { class: 'th-medulla' }));
+    late.at(4, () => drawMedulla(e));
+    yield;
     drawLoupes(e);
+    yield;
     drawLoupeLabels(e);
     drawDial(e);
     drawOutcomes(e);
-    drawRunView(e);
+    late.at(5, () => drawRunView(e));
     return e;
   }
 
@@ -207,7 +267,7 @@ export default async function mount(fig, ctx) {
     e.headC = header(e.steps, G, phone, 'Cortex', 'Test 1, positive selection: can it bind MHC?', null);
     e.headC4 = header(e.steps, G, phone, 'Cortex', 'Test 2, negative selection: a first round, in the cortex', null);
     // on phones the organs are named under the medulla's title (on wider stages, at their pins)
-    const organs = phone ? [['shown: eye, salivary gland, stomach, ', '', INK.type3], ['insulin', '', ROLE.hot.text]] : null;
+    const organs = phone ? [['shown: eye, salivary gland, stomach, ', '', INK.type3], ['insulin', '', INK.type]] : null;
     e.headM = header(e.steps, G, phone, 'Medulla', 'Test 2, negative selection: organ proteins via AIRE', organs);
   }
 
@@ -216,41 +276,44 @@ export default async function mount(fig, ctx) {
     const { G, phone } = e;
     const M = G.map;
     const p = F.g(e.steps, { class: 'th-map' });
-    const lobR = (t) => 1 / Math.sqrt((Math.cos(t) / M.rx) ** 2 + (Math.sin(t) / M.ry) ** 2) * (1 + 0.03 * Math.cos(5 * t + 0.4));
-    const medR = (t) => 1 / Math.sqrt((Math.cos(t) / M.mrx) ** 2 + (Math.sin(t) / M.mry) ** 2) * (1 + 0.07 * Math.cos(3 * t + 1));
-    const mx = M.cx + M.mdx, my = M.cy + M.mdy;
-    const lob = F.blobD(M.cx, M.cy, lobR, { n: 96 }), med = F.blobD(mx, my, medR, { n: 72 });
-    const cortexG = tipOn(F.g(p), TIP.cortex);
-    F.el('path', { d: lob, fill: F.mix(INK.plate, ROLE.self.lit, 0.35), stroke: ROLE.self.line, 'stroke-width': 1.2, class: 'fk-ground' }, cortexG);
-    const medG = tipOn(F.g(p), TIP.medulla);
-    F.el('path', { d: med, fill: INK.paper, stroke: ROLE.self.line, 'stroke-width': 1, 'stroke-dasharray': '3 2.5', class: 'fk-ground' }, medG);
-    // a locator: the active zone outlined in ink, with the "you are here" dot
-    e.mapHiC = F.el('path', { d: lob, fill: 'none', stroke: ROLE.ink.line, 'stroke-width': M.hi, 'pointer-events': 'none' }, p);
-    e.mapHiM = F.el('path', { d: med, fill: 'none', stroke: ROLE.ink.line, 'stroke-width': M.hi, 'pointer-events': 'none' }, p);
-    // zone names inside
-    F.text(p, M.cLab[0], M.cLab[1], 'cortex', 'fk-gloss', { fill: INK.type2, attrs: { 'pointer-events': 'none' } });
-    const [mlx, mly] = M.mLab || [0, 4];
-    F.text(p, mx + mlx, my + mly, 'medulla', 'fk-gloss', { anchor: 'middle', fill: INK.type2, attrs: { 'pointer-events': 'none' } });
+    const mx = M.cx + M.mdx, my = M.cy + M.mdy, [mlx, mly] = M.mLab;
+    const lobe = F.thymusLobule(p, { cx: M.cx, cy: M.cy, rx: M.rx, ry: M.ry, medulla: { dx: M.mdx, dy: M.mdy, rx: M.mrx, ry: M.mry }, clear: [[mx + mlx - 25, my + mly - 12, 50, 14]], lw: 1.2 });
+    const medR = (t) => { const [x, y] = lobe.medullaRim(t / F.D2R); return Math.hypot(x - mx, y - my); };   // (its medulla's edge, where the route enters and leaves)
+    tipOn(F.el('path', { d: lobe.d.cortex, fill: 'transparent', class: 'fk-ground' }, p), TIP.cortex);   // (its own outline, not the crowd's)
+    tipOn(F.el('path', { d: lobe.d.medulla, fill: 'transparent', class: 'fk-ground' }, p), TIP.medulla);
+    const casing = F.g(p);   // (the route's, under the zone's line)
+    // the zone the step is in, outlined in ink, one line at a time (the cortex's just inside the capsule, which stays in sight)
+    const lit = (d, w) => F.el('path', { d, fill: 'none', stroke: ROLE.ink.line, 'stroke-width': w, 'pointer-events': 'none' }, p);
+    e.mapHiC = lit(lobe.zoneLine('cortex', 0.7), 1.4);
+    e.mapHiM = lit(lobe.d.medulla, 2);
+    // zone names inside, each haloed in its own zone's tint
+    const zoneName = (x, y, name, anchor) => F.text(p, x, y, name, 'fk-gloss fk-halo', { anchor, attrs: { 'pointer-events': 'none', style: { fill: INK.type, stroke: lobe[name].getAttribute('fill') } } });
+    zoneName(M.cLab[0], M.cLab[1], 'cortex', 'start');
+    zoneName(mx + mlx, my + mly, 'medulla', 'middle');
     // the route: precursors come in from the bone marrow through blood vessels at the cortex–medulla
     // junction, then move out into the cortex; mature cells leave to the blood from the medulla
     const [ix, iy] = M.inLab, [ox, oy] = M.outLab;
     const entry = F.polar(mx, my, medR(M.cmj) + 1.5, M.cmj / F.D2R);
     // the route's names: at name size where there is room, glosses on the phone
     const rc = M.names ? 'fk-name' : 'fk-gloss', rf = M.names ? INK.type : INK.type2;
-    F.text(p, ix, iy, 'From bone marrow', rc, { fill: rf });
-    e.mapNote = F.text(p, ix, iy + (M.names ? 17 : 16), 'no receptor yet', 'fk-gloss', { fill: M.names ? INK.type2 : INK.type3 });
+    const inName = F.g(p, { class: 'fk-label' });   // (one label: a card hides both its lines or neither)
+    F.text(inName, ix, iy, 'From bone marrow', rc, { fill: rf });
+    F.text(inName, ix, iy + (M.names ? 17 : 16), 'no receptor yet', 'fk-gloss', { fill: M.names ? INK.type2 : INK.type3 });
+    // (its arrows darker than a leader, and cased in the plate's colour where they cross the crowd)
+    const way = (pts) => { F.arrow(casing, pts, { color: INK.plate, head: 6, w: 3.6 }); F.arrow(p, pts, { color: INK.type2, head: 6, w: 1.3 }); };
     const inFrom = [ix + M.inFrom[0], iy + M.inFrom[1]];
     const ang = Math.atan2(entry[1] - inFrom[1], entry[0] - inFrom[0]);
-    F.arrow(p, [inFrom, [entry[0] - Math.cos(ang) * 2, entry[1] - Math.sin(ang) * 2]], { head: 6, w: 1.2 });
+    way([inFrom, [entry[0] - Math.cos(ang) * 2, entry[1] - Math.sin(ang) * 2]]);
     const exitFrom = M.exit != null ? F.polar(mx, my, medR(M.exit) - 1, M.exit / F.D2R) : [mx + M.mrx * 0.9, my + M.mry * 0.45];
     const [otx, oty] = M.outTo || [-8, -5];
-    F.arrow(p, [exitFrom, [ox + otx, oy + oty]], { head: 6, w: 1.2 });
+    way([exitFrom, [ox + otx, oy + oty]]);
     F.text(p, ox, oy, 'To blood', rc, { fill: rf, anchor: M.outAnchor || 'start' });
     // "you are here"
     e.mapDot = F.g(p);
+    F.el('circle', { cx: 0, cy: 0, r: M.dot + 1.6, fill: INK.paper }, e.mapDot);
     F.dot(e.mapDot, 0, 0, M.dot, 'ink');
     const cs = M.cStop ?? -0.75;
-    const inner = F.polar(M.cx, M.cy, lobR(cs) * 0.8, cs / F.D2R);
+    const [lx, ly] = lobe.rim(cs / F.D2R), inner = [M.cx + (lx - M.cx) * 0.8, M.cy + (ly - M.cy) * 0.8];
     // the dot starts at the junction (just inside the cortex) and moves out in step 1
     const at0 = F.polar(mx, my, medR(M.cmj) + (phone ? 6 : 8), M.cmj / F.D2R);
     const [mdx, mdy] = M.mDot || [M.mrx * 0.66, -M.mry * 0.2];
@@ -258,117 +321,154 @@ export default async function mount(fig, ctx) {
   }
 
   // ---------------------------------------------------------------- cortex scene (steps 1–4)
-  function thymo(p, { x, y, r, lineage = 'dp', twin = null, pinsAt = null, emph = 'subject' }) {
-    // a positioned thymocyte with a twin (dying or recommitted) at the same place, and its receptor pins
-    const wrap = F.g(p);
-    gsap.set(wrap, { x, y });
-    const a = F.g(wrap), b = F.g(wrap), pins = F.g(wrap);
-    F.thymocyte(a, { x: 0, y: 0, r, lineage, emph });
-    if (twin === 'dying') F.thymocyte(b, { x: 0, y: 0, r, lineage, state: 'dying', emph });
-    else if (twin) F.thymocyte(b, { x: 0, y: 0, r, lineage: twin, emph });
-    const angs = pinsAt || [0, 30, 60, 90, 120, 150, 180, 210, 240, 270, 300, 330];
-    for (const ang of angs) { const [px, py] = F.polar(0, 0, r, ang); F.tcrPin(pins, { x: px, y: py, ang, len: r * 0.3, cup: r > 25 ? 4.2 : 3.4 }); }
-    return { wrap, a, b, pins, x, y };
+  /** a thymocyte's receptor pins, by its radius */
+  const cupOf = (r) => ({ len: r * 0.2, cup: r * 0.12 });
+  /** a thymocyte about (0, 0) in `host`, its receptors standing on its own outline, one of them facing `face` degrees */
+  function armed(host, { r, face, seed, emph = 'subject', ...opts }) {
+    const pin = cupOf(r), pins = F.g(host), cell = F.thymocyte(host, { x: 0, y: 0, r, seed, emph, ...opts });
+    for (const d of PINS) { const [px, py, n] = cell.edge(face + d, -0.5); F.tcrPin(pins, { x: px, y: py, ang: d ? n : face, len: pin.len, cup: pin.cup, emph }); }
+    return { pins, edge: cell.edge(face, 0) };
+  }
+  /** a candidate and its twin at the same place, dying or committed to a lineage; `hold`: the twin, though it
+   *  shrinks, keeps the receptor that holds it where it was; `step`: the one that shows the twin. Its centre is set by at(). */
+  function thymo(p, { r, lineage = 'dp', twin, face, seed = 1, hold = false, step }) {
+    const wrap = F.g(p), a = F.g(wrap), b = late.veil(step, F.g(wrap)), o = { r, face, seed };
+    const A = armed(a, { ...o, lineage });
+    late.at(step, () => {
+      const B = armed(b, twin === 'dying' ? { ...o, lineage, ...DYING, bodies: DYING.bodies.map(([d, ...q]) => [face + d, ...q]) } : { ...o, lineage: twin });
+      if (hold) b.setAttribute('transform', `translate(${F.fx(A.edge[0] - B.edge[0])},${F.fx(A.edge[1] - B.edge[1])})`);
+    });
+    return { wrap, a, b, pins: A.pins, edge: A.edge };
+  }
+  /** where a thymocyte's centre stands so that its facing receptor meets the peptide of an MHC pin `m` rooted
+   *  at [x, y, n] (the presenting cell's outline and the way it faces), and the middle of that contact.
+   *  fit, as in the loupe: tight (the cup down on the peptide), loose (its lobes just at it), none (clear of it) */
+  function docked(T, [x, y, n], r, m, fit) {
+    const pin = cupOf(r), M = F.REACH.mhc(m), top = M.tip + { tight: 0.45, loose: 1, none: 2.4 }[fit] * pin.cup;
+    const [tx, ty] = F.polar(x, y, 1.5 + top + F.REACH.tcr(pin).dock, n);
+    return { at: [tx - T.edge[0], ty - T.edge[1]], src: F.polar(x, y, 1.5 + M.tip, n) };
   }
   function drawCortex(e) {
     const { G, phone } = e;
     const C = G.cortex;
     const p = F.g(e.steps, { class: 'th-cortex' });
     e.sceneC = p;
-    // the epithelial cell is the subject of Test 1 (steps 1–3) and context in step 4
+    // the peptide that the test shows, on the end of the process that holds the thymocyte
+    const shown = (host, [x, y, n], pin = C.pin, emph = 'subject') => { const [px, py] = F.polar(x, y, 1.5, n); F.mhcPin(host, { x: px, y: py, ang: n, ...pin, emph }); };
+    // the epithelial cell of Test 1 (steps 1–3), and on its other arms thymocytes in the same test, as context
     e.epiS = F.g(p);
-    const epi = F.corticalEpi(e.epiS, { ...C.epi, arms: 4 });
-    tipOn(epi.grp, TIP.ctec);
-    e.epiX = F.g(p);
-    tipOn(F.corticalEpi(e.epiX, { ...C.epi, arms: 4, emph: 'context' }).grp, TIP.ctec);
-    // a dendritic cell: context in steps 1–3, the presenting cell of step 4
-    const D = C.dc;
-    e.dcX = F.g(p);
-    tipOn(F.dendritic(e.dcX, { x: D.x, y: D.y, r: D.r, seed: D.seed }).grp, TIP.dcC);
-    e.dcS = F.g(p);
-    const dcCell = F.dendritic(e.dcS, { x: D.x, y: D.y, r: D.r, seed: D.seed, emph: 'subject' });
-    tipOn(dcCell.grp, TIP.dcC);
-    // other thymocytes, as context, held on the epithelial cell's free arms; named beside the upper one
-    const others = C.onArms.map((i) => {
-      const [ax, ay, an] = epi.at.tips[i];
-      const [ox, oy] = F.polar(ax, ay, C.armR + 2, an);
-      tipOn(F.thymocyte(F.g(p), { x: ox, y: oy, r: C.armR, emph: 'context' }).grp, TIP.others);
-      return [ox, oy];
-    });
-    if (C.othersLab) {
-      const [ux, uy] = others.reduce((a, b) => (b[1] < a[1] ? b : a));
-      e.othersLab = F.text(p, ux + C.armR + 8, uy + 4, 'other thymocytes', 'fk-gloss', { fill: INK.type2, attrs: { 'pointer-events': 'none' } });
+    const epiG = F.g(e.epiS), epi = F.corticalEpi(epiG, { ...C.epi, arms: 4 }), tip = epi.edge(C.epi.ang, 0);
+    shown(epiG, tip);
+    tipOn(epiG, TIP.ctec);
+    for (const [arm, r, seed, fit] of C.others) {
+      const [ax, ay, an] = epi.at.tips[arm], seat = [ax, ay, an], cell = F.g(e.epiS);
+      shown(epiG, seat, C.pinO);
+      const [cx, cy] = docked(armed(cell, { r, seed, face: an + 180, emph: 'context' }), seat, r, C.pinO, fit).at;
+      cell.setAttribute('transform', `translate(${F.fx(cx)},${F.fx(cy)})`);
+      tipOn(cell, TIP.others);
     }
+    if (C.othersLab) F.text(e.epiS, C.othersLab[0], C.othersLab[1], 'other thymocytes', 'fk-gloss', { fill: INK.type2, attrs: { 'pointer-events': 'none' } });
+    // the dendritic cell of step 4, in its place
+    const D = C.dc;
+    let dcCell, dcTip;
+    e.dcS = late.veil(3, F.g(p));
+    late.at(3, () => {
+      dcCell = F.dendritic(e.dcS, { x: D.x, y: D.y, r: D.r, seed: D.seed, emph: 'subject' });
+      const tips = dcCell.at.tips.map(([x, y]) => Math.atan2(y - D.y, x - D.x) / F.D2R);
+      const near = (a) => Math.abs(((a - D.dock + 540) % 360) - 180);
+      dcTip = dcCell.edge(tips.reduce((b, a) => (near(a) < near(b) ? a : b)), 0);
+      shown(e.dcS, dcTip);
+      tipOn(e.dcS, TIP.dcC);
+    });
     const [mx, my, mr] = C.mac;
     e.mac = F.g(p);
     tipOn(F.macrophage(e.mac, { x: mx, y: my, r: mr, seed: 4 }).grp, TIP.mac);
-    e.macEat = F.g(p);
-    tipOn(F.macrophage(e.macEat, { x: mx, y: my, r: mr, seed: 4, engulfed: { entity: 'thymocyte' } }).grp, TIP.mac);
-    // the dock: the thymocyte held on the tip of the upper-right process
-    const [tx, ty, n] = epi.edge(C.epi.ang, 0);
+    e.macEat = late.veil(2, F.g(p));
+    late.at(2, () => { tipOn(F.macrophage(e.macEat, { x: mx, y: my, r: mr, seed: 4, engulfed: { entity: 'thymocyte' } }).grp, TIP.mac); });
+    // the candidates: over the epithelial cell's peptide (steps 1–3; off it until one fits), over the
+    // dendritic cell's (step 4)
     const R = C.thyR;
-    const [dx, dy] = F.polar(tx, ty, R + R * 0.3 + 3, n);
-    e.dock = [dx, dy];
-    e.src = [tx + (dx - tx) * 0.2, ty + (dy - ty) * 0.2];
-    const facing = n + 180;
-    const pinsAt = [facing - 50, facing - 25, facing, facing + 25, facing + 50, facing + 90, facing - 90, facing + 135, facing - 135, facing + 180];
-    e.T1 = thymo(p, { x: dx, y: dy, r: R, twin: 'dying', pinsAt });
-    e.T2 = thymo(p, { x: dx + C.stage[0], y: dy + C.stage[1], r: R, twin: 'cd8', pinsAt });
-    // step 4's candidate docks on the dendritic cell's arm nearest D.dock
-    const tips = dcCell.at.tips.map(([x, y]) => Math.atan2(y - D.y, x - D.x) / F.D2R);
-    const near = (a) => Math.abs(((a - D.dock + 540) % 360) - 180);
-    const arm = tips.reduce((b, a) => (near(a) < near(b) ? a : b));
-    const [ux, uy, un] = dcCell.edge(arm, 0);
-    const [d4x, d4y] = F.polar(ux, uy, R + R * 0.3 + 3, un);
-    e.dock4 = [d4x, d4y];
-    e.srcD = [ux + (d4x - ux) * 0.2, uy + (d4y - uy) * 0.2];
-    const f4 = un + 180;
-    e.T3 = thymo(p, { x: dx + C.stage[0], y: dy + C.stage[1], r: R, twin: 'dying', pinsAt: [f4 - 50, f4 - 25, f4, f4 + 25, f4 + 50, f4 + 90, f4 - 90, f4 + 135, f4 - 135, f4 + 180] });
-    for (const t of [e.T1, e.T2, e.T3]) tipOn(t.wrap, TIP.thymocyte);
+    e.T1 = thymo(p, { r: R, twin: 'dying', face: tip[2] + 180, seed: 1, step: 1 });
+    e.T2 = thymo(p, { r: R, twin: 'cd8', face: tip[2] + 180, seed: 3, step: 2 });
+    const third = late.veil(3, F.g(p));
+    const d1 = docked(e.T1, tip, R, C.pin, 'none'), d2 = docked(e.T2, tip, R, C.pin, 'loose');
+    e.off1 = d1.at; e.dock = d2.at; e.src = d1.src;
+    const [dx, dy] = e.dock;
+    for (const t of [e.T1, e.T2]) tipOn(t.wrap, TIP.thymocyte);
+    late.at(3, () => {
+      e.T3 = thymo(third, { r: R, twin: 'dying', face: dcTip[2] + 180, seed: 6, hold: true, step: 3 });
+      const d3 = docked(e.T3, dcTip, R, C.pin, 'tight');
+      e.dock4 = d3.at; e.srcD = d3.src;
+      tipOn(e.T3.wrap, TIP.thymocyte);
+      late.read([e.T3.wrap]);
+    });
     // labels at cell scale
     const L = F.g(p);
-    const [ex, ey] = C.epiLab;
+    const [ex, ey] = C.epiLab, [cx, cy, ca] = C.dcLab, dcText = F.tone('dc').text;
+    const dcL = late.veil(3, F.g(L));
     if (!phone) {
-      e.epiLab = F.label(L, { x: ex, y: ey, name: 'Cortical epithelial cell', gloss: 'shows self peptides on MHC', to: epi.edge(C.epiTo, -5).slice(0, 2), fill: ROLE.self.text }).grp;
-      e.dcLab = F.label(L, { x: ex, y: ey, name: 'Dendritic cell', gloss: ['from the bone marrow; in the cortex,', 'cells like it do most of the deleting'], to: dcCell.edge(D.labTo ?? 180, -3).slice(0, 2), fill: F.tone('dc').text }).grp;
+      e.epiLab = F.label(L, { x: ex, y: ey, name: 'Cortical epithelial cell', gloss: 'shows self peptides on MHC', to: epi.edge(C.epiTo, 0).slice(0, 2), fill: ROLE.self.text }).grp;
+      late.at(3, () => { e.dcLab = F.label(dcL, { x: cx, y: cy, anchor: ca, name: 'Dendritic cell', gloss: ['from the bone marrow; in the cortex,', 'cells like it do most of the deleting'], fill: dcText }).grp; });
       F.label(L, { x: C.macLab[0], y: C.macLab[1], name: 'Macrophage', gloss: 'clears dead cells', fill: INK.type2, anchor: 'middle' });
     } else {
-      e.epiLab = F.label(L, { x: ex, y: ey, anchor: C.epiAnchor, name: 'Epithelial cell', to: epi.edge(C.epiTo, -3).slice(0, 2), fill: ROLE.self.text }).grp;
-      const dl = C.dcLab ? { x: C.dcLab.at[0], y: C.dcLab.at[1], anchor: C.dcLab.anchor } : { x: ex, y: ey };
-      e.dcLab = F.label(L, { ...dl, name: 'Dendritic cell', to: dcCell.edge(D.labTo, -2).slice(0, 2), fill: F.tone('dc').text }).grp;
+      e.epiLab = F.label(L, { x: ex, y: ey, anchor: C.epiAnchor, name: 'Epithelial cell', to: epi.edge(C.epiTo, 0).slice(0, 2), fill: ROLE.self.text }).grp;
+      late.at(3, () => { e.dcLab = F.label(dcL, { x: cx, y: cy, anchor: ca, name: 'Dendritic cell', to: dcCell.edge(C.dcTo, 0).slice(0, 2), fill: dcText }).grp; });
+      F.label(L, { x: C.macLab[0], y: C.macLab[1], anchor: C.macLab[2], gloss: 'macrophage' });
     }
-    // the thymocyte's name, per step (step 4's by its own dock); its fate is the name's second word,
+    // the thymocyte's name, per step, over the cell; its fate is the name's second word,
     // and on the desktop the signal that decides it is its gloss
     const thyText = phone
       ? [['Thymocyte'], ['Thymocyte, dying'], ['Thymocyte, now CD8'], ['Thymocyte, deleted']]
       : [['Thymocyte', 'a developing T cell,', 'carries CD4 and CD8'], ['Thymocyte, dying', 'no survival signal'], ['Thymocyte, now CD8', 'a weak signal: it lives'], ['Thymocyte, deleted', 'a strong signal']];
-    const place = (q, [x, y]) => (q.at ? { x: q.at[0], y: q.at[1], anchor: q.anchor } : { x: x + q.dx, y: y + q.dy, anchor: q.anchor });
-    const ats = [place(C.thyLab1 || C.thyLab, [dx, dy]), place(C.thyLab, [dx, dy]), place(C.thyLab, [dx, dy]), place(C.thyLab4, [d4x, d4y])];
-    const R4 = R + 6;
-    e.thyLab = thyText.map(([name, ...gloss], i) => F.label(L, { ...ats[i], name, gloss, fill: ROLE.ink.text, to: i === 3 && C.thyLab4.lead ? [d4x, d4y - R4] : null }).grp);
+    const place = (q, [x, y]) => (q.at ? { x: q.at[0], y: q.at[1], anchor: q.anchor } : { x: x + (q.dx || 0), y: y + q.dy, anchor: q.anchor });
+    e.thyLab = [];
+    thyText.forEach(([name, ...gloss], i) => {
+      const p2 = late.veil(i, F.g(L));
+      late.at(i, () => { e.thyLab[i] = F.label(p2, { ...place([C.thyLab1, 0, 0, C.thyLab4][i] || C.thyLab, i < 3 ? [dx, dy] : e.dock4), name, gloss, fill: ROLE.ink.text }).grp; });
+    });
   }
 
   // ---------------------------------------------------------------- medulla scene (step 5)
+  /** a medullary epithelial cell with AIRE's bodies in its nucleus, round, even and in a colour of their own, or with
+   *  none: its nucleus holds nothing else dark (no nucleolus), so that the two states cannot be taken for each other.
+   *  organs: the pins that AIRE's genes fill ({ deg, len, r, cls }), behind the cell's edge; insulin's is class II, on
+   *  two stalks → the kit's cell, with at.aire and at.organs (the pins' tips) */
+  function medullary(host, { aire = true, organs = [], ...o }) {
+    const grp = F.g(host), pinG = F.g(grp), epi = F.medullaryEpi(F.g(grp), { ...o, aire: false });
+    // (the nucleolus, and the Golgi's arcs beside the nucleus, which read as marks of motion)
+    epi.grp.querySelectorAll('.fk-nucleolus').forEach((q) => q.remove());
+    epi.grp.querySelectorAll('.fk-b-tex[fill="none"][opacity="0.8"]').forEach((q) => { if (/A/.test(q.getAttribute('d'))) q.remove(); });
+    const [nx, ny] = epi.at.nucleus, a = o.rx * 0.34, b = o.ry * 0.4, r = Math.max(1.9, b * 0.125);
+    epi.at.aire = AIRE_AT.map(([u, v]) => [nx + u * a, ny + v * b]);
+    if (aire) for (const [x, y] of epi.at.aire) {
+      F.el('circle', { cx: x, cy: y, r, fill: AIRE.base, stroke: AIRE.ink, 'stroke-width': r > 3 ? 1 : 0.7 }, epi.grp);
+      if (r > 2.6) F.el('circle', { cx: x - r * 0.3, cy: y - r * 0.34, r: r * 0.3, fill: AIRE.lit }, epi.grp);
+    }
+    epi.at.organs = organs.map(({ deg, ...pin }) => { const [x, y, n] = epi.edge(deg, 0); return F.mhcPin(pinG, { x, y, ang: n, ...pin }).tip; });
+    return { ...epi, all: grp };
+  }
   function drawMedulla(e) {
     const { G, phone } = e;
     const C = G.medulla;
-    const p = F.g(e.steps, { class: 'th-medulla' });
-    e.sceneM = p;
+    const p = e.sceneM;
     const [dcx, dcy, dcr] = C.dc;
-    tipOn(F.dendritic(F.g(p), { x: dcx, y: dcy, r: dcr, seed: 4 }).grp, TIP.dc);
-    const ORG = [{ key: 'eye', name: 'eye' }, { key: 'saliva', name: 'salivary gland' }, { key: 'stomach', name: 'stomach' }, { key: 'insulin', name: 'insulin (pancreas)', role: 'hot' }]
+    tipOn(F.dendritic(F.g(p), { x: dcx, y: dcy, r: dcr, seed: 4, level: 'M' }).grp, TIP.dc);
+    const ORG = [{ key: 'eye', name: 'eye' }, { key: 'saliva', name: 'salivary gland' }, { key: 'stomach', name: 'stomach' }, { key: 'insulin', name: 'insulin (pancreas)', cls: 2 }]
       .map((o, i) => ({ ...o, ...C.organs[i] }));
     const big = C.pin, small = C.pinS;
-    const generic = C.generic.map((deg) => ({ deg, ...small }));
-    const pins = [...ORG.map((o) => ({ deg: o.deg, role: o.role || 'pep', ...big })), { deg: C.dock, role: 'hot', ...big }, ...generic];
-    const mcell = F.g(p);
-    const epi = F.medullaryEpi(F.g(mcell), { ...C.epi, aire: true, ...(C.aireR ? { aireR: C.aireR } : {}), pins });
+    // the organ proteins on show: insulin on class II, the molecule the loupe shows
+    const epi = medullary(p, { ...C.epi, pins: C.generic.map((deg) => ({ deg, ...small })), organs: [...ORG, { deg: C.dock, cls: 2 }].map(({ deg, cls = 1 }) => ({ deg, cls, ...big })) });
+    const mcell = epi.all, pinAt = epi.at.organs;
     tipOn(epi.grp, TIP.mtec);
-    // AIRE's reach: dashed routes from the nucleus to the organ proteins it switches on
+    // AIRE's reach: from the nucleus to each organ protein it switches on
     const [nx, ny] = epi.at.nucleus;
     for (const deg of [...ORG.map((o) => o.deg), C.dock]) {
-      const [ex, ey] = epi.edge(deg, -3);
-      F.el('path', { d: `M${F.fx(nx + (ex - nx) * 0.3)},${F.fx(ny + (ey - ny) * 0.3)}L${F.fx(ex)},${F.fx(ey)}`, fill: 'none', stroke: ROLE.self.line, 'stroke-width': 1, 'stroke-dasharray': '3 3', opacity: 0.6, 'pointer-events': 'none' }, mcell);
+      const [ex, ey, en] = epi.edge(deg, -4), a = Math.atan2(ey - ny, ex - nx), t = (c) => 1 / Math.hypot(Math.cos(c) / (C.epi.rx * 0.34), Math.sin(c) / (C.epi.ry * 0.4)) + 3;
+      const from = [nx + Math.cos(a) * t(a), ny + Math.sin(a) * t(a)], back = F.polar(ex, ey, -Math.hypot(ex - from[0], ey - from[1]) * 0.5, en);
+      const pts = Array.from({ length: 13 }, (_, i) => { const u = i / 12, v = 1 - u; return [v * v * from[0] + 2 * u * v * back[0] + u * u * ex, v * v * from[1] + 2 * u * v * back[1] + u * u * ey]; });
+      const way = F.arrow(mcell, pts, { color: ROLE.self.line, w: phone ? 1 : 1.2, head: phone ? 3.5 : 5 });
+      way.shaft.setAttribute('stroke-dasharray', '1 3.6');
+      way.setAttribute('pointer-events', 'none');
     }
     // hit targets: AIRE marks, organ pins
     const aire = F.g(p);
@@ -376,187 +476,187 @@ export default async function mount(fig, ctx) {
     for (const [ax, ay] of epi.at.aire) F.el('circle', { cx: ax, cy: ay, r: hitA, fill: 'transparent' }, aire);
     tipOn(aire, TIP.aire);
     ORG.forEach((o, i) => {
-      const [hx, hy] = epi.at.pins[i];
+      const [hx, hy] = pinAt[i];
       tipOn(F.el('circle', { cx: hx, cy: hy, r: hitP, fill: 'transparent' }, p), TIP[o.key]);
     });
-    tipOn(F.el('circle', { cx: epi.at.pins[4][0], cy: epi.at.pins[4][1], r: hitP, fill: 'transparent' }, p), TIP.insulin);
+    tipOn(F.el('circle', { cx: pinAt[4][0], cy: pinAt[4][1], r: hitP, fill: 'transparent' }, p), TIP.insulin);
     // the CD4 cell, docked on an insulin pin
-    const R = C.thyR;
-    const [tx, ty, n] = epi.edge(C.dock, 0);
-    const reach = big.len + 2 * big.r + 1;
-    const [dx, dy] = F.polar(tx, ty, reach + R * 1.3 + 2, n);
-    e.srcM = F.polar(tx, ty, reach - 1, n);
-    const facing = n + 180;
-    e.dockM = [dx, dy];
-    e.T4 = thymo(p, { x: dx + 26, y: dy - 46, r: R, lineage: 'cd4', twin: 'dying', pinsAt: [facing - 50, facing - 25, facing, facing + 25, facing + 50, facing + 90, facing - 90, facing + 135, facing - 135, facing + 180] });
+    const R = C.thyR, seat = epi.edge(C.dock, 0), hold = { ...big, cls: 2 };
+    e.T4 = thymo(p, { r: R, lineage: 'cd4', twin: 'dying', face: seat[2] + 180, seed: 4, hold: true, step: 4 });
+    const d4 = docked(e.T4, seat, R, hold, 'tight');
+    e.dockM = d4.at; e.srcM = d4.src;
     tipOn(e.T4.wrap, TIP.cd4cell);
-    // labels
-    const L = F.g(p);
+    late.read([e.T4.wrap]);
+    medullaLabels(e, ORG, pinAt, epi, d4.at);
+  }
+  /** the medulla's names; AIRE's own leader ends on the rim of one of its bodies */
+  function medullaLabels(e, ORG, pinAt, epi, [dx, dy]) {
+    const { phone } = e, C = e.G.medulla, L = F.g(e.sceneM), [aireX, aireY] = epi.at.aire[4], [nx, ny] = epi.at.nucleus;
     if (!phone) {
       ORG.forEach((o, i) => {
-        F.label(L, { x: o.at[0], y: o.at[1], gloss: o.name, anchor: o.anchor, to: epi.at.pins[i], glossFill: o.role === 'hot' ? ROLE.hot.text : INK.type2 });
+        F.label(L, { x: o.at[0], y: o.at[1], gloss: o.name, anchor: o.anchor, to: pinAt[i], glossFill: o.cls === 2 ? INK.type : INK.type2 });
       });
-      F.label(L, { x: C.mtecLab[0], y: C.mtecLab[1], name: 'Medullary epithelial cell', gloss: [[['AIRE', 'fk-name', INK.type], [' in its nucleus switches on', '']], 'genes of other organs'], to: [nx + 4, ny + 6], fill: ROLE.self.text });
-      F.text(L, dcx, dcy + dcr + 30, 'Dendritic cell', 'fk-gloss', { anchor: 'middle', fill: INK.type2 });
+      F.label(L, { x: C.mtecLab[0], y: C.mtecLab[1], name: 'Medullary epithelial cell', gloss: [[['AIRE', 'fk-name', AIRE.text], [' in its nucleus switches on', '']], 'genes of other organs'], to: [nx, ny + C.epi.ry * 0.4], fill: ROLE.self.text });
     } else {
       const [ax, ay, aa] = C.aireLab;
-      F.label(L, { x: ax, y: ay, anchor: aa, name: 'AIRE', fill: INK.type, to: aa === 'middle' ? [nx, ny + 7] : [nx - 6, ny + 6] });
+      F.label(L, { x: ax, y: ay, anchor: aa, name: 'AIRE', fill: AIRE.text, to: [aireX, aireY + 2], dot: false });
     }
+    F.label(L, { x: C.dcLab[0], y: C.dcLab[1], anchor: C.dcLab[2], gloss: 'dendritic cell' });
     // its fate at the cell, as for the cortex's candidates: in its name on the phone, after its
     // history on the desktop
     const cl = C.cd4Lab;
-    const cat = cl.at ? { x: cl.at[0], y: cl.at[1] } : { x: dx + cl.dx, y: dy + cl.dy };
+    const cat = cl.at ? { x: cl.at[0], y: cl.at[1] } : { x: dx, y: dy + cl.dy };
     const cd4Text = e.narrow ? ['CD4 cell, deleted'] : phone ? ['CD4 cell'] : ['CD4 cell', 'passed Test 1 on', 'MHC class II, then', 'deleted'];
     e.cd4Lab = F.label(L, { ...cat, anchor: cl.anchor, name: cd4Text[0], gloss: cd4Text.slice(1), fill: ROLE.ink.text }).grp;
   }
 
   // ---------------------------------------------------------------- the loupes
-  function contactView(inner, R, s, kind, topName, lowerTone = 'healthy', x0 = 0, labels = 'auto') {
-    const half = (F.SYN.gap * s) / 2, th = F.SYN.th * s;
-    const o = { half, th };
-    // the presenting cell below (fixed): an epithelial cell, or a dendritic cell
+  /** the contact in a lens of radius R at s px per nm: the kit's ground (two cells' faces SYN.gap apart, bending
+   *  gently alike), the presenting cell below (it holds still) and the thymocyte above (it moves as one). x0:
+   *  where the pair stands; nameX: where the thymocyte's name does, clear of the receptor's tails. early: the lens of Test 1, whose MHC and CD8 are context until their step. */
+  function contactView(inner, { R, s, dy = 0, kind, top = 'thymocyte', lower = 'healthy', name = null, x0 = 0, labels = 'auto', nameX = 0, early = false }) {
+    const o = { s, seat: early ? 0 : SEAT[kind] * s }, th = SYN.th * s, half = (SYN.gap * s) / 2;
+    const ground = (g, over, sides) => F.contactGround(g, { box: [-R, -R, R, R], round: R, s, y: dy, wave: { amp: 0.42 * s, length: 2.5 * R, phase: 0.7, still: [x0] }, level: 'bands', over, top: null, bottom: null, ...sides });
+    const side = (entity) => { const t = F.tone(entity); return { entity, wash: F.mix(t.wash, t.lit, 0.5) }; };
     o.lower = F.g(inner);
-    F.el('rect', { x: -R - 10, y: half + th, width: 2 * R + 20, height: R, fill: F.tone(lowerTone).wash }, o.lower);
-    F.membrane(o.lower, -R - 10, R + 10, half + th / 2, th, F.membraneTone(lowerTone));
-    o.mhcG = F.g(o.lower);
-    o.mhc = kind === 'class1'
-      ? F.mhc1(o.mhcG, { x: x0, y: half, s, dir: -1, peptide: 'self', labels })
-      : F.mhc2(o.mhcG, { x: x0, y: half, s, dir: -1, peptide: 'foreign', labels });
-    tipOn(o.mhcG, kind === 'class1' ? TIP.mhc1 : TIP.mhc2);
-    // the thymocyte above: membrane, co-receptors, receptor (moves as one)
+    const lo = ground(o.lower, 0, { bottom: side(lower) });
     o.upper = F.g(inner);
-    F.el('rect', { x: -R - 10, y: -R - 140, width: 2 * R + 20, height: R + 140 - half - th, fill: F.tone('thymocyte').wash }, o.upper);
-    F.membrane(o.upper, -R - 10, R + 10, -half - th / 2, th, F.membraneTone('thymocyte'));
-    // the cell's name moves with it, set clear of the stalks that cross into its interior
-    if (topName) F.caps(o.upper, 0, -half - th - 26, topName, { fill: ROLE.ink.text, anchor: 'middle' });
+    const up = ground(o.upper, 4 * s, { top: side(top) }), foot = up.foot('top', x0);
+    // the cell's name moves with it, set clear of the helices that cross into its interior
+    if (name) F.caps(o.upper, nameX, dy - half - th - 1.15 * s, name, { fill: ROLE.ink.text, anchor: 'middle' }).classList.add('th-cell');
+    // MHC, and in Test 1's lens its quiet twin, which leads until the receptor meets it
+    const mhc = (g, emph) => (kind === 'class1' ? F.mhc1 : F.mhc2)(g, { ...lo.foot('bottom', x0), s, peptide: 'self', labels, emph });
+    o.mhcAll = F.g(o.lower);
+    if (early) { o.mhcQ = F.g(o.mhcAll); mhc(o.mhcQ, 'context'); }
+    o.mhcG = F.g(o.mhcAll);
+    o.mhc = mhc(o.mhcG, 'subject');
+    tipOn(o.mhcAll, kind === 'class1' ? TIP.mhc1 : TIP.mhc2);
+    // the co-receptors' names stand beside them, a name's weight where the molecule leads
+    const tag = (g, x, y, str, lead, anchor) => F.text(g, x, y, str, lead ? 'fk-name' : 'fk-gloss', { anchor, fill: lead ? ROLE.ink.text : INK.type2, attrs: { 'pointer-events': 'none' } });
     if (kind === 'class1') {
-      // CD8's two chains are named as CD8's (CD8α, CD8β), so the row of heads beside α3 and β2m does
-      // not read as one molecule's four domains
-      o.cd8G = F.g(o.upper);
-      o.cd8 = F.cd8(o.cd8G, { beside: o.mhc, y: -half, s, dir: 1, labels: false });
-      const chains = F.IG.w * s >= 32;   // room for "CD8α" inside a head; else one "CD8" beside the pair
-      if (chains) for (const [xn, nm] of [[-1.35, 'CD8α'], [1.35, 'CD8β']]) F.domainLabel(o.cd8G, o.cd8.at.head[0] + xn * s, o.cd8.at.head[1], nm, INK.type);
-      tipOn(o.cd8G, TIP.cd8);
-      // CD4 has no site on class I: it stands apart, clear of the MHC and of the peptide
-      o.cd4G = F.g(o.upper);
-      const d1 = [o.mhc.at.b2m[0] + 5.8 * s, o.mhc.at.b2m[1] - 0.6 * s];
-      o.cd4 = F.cd4(o.cd4G, { to: d1, x: d1[0] + 2.5 * s, y: -half, s, dir: 1, role: 'rcpt', labels: false, emph: 'context' });
+      // CD4 has no site on class I: it stands apart, beyond CD8
+      const xf = x0 - 14.4 * s;
+      const level = { transform: `translate(0,${F.fx(-o.seat)})` };   // (in a tight fit the co-receptors keep their height)
+      o.cd4G = F.g(o.upper, level);
+      o.cd4 = F.cd4(o.cd4G, { to: [x0 - 12.6 * s, foot.y + (SYN.gap - 4.6) * s], x: xf, y: up.at(xf).yTf, s, dir: 1, labels: false, emph: 'context' });
       tipOn(o.cd4G, TIP.cd4idle);
-      // the idle co-receptors' names, quiet, beside them in the lens (where no label names them)
-      const [qx, qy] = o.cd4.at.d[2];
-      o.cd4Tag = F.text(o.upper, qx + 1.9 * s, qy + 4, 'CD4', 'fk-gloss', { fill: INK.type2, attrs: { 'pointer-events': 'none' } });
-      if (!chains) {
-        const [hx, hy] = o.cd8.at.head;
-        o.cd8Tag = F.text(o.upper, hx - 2.6 * s - 5, hy + 4, 'CD8', 'fk-gloss', { anchor: 'end', fill: INK.type2, attrs: { 'pointer-events': 'none' } });
-      }
+      const [qx, qy] = o.cd4.at.d[1];
+      tag(o.cd4G, qx - 1.9 * s, qy + 4, 'CD4', false, 'end');
+      const x8 = o.mhc.at.a3Side[0] - 2.7 * s, y8 = up.at(x8).yTf, chains = labels === true || F.IG.w * s >= 32;
+      const cd8 = (g, emph) => {
+        const m = F.cd8(g, { beside: o.mhc, y: y8, gap: SYN.gap - (y8 - foot.y) / s, s, dir: 1, labels: false, emph }), [hx, hy] = m.at.head;
+        if (chains) for (const [dx, d, nm] of [[-0.95, -1.05, 'CD8α'], [0.85, 1.25, 'CD8β']]) F.domainLabel(g, hx + dx * s, hy + d * s, nm, INK.type);
+        tag(g, m.at.stalk[0] - 1.5 * s, o.cd4.at.d[1][1] + 4, 'CD8', emph === 'subject', 'end');
+        return m;
+      };
+      o.cd8All = F.g(o.upper, level);
+      o.cd8Q = F.g(o.cd8All);
+      o.cd8 = cd8(o.cd8Q, 'context');
+      if (early) { o.cd8G = F.g(o.cd8All); cd8(o.cd8G, 'subject'); }
+      tipOn(o.cd8All, TIP.cd8);
     } else {
-      // CD4 leans away from the receptor: D1's lower corner rests on β2's outer side near the
-      // membrane, and the rod rises clear of the peptide's overhanging end
-      const tilt = 8, h2 = (F.IG.h * s) / 2, w2 = (F.IG.w * s) / 2, rho = 0.4 * F.IG.w * s;
-      const [bx, by] = o.mhc.at.b2Side;
-      const rise = by - (-half + 0.4 * s), ang = Math.atan2(tilt * s, rise), sn = Math.sin(ang), cs = Math.cos(ang);
-      const E = [bx + 0.08 * s + (h2 - rho) * sn + (w2 - rho) * cs + rho, by];
-      o.cd4Touch = [bx + 0.04 * s, by + (h2 - rho) * cs - (w2 - rho) * sn];
-      // a point just off D1's lower outer corner: a leader from the right hooks under D1 to the contact
-      o.cd4Via = [E[0] - h2 * sn + w2 * cs + 1.6 * s, by + h2 * cs + w2 * sn - 0.5 * s];
-      o.cd4G = F.g(o.upper);
-      o.cd4 = F.cd4(o.cd4G, { to: E, x: E[0] + tilt * s, y: -half, s, dir: 1, labels });
-      tipOn(o.cd4G, TIP.cd4);
+      // CD4 leans away from the receptor: D1 rests on β2's outer side, and the rod rises clear of the
+      // peptide's overhanging end
+      const E = [o.mhc.at.b2Side[0] + 1.35 * s, o.mhc.at.b2Side[1]], xf = E[0] + 9.6 * s;
+      o.cd4Touch = [o.mhc.at.b2Side[0], o.mhc.at.b2Side[1]];
+      o.cd4G = F.g(o.upper, { transform: `translate(0,${F.fx(-o.seat)})` });
+      o.cd4 = F.cd4(o.cd4G, { to: E, x: xf, y: up.at(xf).yTf, s, dir: 1, labels });
+      tag(o.cd4G, o.cd4.at.d[1][0] + 1.6 * s + 14, o.cd4.at.d[1][1] + s, 'CD4', true, 'start');   // (clear of the ring that its card draws)
+      o.cd4Named = names.add(o.cd4G, { kind: TIP.cd4[0], name: TIP.cd4[0], gloss: TIP.cd4[1] });
     }
     o.tcrG = F.g(o.upper);
-    o.tcr = F.tcr(o.tcrG, { x: x0, y: -half, s, dir: 1, cd3: false, labels });
+    o.tcr = F.tcr(o.tcrG, { ...foot, x: x0 + ASIDE[kind] * s, s, cd3: true, labels, lift: early ? LIFT : 0 });
     tipOn(o.tcrG, TIP.tcr);
-    // domain names that no label or card cites step back; α3 (CD8's site), β2 and D1 (CD4's) stay
-    const cited = new Set(['α3', 'β2', 'D1']);
-    for (const t of inner.querySelectorAll('.fk-dom')) if (!cited.has(t.textContent) && !/^CD8/.test(t.textContent)) t.classList.add('th-quiet');
-    // contacts (the end state of each fit)
-    const pepTop = half - (7.35 + 0.45) * s;
-    o.pepTop = pepTop;
-    const cr = Math.max(3.2, 0.28 * s);
-    o.loose = tipOn(F.g(inner), TIP.contacts);
-    for (const i of [2, 4]) {
-      const [x, y] = o.tcr.at.loops[i];
-      const yl = y - LIFT.loose * s;
-      F.el('line', { x1: x, y1: yl, x2: x, y2: pepTop + 1, stroke: ROLE.ink.lit, 'stroke-width': Math.max(1.4, 0.13 * s) }, o.loose);
-      F.contact(o.loose, x, (yl + pepTop) / 2, cr);
-    }
-    o.tight = tipOn(F.g(inner), TIP.contacts);
-    for (const [x, y] of o.tcr.at.loops) F.contact(o.tight, x, y + 1.5, cr);
-    if (kind === 'class2') F.contact(o.tight, o.cd4Touch[0], o.cd4Touch[1], cr * 0.85);
+    // two letters stand clear of the domain that overlaps theirs
+    const aside = { 'Cα': [-0.3, 0.05], 'β2m': [0.27, 0.06] };
+    for (const t of inner.querySelectorAll('.fk-dom')) { const by = aside[t.textContent]; if (by) t.setAttribute('transform', `translate(${F.fx(by[0] * s)},${F.fx(by[1] * s)})`); }
+    // contacts: an open circle where a loop touches (two in a loose fit, the longest loops'; six in a tight one)
+    const cr = Math.max(2.5, 0.22 * s), at = (p, ids) => { for (const i of ids) { const [x, y] = o.tcr.at.loops[i]; F.contact(p, x, y + o.seat + 0.1 * s, cr); } };
+    if (early) { o.loose = tipOn(F.g(inner), TIP.contacts); at(o.loose, [2, 3]); }
+    else { o.tight = tipOn(F.g(inner), TIP.contacts); at(o.tight, [0, 1, 2, 3, 4, 5]); }
+    if (kind === 'class2') F.contact(o.tight, o.cd4Touch[0], o.cd4Touch[1], cr);
+    // the presenting cell's name stands under its membrane
+    o.nameY = dy + half + th + Math.max(16, 1.4 * s);
     return o;
   }
   function drawLoupes(e) {
     const { G } = e;
-    const Lp = G.loupe, Lm = G.loupeM || Lp;
+    const Lp = G.loupe, Lm = G.loupeM;
     // the presenting cell's name along the loupe's foot; the T-cell side's name inside the loupe,
-    // moving with its cell (caps 'in'), or above the rim ('above'), or outside it at its top left ('corner')
+    // moving with its cell, or above the rim (caps 'above'), or outside it at its top left ('corner')
     const out = !!Lp.caps;
-    const capsAt = (parent, Q, bot) => F.caps(parent, Q.cx, Q.cy + Q.r - (out ? 12 : 22), bot, { fill: ROLE.self.text, anchor: 'middle' });
+    const capsAt = (parent, Q, cv, bot, fill = ROLE.self.text) => F.caps(parent, Q.cx, Q.cy + cv.nameY, bot, { fill, anchor: 'middle' });
     const topCaps = (parent, Q, name) => (Q.caps === 'corner'
       ? F.caps(parent, G.head.x, Q.cy - Q.r + 12, name, { fill: ROLE.ink.text })
       : F.caps(parent, Q.cx, Q.cy - Q.r - (Q.capsGap ?? 8), name, { fill: ROLE.ink.text, anchor: 'middle' }));
-    const narrow = out;   // short names where the caps stand outside the loupe
-    const mk = (Q, src) => F.loupe(F.g(e.steps), { cx: Q.cx, cy: Q.cy, r: Q.r, from: { x: src[0], y: src[1], r: Q.src }, connector: !e.narrow, layout: e.L.name });
+    // a lens's place and its cells' names', filled when step i first needs them
+    const lens = (i, fill) => { const p = late.veil(i, F.g(e.steps)), caps = late.veil(i, F.g(e.steps)); late.at(i, () => fill(p, caps)); return [p, caps]; };
+    // the source's ring, and the cone that leaves its edge for the lens's near side
+    const mk = (p, Q, src, { cone, coneAt = 0 }) => {
+      const on = (y) => [Q.cx - Math.sqrt(Q.r ** 2 - (Q.cy - y) ** 2), y];
+      F.sourceRing(p, { x: src[0], y: src[1], r: G.src });
+      const [ax, ay] = F.polar(src[0], src[1], G.src, coneAt);
+      F.sourceRing(p, { x: ax, y: ay, to: cone.map(on), ring: false });
+      return F.loupe(p, { cx: Q.cx, cy: Q.cy, r: Q.r, layout: e.L.name });
+    };
+    const view = (Q, lp, opts) => contactView(lp.inner, { R: Q.r, s: Q.s, dy: Q.dy, labels: Q.labels ? true : 'auto', ...opts, name: out ? null : opts.name });
+    // class I views: CD4, CD8 and the pair stand side by side, the pair right of centre
+    const x1 = 5.1 * Lp.s;
     // cortex
-    const lc = mk(Lp, e.src);
-    e.loupeC = lc.grp.parentNode;
-    e.cvC = contactView(lc.inner, Lp.r, Lp.s, 'class1', narrow ? null : 'Thymocyte', 'healthy');
-    e.capsC = F.g(e.steps);
-    capsAt(e.capsC, Lp, narrow ? 'Epithelial cell' : 'Cortical epithelial cell');
-    if (narrow) topCaps(e.capsC, Lp, 'Thymocyte');
+    e.lp = [];   // the loupe each step's labels sit on
+    [e.loupeC, e.capsC] = lens(0, (p, caps) => {
+      const lp = mk(p, Lp, e.src, G.cortex);
+      e.cvC = view(Lp, lp, { kind: 'class1', name: 'Thymocyte', nameX: -1.6 * Lp.s, x0: x1, early: true });
+      capsAt(caps, Lp, e.cvC, out ? 'Epithelial cell' : 'Cortical epithelial cell');
+      if (out) topCaps(caps, Lp, 'Thymocyte');
+      e.lp[0] = e.lp[1] = e.lp[2] = lp;
+      e.lmap = lp.map;
+    });
     // cortex, step 4: the same contact on a dendritic cell
-    const ld = mk(Lp, e.srcD);
-    e.loupeD = ld.grp.parentNode;
-    e.cvD = contactView(ld.inner, Lp.r, Lp.s, 'class1', narrow ? null : 'Thymocyte', 'dc');
-    e.capsD = F.g(e.steps);
-    capsAt(e.capsD, Lp, 'Dendritic cell');
-    if (narrow) topCaps(e.capsD, Lp, 'Thymocyte');
-    // medulla: the pair sits left of centre, so CD4, leaning away to the right, reaches its membrane
+    [e.loupeD, e.capsD] = lens(3, (p, caps) => {
+      const lp = e.lp[3] = mk(p, Lp, e.srcD, G.cortex);
+      e.cvD = view(Lp, lp, { kind: 'class1', name: 'Thymocyte', nameX: -1.6 * Lp.s, lower: 'dc', x0: x1 });
+      capsAt(caps, Lp, e.cvD, 'Dendritic cell', F.tone('dc').text);
+      if (out) topCaps(caps, Lp, 'Thymocyte');
+    });
+    // medulla: the pair stands left of centre, so CD4, leaning away to the right, reaches its membrane
     // inside the loupe
-    const lm = mk(Lm, e.srcM);
-    e.loupeM = lm.grp.parentNode;
-    e.cvM = contactView(lm.inner, Lm.r, Lm.s, 'class2', narrow ? null : 'CD4 thymocyte', 'healthy', -1.6 * Lm.s, Lm.labels ? true : 'auto');
-    e.capsM = F.g(e.steps);
-    capsAt(e.capsM, Lm, narrow ? 'Medullary cell' : 'Medullary epithelial cell');
-    if (narrow) topCaps(e.capsM, Lm, Lm.capsName || 'CD4 thymocyte');
-    e.lp = [lc, lc, lc, ld, lm];   // the loupe each step's labels sit on
-    e.lmap = lc.map;
-    e.lmapM = lm.map;
+    [e.loupeM, e.capsM] = lens(4, (p, caps) => {
+      const lp = e.lp[4] = mk(p, Lm, e.srcM, G.medulla);
+      e.cvM = view(Lm, lp, { kind: 'class2', name: 'CD4 thymocyte', nameX: 4 * Lm.s, top: 'cd4', x0: -3.6 * Lm.s });
+      capsAt(caps, Lm, e.cvM, out ? 'Medullary cell' : 'Medullary epithelial cell');
+      if (out) topCaps(caps, Lm, Lm.capsName || 'CD4 thymocyte');
+      e.lmapM = lp.map;
+      // CD4's ring runs along its four domains, so that it takes in neither the receptor nor MHC
+      e.cvM.cd4Named.capsule = () => ({ through: e.cvM.cd4.at.d.map(([x, y]) => e.lmapM(x, y)), over: 0.9 * Lm.s, hw: 1.6 * Lm.s + 3 });
+    });
   }
 
   // ---------------------------------------------------------------- loupe labels, per state
   function drawLoupeLabels(e) {
     const { G, phone } = e;
-    const Lp = G.loupe, s = Lp.s, Lm = G.loupeM || Lp, sm = Lm.s;
-    const C = e.cvC, Dv = e.cvD, Mv = e.cvM;
+    const Lp = G.loupe, s = Lp.s, Lm = G.loupeM, sm = Lm.s;
+    const C = e.cvC;
     const M = (q, up = 0) => e.lmap(q[0], q[1] + up);
     const MM = (q, up = 0) => e.lmapM(q[0], q[1] + up);
-    const upPx = (fit) => UP[fit] * s;
-    const liftPx = (fit) => -LIFT[fit] * s;
-    // targets in screen units, at each state's end
-    const tcrAt = (cv, fit) => M([cv.tcr.at.cb[0] + 1.25 * s, cv.tcr.at.cb[1]], upPx(fit) + liftPx(fit));
-    const pepEnd = (cv) => { const b = cv.mhc.at.peptide; return M(b[b.length - 1]); };   // class I: its right end
-    const pepOver = (cv) => MM(cv.mhc.at.peptide[0]);   // class II: the overhang on the left, far from CD4
-    const cd8At = (fit) => M([C.cd8.at.head[0] - 2.6 * s, C.cd8.at.head[1]], upPx(fit));
-    const cd4idleAt = (fit) => M(C.cd4.at.d[1], upPx(fit));
-    const d2 = Mv.cd4.at.d[1];
-    const ink = ROLE.ink.text, hot = ROLE.hot.text, self = ROLE.self.text;
-    // left: a label left of the loupe at [x, y] (right-aligned); poff: the phone badge's offset
+    const upPx = (fit) => (fit === 'tight' ? e.cvD.seat : UP[fit] * s);
+    // where the two discs stand, in screen units at each state's end: beside the receptor's tip, clear of CD3, and
+    // beside the peptide's near end (class II: its overhang on the left, far from CD4)
+    const vb = (cv, fit) => M([cv.tcr.at.beta[0] + 1.3 * s, cv.tcr.at.beta[1]], upPx(fit)), pepEnd = (cv) => M(cv.mhc.at.pepEnd);
+    const tcrM = (Mv) => MM([Mv.tcr.at.alpha[0] - 1.05 * sm, Mv.tcr.at.alpha[1] + 0.4 * sm], Mv.seat), pepM = (Mv) => MM([Mv.mhc.at.peptide[0][0] - 0.55 * sm, Mv.mhc.at.peptide[0][1] + 0.3 * sm]);
+    const ink = ROLE.ink.text, self = ROLE.self.text;
+    // 1 the receptor, 2 the peptide on MHC: to, where the disc points, and off, its offset (px, at the phone's size);
+    // short: the gloss where the key's rows are single lines. words: the co-receptors, which the lens names itself
+    const tcrQ = (cv, fit, gloss, short = null, dy = -2) => ({ name: 'T-cell receptor', gloss, short, fill: ink, to: vb(cv, fit), off: [13, dy] });
+    const pepQ = (cv, name, gloss, q = {}) => ({ name, gloss, fill: self, to: pepEnd(cv), off: [19, 4], ...q });
     const SETS = [
-      [{ name: 'T-cell receptor', gloss: 'random, built just now', fill: ink, to: tcrAt(C, 'far'), short: 'random, built just now' },
-        { name: 'Self peptide on MHC', gloss: 'what the tests show it', fill: self, to: pepEnd(C), poff: [20, 0] }],
-      [{ name: 'T-cell receptor', gloss: 'it fits no self MHC', fill: ink, to: tcrAt(C, 'none'), short: 'fits no self MHC' },
-        { name: 'Self peptide on MHC class I', gloss: 'a piece of an everyday protein', fill: self, to: pepEnd(C), poff: [20, 0] }],
-      [{ name: 'T-cell receptor', gloss: 'a new candidate', fill: ink, to: tcrAt(C, 'loose') },
-        { name: 'CD4', gloss: 'finds no site on class I', fill: ink, to: cd4idleAt('loose'), wide: true },
-        { name: 'Self peptide on MHC class I', gloss: phone ? 'a piece of an everyday protein' : null, fill: self, to: pepEnd(C), poff: [20, 0] },
-        { name: 'CD8', gloss: 'binds class I', fill: ink, to: cd8At('loose'), left: G.cd8Lab, poff: [-13, -13], short: 'binds class I' }],
-      [{ name: 'T-cell receptor', gloss: 'a new candidate', fill: ink, to: tcrAt(Dv, 'tight') },
-        { name: 'A common self peptide', gloss: 'on MHC class I', fill: self, to: pepEnd(Dv), poff: [20, 0] }],
-      [{ name: 'T-cell receptor', gloss: phone ? 'it passed Test 1' : null, fill: ink, to: MM([Mv.tcr.at.cb[0] + 1.25 * sm, Mv.tcr.at.cb[1]]), short: 'it passed Test 1' },
-        { name: 'CD4', gloss: 'its D1 binds class II’s β2 domain', fill: ink, to: MM(Mv.cd4Touch), via: [MM(Mv.cd4Via)], pto: MM([d2[0] + 1.3 * sm, d2[1]]), short: 'its D1 binds class II’s β2' },
-        { name: 'Insulin peptide', gloss: ['on MHC class II, shown', 'here because of AIRE'], fill: hot, to: pepOver(Mv), left: G.pepLab, poff: [-14, -12] }],
+      () => [tcrQ(C, 'far', 'random, built just now', 'random, built just now'), pepQ(C, 'Self peptide on MHC', 'what the tests show it')],
+      () => [tcrQ(C, 'none', 'it fits no self MHC', 'fits no self MHC'), pepQ(C, 'Self peptide', ['on MHC class I: a piece', 'of an everyday protein'], { long: 'Self peptide on MHC class I' })],
+      () => [tcrQ(C, 'loose', 'a new candidate'), pepQ(C, 'Self peptide', 'on MHC class I', { long: 'Self peptide on MHC class I' })],
+      () => [tcrQ(e.cvD, 'tight', 'a new candidate', null, -5), pepQ(e.cvD, 'A common self peptide', 'on MHC class I')],
+      () => [{ ...tcrQ(e.cvM, 'tight', 'it passed Test 1', 'it passed Test 1'), to: tcrM(e.cvM), off: [-13, -8] }, pepQ(e.cvM, 'Insulin peptide', ['on MHC class II, shown', 'here because of AIRE'], { to: pepM(e.cvM), off: [-13, 0], short: 'on MHC class II' })],
     ];
+    const WORDS = { 2: [['CD8', 'binds class I'], ['CD4', 'finds no site on class I']], 4: [['CD4', 'binds class II']] };
     const FITS = [
       ['Not tested yet', 'the receptor has not met self MHC'],
       ['No fit', 'no binding, no survival signal'],   // "No contact" stands in the gap itself
@@ -564,60 +664,63 @@ export default async function mount(fig, ctx) {
       ['A tight fit', 'every loop in contact: strong binding, a death signal'],
       ['A tight fit', 'every loop in contact: strong binding, a death signal'],
     ];
-    e.lab = []; e.fit = [];
-    // step 2: the absence, named where it is, in the gap between the loops and the peptide
-    const tipY = Math.max(...C.tcr.at.loops.map((q) => q[1])) + (UP.none - LIFT.none) * s;
-    const [gx, gy] = e.lmap(C.tcr.at.tip?.[0] ?? 0, (tipY + C.pepTop) / 2);
-    e.gapName = F.text(e.steps, gx, gy + 4.5, 'No contact', 'fk-gloss', { anchor: 'middle', fill: INK.type });
+    // step 2: the absence, named beside it, level with the gap between the loops and the peptide
+    const tipY = Math.max(...C.tcr.at.loops.map((q) => q[1])) + UP.none * s;
+    const [gx, gy] = e.lmap(C.tcr.at.foot[0] + 2.8 * s, (tipY + C.mhc.at.top[1]) / 2);
+    e.gapName = F.text(e.steps, gx, gy + 4.5, 'No contact', 'fk-gloss', { fill: INK.type });
+    const [labs, fits] = [SETS, FITS].map((list) => list.map((_, i) => late.veil(i, F.g(e.steps))));
+    e.lab = labs; e.fit = fits;
+    const discs = (grp, set, si) => {
+      const Q = si === 4 ? Lm : Lp, k = Q.s / 9.5;
+      set.forEach((q, i) => e.lp[si].badge([q.to[0] - Q.cx, q.to[1] - Q.cy], i + 1, { off: [q.off[0] * k, q.off[1] * k], fill: q.fill, r: phone ? 8.5 : 9.5, parent: grp }));
+    };
     if (!phone) {
-      SETS.forEach((set, si) => {
-        const grp = F.g(e.steps);
-        const right = set.filter((q) => !q.left).sort((a, b) => a.to[1] - b.to[1]);
-        let y = 150;
-        for (const q of right) {
-          const gl = q.gloss == null ? [] : Array.isArray(q.gloss) ? q.gloss : [q.gloss];
-          F.label(grp, { x: si === 4 ? G.colM || G.col : G.col, y, name: q.name, gloss: gl, fill: q.fill, to: q.to, via: q.via || null });
-          y += 17 + gl.length * 16 + 26;
-        }
-        for (const q of set.filter((t) => t.left)) {
-          const gl = Array.isArray(q.gloss) ? q.gloss : [q.gloss];
-          F.label(grp, { x: q.left[0], y: q.left[1], name: q.name, gloss: gl, fill: q.fill, to: q.to, anchor: 'end' });
-        }
-        e.lab.push(grp);
-      });
-      FITS.forEach(([name, gloss], fi) => {
-        const grp = F.g(e.steps);
-        const Q = fi === 4 ? Lm : Lp;
-        F.text(grp, Q.cx, Q.cy + Q.r + 38, name, 'fk-head', { anchor: 'middle', fill: INK.type });
-        F.text(grp, Q.cx, Q.cy + Q.r + 58, gloss, 'fk-gloss', { anchor: 'middle', fill: INK.type2 });
-        e.fit.push(grp);
-      });
-    } else {
-      // tablet and phone: numbered discs by the parts (on each step's loupe), and a key under the loupe
-      SETS.forEach((set, si) => {
-        const grp = F.g(e.steps);
-        const items = set.filter((q) => !q.wide);
-        const lp = e.lp[si], Q = si === 4 ? Lm : Lp, k = Q.s / 9.5;
-        items.forEach((q, i) => {
-          const [ox, oy] = q.poff || [14, -12], to = q.pto || q.to;
-          lp.badge([to[0] - Q.cx, to[1] - Q.cy], i + 1, { off: [ox * k, oy * k], fill: q.fill, r: 8.5, parent: grp });
+      SETS.forEach((setOf, si) => late.at(si, () => {
+        const grp = labs[si], set = setOf(), rows = [...set, ...(WORDS[si] || []).map(([name, gloss]) => ({ name, gloss, word: true }))];
+        discs(grp, set, si);
+        let y = G.keyY;
+        rows.forEach((q, i) => {
+          const gl = [q.gloss].flat();
+          if (!q.word) F.badge(grp, G.col + 9, y - 5, i + 1, { fill: q.fill });
+          F.label(grp, { x: G.col + 26, y, name: q.name, gloss: gl, fill: q.word ? ink : INK.type });
+          y += 17 + gl.length * 16 + 20;
         });
-        F.key(grp, G.key.x, G.key.y, items.map((q) => ({ fill: q.fill, name: q.short ? [[q.name, null, INK.type], [` · ${q.short}`, 'fk-gloss', INK.type2]] : q.name })), { chars: G.key.chars, gap: 0 });
-        e.lab.push(grp);
-      });
-      FITS.forEach(([name, gloss]) => {
-        const grp = F.g(e.steps);
+      }));
+      FITS.forEach(([name, gloss], fi) => late.at(fi, () => {
+        const grp = fits[fi];
+        const Q = fi === 4 ? Lm : Lp;
+        F.text(grp, Q.cx, Q.cy + Q.r + 34, name, 'fk-head', { anchor: 'middle', fill: INK.type });
+        F.text(grp, Q.cx, Q.cy + Q.r + 54, gloss, 'fk-gloss', { anchor: 'middle', fill: INK.type2 });
+      }));
+    } else {
+      // tablet and phone: the key in single rows under the loupe
+      SETS.forEach((setOf, si) => late.at(si, () => {
+        const grp = labs[si], set = setOf();
+        discs(grp, set, si);
+        const y = F.key(grp, G.key.x, G.key.y, set.map((q) => ({ fill: q.fill, name: q.short ? [[q.name, null, INK.type], [` · ${q.short}`, 'fk-gloss', INK.type2]] : q.long || q.name })), { chars: G.key.chars, gap: 0 });
+        const words = si === 2 ? [['CD8', 'binds class I;'], ['CD4', 'finds no site on it']] : WORDS[si];
+        if (words) F.text(grp, G.key.x + 26, y, words.flatMap(([n, t], i) => [[`${i ? ' ' : ''}${n}`, 'fk-name', ink], [` ${t}`, '', INK.type2]]), 'fk-gloss');
+      }));
+      FITS.forEach(([name, gloss], fi) => late.at(fi, () => {
+        const grp = fits[fi];
         const ls = F.wrap(`${name}: ${gloss.replace(':', ',')}`, G.key.fitChars || G.key.chars);
         const [x, y] = G.key.fit;
         const first = ls[0].slice(name.length + 1);
         F.text(grp, x, y, [[`${name}:`, 'fk-name', INK.type], [first, '', INK.type2]], 'fk-gloss');
         if (ls[1]) F.lines(grp, x, y + 17, ls.slice(1), 'fk-gloss', { fill: INK.type2 });
-        e.fit.push(grp);
-      });
+      }));
     }
   }
 
   // ---------------------------------------------------------------- the dial (steps)
+  /** the kit's dial, named round its arc; the leader from Weak runs to its sliver, clear of its gloss */
+  function fitDial(p, D, zones, needle = null) {
+    const d = F.dial(p, { cx: D.cx, cy: D.cy, r: D.r, w: D.w, zones, title: 'Binding to self', labels: 'arc', needle });
+    const lead = d.zones.weak.label.querySelector('.fk-lead'), [x, y] = F.polar(D.cx, D.cy, D.r + 3, (d.zones.weak.a0 + d.zones.weak.a1) / 2);
+    lead?.setAttribute('d', `${lead.getAttribute('d').split('L')[0]}L${F.fx(x)},${F.fx(y)}`);
+    for (const z of Object.values(d.zones)) z.label.classList.add('fk-label');   // (a card hides a zone's name whole)
+    return d;
+  }
   /** the note that goes with every dial, under its title */
   function dialNote(p, D) {
     return F.text(p, D.cx, D.cy + 47, 'zone widths: share of candidates', 'fk-gloss', { anchor: 'middle', fill: INK.type2 });
@@ -627,7 +730,7 @@ export default async function mount(fig, ctx) {
     const D = G.dial;
     const p = F.g(e.steps, { class: 'th-dial' });
     // the kit's dial: arcs sized by share, and its needle (turned about the hub by the step tweens)
-    const d = F.dial(p, { cx: D.cx, cy: D.cy, r: D.r, w: D.w, zones: ZONES(79, 3, 18), title: 'Binding to self', labels: 'arc', needle: 0 });
+    const d = fitDial(p, D, ZONES(79, 3, 18), 0);
     const keys = ['none', 'weak', 'strong'];
     e.zoneG = keys.map((k) => d.zones[k].arc);
     e.zoneL = keys.map((k) => d.zones[k].label);
@@ -667,7 +770,7 @@ export default async function mount(fig, ctx) {
     // Both hold 79 · 3 · 18: binding to self is the receptor's, whatever AIRE does.
     const D = RG.dial;
     e.runDial0 = F.g(p);
-    const d0 = F.dial(e.runDial0, { cx: D.cx, cy: D.cy, r: D.r, w: D.w, zones: ZONES(79, 3, 18), title: 'Binding to self', labels: 'arc' });
+    const d0 = fitDial(e.runDial0, D, ZONES(79, 3, 18));
     d0.zones.strong.arc.setAttribute('opacity', F.EMPH.context);   // as its dots in the tally
     e.runDial1 = F.g(p);
     e.slice = tipOn(F.g(p), TIP.escaped);   // the escapees' slice on the dial, redrawn with it
@@ -711,15 +814,18 @@ export default async function mount(fig, ctx) {
     const res = narrow ? ['About 3 in 100 survive —', 'close to the mouse estimate.'] : ['About 3 in 100 survive — close', 'to the mouse estimate.'];
     e.resOn = F.lines(e.result, rx0, ry, res, narrow ? 'fk-name' : 'fk-head', { lh: narrow ? 18 : 22, fill: INK.type });
     e.resOff = F.g(e.result);
-    // AIRE, shown on a medullary epithelial cell: organ proteins on show, or gone
-    const I = RG.inset;
-    const pinsOn = [-160, -125, -90, -55, -20].map((deg, i) => ({ deg, role: i === 3 ? 'hot' : 'pep', len: narrow ? 7 : 9, r: narrow ? 3.4 : 4.4 }));
-    const generic = [20, 60, 100, 140, 180].map((deg) => ({ deg, len: 4, r: 2.2 }));
+    late.at(5, () => drawInset(e));
+  }
+  /** AIRE, shown on a medullary epithelial cell: organ proteins on show, or gone */
+  function drawInset(e) {
+    const { narrow, phone, run: p } = e, I = e.G.run.inset;
+    const k = I.ry / 62, pinsOn = [-162, -128, -92, -58, -22].map((deg, i) => ({ deg, cls: i === 3 ? 2 : 1, len: 5 + 8 * k, r: 2 + 3.4 * k }));
+    const generic = [17, 62, 104, 139, 181].map((deg) => ({ deg, len: 3 + 2 * k, r: 1.8 + k }));
     e.aireOnCell = F.g(p);
-    tipOn(F.medullaryEpi(e.aireOnCell, { x: I.x, y: I.y, rx: I.rx, ry: I.ry, aire: true, pins: [...pinsOn, ...generic] }).grp, TIP.mtec);
+    tipOn(medullary(e.aireOnCell, { x: I.x, y: I.y, rx: I.rx, ry: I.ry, pins: generic, organs: pinsOn }).all, TIP.mtec);
     e.aireOffCell = F.g(p);
-    tipOn(F.medullaryEpi(e.aireOffCell, { x: I.x, y: I.y, rx: I.rx, ry: I.ry, aire: false, pins: [...pinsOn.filter((_, i) => i === 1).map((q) => ({ ...q, role: 'pep' })), ...generic] }).grp, TIP.mtec);
-    const tx = I.x + I.rx + (narrow ? 14 : 22), ty = I.y - (narrow ? 10 : 14);
+    tipOn(medullary(e.aireOffCell, { x: I.x, y: I.y, rx: I.rx, ry: I.ry, aire: false, pins: generic, organs: [pinsOn[1]] }).all, TIP.mtec);
+    const tx = I.x + I.rx + (narrow ? 19 : 22), ty = I.y - (narrow ? 10 : 12);
     e.aireOnTxt = F.g(p);
     F.text(e.aireOnTxt, tx, ty, 'AIRE on:', 'fk-name', { fill: INK.type });
     F.lines(e.aireOnTxt, tx, ty + 17, phone ? ['organ proteins are on', 'show in the medulla.'] : ['organ proteins are on show', 'in the medulla.'], 'fk-gloss', { fill: INK.type2 });
@@ -732,50 +838,59 @@ export default async function mount(fig, ctx) {
   const move = (tl, el, vars, at, d = 0.9) => tl.to(el, { ...vars, duration: d, ease: SPRING }, at);
   const show = (els, v) => { for (const n of [els].flat()) if (n) F.setAutoAlpha(n, v); };   // gsap.set's write, without its read
 
-  function reset() {
-    if (!E) return;
-    const s = E.G.loupe.s, sM = (E.G.loupeM || E.G.loupe).s;
-    // the moved parts' transforms read first, from one layout (F.readTransforms); show() writes as
-    // gsap.set does, without its read of the current value
-    F.readTransforms(gsap, [E.mapDot, E.T1.wrap, E.T2.wrap, E.T3.wrap, E.T4.wrap, E.cvC.upper, E.cvC.tcrG, E.cvM.upper, E.cvD.upper, E.needle]);
-    show([E.run], 0);
-    show([E.steps, E.headC.grp, E.sceneC, E.loupeC, E.capsC, E.mapHiC, E.mapNote], 1);
-    show([E.headM.grp, E.sceneM, E.loupeM, E.capsM, E.mapHiM, E.headC4.grp, E.gapName], 0);
+  // the state before step 1, of what the mount draws and of what each later step brings
+  // (the moved parts' transforms read first, from one layout (F.readTransforms); show() writes as gsap.set does, without its read of the current value)
+  const reset = [() => {
+    const s = E.G.loupe.s, C = E.G.cortex;
+    F.readTransforms(gsap, [E.mapDot, E.T1.wrap, E.T2.wrap, E.cvC.upper, E.cvC.cd8All, E.needle]);
+    show([E.steps, E.headC.grp, E.sceneC, E.loupeC, E.capsC, E.mapHiC], 1);
+    show([E.headM.grp, E.mapHiM, E.headC4.grp, E.gapName], 0);
     gsap.set(E.mapDot, { x: E.mapAt.entry[0], y: E.mapAt.entry[1] });
-    // cortex scene: the epithelial cell presents (the dendritic cell is context until step 4)
-    show([E.epiS, E.dcX, E.epiLab], 1);
-    show([E.epiX, E.dcS, E.dcLab], 0);
+    // cortex scene: the epithelial cell presents, the dendritic cell from step 4
+    show([E.epiS, E.epiLab], 1);
     show([E.mac, E.T1.wrap, E.T1.a], 1);
-    show([E.macEat, E.T1.b, E.T1.pins, E.T2.wrap, E.T2.b, E.T3.wrap, E.T3.b], 0);
-    show([E.T2.a, E.T2.pins, E.T3.a, E.T3.pins], 1);
-    gsap.set(E.T1.wrap, { x: E.dock[0], y: E.dock[1] });
-    const C = E.G.cortex;
-    for (const T of [E.T2, E.T3]) gsap.set(T.wrap, { x: E.dock[0] + C.stage[0], y: E.dock[1] + C.stage[1] });
-    show(E.thyLab, 0);
-    // medulla scene
-    gsap.set(E.T4.wrap, { x: E.dockM[0] + 26, y: E.dockM[1] - 46 });
-    show([E.T4.wrap], 0);
-    show([E.T4.a, E.T4.pins], 1);
-    show([E.T4.b, E.cd4Lab], 0);
-    // loupes
+    show([E.T1.pins, E.T2.wrap], 0);
+    show([E.T2.a, E.T2.pins], 1);
+    gsap.set(E.T1.wrap, { x: E.off1[0], y: E.off1[1] });
+    gsap.set(E.T2.wrap, { x: E.dock[0] + C.stage[0], y: E.dock[1] + C.stage[1] });
+    // loupe
     gsap.set(E.cvC.upper, { y: (UP.far - 1.6) * s });
-    gsap.set(E.cvC.tcrG, { y: -LIFT.far * s }); F.setAutoAlpha(E.cvC.tcrG, 0);
-    gsap.set(E.cvC.lower, { opacity: F.EMPH.context });
-    gsap.set([E.cvC.cd8G, E.cvC.cd4G], { opacity: F.EMPH.context });
-    gsap.set([E.cvD.cd8G, E.cvD.cd4G], { opacity: F.EMPH.context });
-    gsap.set(E.cvM.upper, { y: UP.away * sM });
-    gsap.set(E.cvD.upper, { y: UP.away * s });
-    show([E.loupeD, E.capsD], 0);
-    show([E.cvC.loose, E.cvC.tight, E.cvD.loose, E.cvD.tight, E.cvM.loose, E.cvM.tight], 0);
-    show([E.cvC.cd4Tag, E.cvC.cd8Tag, E.cvD.cd4Tag, E.cvD.cd8Tag], 1);
-    show([...E.lab, ...E.fit], 0);
+    F.setAutoAlpha(E.cvC.tcrG, 0);
+    // MHC and CD8 are context at first, CD8 clear of MHC until a receptor binds
+    show([E.cvC.mhcQ, E.cvC.cd8Q], 1);
+    show([E.cvC.mhcG, E.cvC.cd8G], 0);
+    gsap.set(E.cvC.cd8All, { x: -CD8_OFF * s });
+    show([E.cvC.loose, E.thyLab[0], E.lab[0], E.fit[0]], 0);
     // dial
     gsap.set(E.needle, { rotation: 0, svgOrigin: E.needleOrigin }); F.setAutoAlpha(E.needle, 0);
     show([...E.zoneG], 1);
     show([...E.zoneL], 1);
     // the verdict
     show(E.outOn, 0);
-  }
+  }, () => {
+    show([E.T1.b, E.thyLab[1], E.lab[1], E.fit[1]], 0);
+  }, () => {
+    show([E.T2.b, E.macEat, E.thyLab[2], E.lab[2], E.fit[2]], 0);
+  }, () => {
+    const C = E.G.cortex;
+    F.readTransforms(gsap, [E.T3.wrap, E.cvD.upper]);
+    show([E.dcS, E.dcLab, E.T3.wrap, E.T3.b], 0);
+    show([E.T3.a, E.T3.pins], 1);
+    gsap.set(E.T3.wrap, { x: E.dock[0] + C.stage[0], y: E.dock[1] + C.stage[1] });
+    gsap.set(E.cvD.upper, { y: UP.away * E.G.loupe.s });
+    show([E.loupeD, E.capsD, E.cvD.tight, E.thyLab[3], E.lab[3], E.fit[3]], 0);
+  }, () => {
+    F.readTransforms(gsap, [E.T4.wrap, E.cvM.upper]);
+    gsap.set(E.T4.wrap, { x: E.dockM[0] + 16, y: E.dockM[1] - 40 });
+    show([E.T4.wrap], 0);
+    show([E.T4.a, E.T4.pins], 1);
+    show([E.T4.b, E.cd4Lab], 0);
+    gsap.set(E.cvM.upper, { y: UP.away * E.G.loupeM.s });
+    show([E.sceneM, E.loupeM, E.capsM, E.cvM.tight, E.lab[4], E.fit[4]], 0);
+  }, () => {
+    show([E.run], 0);
+    if (!E.runSet) paintRun();   // (drawn after the mount)
+  }];
 
   /** the needle sweeps to a zone and the others recede; returns the time the reading lands */
   function reading(tl, zone, at) {
@@ -797,8 +912,9 @@ export default async function mount(fig, ctx) {
     const s = E.G.loupe.s;
     tl.to(cv.upper, { y: UP.away * s, duration: 0.45, ease: 'power2.in' }, at);
     move(tl, cv.upper, { y: UP[fit] * s }, at + 0.5, 1.0);
-    if (cv.tcrG) move(tl, cv.tcrG, { y: -LIFT[fit] * s }, at + 0.5, 1.0);
   }
+  /** a quiet part comes forward: its subject twin is drawn over it, and then it goes */
+  const forward = (tl, quiet, lead, at) => { F.fade(tl, lead, 1, at, 0.5); F.fade(tl, quiet, 0, at + 0.5, 0.01); };
   const outcome = (tl, i, on, at) => F.fade(tl, E.outOn[i], on ? 1 : 0, at, 0.45);
 
   function enterStep(tl, i) {
@@ -820,7 +936,7 @@ export default async function mount(fig, ctx) {
       }
       case 1: { // no fit: death by neglect
         F.fade(tl, [E.lab[0], E.fit[0], E.thyLab[0]], 0, 0, 0.35);
-        tl.to(E.cvC.lower, { opacity: 1, duration: 0.5, ease: 'power1.inOut' }, 0);
+        forward(tl, E.cvC.mhcQ, E.cvC.mhcG, 0);
         move(tl, E.cvC.upper, { y: UP.none * s }, 0.2, 1.0);
         F.fade(tl, E.needle, 1, 0.5, 0.3);
         const t = reading(tl, 'none', 0.7);
@@ -833,23 +949,20 @@ export default async function mount(fig, ctx) {
       }
       case 2: { // a loose fit on class I: the sweet spot, CD8
         F.fade(tl, [E.lab[1], E.fit[1], E.thyLab[1], E.gapName], 0, 0, 0.35);
-        tl.to(E.cvC.cd8G, { opacity: 1, duration: 0.5, ease: 'power1.inOut' }, 1.2);
+        forward(tl, E.cvC.cd8Q, E.cvC.cd8G, 1.2);
+        move(tl, E.cvC.cd8All, { x: 0 }, 0.8, 0.9);
         outcome(tl, 0, false, 0);
         unread(tl, 0);
         // the dead cell is cleared by the macrophage
-        const [mx, my] = C.mac;
-        move(tl, E.T1.wrap, { x: mx + (dx - mx) * 0.35, y: my + (dy - my) * 0.35 }, 0.1, 1.2);
-        F.fade(tl, E.T1.wrap, 0, 0.6, 0.6);
-        F.fade(tl, E.macEat, 1, 0.9, 0.6);
-        F.fade(tl, E.mac, 0, 0.9, 0.6);
-        // the next candidate docks
-        F.fade(tl, E.T2.wrap, 1, 0.2, 0.4);
-        move(tl, E.T2.wrap, { x: dx, y: dy }, 0.2, 1.1);
+        move(tl, E.T1.wrap, { x: C.clear[0], y: C.clear[1] }, 0, 1.0);
+        F.fade(tl, E.T1.wrap, 0, 0.45, 0.5);
+        F.fade(tl, E.macEat, 1, 0.8, 0.6);
+        F.fade(tl, E.mac, 0, 0.8, 0.6);
+        // then the next candidate docks
+        F.fade(tl, E.T2.wrap, 1, 0.7, 0.4);
+        move(tl, E.T2.wrap, { x: dx, y: dy }, 0.7, 1.0);
         redock(tl, E.cvC, 'loose', 0);
         F.fade(tl, E.cvC.loose, 1, 1.4, 0.4);
-        // CD8 now has its numbered or full label; on the desktop so has CD4
-        const named = [E.cvC.cd8Tag, E.phone ? null : E.cvC.cd4Tag].filter(Boolean);
-        if (named.length) F.fade(tl, named, 0, 1.2, 0.4);
         const t = reading(tl, 'weak', 1.4);
         F.fade(tl, E.T2.b, 1, t + 0.5, 0.8);
         F.fade(tl, E.T2.a, 0, t + 0.5, 0.8);
@@ -864,16 +977,16 @@ export default async function mount(fig, ctx) {
         unread(tl, 0);
         move(tl, E.T2.wrap, { x: dx + C.leave4[0], y: dy + C.leave4[1] }, 0.1, 1.1);
         F.fade(tl, E.T2.wrap, 0, 0.3, 0.6);
-        // the presenting cell changes: the epithelial cell recedes, the dendritic cell comes forward,
-        // and the loupe follows the new contact
-        F.fade(tl, [E.epiS, E.dcX, E.epiLab], 0, 0.2, 0.5);
-        F.fade(tl, [E.epiX, E.dcS], 1, 0.2, 0.5);
+        // the presenting cell changes: the dendritic cell comes in the epithelial cell's place, and the loupe
+        // follows the new contact
+        F.fade(tl, [E.epiS, E.epiLab], 0, 0.2, 0.5);
+        F.fade(tl, E.dcS, 1, 0.2, 0.5);
         F.fade(tl, E.dcLab, 1, 0.7, 0.5);
         F.fade(tl, [E.loupeC, E.capsC], 0, 0.2, 0.5);
         F.fade(tl, [E.loupeD, E.capsD], 1, 0.4, 0.5);
         F.fade(tl, E.T3.wrap, 1, 0.3, 0.4);
         move(tl, E.T3.wrap, { x: E.dock4[0], y: E.dock4[1] }, 0.3, 1.1);
-        move(tl, E.cvD.upper, { y: UP.tight * s }, 0.6, 1.0);
+        move(tl, E.cvD.upper, { y: E.cvD.seat }, 0.6, 1.0);
         F.fade(tl, E.headC.grp, 0, 0.3, 0.4);
         F.fade(tl, E.headC4.grp, 1, 0.5, 0.5);
         F.fade(tl, E.cvD.tight, 1, 1.4, 0.4);
@@ -894,7 +1007,7 @@ export default async function mount(fig, ctx) {
         move(tl, E.mapDot, { x: E.mapAt.medulla[0], y: E.mapAt.medulla[1] }, 0.2, 1.1);
         F.fade(tl, E.T4.wrap, 1, 0.8, 0.4);
         move(tl, E.T4.wrap, { x: E.dockM[0], y: E.dockM[1] }, 0.8, 1.1);
-        move(tl, E.cvM.upper, { y: 0 }, 1.0, 1.0);
+        move(tl, E.cvM.upper, { y: E.cvM.seat }, 1.0, 1.0);
         F.fade(tl, E.cvM.tight, 1, 2.0, 0.4);
         const t = reading(tl, 'strong', 2.0);
         F.fade(tl, E.T4.b, 1, t + 0.5, 0.8);
@@ -972,7 +1085,6 @@ export default async function mount(fig, ctx) {
   function paintCounts() {
     const c = run.counts;
     setNum(E.bandN, c.N); setNum(E.bandD, c.D); setNum(E.bandG, c.G); setNum(E.survGl, c.G - c.esc); setNum(E.escN, c.esc);
-    F.setAutoAlpha(E.escG, c.esc > 0 ? 1 : 0);
     // brackets over the neglect and deleted bands, as far as they have filled
     const { colX } = E.tallyBox, T = E.G.run.tally, y = E.bracketY, h = E.narrow ? 4 : 6;
     const span = (i0, i1) => [colX(Math.floor(i0 / 25)) + 1, colX(Math.floor(i1 / 25) + 1) - (T.pitch - 2 * T.r) - 1];
@@ -1004,7 +1116,7 @@ export default async function mount(fig, ctx) {
       const bind = { none: c.N, weak: c.G - c.esc, strong: c.D + c.esc };
       // the per cents in the zone names, at name size (the kit's readout is 40 px)
       const zones = ZONES(79, 3, 18).map((z) => { const v = Math.round(bind[z.key] / 10); return { ...z, value: v, name: `${z.name} ${v}%` }; });
-      const d = F.dial(E.runDial1, { cx: D.cx, cy: D.cy, r: D.r, w: D.w, zones, title: 'Binding to self', labels: 'arc' });
+      const d = fitDial(E.runDial1, D, zones);
       d.zones.strong.arc.setAttribute('opacity', F.EMPH.context);   // the deleted recede, as in the tally
       if (c.esc) drawEscapees(E.slice, d, D, c.esc);
     }
@@ -1025,6 +1137,7 @@ export default async function mount(fig, ctx) {
     const sw = phone ? 1.3 : 1.8;
     F.solid(p, sector(r0, r1, a0, a1), 'ink', { size: D.w });
     F.el('path', { d: sector(r0 - pad, r1 + pad, a0 - dA, a1 + dA), fill: 'none', stroke: ROLE.hot.lit, 'stroke-width': sw, 'stroke-linejoin': 'round' }, p);
+    F.text(p, D.cx + r1 + pad + (phone ? 6 : 8), D.cy + (phone ? 9 : 7), `${esc} escaped`, 'fk-gloss', { fill: ROLE.hot.text });
   }
   function paintAire(instant) {
     const d = instant || ctx.reducedMotion ? 0 : 0.6;
@@ -1075,9 +1188,14 @@ export default async function mount(fig, ctx) {
   function resetRun() {
     loop.pause();
     run.state = 'idle'; run.t = 0; run.done = 0; run.fate = []; run.offSeen = false;
-    if (!E) return;
+    if (E?.aireOnCell) paintRun();
+  }
+  /** the run view as it stands before a run */
+  function paintRun() {
+    E.runSet = true;
     paintTally();
     paintResult();
+    paintAire(true);
   }
   /** after a finished run, the AIRE switch re-sorts the same 1,000 candidates */
   function resortForAire() {
@@ -1118,25 +1236,31 @@ export default async function mount(fig, ctx) {
     aireOn = true;
     syncAire();
     resetRun();
-    if (E) paintAire(true);
     runBtn.label = 'Run the thymus';
     pauseBtn.set(false);
     pauseBtn.el.hidden = true;
   }
 
   // ---------------------------------------------------------------- stage and stepper
+  const late = lateSteps(ctx, { steps: [0, 1, 2, 3, 4, 5].map((i) => (tl) => enterStep(tl, i)), reset, defaults: { duration: 0.9, ease: SPRING }, done: () => names.sync() });
   await F.focusStage(ctx, {
     layouts: LAYOUTS,
     names,
     svg: { interactive: true, label: 'Selection in the thymus' },
-    draw: (root, L) => { E = draw(root, L); },
+    *draw(root, L) {
+      E = yield* draw(root, L);
+      // what only later steps show is hidden before the namer first fits its pads, so that it fits the first
+      // step's alone (reset() then sets every part's state)
+      show([E.run, E.headM.grp, E.headC4.grp, E.sceneM, E.loupeM, E.capsM, E.loupeD, E.capsD, E.dcS, E.macEat, E.T1.b, E.T2.wrap, E.T3?.wrap, E.cvC.mhcG, E.cvC.cd8G], 0);
+    },
     onLayout: () => { names.hide(); leaveRun(); stepper?.rebuild(); names.sync(); },
   });
   leaveRun();
+  await F.breathe();
 
   stepper = ctx.ui.stepper({
-    steps: Array.from({ length: 6 }, (_, i) => ({ enter: (tl) => enterStep(tl, i) })),
-    reset,
+    steps: late.steps,
+    reset: late.reset,
     defaults: { duration: 0.9, ease: SPRING },
     onChange(i) {
       names.hide();
@@ -1147,6 +1271,7 @@ export default async function mount(fig, ctx) {
     },
   });
   ctx.controls.append(runRow);
+  late.start(stepper);
 
   return {
     destroy() { loop.pause(); names.hide(); },

@@ -1,28 +1,40 @@
-// Focus kit · palette separation checks: a port of explorations/round6/palette-test/tools/palcheck.py
-// (the "new" arm) run on the kit's own tokens, plus the sets the roster added. No DOM: it runs in the
-// roster page (_focus-roster.html) and from node:
+// Focus kit · palette separation checks on the kit's own tokens. No DOM: it runs in the roster page
+// (_focus-roster.html) and from node:
 //   node -e "import('./assets/js/focus/dev/palcheck.js').then((m) => m.printReport())"
-// Checks, thresholds as in palcheck.py:
+// Checks:
 //   C1 an anchor's rim against the stage stock >= 3:1
 //   C2 pairs that share a scene: OKLab dE >= 0.10 on the better of body / nucleus (anchor) / rim
 //   C3 the same pairs under deuteranopia and protanopia (Machado 2009, severity 1): dE >= 0.05
 //   C4 pairs within a family: dE >= 0.08 (kill set 0.10, warm run 0.12)
-// The roster adds five scenes of cell anchors (C2/C3) and three scenes of molecular roles (C3/C4 on
-// ROLE { lit, sh, line }) for the roles it introduced.
+// Beside the tumour's scene there are five of cell anchors (C2/C3) and three of molecular roles (C3/C4 on
+// ROLE { lit, sh, line }, for the roles in NEW_ROLES).
 // T2/T3: C2 and C3 on the fills cells are drawn in, tone(k, emph) { lit, nuc, line }, at subject and at
 // context emphasis, for the cells of each scene (tonecheck(); it takes any tone function, so two token
 // sets can be compared).
 // DNA (dna.js): C2 and C3 on tile tones { lit, sh, line }. One scene holds the tones that share a row
 // of letters or a gene row, every pair; the other sets the default strand bar, DNA.strand, against
 // segmentTone(k) of every palette anchor at each emphasis.
-// Hero grounds (hero.js): G1, every cell a hero draws, at subject, against each ground, HERO.ground's
+// Hero grounds (hero.js): G1, every cell a hero draws, in a hero's own tone (HERO.tone), against each ground, HERO.ground's
 // warm, cool and deep: the better of its body, nucleus and line must stand dE >= 0.10 off the ground
 // (0.05 under CVD), or the cell has no edge there. A ground is chosen for its subject (warm under a cool
 // subject, cool under a warm or pale one), so a cell that fails on one ground is listed for it, not
 // failed: the list says which ground not to put it on. G2, the plain text ink on each ground, >= 7:1.
-import { PALETTE, ROLE, ramp, mix, oklab, hexToRgb, rgbToHex, contrast, tone } from '../tokens.js';
+// Named properties (namedcheck(); listed apart from the counts above, which they do not enter):
+//   V1 PD-1 and PD-L1 stay apart in greyscale: their washes differ by at least 0.15 in OKLab lightness
+//   V2 the T-cell blues lie between a violet blue and a greenish one: OKLab hue from -116 to -96 degrees
+//   V3 CD3 is pale: lightness at least 0.82, chroma at most 0.03, and lighter than both receptor chains
+//   V4 a cell's name colour, tone(k).text, is at least 4.6:1 on the plate, for every entity
+//   V5 a killer T cell and a cancer cell stay apart for colour-blind readers: dE at least 0.10 at subject and
+//      0.08 at context under deuteranopia and protanopia (twice and 1.6 times the general floor of C3)
+//   V6 the value rule: from subject to context to faint a cell's nucleus and its pen line each get lighter
+//   V7 its step: from subject to context a nucleus gets lighter by at least 0.15 in OKLab, so that the subject of a
+//      trio can be pointed to in greyscale (the red cell and the platelet have no nucleus and are left out)
+//   V8 the subclones of a tumour (cells.js CLONE) stay within the cancer cell's hue family: every one nearer to it than to
+//      any other cell a tumour holds
+import { PALETTE, ROLE, MOL, CELL, INK, ramp, mix, oklab, hexToRgb, rgbToHex, contrast, tone } from '../tokens.js';
 import { DNA, segmentTone } from '../dna.js';
 import { HERO } from '../hero.js';
+import { CLONE, cloneTone } from '../cells.js';
 
 const STAGE = '#F8F4EA';
 const lin = (c) => { c /= 255; return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); };
@@ -152,7 +164,7 @@ export function palcheck() {
   const every = { strand: DNA.strand };
   for (const k of Object.keys(PALETTE)) for (const emph of Object.keys(DNA.levels)) every[`${k} ${emph}`] = segmentTone(k, emph);
   tileScene('DNA.strand against every anchor (dna.js)', every, Object.keys(every).slice(1).map((k) => ['strand', k]));
-  return { fails, scenes, families, tones: tonecheck(), grounds: groundcheck(fails) };
+  return { fails, scenes, families, tones: tonecheck(), grounds: groundcheck(fails), named: namedcheck() };
 }
 
 // the cells the heroes draw in full colour (hero.js, HERO.R)
@@ -164,14 +176,14 @@ export function groundcheck(fails = []) {
     let mn = Infinity, mc = Infinity, worst = '', worstC = '';
     const near = [];
     for (const k of HERO_CELLS) {
-      const t = tone(k, 'subject'), A = [t.lit, t.nuc, t.line], B = [ground, ground, ground];
+      const t = HERO.tone(k), A = [t.lit, t.nuc, t.line], B = [ground, ground, ground];
       const n = pairDE(A, B), c = Math.min(pairDE(A, B, 'deutan'), pairDE(A, B, 'protan'));
       if (n < mn) { mn = n; worst = k; }
       if (c < mc) { mc = c; worstC = k; }
       if (n < 0.10 || c < 0.05) near.push(`${k} ${n.toFixed(3)} (CVD ${c.toFixed(3)})`);
     }
     // the body alone: a cell whose fill is the ground's reads as a hole in it, whatever its line
-    const flat = HERO_CELLS.filter((k) => dE(tone(k, 'subject').lit, ground) < 0.05);
+    const flat = HERO_CELLS.filter((k) => dE(HERO.tone(k).lit, ground) < 0.05);
     const text = contrast(HERO.text[name], ground);
     if (text < 7) fails.push(`G2 hero ground ${name}: text ink ${text.toFixed(2)}:1`);
     out[name] = { ground, min: +mn.toFixed(3), minCell: worst, minCvd: +mc.toFixed(3), minCvdCell: worstC, near, flat, text: +text.toFixed(2) };
@@ -207,6 +219,50 @@ export function tonecheck(toneFn = tone) {
   return { fails, scenes };
 }
 
+const hueOf = (hex) => { const [, a, b] = oklab(hex); return (Math.atan2(b, a) * 180) / Math.PI; };
+const chromaOf = (hex) => { const [, a, b] = oklab(hex); return Math.hypot(a, b); };
+/** V1 to V8 on the kit's own tokens → { fails: [...], lines: [what was measured, one line a check] } */
+export function namedcheck(toneFn = tone) {
+  const fails = [], lines = [], L = (hex) => oklab(hex)[0];
+  const say = (ok, id, text) => { lines.push(`${id} ${ok ? 'ok  ' : 'FAIL'} ${text}`); if (!ok) fails.push(`${id} ${text}`); };
+  const dL = Math.abs(L(MOL.pd1.base) - L(MOL.pdl1.base));
+  say(dL >= 0.15, 'V1', `PD-1 ${MOL.pd1.base} L ${L(MOL.pd1.base).toFixed(2)}, PD-L1 ${MOL.pdl1.base} L ${L(MOL.pdl1.base).toFixed(2)}: apart by ${dL.toFixed(2)}`);
+  const blues = { 'killer cytoplasm': CELL.killer.cyt.base, 'killer nucleus': CELL.killer.nuc.base, 'helper cytoplasm': CELL.helper.cyt.base, 'helper nucleus': CELL.helper.nuc.base, 'thymocyte cytoplasm': CELL.thymocyte.cyt.base, 'thymocyte nucleus': CELL.thymocyte.nuc.base, 'TCR alpha': MOL.tcra.base, 'TCR beta': MOL.tcrb.base, 'PD-1': MOL.pd1.base, CD4: MOL.cd4.base, 'lymph node': PALETTE.lymph };
+  const off = Object.entries(blues).filter(([, h]) => { const d = hueOf(h); return d < -116 || d > -96; }).map(([k, h]) => `${k} ${hueOf(h).toFixed(0)}`);
+  const hs = Object.values(blues).map(hueOf);
+  say(!off.length, 'V2', `T-cell blues: hue ${Math.min(...hs).toFixed(0)} to ${Math.max(...hs).toFixed(0)} degrees${off.length ? `; outside -116..-96: ${off.join(', ')}` : ''}`);
+  const cd3 = MOL.cd3.base;
+  say(L(cd3) >= 0.82 && chromaOf(cd3) <= 0.03 && L(cd3) > L(MOL.tcra.base) && L(cd3) > L(MOL.tcrb.base), 'V3', `CD3 ${cd3}: L ${L(cd3).toFixed(2)}, chroma ${chromaOf(cd3).toFixed(3)}; TCR alpha L ${L(MOL.tcra.base).toFixed(2)}, beta L ${L(MOL.tcrb.base).toFixed(2)}`);
+  const keys = [...Object.keys(PALETTE), 'thymocyte', 'exhausted', 'plasma', 'epithelium', 'macrophage', 'tam', 'dc', 'self', 'killer', 'helper', 'regulatory', 'splinter'];
+  const low = keys.map((k) => [k, contrast(toneFn(k, 'subject').text, INK.plate)]).filter(([, c]) => c < 4.6);
+  const minText = Math.min(...keys.map((k) => contrast(toneFn(k, 'subject').text, INK.plate)));
+  say(!low.length, 'V4', `name colours on the plate: lowest ${minText.toFixed(2)}:1 over ${keys.length} entities${low.length ? `; under 4.6: ${low.map(([k, c]) => `${k} ${c.toFixed(2)}`).join(', ')}` : ''}`);
+  const tri = (k, e) => { const t = toneFn(k, e); return [t.lit, t.nuc, t.line]; };
+  for (const [emph, floor] of [['subject', 0.10], ['context', 0.08]]) {
+    const A = tri('cd8', emph), B = tri('cancer', emph), d = pairDE(A, B, 'deutan'), p = pairDE(A, B, 'protan');
+    say(d >= floor && p >= floor, 'V5', `killer T cell and cancer cell at ${emph}: deutan ${d.toFixed(3)}, protan ${p.toFixed(3)} (floor ${floor})`);
+  }
+  const cells = Object.keys(CELL), wrong = [];
+  for (const k of cells) {
+    const [s, c, f] = ['subject', 'context', 'faint'].map((e) => toneFn(k, e));
+    if (!(L(s.nuc) < L(c.nuc) && L(c.nuc) < L(f.nuc))) wrong.push(`${k} nucleus`);
+    if (!(L(s.ink) < L(c.ink) && L(c.ink) < L(f.ink))) wrong.push(`${k} line`);
+  }
+  say(!wrong.length, 'V6', `value rule over ${cells.length} cells: nucleus and pen line lighter at each step${wrong.length ? `; not so: ${wrong.join(', ')}` : ''}`);
+  const steps = cells.filter((k) => k !== 'rbc' && k !== 'platelet').map((k) => [k, L(toneFn(k, 'context').nuc) - L(toneFn(k, 'subject').nuc)]), short = steps.filter(([, d]) => d < 0.145);
+  const least = steps.reduce((a, b) => (b[1] < a[1] ? b : a));
+  say(!short.length, 'V7', `nucleus step from subject to context: least ${least[1].toFixed(2)} (${least[0]})${short.length ? `; under 0.15: ${short.map(([k]) => k).join(', ')}` : ''}`);
+  const others = ['cd8', 'cd4', 'treg', 'healthy', 'm2', 'mdsc', 'dendritic', 'fibroblast'], strays = [];
+  let far = 0;
+  CLONE.forEach((c, i) => {
+    const t = cloneTone(i), A = [t.lit, t.nuc, t.line], own = pairDE(A, tri('cancer', 'subject')), near = Math.min(...others.map((k) => pairDE(A, tri(k, 'subject'))));
+    far = Math.max(far, own);
+    if (own >= near) strays.push(`clone ${i}`);
+  });
+  say(!strays.length, 'V8', `subclones within the cancer cell's family: farthest dE ${far.toFixed(3)}${strays.length ? `; nearer another cell: ${strays.join(', ')}` : ''}`);
+  return { fails, lines };
+}
+
 export function printReport() {
   const r = palcheck();
   const lines = [];
@@ -226,6 +282,8 @@ export function printReport() {
     lines.push(`${t.fails[emph].length} tone fails at ${emph}`);
     for (const f of t.fails[emph]) lines.push(`  ${f}`);
   }
+  lines.push(`${r.named.fails.length} named properties not met`);
+  for (const l of r.named.lines) lines.push(`  ${l}`);
   console.log(lines.join('\n'));
   return r;
 }

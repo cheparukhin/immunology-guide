@@ -1,6 +1,6 @@
 # `shared/agents.js`: canvas crowd kit
 
-Owner: **P4**. Seeded, deterministic helpers for canvas simulations with dozens to hundreds of cells drawn as art-library sprites. Users: ch01-binding, ch03-clonal-selection, ch04-lymph-node-search, ch05-thymus, ch07-immunoediting, ch09-bridge, ch10-crs, ch10-logic-gates, ch11-oncolytic. Live sandbox: `/_kit-demo.html`.
+Seeded, deterministic helpers for canvas simulations with dozens to hundreds of cells. The guide's figures use its seeded logic (`rng`, `fixedStep`, `rateToP`, `spatialHash`, `walk`, `relax`) and draw their crowds with the kit's `crowd()`; the art-library sprites and effects serve the dev samples. Live sandbox: `/_kit-demo.html`.
 
 The kit has no loop of its own: you call it from `ctx.loop((dt) => …)`. Everything random takes an explicit `rng`, and `fixedStep` makes a run identical on every machine and frame rate.
 

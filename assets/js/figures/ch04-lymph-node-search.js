@@ -5,39 +5,47 @@
 // and, after a dwell, leave with the lymph by the efferent lymphatic at the hilum; a mature dendritic
 // cell that came in by an afferent lymphatic sits among them. Nothing homes: a T cell that touches the
 // dendritic cell pauses (a brief-contact ring) and leaves at the speed it came. One T cell's path is
-// drawn as its positions at equal time steps around such a contact, as far apart coming in as going
-// out. Exactly one killer T cell is the match, unmarked until it touches; then it stays (recognition
-// ring and "+"), a contact window shows its receptor fitting beside another killer's failing to fit,
-// and a strip under the node shows it dividing after a marked skip of a day or two. A column leads
-// with three numbers: the contacts made (with the rate the clock counts by), the real odds in large
-// type with the demo's beside them (rule 18), and either one dot per contact or "Now the real odds":
-// the same 100,000 contacts shared by 1, 10 or 100 dendritic cells, the waits as bars on one scale
-// (on phones that panel is a card under the stage, as on main). Labels carry names and a few working
-// words; the longer glosses live in name cards, and the odds' assumptions and closing remark in the
-// caption. Once the match is found the crowd steps back to faint, so the match leads; while it is
-// being fast-forwarded the node's context names give way. The crowd is the kit's canvas crowd(),
-// kept out of every label's slot (the audit cannot see it).
+// drawn as its positions at equal time steps around such a contact, open dots coming in and filled ones
+// going out, as far apart on both sides. Exactly one killer T cell is the match, unmarked until it
+// touches; then it docks in the nearest notch between the dendritic cell's processes, its receptor
+// closed on the peptide's knob (recognition ring and "+"), with the walk that brought it there drawn
+// behind it. A contact window shows that contact close, at molecular scale and in the hand of ch04-mhc1-pathway:
+// the head of the receptor, its six loops closed round the two residues that stand up from the peptide in the groove,
+// and beside it another killer's receptor over the same peptide, its six loops in another pattern, one of them
+// stopped by a raised residue; and a strip under the node shows the match dividing after a marked skip
+// of a day or two. A column leads with three numbers: the contacts made (with the rate the clock counts
+// by), the real odds in large type with the demo's beside them (rule 18), and either one dot per contact
+// or "Now the real odds": the same 100,000 contacts shared by 1, 10 or 100 dendritic cells, the waits as
+// bars on one scale (on phones that panel is a card under the stage). Labels carry names and a few
+// working words; the longer glosses live in name cards, and the odds' assumptions and closing remark in
+// the caption. The follicles' B cells are always faint, and once the match is found the T cells step back
+// to faint too, so the match leads; while it is being fast-forwarded the node's context names give way.
+// The crowd is the kit's canvas crowd(), kept out of every label's slot (the audit cannot see it).
 //
-// The model is the live figure's (main): the same walk, pause, dwell and exit pull; the match chosen
-// by running the seeded crowd ahead (a killer that first touches 22–40 sim s in and has not left
-// before); the clock calibrated by contacts (3,000 contacts = 1 hour for one dendritic cell, the
-// assumption the odds use; named on tap: walking and pauses run much faster than it). The walk's
-// keep-out slots are sized by fixed reference lines (`slot`) rather than by what each label shows,
-// and the tally's capacity is fixed (`rows`), so restaging a label never moves the seeded walk, the
-// match, a count or the still. Nothing starts on its own: Play runs the arrival
-// and then the search; Find the match fast-forwards the same unbiased walk; Reset draws a new crowd.
-// Reduced motion shows a still computed by running this crowd to the moment of its match, so its
-// count and clock are real. Captions are the draft's (content/drafts/04-presentation.md), shown as
-// the run reaches each phase.
+// The model: the match is chosen by running the seeded crowd ahead (a killer that first touches
+// 22–40 sim s in and has not left before, on the side the contact window is on, so that the window's
+// lines run clear of the dendritic cell; from 14 s if the crowd has none). The clock is calibrated by
+// contacts (3,000 contacts = 1 hour for one dendritic cell, the assumption the odds use; named on tap:
+// walking and pauses run much faster than it). T cells walk in the T-cell zone and the medulla by the
+// hilum, and keep out of every label's box. What is drawn is the walk's positions nudged apart (spread),
+// so that no two cells lie over one another; the walk itself never reads the nudge. Nothing starts on its
+// own: Play runs the arrival and then the search; Find the match fast-forwards the same unbiased walk;
+// Reset draws a new crowd. Reduced motion shows a still computed by running this crowd to the moment of
+// its match, so its count and clock are real. Captions are the draft's (content/drafts/04-presentation.md),
+// shown as the run reaches each phase.
 //
-// Drawn locally in the kit's grammar (kit requests): pauseRing (a brief contact), skipMark (skipped
-// time), the odds bars, and the crowd's keep-out masks.
+// The node is the kit's bean at every width; on tablets and phones it runs off both sides of the plate, so that only
+// its capsule's upper and lower edges show, the afferent lymphatic opening through the one and the efferent leaving
+// through the other. Drawn here in the kit's grammar: pauseRing (a brief contact), skipMark (skipped time), the fibre
+// network of the T-cell zone and its outline, the swelling of the afferent lymphatic in which the dendritic cell
+// waits, the odds bars, and the crowd's keep-out masks.
 import * as F from '../focus/index.js';
 import { rng, fixedStep, walk } from './shared/agents.js';
 
 const ID = 'ch04-lymph-node-search';
 const { INK, ROLE, g, el } = F;
 const TAU = Math.PI * 2;
+const KEY = 'finger';     // the match's clone key at cell scale (rule 13): the hollow in its receptors' tips, and its peptide's knob
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 const smooth = (t) => { const x = clamp(t, 0, 1); return x * x * (3 - 2 * x); };
 const fmtN = (v) => Math.round(v).toLocaleString('en-US');
@@ -61,6 +69,7 @@ const SAMPLE = 4;                 // the plan records every agent each 4 steps
 const TRAIL_EVERY = 30;           // steps between two points of the match's trail
 const FFWD = 16;
 const RINGS = 28;                 // brief-contact rings on screen at once, at most
+const OUT = { n: 16, v: 13, gap: 22 };   // T cells on their way down the efferent lymphatic: at most n, px a sim s, px apart
 const ODDS = [
   { n: 1, time: 'about 33 hours', h: REAL / PER_HOUR },
   { n: 10, time: 'about 3 hours', h: REAL / PER_HOUR / 10 },
@@ -68,37 +77,45 @@ const ODDS = [
 ];
 
 // ====================================================================== layouts (1 unit = 1 px)
-const LAYOUTS = { desktop: { w: 1152, h: 800 }, tablet: { w: 600, h: 1050 }, compact: { w: 328, h: 702 } };
+const LAYOUTS = { desktop: { w: 1152, h: 800 }, tablet: { w: 600, h: 1090 }, compact: { w: 328, h: 758 } };
 
-// Scene labels: `gloss` is what the stage shows; `slot` lists reference lines, measured and never
-// drawn, that size the label's keep-out block. The crowd keeps out of that block (so the walk does not
-// depend on the label's text) and the label sits centred in it.
+// lab: the scene's labels, whose boxes the crowd keeps out of. win: the contact window, at k px per ångström: head and
+// foot, the heights of its two strips of words; lanes, the two receptors' x; low, how far up class I (ångströms from the
+// membrane's side) the view begins; tie, where its lines meet it at first, from the contact's x (default its corners).
+// key, band: the strip's two contents.
+// node: a bean, whole, or 'cut' off by the plate's two sides; core, its T-cell zone's share of it. aff: the afferent
+// lymphatic: its valve and its arrow of flow (t along it; arrow, half its length), and where it swells (from, to; out,
+// px to each side), as a lymphatic does beyond a valve: there (at) the dendritic cell waits, drawn out along the flow
+// (long: its size that way, of its settled one). lab.dc.wait: its name's place while it waits. zone.ring: where on the T-cell
+// zone's outline (screen deg) its card stands. stop: the crowd cell shown nearest here takes the keyboard.
 function geom(name) {
   if (name === 'desktop') {
     return {
-      name, N: 400, tr: 5.6, speed: 34, mr: 9.5, panel: true,
-      node: { kind: 'bean', cx: 392, cy: 384, rx: 344, ry: 330, hilum: 22, follicles: [-128, 180, 128], fr: 0.15 },
-      dc: { x: 382, y: 360, r: 40, arms: 6, seed: 4 },
-      hev: { x: 276, y: 504, rx: 24, ry: 19 },
-      aff: { pts: [[84, -30], [112, 40], [134, 100], [156, 150]], w: 26, from: 0.86 },
-      eff: { pts: [[650, 482], [690, 524], [712, 600], [720, 700], [722, 830]], w: 30, valves: [0.3, 0.62] },
-      exit: [636, 472],
+      name, N: 400, tr: 6.4, speed: 34, mr: 14, panel: true,
+      node: { kind: 'bean', cx: 392, cy: 364, rx: 346, ry: 304, core: [0.876, 0.866], hilum: 22, follicles: [-114, -76, -40, 171, 136, 101, 67], fr: 0.15 },
+      dc: { x: 346, y: 392, r: 44, arms: 6, seed: 18 },
+      hev: { x: 298, y: 516, rx: 30, ry: 24 },
+      aff: { pts: [[60, -30], [88, 34], [114, 94], [148, 154]], w: 26, valve: 0.17, flow: 0.375, arrow: 8, from: 0.35, to: 0.97, out: 19, at: 0.655, long: 0.5 },
+      eff: { pts: [[652, 454], [692, 494], [714, 570], [722, 680], [724, 830]], w: 30, valves: [0.3, 0.62] },
+      exit: [638, 444],
       clock: [778, 28],
-      caps: { x: 336, y: 100, anchor: 'middle' },
-      zone: { x: 392, y: 640, anchor: 'middle' },
+      caps: { x: 392, y: 38, anchor: 'middle' },
+      zone: { x: 572, y: 366, anchor: 'middle', ring: 118 },
       lab: {
-        dc: { x: 482, y: 440, name: 'Dendritic cell', gloss: [], slot: ['carries peptides', 'from an infection'] },
-        aff: { x: 150, y: 28, name: 'Afferent lymphatic', gloss: [], slot: ['brought the dendritic cell'] },
-        hev: { x: 314, y: 548, name: 'High endothelial venule', gloss: ['T cells in'], slot: ['T cells enter from the blood'] },
-        eff: { x: 620, y: 596, anchor: 'end', name: 'Efferent lymphatic', gloss: ['T cells out'], slot: ['T cells leave with the lymph'] },
-        track: { x: 94, y: 268, name: 'One T cell’s path', gloss: ['equal steps in and out:', 'no pull toward the', 'dendritic cell'] },
-        match: { x: 94, y: 268, name: 'The match', gloss: ['walks at random'] },
+        dc: { x: 470, y: 470, name: 'Dendritic cell', gloss: [], wait: { x: 152, y: 70 } },
+        aff: { x: 126, y: 28, name: 'Afferent lymphatic', gloss: [] },
+        hev: { x: 344, y: 528, name: 'High endothelial venule', gloss: ['T cells in'] },
+        eff: { x: 686, y: 658, anchor: 'end', name: 'Efferent lymphatic', gloss: ['T cells out'] },
+        track: { x: 84, y: 256, name: 'One T cell’s path', gloss: ['equal steps in and out:', 'no pull toward the', 'dendritic cell'] },
+        match: { x: 84, y: 256, name: 'The match', gloss: ['walks at random'] },
       },
-      matchSlots: [{ x: 94, y: 268 }, { x: 24, y: 652 }, { x: 740, y: 62, anchor: 'end' }],
-      effTo: 0.4, affTo: 0.42,
-      trackPref: [300, 350],
-      win: { x: 440, y: 92, w: 300, h: 196, s: 5.6 },
-      strip: { x: 16, y: 726, w: 680, h: 70 },
+      matchSlots: [{ x: 84, y: 256 }, { x: 24, y: 650 }, { x: 740, y: 62, anchor: 'end' }],
+      effTo: 0.55, affTo: 0.29, stop: [236, 306],
+      trackPref: [262, 344],
+      win: { x: 414, y: 54, w: 328, h: 248, k: 1.7, lanes: [106, 246], head: 28, foot: 27, low: 47 },
+      strip: { x: 16, y: 694, w: 680, h: 106 },
+      key: { x: [28, 256, 474], y: 750, r: 12, dc: 12.5 },
+      band: { y: 747, r: 11, title: [28, 710], end: [430, 752] },
       // the column: the count (read), the odds (rare: the real ones large, the demo's beside them),
       // then the tally or the real odds (slot). rows: the tally's capacity, fixed (the plan reads it)
       col: {
@@ -106,69 +123,73 @@ function geom(name) {
         rule1: 202, rare: 232, demo: { cx: 0, cy: 78, vx: 112, vy: 78, cls: 'fk-name' }, rule2: 328,
         slot: 352, cols: 22, cell: 11, gap: 4.2, rows: 25,
       },
-      odds: { stack: true, top: 44, cell: 12, gap: 2.5, dcGap: 26, barsGap: 50, pitch: 44, barH: 20, lw: 36, tw: 134, dc1: 20, dc10: [5, 28, 6.5], dc100: [10, 10, 4.2] },
+      odds: { stack: true, top: 44, cell: 12, gap: 2.5, dcGap: 26, barsGap: 50, pitch: 44, barH: 20, lw: 36, tw: 134, dc1: 32, dc10: [5, 37, 9], dc100: 3.4 },
     };
   }
   if (name === 'tablet') {
     return {
-      name, N: 400, tr: 5, speed: 30, mr: 8.5, panel: true,
-      node: { kind: 'box', y: 62, h: 440 },
-      dc: { x: 300, y: 312, r: 34, arms: 6, seed: 4 },
-      hev: { x: 104, y: 418, rx: 22, ry: 18 },
-      aff: { pts: [[-30, 112], [24, 128], [70, 146], [100, 158]], w: 22, from: 0.9 },
-      eff: { pts: [[492, 404], [530, 416], [570, 424], [640, 430]], w: 24, valves: [0.45], blind: true },
-      exit: [494, 394],
+      name, N: 400, tr: 5.8, speed: 30, mr: 12.5, panel: true,
+      node: { kind: 'cut', cx: 300, cy: 304, rx: 900, ry: 220, core: [0.985, 0.955], hilum: 75.5 },
+      dc: { x: 250, y: 374, r: 38, arms: 6, seed: 18 },
+      hev: { x: 96, y: 436, rx: 27, ry: 21 },
+      aff: { pts: [[168, -14], [173, 14], [183, 52], [190, 95]], w: 24, valve: null, flow: 0.2, arrow: 6.5, from: 0.2, to: 0.94, out: 12, at: 0.54, long: 0.36 },
+      eff: { pts: [[482, 464], [489, 484], [505, 509], [534, 529], [572, 536], [650, 536]], w: 25, valves: [0.38] },
+      exit: [475, 448],
       clock: [16, 30],
-      caps: { x: 16, y: 52, anchor: 'start' },
+      caps: { x: 16, y: 74, anchor: 'start' },
       zone: null,
       lab: {
-        dc: { x: 392, y: 344, name: 'Dendritic cell', gloss: [], slot: ['carries peptides', 'from an infection'] },
-        aff: { x: 24, y: 88, name: 'Afferent lymphatic', gloss: [], slot: ['brought the dendritic cell'] },
-        hev: { x: 140, y: 464, name: 'High endothelial venule', gloss: ['T cells in'], slot: ['T cells enter from the blood'] },
-        eff: { x: 584, y: 466, anchor: 'end', name: 'Efferent lymphatic', gloss: ['T cells out'], slot: ['T cells leave with the lymph'] },
-        track: { x: 40, y: 222, name: 'One T cell’s path', gloss: ['equal steps in and out:', 'no pull toward it'] },
-        match: { x: 40, y: 222, name: 'The match', gloss: ['it walks at random'] },
+        dc: { x: 372, y: 394, name: 'Dendritic cell', gloss: [], wait: { x: 226, y: 58 } },
+        aff: { x: 226, y: 28, name: 'Afferent lymphatic', gloss: [] },
+        hev: { x: 134, y: 476, name: 'High endothelial venule', gloss: ['T cells in'] },
+        eff: { x: 468, y: 522, anchor: 'end', name: 'Efferent lymphatic', gloss: ['T cells out'] },
+        track: { x: 24, y: 236, name: 'One T cell’s path', gloss: ['equal steps in and out:', 'no pull toward it'] },
+        match: { x: 24, y: 236, name: 'The match', gloss: ['it walks at random'] },
       },
-      matchSlots: [{ x: 40, y: 222 }],
-      effTo: 0.5, affTo: 0.7,
-      trackPref: [250, 300],
-      win: { x: 300, y: 72, w: 284, h: 160, s: 4.4 },
-      strip: { x: 16, y: 508, w: 568, h: 70 },
+      matchSlots: [{ x: 24, y: 236 }],
+      effTo: 0.3, affTo: 0.3, stop: [180, 322],
+      trackPref: [190, 322],
+      win: { x: 280, y: 92, w: 306, h: 214, k: 1.5, lanes: [101, 230], head: 26, foot: 25, low: 48 },
+      strip: { x: 16, y: 548, w: 568, h: 78 },
+      key: { x: [16, 206, 402], y: 587, r: 9, dc: 10 },
+      band: { y: 592, r: 9, title: [16, 562], end: [350, 589] },
       col: {
-        x: 16, w: 568, read: 610, mx: 330, mChars: 34, rate: { x: 150, y: 26, lines: ['about 3,000 an hour', 'per dendritic cell'] },
-        rule1: 676, rare: 702, demo: { cx: 330, cy: 0, vx: 330, vy: 44, cls: 'fk-head' }, rule2: 766,
-        slot: 784, cols: 34, cell: 10, gap: 4.4, rows: 16,
+        x: 16, w: 568, read: 658, mx: 330, mChars: 34, rate: { x: 150, y: 26, lines: ['about 3,000 an hour', 'per dendritic cell'] },
+        rule1: 726, rare: 754, demo: { cx: 330, cy: 0, vx: 330, vy: 44, cls: 'fk-head' }, rule2: 820,
+        slot: 840, cols: 34, cell: 10, gap: 3.6, rows: 16,
       },
-      odds: { stack: false, top: 40, cell: 9, gap: 2, dcGap: 24, barsGap: 40, pitch: 30, barH: 14, lw: 34, tw: 134, dc1: 11, dc10: [5, 19, 5], dc100: [13, 8.4, 3.5] },
+      odds: { stack: false, top: 40, cell: 9, gap: 2, dcGap: 24, barsGap: 40, pitch: 30, barH: 14, lw: 34, tw: 134, dc1: 20, dc10: [5, 24, 6], dc100: 2.7 },
     };
   }
   return {
-    name, N: 150, tr: 4.3, speed: 24, mr: 7.6, panel: false,
-    node: { kind: 'box', y: 62, h: 322 },
-    dc: { x: 160, y: 270, r: 24, arms: 6, seed: 4 },
-    hev: { x: 44, y: 340, rx: 17, ry: 14 },
-    aff: { pts: [[-30, 96], [16, 110], [52, 124], [72, 132]], w: 20, from: 0.9 },
-    eff: { pts: [[262, 344], [292, 352], [322, 356], [380, 360]], w: 22, valves: [0.4], blind: true },
-    exit: [264, 336],
+    name, N: 150, tr: 5.6, speed: 24, mr: 11.5, panel: false,
+    node: { kind: 'cut', cx: 164, cy: 253, rx: 400, ry: 161, core: [0.98, 0.945], hilum: 76 },
+    dc: { x: 122, y: 331, r: 27, arms: 6, seed: 15 },
+    hev: { x: 38, y: 347, rx: 21, ry: 17 },
+    aff: { pts: [[137, -12], [141, 16], [147, 58], [152, 102]], w: 20, valve: null, flow: 0.2, arrow: 6, from: 0.18, to: 0.94, out: 13, at: 0.54, long: 0.54 },
+    eff: { pts: [[240, 366], [246, 384], [260, 405], [282, 421], [312, 427], [352, 427]], w: 21, valves: [0.42] },
+    exit: [235, 350],
     clock: [12, 30],
-    caps: { x: 12, y: 52, anchor: 'start' },
+    caps: { x: 12, y: 80, anchor: 'start' },
     zone: null,
     lab: {
-      dc: { x: 316, y: 252, anchor: 'end', name: 'Dendritic cell', gloss: [] },
-      aff: { x: 92, y: 132, name: 'Afferent lymphatic', gloss: [] },
-      hev: { x: 68, y: 374, name: 'High endothelial venule', gloss: [] },
-      eff: { x: 316, y: 322, anchor: 'end', name: 'Efferent lymphatic', gloss: [] },
-      track: { x: 12, y: 190, name: 'One T cell’s path', gloss: ['same steps in and out'] },
-      match: { x: 12, y: 190, name: 'The match', gloss: ['walks at random'] },
+      dc: { x: 318, y: 314, anchor: 'end', name: 'Dendritic cell', gloss: [], wait: { x: 110, y: 56 } },
+      aff: { x: 184, y: 80, name: 'Afferent lymphatic', gloss: [] },
+      hev: { x: 12, y: 390, name: 'High endothelial venule', gloss: [] },
+      eff: { x: 226, y: 431, anchor: 'end', name: 'Efferent lymphatic', gloss: [] },
+      track: { x: 12, y: 220, name: 'One T cell’s path', gloss: ['same steps in and out'] },
+      match: { x: 12, y: 220, name: 'The match', gloss: ['walks at random'] },
     },
-    matchSlots: [{ x: 12, y: 190 }],
-    effTo: 0.3, affTo: 0.75,
-    trackPref: [110, 250],
-    win: { x: 14, y: 70, w: 300, h: 142, s: 3.8 },
-    strip: { x: 0, y: 388, w: 328, h: 72 },
+    matchSlots: [{ x: 12, y: 220 }],
+    effTo: 0.34, affTo: 0.79, stop: [240, 292],
+    trackPref: [110, 280],
+    win: { x: 12, y: 93, w: 304, h: 170, k: 1.25, lanes: [93, 230], head: 21, foot: 21, low: 49, tie: [-20, 62] },
+    strip: { x: 0, y: 444, w: 328, h: 72 },
+    key: { x: [12, 113, 215], y: 458, r: 7, dc: 7.4 },
+    band: { y: 481, r: 6.7, title: [12, 459], end: [316, 459] },
     col: {
-      x: 12, w: 304, read: 484, mx: 132, mChars: 22, rate: { x: 0, y: 68, lines: ['about 3,000 an hour', 'per dendritic cell'] },
-      rule1: 584, rare: 608, demo: { cx: 0, cy: 80, vx: 112, vy: 80, cls: 'fk-name' },
+      x: 12, w: 304, read: 540, mx: 132, mChars: 22, rate: { x: 0, y: 68, lines: ['about 3,000 an hour', 'per dendritic cell'] },
+      rule1: 640, rare: 664, demo: { cx: 0, cy: 80, vx: 112, vy: 80, cls: 'fk-name' },
     },
   };
 }
@@ -209,6 +230,7 @@ const TXT = {
   eight: ['8 shown · real: thousands', 'within days'],
   // the second channel is another killer (CD8 on MHC class I, as drawn): helpers read class II
   win: [['The match', 'receptor fits peptide'], ['Another killer', 'no match: it lets go']],
+  winParts: ['receptor', 'peptide'],
 };
 const NAMES = {
   dc: ['Dendritic cell', 'Mature: it took up an infection’s proteins in the tissue and shows their peptides on MHC molecules.'],
@@ -221,14 +243,14 @@ const NAMES = {
   cd8: ['Naive killer T cell', 'Has never met its peptide. About 1 in 3 of the T cells here.'],
   match: ['The match', 'A naive killer T cell whose receptor fits one particular peptide the dendritic cell shows.'],
   held: ['The match, held', 'Its receptor fits, so it stays on the dendritic cell for about half a day, then lets go and divides.'],
-  track: ['One T cell’s path', 'Its positions at equal time steps: as far apart coming in as going out.'],
+  track: ['One T cell’s path', 'Its positions at equal time steps, as far apart coming in (open dots) as going out (filled).'],
   trail: ['The match’s path so far', 'A random walk, like every other T cell’s.'],
-  tcr: ['T-cell receptor of the match', 'Its key fits the key of the peptide held in MHC class I.', 'The match’s receptor'],
-  tcrX: ['Another killer T cell’s receptor', 'Its key differs from the peptide’s, so it does not fit and the contact lets go. Helper T cells read MHC class II instead, with CD4.', 'Another killer’s receptor'],
+  tcr: ['T-cell receptor of the match', 'Its six loops (orange) follow the peptide’s outline and close round its two raised parts.', 'The match’s receptor'],
+  tcrX: ['Another killer T cell’s receptor', 'One of its six loops runs into a raised part of the peptide, the rest stop short, and it lets go. Helper T cells read MHC class II instead, with CD4.', 'Another killer’s receptor'],
+  pep: ['Peptide', 'A piece of a protein from the infection. Two of its amino acids stand up out of the groove.', 'Peptide in the groove'],
   mhc: ['MHC class I', 'Holds a peptide from the infection in its groove.'],
-  cd8m: ['CD8', 'The killer T cell’s co-receptor: binds the side of MHC class I.'],
   copy: ['Copies of the match', 'About half a day after attaching it lets go; on the second day it starts dividing. 8 shown, thousands within days.'],
-  clock: ['Clock', 'Counted from contacts: 3,000 contacts = 1 hour for one dendritic cell. Walking and pauses run much faster than this clock.'],
+  clock: ['Clock', 'Counted from contacts: 3,000 contacts = 1 hour for one dendritic cell, a rate based on imaging in mice. Walking and pauses run much faster than this clock.'],
   tally: ['One dot per contact', 'Every contact so far; only the match held.'],
   tiles: ['100,000 contacts', 'What it takes, on average, to meet a 1-in-100,000 T cell; the deep tiles are one dendritic cell’s share.'],
   body: ['In your body', 'Roughly 1 matching T cell in 100,000 (range about 1 in 10,000 to 1 in a million).'],
@@ -241,24 +263,119 @@ const NAMES = {
 // ====================================================================== local parts (kit grammar)
 /** a brief, non-recognizing contact: a hairline ring in the lead ink, no chip (crowd glyph too) */
 function pauseRing(p, { x = 0, y = 0, r = 9 } = {}) {
-  el('path', { d: F.circleD(x, y, r), fill: 'none', stroke: INK.lead, 'stroke-width': 1.2 }, p);
+  el('path', { d: F.circleD(x, y, r), fill: 'none', stroke: INK.lead, 'stroke-width': 1.1 }, p);
   return { grp: p, r: r + 1 };
 }
 /** an arrow from (x0, y) to (x1, y), broken by two slanted strokes: skipped time */
 function skipMark(p, { x0, x1, y }) {
   const grp = g(p);
   const m = (x0 + x1) / 2;
-  el('line', { x1: x0, y1: y, x2: m - 6, y2: y, stroke: INK.lead, 'stroke-width': 1.2 }, grp);
-  F.arrow(grp, [[m + 6, y], [x1, y]]);
-  for (const dx of [-4, 3]) el('line', { x1: m + dx - 2.5, y1: y + 6, x2: m + dx + 2.5, y2: y - 6, stroke: INK.type2, 'stroke-width': 1.4 }, grp);
+  el('line', { x1: x0, y1: y, x2: m - 6, y2: y, stroke: INK.lead, 'stroke-width': 1.2, 'stroke-linecap': 'round' }, grp);
+  F.arrow(grp, [[m + 6, y], [x1, y]], { w: 1.2 });
+  for (const dx of [-4, 3]) el('path', { d: `M${F.fx(m + dx - 2.5)},${F.fx(y + 6)}Q${F.fx(m + dx + 0.6)},${F.fx(y + 1)} ${F.fx(m + dx + 2.5)},${F.fx(y - 6)}`, fill: 'none', stroke: INK.type2, 'stroke-width': 1.4, 'stroke-linecap': 'round' }, grp);
   return grp;
 }
+/** the match, crawling: a naive killer with its receptors, each tip cut to its clone's key */
+function matchCell(p, { x = 0, y = 0, r }) {
+  const pins = g(p), t = F.tCell(p, { x, y, r, kind: 'cd8', state: 'naive', emph: 'subject', seed: 2 });
+  for (const deg of [-78, 12, 118, 208]) { const [px, py, n] = t.edge(deg, -0.3); F.clonePin(pins, { x: px, y: py, ang: n, len: r * 0.16, r: r * 0.2, shape: KEY }); }
+  return t;
+}
+// The contact of the contact window, in ångströms in class I's own frame (y decreases upward; the groove's rim is at -80).
+// PEP: the peptide's beads in the groove, [x, y, r], and the two residues that stand up from them, [x, y, rx, ry].
+// LOOPS: a receptor's six loops, [x at the root, x at the tip, y of the tip, width at the root, width near the tip, bow].
+// The match's follow the beads: long ones down to the low residues, a short one over each raised residue. The other
+// killer's have the long ones where the raised residues are. HEAD: the receptor's traced domains, moved here.
+const PEP = {
+  row: [[-19.4, -75, 4.1], [-11.4, -77, 4.2], [-3.3, -76.4, 4.3], [4.6, -76.6, 4.2], [12.4, -77, 4.2], [20, -75, 4.1]],
+  up: [[-11.3, -86.8, 5.2, 7.4], [12.3, -83.8, 5, 5.4]],
+};
+const LOOPS = {
+  match: [[-16.8, -20.8, -79.4, 7.6, 8.2, -1.2], [-10.8, -11.6, -92.2, 9.4, 9.2, 0.4], [-4, -3.4, -79.2, 7.8, 8.2, 0.6], [4, 4.5, -79.4, 8.2, 7.8, -0.5], [11.4, 12.3, -87.2, 9.4, 9.2, -0.4], [17.4, 21, -79.2, 7.4, 8.2, 1.2]],
+  other: [[-17.5, -21, -92.5, 7, 7.2, -0.6], [-11, -11.6, -80.6, 8, 7.8, 0.6], [-3.8, -3.6, -95, 7.4, 7.2, 0.3], [4, 3.8, -93.5, 7.4, 7.2, -0.3], [11.6, 12.8, -81.6, 8, 7.8, -0.6], [18, 21.4, -91.5, 7, 7.2, 0.6]],
+};
+const HEAD = { dx: 0.6, dy: -183, root: -108 };
+const PT = F.PAINT, painted = (parts, k, id, emph, more) => PT.paintParts(parts, { k, emph, level: 'M', paint: PT.paintFor(k), id: `lns/${id}`, ...more });
+/** the peptide's string of beads, its two raised residues over it */
+function peptideBeads(p, k) {
+  const bead = ([x, y, r, ry], i) => F.I.toD(ry ? F.I.ellipse(x, y, r, ry, 4, 8) : F.I.ellipse(x, y, r * (1.03 - 0.05 * (i % 3)), r * (0.95 + 0.04 * ((i * 2) % 3)), i * 47, 8), 2);
+  const beads = (id, list) => PT.hand(id, 'pep', list.map(([q, i]) => bead(q, i)).join(''), { depth: 2.2, tag: 'bead', glint: true, unit: 8 });
+  const row = PEP.row.map((q, i) => [q, i]), c = F.MOL.pep;
+  p.innerHTML = `<path d="${F.I.toD(F.I.spline(PEP.row, false, 0.5), 1)}" fill="none" stroke="${F.mix(c.deep, c.core, 0.4)}" stroke-width="2.4"/>`
+    + painted([beads('odd', row.filter(([, i]) => i % 2)), beads('even', row.filter(([, i]) => i % 2 === 0)), beads('up', PEP.up.map((q, i) => [q, i]))], k, 'pep', 'subject', { node: p, sw: 1.05 });
+}
+/** the head of a T-cell receptor, as F.tcr() draws it: its domains over the roots of one clone's six loops */
+function receptorHead(p, k, clone, emph) {
+  const loops = LOOPS[clone].map(([x0, x1, y1, w0, w1, bow], i) => {
+    const y0 = HEAD.root, l = y1 - y0, h = Math.min(w1, l) / 2, A = [], B = [];
+    for (const u of [0, 0.3, 0.6, 1 - h / l]) {
+      const x = x0 + (x1 - x0) * u + bow * 1.2 * Math.sin(Math.PI * u), w = (w0 + (w1 - w0) * u - 0.9 * Math.sin(Math.PI * u)) / 2;
+      A.push([x - w, y0 + l * u]); B.unshift([x + w, y0 + l * u]);
+    }
+    return PT.hand(`${clone}${i}`, 'cdr', PT.lump([...A, ...[[-0.36, -0.3], [0, 0], [0.36, -0.3]].map(([a, b]) => [x1 + a * w1, y1 + b * h]), ...B]), { at: [x0, y0], depth: 1.8, tag: 'cdr' });
+  });
+  const T = PT.libMol('tcr', { turned: false }), domains = PT.partsOf(T, ['Vb', 'Ca', 'Cb', 'Va']).map((q) => PT.movePart(q, HEAD.dx, HEAD.dy));
+  p.innerHTML = painted(loops, k, 'loops', emph === 'subject' ? emph : 0.85, { node: p }) + painted(domains, k, 'head', emph, { node: p });
+}
+/** the reticular network of a zone (its outline, as points), as far as the plate's two sides: fine fibres tied into
+ *  meshes, left out where skip(x, y) */
+function fibres(p, zone, [left, right], skip) {
+  const xs = zone.map((q) => q[0]), ys = zone.map((q) => q[1]), x0 = Math.max(left, Math.min(...xs)), y0 = Math.min(...ys), x1 = Math.min(right, Math.max(...xs)), y1 = Math.max(...ys);
+  const R = F.rng(11), pitch = 46, cols = Math.ceil((x1 - x0) / pitch), rows = Math.ceil((y1 - y0) / pitch), ink = F.mix(F.GROUND.zone, F.cellSet('lymph').cyt.core, 0.24);
+  const at = Array.from({ length: (rows + 1) * (cols + 1) }, (_, k) => [x0 + ((k % (cols + 1)) + (R() - 0.5) * 0.7) * pitch, y0 + (Math.floor(k / (cols + 1)) + (R() - 0.5) * 0.7) * pitch]);
+  const id = F.uid(p, 'lnsz');
+  el('path', { d: F.polyD(zone, true) }, el('clipPath', { id }, p));
+  const net = g(p, { 'clip-path': `url(#${id})` });
+  let d = '', knots = '';
+  const tie = (a, b) => {
+    const bow = (R() - 0.5) * 0.3, mx = (a[0] + b[0]) / 2 - (b[1] - a[1]) * bow, my = (a[1] + b[1]) / 2 + (b[0] - a[0]) * bow;
+    for (const u of [0, 0.25, 0.5, 0.75, 1]) if (skip(a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u)) return;
+    d += `M${F.fx(a[0])},${F.fx(a[1])}Q${F.fx(mx)},${F.fx(my)} ${F.fx(b[0])},${F.fx(b[1])}`;
+  };
+  for (let j = 0; j <= rows; j++) for (let i = 0; i <= cols; i++) {
+    const a = at[j * (cols + 1) + i];
+    if (i < cols && R() < 0.86) tie(a, at[j * (cols + 1) + i + 1]);
+    if (j < rows && R() < 0.86) tie(a, at[(j + 1) * (cols + 1) + i]);
+    if (i < cols && j < rows && R() < 0.25) tie(a, at[(j + 1) * (cols + 1) + i + 1]);
+    if (!skip(...a)) knots += F.circleD(a[0], a[1], 1.2 + R() * 0.8);
+  }
+  el('path', { d, fill: 'none', stroke: ink, 'stroke-width': 0.85, 'stroke-linecap': 'round' }, net);
+  el('path', { d: knots, fill: ink }, net);
+}
+/** a lymphatic's valves in a firmer line than the kit's, to be found at a small size: its leaves in the wall's own tan */
+function firmValves(v) {
+  if (v.leaves) for (const [k, q] of Object.entries({ fill: F.mix(v.paint.wall, v.paint.lumen, 0.12), stroke: F.mix(v.paint.ink, v.paint.line, 0.35), 'stroke-width': 1.1 })) v.leaves.setAttribute(k, q);
+  return v;
+}
+/** the notch between a dendritic cell's processes nearest a direction, deg */
+const notch = (dc, deg) => dc.at.notches.reduce((a, b) => (apart(b, deg) < apart(a, deg) ? b : a));
+/** a contact's dot in the tally: a T cell's pale blue */
+const DOT = F.tone('cd4');
 const simClock = (contacts) => {
   const min = (contacts / PER_HOUR) * 60;
+  if (min < 1) return `${Math.round(min * 60)} s`;
   if (min < 60) return `${Math.floor(min)} min`;
   const h = Math.floor(min / 60), m = Math.floor(min - h * 60);
   return `${h} h ${String(m).padStart(2, '0')} min`;
 };
+/** how far a point lies from a line [x0, y0, x1, y1] */
+const toSeg = ([x, y], [x0, y0, x1, y1]) => { const ex = x1 - x0, ey = y1 - y0, u = clamp(((x - x0) * ex + (y - y0) * ey) / (ex * ex + ey * ey || 1), 0, 1); return Math.hypot(x - x0 - ex * u, y - y0 - ey * u); };
+/** a polyline as path data, without what lies under a window { x, y, w, h } */
+function lineOutside(P, W) {
+  if (!W) return F.polyD(P);
+  const under = ([x, y]) => x > W.x + 1 && x < W.x + W.w - 1 && y > W.y + 1 && y < W.y + W.h - 1;
+  let d = '', pen = false;
+  for (let i = 1; i < P.length; i++) {
+    const [a, b] = [P[i - 1], P[i]], n = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 2));
+    for (let k = i === 1 ? 0 : 1; k <= n; k++) {
+      const q = [a[0] + ((b[0] - a[0]) * k) / n, a[1] + ((b[1] - a[1]) * k) / n];
+      if (under(q)) pen = false; else { d += `${pen ? 'L' : 'M'}${F.fx(q[0])},${F.fx(q[1])}`; pen = true; }
+    }
+  }
+  return d;
+}
+/** the angle between two directions, deg */
+const apart = (a, b) => Math.abs(((((a - b) % 360) + 540) % 360) - 180);
 const boxHit = (a, b) => a.x0 < b.x1 && a.x1 > b.x0 && a.y0 < b.y1 && a.y1 > b.y0;
 
 // ====================================================================== page chrome (HTML)
@@ -274,9 +391,10 @@ const CSS = `
 [data-figure="${ID}"] .lns-speed[open] > summary { padding-bottom: 0.4rem; }
 [data-figure="${ID}"] .lns-oddsctl { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; }
 [data-figure="${ID}"] .lns-hide { display: none !important; }
-[data-figure="${ID}"] .lns-carded .lns-labels, [data-figure="${ID}"] .lns-carded .lns-winlabs { opacity: 0; }
 [data-figure="${ID}"] .lns-ctxlab { transition: opacity 300ms ease; }
 [data-figure="${ID}"] .lns-quiet .lns-ctxlab { opacity: 0; }
+[data-figure="${ID}"] .lns-dclab { transition: opacity 250ms ease, visibility 250ms; }
+[data-figure="${ID}"] .lns-dclab.is-off { opacity: 0; visibility: hidden; }
 [data-figure="${ID}"] .lns-card { display: grid; gap: 0.75rem; font: 400 15px/1.5 var(--font-ui); color: var(--ink-2); }
 [data-figure="${ID}"] .lns-card p { margin: 0; }
 [data-figure="${ID}"] .lns-card .lns-tag { justify-self: start; font: 650 11px/1 var(--font-ui); letter-spacing: var(--tracking-caps); text-transform: uppercase; color: var(--ink-3);
@@ -295,7 +413,7 @@ const CSS = `
 @container fig (max-width: 599.98px) {
   [data-figure="${ID}"] .fig__controls .btn, [data-figure="${ID}"] .fig__controls .segmented__opt, [data-figure="${ID}"] .lns-card .segmented__opt { min-height: 44px; }
 }
-@media (prefers-reduced-motion: reduce) { [data-figure="${ID}"] .lns-phases li, [data-figure="${ID}"] .lns-ctxlab { transition: none; } }
+@media (prefers-reduced-motion: reduce) { [data-figure="${ID}"] .lns-phases li, [data-figure="${ID}"] .lns-ctxlab, [data-figure="${ID}"] .lns-dclab { transition: none; } }
 `;
 
 // ====================================================================== the figure
@@ -326,7 +444,7 @@ export default async function mount(fig, ctx) {
   // ---------------------------------------------------------------- state
   let E = null;              // what draw() made for the current layout
   let G = null;              // its geometry
-  let cr = null, crLay = null;
+  let cr = null, crLay = null, bound = null;
   let run = null;            // the current run (sim + plan)
   // one tracker for the figure's lifetime: the runtime pauses and resumes the current match timeline
   ctx.track({ pause() { run?.matchTl?.pause(); }, resume() { run?.matchTl?.resume(); }, stop() { run?.matchTl?.kill(); } });
@@ -338,20 +456,75 @@ export default async function mount(fig, ctx) {
   let playBtn = null, findBtn = null, oddsCtl = null, seg = null, closeBtn = null, reopenBtn = null;
   let card = null, cardSeg = null, cardParts = null;
   const names = F.namer(ctx, {        // cards at the kit's widths (38 characters a line; 30 on phones)
-    order: () => (run?.found ? ['lns-held', 'lns-tcr', 'lns-tcrX', 'lns-dc', 'crowd:cd8', 'crowd:cd4']
+    minHit: ctx.stage.clientWidth < 900 ? 40 : 24,     // (a fingertip, on phone and tablet)
+    order: () => (run?.found ? ['lns-held', 'lns-tcr', 'lns-tcrX', 'lns-pep', 'lns-dc', 'crowd:cd8', 'crowd:cd4']
       : run?.revealed ? ['lns-match', 'lns-trail', 'lns-dc', 'crowd:cd8', 'crowd:cd4']
         : ['lns-dc', 'crowd:cd4', 'crowd:cd8', 'lns-track', 'lns-hev', 'lns-eff', 'lns-aff']),
-    onChange: (rec) => E?.root.classList.toggle('lns-carded', !!rec),
+    // a card of the scene stays off the strip, the column, the dendritic cell (unless it is that cell's own) and, once
+    // the match is found, the contact window; the clock's off the count beside it
+    keepOut: (rec) => {
+      if (!G || !E?.dcBox) return [];
+      const k = rec.kind.replace(/^lns-/, ''), W = G.win, S = G.strip, C = G.col, cmp = G.name === 'compact';
+      if (/^(tcr|mhc|pep|body|demo|tally|tiles|key)/.test(k)) return [];
+      // (only its titles lie in the window's first rows)
+      if (k === 'clock') return cmp ? (run?.found ? [[W.x, W.y, W.w, W.h]] : []) : [[C.x, C.read - 12, C.w, C.rule1 - C.read], ...(run?.found ? [[W.x, W.y + W.head, W.w, W.h]] : [])];
+      const [x0, y0, x1, y1] = E.dcBox, H = [G.hev.x - G.hev.rx - 4, G.hev.y - G.hev.ry - 4, 2 * G.hev.rx + 8, 2 * G.hev.ry + 8];
+      return [
+        [C.x, C.read - 14, C.w, E.L.h],
+        ...(k === 'copy' ? [] : [[S.x, S.y + (cmp ? 0 : 6), S.w, S.h]]),
+        ...(run?.found ? [[W.x, W.y, W.w, W.h]] : []),
+        // (the dendritic cell's own: off the venule and its name, and off the side the match and the window's lines are on)
+        ...(k === 'dc' ? [E.labHev.box, E.labDC.box, ...(run?.found && !cmp ? [[x1, W.y, W.x + W.w - x1, y1 - W.y]] : [])] : [[x0, y0, x1 - x0, y1 - y0]]),
+        ...(k === 'zone' || k === 'dc' ? [H] : []),
+      ];
+    },
+    onChange: (rec) => { if (rec) finishCard(rec); },
   });
+  /** what the namer's card leaves to the figure. The T-cell zone is ringed by its own outline and the eight copies by a
+   *  frame. On phones, once the match is found, a card of the scene stands on the ground the dendritic cell leaves free
+   *  between the window and the strip: right of it, over its name, or, low and wide, under it (the venule's). */
+  function finishCard(rec) {
+    const layer = E.root.querySelector('.fk-card'), plate = layer?.querySelector('.fk-card-plate'), ring = layer?.querySelector(':scope > circle');
+    if (!plate) return;
+    let [x, y, w, h] = ['x', 'y', 'width', 'height'].map((q) => Number(plate.getAttribute(q)));
+    const k = rec.kind.replace(/^lns-/, ''), W = G.win, low = W.y + W.h, small = G.name === 'compact' && run?.found;
+    const lead = (to, r = 0) => {   // from the card's edge to a ring of radius r round `to`
+      layer.querySelector('.fk-lead')?.remove();
+      const q = [clamp(to[0], x, x + w), clamp(to[1], y, y + h)], d = Math.hypot(q[0] - to[0], q[1] - to[1]);
+      if (d > r + 4) el('path', { d: F.polyD([q, [to[0] + ((q[0] - to[0]) / d) * r, to[1] + ((q[1] - to[1]) / d) * r]]), class: 'fk-lead' }, layer);
+    };
+    if (k === 'zone') { ring?.replaceWith(zoneOutline()); lead(rec.at()); }
+    if (small && (k === 'clock' || (ring && /^(dc|held|copy|hev|eff)$/.test(k)))) {
+      const [cx, cy, r] = k === 'clock' ? [0, 0, 0] : ['cx', 'cy', 'r'].map((q) => Number(ring.getAttribute(q))), x1 = E.L.w - 6 - w, last = G.strip.y - 3 - h;
+      const y1 = k === 'hev' ? last : k === 'copy' ? Math.min(last, E.labDC.box.y0 - 1) : clamp(k === 'eff' ? cy - r - 3 - h : cy - h / 2, low + 4, last);
+      const text = plate.nextElementSibling, [tx, ty] = text.getAttribute('transform').match(/-?[\d.]+/g).map(Number);
+      text.setAttribute('transform', `translate(${F.fx(tx + x1 - x)},${F.fx(ty + y1 - y)})`);
+      [x, y] = [x1, y1];
+      plate.setAttribute('x', F.fx(x)); plate.setAttribute('y', F.fx(y));
+      if (k === 'copy' || k === 'clock') layer.querySelector('.fk-lead')?.remove(); else lead([cx, cy], r);     // (the copies' card stands over them)
+    }
+    if (k === 'copy' && ring) {     // framed close, clear of the plate's edge and of the line above
+      const B = [...E.bandG.querySelector('.lns-copy').children].filter((q) => !q.matches('.fk-hitpad')).map((q) => q.getBBox()).filter((b) => b.width);
+      const x0 = Math.min(...B.map((b) => b.x)), y0 = Math.min(...B.map((b) => b.y)), x1 = Math.max(...B.map((b) => b.x + b.width)), y1 = Math.max(...B.map((b) => b.y + b.height)), m = 3;
+      ring.replaceWith(el('path', { d: F.rrect((x0 + x1) / 2, (y0 + y1) / 2, x1 - x0 + 2 * m, y1 - y0 + 2 * m, 6), fill: 'none', stroke: INK.type, 'stroke-width': 1.5 }));
+    }
+  }
+  // on phones a card shares the ground under the contact window with the dendritic cell: its lines are shorter there.
+  // (the namer reads a gloss once to draw it, before the card has any text, and once to speak it, whole)
+  const fitGloss = (gl, n = 21, phone = false) => () => {
+    const w = !phone || (G?.name === 'compact' && run?.found) ? n : 0;
+    return !w || E?.root.querySelector('.fk-card text') ? gl : F.wrap(gl, w);
+  };
+  const CARD_CHARS = { dc: 21, held: 24, copy: 24, eff: 22, hev: 50 };
   // on phones a shorter name where one is given: a wide card finds no place beside a part near the
   // top, and the namer's fallback then puts it under the stage tags (kit request)
   const nameOf = (key, fill, extra = {}) => {
     const [nm, gl, short] = NAMES[key];
-    return { kind: `lns-${key}`, fill, name: G?.name === 'compact' && short ? short : nm, gloss: gl, ...extra };
+    return { kind: `lns-${key}`, fill, name: G?.name === 'compact' && short ? short : nm, gloss: CARD_CHARS[key] ? fitGloss(gl, CARD_CHARS[key], true) : gl, ...extra };
   };
 
   // ================================================================ masks: where a T cell may walk, and the contact
-  /** walk: inside the node, off the follicles, the venule, the vessels and every label box (plus a
+  /** walk: the T-cell zone and the medulla, off the follicles, the venule, the vessels and every label box (plus a
    *  margin); body: the dendritic cell (walkers bounce off it); touch: its outline widened by a T-cell
    *  radius (a contact) */
   function buildMasks(e) {
@@ -359,29 +532,44 @@ export default async function mount(fig, ctx) {
     const oc = document.createElement('canvas');
     oc.width = W; oc.height = H;
     const q = oc.getContext('2d', { willReadFrequently: true });
-    const read = () => { const d = q.getImageData(0, 0, W, H).data; const m = new Uint8Array(W * H); for (let i = 0; i < W * H; i++) m[i] = d[i * 4 + 3] > 100 ? 1 : 0; return m; };
+// the canvas as a mask, read only within a box
+    const read = (bx = 0, by = 0, bw = W, bh = H) => {
+      const x0 = Math.max(0, Math.floor(bx)), y0 = Math.max(0, Math.floor(by)), w = Math.min(W, Math.ceil(bx + bw)) - x0, h = Math.min(H, Math.ceil(by + bh)) - y0;
+      const d = q.getImageData(x0, y0, w, h).data, m = new Uint8Array(W * H);
+      for (let j = 0; j < h; j++) for (let i = 0, k = (y0 + j) * W + x0, o = j * w * 4 + 3; i < w; i++, k++, o += 4) if (d[o] > 100) m[k] = 1;
+      return m;
+    };
     const poly = (pts) => { q.beginPath(); pts.forEach(([x, y], i) => (i ? q.lineTo(x, y) : q.moveTo(x, y))); q.closePath(); };
     const line = (pts) => { q.beginPath(); pts.forEach(([x, y], i) => (i ? q.lineTo(x, y) : q.moveTo(x, y))); };
     const tr = G.tr;
     q.clearRect(0, 0, W, H);
     q.fillStyle = '#000'; q.strokeStyle = '#000';
-    poly(e.nodePoly); q.fill();
+    q.lineWidth = 24; q.lineJoin = 'round'; q.lineCap = 'round';
+    poly(e.walkZone); q.fill();
+    q.stroke();   // the T-cell zone, its edge a little blurred, and the medulla
+    q.beginPath(); q.arc(e.medulla.x, e.medulla.y, e.medulla.r * 1.2, 0, TAU); q.fill();
+    q.globalCompositeOperation = 'destination-in'; poly(e.nodePoly); q.fill();
     q.globalCompositeOperation = 'destination-out';
-    q.lineWidth = 2 * (tr + 3); q.lineJoin = 'round'; q.lineCap = 'round';
-    if (G.node.kind === 'bean') { poly(e.nodePoly); q.stroke(); }
-    else { q.fillRect(-20, G.node.y - 20, W + 40, 20 + tr + 3); q.fillRect(-20, G.node.y + G.node.h - tr - 3, W + 40, 40); }
+    q.lineWidth = 2 * (tr + (G.node.kind === 'cut' ? 6 : 3));
+    poly(e.nodePoly); q.stroke();
     for (const f of e.follicles) { q.beginPath(); q.arc(f.x, f.y, f.r + tr + 1, 0, TAU); q.fill(); }
     q.beginPath(); q.ellipse(G.hev.x, G.hev.y, G.hev.rx + tr + 2, G.hev.ry + tr + 2, 0, 0, TAU); q.fill();
     for (const c of [e.affC, e.effC]) { q.lineWidth = (c === e.affC ? G.aff.w : G.eff.w) + 2 * tr + 3; line(c.pts); q.stroke(); }
-    const m = tr + 4;
-    for (const b of e.keep) q.fillRect(b.x0 - m, b.y0 - m, b.x1 - b.x0 + 2 * m, b.y1 - b.y0 + 2 * m);
+    // a label's box and a margin; no sliver is left between it and the plate's edge
+    const m = tr + 3;
+    for (const b of e.keep) {
+      const x0 = b.x0 < 4 * tr ? -20 : b.x0 - m, x1 = W - b.x1 < 4 * tr ? W + 20 : b.x1 + m;
+      q.fillRect(x0, b.y0 - m, x1 - x0, b.y1 - b.y0 + 2 * m);
+    }
     q.globalCompositeOperation = 'source-over';
-    e.walk = read();
+    const N = e.nodeBox;
+    e.walk = read(N.x0, N.y0, N.x1 - N.x0, N.y1 - N.y0);
     q.clearRect(0, 0, W, H);
     poly(e.dcPoly); q.fill();
-    e.body = read();
+    const D = G.dc, R = D.r * 2 + 2 * tr + 6, box = [D.x - R, D.y - R, 2 * R, 2 * R];
+    e.body = read(...box);
     q.lineWidth = 2 * (tr + 1); poly(e.dcPoly); q.stroke();
-    e.touch = read();
+    e.touch = read(...box);
     e.W = W; e.H = H;
   }
   const at = (m, x, y) => { const xi = x | 0, yi = y | 0; return xi >= 0 && yi >= 0 && xi < E.W && yi < E.H && m[yi * E.W + xi] === 1; };
@@ -407,11 +595,12 @@ export default async function mount(fig, ctx) {
     }
     return list;
   }
-  /** a cell that left with the lymph comes back as a fresh one from the blood, at the venule */
+  /** a cell that left with the lymph comes back as a fresh one from the blood, at the venule, on the side that is open
+   *  to the zone (below it, a label and the follicles or the plate's edge close it in) */
   function respawn(a, t) {
     const R = a.rng, H = G.hev;
     for (let k = 0; k < 16; k++) {
-      const th = R.range(0, TAU);
+      const th = R.range(-Math.PI, 0);
       const x = H.x + Math.cos(th) * (H.rx + G.tr + 4), y = H.y + Math.sin(th) * (H.ry + G.tr + 4);
       if (at(E.walk, x, y)) { a.x = x; a.y = y; a.heading = th + R.range(-0.5, 0.5); break; }
     }
@@ -438,7 +627,7 @@ export default async function mount(fig, ctx) {
   function* planSteps(seed, t0) {
     const sim = makeAgents(seed);
     const n = sim.length, steps = Math.round(LOOK / DT);
-    const first = new Float64Array(n).fill(-1), firstCount = new Int32Array(n);
+    const first = new Float64Array(n).fill(-1), firstCount = new Int32Array(n), side = new Float32Array(n);   // side: how far round from the dock it first touched, deg
     const touches = Array.from({ length: n }, () => []);      // [start step, end step] of each contact
     const pos = new Float32Array((Math.floor(steps / SAMPLE) + 1) * n * 2);
     let count = 0;
@@ -447,7 +636,7 @@ export default async function mount(fig, ctx) {
       for (let i = 0; i < n; i++) {
         const a = sim[i];
         const was = a.st;
-        if (stepAgent(a, DT, t)) { count++; touches[i].push([s, -1]); if (first[i] < 0) { first[i] = t - t0; firstCount[i] = count; } }
+        if (stepAgent(a, DT, t)) { count++; touches[i].push([s, -1]); if (first[i] < 0) { first[i] = t - t0; firstCount[i] = count; side[i] = apart(Math.atan2(a.y - G.dc.y, a.x - G.dc.x) / F.D2R, E.dockDeg); } }
         if (was === 1 && a.st === 2) { const c = touches[i][touches[i].length - 1]; if (c) c[1] = s; }
       }
       if (s % SAMPLE === 0) { const k = (s / SAMPLE) * n * 2; for (let i = 0; i < n; i++) { pos[k + i * 2] = sim[i].x; pos[k + i * 2 + 1] = sim[i].y; } }
@@ -456,8 +645,13 @@ export default async function mount(fig, ctx) {
     const stayed = (i, tt) => sim[i].firstExit < 0 || sim[i].firstExit - t0 > tt;
     const R = rng(seed * 31 + 5);
     const cap = E.tallyCap || Infinity;
+    // a killer that touches in good time and where the window's lines run clear of the dendritic cell, or as near to
+    // both as this crowd has one
     let pool = [];
-    for (let i = 0; i < n; i++) if (sim[i].kind === 'cd8' && stayed(i, first[i]) && first[i] >= MATCH_WIN[0] && first[i] <= MATCH_WIN[1] && firstCount[i] <= cap) pool.push(i);
+    for (const [from, lim] of [[MATCH_WIN[0], 32], [14, 32], [MATCH_WIN[0], 60], [14, 60], [MATCH_WIN[0], 180]]) {
+      for (let i = 0; i < n; i++) if (sim[i].kind === 'cd8' && stayed(i, first[i]) && first[i] >= from && first[i] <= MATCH_WIN[1] && firstCount[i] <= cap && side[i] <= lim) pool.push(i);
+      if (pool.length) break;
+    }
     if (!pool.length) for (let i = 0; i < n; i++) if (stayed(i, first[i]) && first[i] >= 12 && firstCount[i] <= cap) pool.push(i);
     if (!pool.length) pool = [0];
     const M = pool[Math.floor(R() * pool.length)];
@@ -514,13 +708,20 @@ export default async function mount(fig, ctx) {
     const need = () => { if (!plan) planner.flush(); return plan; };
     const agents = makeAgents(seed);
     const ringPool = Array.from({ length: RINGS }, () => ({ kind: 'ring', x: 0, y: 0, e: 1, alpha: 0, hidden: true, life: 0, cell: null }));
+    // what is drawn: each walker's view (its place nudged clear of its neighbours'), the follicles' B cells, and the
+    // T cells that have left, on their way down the efferent lymphatic
+    const views = agents.map((a) => ({ kind: a.kind, a, x: a.x, y: a.y, ox: 0, oy: 0, e: 1, v: a.i % 3, scale: 0.93 + ((a.i * 37) % 16) / 100, alpha: 1, hidden: false }));
+    const out = Array.from({ length: OUT.n }, (_, i) => ({ kind: i % 3 === 1 ? 'cd8' : 'cd4', x: 0, y: 0, e: 1, v: i % 3, scale: 0.96, alpha: 1, s: i < 6 ? [26, 92, 128, 206, 268, 344][i] : -1, off: ((i * 0.618) % 1) * 2 - 1, hidden: true }));
+    clearValves(out);
+    const b = E.bCells.map(([x, y], i) => ({ kind: 'b', x, y, e: 0, v: i % 3, scale: 0.92 + ((i * 29) % 15) / 100 }));
     run?.matchTl?.kill();
     run = {
-      seed, t0, step: 0, t: t0, agents, ringPool, list: agents.concat(ringPool), planner,
+      seed, t0, step: 0, t: t0, agents, ringPool, views, out, b, list: [...b, ...out, ...views, ...ringPool], planner,
       get plan() { return need(); }, get M() { return need().M; }, get follow() { return need().follow; },
-      contacts: 0, found: false, revealed: false, still: false, foundAfter: 0, trail: [], matchTl: null, held: null,
+      contacts: 0, found: false, covered: false, revealed: false, still: false, foundAfter: 0, trail: [], matchTl: null, held: null,
     };
     run.tick = fixedStep(stepAll, { dt: DT, max: 48 });
+    E.clear = [];
     if (cr && E) cr.agents = run.list;
     resetMarks();
   }
@@ -532,15 +733,77 @@ export default async function mount(fig, ctx) {
       if (stepAgent(a, dt, r.t)) {
         if (i === r.M && !r.found) { onMatch(a); continue; }
         r.contacts++;
-        addRing(a);
+        addRing(r.views[i]);
       }
+      if (a.born === r.t) sendOut(a.kind);
     }
+    for (const c of r.out) if (c.s >= 0) { c.s += OUT.v * DT; if (c.s > E.effC.len) c.s = -1; }
     if (r.step % TRAIL_EVERY === 0 && !r.found) { const m = r.agents[r.M]; r.trail.push([m.x, m.y]); if (r.trail.length > 90) r.trail.shift(); }
   }
-  function addRing(a) {
+  function addRing(v) {
     if (RM() || run.still) return;
     const ring = run.ringPool.find((q) => q.hidden) || run.ringPool.reduce((p, q) => (q.life < p.life ? q : p));
-    ring.x = a.x; ring.y = a.y; ring.hidden = false; ring.alpha = 1; ring.life = 0.45; ring.cell = a;
+    ring.x = v.x; ring.y = v.y; ring.hidden = false; ring.alpha = 1; ring.life = 0.45; ring.cell = v;
+  }
+  /** a T cell that reached the hilum goes on down the efferent lymphatic, if the vessel's mouth is free */
+  function sendOut(kind) {
+    const free = run.out.find((c) => c.s < 0);
+    if (!free || run.out.some((c) => c.s >= 0 && c.s < OUT.gap)) return;
+    free.kind = kind; free.s = 0;
+  }
+  /** the T cells in the efferent lymphatic of a scene at rest, each clear of its valves and of the next */
+  function clearValves(out) {
+    const { w, valves } = G.eff, len = E.effC.len, reach = G.tr + w * 0.31 + 10;
+    let last = -1e3;
+    for (const c of out.filter((q) => q.s >= 0).sort((a, b) => a.s - b.s)) {
+      for (const v of valves) { const m = v * len + w * 0.31; if (Math.abs(c.s - m) < reach) c.s = m + (c.s < m ? -reach : reach); }
+      if (c.s - last < OUT.gap) c.s = -1; else last = c.s;
+    }
+  }
+  // ---- the crowd as drawn: every cell at the walk's place, nudged clear of its neighbours, of the match and of the
+  // window's lines. n: passes; keep: how much of the last nudge stays (0: a still, laid out afresh)
+  let heads = null, nexts = null;
+  function spread(n, keep, fixed) {
+    const V = run.views, clear = [...E.clear, ...E.leads], off = [...clear, ...E.solid], cs = G.tr * 2 + 8, cols = Math.ceil(E.W / cs) + 1, rows = Math.ceil(E.H / cs) + 1, lim = G.tr * 1.9;
+    if (heads?.length !== cols * rows) heads = new Int16Array(cols * rows);
+    if (nexts?.length !== V.length) nexts = new Int16Array(V.length);
+    for (let i = 0; i < V.length; i++) {
+      const v = V[i], a = v.a;
+      if (i === fixed) v.ox = v.oy = 0; else { v.ox *= keep; v.oy *= keep; }
+      v.x = a.x + v.ox; v.y = a.y + v.oy;
+      v.m = i === fixed ? 0 : a.st === 1 ? 0.25 : 1;
+      v.rr = G.tr * v.scale + (a.st === 1 ? 2.6 : 0.5);
+    }
+    for (let k = 0; k < n; k++) {
+      heads.fill(-1);
+      for (let i = 0; i < V.length; i++) {
+        const v = V[i];
+        if (v.hidden) continue;
+        const ci = clamp(Math.floor(v.x / cs), 0, cols - 1), cj = clamp(Math.floor(v.y / cs), 0, rows - 1);
+        for (let p = Math.max(0, ci - 1); p <= Math.min(cols - 1, ci + 1); p++) for (let q = Math.max(0, cj - 1); q <= Math.min(rows - 1, cj + 1); q++) {
+          for (let j = heads[q * cols + p]; j >= 0; j = nexts[j]) {
+            const w = V[j], min = v.rr + w.rr, dx = w.x - v.x, dy = w.y - v.y, d2 = dx * dx + dy * dy, m = v.m + w.m;
+            if (d2 >= min * min || !m) continue;
+            const d = Math.sqrt(d2) || 0.01, o = ((min - d) / d / m) * 0.9, ux = d2 ? dx : 0.01, uy = dy;
+            v.x -= ux * o * v.m; v.y -= uy * o * v.m; w.x += ux * o * w.m; w.y += uy * o * w.m;
+          }
+        }
+        for (const [x0, y0, x1, y1, r] of i === fixed ? clear : off) {
+          const ex = x1 - x0, ey = y1 - y0, u = clamp(((v.x - x0) * ex + (v.y - y0) * ey) / (ex * ex + ey * ey || 1), 0, 1), dx = v.x - x0 - ex * u, dy = v.y - y0 - ey * u, d = Math.hypot(dx, dy) || 0.01, min = r + v.rr;
+          if (d < min) { v.x += (dx / d) * (min - d); v.y += (dy / d) * (min - d); }
+        }
+        nexts[i] = heads[cj * cols + ci]; heads[cj * cols + ci] = i;
+      }
+      for (const v of V) {
+        const a = v.a;
+        let ox = v.x - a.x, oy = v.y - a.y;
+        const l = Math.hypot(ox, oy);
+        if (l > lim) { ox *= lim / l; oy *= lim / l; }
+        // a nudge never carries a cell into a label, off the zone or onto the dendritic cell
+        if (l > 0.01 && (!at(E.walk, a.x + ox, a.y + oy) || at(E.body, a.x + ox, a.y + oy))) { ox *= 0.3; oy *= 0.3; }
+        v.x = a.x + ox; v.y = a.y + oy; v.ox = ox; v.oy = oy;
+      }
+    }
   }
 
   // ================================================================ drawing (focusStage)
@@ -552,21 +815,24 @@ export default async function mount(fig, ctx) {
       cr = F.crowd(ctx, {
         names, onFrame, ground: (p) => drawGround(p),
         kinds: {
-          cd4: { draw: F.tCell, opts: { r: G.tr, kind: 'cd4', state: 'naive' }, name: NAMES.cd4[0], gloss: NAMES.cd4[1], fill: F.tone('cd4').text },
-          cd8: { draw: F.tCell, opts: { r: G.tr, kind: 'cd8', state: 'naive' }, name: NAMES.cd8[0], gloss: NAMES.cd8[1], fill: F.tone('cd8').text },
+          b: { draw: F.bCell, opts: { r: G.tr }, variants: 3, emph: ['faint'] },
+          cd4: { draw: F.tCell, opts: { r: G.tr, kind: 'cd4', state: 'naive' }, variants: 3, name: NAMES.cd4[0], gloss: fitGloss(NAMES.cd4[1], 21, true), fill: F.tone('cd4').text },
+          cd8: { draw: F.tCell, opts: { r: G.tr, kind: 'cd8', state: 'naive' }, variants: 3, name: NAMES.cd8[0], gloss: fitGloss(NAMES.cd8[1], 21, true), fill: F.tone('cd8').text },
           ring: { draw: pauseRing, opts: { r: G.tr + 3.4 }, emph: ['context'] },
         },
       });
       crLay = L.name;
     }
-    const e = { L, root, keep: [] };
+    const e = { L, root, keep: [], clear: [], leads: [], solid: [] };
     E = e;
+    // the keyboard comes to a crowd cell as it stands now (before the namer opens its card)
+    if (root !== bound) { bound = root; ctx.on(root, 'focusin', (ev) => { if (ev.target.closest?.('.fk-crowd-proxy')) bindStops(); }, { capture: true }); }
     e.hits = g(root, { class: 'lns-hits' });
     e.trackG = g(root, { class: 'lns-track' });
     e.trailG = g(root, { class: 'lns-trail' });
+    e.conn = g(root, { class: 'lns-conn' });     // the window's lines, under the cells they leave
     e.dcW = g(root, { class: 'lns-dc' });
     e.matchG = g(root, { class: 'lns-match' });
-    e.conn = g(root, { class: 'lns-conn' });
     e.winG = g(root, { class: 'lns-win' });
     e.stripG = g(root, { class: 'lns-strip' });
     e.labs = g(root, { class: 'lns-labels' });
@@ -592,32 +858,54 @@ export default async function mount(fig, ctx) {
 
   // ---- the node, its vessels and the venule (painted under the crowd), and their name targets
   function nodeGeometry() {
-    const N = G.node;
-    if (N.kind === 'bean') {
-      const info = F.lymphNode(g(null), N);
-      const poly = Array.from({ length: 180 }, (_, i) => info.rim(i * 2));
-      const core = poly.map(([x, y]) => [N.cx + (x - N.cx) * 0.82, N.cy + (y - N.cy) * 0.8]);
-      return { poly, core, follicles: info.follicles, box: { x0: N.cx - N.rx, x1: N.cx + N.rx, y0: N.cy - N.ry, y1: N.cy + N.ry } };
+    const N = G.node, cut = N.kind === 'cut', ports = [{ c: E.affC, w: G.aff.w }, { c: E.effC, w: G.eff.w }], info = F.lymphNode(g(null), { ...N, cells: false, ports });
+    // the tint reaches as far as a T cell's rim does: the walk keeps the cells' centres well inside it
+    const walkZone = cut ? info.zone : info.zone.map(([x, y]) => [N.cx + ((x - N.cx) / N.core[0]) * 0.82, N.cy + ((y - N.cy) / N.core[1]) * 0.8]);
+    const poly = Array.from({ length: 180 }, (_, i) => info.rim(i * 2));
+    // the follicles' B cells: lymphocytes of the T cells' size, on a loose lattice within the tint
+    const R = F.rng(7), r = G.tr, pitch = r * 2.24, bCells = [];
+    for (const f of info.follicles) {
+      const rot = R() * TAU, c = Math.cos(rot), sn = Math.sin(rot), span = Math.ceil(f.r / pitch) + 1;
+      for (let j = -span; j <= span; j++) for (let i = -span; i <= span; i++) {
+        const u = (i + (j & 1) / 2) * pitch + (R() - 0.5) * r * 0.45, w = j * pitch * 0.87 + (R() - 0.5) * r * 0.45, x = f.x + u * c - w * sn, y = f.y + u * sn + w * c;
+        if (Math.hypot(u, w) < f.r - r * 0.7 && info.inside(x, y, info.sinus + r + 1)) bCells.push([x, y]);
+      }
     }
-    const L = E.L;
-    return { poly: [[L.x0, N.y], [L.x1, N.y], [L.x1, N.y + N.h], [L.x0, N.y + N.h]], core: null, follicles: [], box: { x0: 0, x1: L.w, y0: N.y, y1: N.y + N.h } };
+    const [x0, x1] = cut ? [0, E.L.w] : [N.cx - N.rx, N.cx + N.rx];
+    return { grp: info.grp, poly, zone: info.zone, walkZone, hilum: info.hilum, medulla: info.medulla, follicles: info.follicles, bCells, box: { x0, x1, y0: N.cy - N.ry, y1: N.cy + N.ry } };
   }
   function drawGround(p) {
     if (!E) return;
-    const N = G.node;
-    if (N.kind === 'bean') F.lymphNode(p, N);
-    else F.lymphNodeInterior(p, { x: E.L.x0, y: N.y, w: E.L.x1 - E.L.x0, h: N.h, rx: 0, seed: 5 });
-    F.vesselAlong(p, { c: E.affC, w: G.aff.w, kind: 'lymph', valves: [0.3], blind: !!G.aff.blind });
-    F.vesselAlong(p, { c: E.effC, w: G.eff.w, kind: 'lymph', valves: G.eff.valves, blind: !!G.eff.blind });
-    F.vessel(p, { x: G.hev.x, y: G.hev.y, rx: G.hev.rx, ry: G.hev.ry, wall: Math.max(7, G.hev.rx * 0.42), rbc: 2, seed: 5 });
-    // which way lymph flows: in along the afferent, out along the efferent
-    for (const [c, t] of [[E.affC, 0.42], [E.effC, 0.74]]) { const [x, y, d] = c.at(t); F.arrow(p, [F.polar(x, y, -9, d), F.polar(x, y, 10, d)], { color: INK.lead }); }
+    const kept = (x, y, m = 5) => E.keep.some((b) => x > b.x0 - m && x < b.x1 + m && y > b.y0 - m && y < b.y1 + m), M = E.medulla;
+    // the vessels first, for the capsule runs out along their walls
+    firmValves(F.vesselAlong(p, { c: E.effC, w: G.eff.w, kind: 'lymph', valves: G.eff.valves }));
+    p.append(E.affArt, E.nodeG);     // drawn once, in drawPlace()
+    fibres(p, E.zone, [E.L.x0, E.L.x1], (x, y) => kept(x, y) || Math.hypot(x - M.x, y - M.y) < M.r * 1.9 || E.follicles.some((f) => Math.hypot(x - f.x, y - f.y) < f.r * 1.12));
+    F.vessel(p, { x: G.hev.x, y: G.hev.y, rx: G.hev.rx, ry: G.hev.ry, wall: Math.max(7, G.hev.rx * 0.36), rbc: 1, seed: 5 });
+    F.tCell(p, { x: G.hev.x - G.hev.rx * 0.24, y: G.hev.y + G.hev.ry * 0.1, r: G.tr * 0.82, kind: 'cd4', state: 'naive', emph: 'context' });     // one still in the blood
+  }
+  /** the afferent lymphatic, swelling where the dendritic cell waits; the arrow is the way lymph flows (the T cells in
+   *  the efferent show the way out) */
+  function drawAfferent(e, p) {
+    const A = G.aff, c = e.affC, v = firmValves(F.vesselAlong(p, { c, w: A.w, kind: 'lymph', valves: A.valve == null ? [] : [A.valve] }));
+    const half = (t) => { const u = clamp((t - A.from) / (A.to - A.from), 0, 1); return A.w / 2 + A.out * Math.pow(0.5 - 0.5 * Math.cos(TAU * u), 0.8); };
+    const T = Array.from({ length: 41 }, (_, i) => A.from + ((A.to - A.from) * i) / 40);
+    const wall = (sg, o = 0) => T.map((t) => { const [x, y, d] = c.at(t); return F.polar(x, y, sg * (half(t) + o), d - 90); });
+    const [l, r] = [wall(1), wall(-1)], line = (a, b) => F.polyD(a) + F.polyD(b), round = { fill: 'none', 'stroke-linejoin': 'round', 'stroke-linecap': 'round' };
+    el('path', { d: F.polyD([...l, ...r.reverse()], true), fill: v.paint.lumen }, p);
+    el('path', { d: line(l, r), stroke: v.paint.wall, 'stroke-width': F.fx(v.wall), ...round, 'stroke-linecap': 'butt' }, p);
+    el('path', { d: line(wall(1, v.wall / 2), wall(-1, v.wall / 2)), stroke: v.paint.ink, 'stroke-width': 1.1, ...round, class: 'fk-pen' }, p);
+    const [x, y, d] = c.at(A.flow);
+    F.arrow(p, [F.polar(x, y, -A.arrow, d), F.polar(x, y, A.arrow, d)], { color: INK.lead });
+    e.affHalf = half; e.affRoom = (t) => half(t) - v.wall / 2 - 3.5;   // (half the vessel's width; how far from its middle the waiting cell may reach)
   }
   function drawPlace(e) {
-    const ng = nodeGeometry();
-    e.nodePoly = ng.poly; e.nodeBox = ng.box; e.follicles = ng.follicles; e.core = ng.core;
     e.affC = F.spline(G.aff.pts);
     e.effC = F.spline(G.eff.pts);
+    const ng = nodeGeometry();
+    Object.assign(e, { nodeG: ng.grp, nodePoly: ng.poly, nodeBox: ng.box, zone: ng.zone, walkZone: ng.walkZone, hilum: ng.hilum, medulla: ng.medulla, follicles: ng.follicles, bCells: ng.bCells });
+    e.affArt = g(null);   // (laid under the node's capsule, in drawGround())
+    drawAfferent(e, e.affArt);
     const H = G.hev;
     const hv = el('ellipse', { cx: H.x, cy: H.y, rx: H.rx, ry: H.ry, fill: 'transparent' }, e.hits);
     names.add(hv, nameOf('hev', F.tone('rbc').text, { pad: 0 }));
@@ -625,6 +913,8 @@ export default async function mount(fig, ctx) {
       const ph = el('path', { d: F.polyD(c.pts), fill: 'none', stroke: 'transparent', 'stroke-width': w, 'pointer-events': 'stroke' }, e.hits);
       names.add(ph, nameOf(k, F.tone('lymph').text, { pad: 0 }));
     }
+    // what a crowd cell as drawn keeps off, besides the walk's own bounds: the follicles and the afferent's mouth
+    e.solid = [...e.follicles.map((f) => [f.x, f.y, f.x, f.y, f.r * 1.09]), [...e.affC.at(1).slice(0, 2), ...e.affC.at(1).slice(0, 2), G.aff.w * 0.6]];
     e.follicles.forEach((f) => {
       const c = el('circle', { cx: f.x, cy: f.y, r: f.r, fill: 'transparent' }, e.hits);
       names.add(c, nameOf('fol', F.tone('bCell').text, { pad: 0 }));
@@ -634,18 +924,52 @@ export default async function mount(fig, ctx) {
   // ---- the dendritic cell (SVG, above the crowd) and its outline for the masks
   function drawDC(e) {
     const D = G.dc;
-    const dc = F.dendritic(e.dcW, { x: 0, y: 0, r: D.r, arms: D.arms, seed: D.seed, state: 'mature', pins: true, emph: 'subject' });
-    e.dcPoly = Array.from({ length: 180 }, (_, i) => { const [x, y] = dc.edge(i * 2, 0); return [x + D.x, y + D.y]; });
-    e.dcFrom = e.affC.at(G.aff.from);
-    names.add(e.dcW, nameOf('dc', F.tone('dc').text));
+    const dc = F.dendritic(e.dcW, { x: 0, y: 0, r: D.r, arms: D.arms, seed: D.seed, state: 'mature', emph: 'subject' });
+    // a pin in every notch between its processes, class II with a foreign peptide and B7 in turn: the match docks in
+    // one of them, and the pin that stood there gives way to the peptide it reads
+    const pins = g(e.dcW), len = Math.max(3, D.r * 0.18), pr = Math.max(2.2, D.r * 0.11);
+    e.dcPins = dc.at.notches.map((deg, i) => {
+      const [x, y, n] = dc.edge(deg, 0.4);
+      return { deg, grp: (i % 2 ? F.b7Pin(pins, { x, y, ang: n, len, r: pr }) : F.mhcPin(pins, { x, y, ang: n, len, r: pr, role: 'hot', cls: 2 })).grp };
+    });
+    e.dcPoly = dc.poly().map(([x, y]) => [x + D.x, y + D.y]);
+    // the cell where it settles, as the match's dock() takes it
+    e.dcHost = { x: D.x, y: D.y, r: D.r, edge: (deg, o = 0) => { const [x, y, n] = dc.edge(deg, o); return [x + D.x, y + D.y, n]; }, poly: () => e.dcPoly };
+    // the notch that looks toward the contact window
+    const W = G.win, to = Math.atan2(W.y + W.h / 2 - D.y, W.x + W.w / 2 - D.x) / F.D2R;
+    e.dockDeg = notchBy(e, to);
+    const xs = e.dcPoly.map((q) => q[0]), ys = e.dcPoly.map((q) => q[1]);
+    e.dcBox = [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
+    // its way in: from the swelling of the afferent, where it lies drawn out along the flow and fits between the walls,
+    // out at the vessel's mouth and on to its place, spreading its arms as it goes
+    const A = G.aff, [, , ang] = e.affC.at(A.at), c = Math.cos(ang * F.D2R), sn = Math.sin(ang * F.D2R);
+    // (as wide as leaves lymph between every part of it and the walls)
+    const wide = Math.min(1, ...dc.poly().map(([x, y]) => e.affRoom(A.at + ((x * c + y * sn) * A.long) / e.affC.len) / Math.max(1, Math.abs(y * c - x * sn))));
+    const pts = [...Array.from({ length: 9 }, (_, i) => e.affC.at(A.at + ((1 - A.at) * i) / 8).slice(0, 2)), [D.x, D.y]];
+    const lens = pts.slice(1).map((q, i) => Math.hypot(q[0] - pts[i][0], q[1] - pts[i][1])), out = lens.pop(), inside = lens.reduce((a, b) => a + b, 0);
+    e.dcWay = { pts, lens: [...lens, out], len: inside + out, mouth: inside / (inside + out), c, sn, long: A.long, wide };
+    e.dcTips = dc.at.tips;
+    // (on phones ringed close, clear of the venule's name under it)
+    names.add(e.dcW, nameOf('dc', F.tone('dc').text, G.name === 'compact' ? { at: () => e.dcRing } : {}));
   }
+  const notchBy = (e, deg) => e.dcPins.reduce((a, b) => (apart(b.deg, deg) < apart(a.deg, deg) ? b : a)).deg;
   function placeDC(k) {
-    const D = G.dc, [fx0, fy0] = E.dcFrom;
-    const x = fx0 + (D.x - fx0) * k, y = fy0 + (D.y - fy0) * k, sc = 0.45 + 0.55 * k;
-    E.dcW.setAttribute('transform', `translate(${F.fx(x)} ${F.fx(y)}) scale(${F.fx(sc)})`);
-    E.dcAt = [x, y, D.r * sc];
+    const { pts, lens, len, mouth, c, sn, long, wide } = E.dcWay;
+    let s = clamp(k, 0, 1) * len, i = 0;
+    while (i < lens.length - 1 && s > lens[i]) s -= lens[i++];
+    const u = lens[i] ? Math.min(1, s / lens[i]) : 1, x = pts[i][0] + (pts[i + 1][0] - pts[i][0]) * u, y = pts[i][1] + (pts[i + 1][1] - pts[i][1]) * u;
+    // drawn out along the flow until its middle is at the mouth, then spreading to its settled size
+    const o = 1 - smooth((k - mouth) / (0.92 - mouth)), a = 1 - (1 - long) * o, b = 1 - (1 - wide) * o;
+    const m = [a * c * c + b * sn * sn, (a - b) * c * sn, (a - b) * c * sn, a * sn * sn + b * c * c];
+    E.dcW.setAttribute('transform', `matrix(${m.map((q) => Math.round(q * 1e4) / 1e4).join(' ')} ${F.fx(x)} ${F.fx(y)})`);
+    // its name stands beside it while it waits and at its settled place once it is nearly there; on the way it has none
+    const tips = E.dcTips.map(([p, q]) => [x + m[0] * p + m[2] * q, y + m[1] * p + m[3] * q]), waits = k < mouth * 0.6, there = k > 0.86;
+    E.dcRing = there ? [x, y - 4, G.dc.r * 1.45] : [x, y, G.dc.r * 1.9 * a];
+    E.labWait.grp.classList.toggle('is-off', !waits);
+    E.labDC.grp.classList.toggle('is-off', !there);
+    E.leads = [];
+    if (waits) { const t = nearestPt(E.labWait.box, tips); E.labWait.retarget(t); E.leads = [[...F.leaderFrom(E.labWait.box, t), ...t, 1.5]]; } else if (there) E.labDC.retarget(nearestPt(E.labDC.box, tips));
   }
-  const dcTarget = () => [E.dcAt[0] + E.dcAt[2] * 0.42, E.dcAt[1] + E.dcAt[2] * 0.42];
 
   // ---- labels in fixed slots; the crowd keeps out of every one of them
   function drawLabels(e) {
@@ -654,42 +978,52 @@ export default async function mount(fig, ctx) {
     // counted (contacts are calibrated, walking is not)
     e.clock = F.clock(e.hud, { x: G.clock[0], y: G.clock[1], value: '0 min' });
     keepText(e, e.clock.grp, 6);
-    names.add(e.clock.grp, nameOf('clock', INK.type, { pad: 6 }));
+    names.add(e.clock.grp, nameOf('clock', INK.type, { pad: 6, gloss: G.panel ? fitGloss(NAMES.clock[1], G.name === 'desktop' ? 80 : 38) : fitGloss(NAMES.clock[1], 23, true) }));
     keepText(e, F.caps(P, G.caps.x, G.caps.y, 'Lymph node', { anchor: G.caps.anchor, fill: F.tone('lymph').text }), 4);
     e.capsBox = e.keep[e.keep.length - 1];
-    if (G.zone && e.core) {
+    if (G.zone) {
       const zc = F.caps(P, G.zone.x, G.zone.y, 'T-cell zone', { anchor: G.zone.anchor, fill: F.tone('lymph').text });
       zc.classList.add('lns-ctxlab');
       keepText(e, zc, 4);
-      const zh = el('path', { d: F.polyD(e.core, true), class: 'lns-zone', fill: 'none', stroke: 'transparent', 'stroke-width': 8, 'pointer-events': 'stroke' }, e.hits);
-      names.add(zh, nameOf('zone', F.tone('lymph').text, { pad: 0 }));
+      const deg = (q) => Math.atan2(q[1] - G.node.cy, q[0] - G.node.cx) / F.D2R, seat = e.zone.reduce((a, b) => (apart(deg(b), G.zone.ring) < apart(deg(a), G.zone.ring) ? b : a));
+      const zh = el('path', { d: F.polyD(e.zone, true), class: 'lns-zone', fill: 'none', stroke: 'transparent', 'stroke-width': 8, 'pointer-events': 'stroke' }, e.hits);
+      names.add(zh, nameOf('zone', F.tone('lymph').text, { pad: 0, at: () => [...seat, 0.1], gloss: fitGloss(NAMES.zone[1], 60) }));
     }
-    // the crowd keeps out of the label's slot (its block sized by the reference lines, see geom);
-    // the label as shown sits centred in that slot
     const lab = (o, to, fill) => {
-      const anchor = o.anchor || 'start';
-      const slot = F.measureLabel(P, { x: o.x, y: o.y, anchor, name: o.name, gloss: o.slot || o.gloss });
-      const now = o.slot ? F.measureLabel(P, { x: o.x, y: o.y, anchor, name: o.name, gloss: o.gloss }) : slot;
-      const dy = Math.round((slot.y0 + slot.y1 - now.y0 - now.y1) / 2);
-      const lb = F.label(P, { x: o.x, y: o.y + dy, anchor, name: o.name, gloss: o.gloss, fill, to });
-      e.keep.push(slot);
+      const lb = F.label(P, { ...o, anchor: o.anchor || 'start', fill, to });
+      e.keep.push(lb.box);
       return lb;
     };
     const ink = INK.type;
-    e.labDC = lab(Lb.dc, [G.dc.x + G.dc.r * 0.42, G.dc.y + G.dc.r * 0.42], F.tone('dc').text);
+    e.labDC = lab(Lb.dc, null, F.tone('dc').text);
+    // (the crowd need not keep out of its waiting place: that is off the zone, or the followed cell's label's)
+    e.labWait = F.label(P, { ...Lb.dc, ...Lb.dc.wait, fill: F.tone('dc').text });
+    for (const l of [e.labDC, e.labWait]) l.grp.classList.add('lns-dclab');
     const H = G.hev;
-    lab(Lb.hev, F.nearestClear([[H.x, H.y, Math.max(H.rx, H.ry) * 0.95]]), ink).grp.classList.add('lns-ctxlab');
+    e.labHev = lab(Lb.hev, (box) => { const [x, y] = F.leaderFrom(box, [H.x, H.y]), k = 1.02 / Math.hypot((x - H.x) / H.rx, (y - H.y) / H.ry); return [H.x + (x - H.x) * k, H.y + (y - H.y) * k]; }, ink);
+    e.labHev.grp.classList.add('lns-ctxlab');
     const side = (c, t, w) => (box) => {
       const [x, y, d] = c.at(t), n = (d - 90) * F.D2R;
       const s = Math.sign(((box.x0 + box.x1) / 2 - x) * Math.cos(n) + ((box.y0 + box.y1) / 2 - y) * Math.sin(n)) || 1;
-      return F.polar(x, y, (w / 2 + 1) * s, d - 90);
+      return F.polar(x, y, (w(t) + 1) * s, d - 90);
     };
-    lab(Lb.aff, side(e.affC, G.affTo, G.aff.w), ink).grp.classList.add('lns-ctxlab');
-    lab(Lb.eff, side(e.effC, G.effTo, G.eff.w), ink).grp.classList.add('lns-ctxlab');
+    lab(Lb.aff, side(e.affC, G.affTo, e.affHalf), ink).grp.classList.add('lns-ctxlab');
+    lab(Lb.eff, side(e.effC, G.effTo, () => G.eff.w / 2), ink).grp.classList.add('lns-ctxlab');
     // the followed cell's label and the match's share one slot (one shows at a time)
     e.labTrack = lab(Lb.track, null, ink);
     e.labMatch = null;
     e.labTrack.grp.style.display = 'none';
+  }
+  /** the T-cell zone's outline as it shows: its tint's edge between the follicles, scalloped by them, open where it
+   *  runs into the medulla at the hilum, and left out under the contact window */
+  function zoneOutline() {
+    const { w, h } = E.L, W = G.win, all = `M0,0H${w}V${h}H0Z`, grp = g(E.root), ink = { fill: 'none', stroke: INK.type, 'stroke-width': 1.5 };
+    const clip = (d) => { const id = F.uid(grp, 'lnszo'); el('path', { d, 'clip-rule': 'evenodd' }, el('clipPath', { id }, grp)); return `url(#${id})`; };
+    const fol = E.follicles.map((f) => F.circleD(f.x, f.y, f.r * 1.07)), [hx, hy] = E.hilum;
+    const out = g(grp, run?.found ? { 'clip-path': clip(`${all}M${W.x - 1},${W.y - 1}h${W.w + 2}v${W.h + 2}h${-W.w - 2}Z`) } : {});
+    el('path', { d: F.polyD(E.zone, true), ...ink }, g(out, { 'clip-path': clip(all + fol.join('') + F.circleD(hx, hy, G.node.ry * 0.3)) }));
+    el('path', { d: fol.join(''), ...ink }, g(out, { 'clip-path': clip(F.polyD(E.zone, true)) }));
+    return grp;
   }
   function keepText(e, node, m = 4) {
     try { const b = node.getBBox(); e.keep.push({ x0: b.x - m, x1: b.x + b.width + m, y0: b.y - m, y1: b.y + b.height + m }); } catch { /* not rendered */ }
@@ -725,18 +1059,18 @@ export default async function mount(fig, ctx) {
     e.keyG = g(P, { class: 'lns-key' });
     e.oddsG = g(P, { class: 'lns-oddsp' });
     drawTally(e, e.keyG, { x, y: C.slot + 10, w: C.w });
-    drawOdds(e, e.oddsG, { x, y: C.slot + 12, w: C.w });
+    e.oddsAt = { x, y: C.slot + 12, w: C.w };     // drawn when first opened (applyOddsView)
   }
   function drawTally(e, p, { x, y, w }) {
     const C = G.col;
     const tg = g(p, { class: 'lns-tally' });
     e.tallyCaps = F.caps(tg, x, y, TXT.tallyCaps, { fill: INK.type2 });
     e.tallyRight = F.text(tg, x + w, y, 'matches: 0', 'fk-gloss fk-num', { anchor: 'end', fill: INK.type });
-    e.tallyNone = F.text(tg, x, y + 24, TXT.tallyNone, 'fk-gloss', { fill: INK.type3 });
+    e.tallyNone = F.lines(tg, x, y + 24, F.wrap(TXT.tallyNone, w < 400 ? 48 : 90), 'fk-gloss', { fill: INK.type3 });
     // a fixed capacity: the plan picks a match the tally can show, so it must not depend on placement
     const rows = C.rows;
     e.tallyCap = C.cols * rows;
-    e.tally = F.tally(tg, { x, y: y + 12, groups: [{ n: e.tallyCap, role: 'empty' }], cols: C.cols, cell: C.cell, gap: C.gap, shape: 'dot' });
+    e.tally = F.tally(tg, { x, y: y + 12, groups: [{ n: e.tallyCap, role: DOT }], cols: C.cols, cell: C.cell, gap: C.gap, shape: 'dot' });
     e.tallyShown = -1; e.tallyMatch = -1;
     names.add(tg, nameOf('tally', INK.type, { pad: 0 }));
   }
@@ -750,8 +1084,8 @@ export default async function mount(fig, ctx) {
     }
     const mi = matched ? Math.min(cap, run.foundAfter) - 1 : -1;
     if (mi !== E.tallyMatch) {
-      if (E.tallyMatch >= 0) E.tally.set(E.tallyMatch, 'empty');
-      if (mi >= 0) E.tally.set(mi, 'ink');
+      if (E.tallyMatch >= 0) E.tally.set(E.tallyMatch, DOT, { ring: false });
+      if (mi >= 0) E.tally.set(mi, 'ink', { ring: F.tone('cd8').line });
       E.tallyMatch = mi;
     }
     const caps = matched ? TXT.tallyFound(run.foundAfter) : TXT.tallyCaps;
@@ -777,7 +1111,7 @@ export default async function mount(fig, ctx) {
     const gx = x + box + O.dcGap;
     e.oddsDC = g(p);
     e.oddsDCAt = { x: gx, y: ty };
-    e.shareT = [F.text(p, gx, ty + box - 21, '', 'fk-name', { fill: F.tone('dc').text }), F.text(p, gx, ty + box - 4, '', 'fk-gloss', { fill: INK.type2 })];
+    e.shareT = F.text(p, x, ty + box + 20, [[' ', 'fk-name', F.tone('dc').text], [' ', 'fk-gloss', INK.type2]]).children;
     // the waits, as bars on one linear scale: the comparison the panel is for
     let bx = x, by = ty + box + O.barsGap, bw0 = w;
     if (!O.stack) { bx = x + 300; by = yy; bw0 = w - 300; }
@@ -806,17 +1140,20 @@ export default async function mount(fig, ctx) {
       b.fill.setAttribute('fill', on ? ROLE.ink.lit : F.mix(ROLE.ink.lit, INK.plate, 0.62));
     });
     const [n1, n2] = TXT.odds.share(dcs);
-    E.shareT[0].textContent = n1; E.shareT[1].textContent = n2;
-    // the dendritic cells themselves: one, or a small grid with the first one's share deep
+    E.shareT[0].textContent = `${n1} `; E.shareT[1].textContent = n2;
+    // the dendritic cells themselves: one, ten, or a hundred on the tiles' own lattice, each level with its tile
     E.oddsDC.replaceChildren();
-    const { x, y } = E.oddsDCAt, O = G.odds;
-    if (dcs === 1) F.dendritic(E.oddsDC, { x: x + O.dc1 + 13, y: y + O.dc1 + 15, r: O.dc1, arms: 6, seed: 4, state: 'mature', emph: 'subject' });
+    const { x, y } = E.oddsDCAt, O = G.odds, tile = O.cell + O.gap, mid = y + (10 * tile - O.gap) / 2;
+    if (dcs === 1) F.dendritic(E.oddsDC, { x: x + O.dc1 * 1.9, y: mid, r: O.dc1, arms: 6, seed: G.dc.seed, state: 'mature', emph: 'subject' });
     else {
-      const [per, pitch, r] = dcs === 10 ? O.dc10 : O.dc100;
+      // the first carries its share deep, the rest wait pale; a hundred are four drawings, each used many times
+      const ten = dcs === 10, [per, pitch, r] = ten ? O.dc10 : [10, tile, O.dc100], lift = pitch * (ten ? 1.12 : 1);
+      const x0 = x + (ten ? r * 1.9 : O.cell / 2), y0 = mid - ((dcs / per - 1) * lift) / 2, defs = ten ? null : el('defs', {}, E.oddsDC);
+      const cell = (p, i, cx, cy) => F.dendritic(p, { x: cx, y: cy, r, arms: 5, seed: [4, 7, 2, 9][i % 4], state: 'mature', emph: i === 0 ? 'subject' : 'context' });
+      const ids = defs && [0, 1, 2, 3].map((i) => { const id = F.uid(E.oddsDC, 'lnsdc'); cell(g(defs, { id }), i, 0, 0); return id; });
       for (let i = 0; i < dcs; i++) {
-        const cx = x + r + 3 + (i % per) * pitch, cy = y + r + 3 + Math.floor(i / per) * pitch;
-        if (dcs === 10) F.dendritic(E.oddsDC, { x: cx + 1, y: cy + 3, r, arms: 5, seed: 4 + (i % 3), state: 'mature', emph: i === 0 ? 'subject' : 'context' });
-        else el('path', { d: F.shapeD('star', cx, cy, r), fill: i === 0 ? F.tone('dc').lit : F.tone('dc', 'context').lit, stroke: F.tone('dc', i === 0 ? 'subject' : 'context').line, 'stroke-width': 0.8 }, E.oddsDC);
+        const cx = x0 + (i % per) * pitch, cy = y0 + Math.floor(i / per) * lift;
+        if (defs) el('use', { href: `#${ids[i === 0 ? 0 : 1 + (i % 3)]}`, x: F.fx(cx), y: F.fx(cy) }, E.oddsDC); else cell(E.oddsDC, i, cx, cy);
       }
     }
     oddsTw?.kill();
@@ -828,114 +1165,124 @@ export default async function mount(fig, ctx) {
 
   // ---- the key, in the strip under the node (it gives way to the division band at the match)
   function drawLegend(e, p) {
-    const S = G.strip, cmp = G.name === 'compact';
-    const cw = (cmp ? E.L.w - 24 : S.w) / 3;
-    const r = cmp ? 5.5 : 7;
-    const y = S.y + (cmp ? 18 : 30);    // phones: high enough that a key entry's ring clears the column
+    const S = G.strip, cmp = G.name === 'compact', { x: X, y, r, dc } = G.key;
     TXT.legend.forEach(([key, gl], i) => {
-      const x0 = (cmp ? 12 : S.x + 12) + i * cw;
+      const x0 = X[i];
       const q = g(p, { class: `lns-keyent lns-key${i}` });
+      let w = 4.4 * r;
       if (i === 0) {
-        F.tCell(q, { x: x0 + r, y: y - 5, r, kind: 'cd4', state: 'naive', emph: 'context' });
-        F.tCell(q, { x: x0 + 3 * r + 2, y: y - 5, r, kind: 'cd8', state: 'naive', emph: 'context' });
-      } else if (i === 1) {
-        F.tCell(q, { x: x0 + 2 * r, y: y - 5, r: r * 0.8, kind: 'cd4', state: 'naive', emph: 'context' });
-        pauseRing(q, { x: x0 + 2 * r, y: y - 5, r: r * 0.8 + 3.4 });
+        F.tCell(q, { x: x0 + r, y, r, kind: 'cd4', state: 'naive', emph: 'context' });
+        F.tCell(q, { x: x0 + 3.3 * r, y, r, kind: 'cd8', state: 'naive', emph: 'context' });
       } else {
-        F.tCell(q, { x: x0 + 2 * r - 2, y: y - 5, r: r * 0.8, kind: 'cd8', state: 'naive', emph: 'subject' });
-        F.recognition(q, { x: x0 + 2 * r - 2, y: y - 5, r: r * 0.8 + 3, line: 'cd8', ang: -30, chipR: 4.5, gap: 1.5 });
+        // a T cell at a small dendritic cell: pausing in its ring, or held, the ring round the contact
+        const cx = x0 + dc * 1.8, D = F.dendritic(q, { x: cx, y, r: dc, arms: 5, seed: 7, state: 'mature', emph: 'subject' });
+        const deg = notch(D, -10);
+        if (i === 1) {
+          const [ex, ey] = D.edge(deg, r + 4), T = F.tCell(q, { x: ex, y: ey, r, kind: 'cd4', state: 'naive', emph: 'context' });
+          pauseRing(q, { x: T.x, y: T.y, r: r + 3 });
+          w = ex + r + 5 - x0;
+        } else {
+          const k = r * 0.24, dk = F.dock(q, { a: { draw: F.tCell, r, kind: 'cd8', state: 'naive', emph: 'subject' }, b: D, ang: deg, pairs: [{ a: { pin: 'clone', shape: KEY, r: k }, b: { pin: 'key', shape: KEY, role: 'hot', r: k } }] });
+          const [ex, ey] = dk.pairs[0].at, c = cmp ? 4 : 5, [px, py] = F.polar(dk.a.x, dk.a.y, r + c - 1, -48);
+          F.recognition(q, { x: ex, y: ey, r: k * 2.7, line: 'cd8', chip: false });
+          F.chip(q, { x: px, y: py, r: c, sign: 1, state: 'on' });
+          w = dk.a.x + r + 5 - x0;
+        }
       }
       if (cmp) {
-        F.text(q, x0, y + 20, NAMES[key][0], 'fk-name', { fill: INK.type });
-        if (gl) F.lines(q, x0, y + 37, gl, 'fk-gloss', { fill: INK.type2 });
+        F.text(q, x0, S.y + 38, NAMES[key][0], 'fk-name', { fill: INK.type });
+        if (gl) F.lines(q, x0, S.y + 55, gl, 'fk-gloss', { fill: INK.type2 });
       } else {
-        const tx = x0 + 4 * r + 14;
-        F.text(q, tx, y, NAMES[key][0], 'fk-name', { fill: INK.type });
-        if (gl) F.text(q, tx, y + 17, gl.join(' '), 'fk-gloss', { fill: INK.type2 });
+        const tx = x0 + w + 9;
+        F.text(q, tx, y - (G.name === 'tablet' ? 3 : 2), NAMES[key][0], 'fk-name', { fill: INK.type });
+        if (G.name === 'tablet') F.lines(q, tx, y + 14, gl, 'fk-gloss', { fill: INK.type2 });
+        else F.text(q, tx, y + 15, gl.join(' '), 'fk-gloss', { fill: INK.type2 });
       }
       names.add(q, nameOf(key, INK.type, { pad: 2 }));
     });
   }
 
-  // ---- the contact window: the match's receptor fitting, beside any other's failing (molecular)
+  // ---- the contact window: two receptors over the same peptide, close enough to see the fit. The match's loops close
+  // round it; another killer's are stopped by its tallest residue, and the receptor rocks on it. The view cuts both
+  // molecules short of their cells: the strip over them is in the T cell's blue, the one under them in the dendritic cell's green
   function drawWindow(e, W) {
     const mg = F.magnifier(e.winG, { x: W.x, y: W.y, w: W.w, h: W.h });
-    const I = mg.inner, s = W.s, cmp = G.name === 'compact';
-    const top = cmp ? 26 : 30, bot = cmp ? 24 : 28;
-    const th = F.SYN.th * s;
-    const mid = W.y + top + (W.h - top - bot) / 2;
-    const yTf = mid - (F.SYN.gap * s) / 2, yCf = mid + (F.SYN.gap * s) / 2;
-    const yT = yTf - th / 2, yC = yCf + th / 2;
-    el('rect', { x: W.x, y: W.y, width: W.w, height: yT - W.y, fill: F.tone('cd8').wash, class: 'fk-ground' }, I);
-    el('rect', { x: W.x, y: yC, width: W.w, height: W.y + W.h - yC, fill: F.tone('dc').wash, class: 'fk-ground' }, I);
-    F.membrane(I, W.x, W.x + W.w, yT, th, F.membraneTone('cd8', 'subject'));
-    F.membrane(I, W.x, W.x + W.w, yC, th, F.membraneTone('dc', 'subject'));
-    const lw = W.w / 2;
-    el('line', { x1: W.x + lw, x2: W.x + lw, y1: yTf, y2: yCf, stroke: INK.lead, 'stroke-width': 1 }, I);
-    const kr = Math.max(4.2, 1.1 * s);
-    const wl = g(e.winG, { class: 'lns-winlabs' });
-    [0, 1].forEach((i) => {
-      const fit = i === 0;
-      const cx = W.x + (i + 0.5) * lw - 0.6 * s;
-      const mw = g(I);
-      const m = F.mhc1(mw, { x: cx, y: yCf, s, dir: -1, peptide: 'foreign', labels: false });
-      names.add(mw, nameOf('mhc', ROLE.self.text, { pad: 4 }));
-      const c8 = g(I);
-      F.cd8(c8, { x: cx, y: yTf, s, dir: 1, beside: m, labels: false, emph: fit ? 'subject' : 'context' });
-      names.add(c8, nameOf('cd8m', ROLE.ink.text, { pad: 4 }));
-      const tw = g(I, { class: fit ? 'lns-tcr' : 'lns-tcrx' });
-      const t = F.tcr(tw, { x: cx, y: yTf, s, dir: 1, labels: false, lift: fit ? 0 : 2.6 });
-      names.add(tw, nameOf(fit ? 'tcr' : 'tcrX', ROLE.ink.text, { pad: 4 }));
-      // clone keys (rule 13): the receptor's beside its tip, the peptide's beside the peptide
-      const kx = cx + 6.7 * s;
-      const pk = m.at.peptide?.[Math.floor((m.at.peptide.length || 1) / 2)] || m.at.groove;
-      F.cloneKey(t.outer, { x: kx, y: t.at.tip[1] - 1.2 * s, r: kr, shape: fit ? 'triangle' : 'square', role: 'gold' });
-      F.cloneKey(I, { x: kx, y: pk[1] + 0.3 * s, r: kr, shape: 'triangle', role: 'hot' });
-      if (fit) F.recognition(I, { x: pk[0], y: pk[1] - 0.7 * s, r: 3.3 * s, line: 'cd8', ang: -150, chipR: Math.max(6, 0.95 * s) });
-      else F.chip(I, { x: pk[0] - 5.4 * s, y: (yTf + yCf) / 2 - 0.4 * s, r: Math.max(6, 0.95 * s), sign: 1, state: 'off' });
-      // the channel's title (on the T cell's side) and its verdict (on the dendritic cell's side)
-      const tx = W.x + i * lw + 10;
-      F.caps(wl, tx, W.y + (cmp ? 17 : 20), TXT.win[i][0], { fill: fit ? F.tone('cd8').text : INK.type2 });
-      F.text(wl, tx, W.y + W.h - (cmp ? 7 : 9), TXT.win[i][1], 'fk-gloss', { fill: fit ? INK.type : INK.type2 });
+    const I = mg.inner, k = W.k, cmp = G.name === 'compact', x1 = W.x + W.w, y1 = W.y + W.h, mid = W.x + W.w / 2, yh = W.y + W.head, yf = y1 - W.foot;
+    const wl = g(e.winG), blue = F.tone('cd8').wash, hair = { stroke: INK.lead, 'stroke-width': 1 };
+    const off = G.name === 'desktop' ? [[G.col.x, 0, G.col.w, G.col.rule2]] : [];     // a card stays off the column's numbers
+    const clip = F.uid(I, 'lnsw'), view = g(I, { 'clip-path': `url(#${clip})` });
+    el('rect', { x: W.x, y: yh, width: W.w, height: yf - yh }, el('clipPath', { id: clip }, I));
+    const lanes = W.lanes.map((lx, i) => {
+      const fit = i === 0, cx = W.x + lx, at = (x, y) => [cx + x * k, yf + (y + W.low) * k];
+      const mw = g(view), m = F.mhc1(mw, { x: cx, y: at(0, -8.5)[1], dir: -1, s: 10 * k, peptide: 'none', tm: false, labels: false }), tf = m.pep.getAttribute('transform');
+      const tw = g(view, { class: fit ? 'lns-tcr' : 'lns-tcrx' });
+      receptorHead(g(tw, { transform: fit ? tf : `${tf} translate(0 -13.6) rotate(5 -11 -88)` }), k, fit ? 'match' : 'other', fit ? 'subject' : 'context');
+      // (the peptide before the loops, so that its outline shows whole, and the groove's near wall before the peptide)
+      const pw = g(view, { class: 'lns-pep' }), nw = g(view);
+      pw.append(m.pep); nw.append(m.front);
+      peptideBeads(m.pep, k);
+      const ringMhc = () => [...at(1, -69), 20 * k];
+      for (const n of [mw, nw]) names.add(n, { ...nameOf('mhc', ROLE.self.text, { pad: 4, keepOut: off }), at: ringMhc });
+      // (the other killer's card tells of its contact: it stays off the loops' ends, the peptide and the verdict)
+      const contact = fit || !off.length ? [] : [[mid, at(0, -96)[1], W.w / 2, y1 - at(0, -96)[1]]];
+      names.add(tw, { ...nameOf(fit ? 'tcr' : 'tcrX', ROLE.ink.text, { pad: 4, keepOut: [...off, ...contact] }), at: () => [...at(0, fit ? -105 : -119), 26.5 * k] });
+      names.add(pw, nameOf('pep', ROLE.hot.text, { pad: 2, keepOut: off }));
+      return { fit, at };
+    });
+    el('rect', { x: W.x - 2, y: W.y - 2, width: W.w / 2 + 2, height: W.head + 2, fill: blue, class: 'fk-ground' }, I);
+    el('rect', { x: mid, y: W.y - 2, width: W.w / 2 + 2, height: W.head + 2, fill: F.mix(blue, INK.paper, 0.4), class: 'fk-ground' }, I);
+    el('rect', { x: W.x - 2, y: yf, width: W.w + 4, height: W.foot + 2, fill: F.tone('dc').wash, class: 'fk-ground' }, I);
+    for (const y of [yh, yf]) el('line', { x1: W.x, x2: x1, y1: y, y2: y, ...hair }, I);
+    el('line', { x1: mid, x2: mid, y1: W.y, y2: y1, ...hair }, I);
+    lanes.forEach(({ fit, at }, i) => {
+      const tx = (fit ? W.x : mid) + 10;
+      F.caps(wl, tx, W.y + (cmp ? 15 : 19), TXT.win[i][0], { fill: fit ? F.tone('cd8').text : INK.type2 });
+      F.text(wl, tx, y1 - (cmp ? 6.5 : 9), TXT.win[i][1], 'fk-gloss', { fill: fit ? INK.type : INK.type2 });
+      if (!fit) return;
+      F.chip(wl, { x: mid - W.head / 2, y: W.y + W.head / 2, r: cmp ? 6 : 7.5, sign: 1, state: 'on' });
+      F.text(wl, at(-29.5, 0)[0], at(0, -118)[1], TXT.winParts[0], 'fk-gloss', { anchor: 'end', fill: F.tone('cd8').text });
+      F.text(wl, at(-29.5, 0)[0], at(0, -73)[1], TXT.winParts[1], 'fk-gloss', { anchor: 'end', fill: ROLE.hot.text });
     });
     return mg;
   }
 
   // ---- the band: the match, a day or two later, dividing (in the strip, in place of the key)
   function drawBand(e) {
-    const S = G.strip, p = e.bandG, cmp = G.name === 'compact';
-    const x0 = cmp ? 12 : S.x + 12;
-    const k = cmp ? 0.66 : 0.92;
-    const yc = S.y + 42;
-    F.caps(p, x0, S.y + (cmp ? 14 : 16), TXT.later, { fill: F.tone('cd8').text });
+    const p = e.bandG, cmp = G.name === 'compact', { y: yc, r, title, end } = G.band;
+    const yn = yc + (cmp ? 33 : r * 2 + 19);
+    F.caps(p, title[0], title[1], TXT.later, { fill: F.tone('cd8').text });
     e.bandParts = [];
     const part = () => { const q = g(p); e.bandParts.push(q); return q; };
-    let cx = x0 + 10 * k;
-    F.tCell(part(), { x: cx, y: yc, r: 9.5 * k, kind: 'cd8', state: 'naive', emph: 'subject' });
-    const s0 = cx + 13 * k + 4, s1 = s0 + (cmp ? 66 : 104);
-    const sk = part();
+    const tip = r * 0.5, blast = (q, x, y, i) => F.tCell(q, { x, y, r, kind: 'cd8', state: 'activated', polarity: -70 + i * 97, seed: 2 + i, emph: 'subject' });
+    // the held cell, a day or two skipped, then its divisions, every cell of one size
+    let x = title[0] + r * 0.9;
+    F.tCell(part(), { x, y: yc, r: r * 0.9, kind: 'cd8', state: 'naive', emph: 'subject' });
+    const s0 = x + r + tip, s1 = s0 + (cmp ? 66 : 100), sk = part();
     skipMark(sk, { x0: s0, x1: s1, y: yc });
-    F.text(sk, (s0 + s1) / 2, cmp ? yc - 9 : yc + 22, TXT.skip, 'fk-gloss', { anchor: 'middle', fill: INK.type2 });
-    cx = s1 + 20 * k;
+    F.text(sk, cmp ? title[0] : (s0 + s1) / 2, cmp ? yn : yc + 22, TXT.skip, 'fk-gloss', { anchor: cmp ? 'start' : 'middle', fill: INK.type2 });
+    const step = () => { const q = part(), x0 = x; x += cmp ? 12 : 20; F.arrow(q, [[x0, yc], [x, yc]], { w: 1.2 }); x += tip; };
+    x = s1 + tip + r * 1.7;
     const c2 = part();
-    F.tCell(c2, { x: cx, y: yc, r: 14 * k, kind: 'cd8', state: 'dividing', ang: -20, emph: 'subject' });
-    F.text(c2, cx, yc + (cmp ? 23 : 28), '2', 'fk-name', { anchor: 'middle' });
-    F.arrow(part(), [[cx + 19 * k, yc], [cx + 36 * k, yc]]);
-    cx += 58 * k;
-    const c4 = part();
-    [[-8, -8], [9, -9], [-9, 9], [8, 8]].forEach(([dx, dy], i) => F.tCell(c4, { x: cx + dx * k, y: yc + dy * k, r: 7.6 * k, kind: 'cd8', state: 'activated', granules: false, polarity: -60 + i * 90, emph: 'subject' }));
-    F.text(c4, cx, yc + (cmp ? 23 : 28), '4', 'fk-name', { anchor: 'middle' });
-    F.arrow(part(), [[cx + 19 * k, yc], [cx + 36 * k, yc]]);
-    cx += 68 * k;
-    const c8 = part();
+    F.tCell(c2, { x, y: yc, r: r * 1.7, kind: 'cd8', state: 'dividing', ang: -20, emph: 'subject' });
+    F.text(c2, x, yn, '2', 'fk-name', { anchor: 'middle' });
+    x += r * 1.7 + tip;
+    step();
+    const cluster = (cols, n) => {
+      const q = part(), pitch = r * 2.12, x0 = x + r;
+      for (let i = 0; i < 2 * cols; i++) { const c = i % cols, top = i < cols; blast(q, x0 + c * pitch + (top ? 0 : r * 0.3), yc + (top ? -1 : 1) * r * 1.02 + (c % 2 ? r * 0.16 : 0) * (top ? -1 : 1), i); }
+      F.text(q, x0 + ((cols - 1) * pitch) / 2, yn, n, 'fk-name', { anchor: 'middle' });
+      x = x0 + (cols - 1) * pitch + r * 1.3 + tip;
+      return q;
+    };
+    cluster(2, '4');
+    step();
+    const c8 = cluster(4, cmp ? '8 shown' : '8');
     c8.classList.add('lns-copy');
-    [[-22, -8], [-6, -11], [10, -9], [25, -6], [-20, 9], [-4, 7], [12, 10], [27, 10]].forEach(([dx, dy], i) => F.tCell(c8, { x: cx + dx * k, y: yc + dy * k, r: 7 * k, kind: 'cd8', state: 'activated', granules: false, polarity: -90 + i * 47, emph: 'subject' }));
-    F.text(c8, cx, yc + (cmp ? 23 : 28), '8', 'fk-name', { anchor: 'middle' });
     names.add(c8, nameOf('copy', F.tone('cd8').text, { pad: 0 }));
     const t8 = part();
-    const tx = cx + 44 * k;
-    if (cmp) { F.text(t8, tx, yc - 6, '8 shown;', 'fk-gloss', { fill: INK.type }); F.lines(t8, tx, yc + 10, ['real: thousands', 'within days'], 'fk-gloss', { fill: INK.type2 }); }
-    else F.text(t8, tx, yc + 5, TXT.eight.join(' '), 'fk-name', { fill: INK.type });
+    if (cmp) F.text(t8, end[0], end[1], 'real: thousands within days', 'fk-gloss', { anchor: 'end', fill: INK.type2 });
+    else if (G.name === 'tablet') F.lines(t8, x + 4, end[1], TXT.eight, 'fk-name', { lh: 18, fill: INK.type });
+    else F.text(t8, Math.max(end[0], x + 4), end[1], TXT.eight.join(' '), 'fk-name', { fill: INK.type });
   }
 
   // ================================================================ per-frame: the crowd, the dendritic cell, the marks
@@ -944,14 +1291,28 @@ export default async function mount(fig, ctx) {
     E.trackArt?.replaceChildren(); E.trackHit?.setAttribute('d', ''); if (E.trackHit) E.trackHit.style.display = 'none';
     E.trailG.replaceChildren(); E.matchG.replaceChildren(); E.conn.replaceChildren(); E.winG.replaceChildren(); E.bandG.replaceChildren();
     F.setAlpha([E.conn, E.winG, E.bandG, E.legendG], 1);
-    E.trackShown = 0; E.matchCell = null; E.trailPath = null;
+    E.trackShown = 0; E.matchCell = null; E.trailPaths = null; E.clear = [];
     for (const n of E.root.querySelectorAll('[data-lns-hid]')) { n.style.display = ''; n.removeAttribute('data-lns-hid'); }
     eCrowd = 1;
     if (E.labTrack) E.labTrack.grp.style.display = 'none';
     E.labMatch = null;
   }
+  /** whether a crowd cell's middle lies under the contact window, or within m px of it */
+  const under = (v, m) => { const W = G.win; return v.x > W.x - m && v.x < W.x + W.w + m && v.y > W.y - m && v.y < W.y + W.h + m; };
+  /** the crowd's keyboard stops: the shown cell of each kind nearest G.stop. The crowd gives a kind's stop to the first
+   *  of its cells that shows, so the others step aside while it is asked */
+  function bindStops() {
+    if (!cr || !run) return;
+    const T = run.views, far = (v) => Math.hypot(v.x - G.stop[0], v.y - G.stop[1]);
+    const free = (v) => !v.hidden && v.alpha > 0.9 && !(run.found && under(v, G.tr + 9));
+    const best = ['cd4', 'cd8'].map((k) => T.filter((v) => v.kind === k && free(v)).reduce((a, b) => (!a || far(b) < far(a) ? b : a), null));
+    for (const v of [...T, ...run.out]) v.stopWas = v.hidden;
+    for (const v of [...T, ...run.out]) if (!best.includes(v)) v.hidden = true;
+    cr.agents = run.list;
+    for (const v of [...T, ...run.out]) v.hidden = v.stopWas;
+  }
   // the crowd steps back to faint while the match is the subject (shown, then held)
-  const crowdTarget = () => (run.found ? 0.12 : run.revealed ? 0.2 : 1);
+  const crowdTarget = () => (run.found ? 0 : run.revealed ? 0.15 : 1);
   function syncAgents(dt) {
     const r = run;
     // the crowd steps back while the match is the subject; the followed cell is the subject on its walk
@@ -964,20 +1325,34 @@ export default async function mount(fig, ctx) {
     const fol = r.step === 0 && !r.planner.done ? null : r.follow, fi = fol?.i ?? -1;
     const folOn = fol && !r.revealed && !r.found && r.step >= fol.steps[0] - TRACK_EVERY && r.step <= fol.steps[fol.steps.length - 1] + 40;
     for (let i = 0; i < r.agents.length; i++) {
-      const a = r.agents[i];
+      const a = r.agents[i], v = r.views[i];
       let al = Math.min(1, (r.t - a.born) / FADE_IN);
       if (a.st === 4) al = Math.min(al, (Math.hypot(a.x - G.exit[0], a.y - G.exit[1]) - EXIT_R) / 34);
-      a.alpha = clamp(al, 0, 1);
-      a.hidden = ((r.found || r.revealed) && i === r.M) || a.alpha <= 0.02;
-      a.e = i === fi && folOn ? 2 : eCrowd;
+      v.alpha = clamp(al, 0, 1);
+      v.hidden = ((r.found || r.revealed) && i === r.M) || v.alpha <= 0.02;
+      v.e = i === fi && folOn ? 2 : eCrowd;
+    }
+    const spreadAll = dt == null || !r.laid;
+    spread(spreadAll ? 10 : 2, spreadAll ? 0 : 0.94, folOn ? fi : -1);
+    r.laid = true;
+    // once the window is up, a cell under it shows nowhere and answers to nothing, and one wedged in under its lines or
+    // the match gives way
+    if (r.covered) for (const v of r.views) if (!v.hidden) v.hidden = under(v, -G.tr) || E.clear.some(([x0, y0, x1, y1, w]) => toSeg([v.x, v.y], [x0, y0, x1, y1]) < w + v.rr - 2.5);
+    for (const c of r.out) {
+      c.hidden = c.s < 0;
+      if (c.hidden) continue;
+      const [x, y, d] = E.effC.at(c.s / E.effC.len);
+      [c.x, c.y] = F.polar(x, y, c.off * Math.max(0, G.eff.w / 2 - G.tr - 3.5), d + 90);
+      c.alpha = clamp(c.s / 14, 0, 1); c.e = eCrowd;
     }
     for (const q of r.ringPool) {
       if (q.hidden) continue;
-      if (q.cell && q.cell.st === 1) { q.alpha = Math.max(0.4, eCrowd); continue; }
+      if (q.cell) { q.x = q.cell.x; q.y = q.cell.y; }
+      if (q.cell && q.cell.a.st === 1) { q.alpha = Math.max(r.found ? 0.22 : 0.4, eCrowd); continue; }
       q.cell = null;
       if (dt == null) { q.hidden = true; continue; }
       q.life -= dt;
-      q.alpha = clamp(q.life / 0.45, 0, 1) * Math.max(0.4, eCrowd);
+      q.alpha = clamp(q.life / 0.45, 0, 1) * Math.max(r.found ? 0.22 : 0.4, eCrowd);
       if (q.life <= 0) q.hidden = true; else moving = true;
     }
     return moving;
@@ -987,7 +1362,6 @@ export default async function mount(fig, ctx) {
     // context names give way while the match is fast-forwarded; once it is found (and in every still) they stay
     E.root.classList.toggle('lns-quiet', run.revealed && !run.found && !run.still);
     placeDC(RM() || run.still ? 1 : smooth(run.t / SETTLE));
-    E.labDC.retarget(dcTarget());
     syncAgents(null);
     updateTrack();
     updateMatch();
@@ -1016,10 +1390,10 @@ export default async function mount(fig, ctx) {
     if (!n) { E.labTrack.grp.style.display = 'none'; E.trackHit.setAttribute('d', ''); E.trackHit.style.display = 'none'; names.sync(); return; }
     const pts = fol.pts.slice(0, n);
     const ink = F.tone(run.agents[fol.i].kind).line;
-    if (pts.length > 1) el('path', { d: F.polyD(pts), fill: 'none', stroke: ink, 'stroke-width': 1, opacity: 0.6 }, E.trackArt);
-    // one dot per equal time step; the pause is one place, ringed
-    pts.forEach(([x, y], k) => { if (k !== fol.contactK) el('circle', { cx: F.fx(x), cy: F.fx(y), r: 2.6, fill: ink }, E.trackArt); });
-    if (n > fol.contactK) pauseRing(E.trackArt, { x: fol.pts[fol.contactK][0], y: fol.pts[fol.contactK][1], r: G.tr + 3.4 });
+    if (pts.length > 1) el('path', { d: F.polyD(pts), fill: 'none', stroke: ink, 'stroke-width': 1.3, 'stroke-linejoin': 'round' }, E.trackArt);
+    // one dot per equal time step, open coming in and filled going out; the pause is one place, ringed
+    pts.forEach(([x, y], k) => { if (k !== fol.contactK) el('circle', { cx: F.fx(x), cy: F.fx(y), r: 3, fill: k < fol.contactK ? INK.paper : ink, stroke: ink, 'stroke-width': 1.3 }, E.trackArt); });
+    if (n > fol.contactK) { const [x, y] = fol.pts[fol.contactK]; el('circle', { cx: F.fx(x), cy: F.fx(y), r: 4.4, fill: INK.paper, stroke: ink, 'stroke-width': 1.3 }, E.trackArt); el('circle', { cx: F.fx(x), cy: F.fx(y), r: 1.6, fill: ink }, E.trackArt); }
     E.trackHit.setAttribute('d', F.polyD(pts));
     E.trackHit.style.display = '';
     E.labTrack.grp.style.display = '';
@@ -1037,30 +1411,45 @@ export default async function mount(fig, ctx) {
   function updateMatch() {
     const r = run;
     if (!r.revealed || r.found) {
-      if (!r.found && E.matchCell) { E.matchG.replaceChildren(); E.trailG.replaceChildren(); E.matchCell = null; E.trailPath = null; names.sync(); }
+      if (!r.found && E.matchCell) { E.matchG.replaceChildren(); E.trailG.replaceChildren(); E.matchCell = null; E.trailPaths = null; names.sync(); }
       return;
     }
-    const a = r.agents[r.M];
+    // (drawn whole, at the plate's edge too, and larger than its walk's mark, so its receptors are kept off the follicles)
+    const w = r.agents[r.M], rim = G.mr * 1.85, a = { x: clamp(w.x, rim, E.L.w - rim), y: w.y };
+    for (let n = 0; n < 3; n++) for (const f of E.follicles) {
+      const dx = a.x - f.x, dy = a.y - f.y, d = Math.hypot(dx, dy) || 1, min = f.r * 1.08 + G.mr * 1.5;
+      if (d < min) { a.x = f.x + (dx / d) * min; a.y = f.y + (dy / d) * min; }
+    }
     if (!E.matchCell) {
       // its label: in the slot nearest the match now (a slot on the plate, or one the crowd keeps out of)
       const Lm = G.lab.match;
       const avoid = [E.labDC.box, E.capsBox].filter(Boolean);
       const crossesDC = (p) => { for (let k = 1; k < 20; k++) { const u = k / 20, x = p.x + (a.x - p.x) * u, y = p.y + (a.y - p.y) * u; if (avoid.some((db) => x > db.x0 - 4 && x < db.x1 + 4 && y > db.y0 - 4 && y < db.y1 + 4)) return true; } return false; };
       const slot = G.matchSlots.slice().sort((p, q) => (crossesDC(p) - crossesDC(q)) || Math.hypot(p.x - a.x, p.y - a.y) - Math.hypot(q.x - a.x, q.y - a.y))[0];
-      E.labMatch = F.label(g(E.matchG, { class: 'lns-winlabs' }), { x: slot.x, y: slot.y, anchor: slot.anchor || 'start', name: Lm.name, gloss: Lm.gloss, fill: F.tone('cd8').text });
+      E.labMatch = F.label(E.matchG, { x: slot.x, y: slot.y, anchor: slot.anchor || 'start', name: Lm.name, gloss: Lm.gloss, fill: F.tone('cd8').text });
       E.matchCell = g(E.matchG);
-      F.tCell(E.matchCell, { x: 0, y: 0, r: G.mr, kind: 'cd8', state: 'naive', emph: 'subject' });
+      matchCell(E.matchCell, { r: G.mr });
       names.add(E.matchCell, nameOf('match', F.tone('cd8').text));
-      E.trailPath = el('path', { d: '', fill: 'none', stroke: INK.lead, 'stroke-width': 1.4, 'stroke-dasharray': '1.5 4', 'stroke-linecap': 'round' }, E.trailG);
-      E.trailHit = el('path', { d: '', fill: 'none', stroke: 'transparent', 'stroke-width': 12, 'pointer-events': 'stroke' }, E.trailG);
-      names.add(E.trailHit, nameOf('trail', INK.type, { pad: 0 }));
       names.sync();
     }
     E.matchCell.setAttribute('transform', `translate(${F.fx(a.x)} ${F.fx(a.y)})`);
-    const d = F.polyD([...r.trail, [a.x, a.y]]);
-    E.trailPath.setAttribute('d', d);
-    E.trailHit.setAttribute('d', d);
-    E.labMatch.retarget(rimToward(a, E.labMatch.box, G.mr + 2));
+    drawTrail([a.x, a.y]);
+    E.clear = [[a.x, a.y, a.x, a.y, G.mr + 3]];
+    E.labMatch.retarget(rimToward(a, E.labMatch.box, G.mr + 0.5));
+  }
+  /** the match's walk so far, ending at `end`: a line that fades into its past, left out under a window W; on phones, once
+   *  the window is up, its past starts clear of the dendritic cell's name and the leader's end there */
+  function drawTrail(end, W = null) {
+    const ink = F.tone('cd8').line, P = [...run.trail, end], n = P.length;
+    if (!E.trailPaths) {
+      E.trailPaths = [0.74, 0.48, 0.12].map((k) => el('path', { d: '', fill: 'none', stroke: F.mix(ink, F.GROUND.zone, k), 'stroke-width': 1.5, 'stroke-dasharray': '4 3', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, E.trailG));
+      E.trailHit = el('path', { d: '', fill: 'none', stroke: 'transparent', 'stroke-width': 12, 'pointer-events': 'stroke' }, E.trailG);
+      names.add(E.trailHit, nameOf('trail', INK.type, { pad: 0 }));
+    }
+    const a = Math.max(0, n - 40), b = Math.max(0, n - 18), N = W && G.name === 'compact' ? E.labDC.box : null;
+    const from = N ? P.slice(0, b).findLastIndex(([x, y]) => x > N.x0 - 34 && x < N.x1 + 14 && y > N.y0 - 14 && y < N.y1 + 14) + 1 : 0;
+    [[from, Math.max(from, a)], [Math.max(from, a), b], [b, n - 1]].forEach(([i, j], k) => E.trailPaths[k].setAttribute('d', j > i ? lineOutside(P.slice(i, j + 1), W) : ''));
+    E.trailHit.setAttribute('d', lineOutside(P.slice(from), W));
   }
   function rimToward(a, box, rr) {
     const cx = clamp(a.x, box.x0, box.x1), cy = clamp(a.y, box.y0, box.y1);
@@ -1075,12 +1464,8 @@ export default async function mount(fig, ctx) {
     r.foundAfter = r.contacts;
     if (ffwd) { speed = ffwd.prev; ffwd = null; }
     a.st = 3;
-    // seat it against the outline: the recognition ring and "+" at the contact
-    let px = a.x, py = a.y;
-    const dx = G.dc.x - a.x, dy = G.dc.y - a.y, dd = Math.hypot(dx, dy) || 1;
-    for (let k = 0; k < 80; k++) { if (at(E.body, px, py)) break; px += dx / dd; py += dy / dd; }
-    const ux = a.x - px, uy = a.y - py, ud = Math.hypot(ux, uy) || 1;
-    r.held = { x: px + (ux / ud) * (G.mr + 1), y: py + (uy / ud) * (G.mr + 1), cx: px, cy: py, ang: Math.atan2(uy, ux) / F.D2R };
+    // it docks in the notch nearest to where it touched
+    r.held = { x: a.x, y: a.y, deg: notchBy(E, Math.atan2(a.y - G.dc.y, a.x - G.dc.x) / F.D2R) };
     E.root.classList.remove('lns-quiet');
     drawHeld();
     setPhase(2);
@@ -1090,24 +1475,50 @@ export default async function mount(fig, ctx) {
   }
   function drawHeld() {
     const r = run, h = r.held;
-    E.matchG.replaceChildren(); E.trailG.replaceChildren(); E.matchCell = null; E.trailPath = null; E.labMatch = null;
+    E.matchG.replaceChildren(); E.trailG.replaceChildren(); E.matchCell = null; E.trailPaths = null; E.labMatch = null;
     const quiet = RM() || r.still;
     const tl = gsap.timeline({ paused: true });
-    const cell = g(E.matchG);
-    F.tCell(cell, { x: h.x, y: h.y, r: G.mr, kind: 'cd8', state: 'naive', emph: 'subject' });
-    names.add(cell, nameOf('held', F.tone('cd8').text));
-    const rec = F.recognition(E.matchG, { x: h.cx, y: h.cy, r: G.mr * 0.9, line: 'cd8', ang: h.ang - 90, chipR: Math.max(5.5, G.mr * 0.7), gap: 2 });
-    tl.fromTo(rec.grp, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.4, ease: F.EASE.fade }, 0.1);
-    // the contact window, joined to the contact (from the recognition ring: the lead ring is a brief contact's)
-    const W = G.win;
-    const srcR = G.mr * 0.9 + 1;
-    for (const c of winCorners(W, h)) {
-      const d = Math.hypot(c[0] - h.cx, c[1] - h.cy) || 1;
-      el('line', { x1: h.cx + ((c[0] - h.cx) / d) * srcR, y1: h.cy + ((c[1] - h.cy) / d) * srcR, x2: c[0], y2: c[1], stroke: INK.lead, 'stroke-width': 1, opacity: 0.75 }, E.conn);
+    const pin = E.dcPins.find((q) => q.deg === h.deg).grp;
+    pin.style.display = 'none'; pin.setAttribute('data-lns-hid', '');
+    const k = G.mr * 0.24, dk = F.dock(E.matchG, {
+      a: { draw: F.tCell, r: G.mr, kind: 'cd8', state: 'naive', emph: 'subject', seed: 2 }, b: E.dcHost, ang: h.deg,
+      pairs: [{ a: { pin: 'clone', shape: KEY, r: k }, b: { pin: 'key', shape: KEY, role: 'hot', r: k } }],
+    });
+    names.add(dk.lifted, nameOf('held', F.tone('cd8').text));
+    drawTrail([dk.a.x, dk.a.y], G.win);
+    tl.fromTo(dk.lifted, { x: h.x - dk.a.x, y: h.y - dk.a.y }, { x: 0, y: 0, duration: 0.5, ease: F.EASE.move }, 0);
+    // the contact, ringed, and from its ring the window's lines
+    const W = G.win, [cx, cy] = dk.pairs[0].at, rr = k * 2.7;
+    const ends = (...tie) => tie.map((q) => [clamp(cx + q, W.x + 4, W.x + W.w - 4), W.y + W.h]);
+    const src = F.sourceRing(E.conn, { x: cx, y: cy, r: rr, to: W.tie ? ends(...W.tie) : W });
+    src.ring.style.display = 'none';     // the recognition ring takes its place
+    const read = () => src.lines.map((ln) => ['x1', 'y1', 'x2', 'y2'].map((q) => Number(ln.getAttribute(q))));
+    if (W.tie) {     // the window is close above: its lines spread from W.tie as far as it takes to pass the docked match and the dendritic cell's arms
+      const [l0, r0] = W.tie;
+      let best = W.tie, least = Infinity;
+      const behind = ([x0, y0, x1, y1]) => { let k = 0; for (let i = 0; i < 40; i++) k += F.I.inPoly(E.dcPoly, x0 + ((x1 - x0) * i) / 40, y0 + ((y1 - y0) * i) / 40) ? 1 : 0; return k; };   // (how much of a line one of the dendritic cell's arms hides)
+      for (let l = l0 - 24; l <= l0 + 64; l += 4) for (let q = l + 48; q <= l + 100; q += 4) {
+        src.set({ to: ends(l, q) });
+        const c = read().reduce((sum, ln) => sum + 4 * Math.max(0, G.mr + 2.5 - toSeg([dk.a.x, dk.a.y], ln)) + 0.8 * behind(ln), 0.05 * (Math.abs(l - l0) + Math.abs(q - r0)));
+        if (c < least) { least = c; best = [l, q]; }
+      }
+      src.set({ to: ends(...best) });
     }
+    const lines = read();
+    const rec = { grp: g(E.matchG) }, cr = Math.max(5.5, G.mr * 0.42);
+    F.recognition(rec.grp, { x: cx, y: cy, r: rr, line: 'cd8', chip: false });
+    // its "+" beside the match, where it is clear of the dendritic cell, the lines and the walk that led here
+    const T = [...r.trail.slice(-4), [dk.a.x, dk.a.y]], walked = T.slice(1).map((q, i) => [...T[i], ...q]);
+    // (on phones, where the window's lines close in on the match, above it too)
+    const [px, py] = [...(W.tie ? [0, 15, 30] : []), 60, 75, 90, 105, 120, 135, 150, 165].flatMap((q) => [q, -q]).map((q) => F.polar(dk.a.x, dk.a.y, G.mr + cr + 2, h.deg + q))
+      .map((q) => [...q, Math.min(...E.dcPoly.map((u) => Math.hypot(u[0] - q[0], u[1] - q[1])), ...[...lines, ...walked].map((l) => toSeg(q, l)))]).sort((a, b) => b[2] - a[2])[0];
+    F.chip(rec.grp, { x: px, y: py, r: cr, sign: 1, state: 'on' });
+    tl.fromTo(rec.grp, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.4, ease: F.EASE.fade }, 0.4);
+    E.clear = [[dk.a.x, dk.a.y, dk.a.x, dk.a.y, G.mr + 2], [px, py, px, py, cr + 1], ...lines.map((l) => [...l, 1.5])];
     drawWindow(E, W);
     hideUnder(W);
     tl.fromTo([E.conn, E.winG], { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.5, ease: F.EASE.fade }, 0.5);
+    tl.call(() => { r.covered = true; }, null, 1);
     // the strip: a day or two later, it divides (the key gives way)
     drawBand(E);
     tl.to(E.legendG, { autoAlpha: 0, duration: 0.3, ease: F.EASE.fade }, 0.9);
@@ -1116,14 +1527,6 @@ export default async function mount(fig, ctx) {
     r.matchTl = tl;
     if (quiet || !ctx.visible || document.hidden) tl.progress(1); else { tl.eventCallback('onComplete', () => names.sync()); tl.play(); }
     names.sync();
-  }
-  /** the two window corners the connectors run to: those of the side that faces the contact */
-  function winCorners(W, h) {
-    const cx = W.x + W.w / 2, cy = W.y + W.h / 2;
-    const dx = (h.cx - cx) / (W.w / 2), dy = (h.cy - cy) / (W.h / 2);
-    if (Math.abs(dx) > Math.abs(dy)) { const x = dx < 0 ? W.x : W.x + W.w; return [[x, W.y], [x, W.y + W.h]]; }
-    const y = dy < 0 ? W.y : W.y + W.h;
-    return [[W.x, y], [W.x + W.w, y]];
   }
   /** labels the window covers step aside while it shows */
   function hideUnder(W) {
@@ -1178,6 +1581,7 @@ export default async function mount(fig, ctx) {
   function applyOddsView(fade = false) {
     if (!E) return;
     if (G.panel) {
+      if (oddsOpen && !E.tiles) drawOdds(E, E.oddsG, E.oddsAt);
       E.oddsG.style.display = oddsOpen ? '' : 'none';
       E.keyG.style.display = oddsOpen ? 'none' : '';
       if (oddsOpen && fade) gsap.fromTo(E.oddsG, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.45, ease: F.EASE.fade });
@@ -1244,9 +1648,12 @@ export default async function mount(fig, ctx) {
     if (playing && !run.still) run.tick(dt * speed);
     const moving = syncAgents(dt);
     if (!run.dcSettled) {   // until the arrival has been drawn at its end pose (a long frame can skip past SETTLE)
-      placeDC(smooth(run.t / SETTLE)); E.labDC.retarget(dcTarget());
+      placeDC(smooth(run.t / SETTLE));
       if (run.t >= SETTLE) run.dcSettled = true;
     }
+    // a card that follows a cell closes when the cell goes under the window
+    const c = names.current;
+    if (run.covered && c?.kind.startsWith('crowd:') && under({ x: c.at()[0], y: c.at()[1] }, 0)) names.hide();
     updateTrack();
     updateMatch();
     updateReadouts();
@@ -1261,7 +1668,9 @@ export default async function mount(fig, ctx) {
     let guard = 0;
     while (!r.found && guard++ < 60 * 120) stepAll(DT);
     for (const q of r.ringPool) q.hidden = true;
+    clearValves(r.out);
     syncAll(true);
+    bindStops();
   }
 
   // ================================================================ stage and controls
@@ -1360,7 +1769,7 @@ export default async function mount(fig, ctx) {
     for (const t of texts) {
       if (t.closest('.fk-magnifier, .lns-col, .lns-strip, .fk-card, .lns-win')) continue;
       const bb = t.getBBox(), b = { x0: bb.x, x1: bb.x + bb.width, y0: bb.y, y1: bb.y + bb.height }, s = t.textContent.slice(0, 24);
-      if (G.node.kind === 'bean' && nearPts(b, E.nodePoly, 3)) out.push(`${s}: node rim`);
+      if (nearPts(b, E.nodePoly, 3)) out.push(`${s}: node rim`);
       for (const f of E.follicles) if (Math.hypot(clamp(f.x, b.x0, b.x1) - f.x, clamp(f.y, b.y0, b.y1) - f.y) < f.r + 2) out.push(`${s}: follicle`);
       for (const [c, w] of [[E.affC, G.aff.w], [E.effC, G.eff.w]]) if (nearPts(b, c.pts, w / 2 + 2)) out.push(`${s}: vessel`);
       if (Math.hypot(clamp(G.hev.x, b.x0, b.x1) - G.hev.x, clamp(G.hev.y, b.y0, b.y1) - G.hev.y) < G.hev.rx + 2) out.push(`${s}: venule`);

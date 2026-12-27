@@ -1,3 +1,4 @@
+//# allFunctionsCalledOnLoad
 // Focus kit · motion. Nothing moves on its own: motion is reader-driven and spring-damped, or a state
 // change the reader triggers. Under reduced motion everything jumps to its end state. Nothing here
 // starts a frame loop on import; settle() runs on ctx.loop, which the figure framework pauses
@@ -120,21 +121,24 @@ export function setAlpha(els, o) {
 }
 
 // ------------------------------------------------------------------ work that can wait
+/** a promise kept once the browser has had a turn (scrolling, input, a frame), for a mount that works in parts */
+export const breathe = () => (globalThis.scheduler?.yield ? globalThis.scheduler.yield() : new Promise((r) => { setTimeout(r); }));
 /**
- * later(work, { budget = 8 }) → { flush(), cancel(), done }
+ * later(work, { budget = 8, wait = 2000 }) → { flush(), cancel(), done }
  * Mount draws and sets up only what the first state needs; work that can wait (a plan run ahead, the
  * layouts of later states) goes here. work() does one small piece and returns true when there is no
  * more; it is called in the browser's idle time (requestIdleCallback, else short timeouts), in slices of
  * about `budget` ms, so scrolling is never blocked for long. flush() does the rest at once, for a state
- * that needs the result now: call it wherever the result is read.
+ * that needs the result now: call it wherever the result is read. wait: a page that stays busy so long (ms) gives a
+ * slice all the same.
  */
-export function later(work, { budget = 8 } = {}) {
+export function later(work, { budget = 8, wait = 2000 } = {}) {
   let done = false, h = 0;
   const ric = typeof requestIdleCallback === 'function';
-  const queue = () => { h = ric ? requestIdleCallback(slice, { timeout: 2000 }) : setTimeout(slice, 30); };
+  const queue = () => { h = ric ? requestIdleCallback(slice, { timeout: wait }) : setTimeout(slice, 30); };
   const slice = (dl) => {
     h = 0;
-    const room = dl && typeof dl.timeRemaining === 'function' ? Math.max(2, Math.min(budget, dl.timeRemaining())) : budget;
+    const room = dl && typeof dl.timeRemaining === 'function' && !dl.didTimeout ? Math.max(2, Math.min(budget, dl.timeRemaining())) : budget;
     const end = performance.now() + room;
     while (!done && performance.now() < end) done = !!work();
     if (!done) queue();

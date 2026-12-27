@@ -14,7 +14,7 @@
   {"name": "card-dc-mature-step1", "actions": [{"click": "The same dendritic cell, now mature"}], "wait": 1000},
   {"name": "card-helper-step2", "actions": [{"step": 2, "wait": 1200}, {"click": "Helper T cell (CD4)"}], "wait": 1000},
   {"name": "card-receptor-step2", "actions": [{"step": 2, "wait": 1200}, {"click": "T-cell receptor"}], "wait": 1000},
-  {"name": "card-mhc1-step3", "actions": [{"step": 3, "wait": 1200}, {"click": "MHC class I"}], "wait": 1000},
+  {"name": "card-mhc1-step3", "actions": [{"step": 3, "wait": 1200}, {"eval": "fig.querySelector('[role=button][aria-label=\"MHC class I\"]').dispatchEvent(new MouseEvent('click', { bubbles: true }))"}], "wait": 1000},
   {"name": "card-proteasome-step3", "actions": [{"step": 3, "wait": 1200}, {"click": "Proteasome"}], "wait": 1000},
   {"name": "card-tumor-step1", "actions": [{"pause": 5000}, {"click": "Dying tumor cell"}], "wait": 1000},
   {"name": "card-cd8-step2", "actions": [{"step": 2, "wait": 4000}, {"eval": "fig.querySelector('[role=button][aria-label=\"CD8\"]').dispatchEvent(new MouseEvent('click', { bubbles: true }))"}], "wait": 1000},

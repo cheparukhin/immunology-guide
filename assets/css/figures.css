@@ -126,7 +126,7 @@
   box-shadow: inset 0 0 0 1px var(--rule);
 }
 
-/* Focus — the cream plate (docs/FOCUS-PASS.md): flat, square corners, a 1px hairline frame,
+/* Focus — the cream plate (docs/PLAN.md §4): flat, square corners, a 1px hairline frame,
    Jost. Looks identical in both page themes, like the dark stage. Tokens: tokens.css (--fk-*;
    the entity palette is scoped to .fig[data-stage="focus"] there). Page tokens that a stage
    reads (charts, HUD, cards drawn inside it) are pinned to their light values, so nothing
@@ -268,6 +268,8 @@
 .fig svg [data-hit] { cursor: pointer; }
 /* Focus kit: anything a namer names (assets/js/focus/name.js) */
 .fk-hit { cursor: pointer; }
+/* Text that the open name card lies on goes whole, rather than cut by the plate's edge (name.js) */
+.fk-svg .fk-under { opacity: 0 !important; }
 
 /* ---------- In-stage type on a Focus stage ----------
    Jost (Greek from Didact Gothic). The fk-* sizes are SVG user units; a Focus layout is
@@ -519,7 +521,7 @@
 }
 .fig--hero .fig__stage[data-stage="dark"]::after { box-shadow: none; }
 /* A Focus hero: the same shape, but a crisp edge (no feathered mask) and the hairline frame,
-   square below the lens breakpoint. Provisional until the Focus hero kit (FOCUS-PASS Phase 0). */
+   square below the lens breakpoint. */
 .fig--hero .fig__stage[data-stage="focus"] {
   border-radius: 0;
   -webkit-mask-image: none;

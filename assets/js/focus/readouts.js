@@ -1,3 +1,4 @@
+//# allFunctionsCalledOnLoad
 // Focus kit · readouts: a tally of tiles or dots, a semicircular dial whose arcs are sized by their
 // values, and a threshold bar. Each takes roles from tokens (ROLE names or { lit, sh, line }).
 // Every readout is drawn once and then set in place: set() writes attributes at once and animates

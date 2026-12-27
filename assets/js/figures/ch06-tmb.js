@@ -10,9 +10,11 @@
 // The Focus chart style (FIGURE-AUDIT §4, Charts; docs/shared/chart.md; references ch07-evidence and
 // ch08-tail): the finding top left, swapped per state; the step's rows in the first series ink, the rest
 // in the context ink; names and median values on the rows at every width; each comparison a bracket
-// between two medians, so a ratio is a length on the log axis; the readout of one row always filled
-// (the step's own row until the reader picks one): the right column on the desktop, under the plot on
-// narrower layouts; the source line at the foot. "Show all 29" swaps to a taller layout of the same width.
+// between two medians, so a ratio is a length on the log axis; one row always read out (the step's own row until
+// the reader picks one): on the desktop in the right column, a line running from the row to its name there; on
+// narrower layouts in a drawer that opens under the row and pushes the later rows down. The plate keeps its height
+// whichever row is open: the rows share out what a shorter readout leaves. The source line stands at the foot.
+// "Show all 29" swaps to a taller layout of the same width.
 // Captions are the draft's steps (ctx.steps).
 import * as F from '../focus/index.js';
 import { C, fmt, scale, chartRoot, axis, rows, headline, textBlock, sourceLine } from './shared/chart.js';
@@ -69,20 +71,22 @@ const SOURCE = 'Data: TCGA PanCancer Atlas (adults) and Gröbner et al., Nature 
 const SRC_ADULT = 'TCGA PanCancer Atlas (Hoadley et al., Cell 2018; MC3 mutation calls) via cBioPortal';
 const SRC_CHILD = 'Gröbner et al., Nature 2018 (primary tumors) via cBioPortal';
 const SRC_MSI = 'TCGA PanCancer Atlas via cBioPortal; MSI-high = MANTIS score above 0.4 (Bonneville et al. 2017)';
-const UNIT = 'Protein-changing mutations per million DNA bases (a megabase). Each dot = 5% of a row’s tumors.';
-const SCALE_NOTE = 'Log scale: each labeled gridline is 10 times the last.';
+const UNIT = 'Protein-changing mutations per million DNA bases (a\u00a0megabase). Each dot = 5% of a row’s tumors.';
+const SCALE_NOTE = 'Log scale: from 0.1 up, each label is 10 times the last.';
 const HINT = 'Hover over or tap any row to see its numbers.';
+const HINT_NARROW = 'Tap any row to open its numbers.';
 const KEY = [
   { shape: 'filled', text: 'adult cancer' },
   { shape: 'hollow', text: 'cancer of children or young adults' },
   { shape: 'diamond', text: 'mismatch-repair deficient (MSI-high)' },
+  { shape: null, text: 'MSS: mismatch repair intact' },
   { shape: 'median', text: 'median' },
 ];
 // The one line each state's picture states (the captions carry the story).
 const FINDINGS = [
   'Mutation counts differ more than 1,000-fold between tumors',
   'Where repair works, sunlight and tobacco smoke drive the highest counts',
-  'Broken mismatch repair multiplies the count about tenfold',
+  'Broken mismatch repair multiplies the count about elevenfold',
 ];
 const FINDING_GROUP = 'Childhood cancers carry the fewest mutations of all';
 const FINDING_NO_MSI = 'Without the MSI-high rows, melanoma and lung cancers lead';
@@ -90,38 +94,47 @@ const FINDING_NO_MSI = 'Without the MSI-high rows, melanoma and lung cancers lea
 // The rows each step is about (subject: first series ink), and the row its readout shows by default.
 const STEP_SUBJ = [['skcm', 'lusc', 'ball', 'medullo'], ['skcm', 'uveal', 'luad', 'lusc']];
 const FEATURE = ['ball', 'uveal', 'crcmsi'];
+// What a readout's stretch of DNA shows.
+const DNA_KEY = 'Each line: 1 million bases. Each mark: 1 mutation.';
 const TAGS = { skcm: { kind: 'sun', text: 'sunlight' }, luad: { kind: 'smoke', text: 'tobacco smoke', short: 'tobacco' }, lusc: { kind: 'smoke', text: 'tobacco smoke', short: 'tobacco' } };
 
 // ------------------------------------------------------------------ layouts
 // "…All" are the same widths with all 29 rows; pick() chooses them while "Show all 29" is on.
 const LAYOUTS = {
   desktop: { w: 1152, h: 750 },
-  tablet: { w: 600, h: 952 },
-  compact: { w: 328, h: 1048 },
+  tablet: { w: 600, h: 992 },
+  compact: { w: 328, h: 1056 },
   desktopAll: { w: 1152, h: 1200 },
-  tabletAll: { w: 600, h: 1482 },
-  compactAll: { w: 328, h: 1514 },
+  tabletAll: { w: 600, h: 1501 },
+  compactAll: { w: 328, h: 1518 },
 };
 const BASE = { desktop: LAYOUTS.desktop, tablet: LAYOUTS.tablet, compact: LAYOUTS.compact };
+// headerH: a group header's room; headGap: from a header's baseline to the rows under it.
 // m: margin. above: names on a line above their strip (else right-aligned left of it). px0–px1: the plot.
-// valX: right edge of the median values. rowH/allH: a row's height (12 rows / all 29). stripY: the strip's
-// centre in its row; nameY: the name's baseline (names above). panel: the readout column (desktop);
-// read: the readout under the plot (cols: two columns).
+// valX: right edge of the median values. rowH/allH: a row's height (12 rows / all 29). stripY/allStripY: the strip's
+// centre in its row; nameY: the name's baseline (names above). tick: the scale's type size. panel: the readout column
+// (desktop); drawer: the readout under its row, with cols the widths of its two columns, words and DNA.
 const GEO = {
   desktop: { m: 36, above: false, headY: 50, headW: 740, headLines: 1, nameX: 286, px0: 304, px1: 704, valX: 758,
-    rowH: 32, allH: 28, headerH: 30, r: 3.5, dodge: 3.2, tickH: 9, panel: { x: 812, w: 304 } },
-  tablet: { m: 20, above: true, headY: 40, headW: 560, headLines: 1, px0: 32, px1: 514, valX: 580,
-    rowH: 35, allH: 32, headerH: 26, nameY: 14, stripY: 24, r: 3.3, dodge: 2.8, tickH: 8, read: { cols: true } },
-  compact: { m: 14, above: true, headY: 32, headW: 300, headLines: 2, px0: 18, px1: 268, valX: 314,
-    rowH: 32, allH: 28, headerH: 24, nameY: 13, stripY: 23, r: 2.9, dodge: 2.2, tickH: 7.5, read: { cols: false } },
+    rowH: 32, allH: 28, headerH: 30, headGap: 12, r: 3.5, dodge: 3.2, tickH: 9, tick: 14, panel: { x: 812, w: 304 } },
+  tablet: { m: 20, above: true, headY: 40, headW: 568, headLines: 1, px0: 32, px1: 514, valX: 580,
+    rowH: 36, allH: 31, headerH: 26, headGap: 6, nameY: 14, stripY: 25, allStripY: 23.5, r: 3.3, dodge: 2.8, tickH: 8, tick: 14, drawer: { cols: [258, 274] } },
+  compact: { m: 14, above: true, headY: 32, headW: 300, headLines: 2, px0: 30, px1: 268, valX: 314,
+    rowH: 40, allH: 31, headerH: 24, headGap: 6, nameY: 15, stripY: 27, allStripY: 24, r: 2.9, dodge: 2.2, tickH: 7.5, tick: 12.5, drawer: { cols: null } },
 };
+
+const DRAWER_GAP = 4;   // clear ground above and below an open row and its drawer
 
 const CSS = `
 [data-figure="${ID}"] .tmb-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; }
 [data-figure="${ID}"] .tmb-more { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; }
 [data-figure="${ID}"] .tmb-more.is-off { visibility: hidden; }
-[data-figure="${ID}"] svg .tmb-tick { font-size: 14px; }
+[data-figure="${ID}"] svg .tmb-tick { font-size: var(--tmb-tick, 14px); }
 [data-figure="${ID}"] svg .ck-row.is-selected .ck-row__label.fk-halo { stroke: var(--ck-band); }
+[data-figure="${ID}"] svg :is(.ck-row.is-open, .ck-row.is-selected) { --tmb-ground: var(--ck-band); }
+[data-figure="${ID}"] svg .ck-row.is-open .ck-row__label.fk-halo { stroke: var(--ck-band); }
+[data-figure="${ID}"] svg .ck-row.is-open .ck-row__band { fill: transparent; }
+[data-figure="${ID}"] svg .tmb-drawer { pointer-events: none; }
 [data-figure="${ID}"] svg .ck-row.is-selected .ck-row__label, [data-figure="${ID}"] svg .ck-row.is-selected .tmb-val { fill: var(--ck-ink) !important; font-weight: 650; }
 [data-figure="${ID}"] svg .tmb-val { font-size: 14px; }
 [data-figure="${ID}"] .tmb-hint { flex: 1 1 100%; margin: 0; font: 450 13px/1.4 var(--font-ui); color: var(--ink-3); }
@@ -150,46 +163,57 @@ export default async function mount(fig, ctx) {
   let selected = null;    // the row the reader picked (pinned or previewed)
   let pending = null;     // the stepper rebuild that follows a sort or filter move
   let moving = [];        // that move's tweens
+  const movers = () => [el.ann, el.dropsG, el.headG, el.tie, el.read, el.dna];
+  /** End a sort, filter or drawer move at once. → true if one was under way (the stepper is then still on the old arrangement) */
   function settleMove() {
-    if (!pending) return;
+    if (!pending) return false;
     pending.kill(); pending = null;
     for (const t of moving) t.kill();
     moving = [];
-    F.setAlpha([el.ann, el.dropsG, el.headG], 1);
+    F.setAlpha(movers(), 1);
+    return true;
   }
   const hint = ctx.h('p', { class: 'tmb-hint', text: HINT });   // narrow layouts: under the stage (desktop: in the plate)
 
   // ---------------------------------------------------------------- layout maths
   const inView = (id, v = view) => (v.all || DEFAULT_IDS.has(id)) && (v.msi || BY[id].group !== 'msi');
   const shown = () => SORTED.filter((id) => view.all || DEFAULT_IDS.has(id));
-  /** Row tops for a view. Hidden rows collapse onto a visible neighbour (so they can fade in among them). */
-  function layout(v) {
+  /** A view with no comparison to draw: its rows take the brackets' room too. */
+  const bare = (v) => v.sort === 'group' || !v.msi;
+  /**
+   * Row tops for a view, with the drawer of one row open under it (narrow layouts; open: its id). The rows share the
+   * plot's height, so it is filled whatever is hidden or open. Hidden rows collapse onto a visible neighbour (so they
+   * can fade in among them).
+   */
+  function layout(v, open = null) {
     const order = v.sort === 'group'
       ? [...SORTED.filter((id) => BY[id].group !== 'child'), ...SORTED.filter((id) => BY[id].group === 'child')]
       : SORTED;
     const vis = order.filter((id) => inView(id, v));
     const pos = {};
     const heads = {};
-    const total = shown().length * rowH + 2 * G.headerH;
-    if (v.sort === 'group') {
-      let y = el.top;
-      heads.adult = y; y += G.headerH;
-      for (const id of vis.filter((q) => BY[q].group !== 'child')) { pos[id] = y; y += rowH; }
-      heads.child = y; y += G.headerH;
-      for (const id of vis.filter((q) => BY[q].group === 'child')) { pos[id] = y; y += rowH; }
-    } else {
-      const sp = total / Math.max(1, vis.length);
-      vis.forEach((id, k) => { pos[id] = el.top + k * sp + (sp - rowH) / 2; });
-    }
+    const drawer = G.drawer && vis.includes(open) ? { id: open, h: el.drawers.get(open).h } : null;
+    let y = bare(v) ? el.topBare : el.top;
+    const group = v.sort === 'group';
+    const sp = (el.bottom - y - (drawer ? drawer.h + 2 * DRAWER_GAP : 0) - (group ? G.headerH : 0)) / Math.max(1, vis.length);
+    if (group) heads.adult = el.topBare - G.headGap;
+    vis.forEach((id, k) => {
+      if (group && BY[id].group === 'child' && BY[vis[k - 1]]?.group !== 'child') { heads.child = y + G.headerH / 2 + 6; y += G.headerH; }
+      const open = drawer?.id === id, last = k === vis.length - 1;
+      pos[id] = y + (open ? DRAWER_GAP : 0) + (open && last ? sp - rowH + DRAWER_GAP : (sp - rowH) / 2);   // the last row's drawer stands on the axis
+      y += sp;
+      if (open) { drawer.y = pos[id] + rowH; y += drawer.h + 2 * DRAWER_GAP; }
+    });
     order.forEach((id, k) => {
       if (pos[id] != null) return;
       const below = order.slice(k + 1).find((o) => pos[o] != null && inView(o, v));
       const above = [...order.slice(0, k)].reverse().find((o) => pos[o] != null && inView(o, v));
       pos[id] = pos[below ?? above] ?? el.top;
     });
-    return { pos, vis: new Set(vis), heads, bottom: el.top + total };
+    return { pos, vis: new Set(vis), heads, drawer };
   }
-  const stripAt = (pos, id) => pos[id] + (G.above ? G.stripY : rowH / 2);
+  const stripIn = () => (G.above ? (view.all ? G.allStripY : G.stripY) : rowH / 2);
+  const stripAt = (pos, id) => pos[id] + stripIn();
   const pairs = (v = view) => (v.msi ? (v.all ? [['crc', 'crcmsi'], ['endo', 'endomsi']] : [['crc', 'crcmsi']]) : []);
   // After step 3 the reader's sort and filter change what the state is about, and so its subject.
   const CHILD = SORTED.filter((id) => BY[id].group === 'child');
@@ -205,6 +229,10 @@ export default async function mount(fig, ctx) {
     if (view.sort === 'group') return 'ball';
     return view.msi ? 'crcmsi' : 'skcm';
   }
+  /** the row read out at step i: the reader's, else the step's own */
+  const openFor = (i) => (selected && inView(selected) ? selected : featureFor(i));
+  /** where the rows stand at step i */
+  const layoutFor = (i) => layout(i < 2 ? { ...view, sort: 'median', msi: true } : view, openFor(i));
   function findingFor(i) {
     if (i < 2) return FINDINGS[Math.max(0, i)];
     if (view.sort === 'group') return FINDING_GROUP;
@@ -229,20 +257,42 @@ export default async function mount(fig, ctx) {
     }
     return k;
   }
+  // what causes a row's mutations, drawn 17 to 19 px wide: the sun, or a lit cigarette
   function tagGlyph(p, kind, x, y) {
-    const s = F.g(p, { transform: `translate(${F.fx(x)} ${F.fx(y)})`, style: `stroke:${C.ink2};fill:none;stroke-width:1.3;stroke-linecap:round;stroke-linejoin:round` });
+    const s = F.g(p, { transform: `translate(${F.fx(x)} ${F.fx(y)})` });
+    const pen = { fill: 'none', stroke: F.PEN, 'stroke-width': 1.1, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' };
     if (kind === 'sun') {
-      F.el('circle', { r: 3.2 }, s);
-      for (let k = 0; k < 8; k++) {
-        const a = (k * Math.PI) / 4;
-        F.el('line', { x1: Math.cos(a) * 5.4, y1: Math.sin(a) * 5.4, x2: Math.cos(a) * 7.4, y2: Math.sin(a) * 7.4 }, s);
-      }
+      const rays = Array.from({ length: 10 }, (_, k) => { const a = k * 36 + 8, out = k % 2 ? 8.2 : 9.6, [bx, by] = F.polar(0, 0, 6.4, a), [tx, ty] = F.polar(0, 0, out, a); return `M${F.fx(bx)},${F.fx(by)}L${F.fx(tx)},${F.fx(ty)}`; });
+      F.el('path', { d: rays.join(''), ...pen, 'stroke-width': 1.4 }, s);
+      F.solid(s, F.circleD(0, 0, 4.7), F.ROLE.alarm, { size: 10, line: true, lw: 1 });
     } else {
-      F.el('rect', { x: -8, y: 0.5, width: 13, height: 4, rx: 1 }, s);
-      F.el('rect', { x: -8, y: 0.5, width: 4, height: 4, rx: 1, style: `fill:${C.ink2}` }, s);
-      F.el('path', { d: 'M4,-1.5c2,-1.6 -1.2,-2.8 0.6,-4.6c1.2,-1.2 0.4,-2.2 -0.4,-3' }, s);
+      const t = F.g(s, { transform: 'translate(-0.6 2.6) rotate(-9)' });
+      const tube = (x0, x1, role) => F.solid(t, F.rrect((x0 + x1) / 2, 0, x1 - x0, 5, 1.2), role, { size: 5, line: true, lw: 0.9, rot: -9 });
+      tube(-8.6, -3.8, F.roleOf('drug'));
+      tube(-3.8, 5.2, { lit: F.INK.paper, sh: F.RULE, line: F.PEN, ink: F.PEN });
+      tube(5.2, 7.8, { lit: F.MOL.cdr.base, sh: F.MOL.cdr.core, line: F.PEN, ink: F.PEN });
+      F.el('path', { d: 'M6.2,-3.2c1.7,-1.8 -1.5,-2.9 0.2,-5c0.9,-1.1 0.5,-2.1 -0.3,-2.7M8.4,-2.8c1.4,-1.6 -0.5,-2.5 0.5,-4', ...pen, stroke: F.INK3 }, s);
     }
     return s;
+  }
+  // What a median means: ten lines of DNA, a million bases each, and on them a red mark for each mutation the row's median
+  // tumor would have there (0.1 a megabase is one mark in all, 36.7 is 367), so that a line carries as many marks as the
+  // median says. The marks are spread evenly with a little play: where they stand is arbitrary.
+  const DNA_ROWS = 10, DNA_PITCH = 14, DNA_TH = 4.6, DNA_H = 18 + (DNA_ROWS - 1) * DNA_PITCH + 24;
+  function drawStretch(p, d, x, top, w) {
+    const n = Math.round(d.median * 10), y = (j) => top + 18 + j * DNA_PITCH;
+    F.text(p, x, top, [['In 10 million bases: ', null, F.INK.type2], [`about ${fmt.num(n)}`, 'ck-val is-strong', F.INK.type], [n === 1 ? ' such mutation' : ' such mutations', null, F.INK.type2]], 'fk-gloss');
+    const lines = [], marks = [], R = F.rng(d.order * 7 + 3), pad = 3, run = w - 2 * pad;
+    for (let j = 0; j < DNA_ROWS; j++) lines.push(`M${F.fx(x)},${F.fx(y(j))}h${F.fx(w)}`);
+    for (let k = 0; k < n; k++) {
+      const at = ((k + 0.5 + (R() - 0.5) * (n > 100 ? 0.5 : 0.8)) / n) * DNA_ROWS, j = Math.min(DNA_ROWS - 1, Math.floor(at));
+      marks.push(`M${F.fx(x + pad + (at - j) * run)},${F.fx(y(j) - 4.2)}v8.4`);
+    }
+    const line = (ds, stroke, sw) => F.el('path', { d: ds.join(''), fill: 'none', stroke, 'stroke-width': sw }, p);
+    line(lines, F.DNA.helix.front.deep, DNA_TH + 1.2);
+    line(lines, F.DNA.helix.front.base, DNA_TH);
+    line(marks, F.ROLE.hot.lit, n > 100 ? 1.6 : 2);
+    F.text(p, x, y(DNA_ROWS - 1) + 24, DNA_KEY, 'fk-note', { fill: F.INK.type3 });
   }
   const textW = (t, fallback = 7) => { let w = 0; try { w = t.getComputedTextLength(); } catch { /* not rendered */ } return w || t.textContent.length * fallback; };
 
@@ -253,7 +303,10 @@ export default async function mount(fig, ctx) {
     rowH = view.all ? G.allH : G.rowH;
     const wide = !!G.panel;
     hint.style.display = wide ? 'none' : '';
+    root.style.setProperty('--tmb-tick', `${G.tick}px`);
     const W = L.w;
+    // the stage takes this layout's shape before anything is measured, so that text wraps as it will be shown
+    { const r = Math.max(W, ctx.width / L.scale) / L.h; ctx.setAspect(r, r); }
     const ck = chartRoot(root, { plate: true });
     const cs = getComputedStyle(ck);
     const ink = (name, fb) => cs.getPropertyValue(name).trim() || fb;
@@ -262,17 +315,19 @@ export default async function mount(fig, ctx) {
 
     // The finding, the unit, the key of mark shapes.
     const head = headline(ck, { x: G.m, y: G.headY, w: G.headW, text: findingFor(step), unit: UNIT, lines: G.headLines });
-    const keyW = (wide ? G.valX : W - G.m) - G.m;
+    const keyW = W - 2 * G.m;
     let kx = G.m; let ky = head.bottom + 27;
     const keyG = F.g(ck, { class: 'tmb-key' });
-    for (const it of KEY) {
+    for (const it of G.above ? [KEY[0], KEY[4], KEY[1], KEY[2], KEY[3]] : KEY) {   // narrow layouts: the short ones share a line
       const t = F.text(keyG, 0, ky, it.text, 'fk-gloss', { fill: F.INK.type2 });
-      const w = 18 + textW(t, 6.4);
-      if (kx > G.m && kx + w > G.m + keyW) { kx = G.m; ky += 20; }
-      keyGlyph(keyG, it.shape, kx + 5, ky - 4.5);
-      t.setAttribute('x', F.fx(kx + 16));
+      // the MSS entry has no mark of its own: it follows its opposite, or stands under its words where the line is full
+      const lead = it.shape ? 16 : 0, w = textW(t, 6.4);
+      let at = kx + lead;
+      if (kx > G.m && at + 2 + w > G.m + keyW) { kx = G.m; ky += 20; at = kx + 16; }
+      if (it.shape) keyGlyph(keyG, it.shape, kx + 5, ky - 4.5);
+      t.setAttribute('x', F.fx(at));
       t.setAttribute('y', F.fx(ky));
-      kx += w + 20;
+      kx = at + w + 22;
     }
 
     // The scale: tick labels on top, gridlines down the plot.
@@ -281,25 +336,50 @@ export default async function mount(fig, ctx) {
     const band1 = gridTop + 20;            // the comparison band: two lines of a label over its bracket
     const band2 = band1 + 30;
     el.top = band2 + 22;
-    const lay = layout({ ...view, sort: 'median', msi: true });
-    const axisY = lay.bottom + 6;
+    el.topBare = band1 + 2 + G.headGap;
     const x = scale({ type: 'log', domain: [FLOOR, 1000], range: [G.px0, G.px1] });
     const X = (v) => x(Math.max(FLOOR, v));
     const ticks = x.ticks([1, 3]);
+    const bandX0 = G.m - 8;
+    const bandX1 = (wide ? G.valX : W - G.m) + 8;
+    // Narrow layouts: every row's drawer, in two layers (its tint goes under the rows, its words over them), all closed.
+    // The tallest sets the plot's height, so the foot never moves when another row is opened.
+    let openG = null, drawersG = null;
+    el.drawers = new Map();
+    if (!wide) {
+      el.readBox = { x: G.m, w: W - 2 * G.m, cols: G.drawer.cols };
+      [openG, drawersG] = ['open', 'drawers'].map((k) => F.g(ck, { class: `tmb-${k}` }));
+      for (const id of shown()) {
+        const tint = F.g(openG), words = F.g(drawersG, { class: 'tmb-drawer' }), h = drawDrawer(words, BY[id], X);
+        F.el('rect', { x: bandX0, y: -rowH, width: bandX1 - bandX0, height: F.fx(rowH + h), 'data-fk-ground': '', style: 'fill:var(--ck-band)' }, tint);
+        F.el('path', { class: 'ck-grid', d: ticks.map((v) => `M${F.fx(X(v))},${-rowH}V0`).join('') }, tint);
+        F.el('path', { d: `M${bandX0},${-rowH}H${bandX1}M${bandX0},${F.fx(h)}H${bandX1}`, fill: 'none', stroke: F.INK.frame, 'stroke-width': 1 }, tint);
+        F.setAlpha([tint, words], 0);
+        el.drawers.set(id, { h, parts: [tint, words] });
+      }
+    }
+    el.bottom = el.top + shown().length * rowH + (wide ? 2 * G.headerH : Math.max(...[...el.drawers.values()].map((q) => q.h)) + 2 * DRAWER_GAP);
+    const axisY = el.bottom + (wide ? 6 : 0);
     const pow10 = [0.1, 1, 10, 100, 1000];
-    const labelled = (v) => pow10.some((p) => Math.abs(p - v) < 1e-9) || (v === FLOOR && !G.above) || (v === FLOOR && base === 'tablet');
+    const labelled = (v) => v === FLOOR || pow10.some((p) => Math.abs(p - v) < 1e-9);
     const tickFmt = (v) => (v === FLOOR ? '≤0.03' : fmt.num(v, { digits: v < 1 ? 1 : 0 }));
-    axis(ck, { scale: x, orient: 'top', at: gridTop, ticks, labels: labelled, format: tickFmt, grid: [gridTop, axisY], line: false, tickSize: 0,
-      labelOffset: 9, labelClass: 'fk-gloss fk-num tmb-tick' });
+    const axes = [axis(ck, { scale: x, orient: 'top', at: gridTop, ticks, labels: labelled, format: tickFmt, grid: [gridTop, axisY], line: false, tickSize: 0,
+      labelOffset: 9, labelClass: 'fk-gloss fk-num tmb-tick' })];
+    if (!wide) ck.append(openG);
     F.el('line', { class: 'ck-axis', x1: G.px0, x2: G.px1, y1: axisY, y2: axisY }, ck);
     let noteY = axisY + 22;
     if (view.all) {
-      axis(ck, { scale: x, orient: 'bottom', at: axisY, ticks, labels: labelled, format: tickFmt, line: false, tickSize: 0, labelOffset: 20, labelClass: 'fk-gloss fk-num tmb-tick' });
+      axes.push(axis(ck, { scale: x, orient: 'bottom', at: axisY, ticks, labels: labelled, format: tickFmt, line: false, tickSize: 0, labelOffset: 20, labelClass: 'fk-gloss fk-num tmb-tick' }));
       noteY = axisY + 44;
     }
     const scaleNote = textBlock(ck, { x: G.above ? G.m : G.px1, y: noteY, w: G.above ? W - 2 * G.m : 460, text: SCALE_NOTE, className: 'fk-note', fill: F.INK.type3, anchor: G.above ? 'start' : 'end', lh: 16 });
-    // the values' column head; on the phone it sits level with the brackets, clear of their labels' line
-    F.text(ck, G.valX, band2 + (base === 'compact' ? 16 : 0), 'Median', 'fk-caps', { anchor: 'end', fill: F.INK.type2 });
+    if (!wide) for (const t of axes[0].ticks) t.grid.setAttribute('data-fk-ground', '');   // an open drawer covers them
+    // on the phone the lowest tick's label leans out a little, to keep clear of 0.1
+    if (base === 'compact') for (const a of axes) { const t = a.ticks.find((q) => q.value === FLOOR)?.label; if (t) t.setAttribute('x', F.fx(X(FLOOR) - 4)); }
+    // the values' column head; on the phone it sits level with the brackets, clear of their labels' line; where there is
+    // no comparison it goes up with the rows
+    const medHead = F.text(ck, G.valX, 0, 'Median', 'fk-caps', { anchor: 'end', fill: F.INK.type2 });
+    const medY = (v) => (bare(v) ? el.topBare - G.headGap : band2 + (base === 'compact' ? 16 : 0));
 
     // Drops from the brackets to their medians: under the rows, so the marks stay on top.
     const dropsG = F.g(ck, { class: 'tmb-drops' });
@@ -311,8 +391,6 @@ export default async function mount(fig, ctx) {
     };
 
     // Rows.
-    const bandX0 = G.m - 8;
-    const bandX1 = (wide ? G.valX : W - G.m) + 8;
     const ids = shown();
     const R = rows(ck, {
       items: ids.map((id) => BY[id]),
@@ -322,7 +400,7 @@ export default async function mount(fig, ctx) {
       ariaLabel: (d) => `${d.label}: median ${s3(d.median)} mutations per megabase, ${fmt.num(d.n)} tumors`,
       name: 'Cancer types',
       selectable: (d) => inView(d.id),
-      hoverSelects: 'preview',
+      hoverSelects: wide ? 'preview' : false,   // a drawer moves the rows, so only a tap or a click opens one
       onSelect: (d) => select(d?.id ?? null, { fromRows: true }),
     });
 
@@ -336,7 +414,7 @@ export default async function mount(fig, ctx) {
         r.label.setAttribute('y', G.nameY);
         r.label.removeAttribute('dy');
       }
-      const sy = G.above ? G.stripY - rowH / 2 : 0;
+      const sy = stripIn() - rowH / 2;
       const host = F.g(r.content, { transform: `translate(0 ${sy})` });
       rec.host = host;
       rec.range = F.g(host, { class: 'tmb-range' });
@@ -344,38 +422,31 @@ export default async function mount(fig, ctx) {
       // 20 quantile dots; exact duplicates are dodged vertically so every 5% stays visible.
       const seen = new Map();
       const rr = G.r;
-      let low = 0;
       for (const v of d.dots) {
         const k = Math.max(FLOOR, v).toFixed(3);
         const n = seen.get(k) || 0;
         seen.set(k, n + 1);
         const dy = n === 0 ? 0 : (n % 2 ? -1 : 1) * Math.ceil(n / 2) * G.dodge;
-        low = Math.max(low, dy);
         const cx = X(v);
         if (d.group === 'msi') F.el('path', { d: `M${F.fx(cx)},${F.fx(dy - rr * 1.3)}L${F.fx(cx + rr * 1.3)},${F.fx(dy)}L${F.fx(cx)},${F.fx(dy + rr * 1.3)}L${F.fx(cx - rr * 1.3)},${F.fx(dy)}Z`, style: 'fill:currentColor;fill-opacity:var(--tmb-op)' }, rec.marks);
         else if (d.group === 'child') F.el('circle', { cx, cy: dy, r: rr - 0.3, style: 'fill:none;stroke:currentColor;stroke-width:1.3' }, rec.marks);
         else F.el('circle', { cx, cy: dy, r: rr, style: 'fill:currentColor;fill-opacity:var(--tmb-op)' }, rec.marks);
       }
-      // the readout's range line runs under the strip, clear of the lowest dodged dot; where the next row's
-      // name leaves no room for it there (names above their strips), it runs behind the dots
-      const below = Math.max(low + rr + 4.5, G.r * (d.group === 'msi' ? 1.3 : 1) + 5.5);
-      const room = G.above ? rowH - G.stripY + G.nameY - 13 : rowH - rr - G.dodge * 2 - 4;
-      rec.rangeY = below <= room ? below : 0;
       const mx = X(d.median);
-      F.el('line', { x1: mx, x2: mx, y1: -G.tickH, y2: G.tickH, style: `stroke:${F.INK.plate};stroke-width:5;stroke-linecap:butt` }, rec.marks);
+      F.el('line', { x1: mx, x2: mx, y1: -G.tickH, y2: G.tickH, style: `stroke:var(--tmb-ground, ${F.INK.plate});stroke-width:5;stroke-linecap:butt` }, rec.marks);
       F.el('line', { x1: mx, x2: mx, y1: -G.tickH, y2: G.tickH, style: 'stroke:currentColor;stroke-width:2.6;stroke-linecap:butt' }, rec.marks);
       rec.val = F.text(host, G.valX, 5, s3(d.median), 'ck-val tmb-val', { anchor: 'end', fill: INKS.name2 });
       // the step-2 tags: right of the strip where the plot has room, else at the end of the name line above it
       const tg = TAGS[d.id];
       if (tg) {
         rec.tag = F.g(host, { class: 'tmb-tag' });
-        const tx = X(d.dots[19]) + 22;
-        const t = F.text(rec.tag, tx + 12, 4.5, tg.text, 'fk-gloss fk-halo', { fill: F.INK.type2 });
-        if (tx + 12 + textW(t) <= G.px1 + 6) tagGlyph(rec.tag, tg.kind, tx, -0.5);
+        const tx = X(d.dots[19]) + 21;
+        const t = F.text(rec.tag, tx + 13, 4.5, tg.text, 'fk-gloss fk-halo', { fill: F.INK.type2 });
+        if (tx + 13 + textW(t) <= G.px1 + 6 || !G.above) tagGlyph(rec.tag, tg.kind, tx - (tg.kind === 'sun' ? 1.5 : 0), -0.5);
         else {
-          const ty = G.nameY - G.stripY;
+          const ty = G.nameY - stripIn();
           t.setAttribute('x', F.fx(G.valX)); t.setAttribute('y', F.fx(ty)); t.setAttribute('text-anchor', 'end');
-          tagGlyph(rec.tag, tg.kind, G.valX - textW(t) - 12, ty - 4.5);
+          tagGlyph(rec.tag, tg.kind, G.valX - textW(t) - 15, ty - 4.5);
         }
       }
       recs[d.id] = rec;
@@ -414,91 +485,117 @@ export default async function mount(fig, ctx) {
     A.crcNote = view.all ? null : bandNote('colorectal tumors: repair broken against intact', A.crc);
     for (const k of ['typ', 'sun', 'crc', 'endo']) {
       if (!A[k]) continue;
-      A[k].drops = F.el('path', { fill: 'none', style: `stroke:${C.ink2};stroke-width:1;stroke-dasharray:1.5 3` }, dropsG);
+      A[k].drops = F.el('path', { fill: 'none', style: `stroke:${C.ink2};stroke-width:1;stroke-dasharray:1.5 3` }, dropsG);   // dotted: names above, a solid one would pass for a median in each row it crosses
     }
 
-    // The readout: the right column on the desktop, under the plot on narrower layouts.
-    let readBox; let srcY;
+    // The readout: the right column on the desktop, a drawer under its row on narrower layouts.
+    let read = null, dna = null, tie = null;
     if (wide) {
       const px = G.panel.x;
+      el.readBox = { x: px, w: G.panel.w, top: tickY + 40, bottom: axisY + 22 };
       F.el('line', { x1: px - 26, x2: px - 26, y1: gridTop, y2: axisY, stroke: F.INK.frame, 'stroke-width': 1 }, ck);
-      readBox = { x: px, y: 0, w: G.panel.w, cols: false, top: tickY + 40, bottom: axisY };
       F.text(ck, px, tickY, HINT, 'fk-note', { fill: F.INK.type3 });
-      srcY = scaleNote.bottom + 34;
+      [tie, read, dna] = ['tie', 'read', 'dna'].map((k) => F.g(ck, { class: `tmb-${k}` }));
     } else {
-      readBox = { x: G.m, y: scaleNote.bottom + 36, w: W - 2 * G.m, cols: G.read.cols };
+      ck.append(drawersG);
+      hint.textContent = HINT_NARROW;
     }
-    const read = F.g(ck, { class: 'tmb-read' });
-    el = { ...el, read, readBox };
-    if (!wide) {
-      // reserve the tallest readout of the rows shown, so the foot never moves when another row is read out
-      let low = readBox.y;
-      for (const id of ids) low = Math.max(low, drawReadout(BY[id]));
-      read.replaceChildren();
-      srcY = low + 32;
-    }
-    sourceLine(ck, { x: G.m, y: srcY, w: (wide ? G.valX : W - G.m) - G.m, text: SOURCE });   // the layouts' h end ~26 below it
+    sourceLine(ck, { x: G.m, y: scaleNote.bottom + (wide ? 34 : 26), w: (wide ? G.valX : W - G.m) - G.m, text: SOURCE });   // the layouts' h end ~26 below it
 
-    el = { ...el, root, ck, x, X, R, recs, A, heads, head, read, readBox, INKS, ann, dropsG, headG, axisY };
+    el = { ...el, root, ck, x, X, R, recs, A, heads, head, read, dna, tie, INKS, ann, dropsG, headG, axisY, medHead, medY };
     if (selected && inView(selected)) R.select(selected, { silent: true });
     else selected = null;
     showReadout();
   }
 
   // ---------------------------------------------------------------- the readout of one row
-  function drawRange(id) {
-    for (const rec of Object.values(el.recs)) rec.range.replaceChildren();
-    if (!id || !el.recs[id]) return;
-    const { d, range, rangeY: y } = el.recs[id];
-    F.el('line', { x1: el.X(d.p10), x2: el.X(d.p90), y1: y, y2: y, style: `stroke:${C.ink2};stroke-width:1.4` }, range);
-    F.el('path', { d: `M${F.fx(el.X(d.p10))},${y - 3.5}V${y + 3.5}M${F.fx(el.X(d.p90))},${y - 3.5}V${y + 3.5}`, style: `stroke:${C.ink2};stroke-width:1.4;fill:none` }, range);
-    F.el('line', { x1: el.X(d.p25), x2: el.X(d.p75), y1: y, y2: y, style: `stroke:${C.ink2};stroke-width:4` }, range);
+  /** The middle half and the 80% range of a row, drawn under its strip: y from the strip's centre. */
+  function rangeY(d) {
+    const most = Math.max(...d.dots.map((v, k) => d.dots.slice(0, k).filter((q) => Math.max(FLOOR, q).toFixed(3) === Math.max(FLOOR, v).toFixed(3)).length));
+    return Math.max(Math.floor(most / 2) * G.dodge + G.r + 4.5, G.tickH + 3);
   }
-  function drawReadout(d) {
-    const p = el.read;
-    p.replaceChildren();
-    const { x, y, w, cols } = el.readBox;
-    const colW = cols ? (w - 24) / 2 : w;
-    const tight = !G.panel;
-    let yy = y;
-    yy = textBlock(p, { x, y: yy, w: colW, text: d.label, className: 'fk-head', lh: 21 }).bottom + (tight ? 42 : 46);
-    const big = F.text(p, x, yy, s3(d.median), 'fk-read');
+  function drawRange(p, d, y, X) {
+    F.el('line', { x1: X(d.p10), x2: X(d.p90), y1: y, y2: y, style: `stroke:${C.ink2};stroke-width:1.4` }, p);
+    F.el('path', { d: `M${F.fx(X(d.p10))},${F.fx(y - 3.5)}v7M${F.fx(X(d.p90))},${F.fx(y - 3.5)}v7`, style: `stroke:${C.ink2};stroke-width:1.4;fill:none` }, p);
+    F.el('line', { x1: X(d.p25), x2: X(d.p75), y1: y, y2: y, style: `stroke:${C.ink2};stroke-width:4` }, p);
+  }
+  const srcText = (d) => `Source: ${srcFor(d)}. Counts of protein-changing mutations, not neoantigens.`;
+  /** the two ranges in words, each after the line that stands for it. → the last baseline */
+  function rangeWords(p, d, x, y, dy) {
+    rangeGlyph(p, 'half', x, y - 4.5);
+    F.text(p, x + 32, y, [['Middle half of tumors: ', null, F.INK.type2], [`${s3(d.p25)}–${s3(d.p75)}`, 'fk-num']], 'fk-gloss');
+    rangeGlyph(p, 'p80', x, y + dy - 4.5);
+    F.text(p, x + 32, y + dy, [['80% of tumors between ', null, F.INK.type2], [`${s3(d.p10)} and ${s3(d.p90)}`, 'fk-num']], 'fk-gloss');
+    return y + dy;
+  }
+  /** The desktop's readout, its name on y = 0. → its last baseline */
+  function drawReadout(p, d) {
+    const { x, w } = el.readBox;
+    let y = textBlock(p, { x, y: 0, w, text: d.label, className: 'fk-head', lh: 21 }).bottom + 46;
+    const big = F.text(p, x, y, s3(d.median), 'fk-read');
     const bw = textW(big, 22);
-    F.text(p, x + bw + 12, yy - 17, 'median, per megabase', 'fk-name');
-    F.text(p, x + bw + 12, yy, `${fmt.num(d.n)} tumors analyzed`, 'fk-gloss', { fill: F.INK.type2 });
-    yy += tight ? 28 : 32;
-    rangeGlyph(p, 'half', x, yy - 4.5);
-    F.text(p, x + 32, yy, [['Middle half of tumors: ', null, F.INK.type2], [`${s3(d.p25)}–${s3(d.p75)}`, 'fk-num']], 'fk-gloss');
-    yy += 21;
-    rangeGlyph(p, 'p80', x, yy - 4.5);
-    F.text(p, x + 32, yy, [['80% of tumors between ', null, F.INK.type2], [`${s3(d.p10)} and ${s3(d.p90)}`, 'fk-num']], 'fk-gloss');
-    let x2 = x; let y2 = yy + (tight ? 28 : 32);
-    if (cols) { x2 = x + colW + 24; y2 = y; }
-    if (d.note) y2 = textBlock(p, { x: x2, y: y2, w: colW, text: d.note, className: 'fk-gloss', lh: 17 }).bottom + (tight ? 24 : 28);
-    const srcB = sourceLine(p, { x: x2, y: y2, w: colW, text: `Source: ${srcFor(d)}. Counts of protein-changing mutations, not neoantigens.` });
-    return Math.max(yy, srcB.bottom);
+    F.text(p, x + bw + 12, y - 17, 'median, per megabase', 'fk-name');
+    F.text(p, x + bw + 12, y, `${fmt.num(d.n)} tumors analyzed`, 'fk-gloss', { fill: F.INK.type2 });
+    y = rangeWords(p, d, x, y + 32, 21) + 32;
+    if (d.note) y = textBlock(p, { x, y, w, text: d.note, className: 'fk-gloss', lh: 17 }).bottom + 28;
+    return sourceLine(p, { x, y, w, text: srcText(d) }).bottom;
   }
-  function showReadout() {
-    const id = selected && inView(selected) ? selected : featureFor(step);
-    const low = drawReadout(BY[id]);
-    drawRange(id);
-    // On the desktop the readout stands beside its row: its name level with the row's, inside the column.
-    const b = el.readBox;
-    if (b.top != null) {
-      const base = el.R.yOf(id) + rowH / 2 + 5;
-      const lowest = b.bottom - (low - b.y);
-      el.read.setAttribute('transform', `translate(0 ${F.fx(Math.max(b.top, Math.min(lowest, base)))})`);
+  /**
+   * The drawer of a row, its top edge (the row's lower one) on y = 0: the range under the strip, then the row's numbers in
+   * words (its name and its median stand in the row itself), and with two columns its stretch of DNA beside them. → its height
+   */
+  function drawDrawer(p, d, X) {
+    const { x, w, cols } = el.readBox;
+    const ry = stripIn() - rowH + rangeY(d);
+    drawRange(p, d, ry, X);
+    const top = Math.max(20, ry + 20), cw = cols ? cols[0] : w;
+    F.text(p, x, top, `Median ${s3(d.median)} per megabase`, 'fk-gloss');
+    const n = `${fmt.num(d.n)} tumors analyzed`;
+    if (cols) F.text(p, x, top + 19, n, 'fk-gloss', { fill: F.INK.type2 }); else F.text(p, x + w, top, n, 'fk-gloss', { anchor: 'end', fill: F.INK.type2 });
+    let y = rangeWords(p, d, x, top + (cols ? 41 : 22), 20);
+    if (d.note) y = textBlock(p, { x, y: y + 24, w: cw, text: d.note, className: 'fk-gloss', lh: 17 }).bottom;
+    y = sourceLine(p, { x, y: y + 23, w: cw, text: srcText(d) }).bottom;
+    if (cols) {
+      drawStretch(p, d, x + w - cols[1], top, cols[1]);
+      y = Math.max(y, top + DNA_H);
     }
+    return y + 14;
+  }
+  const drawerOf = (id) => el.drawers.get(id).parts;
+  function showReadout() {
+    const id = openFor(step);
+    for (const rec of Object.values(el.recs)) { rec.row.g.classList.toggle('is-open', !!G.drawer && rec.d.id === id); rec.range.replaceChildren(); }
+    if (G.drawer) return;   // the drawers move with the rows, on the stepper's timeline
+    const d = BY[id], b = el.readBox;
+    drawRange(el.recs[id].range, d, rangeY(d), el.X);
+    // The readout stands beside its row, its name level with the row's as far as the column has room, the stretch of DNA
+    // under it; a line runs from the row to the name.
+    for (const g of [el.read, el.dna, el.tie]) g.replaceChildren();
+    const h = drawReadout(el.read, d);
+    const row = el.R.yOf(id) + rowH / 2;
+    const at = Math.max(b.top, Math.min(b.bottom - h - 30 - DNA_H, row + 5));
+    el.read.setAttribute('transform', `translate(0 ${F.fx(at)})`);
+    drawStretch(el.dna, d, b.x, at + h + 30, b.w);
+    F.el('path', { d: `M${G.valX + 10},${F.fx(row)}H${b.x - 26}V${F.fx(at - 5)}H${b.x - 9}`, fill: 'none', stroke: F.INK2, 'stroke-width': 1.3, 'stroke-linejoin': 'round' }, el.tie);
   }
   function select(id, { fromRows = false } = {}) {
     if (id === selected && fromRows) return;
+    const was = openFor(step);
     selected = id;
     if (!fromRows) el.R.select(id, { silent: true });
-    showReadout();
+    if (G.drawer && openFor(step) !== was) { settleMove(); arrange(false); if (id) keepInView(id); } else showReadout();
     if (id && el.R.selected === id) {
       const d = BY[id];
       ctx.announce(`${d.label}: median ${s3(d.median)} per megabase; middle half of tumors ${s3(d.p25)} to ${s3(d.p75)}; ${fmt.num(d.n)} tumors.${d.note ? ` ${d.note}` : ''}`);
     }
+  }
+
+  /** After a drawer opens: scroll the page just as far as it takes to show the row and its drawer. */
+  function keepInView(id) {
+    const { pos, drawer } = layoutFor(step), box = el.root.getBoundingClientRect(), k = st.view.s;
+    const top = box.top + pos[id] * k - 72, low = box.top + (drawer.y + drawer.h) * k + 16;
+    const by = top < 0 ? top : low > window.innerHeight ? Math.min(top, low - window.innerHeight) : 0;
+    if (Math.abs(by) > 1) window.scrollBy({ top: by, behavior: ctx.reducedMotion ? 'auto' : 'smooth' });
   }
 
   // ---------------------------------------------------------------- controls (under the stage)
@@ -528,7 +625,7 @@ export default async function mount(fig, ctx) {
       allBtn.el.querySelector('svg')?.style.setProperty('transform', view.all ? 'rotate(180deg)' : '');
       const before = new Set(Object.keys(el.recs));
       st.redraw();                                  // the taller (or shorter) layout; onLayout rebuilds the stepper
-      ctx.announce(view.all ? 'Showing all 29 kinds of cancer' : 'Showing 12 kinds of cancer');
+      ctx.announce(view.all ? 'Showing all 29 rows' : 'Showing 12 rows');
       if (ctx.reducedMotion || !ctx.visible) return;
       const fresh = Object.values(el.recs).filter((rec) => !before.has(rec.d.id) && inView(rec.d.id)).flatMap((rec) => [rec.row.content, rec.row.label]);
       if (fresh.length) gsap.fromTo(fresh, { opacity: 0 }, { opacity: 1, duration: F.DUR.move, ease: F.EASE.fade, stagger: 0.02, clearProps: 'opacity' });
@@ -537,33 +634,46 @@ export default async function mount(fig, ctx) {
     Object.assign(view, patch);
     if (selected && !inView(selected)) { selected = null; el.R.select(null, { silent: true }); }
     el.head.set(findingFor(step));
+    arrange(true);
+  }
+  /**
+   * Move the rows (and the drawer) to where they now stand by hand, then rebuild the stepper on the new arrangement once
+   * the move ends (its end state is the same). What hangs on the rows' places (the drops, the group headers, the desktop's
+   * readout; with `all` the comparison band too) fades out and back as whole groups, which the stepper never animates.
+   */
+  function arrange(all) {
     if (ctx.reducedMotion || !ctx.visible) { stepper.rebuild(); showReadout(); return; }
-    // Move to the new arrangement by hand, then rebuild the stepper on it once the move ends (its end state is
-    // the same). The comparison band, its drops and the group headers fade out and back as whole groups, which
-    // the stepper never animates.
-    const groups = [el.ann, el.dropsG, el.headG];
-    moving = [gsap.to(groups, { opacity: 0, duration: F.DUR.quick, ease: F.EASE.fade, overwrite: 'auto' })];
-    const l3 = layout(view);
-    const subj = subjectsFor(2);
+    const groups = all ? movers() : [el.dropsG, el.headG];
+    moving = [gsap.to(groups.filter(Boolean), { opacity: 0, duration: F.DUR.quick, ease: F.EASE.fade, overwrite: 'auto' })];
+    const i = Math.max(0, step), lay = layoutFor(i), subj = subjectsFor(i);
     for (const rec of Object.values(el.recs)) {
       const id = rec.d.id;
       moving.push(
-        gsap.to(rec.row.g, { y: l3.pos[id], opacity: l3.vis.has(id) ? 1 : 0, duration: F.DUR.move, ease: F.EASE.move, overwrite: 'auto' }),
+        gsap.to(rec.row.g, { y: lay.pos[id], opacity: lay.vis.has(id) ? 1 : 0, duration: F.DUR.move, ease: F.EASE.move, overwrite: 'auto' }),
         gsap.to(rec.marks, { color: subj.includes(id) ? el.INKS.subj : el.INKS.ctx, '--tmb-op': subj.includes(id) ? OP.subj : OP.ctx, duration: F.DUR.fade, ease: F.EASE.fade, overwrite: 'auto' }),
         gsap.to([rec.row.label, rec.val], { fill: subj.includes(id) ? el.INKS.name : el.INKS.name2, duration: F.DUR.fade, ease: F.EASE.fade, overwrite: 'auto' }));
     }
-    pending = gsap.delayedCall(F.DUR.move + 0.05, () => {
+    moving.push(gsap.to(el.medHead, { attr: { y: el.medY(view) }, duration: F.DUR.move, ease: F.EASE.move, overwrite: 'auto' }));
+    if (lay.drawer) {
+      const parts = drawerOf(lay.drawer.id);
+      for (const [id, other] of el.drawers) if (id !== lay.drawer.id && other.parts[0].style.visibility !== 'hidden') moving.push(gsap.to(other.parts, { autoAlpha: 0, duration: F.DUR.quick, ease: F.EASE.fade, overwrite: 'auto' }));
+      const open = Number(parts[0].style.opacity) > 0.5;
+      if (!open) gsap.set(parts, { y: lay.drawer.y });
+      moving.push(gsap.to(parts, { y: lay.drawer.y, duration: F.DUR.move, ease: F.EASE.move, overwrite: 'auto' }),
+        gsap.to(parts, { autoAlpha: 1, duration: F.DUR.fade, delay: open ? 0 : F.DUR.move * 0.6, ease: F.EASE.fade }));
+      for (const rec of Object.values(el.recs)) rec.row.g.classList.toggle('is-open', rec.d.id === lay.drawer.id);
+    }
+    pending = gsap.delayedCall(F.DUR.move + (lay.drawer ? F.DUR.fade : 0.05), () => {
       pending = null; moving = [];
       stepper.rebuild();
       showReadout();
-      gsap.to(groups, { opacity: 1, duration: F.DUR.fade, ease: F.EASE.fade, overwrite: 'auto' });
+      gsap.to(groups.filter(Boolean), { opacity: 1, duration: F.DUR.fade, ease: F.EASE.fade, overwrite: 'auto' });
     });
   }
 
   // ---------------------------------------------------------------- step states
   function layoutDrops() {
-    const p1 = layout({ ...view, sort: 'median', msi: true });
-    const p3 = layout(view);
+    const [p1, p2, p3] = [0, 1, 2].map(layoutFor);
     // A drop passes behind the label and the bracket of a lower bracket shown with it: it stops short of them.
     const boxesOf = (b) => {
       if (!b) return [];
@@ -576,35 +686,41 @@ export default async function mount(fig, ctx) {
     const run = (x, y0, y1, boxes) => {
       let d = ''; let y = y0;
       for (const [bx0, bx1, by0, by1] of boxes.filter((q) => x > q[0] && x < q[1] && q[3] > y0 && q[2] < y1).sort((a, b) => a[2] - b[2])) {
-        if (by0 > y) d += `M${F.fx(x)},${F.fx(y)}V${F.fx(by0)}`;
+        if (by0 > y + 4) d += `M${F.fx(x)},${F.fx(y)}V${F.fx(by0)}`;
         y = Math.max(y, by1);
       }
-      if (y1 > y) d += `M${F.fx(x)},${F.fx(y)}V${F.fx(y1)}`;
+      if (y1 > y + 4) d += `M${F.fx(x)},${F.fx(y)}V${F.fx(y1)}`;
       return d;
     };
-    // names above their strips (narrow layouts): a drop breaks round each name it would cross
+    // names above their strips (narrow layouts): a drop shows only across the strips, never on a line of names
     const nameBoxes = (pos, vis) => (G.above ? el.R.rows.filter((r) => vis.has(r.item.id))
-      .map((r) => [G.m - 3, G.m + textW(r.label) + 4, pos[r.item.id] + G.nameY - 15, pos[r.item.id] + G.nameY + 5]) : []);
+      .map((r) => [-Infinity, Infinity, pos[r.item.id] + G.nameY - 15, pos[r.item.id] + G.nameY + 5]) : []);
     const drop = (a, lay, ids, under = null) => {
       if (!a) return;
       const { pos } = lay;
       const top = a.yB + 6;
       const boxes = [...boxesOf(under), ...nameBoxes(pos, lay.vis)];
+      if (lay.drawer) boxes.push([-Infinity, Infinity, lay.drawer.y - 2, lay.drawer.y + lay.drawer.h + 2]);   // and passes behind an open drawer
       const [ia, ib] = ids;
       a.drops.setAttribute('d', run(a.xa, top, stripAt(pos, ia) - G.tickH - 2, boxes) + run(a.xb, top, stripAt(pos, ib) - G.tickH - 2, boxes));
     };
     drop(el.A.typ, p1, ['ball', 'skcm']);
-    drop(el.A.sun, p1, ['uveal', 'skcm']);
+    drop(el.A.sun, p2, ['uveal', 'skcm']);
     drop(el.A.crc, p3, ['crc', 'crcmsi']);
     drop(el.A.endo, p3, ['endo', 'endomsi'], el.A.crc);
-    const l3 = layout(view);
-    for (const k of ['adult', 'child']) el.heads[k].setAttribute('y', F.fx((l3.heads[k] ?? el.top) + G.headerH / 2 + 5));
+    for (const k of ['adult', 'child']) el.heads[k].setAttribute('y', F.fx(p3.heads[k] ?? el.top));
   }
   const annOf = (k) => (el.A[k] ? [el.A[k].grp, el.A[k].drops] : []);
   function reset() {
     const { recs, A, heads, INKS } = el;
     layoutDrops();
-    const l1 = layout({ ...view, sort: 'median', msi: true });
+    const l1 = layoutFor(0);
+    gsap.set(el.medHead, { attr: { y: el.medY(view) } });
+    if (G.drawer) {
+      for (const { parts } of el.drawers.values()) F.setAlpha(parts, 0);
+      for (const i of [2, 1, 0]) gsap.set(drawerOf(openFor(i)), { y: layoutFor(i).drawer.y });
+      F.setAlpha(drawerOf(l1.drawer.id), 1);
+    }
     el.R.place((r) => l1.pos[r.id]);
     for (const rec of Object.values(recs)) {
       gsap.set(rec.row.g, { opacity: l1.vis.has(rec.d.id) ? 1 : 0 });
@@ -624,6 +740,17 @@ export default async function mount(fig, ctx) {
       tl.to([rec.row.label, rec.val], { fill: on ? INKS.name : INKS.name2, duration: F.DUR.fade, ease: F.EASE.fade }, at);
     }
   }
+  /** the rows, and the open drawer, from where step i − 1 left them to where step i has them */
+  function moveRows(tl, i, at) {
+    const from = layoutFor(i - 1), to = layoutFor(i), o = { duration: F.DUR.move, ease: F.EASE.move };
+    el.R.place((r) => to.pos[r.id], { tl, at, ...o });
+    if (!to.drawer) return;
+    const parts = drawerOf(to.drawer.id);
+    if (from.drawer.id === to.drawer.id) { tl.to(parts, { y: to.drawer.y, ...o }, at); return; }
+    F.fade(tl, drawerOf(from.drawer.id), 0, at, F.DUR.quick);
+    tl.set(parts, { y: to.drawer.y }, at);
+    F.fade(tl, parts, 1, at + F.DUR.move * 0.6);
+  }
   const drawBracket = (tl, a, at) => {
     if (!a) return;
     F.fade(tl, [a.grp, a.drops], 1, at, F.DUR.quick);
@@ -642,6 +769,7 @@ export default async function mount(fig, ctx) {
       enter(tl) {
         F.fade(tl, [...annOf('wide'), ...annOf('typ')], 0, 0, F.DUR.quick);
         paint(tl, STEP_SUBJ[1], 0.1);
+        if (G.drawer) moveRows(tl, 1, 0.1);
         drawBracket(tl, el.A.sun, 0.5);
         F.fade(tl, el.A.sunNote, 1, 0.8);
         ['skcm', 'luad', 'lusc'].forEach((id, k) => { if (el.recs[id]?.tag) F.fade(tl, el.recs[id].tag, 1, 0.6 + k * 0.12); });
@@ -652,9 +780,8 @@ export default async function mount(fig, ctx) {
         const { recs, heads } = el;
         F.fade(tl, [...annOf('sun'), el.A.sunNote, ...['skcm', 'luad', 'lusc'].map((id) => recs[id]?.tag)], 0, 0, F.DUR.quick);
         paint(tl, subjectsFor(2), 0.1);
-        const l1 = layout({ ...view, sort: 'median', msi: true });
-        const l3 = layout(view);
-        el.R.place((r) => l3.pos[r.id], { tl, at: 0.2, duration: F.DUR.move, ease: F.EASE.move });
+        const l1 = layoutFor(1), l3 = layoutFor(2);
+        moveRows(tl, 2, 0.2);
         for (const rec of Object.values(recs)) {
           const was = l1.vis.has(rec.d.id);
           const now = l3.vis.has(rec.d.id);
@@ -675,7 +802,7 @@ export default async function mount(fig, ctx) {
     layouts: LAYOUTS,
     pick: (o) => { const b = F.pickLayout(BASE, o); return view.all ? `${b}All` : b; },
     draw,
-    onLayout: () => stepper?.rebuild(),
+    onLayout: () => { stepper?.rebuild(); showReadout(); },
     svg: { interactive: true, label: 'Quantile dot strips: protein-changing mutations per megabase for each kind of cancer, on a log scale. Tab to the rows, use the arrow keys to move and Enter to read a row out.' },
   });
 
@@ -683,16 +810,15 @@ export default async function mount(fig, ctx) {
     steps: STEPS,
     reset,
     onChange(i) {
-      settleMove();
+      const stale = settleMove();
       step = i;
       more.classList.toggle('is-off', i < 2);
       if (i < 2 && (view.sort !== 'median' || !view.msi)) {
         sortCtl.set('median'); msiCtl.set(true);
         view.sort = 'median'; view.msi = true;
         stepper.rebuild();
-      }
+      } else if (stale) stepper.rebuild();
       el.head.set(findingFor(i));
-      if (selected && el.R.selected == null) selected = null;
       showReadout();
     },
   });

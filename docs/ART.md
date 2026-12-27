@@ -2,15 +2,14 @@
 
 A dependency-free library of cells, molecules, pathogens and scenes in the style of the dark and light stages: luminous on navy, or crisp ink on paper. It produces **SVG DOM elements** (and cached bitmaps for canvas crowds).
 
-**Guide figures are drawn with the Focus kit, not with this library.** The kit is `assets/js/focus/`; its `README.md` is the API reference, and its dev pages are `_focus-kit.html`, `_focus-roster.html` (every entity at three emphases) and `_focus-sprites.html` (canvas crowds). The binding vocabulary is FIGURE-AUDIT §4, and the builder brief `docs/BUILD.md`. A Focus module imports nothing from `../art/`.
+**The guide's figures are not drawn with this library** but with the kit in `assets/js/focus/` (its `README.md`; the way of working is `docs/BUILD.md`), and import nothing from `../art/`.
 
-**What uses this library:** the shared modules that draw with it (`shared/cell-actions.js`, `agents.js` for its sprites and effects, `activity-meter.js`, `synapse.js`; `docs/shared/README.md` says what a Focus figure uses instead), the figures still on a dark or light stage (`docs/PLAN.md` §4, Figure stages), and the dev pages `_sample.html`, `_kit-demo.html` and `art-gallery.html`. The rest of this document is its reference.
+**What uses this library:** the shared modules that draw with it (`shared/cell-actions.js`, `agents.js` for its sprites and effects, `activity-meter.js`, `synapse.js`; `docs/shared/README.md` says what the guide's figures use instead), the `demo-*` figure modules, and the dev pages `_sample.html`, `_kit-demo.html` and `art-gallery.html`. The rest of this document is its reference.
 
 * **Live gallery (dev only):** `art-gallery.html` at the repo root — every factory, every state,
   both stages, sizes, molecules on membranes, scenes, motion, sprites, plus a color-vision
   simulator. Each caption is the exact call that drew it.
-* Owner: the art agent. Consumers never fork or restyle the library; request new entities or
-  states from its owner.
+* A module that uses the library never forks or restyles it.
 
 ---
 

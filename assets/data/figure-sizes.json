@@ -1,15 +1,15 @@
 {
   "ch01-binding": {
     "desktop": {
-      "aspect": 1.4769,
+      "aspect": 1.5568,
       "extra": 83
     },
     "mobile": {
-      "aspect": 0.3942,
+      "aspect": 0.402,
       "extra": 377
     },
     "tablet": {
-      "aspect": 0.7353,
+      "aspect": 0.75,
       "extra": 163
     }
   },
@@ -30,15 +30,15 @@
   "ch01-gene-to-protein": {
     "desktop": {
       "aspect": 1.5158,
-      "extra": 56
+      "extra": 82
     },
     "mobile": {
-      "aspect": 0.3761,
-      "extra": 81
+      "aspect": 0.3313,
+      "extra": 106
     },
     "tablet": {
-      "aspect": 0.648,
-      "extra": 56
+      "aspect": 0.6211,
+      "extra": 82
     }
   },
   "ch01-scale": {
@@ -65,7 +65,7 @@
       "extra": 82
     },
     "tablet": {
-      "aspect": 0.6977,
+      "aspect": 0.6881,
       "extra": 110
     }
   },
@@ -75,7 +75,7 @@
       "extra": 284
     },
     "mobile": {
-      "aspect": 0.5857,
+      "aspect": 0.5578,
       "extra": 390
     },
     "tablet": {
@@ -89,7 +89,7 @@
       "extra": 187
     },
     "mobile": {
-      "aspect": 0.3094,
+      "aspect": 0.3531,
       "extra": 389
     },
     "tablet": {
@@ -103,11 +103,11 @@
       "extra": 367
     },
     "mobile": {
-      "aspect": 0.3313,
+      "aspect": 0.355,
       "extra": 770
     },
     "tablet": {
-      "aspect": 0.7059,
+      "aspect": 0.7407,
       "extra": 595
     }
   },
@@ -127,7 +127,7 @@
   },
   "ch03-clonal-selection": {
     "desktop": {
-      "aspect": 1.44,
+      "aspect": 1.5484,
       "extra": 47
     },
     "mobile": {
@@ -135,7 +135,7 @@
       "extra": 38
     },
     "tablet": {
-      "aspect": 0.5217,
+      "aspect": 0.5068,
       "extra": 43
     }
   },
@@ -145,7 +145,7 @@
       "extra": 12
     },
     "mobile": {
-      "aspect": 0.3727,
+      "aspect": 0.3653,
       "extra": 12
     },
     "tablet": {
@@ -159,11 +159,11 @@
       "extra": 94
     },
     "mobile": {
-      "aspect": 0.3203,
+      "aspect": 0.3333,
       "extra": 72
     },
     "tablet": {
-      "aspect": 0.5556,
+      "aspect": 0.7732,
       "extra": 98
     }
   },
@@ -184,14 +184,14 @@
   "ch04-lymph-node-search": {
     "desktop": {
       "aspect": 1.44,
-      "extra": 443
+      "extra": 470
     },
     "mobile": {
-      "aspect": 0.4672,
+      "aspect": 0.4327,
       "extra": 795
     },
     "tablet": {
-      "aspect": 0.5714,
+      "aspect": 0.5505,
       "extra": 452
     }
   },
@@ -201,11 +201,11 @@
       "extra": 96
     },
     "mobile": {
-      "aspect": 0.3453,
+      "aspect": 0.4432,
       "extra": 176
     },
     "tablet": {
-      "aspect": 0.6667,
+      "aspect": 0.7732,
       "extra": 106
     }
   },
@@ -215,11 +215,11 @@
       "extra": 69
     },
     "mobile": {
-      "aspect": 0.3527,
+      "aspect": 0.3417,
       "extra": 80
     },
     "tablet": {
-      "aspect": 0.6652,
+      "aspect": 0.655,
       "extra": 80
     }
   },
@@ -229,11 +229,11 @@
       "extra": 357
     },
     "mobile": {
-      "aspect": 0.3388,
+      "aspect": 0.3489,
       "extra": 720
     },
     "tablet": {
-      "aspect": 0.7229,
+      "aspect": 0.7317,
       "extra": 389
     }
   },
@@ -257,7 +257,7 @@
       "extra": 18
     },
     "mobile": {
-      "aspect": 0.3089,
+      "aspect": 0.302,
       "extra": 18
     },
     "tablet": {
@@ -268,7 +268,7 @@
   "ch05-kill": {
     "desktop": {
       "aspect": 1.7455,
-      "extra": 96
+      "extra": 70
     },
     "mobile": {
       "aspect": 0.41,
@@ -276,7 +276,7 @@
     },
     "tablet": {
       "aspect": 0.7317,
-      "extra": 106
+      "extra": 80
     }
   },
   "ch05-thymus": {
@@ -295,7 +295,7 @@
   },
   "ch05-whole-team": {
     "desktop": {
-      "aspect": 1.5238,
+      "aspect": 1.4656,
       "extra": 128
     },
     "mobile": {
@@ -313,11 +313,11 @@
       "extra": 184
     },
     "mobile": {
-      "aspect": 0.3661,
-      "extra": 319
+      "aspect": 0.3424,
+      "extra": 335
     },
     "tablet": {
-      "aspect": 0.7177,
+      "aspect": 0.7194,
       "extra": 222
     }
   },
@@ -327,11 +327,11 @@
       "extra": 28
     },
     "mobile": {
-      "aspect": 0.3832,
+      "aspect": 0.3914,
       "extra": 28
     },
     "tablet": {
-      "aspect": 0.8333,
+      "aspect": 0.8621,
       "extra": 28
     }
   },
@@ -341,11 +341,11 @@
       "extra": 59
     },
     "mobile": {
-      "aspect": 0.313,
+      "aspect": 0.3106,
       "extra": 207
     },
     "tablet": {
-      "aspect": 0.6303,
+      "aspect": 0.6048,
       "extra": 98
     }
   },
@@ -383,11 +383,11 @@
       "extra": 60
     },
     "mobile": {
-      "aspect": 0.4039,
+      "aspect": 0.3604,
       "extra": 71
     },
     "tablet": {
-      "aspect": 0.7853,
+      "aspect": 0.7317,
       "extra": 70
     }
   },
@@ -401,7 +401,7 @@
       "extra": 314
     },
     "tablet": {
-      "aspect": 0.6881,
+      "aspect": 0.7076,
       "extra": 170
     }
   },
@@ -411,11 +411,11 @@
       "extra": 287
     },
     "mobile": {
-      "aspect": 0.4481,
+      "aspect": 0.4339,
       "extra": 337
     },
     "tablet": {
-      "aspect": 1.1539,
+      "aspect": 1.2766,
       "extra": 290
     }
   },
@@ -425,11 +425,11 @@
       "extra": 124
     },
     "mobile": {
-      "aspect": 0.5617,
+      "aspect": 0.5655,
       "extra": 266
     },
     "tablet": {
-      "aspect": 0.9836,
+      "aspect": 0.9091,
       "extra": 133
     }
   },
@@ -439,11 +439,11 @@
       "extra": 70
     },
     "mobile": {
-      "aspect": 0.3527,
+      "aspect": 0.341,
       "extra": 329
     },
     "tablet": {
-      "aspect": 0.6757,
+      "aspect": 0.6772,
       "extra": 176
     }
   },
@@ -453,7 +453,7 @@
       "extra": 83
     },
     "mobile": {
-      "aspect": 0.3438,
+      "aspect": 0.3475,
       "extra": 155
     },
     "tablet": {
@@ -467,11 +467,11 @@
       "extra": 28
     },
     "mobile": {
-      "aspect": 0.332,
+      "aspect": 0.3981,
       "extra": 28
     },
     "tablet": {
-      "aspect": 0.7895,
+      "aspect": 1.0453,
       "extra": 28
     }
   },
@@ -495,7 +495,7 @@
       "extra": 238
     },
     "mobile": {
-      "aspect": 0.4271,
+      "aspect": 0.41,
       "extra": 587
     },
     "tablet": {
@@ -509,11 +509,11 @@
       "extra": 296
     },
     "mobile": {
-      "aspect": 0.377,
+      "aspect": 0.4049,
       "extra": 472
     },
     "tablet": {
-      "aspect": 0.6667,
+      "aspect": 0.7772,
       "extra": 347
     }
   },
@@ -523,11 +523,11 @@
       "extra": 122
     },
     "mobile": {
-      "aspect": 0.529,
+      "aspect": 0.5206,
       "extra": 147
     },
     "tablet": {
-      "aspect": 0.9091,
+      "aspect": 0.9375,
       "extra": 125
     }
   },
@@ -565,11 +565,11 @@
       "extra": 166
     },
     "mobile": {
-      "aspect": 0.402,
+      "aspect": 0.4227,
       "extra": 162
     },
     "tablet": {
-      "aspect": 0.8333,
+      "aspect": 0.813,
       "extra": 213
     }
   },
@@ -579,11 +579,11 @@
       "extra": 146
     },
     "mobile": {
-      "aspect": 0.4205,
+      "aspect": 0.3805,
       "extra": 360
     },
     "tablet": {
-      "aspect": 0.8523,
+      "aspect": 0.8021,
       "extra": 246
     }
   },
@@ -593,11 +593,11 @@
       "extra": 384
     },
     "mobile": {
-      "aspect": 0.4506,
+      "aspect": 0.4339,
       "extra": 694
     },
     "tablet": {
-      "aspect": 0.7979,
+      "aspect": 0.7732,
       "extra": 549
     }
   },
@@ -607,11 +607,11 @@
       "extra": 64
     },
     "mobile": {
-      "aspect": 0.3933,
+      "aspect": 0.399,
       "extra": 64
     },
     "tablet": {
-      "aspect": 0.8021,
+      "aspect": 0.8357,
       "extra": 64
     }
   },
@@ -621,7 +621,7 @@
       "extra": 70
     },
     "mobile": {
-      "aspect": 0.4184,
+      "aspect": 0.4581,
       "extra": 135
     },
     "tablet": {
@@ -635,7 +635,7 @@
       "extra": 161
     },
     "mobile": {
-      "aspect": 0.4385,
+      "aspect": 0.4293,
       "extra": 244
     },
     "tablet": {
@@ -649,12 +649,12 @@
       "extra": 592
     },
     "mobile": {
-      "aspect": 0.3306,
+      "aspect": 0.326,
       "extra": 882
     },
     "tablet": {
-      "aspect": 0.7177,
-      "extra": 800
+      "aspect": 0.75,
+      "extra": 817
     }
   },
   "ch12-ctdna": {
@@ -663,25 +663,25 @@
       "extra": 362
     },
     "mobile": {
-      "aspect": 0.2504,
+      "aspect": 0.2426,
       "extra": 680
     },
     "tablet": {
-      "aspect": 0.531,
+      "aspect": 0.5155,
       "extra": 441
     }
   },
   "ch12-neoadjuvant": {
     "desktop": {
-      "aspect": 1.4545,
+      "aspect": 1.44,
       "extra": 0
     },
     "mobile": {
-      "aspect": 0.3702,
+      "aspect": 0.3327,
       "extra": 0
     },
     "tablet": {
-      "aspect": 1.2766,
+      "aspect": 0.9146,
       "extra": 0
     }
   },
@@ -762,11 +762,11 @@
       "extra": 176
     },
     "mobile": {
-      "aspect": 0.5655,
+      "aspect": 0.5899,
       "extra": 269
     },
     "tablet": {
-      "aspect": 1,
+      "aspect": 1.1111,
       "extra": 174
     }
   },
@@ -818,11 +818,11 @@
       "extra": 79
     },
     "mobile": {
-      "aspect": 0.2895,
+      "aspect": 0.2521,
       "extra": 300
     },
     "tablet": {
-      "aspect": 0.8152,
+      "aspect": 0.7076,
       "extra": 200
     }
   }

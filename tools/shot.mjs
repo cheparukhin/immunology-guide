@@ -51,14 +51,16 @@ const HELP = `Usage: node tools/shot.mjs [--page file.html] [options]
   --hover <css>          hover an element before the shot (e.g. a glossary term)
   --eval <js>            run JavaScript in the page before the shot
   --wait <ms>            settle time before each screenshot (default 500; 1800 with --figure)
-  --reduced-motion       emulate prefers-reduced-motion: reduce
+  --reduced-motion       emulate prefers-reduced-motion: reduce (with --states: for the states marked
+                         "motion": true too)
   --states <file.json>   with --figure: shoot each named state (fresh page load + actions; format in
-                         tools/README.md). Reduced motion is on unless --motion
+                         tools/README.md). Reduced motion is on, but not for a state with
+                         "motion": true
   --state <a>[,<b>]      only these states from --states
   --compare [ref]        also shoot the same page, figure and states from git ref (default main),
                          extracted with git archive under tools/out/compare/ and served on its own
-                         port. Reduced motion is on unless --motion
-  --motion               with --states / --compare: keep motion on (no reduced-motion emulation)
+                         port. Reduced motion as with --states
+  --motion               with --states / --compare: keep motion on (no reduced-motion emulation) for all
   --dpr <n>              device pixel ratio (default 1; 2 for mobile/small)
   --jobs <n>             with --states: how many chunks of states are shot at once, each in its own
                          browser context (default 8, fewer on a small machine; 1 = one after another)
@@ -122,7 +124,10 @@ if (opt.states && !opt.figure) fail('--states needs --figure');
 if (opt.states && (opt.click || opt.tap || opt.key)) fail('--states replaces --click/--tap/--key (put actions in the states file)');
 // "Named" mode: file names by figure and state (states files, compare runs); stills by default.
 const named = !!(opt.states || opt.compare);
+const allStill = !!opt.reducedMotion;   // asked for by name: a state's own "motion" does not lift it
 if (named && !opt.motion) opt.reducedMotion = true;
+/** whether a state (none: a plain shot) is shot with reduced motion */
+const isStill = (s) => !!opt.reducedMotion && (allStill || !s?.motion);
 
 // The page that holds data-figure="<id>" under a root (chapter pages first, previews skipped).
 function findPage(root, id) {
@@ -154,6 +159,8 @@ if (opt.states) {
   if (opt.only) states = states.filter((s) => opt.only.includes(s.name));
   if (!states.length) fail(`no state named ${opt.only.join(', ')} in ${opt.states}`);
   for (const s of states) if (!s.name || /[^\w.-]/.test(s.name)) fail(`state names are [A-Za-z0-9_.-]: ${JSON.stringify(s.name)}`);
+  // "motion": the state is shot with motion on (a figure's own animation, which reduced motion replaces by a still)
+  for (const s of states) if (s.motion !== undefined && typeof s.motion !== 'boolean') fail(`state ${s.name}: "motion" is true or false: ${JSON.stringify(s.motion)}`);
   // "viewports": the only viewports a state is shot at (a phone-only control, say); elsewhere it is skipped
   for (const s of states) {
     if (s.viewports === undefined) continue;
@@ -205,8 +212,9 @@ function scoped(sel) {
 /**
  * The Focus kit's label audit (assets/js/focus/audit.js) over every figure on a Focus stage
  * (or just `id`), run in the page: { <figure id>: { texts, min, small, overlaps, offStage,
- * crossings, throughText, onArt, haloOnArt, domains, ok, words, blocks, domainWords, blockTexts } }
- * (the last four are the text load, for review; they never change ok). Uses window.__fk.audit when
+ * crossings, throughText, onArt, haloOnArt, domains, ok, words, blocks, domainWords, blockTexts,
+ * leaders, leaderEnds, leaderBare, leaderThrough } } (from words on: the text load and where the
+ * leaders run and end, for review; they never change ok). Uses window.__fk.audit when
  * the kit has loaded, else imports the audit from the served root (a root without the kit reports null).
  */
 const auditProbe = async ([id, rootUrl]) => {
@@ -225,6 +233,7 @@ const auditProbe = async ([id, rootUrl]) => {
       texts: r.texts, min: r.min, small: r.small, overlaps: r.overlaps, offStage: r.offStage,
       crossings: r.crossings, throughText: r.throughText, onArt: r.onArt, haloOnArt: r.haloOnArt, domains: r.domains, ok: r.ok,
       words: r.words, blocks: r.blocks, domainWords: r.domainWords, blockTexts: r.blockTexts,
+      leaders: r.leaders, leaderEnds: r.leaderEnds, leaderBare: r.leaderBare, leaderThrough: r.leaderThrough,
       ...(r.texts ? {} : { note: 'no text in a kit SVG (svg.fk-svg) on this stage: nothing audited' }),
     };
   }
@@ -263,11 +272,12 @@ let skipped = 0;   // states not shot at a viewport their "viewports" leave out
 // a run's result → its problems that are setup failures (the state's figure missing, failed or timed
 // out before any action ran), for the summary; the JSON report lists them with the other problems
 const setupFailures = new WeakMap();
+const stateShot = new Map();   // a shot's file → its state
 const anyActing = opt.click || opt.tap || opt.key;
 
-async function runOne(T, vp, theme, subset = states) {
+async function runOne(T, vp, theme, subset = states, still = isStill()) {
   const pageFile = pageIn(T.root);
-  const result = { page: pageFile, ...(T.tag ? { target: T.tag } : {}), ...(T.sha ? { ref: `${T.ref} ${T.sha.slice(0, 12)}` } : {}), viewport: `${vp.name} ${vp.width}x${vp.height}`, theme, reducedMotion: !!opt.reducedMotion };
+  const result = { page: pageFile, ...(T.tag ? { target: T.tag } : {}), ...(T.sha ? { ref: `${T.ref} ${T.sha.slice(0, 12)}` } : {}), viewport: `${vp.name} ${vp.width}x${vp.height}`, theme, reducedMotion: still, ...(subset && !still && opt.reducedMotion ? { motionStates: subset.filter((s) => !s.viewports || s.viewports.includes(vp.name)).map((s) => s.name) } : {}) };
   if (!pageFile) {
     result.error = opt.page ? `no ${opt.page} in ${T.tag}` : `no page in ${T.tag} holds data-figure="${opt.figure}"`;
     result.ok = false;
@@ -279,7 +289,7 @@ async function runOne(T, vp, theme, subset = states) {
     isMobile: !!vp.isMobile,
     hasTouch: !!vp.hasTouch,
     colorScheme: theme === 'dark' ? 'dark' : 'light',
-    reducedMotion: opt.reducedMotion ? 'reduce' : 'no-preference',
+    reducedMotion: still ? 'reduce' : 'no-preference',
   });
   const page = await context.newPage();
   const diag = collectDiagnostics(page, T.server.url);
@@ -359,6 +369,7 @@ async function runOne(T, vp, theme, subset = states) {
         if (!fits) await recenter();
       } else await page.screenshot({ path: file, fullPage: !!opt.full });
       shots.push(path.relative(process.cwd(), file));
+      stateShot.set(shots.at(-1), state);
     }
     if (chrome) await chrome.evaluate((n) => n.remove());
   };
@@ -523,28 +534,37 @@ async function runOne(T, vp, theme, subset = states) {
   return result;
 }
 
-// One run per target, viewport and theme. A states run is split into chunks of a few states (each state
-// loads a fresh page, so chunks are independent) and up to --jobs chunks run at once, each in its own
-// browser context; a run's chunks are merged back into one result, in the states' order.
+// One run per target, viewport and theme. A states run is split into the states shot still and those shot
+// in motion (a browser context has one or the other), each into chunks of a few states (each state loads a
+// fresh page, so chunks are independent), and up to --jobs chunks run at once, each in its own browser
+// context; a run's chunks are merged back into one result, in the states' order.
 const combos = [];
 for (const T of targets) for (const vp of viewports) for (const theme of themes) combos.push({ T, vp, theme });
 const CHUNK = 4;
-const perCombo = states ? Math.ceil(states.length / CHUNK) : 1;
+const modes = states ? [true, false].map((still) => ({ still, list: states.filter((s) => isStill(s) === still) })).filter((m) => m.list.length) : [{ still: isStill(), list: null }];
+const perCombo = states ? modes.reduce((n, m) => n + Math.ceil(m.list.length / CHUNK), 0) : 1;
 const jobs = Math.min(opt.jobs ?? (named ? Math.min(8, Math.max(1, os.cpus().length)) : 1), combos.length * perCombo);
 const tasks = [];
 combos.forEach((c, ci) => {
-  if (states && jobs > 1) for (let k = 0; k * CHUNK < states.length; k++) tasks.push({ ci, k, c, subset: states.slice(k * CHUNK, (k + 1) * CHUNK) });
-  else tasks.push({ ci, k: 0, c, subset: states });
+  let k = 0;
+  for (const { still, list } of modes) {
+    if (list && jobs > 1) for (let i = 0; i < list.length; i += CHUNK) tasks.push({ ci, k: k++, c, still, subset: list.slice(i, i + CHUNK) });
+    else tasks.push({ ci, k: k++, c, still, subset: list });
+  }
 });
 const parts = combos.map(() => []);
+const order = new Map((states || []).map((s, i) => [s.name, i]));
 const mergeParts = (list) => {
   if (list.length === 1) return list[0];
   const cat = (key) => list.flatMap((r) => r[key] || []);
+  const sorted = (items, stateOf) => items.sort((a, b) => (order.get(stateOf(a)) ?? -1) - (order.get(stateOf(b)) ?? -1));
   const merged = { ...list[0] };
   const error = list.find((r) => r.error)?.error;
   if (error) merged.error = error;
+  const motionStates = cat('motionStates');
+  if (motionStates.length) Object.assign(merged, { reducedMotion: list.some((r) => r.reducedMotion), motionStates });
   Object.assign(merged, {
-    screenshots: cat('screenshots'),
+    screenshots: sorted(cat('screenshots'), (f) => stateShot.get(f)),
     consoleErrors: cat('consoleErrors'),
     consoleWarnings: cat('consoleWarnings'),
     pageErrors: cat('pageErrors'),
@@ -553,10 +573,11 @@ const mergeParts = (list) => {
     figures: list[0].figures && { ...list[0].figures, failed: [...new Map(list.flatMap((r) => r.figures?.failed || []).map((f) => [f.id, f])).values()] },
     ok: list.every((r) => r.ok),
   });
-  const problems = cat('problems');
+  const problems = sorted(cat('problems'), (p) => p.slice(0, p.indexOf(': ')));
   if (problems.length) merged.problems = problems; else delete merged.problems;
   const audit = {};
   for (const r of list) for (const [id, byShot] of Object.entries(r.audit || {})) Object.assign(audit[id] ||= {}, byShot);
+  for (const [id, byShot] of Object.entries(audit)) audit[id] = Object.fromEntries(sorted(Object.entries(byShot), ([name]) => name));
   if (Object.keys(audit).length) merged.audit = audit; else delete merged.audit;
   setupFailures.set(merged, new Set(list.flatMap((r) => [...(setupFailures.get(r) || [])])));
   return merged;
@@ -566,7 +587,7 @@ try {
   await Promise.all(Array.from({ length: jobs }, async () => {
     while (cursor < tasks.length) {
       const t = tasks[cursor++];
-      try { parts[t.ci][t.k] = await runOne(t.c.T, t.c.vp, t.c.theme, t.subset); }
+      try { parts[t.ci][t.k] = await runOne(t.c.T, t.c.vp, t.c.theme, t.subset, t.still); }
       catch (err) { parts[t.ci][t.k] = { error: String(err.stack || err), ok: false }; }
     }
   }));
@@ -638,16 +659,16 @@ function summarize(name, file) {
     return [...atsFor].map(([themes, ats]) => (!themes ? ats.join(', ')
       : ats.length === 1 && !themes.includes(',') ? `${ats[0]} ${themes}` : `${ats.join(', ')} × ${themes}`)).join('; ');
   };
-  const order = states ? states.map((s) => s.name) : [];
-  const rank = (k) => (k == null ? -1 : order.includes(k) ? order.indexOf(k) : order.length);
+  const rank = (k) => (k == null ? -1 : order.get(k) ?? order.size);
   const details = [...found.values()].sort((a, b) => a.kind - b.kind || rank(a.key) - rank(b.key))
     .map((f) => `${runsOf(f.runs)}${f.key == null ? '' : ` · ${f.key}`}: ${f.msg}`);
   const bad = results.filter((r) => !r.ok).length;
+  const moving = opt.reducedMotion && states ? states.filter((s) => !isStill(s)).length : 0;
   const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
   printSummary([
     `shot.mjs ${bad ? 'NOT OK' : 'ok'}: ${name}`,
     `${plural(results.length, 'run')}${bad ? `, ${bad} not ok` : ''}`,
-    states && plural(states.length, 'state'),
+    states && `${plural(states.length, 'state')}${moving ? `, ${moving} in motion` : ''}`,
     plural(shots, 'shot'),
     skipped && `${skipped} skipped by "viewports"`,
     audits && `audit ok ${auditsOk}/${audits}${auditsNotRun ? ` · ${auditsNotRun} not run` : ''}`,

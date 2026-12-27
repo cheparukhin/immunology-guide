@@ -4,22 +4,16 @@
 // activity (mouse data; human data consistent), so blocking the IL-6 receptor (tocilizumab)
 // breaks the fever without stopping CAR-T expansion or killing.
 //
-// Staging (Focus cream plate, zero raw hex, all tokens from the kit):
-//   • Continuous three-compartment cross-section (left→right desktop/tablet; top→bottom phone):
-//     Bone marrow (CAR-T kills cancer, divides, emits IFN-γ/TNF → host macrophages)
-//     → Bloodstream across a segmented sinusoid wall (IL-6 drifts across; bounces & pools when blocked)
-//     → Body-cell bilayer with 5 IL-6 receptors at every width (capped by Fab-bound tocilizumab IgG;
-//       intracellular signal chips switch on/off).
-//   • Three aligned stacked 0–14 d plots (shared/chart.js, plate: true, no area fill):
-//     CAR-T in blood (log fold), Free IL-6 (relative, unitless, C¹-smooth peak), Temperature (°C).
-//   • Canvas crowd() paints background cells, IFN-γ/TNF, and IL-6 under crisp SVG subjects.
-//   • Identical marrow seeds across treatments at every day prove killing continues unchanged.
-//
-// Kit requests (local Focus-grammar fallbacks below, zero hex):
-//   - sensorPin (cytokineSensor) ← ch02-inflammation.js
-//   - cytokineReceptor geometry  ← ch04-three-signals.js
-//   - il6Receptor, cancerWithPins, dividingCarT, marrowPatch, bloodChannel,
-//     flowCue, bounceArc, drugTickLabel, roundedRectD
+// Staging:
+//   • One signal handed on from cell to cell, read left to right and then down, in three rooms of one panel:
+//     bone marrow (a CAR T cell on a cancer cell, its IFN-γ and TNF, the patient's macrophage); blood, past a wall of
+//     flat cells whose junctions stand open (IL-6 pours through them); a row of body cells, one IL-6 receptor on each,
+//     its signal chip inside. The same arrangement at every width.
+//   • Beside it (below it on tablet and phone) three aligned 0–14 d plots (shared/chart.js, plate: true):
+//     CAR-T in blood (log fold), free IL-6 (relative, unitless, C¹-smooth peak), temperature (°C).
+//   • The marrow, the blood and the body cells are the crowd's painted ground; the background cells, IFN-γ/TNF and IL-6
+//     are its sprites; the subjects, receptors and antibodies are SVG over it.
+//   • The marrow's cells stand in the same places whatever the treatment, so killing is seen to go on unchanged.
 import * as F from '../focus/index.js';
 import { rng, fixedStep } from './shared/agents.js';
 import { C, MARK, scale, chartRoot, axis, line, pathD, band, threshold, marker } from './shared/chart.js';
@@ -30,11 +24,11 @@ const T_END = 14;
 const STILL_DAY = 9;
 const TAU = Math.PI * 2;
 const D2R = Math.PI / 180;
-const N_REC = 5;
+const N_REC = 5, MID = 2;
 
 const {
-  INK, ROLE, el, g, fx, polar, polyD, solid, tone, membraneTone, mix,
-  emphOpacity, clamp, setAutoAlpha, setAlpha,
+  INK, ROLE, el, g, fx, polyD, tone, mix,
+  clamp, setAutoAlpha,
 } = F;
 
 // Literal layouts (1 unit = 1 CSS px at narrowest width per tier) — parsed by build-content.mjs
@@ -52,6 +46,7 @@ const CSS = `
 [data-figure="${ID}"].is-compact .fig__controls .segmented { flex: 1 1 100%; display: grid; grid-template-columns: 1fr; }
 [data-figure="${ID}"].is-compact .fig__controls .segmented__track { display: grid; grid-template-columns: repeat(2, 1fr); }
 [data-figure="${ID}"].is-compact .fig__controls .segmented__opt { justify-content: center; text-align: center; padding-inline: 0.35rem; font-size: 13px; line-height: 1.22; white-space: normal; }
+[data-figure="${ID}"] .crs-under { opacity: 0 !important; }
 `;
 
 function injectCSS() {
@@ -118,207 +113,121 @@ function carTCountFor(S, logC) {
   return S.d0Cts.length;
 }
 
-// ====================================================================== local Focus-grammar parts
-const RCPT_TONE = Object.freeze({
-  lit: mix(ROLE.self.lit, ROLE.self.line, 0.18),
-  sh: mix(ROLE.self.sh, ROLE.self.line, 0.28),
-  line: tone('healthy', 'subject').line,
+// ====================================================================== parts of this figure, in the kit's hand
+const IL6R = F.turned(F.receptorSet('healthy'), -16, -0.085), MACR = F.receptorSet('macrophage');
+const TONES = Object.freeze({
+  // IL-6 in its maker's coral, a step deeper than the macrophage itself: the one hue that crosses all three rooms
+  il6: F.T(mix(F.ramp('m1').mid, tone('macrophage').line, 0.06), mix(F.ramp('m1').mid, tone('macrophage').line, 0.32), tone('macrophage').line),
+  // the receptors a clear step deeper than the pale cells they stand on: they are what the drug is about. Their two chains
+  // are told apart by tone as by height: IL-6R, which the drug holds, the darker; gp130, which it leaves alone, a cool stone
+  il6r: IL6R,
+  gp130: F.T(mix(IL6R.base, F.MOL.gc.base, 0.54), mix(IL6R.deep, F.MOL.gc.deep, 0.54), mix(IL6R.core, F.MOL.gc.core, 0.5), F.MOL.gc.paper),
+  // the macrophage's own receptors in umber, so that they are not taken for the IL-6 it sends out
+  mac: F.T(mix(MACR.base, IL6R.base, 0.62), mix(MACR.deep, IL6R.deep, 0.62), mix(MACR.core, IL6R.core, 0.5), MACR.paper),
 });
 const BLOOD_FILL = mix(tone('rbc', 'faint').wash, INK.paper, 0.28);
-const MARROW_FILL = mix(tone('healthy', 'faint').wash, INK.paper, 0.46);
-const BODY_FILL = mix(tone('healthy', 'subject').lit, INK.paper, 0.38);
-const COMP_RIM = mix(INK.frame, tone('ecm', 'context').line, 0.42);
-const WALL_COL = mix(tone('endothelium', 'context').line, INK.plate, 0.22);
+const RIM = mix(INK.frame, tone('ecm', 'context').line, 0.42);
 
-function roundedRectD(x, y, w, h, [tl, tr, br, bl]) {
-  return [
-    `M${fx(x + tl)},${fx(y)}`,
-    `H${fx(x + w - tr)}`,
-    tr ? `A${fx(tr)},${fx(tr)} 0 0 1 ${fx(x + w)},${fx(y + tr)}` : '',
-    `V${fx(y + h - br)}`,
-    br ? `A${fx(br)},${fx(br)} 0 0 1 ${fx(x + w - br)},${fx(y + h)}` : '',
-    `H${fx(x + bl)}`,
-    bl ? `A${fx(bl)},${fx(bl)} 0 0 1 ${fx(x)},${fx(y + h - bl)}` : '',
-    `V${fx(y + tl)}`,
-    tl ? `A${fx(tl)},${fx(tl)} 0 0 1 ${fx(x + tl)},${fx(y)}` : '',
-    'Z',
-  ].join('');
-}
+/** IL-6, free or on its seat: the same traced four-helix bundle at the same size */
+const il6 = (p, { x = 0, y = 0, s, rot = 0, emph = 'subject' }) => F.traced(p, 'cytokine', { x, y, s, rot, tones: () => TONES.il6, emph });
 
-function marrowPatch(p, { x, y, w, h, corners = [16, 0, 0, 16] }) {
-  const grp = g(p, { class: 'fk-ground crs-marrow', 'data-fk-ground': '' });
-  el('path', { d: roundedRectD(x, y, w, h, corners), fill: MARROW_FILL, stroke: COMP_RIM, 'stroke-width': 1 }, grp);
-  const fibre = mix(INK.frame, INK.paper, 0.36);
-  const paths = [
-    `M${fx(x + 12)},${fx(y + h * 0.24)}Q${fx(x + w * 0.48)},${fx(y + h * 0.16)} ${fx(x + w - 6)},${fx(y + h * 0.28)}`,
-    `M${fx(x + 10)},${fx(y + h * 0.58)}Q${fx(x + w * 0.52)},${fx(y + h * 0.66)} ${fx(x + w - 6)},${fx(y + h * 0.54)}`,
-    `M${fx(x + 16)},${fx(y + h * 0.84)}Q${fx(x + w * 0.44)},${fx(y + h * 0.78)} ${fx(x + w - 8)},${fx(y + h * 0.87)}`,
-  ];
-  for (const d of paths) el('path', { d, fill: 'none', stroke: fibre, 'stroke-width': 1.0, 'stroke-linecap': 'round' }, grp);
+// The IL-6 receptor's two chains: IL-6R on the left, the shorter, and gp130 on the right, the taller. q: its side; f: its
+// size against the kit's; `apart`: how far its foot stands from the middle (nm), empty and closed on IL-6
+const CHAINS = [{ q: -1, f: 0.92, tone: 'il6r' }, { q: 1, f: 1.15, tone: 'gp130' }];
+const apart = (bound) => (bound ? 3 : 3.7);
+const IL6_SEAT = [-0.3, 6.3], FAB_SEAT = [-2.5, 6.2];   // where IL-6 sits, and the drug's arm on IL-6R's head: nm from the middle, nm up
+/** a point of receptor i given in its own frame (nm from its middle, nm up), on the page */
+const inFrame = (S, i, [u, v]) => { const f = S.feet[i], a = f.lean * D2R, x = u * S.s, y = -v * S.s; return [f.x + x * Math.cos(a) - y * Math.sin(a), f.y + x * Math.sin(a) + y * Math.cos(a)]; };
+
+/** one clip for each side of a receptor's middle → [left, right] ids: a chain is the kit's receptor with the other half cut away */
+const halfClips = (p) => CHAINS.map(({ q }) => { const id = F.uid(p, 'crs-half'); el('rect', { x: q < 0 ? -200 : 0, y: -200, width: 200, height: 400 }, el('clipPath', { id }, p)); return id; });
+
+/** The IL-6 receptor of body cell i, its helices rooted in it. */
+function il6Receptor(p, S, i, { bound = false, emph = 'subject' } = {}) {
+  const f = S.feet[i], grp = g(p, { class: 'crs-il6r', transform: `translate(${fx(f.x)} ${fx(f.y)}) rotate(${fx(f.lean)})` });
+  CHAINS.forEach(({ q, f: size, tone: t }, k) => {
+    const half = g(grp, { transform: `translate(${fx(q * apart(bound) * S.s * (1 - size))} 0)`, 'clip-path': `url(#${S.halves[k]})` });
+    F.cytokineReceptor(half, { x: 0, y: 0, s: S.s * size, dir: -1, th: S.rootNm / size, state: bound ? 'bound' : 'empty', jak: false, role: TONES[t], emph }).parts.cytokine?.remove();
+  });
+  if (bound) il6(grp, { x: IL6_SEAT[0] * S.s, y: -IL6_SEAT[1] * S.s, s: S.il6S, rot: 12 + f.lean * 2 });
   return grp;
 }
 
-function bloodChannel(p, { x, y, w, h, vertical = true }) {
-  const grp = g(p, { class: 'fk-ground crs-blood', 'data-fk-ground': '' });
-  el('rect', { x, y, width: w, height: h, fill: BLOOD_FILL }, grp);
-  if (vertical) {
-    el('line', { x1: x, y1: y, x2: x + w, y2: y, stroke: COMP_RIM, 'stroke-width': 1 }, grp);
-    el('line', { x1: x, y1: y + h, x2: x + w, y2: y + h, stroke: COMP_RIM, 'stroke-width': 1 }, grp);
-    const segs = 5, gap = 14, pad = 6;
-    const len = (h - 2 * pad - (segs - 1) * gap) / segs;
-    for (let i = 0; i < segs; i++) {
-      const y0 = y + pad + i * (len + gap);
-      el('line', { x1: x, y1: y0, x2: x, y2: y0 + len, stroke: WALL_COL, 'stroke-width': 2.2, 'stroke-linecap': 'round' }, grp);
-    }
-  } else {
-    el('line', { x1: x, y1: y, x2: x, y2: y + h, stroke: COMP_RIM, 'stroke-width': 1 }, grp);
-    el('line', { x1: x + w, y1: y, x2: x + w, y2: y + h, stroke: COMP_RIM, 'stroke-width': 1 }, grp);
-    const segs = 4, gap = 14, pad = 6;
-    const len = (w - 2 * pad - (segs - 1) * gap) / segs;
-    for (let i = 0; i < segs; i++) {
-      const x0 = x + pad + i * (len + gap);
-      el('line', { x1: x0, y1: y, x2: x0 + len, y2: y, stroke: WALL_COL, 'stroke-width': 2.0, 'stroke-linecap': 'round' }, grp);
-    }
-  }
-  return grp;
+/** An interferon-gamma receptor on the macrophage's rim. While the CAR T cells send its cytokine it holds one, and its own
+ *  signal (radius chipR) stands under its tails, as under the receptors of the body cells. */
+function macSensor(p, cell, deg, s, bound, emph, chipR) {
+  const [x, y, na] = cell.edge(deg), root = 1.6;
+  const grp = g(p, { class: 'crs-sensor', transform: `translate(${fx(x)} ${fx(y)}) rotate(${fx(na + 90)})` });
+  F.cytokineReceptor(grp, { x: 0, y: 0, s, dir: -1, th: root, state: bound ? 'bound' : 'empty', jak: false, role: TONES.mac, cytokine: F.MOL.tcra, emph });
+  if (!bound) return;
+  const [cx, cy] = F.polar(x, y, root * s + chipR + 0.9, na + 180);
+  F.chip(p, { x: cx, y: cy, r: chipR, sign: 1, state: 'on' });
 }
 
-function il6Receptor(p, { x, y, ang = 180, len = 28, cupR = 6.0, memTh = 11, emph = 'subject' }) {
-  const op = emphOpacity(emph);
-  const grp = g(p, { class: 'crs-il6r', ...(op != null ? { opacity: op } : {}) });
-  const T = emph === 'subject'
-    ? RCPT_TONE
-    : { lit: mix(RCPT_TONE.lit, INK.paper, 0.35), sh: mix(RCPT_TONE.sh, INK.paper, 0.35), line: mix(RCPT_TONE.line, INK.lead, 0.45) };
-  const P = (along, across) => {
-    const [bx, by] = polar(x, y, along, ang);
-    return polar(bx, by, across, ang + 90);
-  };
-  for (const s of [-2.0, 2.0]) {
-    const [ix, iy] = P(-memTh - 10, s * 0.55);
-    const [ox, oy] = P(len * 0.44, s);
-    el('line', { x1: ix, y1: iy, x2: ox, y2: oy, stroke: T.line, 'stroke-width': 1.85, 'stroke-linecap': 'round' }, grp);
-  }
-  for (const side of [-1, 1]) {
-    const seg = [
-      P(len * 0.24, side * 1.1),
-      P(len * 0.72, side * 1.3),
-      P(len * 0.72, side * 5.0),
-      P(len * 0.24, side * 4.0),
-    ];
-    solid(grp, polyD(seg, true), T, { size: 6, e: 1.0, line: true, lw: 1.1 });
-  }
-  const cupDist = len + cupR * 0.05;
-  const [cx, cy] = polar(x, y, cupDist, ang);
-  const rOut = cupR + 3.2, rIn = cupR, openHalf = 54;
-  const a0 = ang + openHalf, a1 = ang + 360 - openHalf;
-  const out = [], inn = [];
-  for (let i = 0; i <= 16; i++) {
-    const a = a0 + ((a1 - a0) * i) / 16;
-    out.push(polar(cx, cy, rOut, a));
-    inn.push(polar(cx, cy, rIn, a));
-  }
-  solid(grp, polyD([...out, ...inn.reverse()], true), T, { size: rOut * 1.8, e: 1.25, line: true, lw: 1.15 });
-  return {
-    grp,
-    at: {
-      foot: [x, y],
-      cup: [cx, cy],
-      tip: polar(x, y, cupDist + cupR * 0.62, ang),
-      tail: P(-memTh - 10, 0),
-    },
-  };
+/** The smallest circle round pts: [x, y, r]. */
+function leastCircle(pts) {
+  let x = 0, y = 0, far = null;
+  const reach = () => { far = pts.reduce((m, q) => { const d = Math.hypot(q[0] - x, q[1] - y); return d > m[2] ? [q[0], q[1], d] : m; }, [x, y, -1]); return far[2]; };
+  [x, y] = pts[0];
+  for (let i = 1; i < 160; i++) { reach(); x += (far[0] - x) / (i + 1); y += (far[1] - y) / (i + 1); }
+  return [x, y, reach()];
+}
+/** … round the macrophage and the receptors on its rim */
+function roundMac(cell, degs, s) {
+  const pts = [];
+  for (let a = 0; a < 360; a += 10) pts.push(cell.edge(a));
+  for (const deg of degs) { const [x, y, na] = cell.edge(deg); for (const w of [-16, 0, 16]) pts.push(F.polar(x, y, s * 7.6, na + w)); }
+  return leastCircle(pts);
+}
+/** … round an antibody, from its hinge and the ends of its three parts; w: half a part's width */
+function roundIgg(at, w) {
+  const [hx, hy] = at.hinge;
+  return leastCircle(['tip1', 'tip2', 'fcEnd'].flatMap((k) => {
+    const dx = at[k][0] - hx, dy = at[k][1] - hy, l = Math.hypot(dx, dy) || 1;
+    return [[0.75, 1], [0.75, -1], [1, 0.45], [1, -0.45]].map(([u, q]) => [hx + dx * u - (dy / l) * w * q, hy + dy * u + (dx / l) * w * q]);
+  }));
 }
 
-function cytokineSensor(p, { x, y, ang, len = 9, hr = 4.6, emph = 'subject' }) {
-  const t = tone('macrophage', emph);
-  const grp = g(p, { class: 'crs-sensor' });
-  const [hx, hy] = polar(x, y, len, ang);
-  el('line', { x1: x, y1: y, x2: hx, y2: hy, stroke: t.line, 'stroke-width': 1.65, 'stroke-linecap': 'round' }, grp);
-  const [cx, cy] = polar(hx, hy, hr * 0.65, ang);
-  const a0 = ang + 52, a1 = ang + 360 - 52;
-  const out = [], inn = [];
-  for (let i = 0; i <= 12; i++) {
-    const a = a0 + ((a1 - a0) * i) / 12;
-    out.push(polar(cx, cy, hr, a));
-    inn.push(polar(cx, cy, hr * 0.48, a));
-  }
-  solid(grp, polyD([...out, ...inn.reverse()], true), { lit: t.lit, sh: t.sh, line: t.line }, { size: hr * 1.8, e: 0.9, line: true, lw: 1.0 });
-  return { grp, cup: [cx, cy] };
+/** the points along a curved arrow, and the arrow */
+const along = (pts) => F.I.flat(F.I.spline(pts, false, 0.5), 5);
+const flow = (p, pts, color, w, head) => F.arrow(p, along(pts), { color, w, head });
+
+/** IL-6 turned away: it comes down to the seat of the middle receptor, finds the drug's arm over it, and leaves again. */
+function turnedAway(p, S) {
+  const B = S.bounce, pts = B.pts.map((q) => inFrame(S, MID, q)), at = inFrame(S, MID, B.il6);
+  const grp = g(p, { class: 'crs-bounce', 'pointer-events': 'none' });
+  const arrow = flow(grp, pts, tone('macrophage').line, B.w, B.head);
+  il6(grp, { x: at[0], y: at[1], s: S.il6S, rot: 24 });
+  return { grp, arrow, pts, il6: at };
 }
 
-function cancerWithPins(p, { x, y, r = 20, seed = 1, state = 'alive', emph = 'subject', pins = 4, targetDeg = null }) {
-  const grp = g(p);
-  const c = F.cancerCell(grp, { x, y, r, seed, state, mhc: 0, emph });
-  let targetTip = null;
-  if (state === 'alive' && pins > 0) {
-    const op = emphOpacity(emph);
-    const pg = g(grp, op != null ? { opacity: op } : {});
-    const degs = [];
-    if (targetDeg != null) {
-      degs.push(targetDeg);
-      for (let i = 1; i < pins; i++) degs.push(targetDeg + (i * 360) / pins);
-    } else {
-      for (let i = 0; i < pins; i++) degs.push((i * 360) / pins + seed * 29);
-    }
-    const len = Math.max(3.5, r * 0.22);
-    const pr = Math.max(2.0, r * 0.115);
-    degs.forEach((d, i) => {
-      const [ex, ey, a] = c.edge(d);
-      const pin = F.antigenPin(pg, { x: ex, y: ey, ang: a, len, r: pr, shape: 'circle' });
-      if (i === 0 && targetDeg != null) targetTip = pin.head;
+/** the panel's outline: one frame round the three rooms */
+const panelD = ({ x, y, w, h, rx }) => F.rrect(x + w / 2, y + h / 2, w, h, rx);
+
+/** Marrow, blood and body cells: the painted ground under the crowd. */
+function ground(p, S) {
+  const { P } = S, id = F.uid(p, 'crs-panel');
+  el('path', { d: panelD(P) }, el('clipPath', { id }, p));
+  const grp = g(p, { 'clip-path': `url(#${id})` });
+  // the piece of bone runs out past the frame, so that only its struts and some fat cells look in. It is laid out small and
+  // scaled up by z: under the veil its finest lines would not be seen, and its struts are traced in a fifth of the time
+  const { z, ...M } = S.bone;
+  F.boneMarrow(g(grp, { transform: `scale(${z})` }), { x: M.x / z, y: M.y / z, w: M.w / z, h: M.h / z, rim: M.rim / z, fat: M.fat, trabeculae: M.spurs, sinusoid: false, emph: 'faint', seed: M.seed });
+  F.tissueGround(g(grp, { opacity: 0.4 }), { kind: 'marrow', x: P.x - 4, y: P.y - 4, w: P.w + 8, h: S.wall.y - P.y + 8, fill: F.groundAt(F.GROUND.marrow, 'faint') });
+  F.tissueGround(grp, { kind: 'blood', x: P.x - 4, y: S.wall.y, w: P.w + 8, h: P.y + P.h + 4 - S.wall.y, rx: 0, fill: BLOOD_FILL });
+  // red cells, faint, as large beside the marrow's cells as they are in life, one of them half out of the frame
+  S.rbcs.forEach(([x, y, r, ang, lie]) => F.redBloodCell(grp, { x, y, r, ...(lie ? { view: 'tilt', ang, lie } : {}), emph: 'context', opacity: 0.72 }));
+  // body cells side by side, one under each receptor, the outermost running out of the frame
+  const c = S.cells;
+  const xs = [...c.left, ...S.recX.slice(1).map((x, i) => (x + S.recX[i]) / 2 + c.lean[i]), c.right];
+  for (let i = 0; i + 1 < xs.length; i++) {
+    const own = i - (c.left.length - 1);
+    F.liningCell(grp, {
+      x0: xs[i] + 0.8, x1: xs[i + 1] - 0.8, top: (S.feet[own]?.y ?? S.faceY) + c.dome, bot: P.y + P.h + 26, dome: c.dome,
+      nucleus: own < 0 ? false : { at: [(S.recX[own] - xs[i]) / (xs[i + 1] - xs[i]) + c.nu[own], c.nv], rx: c.nrx, ry: c.nry },
+      entity: 'healthy', emph: 'context', seed: 5 + i * 3,
     });
   }
-  return { grp, cell: c, targetTip };
-}
-
-/** Dividing CAR-T cell with CAR pins inherited by BOTH daughters (EARLY-ACCURACY SF2). */
-function dividingCarT(p, { x, y, r = 19, ang = -16, emph = 'context' }) {
-  const grp = g(p, { class: 'crs-div-cart' });
-  const cell = F.tCell(grp, { x, y, r, kind: 'cd8', state: 'dividing', ang, emph });
-  const op = emphOpacity(emph);
-  const pg = g(grp, op != null ? { opacity: op } : {});
-  const pinSize = Math.max(5.2, r * 0.34);
-  for (const off of [-48, 0, 48, 132, 180, 228]) {
-    const [ex, ey, na] = cell.edge(ang + off);
-    F.carPin(pg, { x: ex, y: ey, ang: na, size: pinSize });
-  }
-  return { grp, cell };
-}
-
-function flowCue(p, { x0, y0, cx, cy, x1, y1, color = INK.lead, w = 1.6, head = 5.8 }) {
-  const grp = g(p);
-  el('path', { d: `M${fx(x0)},${fx(y0)}Q${fx(cx)},${fx(cy)} ${fx(x1)},${fx(y1)}`, fill: 'none', stroke: color, 'stroke-width': w, 'stroke-linecap': 'round' }, grp);
-  const ang = Math.atan2(y1 - cy, x1 - cx) * (180 / Math.PI);
-  const l = polar(x1, y1, head, ang + 148), r = polar(x1, y1, head, ang - 148);
-  el('path', { d: polyD([l, [x1, y1], r]), fill: 'none', stroke: color, 'stroke-width': w, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, grp);
-  return grp;
-}
-
-/** Bold ricochet arc cased against blood wash so deflection off the capped receptor reads clearly (Judge A.6, MF1). */
-function bounceArc(p, { from, apex, to, r = 4.3, sw = 2.15, head = 6.2 }) {
-  const grp = g(p, { class: 'crs-bounce' });
-  const col = tone('macrophage', 'subject').line;
-  const d = `M${fx(from[0])},${fx(from[1])}L${fx(apex[0])},${fx(apex[1])}L${fx(to[0])},${fx(to[1])}`;
-  el('path', { d, fill: 'none', stroke: BLOOD_FILL, 'stroke-width': sw + 3.0, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, grp);
-  el('path', { d, fill: 'none', stroke: col, 'stroke-width': sw, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, grp);
-  const ang = Math.atan2(to[1] - apex[1], to[0] - apex[0]) * (180 / Math.PI);
-  const l = polar(to[0], to[1], head, ang + 146), rr = polar(to[0], to[1], head, ang - 146);
-  el('path', { d: polyD([l, to, rr]), fill: 'none', stroke: col, 'stroke-width': sw, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, grp);
-  // Subtle impact tick on the rebound corner (solid short cross-bar, never dashed)
-  const inAng = Math.atan2(apex[1] - from[1], apex[0] - from[0]) * (180 / Math.PI);
-  const outAng = Math.atan2(to[1] - apex[1], to[0] - apex[0]) * (180 / Math.PI);
-  const nx = Math.cos(inAng * D2R) - Math.cos(outAng * D2R);
-  const ny = Math.sin(inAng * D2R) - Math.sin(outAng * D2R);
-  const nm = Math.hypot(nx, ny) || 1;
-  const tx = -ny / nm, ty = nx / nm;
-  el('line', {
-    x1: fx(apex[0] + (nx / nm) * 3 - tx * 3.8), y1: fx(apex[1] + (ny / nm) * 3 - ty * 3.8),
-    x2: fx(apex[0] + (nx / nm) * 3 + tx * 3.8), y2: fx(apex[1] + (ny / nm) * 3 + ty * 3.8),
-    stroke: col, 'stroke-width': 1.5, 'stroke-linecap': 'round',
-  }, grp);
-  const [dx, dy] = polar(to[0], to[1], r + 2.8, ang);
-  F.cytokine(grp, { x: dx, y: dy, r, from: 'm1' });
-  return grp;
 }
 
 function clearBoxes(x, y, r, boxes) {
@@ -337,503 +246,206 @@ function clearSegs(x, y, r, segs) {
   }
   return true;
 }
+const clear = (x, y, r, K) => clearBoxes(x, y, r, K.boxes) && clearCircles(x, y, r, K.circles) && clearSegs(x, y, r, K.segs);
 
-function wrapEmph(drawFn) {
-  return (p, o) => {
-    const op = emphOpacity(o.emph);
-    const grp = g(p, op != null ? { opacity: op } : {});
-    drawFn(grp, o);
-    return grp;
-  };
-}
-
-function makeCrowdKinds(tier) {
-  const s = tier === 'compact' ? 0.78 : tier === 'tablet' ? 0.88 : 1.0;
+const CAR_AT = [4, 68, 147, -139, -78];
+function makeCrowdKinds(S) {
   return {
-    il6:  { draw: wrapEmph((p, o) => F.cytokine(p, { x: 0, y: 0, r: o.r, from: 'm1' })), opts: { r: 4.3 * s }, emph: ['subject', 'context', 'faint'] },
-    tnf:  { draw: wrapEmph((p, o) => F.cytokine(p, { x: 0, y: 0, r: o.r, from: 'cd8' })), opts: { r: 3.1 * s }, emph: ['subject', 'context', 'faint'] },
-    ifng: { draw: wrapEmph((p, o) => F.ifng(p, { x: 0, y: 0, r: o.r })), opts: { r: 3.3 * s }, emph: ['subject', 'context', 'faint'] },
+    il6: { draw: (p, o) => il6(p, { s: o.s, rot: o.seed * 83, emph: o.emph === 'subject' ? 0.76 : 0.4 }), opts: { s: S.il6S, r: S.il6R }, variants: 5, emph: ['subject', 'context', 'faint'] },
+    tnf: { draw: (p, o) => F.cytokine(p, { x: 0, y: 0, r: o.r, from: 'cd8', emph: o.emph }), opts: { r: S.sigR }, emph: ['subject', 'context'] },
+    ifng: { draw: (p, o) => F.ifng(p, { x: 0, y: 0, r: o.r, emph: o.emph }), opts: { r: S.sigR }, emph: ['subject', 'context'] },
     carT: {
-      draw: (p, o) => F.carT(p, { x: 0, y: 0, r: o.r, state: 'activated', polarity: o.polarity, car: [0, 72, 144, -144, -72], granules: false, emph: o.emph }),
-      opts: { r: 12.2 * s }, dirs: 8, dirKey: 'polarity', emph: ['context', 'faint'],
+      draw: (p, o) => F.carT(p, { x: 0, y: 0, r: o.r, state: 'activated', polarity: o.polarity, car: CAR_AT.map((a) => a + (o.seed - 1) * 25), seed: o.seed, granules: false, emph: o.emph }),
+      opts: { r: S.ctR }, variants: 3, dirs: 8, dirKey: 'polarity', emph: ['context'],
     },
-    carTRest: {
-      draw: (p, o) => F.carT(p, { x: 0, y: 0, r: o.r, state: 'resting', car: [0, 72, 144, -144, -72], granules: false, emph: o.emph }),
-      opts: { r: 12.2 * s }, emph: ['context', 'faint'],
-    },
-    cancer: {
-      draw: (p, o) => cancerWithPins(p, { x: 0, y: 0, r: o.r, seed: o.seed, state: 'alive', emph: o.emph, pins: 3 }).grp,
-      opts: { r: 16.2 * s }, variants: 3, emph: ['subject', 'context', 'faint'],
-    },
-    apop: {
-      draw: (p, o) => F.cancerCell(p, { x: 0, y: 0, r: o.r, seed: o.seed, state: 'apoptotic', mhc: 0, emph: o.emph }),
-      opts: { r: 11.5 * s }, variants: 2, emph: ['context', 'faint'],
-    },
+    carTRest: { draw: (p, o) => F.carT(p, { x: 0, y: 0, r: o.r, seed: o.seed, state: 'resting', car: CAR_AT, granules: false, emph: o.emph }), opts: { r: S.ctR }, variants: 3, emph: ['context'] },
+    cancer: { draw: (p, o) => F.cancerCell(p, { x: 0, y: 0, r: o.r, seed: o.seed, antigen: 3, emph: o.emph }), opts: { r: S.caR, seed: 4 }, variants: 5, emph: ['context'] },
+    apop: { draw: (p, o) => F.cancerCell(p, { x: 0, y: 0, r: o.r, seed: o.seed, state: 'apoptotic', emph: o.emph }), opts: { r: S.apR, seed: 2 }, variants: 2, emph: ['context', 'faint'] },
   };
 }
 
-// ====================================================================== per-layout geometry specs
-function getSpec(name) {
-  if (name === 'desktop') {
-    const memX = 610, memTh = 11;
-    const M = { x: 28, y: 124, w: 396, h: 448, corners: [16, 0, 0, 16] };
-    const B = { x: 424, y: 124, w: memX - memTh / 2 - 424 + 2, h: 448 };
-    return {
-      name, vertical: true, memX, memTh, M, B,
-      bodyRect: { x: memX + memTh / 2 - 2, y: 124, w: 72, h: 448, corners: [0, 14, 14, 0] },
-      macs: [
-        { x: 322, y: 344, r: { quiet: 32, mid: 37, big: 56 }, seed: 4, hero: true },
-        { x: 376, y: 186, r: { quiet: 18, mid: 20, big: 23 }, seed: 9 },
-        { x: 374, y: 506, r: { quiet: 18, mid: 20, big: 23 }, seed: 15 },
-      ],
-      sensorDegs: [160, 200], chipAng: 180,
-      heroCa: { x: 88, y: 302, r: 27 }, heroCt: { x: 162, y: 302, r: 20 },
-      secCa: { x: 186, y: 516, r: 18 }, secCt: { x: 140, y: 530, r: 13.5 },
-      divCt: { x: 114, y: 446, r: 19, ang: -16 },
-      restCts: [{ x: 134, y: 244, r: 16 }, { x: 102, y: 424, r: 15 }],
-      d0Cts: [{ x: 158, y: 274, r: 16 }, { x: 178, y: 448, r: 15 }, { x: 96, y: 482, r: 14.5 }],
-      recPos: [192, 270, 348, 426, 504],
-      recLen: 28, cupR: 5.8, iggS: 4.35, chipR: 9.2, chipOff: 35,
-      iggAngles: { fab1: 60, fab2: 120, fc: 270 },
-      rbcs: [[576, 144, 9.0, 72], [446, 548, 8.8, -58]],
-      anchorSig: [232, 298], anchorIl6: [474, 520],
-      flowSig: { x0: 202, y0: 322, cx: 230, cy: 332, x1: 252, y1: 337 },
-      flowIl6: { x0: 398, y0: 344, cx: 422, cy: 344, x1: 446, y1: 344 },
-      // Total live cancer targets (including heroCa + secCa when active) and monotonic logC CAR-T table
-      caTotalHigh: 11, caTotalLow: 4, caD9High: 8, caD9Low: 1,
-      ctLevels: [[2.65, 7], [2.35, 6], [1.98, 5], [1.50, 4]],
-      caSlots: 10, ctSlots: 5, restSlots: 3, apopHigh: 2, apopLow: 1,
-      nIl6Pool: 220, nIl6D14: 6,
-      nSigHigh: 18, nSigLow: 7,
-      caR: 16.2, ctR: 12.2, apR: 11.5, il6R: 4.3,
-      charts: { x0: 774, x1: 1118, p1: [162, 246], p2: [316, 396], p3: [460, 568], drugY: 114, lagY: 270, tLabels: [0, 2, 4, 6, 8, 10, 12, 14], headClear: true, headX: 721, headDy: 17 },
-      cellBounds: [48, 286, 146, 550],
-      slotPad: { mac: 14, hero: 10, div: 14, sec: 8, d0: 7, caGap: 7, caH: 3, apGap: 5, apH: 3, ctGap: 6, ctH: 3 },
-      leaderSegs: [[266, 430, 295, 392, 8], [82, 186, 82, 274, 6], [160, 198, 160, 276, 6], [156, 198, 156, 258, 6], [232, 248, 232, 294, 6]],
-      clearedSegs: [[78, 196, 122, 232, 6], [266, 430, 308, 372, 8]],
-      labelBoxes: {
-        active: [[32, 152, 224, 218], [194, 206, 306, 266], [202, 424, 326, 480]],
-        early:  [[32, 152, 224, 218], [202, 424, 326, 480]],
-        cleared: [[36, 152, 180, 208], [44, 302, 224, 356], [202, 424, 326, 480]],
-        blocked: [[430, 130, 540, 178]],
-      },
-    };
-  }
-  if (name === 'tablet') {
-    const memX = 514, memTh = 10;
-    const M = { x: 20, y: 110, w: 326, h: 302, corners: [14, 0, 0, 14] };
-    const B = { x: 346, y: 110, w: memX - memTh / 2 - 346 + 2, h: 302 };
-    return {
-      name, vertical: true, memX, memTh, M, B,
-      bodyRect: { x: memX + memTh / 2 - 2, y: 110, w: 63, h: 302, corners: [0, 12, 12, 0] },
-      macs: [
-        { x: 266, y: 264, r: { quiet: 24, mid: 28, big: 41 }, seed: 4, hero: true },
-        { x: 308, y: 158, r: { quiet: 14, mid: 16, big: 18 }, seed: 9 },
-        { x: 306, y: 364, r: { quiet: 14, mid: 16, big: 18 }, seed: 15 },
-      ],
-      sensorDegs: [158, 202], chipAng: 180,
-      heroCa: { x: 74, y: 232, r: 22 }, heroCt: { x: 136, y: 232, r: 17 },
-      secCa: { x: 160, y: 374, r: 14.5 }, secCt: { x: 122, y: 384, r: 11.5 },
-      divCt: { x: 96, y: 326, r: 15.5, ang: -16 },
-      restCts: [{ x: 114, y: 196, r: 13.5 }, { x: 88, y: 318, r: 13 }],
-      d0Cts: [{ x: 132, y: 218, r: 13.5 }, { x: 84, y: 358, r: 12.5 }],
-      recPos: [172, 224, 276, 328, 380],
-      recLen: 22, cupR: 5.0, iggS: 3.55, chipR: 7.8, chipOff: 30,
-      iggAngles: { fab1: 60, fab2: 120, fc: 270 },
-      rbcs: [[486, 126, 7.2, 70], [364, 394, 7.2, -55]],
-      anchorSig: [194, 232], anchorIl6: [392, 372],
-      flowSig: { x0: 170, y0: 252, cx: 194, cy: 258, x1: 212, y1: 262 },
-      flowIl6: { x0: 324, y0: 264, cx: 344, cy: 264, x1: 362, y1: 264 },
-      caTotalHigh: 8, caTotalLow: 3, caD9High: 6, caD9Low: 1,
-      ctLevels: [[2.65, 6], [2.35, 5], [1.98, 4], [1.50, 3]],
-      caSlots: 7, ctSlots: 4, restSlots: 2, apopHigh: 2, apopLow: 1,
-      nIl6Pool: 145, nIl6D14: 5,
-      nSigHigh: 12, nSigLow: 5,
-      caR: 14.2, ctR: 10.8, apR: 10.0, il6R: 3.8,
-      charts: { x0: 76, x1: 572, p1: [534, 604], p2: [670, 738], p3: [792, 872], drugY: 492, lagY: 626, tLabels: [0, 2, 4, 6, 8, 10, 12, 14] },
-      cellBounds: [36, 238, 128, 394],
-      slotPad: { mac: 11, hero: 12, div: 11, sec: 7, d0: 6, caGap: 5.5, caH: 2, apGap: 4, apH: 2, ctGap: 5, ctH: 2 },
-      leaderSegs: [[216, 324, 246, 300, 6], [70, 154, 70, 208, 5], [134, 162, 134, 212, 5], [194, 208, 194, 228, 5]],
-      clearedSegs: [[66, 160, 104, 184, 5], [216, 324, 254, 284, 6]],
-      labelBoxes: {
-        active: [[24, 124, 206, 180], [160, 174, 260, 218], [164, 318, 268, 366]],
-        early:  [[24, 124, 206, 180], [164, 318, 268, 366]],
-        cleared: [[26, 124, 160, 174], [32, 234, 198, 280], [152, 318, 272, 366]],
-        blocked: [[350, 114, 456, 158]],
-      },
-    };
-  }
-  // compact (328 × 935) — 5 receptors matching desktop & tablet!
-  const memY = 434, memTh = 9;
-  const M = { x: 14, y: 112, w: 300, h: 194, corners: [14, 14, 0, 0] };
-  const B = { x: 14, y: 306, w: 300, h: memY - memTh / 2 - 306 + 2 };
-  return {
-    name, vertical: false, memY, memTh, M, B,
-    bodyRect: { x: 14, y: memY + memTh / 2 - 2, w: 300, h: 42, corners: [0, 0, 12, 12] },
+// ====================================================================== the three layouts
+// Context cells stand at fixed places: `cancers` leave from the end of their list as the killing goes on, `carTs` ([x, y,
+// the way it crawls, how its CARs are turned]) join from its start as the CAR T cells multiply. The hero's receptors stand at
+// bearings between its vacuoles, so that each has clear cytoplasm for its signal; `last`: the one that fills only when IL-6 is high.
+const SPEC = {
+  desktop: {
+    P: { x: 28, y: 124, w: 670, h: 480, rx: 16 },
+    bone: { x: 2, y: 110, w: 724, h: 236, rim: 10, fat: 4, spurs: 1, seed: 9, z: 1.9 },
+    wall: { y: 331, th: 13, cell: 78, gaps: [[384, 36], [492, 22], [650, 22]], aside: -9 },
+    faceY: 512, s: 6.2, rootNm: 2.1, recX: [194, 304, 412, 530, 637],
+    cells: { left: [14, 138], right: 716, lean: [3, -4, 4, -2], dome: 4, nu: [0.05, -0.06, 0.08, -0.04, 0.02], nv: 0.565, nrx: 14.5, nry: 12 },
+    il6S: 4.1, il6R: 7, sigR: 4.4, chip: { r: 9.2, dy: 26.5 },
+    igg: [[188, 68, 332], [184, 300, 44], [148, 14, 270], [172, 296, 40], [182, 56, 316]],
+    bounce: { il6: [2.7, 10.3], pts: [[3.4, 18.7], [2.9, 14.8], [2.9, 11.1], [5.2, 11.6], [7.4, 16.7]], w: 1.8, head: 6.2 },
+    heroCa: { x: 84, y: 252, r: 36 }, heroCt: { r: 27 }, ringR: 13, ringChip: 7.4, ringAng: -90,
     macs: [
-      { x: 164, y: 252, r: { quiet: 23, mid: 26, big: 34 }, seed: 4, hero: true },
-      { x: 58,  y: 268, r: { quiet: 14, mid: 15, big: 18 }, seed: 9 },
-      { x: 270, y: 268, r: { quiet: 14, mid: 15, big: 18 }, seed: 15 },
+      { x: 384, y: 252, r: { quiet: 35, mid: 44, big: 57 }, seed: 4, hero: true },
+      { x: 492, y: 294, r: { quiet: 17, mid: 19, big: 22 }, seed: 9 },
+      { x: 650, y: 292, r: { quiet: 17, mid: 19, big: 22 }, seed: 15 },
     ],
-    sensorDegs: [-110, -70], chipAng: -90,
-    heroCa: { x: 132, y: 152, r: 19 }, heroCt: { x: 186, y: 152, r: 14.5 },
-    secCa: null, secCt: null,
-    divCt: { x: 248, y: 174, r: 14, ang: -16 },
-    restCts: [{ x: 110, y: 150, r: 12.5 }, { x: 222, y: 154, r: 12 }],
-    d0Cts: [{ x: 196, y: 154, r: 12 }, { x: 248, y: 174, r: 11.5 }],
-    recPos: [52, 108, 164, 220, 276],
-    recLen: 20, cupR: 4.5, iggS: 3.45, chipR: 7.4, chipOff: 22,
-    iggAngles: { fab1: 150, fab2: 210, fc: 0 },
-    rbcs: [[299, 412, 6.2, 76]],
-    anchorSig: [152, 188], anchorIl6: [222, 294],
-    flowSig: { x0: 164, y0: 174, cx: 164, cy: 192, x1: 164, y1: 206 },
-    flowIl6: null,
-    caTotalHigh: 6, caTotalLow: 3, caD9High: 4, caD9Low: 1,
+    sensors: { degs: [131, 175, 222], s: 1.9, last: 1, chip: { mid: 4.9, big: 6.1 } }, macTop: -98,
+    sec: { ca: [587, 257, 16.5], ct: 13, ang: 180 }, divCt: { x: 625, y: 202, r: 15, ang: -22 },
+    d0Cts: [{ x: 196, y: 256, r: 22 }, { x: 556, y: 252, r: 14 }, { x: 584, y: 206, r: 14 }],
+    restCts: [{ x: 112, y: 246, r: 19 }, { x: 236, y: 292, r: 15 }],
+    caR: 15, ctR: 12.4, apR: 11.5,
+    cancers: [[528, 198], [482, 164], [613, 159], [669, 195], [651, 159], [520, 161], [479, 233], [634, 246], [674, 238], [606, 297]],
+    carTs: [[514, 230, 20], [672, 236, 200], [606, 297, -70], [562, 189, 90], [476, 198, 170]],
+    apops: [[541, 296], [586, 212]],
+    rests: [[548, 196], [472, 182], [636, 220]], apopD14: [[596, 262], [72, 296]],
+    sig: { box: [212, 210, 304, 280], n: { high: 13, low: 6 }, anchor: [254, 214] },
+    flowSig: [[208, 286], [252, 299], [298, 290]], flowIl6: [[394, 316], [393, 338], [394, 364]],
+    capBlood: { x: 42, y: 360 }, il6At: [181, 371], il6Pool: 96, il6D14: 6, spread: [34, 250],
+    rbcs: [[258, 369, 15, 20, 0.6], [505, 371, 15.5], [693, 394, 15, -62, 0.72]], partner: [453, 492],
+    ctLevels: [[2.65, 7], [2.35, 6], [1.98, 5], [1.50, 4]],
+    caTotal: { high: 11, low: 4 }, caD9: { high: 8, low: 1 }, apop: { high: 2, low: 1 },
+    charts: { x0: 774, x1: 1118, p1: [162, 246], p2: [316, 396], p3: [460, 568], drugY: 114, lagY: 270, tLabels: [0, 2, 4, 6, 8, 10, 12, 14], headClear: true, headX: 721, headDy: 17 },
+  },
+  tablet: {
+    P: { x: 20, y: 110, w: 560, h: 362, rx: 14 },
+    bone: { x: 0, y: 98, w: 602, h: 188, rim: 8.5, fat: 2, spurs: 1, seed: 6, z: 1.6 },
+    wall: { y: 272, th: 11, cell: 66, gaps: [[308, 30], [404, 19], [530, 19]], aside: -7 },
+    faceY: 410, s: 4.9, rootNm: 2.2, recX: [171, 258, 341, 444, 527],
+    cells: { left: [8, 123], right: 596, lean: [2, -3, 3, -2], dome: 3, nu: [0.05, -0.06, 0.08, -0.04, 0.02], nv: 0.555, nrx: 11, nry: 9 },
+    il6S: 3.5, il6R: 6, sigR: 3.9, chip: { r: 8, dy: 21.5 },
+    igg: [[192, 74, 344], [184, 300, 44], [148, 14, 270], [172, 296, 40], [182, 56, 316]],
+    bounce: { il6: [2.9, 10.4], pts: [[3.6, 18.7], [3.1, 15], [3.1, 11.2], [5.4, 11.7], [7.6, 16.9]], w: 1.6, head: 5.4 },
+    heroCa: { x: 62, y: 212, r: 28 }, heroCt: { r: 21 }, ringR: 11, ringChip: 6.4, ringAng: -90,
+    macs: [
+      { x: 308, y: 212, r: { quiet: 28, mid: 35, big: 44 }, seed: 4, hero: true },
+      { x: 404, y: 244, r: { quiet: 14, mid: 16, big: 18 }, seed: 9 },
+      { x: 530, y: 242, r: { quiet: 14, mid: 16, big: 18 }, seed: 15 },
+    ],
+    sensors: { degs: [132, 175, 222], s: 1.6, last: 1, chip: { mid: 4.2, big: 5 } }, macTop: -98,
+    sec: { ca: [470, 214, 14.5], ct: 11.5, ang: 180 }, divCt: { x: 500, y: 168, r: 13, ang: -22 },
+    d0Cts: [{ x: 152, y: 218, r: 18 }, { x: 478, y: 198, r: 12 }],
+    restCts: [{ x: 84, y: 210, r: 15.5 }, { x: 176, y: 244, r: 12.5 }],
+    caR: 13, ctR: 10.8, apR: 10,
+    cancers: [[443, 163], [547, 209], [414, 150], [476, 135], [545, 143], [384, 198]],
+    carTs: [[421, 181, 20, 1], [553, 171, 200], [496, 236, -70], [416, 213, 90]],
+    apops: [[374, 170], [510, 210]],
+    rests: [[456, 150], [540, 186]], apopD14: [[486, 226], [52, 254]],
+    sig: { box: [162, 176, 240, 236], n: { high: 10, low: 5 }, anchor: [226, 181] },
+    flowSig: [[158, 240], [196, 251], [236, 243]], flowIl6: [[315, 260], [314, 277], [315, 300]],
+    capBlood: { x: 570, y: 295, anchor: 'end' }, il6At: [158, 297], il6Pool: 68, il6D14: 5, spread: [28, 210],
+    rbcs: [[216, 301, 12, 20, 0.6], [474, 302, 12.5], [577, 345, 12, -62, 0.72]], partner: [372, 395],
+    ctLevels: [[2.65, 6], [2.35, 5], [1.98, 4], [1.50, 3]],
+    caTotal: { high: 7, low: 3 }, caD9: { high: 6, low: 1 }, apop: { high: 2, low: 1 },
+    charts: { x0: 76, x1: 572, p1: [534, 604], p2: [670, 738], p3: [792, 872], drugY: 492, lagY: 626, tLabels: [0, 2, 4, 6, 8, 10, 12, 14] },
+  },
+  compact: {
+    P: { x: 14, y: 112, w: 300, h: 368, rx: 14 },
+    bone: { x: -6, y: 100, w: 340, h: 212, rim: 7.5, fat: 0, spurs: 0, seed: 9, z: 1.4 },
+    wall: { y: 301, th: 9, cell: 52, gaps: [[164, 26], [50, 17], [276, 17]], aside: -6 },
+    faceY: 431, s: 3.9, rootNm: 2.3, recX: [51, 108, 169, 230, 285],
+    cells: { left: [4], right: 324, lean: [1, -2, 2, -1], dome: 2, nu: [0.04, -0.05, 0.06, -0.04, 0.02], nv: 0.51, nrx: 8, nry: 6.8 },
+    il6S: 3.1, il6R: 5.3, sigR: 3.4, chip: { r: 7.1, dy: 18 },
+    igg: [[180, 48, 320], [180, 322, 40], [148, 22, 274], [184, 320, 40], [182, 46, 316]],
+    bounce: { il6: [3.2, 10.6], pts: [[4, 19.2], [3.4, 15], [3.4, 11.4], [5.4, 11.9], [6.9, 16.9]], w: 1.5, head: 4.8 },
+    heroCa: { x: 126, y: 152, r: 24 }, heroCt: { r: 18.5 }, ringR: 9.4, ringChip: 5.8, ringAng: -90,
+    macs: [
+      { x: 162, y: 252, r: { quiet: 25, mid: 28, big: 32 }, seed: 4, hero: true },
+      { x: 50, y: 272, r: { quiet: 14, mid: 15, big: 18 }, seed: 9 },
+      { x: 276, y: 270, r: { quiet: 14, mid: 15, big: 18 }, seed: 15 },
+    ],
+    sensors: { degs: [-91.5, -27, 37], s: 1.28, last: 2, chip: { mid: 4.1, big: 4.7 } }, macTop: -158,
+    sec: null, divCt: { x: 257, y: 195, r: 11, ang: -62 },
+    d0Cts: [{ x: 196, y: 156, r: 15 }, { x: 224, y: 198, r: 11.5 }],
+    restCts: [{ x: 126, y: 150, r: 13.5 }, { x: 211, y: 142, r: 11.5 }],
+    caR: 12, ctR: 9.6, apR: 9,
+    cancers: [[38, 159], [294, 217], [72, 157], [265, 172], [234, 238]],
+    carTs: [[227, 167, 20], [294, 174, 200], [219, 208, -70]],
+    apops: [[93, 258]],
+    rests: [[56, 172], [284, 236]], apopD14: [[93, 258]],
+    sig: { box: [134, 184, 200, 207], n: { high: 8, low: 4 }, anchor: [142, 189] },
+    flowSig: [[176, 180], [177, 190], [174, 203]], flowIl6: [[170, 290], [169.4, 304], [170, 321]],
+    capBlood: { x: 22, y: 326 }, il6At: [234, 284], il6Pool: 46, il6D14: 4, spread: [22, 130],
+    rbcs: [[110, 329, 10, 20, 0.6], [201, 331, 10.4]],
     ctLevels: [[2.65, 5], [2.35, 4], [1.50, 3]],
-    caSlots: 5, ctSlots: 3, restSlots: 2, apopHigh: 1, apopLow: 1,
-    nIl6Pool: 118, nIl6D14: 4,
-    nSigHigh: 12, nSigLow: 5,
-    caR: 12.6, ctR: 9.5, apR: 9.0, il6R: 3.4,
+    caTotal: { high: 6, low: 3 }, caD9: { high: 4, low: 1 }, apop: { high: 1, low: 1 },
     charts: { x0: 60, x1: 312, p1: [570, 634], p2: [693, 753], p3: [795, 863], drugY: 532, lagY: 654, tLabels: [0, 4, 8, 12, 14], foot: 61, headX: 18, headDy: 15 },
-    cellBounds: [29, 298, 128, 250],
-    slotPad: { mac: 7, hero: 7, div: 9, sec: 6, d0: 4, caGap: 4.5, caH: 1.5, apGap: 3.5, apH: 1.5, ctGap: 4.5, ctH: 1.5 },
-    leaderSegs: [[64, 128, 114, 144, 4], [268, 128, 200, 144, 4], [112, 202, 134, 236, 4], [112, 202, 138, 204, 4], [138, 204, 144, 240, 4], [222, 218, 222, 289, 4]],
-    clearedSegs: [[62, 132, 100, 142, 4], [112, 202, 138, 204, 4], [138, 204, 144, 240, 4]],
-    labelBoxes: {
-      active: [[16, 114, 96, 142], [218, 114, 312, 146], [16, 188, 118, 228], [202, 198, 242, 222], [18, 312, 82, 336]],
-      early:  [[16, 114, 96, 142], [218, 114, 312, 146], [16, 188, 118, 228], [18, 312, 82, 336]],
-      cleared: [[16, 114, 96, 152], [138, 180, 294, 214], [16, 188, 138, 228], [18, 312, 82, 336]],
-      blocked: [[210, 310, 312, 342]],
-    },
+  },
+};
+const LIFT = [0, -0.5, 0.35, -0.3, 0.45], LEAN = [-2, 3, 0, 4, -3];   // each receptor's cell a little higher or lower (nm), and its own tilt (degrees)
+const getSpec = (name) => { const S = SPEC[name]; return { name, ...S, feet: S.recX.map((x, i) => ({ x, y: S.faceY + LIFT[i] * S.s, lean: LEAN[i] })) }; };
+
+/** what no drifting molecule may touch in a state: in the marrow the cells and names there, in the blood the names, red
+ *  cells, receptors and drugs → (y) => the keep-out of the room that height is in */
+function keepOff(S, V, { blocked, quiet }) {
+  const cue = S.flowIl6 ? [[...S.flowIl6[0], ...S.flowIl6[2], 3]] : [];
+  const marrow = {
+    boxes: V.boxes, segs: [...V.leadSegs, ...cue, [...S.flowSig[1], ...S.flowSig[2], 8]],
+    // (a macrophage's ruffles stand out past its radius, and the hero's receptors past them)
+    circles: [...S.macs.map((m) => [m.x, m.y, m.r[quiet ? 'quiet' : 'big'] * (m.hero ? 1.2 : 1.1) + 3]), ...S.sensors.degs.map((a) => [...F.polar(S.macs[0].x, S.macs[0].y, S.macs[0].r.big + S.sensors.s * 4, a), S.sensors.s * 7]), ...V.cellCircles],
   };
-}
-
-function makeBounceGeom(S, i, rc, ab) {
-  const pos = S.recPos[i];
-  void ab;
-  // every receptor gets its arc (5/5 blocked); the arcs start clear of the Tocilizumab label above row 1
-  if (S.name === 'desktop') {
-    return {
-      from: [522, pos - 24],
-      apex: [rc.at.tip[0] - 8.5, pos - 9.5],
-      to: [523, pos - 3.5],
-      r: 4.3, sw: 2.2, head: 6.4,
-    };
-  }
-  if (S.name === 'tablet') {
-    return {
-      from: [442, pos - 19],
-      apex: [rc.at.tip[0] - 7.5, pos - 8],
-      to: [445, pos - 2.5],
-      r: 3.7, sw: 2.0, head: 5.6,
-    };
-  }
-  return {
-    from: [pos + 11, 358],
-    apex: [pos + 9.5, rc.at.tip[1] - 9],
-    to: [pos + 25, 366],
-    r: 3.4, sw: 1.85, head: 5.0,
+  const blood = {
+    boxes: [...V.boxes, ...V.column, ...(blocked ? V.tociBox : [])], segs: [...V.leadSegs, ...cue, ...(blocked ? [...V.drugSegs, ...V.tociSegs] : [])],
+    // (a receptor's whole reach: a molecule beside its mouth would look bound; round an antibody half a molecule of clear air)
+    circles: [...S.rbcs.map(([x, y, r]) => [x, y, r + 2]), ...S.feet.map((f) => [f.x + S.s * 0.4, f.y - S.s * 4, S.s * 6]), ...(blocked ? V.drugCircles : [])],
+    rings: blocked ? V.drugRings : [],
   };
-}
-
-// the original figure's arc geometry (its dot pool kept clear of these)
-function origBounceGeom(S, i, rc) {
-  const pos = S.recPos[i];
-  if (S.name === 'desktop') return { from: [516, pos - 27], apex: [rc.at.tip[0] - 8.5, pos - 9.5], to: [520, pos - 3.5] };
-  if (S.name === 'tablet') return { from: [436, pos - 21], apex: [rc.at.tip[0] - 7.5, pos - 8], to: [439, pos - 2.5] };
-  return { from: [pos + 11, 358], apex: [pos + 9.5, rc.at.tip[1] - 9], to: [pos + 25, 366] };
-}
-
-// ====================================================================== precomputed deterministic cell slots
-function buildCellSlots(S) {
-  const P = S.slotPad;
-  const compact = S.name === 'compact';
-  const baseHero = S.macs.map((m) => [m.x, m.y, m.r.big + P.mac]);
-  baseHero.push([S.heroCa.x, S.heroCa.y, S.heroCa.r + P.hero]);
-  baseHero.push([S.heroCt.x, S.heroCt.y, S.heroCt.r + P.hero]);
-  if (S.divCt) baseHero.push([S.divCt.x, S.divCt.y, S.divCt.r + P.div]);
-  if (S.secCa) baseHero.push([S.secCa.x, S.secCa.y, S.secCa.r + P.sec]);
-  if (S.secCt) baseHero.push([S.secCt.x, S.secCt.y, S.secCt.r + P.sec]);
-  // d0Cts are only visible in early (t < 0.8), so active CAR-Ts and apoptotic cells don't need to avoid them
-  const earlyHero = [...baseHero, ...S.d0Cts.map((c) => [c.x, c.y, c.r + P.d0])];
-
-  const keep = [
-    ...S.labelBoxes.active,
-    ...(S.vertical
-      ? (S.name === 'desktop'
-        ? [[64, 198, 102, 274], [142, 200, 178, 276], [190, 260, 268, 362]]
-        : [[56, 166, 86, 210], [118, 166, 148, 210], [156, 204, 224, 286]])
-      : [[138, 168, 188, 214], [215, 218, 229, 294]]),
-  ];
-  const clearedKeep = S.labelBoxes.cleared;
-  const boxPad = compact ? 2.5 : 3.5;
-
-  const [x0, x1, y0, y1] = S.cellBounds;
-  const rm = rng(1031);
-  const placed = [];
-  const tryPick = (r, gap, hGap, heroes, extraKeep = [], tries = 800) => {
-    for (let k = 0; k < tries; k++) {
-      const cx = rm.range(x0, x1), cy = rm.range(y0, y1);
-      if (!clearBoxes(cx, cy, r + boxPad, keep)) continue;
-      if (extraKeep.length && !clearBoxes(cx, cy, r + boxPad, extraKeep)) continue;
-      if (!clearCircles(cx, cy, r + hGap, heroes)) continue;
-      if (!clearCircles(cx, cy, r + gap, placed)) continue;
-      if (!clearSegs(cx, cy, r, S.leaderSegs)) continue;
-      placed.push([cx, cy, r]);
-      return { x: cx, y: cy, v: rm.int(0, 2), dir: rm.range(0, 360) };
-    }
-    return null;
-  };
-
-  // Place core active cancer slots first (avoiding d0Cts so d0 high/low counts fit cleanly)
-  const cancers = [];
-  for (let i = 0; i < S.caSlots; i++) {
-    const pt = tryPick(S.caR, P.caGap, P.caH, earlyHero);
-    if (pt) cancers.push(pt);
-  }
-  const apops = [];
-  for (let i = 0; i < S.apopHigh; i++) {
-    const pt = tryPick(S.apR, P.apGap, P.apH, baseHero, clearedKeep);
-    if (pt) apops.push(pt);
-  }
-  const carTs = [];
-  for (let i = 0; i < S.ctSlots; i++) {
-    const pt = tryPick(S.ctR, P.ctGap, P.ctH, baseHero);
-    if (pt) carTs.push(pt);
-  }
-  const restPlaced = [...S.restCts.map((c) => [c.x, c.y, c.r + 10]), ...S.macs.map((m) => [m.x, m.y, m.r.quiet + 12])];
-  const r2 = rng(811);
-  const restPts = [];
-  for (let i = 0; i < S.restSlots; i++) {
-    for (let k = 0; k < 500; k++) {
-      const cx = r2.range(x0, x1), cy = r2.range(y0, compact ? 212 : y1);
-      if (!clearBoxes(cx, cy, S.ctR + 3, clearedKeep)) continue;
-      if (!clearCircles(cx, cy, S.ctR + 7, restPlaced)) continue;
-      if (!clearSegs(cx, cy, S.ctR, S.clearedSegs)) continue;
-      restPlaced.push([cx, cy, S.ctR]);
-      restPts.push({ x: cx, y: cy });
-      break;
-    }
-  }
-  // Ensure day-14 apoptotic remnants sit cleanly clear of cleared text & leaders
-  const apopD14 = [];
-  for (let i = 0; i < S.apopHigh; i++) {
-    for (let k = 0; k < 500; k++) {
-      const cx = r2.range(x0 + 4, x1 - 4);
-      const cy = r2.range(S.vertical ? y0 + (y1 - y0) * 0.56 : y0 + 18, (compact ? 240 : y1) - 6);
-      if (!clearBoxes(cx, cy, S.apR + 3, clearedKeep)) continue;
-      if (!clearCircles(cx, cy, S.apR + 7, restPlaced)) continue;
-      if (!clearSegs(cx, cy, S.apR, S.clearedSegs)) continue;
-      restPlaced.push([cx, cy, S.apR]);
-      apopD14.push({ x: cx, y: cy, v: i % 2 });
-      break;
-    }
-  }
-  return { cancers, apops, carTs, restPts, apopD14 };
-}
-
-// the marrow–blood wall's segments as drawn by bloodChannel(), as keep-out segments (pad 1.5 ≈ half the stroke + 0.4)
-function wallSegs(S) {
-  const { x, y, w, h } = S.B;
-  const n = S.vertical ? 5 : 4, gap = 14, pad = 6;
-  const len = ((S.vertical ? h : w) - 2 * pad - (n - 1) * gap) / n;
-  const out = [];
-  for (let i = 0; i < n; i++) {
-    const a = pad + i * (len + gap);
-    out.push(S.vertical ? [x, y + a, x, y + a + len, 1.5] : [x + a, y, x + a + len, y, 1.5]);
-  }
-  return out;
-}
-
-function buildDotKeep(S, regime, blocked, bounceSegs, topLeaderSegs, iggCircles, extra = null) {
-  const boxes = [...(S.labelBoxes[regime] || S.labelBoxes.active)];
-  if (blocked) boxes.push(...S.labelBoxes.blocked);
-  const circles = S.rbcs.map(([rx, ry, rad]) => [rx, ry, rad + 9]);
-  const rKey = regime === 'cleared' || regime === 'early' ? 'quiet' : 'big';
-  for (const m of S.macs) circles.push([m.x, m.y, m.r[rKey] + (S.name === 'compact' ? 5 : 8)]);
-  // no IL-6 dot touches the wall line, in any state
-  const segs = wallSegs(S);
-  if (blocked) {
-    for (const c of iggCircles) circles.push(c);
-    for (const s of bounceSegs) segs.push(s);
-    for (const s of topLeaderSegs) segs.push(s);
-    // spaced-out blocked IL-6 reaches the wall, so it keeps the macrophage → blood flow arrow clear
-    if (S.flowIl6) segs.push([S.flowIl6.x0, S.flowIl6.y0, S.flowIl6.x1, S.flowIl6.y1, 3]);
-  }
-  // the IL-6 label's leader, and the marrow's cells (for dots laid beside the macrophages)
-  if (extra) { segs.push(...extra.segs); circles.push(...extra.circles); }
-  return { boxes, circles, segs };
-}
-
-// The original figure's IL-6 keep-outs (its three arcs, two on the phone, and its Tocilizumab leader). Its pool is
-// replayed with them to learn which compartment each dot sits in; the dots laid here keep every dot's side.
-function buildDotKeepOrig(S, regime, blocked, V) {
-  const boxes = [...(S.labelBoxes[regime] || S.labelBoxes.active)];
-  if (blocked) boxes.push(...S.labelBoxes.blocked);
-  const circles = S.rbcs.map(([rx, ry, rad]) => [rx, ry, rad + 9]);
-  const rKey = regime === 'cleared' || regime === 'early' ? 'quiet' : 'big';
-  for (const m of S.macs) circles.push([m.x, m.y, m.r[rKey] + (S.name === 'compact' ? 5 : 8)]);
-  const segs = [];
-  if (blocked) {
-    for (const c of V.iggCircles) circles.push(c);
-    for (const s of V.origBounceSegs) segs.push(s);
-    for (const s of V.origLeaderSegs) segs.push(s);
-  }
-  return { boxes, circles, segs };
-}
-
-/** the original IL-6 pool: the same draws, proposal and keep-outs, unspaced → [{ x, y, src }] */
-function il6PoolOrig(S, count, blocked, regime, dk) {
-  const out = [];
-  const ri = rng(regime === 'cleared' ? 919 : 337);
-  for (let i = 0; i < count; i++) {
-    const pick = ri();
-    const srcIdx = pick < 0.58 ? 0 : pick < 0.79 ? 1 : 2;
-    const src = S.macs[srcIdx];
-    for (let k = 0; k < 140; k++) {
-      const u = Math.pow(ri(), blocked ? 0.68 : 0.84);
-      let px, py;
-      if (S.vertical) {
-        const startX = src.x + src.r.big * 0.35;
-        const stopBase = S.name === 'desktop' ? (blocked ? 520 : 566) : (blocked ? 440 : 472);
-        const jitterStop = stopBase + ri.range(0, blocked ? (S.name === 'desktop' ? 18 : 14) : 0);
-        px = startX + u * (jitterStop - startX) + ri.range(-10, 10);
-        if (blocked && px > jitterStop) px = stopBase - ri.range(4, 32);
-        const spread = (src.hero ? 42 + u * 110 : 22 + u * 52) * (S.name === 'tablet' ? 0.72 : 1);
-        py = src.y + (ri() + ri() - 1) * spread;
-        if (px < S.macs[0].x + 12 || px > jitterStop || py < S.B.y + 8 || py > S.B.y + S.B.h - 8) continue;
-      } else {
-        const startY = src.y + src.r.big * 0.38;
-        const stopBase = blocked ? 366 : 396;
-        const jitterStop = stopBase + ri.range(0, blocked ? 14 : 0);
-        py = startY + u * (jitterStop - startY);
-        const spread = src.hero ? 64 : 36;
-        px = src.x + (ri() + ri() - 1) * spread;
-        if (px < 22 || px > 306 || py < 268 || py > jitterStop) continue;
-      }
-      if (!clearBoxes(px, py, S.il6R + 2, dk.boxes)) continue;
-      if (!clearCircles(px, py, S.il6R + 1.5, dk.circles)) continue;
-      if (!clearSegs(px, py, S.il6R + 2, dk.segs)) continue;
-      out.push({ x: px, y: py, src: srcIdx });
-      ri(); // the original drew each dot's drift phase here
-      break;
-    }
-  }
-  return out;
+  return (y) => (y < S.wall.y ? marrow : blood);
 }
 
 /**
- * The IL-6 dots: one per dot of the original pool, in the same compartment (marrow or blood) and from the same
- * macrophage, so every state's split matches the original; laid apart (no two overlap, nor a dot and the labelled
- * anchor), off the wall (two dot-widths on the marrow side) and off leaders, each the best of four draws (the one
- * farthest from the dots already laid, the wall and the macrophages' rims), so they scatter instead of stringing.
+ * The IL-6 dots of a state, laid as they are asked for and shown from the first on, as many as there is free IL-6. Three
+ * are on their way through the wall's open junctions (S.cross) and a few more in the marrow beside a macrophage, clear of
+ * the wall's cells; the rest are in the blood, thickest under the junctions and thinning as they spread; with the receptors
+ * capped they stay above the antibodies, and outside the ring that names one, until there is no more room there. When the
+ * cancer is gone (quiet) what is left is all in the blood. Each is the better of two draws (the one farther from those
+ * already laid), so that they scatter and none overlap.
+ * → (n) => the first n
  */
-function seedIl6(S, count, blocked, regime, dk, dkOrig) {
-  const out = [];
-  if (count <= 0) return out;
-  const orig = il6PoolOrig(S, count, blocked, regime, dkOrig);
-  const rs = rng(regime === 'cleared' ? 1919 : 1337);
-  const gap = 2 * S.il6R + 1.6;
-  const wallAt = S.vertical ? S.B.x : S.B.y;
-  const margin = 4 * S.il6R + 2;
-  const macRim = S.name === 'compact' ? 5 : 8;
-  const placed = [[S.anchorIl6[0], S.anchorIl6[1], 0]];
-  const along = (px, py) => (S.vertical ? px : py);
-  const room = (px, py) => {
-    let d = 2 * Math.abs(along(px, py) - wallAt);
-    for (const m of S.macs) d = Math.min(d, gap + 2 * (Math.hypot(px - m.x, py - m.y) - m.r.big - macRim - S.il6R));
-    for (const [qx, qy] of placed) d = Math.min(d, Math.hypot(px - qx, py - qy));
-    return d;
-  };
-  for (const o of orig) {
-    const blood = along(o.x, o.y) >= wallAt;
-    const src = S.macs[o.src];
-    let best = null;
-    // passes: the source's own spread, then anywhere in the dot's compartment, then a little tighter
-    for (let pass = 0; pass < 4 && !best; pass++) {
-      const g = gap * [1, 1, 0.92, 0.85][pass];
-      const anywhere = pass > 0;
-      let draws = 0;
-      for (let k = 0; k < 260 && draws < 4; k++) {
-        const u = Math.pow(rs(), blocked ? 0.68 : 0.84);
-        let px, py;
-        if (anywhere) {
-          if (S.vertical) {
-            px = blood ? rs.range(wallAt + 8, S.name === 'desktop' ? (blocked ? 538 : 566) : (blocked ? 454 : 472)) : rs.range(S.macs[0].x + 12, wallAt - margin);
-            py = rs.range(S.B.y + 8, S.B.y + S.B.h - 8);
-          } else {
-            px = rs.range(22, 306);
-            py = blood ? rs.range(wallAt + 8, blocked ? 352 : 396) : rs.range(S.macs[0].y - 30, wallAt - margin);
-          }
-        } else if (S.vertical && blood) {
-          const startX = src.x + src.r.big * 0.35;
-          const stopBase = S.name === 'desktop' ? (blocked ? 520 : 566) : (blocked ? 440 : 472);
-          const jitterStop = stopBase + rs.range(0, blocked ? (S.name === 'desktop' ? 18 : 14) : 0);
-          px = startX + u * (jitterStop - startX) + rs.range(-10, 10);
-          if (blocked && px > jitterStop) px = stopBase - rs.range(4, 32);
-          const spread = (src.hero ? 42 + u * 110 : 22 + u * 52) * (S.name === 'tablet' ? 0.72 : 1);
-          py = src.y + (rs() + rs() - 1) * spread;
-          if (px > jitterStop || py < S.B.y + 8 || py > S.B.y + S.B.h - 8) continue;
-        } else if (S.vertical) {
-          // marrow side: anywhere between the hero macrophage's centre line and the wall, level with the source
-          px = rs.range(S.macs[0].x + 12, wallAt - margin);
-          const spread = (src.hero ? 42 + u * 110 : 22 + u * 52) * (S.name === 'tablet' ? 0.72 : 1);
-          py = src.y + (rs() + rs() - 1) * spread;
-          if (py < S.B.y + 8 || py > S.B.y + S.B.h - 8) continue;
-        } else if (blood) {
-          const startY = src.y + src.r.big * 0.38;
-          const stopBase = blocked ? 366 : 396;
-          const jitterStop = stopBase + rs.range(0, blocked ? 14 : 0);
-          py = startY + u * (jitterStop - startY);
-          const spread = src.hero ? 64 : 36;
-          px = src.x + (rs() + rs() - 1) * spread;
-          // blocked: above the arcs and antibodies, never wedged between them
-          if (px < 22 || px > 306 || py > (blocked ? 352 : jitterStop)) continue;
-        } else {
-          // phone, marrow side: beside and below the source macrophage, not only in the strip along the wall
-          py = rs.range(src.y - (src.hero ? 18 : 24), wallAt - margin);
-          px = src.x + (rs() + rs() - 1) * (src.hero ? 72 : 42);
-          if (px < 22 || px > 306) continue;
-        }
-        if ((along(px, py) >= wallAt) !== blood) continue;
-        if (!blood && wallAt - along(px, py) < margin) continue;
-        if (!clearBoxes(px, py, S.il6R + 2, dk.boxes)) continue;
-        if (!clearCircles(px, py, S.il6R + 1.5, dk.circles)) continue;
-        if (!clearSegs(px, py, S.il6R + 2, dk.segs)) continue;
-        if (!clearCircles(px, py, g, placed)) continue;
-        draws++;
-        const d = room(px, py);
-        if (!best || d > best.d) best = { x: px, y: py, d };
-      }
+function il6Pool(S, count, keep, { blocked, quiet }) {
+  const rs = rng(1337), out = [], placed = [S.il6At], r = S.il6R, top = S.wall.y + S.wall.th * 0.5 + Math.min(6.5, S.wall.th * 0.62) + r + 5, deep = S.faceY - r - 6;
+  const under = S.wall.y - S.wall.th * 0.5 - r * 2.3, lo = S.P.x + r + 6, hi = S.P.x + S.P.w - r - 6;
+  let laid = 0;
+  const lay = (n) => {
+    if (!quiet && n % 5 === 1 && n / 5 < S.cross.length) {
+      const [x, y] = S.cross[(n - 1) / 5];
+      placed.push([x, y]);
+      out.push({ x, y, v: n % 5, phase: rs() * TAU, through: true });
+      return;
     }
-    const p = best || o; // last resort: the original spot, on the same side
-    placed.push([p.x, p.y, 0]);
-    out.push({ kind: 'il6', x: p.x, y: p.y, src: o.src, phase: rs() * TAU });
-  }
-  return out;
+    const floor = blocked && n < count * 0.6 && (S.name === 'compact' || n % 7) ? S.faceY - S.s * 13 : deep;
+    let best = null, found = 0;
+    for (let k = 0; k < 320 && found < 2; k++) {
+      const pick = rs(), m = S.macs[pick < 0.6 ? 0 : pick < 0.8 ? 1 : 2];
+      let x, y;
+      if (!quiet && n % 6 === 4 && k < 120) {   // in the marrow
+        const a = (8 + rs() * 132) * D2R, d = m.r.big * (m.hero ? 1.2 : 1.1) + r + 5 + rs() * (m.hero ? 26 : 16);
+        x = m.x + Math.cos(a) * d; y = Math.min(m.y + Math.sin(a) * d, under);
+      } else if (k > 90) { x = rs.range(lo, hi); y = rs.range(top, floor); } else {
+        const u = Math.pow(rs(), 1.35);
+        x = m.x + (rs() + rs() - 1) * (S.spread[0] + u * S.spread[1]) * (m.hero ? 1.25 : 0.7); y = top + u * (floor - top);
+      }
+      if (x < lo || x > hi || y > floor || (y > under && y < top)) continue;
+      const wide = 2 * r + (k < 200 && n < count * 0.6 ? 5 : 2.4);
+      let d = 1e6;
+      for (const q of placed) d = Math.min(d, (x - q[0]) ** 2 + (y - q[1]) ** 2);
+      if (Math.hypot(x - S.il6At[0], y - S.il6At[1]) < r * 3.4) continue;   // (the one with the name stands by itself)
+      const K = keep(y);
+      if (d < wide * wide || !clear(x, y, r + 1.5, K) || (n < count * 0.6 && K.rings && !clearCircles(x, y, r + 1.5, K.rings))) continue;
+      found++;
+      if (!best || d > best[2]) best = [x, y, d];
+    }
+    if (!best) return;
+    placed.push(best);
+    out.push({ x: best[0], y: best[1], v: n % 5, phase: rs() * TAU });
+  };
+  return (n) => { while (out.length < n && laid < count * 2) lay(laid++); return out.slice(0, n); };
 }
 
-function seedParticles(S, count, kind, blocked, regime, burden, dk) {
-  const out = [];
-  if (count <= 0) return out;
-  const rs = rng(burden === 'low' ? 223 : 709);
-  for (let i = 0; i < count; i++) {
-    for (let k = 0; k < 50; k++) {
-      const u = rs();
-      let px, py;
-      if (S.name === 'desktop') {
-        px = 192 + u * 66 + rs.range(-7, 7);
-        py = 302 + u * 28 + (rs() - 0.5) * (24 + u * 36);
-      } else if (S.name === 'tablet') {
-        px = 160 + u * 54 + rs.range(-5, 5);
-        py = 232 + u * 24 + (rs() - 0.5) * (18 + u * 26);
-      } else {
-        px = 164 + (rs() - 0.5) * (28 + u * 24);
-        py = 172 + u * 32;
-      }
-      if (!clearBoxes(px, py, 4.5, dk.boxes)) continue;
-      if (!clearCircles(px, py, 3.5, dk.circles)) continue;
-      out.push({ kind: i % 2 === 0 ? 'ifng' : 'tnf', x: px, y: py, u, phase: rs() * TAU });
+/** IFN-γ and TNF between the CAR T cell and the macrophage, thinning on the way. */
+function seedSignals(S, count, keep) {
+  const rs = rng(709), out = [], placed = [S.sig.anchor], [x0, y0, x1, y1] = S.sig.box, down = S.name === 'compact', r = S.sigR * 1.8;
+  for (let n = 0; n < count; n++) {
+    for (let k = 0; k < 160; k++) {
+      const u = Math.pow(rs(), 1.2), v = 0.5 + (rs() - 0.5) * (0.55 + 0.45 * u);
+      const x = down ? x0 + (x1 - x0) * rs() : x0 + (x1 - x0) * u, y = down ? y0 + (y1 - y0) * u : y0 + (y1 - y0) * v;
+      if (!clear(x, y, r, keep) || placed.some((q) => Math.hypot(x - q[0], y - q[1]) < 2 * r * (k > 100 ? 0.86 : 1))) continue;
+      placed.push([x, y]);
+      out.push({ kind: n % 2 ? 'tnf' : 'ifng', x, y, phase: rs() * TAU });
       break;
     }
   }
@@ -978,8 +590,8 @@ function buildCharts(root, S) {
     placeMarker(mTmp, tPts[tPts.length - 1]);
 
     // Readouts (unitless IL-6 per MF4)
-    const cVal = Math.round(10 ** M.logC);
-    const cNum = t < 2.05 ? '1×' : (cVal >= 96 && cVal <= 104 ? '100×' : `~${cVal}×`);
+    // (one significant figure: the curve is illustrative, on an axis of tens)
+    const cNum = t < 2.05 ? '1×' : `~${+(10 ** M.logC).toPrecision(1)}×`;
     rCar.textContent = blocked && t > 2.2 ? `${cNum} (same)` : cNum;
     rIl6.textContent = t < 3.05 ? '0' : (M.Lfree < IL6_ON ? 'low' : M.Lfree.toFixed(2));
     rTmp.textContent = `${M.temp.toFixed(1)} °C`;
@@ -1104,13 +716,13 @@ function headlineFor(regime, burden, blocked, t, M, nBound, compact) {
       return compact ? ['Macrophage IL-6 rises;', 'temperature below 38 °C'] : ['Macrophages release IL-6; temperature climbs toward 38 °C'];
     }
     if (burden === 'low') return compact ? ['Fewer cancer cells, less IL-6,', 'and mild fever'] : ['Fewer cancer cells, less IL-6, mild fever'];
-    return compact ? ['Macrophages drive fever;', 'open receptors stay on'] : ['Macrophages drive fever; open receptors stay on'];
+    return compact ? ['Macrophages drive fever;', 'receptors holding IL-6 stay on'] : ['Macrophages drive fever; receptors holding IL-6 stay on'];
   }
   // Post-peak untreated active
   if (isFever) {
     if (burden === 'low') return compact ? ['Fewer cancer cells, less IL-6,', 'and mild fever'] : ['Fewer cancer cells, less IL-6, mild fever'];
     if (t > 9.6) return compact ? ['IL-6 is falling;', 'fever is subsiding'] : ['Macrophage IL-6 falls; fewer receptors stay on'];
-    return compact ? ['Macrophages drive fever;', 'open receptors stay on'] : ['Macrophages drive fever; open receptors stay on'];
+    return compact ? ['Macrophages drive fever;', 'receptors holding IL-6 stay on'] : ['Macrophages drive fever; receptors holding IL-6 stay on'];
   }
   if (nBound > 0) {
     return compact ? ['IL-6 is falling;', 'temperature below 38 °C'] : ['Macrophage IL-6 falls; temperature back below 38 °C'];
@@ -1143,7 +755,10 @@ export default async function mount(fig, ctx) {
   let lastSigKey = '';
   let lastIl6Key = '';
   let cachedSig = [];
-  let cachedIl6 = [];
+  let cachedIl6 = () => [];
+  let il6Keep = null;
+  let drewPart = false;   // a part was drawn since the last names.sync()
+  let drawing = false;    // inside draw(), after which the stage syncs the names itself
   let prevDay = -1;
 
   // One tracked handle for the figure's lifetime (FIGURES.md §8)
@@ -1154,40 +769,48 @@ export default async function mount(fig, ctx) {
   });
 
   function killTweens() {
-    activeDockTw?.kill(); activeDockTw = null;
+    if (activeDockTw) { activeDockTw.kill(); activeDockTw = null; V?.drugIggs.forEach((n) => { n.removeAttribute('transform'); n.style.opacity = ''; }); }
     activeChipTws.forEach((tw) => tw.kill()); activeChipTws = [];
   }
 
   // Naming (rule 22)
   let V = null;
   const names = F.namer(ctx, {
-    chars: 28,
+    chars: 28, minHit: 40,
     order: ['macrophage', 'tocilizumab', 'il6r', 'signalChip', 'carT', 'cancer', 'signals', 'il6', 'carTDiv', 'rbc'],
-    keepOut: () => (V ? V.keepOut : []),
+    // (phone: the macrophage's card has no place but the blood, over the names there)
+    keepOut: (rec) => (!V ? [] : V.S.name === 'compact' && rec.kind === 'macrophage' ? V.keepOut.filter((n) => !V.bloodNames.some((b) => b.contains(n))) : V.keepOut),
     onChange(rec) {
-      // phone: a card fades the captions it may cover; the drug's card opens below the blood band, so "Blood" stays
-      if (V?.compactFade) V.compactFade.forEach((n) => setAutoAlpha(n, rec && !(rec.kind === 'tocilizumab' && n === V.capBlood) ? 0 : 1));
-      if (V?.compactTopFade) {
-        const hideTop = !!rec && ['signals', 'cancer', 'carT', 'carTDiv'].includes(rec.kind);
-        V.compactTopFade.forEach((n) => setAutoAlpha(n, hideTop ? 0 : 1));
-      }
+      // the receptor's card names gp130 itself, and the ring round the next receptor would cross its label
+      if (V && V.S.name !== 'compact') setAutoAlpha(V.Lref.partner.grp, rec?.kind === 'il6r' ? 0 : 1);
+      if (V) { showSigName(prevHasSig); clearCut(); }
     },
   });
+  let plate = null;   // the open card's box
+  const under = ([x, y]) => !!plate && x > plate[0] - 2 && x < plate[2] + 2 && y > plate[1] - 2 && y < plate[3] + 2;
+  /** What the open card would leave a stump of goes whole, as the text under it does: an arrow it lies on, a label whose
+   *  leader would end under it, a molecule with its middle under it. */
+  function clearCut() {
+    const card = names.current && V.root.querySelector('.fk-card-plate');
+    const [x, y, w, h] = card ? ['x', 'y', 'width', 'height'].map((k) => Number(card.getAttribute(k))) : [];
+    plate = card ? [x, y, x + w, y + h] : null;
+    for (const [node, pts] of V.cues) node.classList.toggle('crs-under', pts.some(under));
+    for (const dot of V.root.querySelectorAll('.fk-label .fk-lead-dot')) dot.closest('.fk-label').classList.toggle('crs-under', under([Number(dot.getAttribute('cx')), Number(dot.getAttribute('cy'))]));
+    drawCrowd();
+  }
+  const SMALL = new Set(['il6', 'ifng', 'tnf']);
+  function drawCrowd() {
+    V.cr.agents = plate ? V.agents.filter((a) => !(SMALL.has(a.kind) && under([a.x, a.y]))) : V.agents;
+    V.cr.draw();
+  }
+  /** the cytokines' name, while there are any; on the phone the ring round the cancer cell would cross it */
+  function showSigName(on) { setAutoAlpha(V.Lref.sig.grp, on && !(V.S.name === 'compact' && names.current?.kind === 'cancer') ? 1 : 0); }
 
   // One crowd instance per layout tier (sprites match layout scale cleanly)
   const crowds = new Map();
   function getCrowd(S) {
     let cr = crowds.get(S.name);
-    if (!cr) {
-      cr = F.crowd(ctx, {
-        kinds: makeCrowdKinds(S.name),
-        ground: (gp) => {
-          marrowPatch(gp, S.M);
-          bloodChannel(gp, { ...S.B, vertical: S.vertical });
-        },
-      });
-      crowds.set(S.name, cr);
-    }
+    if (!cr) crowds.set(S.name, cr = F.crowd(ctx, { kinds: makeCrowdKinds(S), ground: (gp) => ground(gp, S) }));
     return cr;
   }
 
@@ -1197,12 +820,22 @@ export default async function mount(fig, ctx) {
     names.add(node, { kind, ...spec });
   }
 
+  /** A part of the scene drawn when a state first shows it, in the group that holds its place in the drawing order.
+   *  build(group) may return more nodes (its label) to show and hide with it. */
+  function part(group, build) {
+    let more = null;
+    return (on) => {
+      if (on && !more) { more = build(group) || []; drewPart = true; }
+      setAutoAlpha(group, on ? 1 : 0);
+      if (more) more.forEach((n) => setAutoAlpha(n, on ? 1 : 0));
+    };
+  }
+
   // -------------------------------------------------------------------- draw(root, L)
   function draw(root, L) {
     killTweens();
-    const S = getSpec(L.name);
-    const compact = S.name === 'compact';
-    const slots = buildCellSlots(S);
+    const S = getSpec(L.name), { P } = S;
+    const compact = S.name === 'compact', tablet = S.name === 'tablet';
 
     // Hide other cached crowd canvases so only the active layout tier is visible
     for (const [k, cr] of crowds) {
@@ -1212,259 +845,214 @@ export default async function mount(fig, ctx) {
     cr.layout(root, L, []);
     if (cr.canvas) cr.canvas.style.display = '';
 
-    // Header: clock, 2 stage tags (§4 rule 17), headline
-    const clk = F.clock(root, { x: compact ? 14 : (S.name === 'tablet' ? 20 : 28), y: compact ? 26 : 32, value: `Day ${Math.floor(t)}` });
-    const rxEdge = L.w - (compact ? 14 : (S.name === 'tablet' ? 20 : 28));
-    const tag1 = F.caps(root, rxEdge, compact ? 20 : 24, 'Illustrative', { anchor: 'end', fill: INK.type2 });
-    const tag2 = F.caps(root, rxEdge, compact ? 34 : 40, 'Time compressed', { anchor: 'end', fill: INK.type2 });
-    const headX = compact ? 14 : (S.name === 'tablet' ? 20 : 28);
-    const headY = compact ? 58 : 70;
-    const headEl = F.lines(root, headX, headY, compact ? ['', ''] : [''], 'fk-head', { fill: INK.type, lh: 20 });
+    // where the labels stand: the marrow's in one row, the blood's and the cells' in a column beside the first receptor
+    const topY = P.y + 24;
+    const X = tablet ? { ca: 30, ct: 106, sig: 205, mac: 336, rest: 34, none: [190, 186], col: 30, rows: [303, 343, 382, 435] } : { ca: 42, ct: 134, sig: 240, mac: 384, rest: 46, none: [222, 224], col: 42, rows: [386, 429, 472, 541] };
+    const boxOf = (b, m = 3) => [b.x0 - m, b.y0 - m, b.x1 + m, b.y1 + m];
+    const leadOf = (lab, to, pad) => { const a = F.leaderFrom(lab.box, to); return [a[0], a[1], to[0], to[1], pad]; };
+    const keepOut = [];
 
-    // Compartment caps
-    const capNodes = [];
-    let capMarrow = null;
-    if (S.vertical) {
-      const cy = S.M.y - 12;
-      capNodes.push(F.caps(root, S.M.x + 6, cy, 'Bone marrow', { fill: INK.type2 }));
-      capNodes.push(F.caps(root, S.B.x + S.B.w / 2 - 4, cy, 'Blood', { anchor: 'middle', fill: INK.type2 }));
-      capNodes.push(F.caps(root, S.bodyRect.x + S.bodyRect.w / 2, cy, 'Body cells', { anchor: 'middle', fill: INK.type2 }));
-    } else {
-      capMarrow = F.caps(root, 18, S.M.y - 9, 'Bone marrow', { fill: INK.type2 });
-      capNodes.push(capMarrow);
-    }
+    // Header: clock, the stamps (§4 rule 17), headline
+    const headX = P.x, rxEdge = L.w - P.x;
+    const clk = F.clock(root, { x: headX, y: compact ? 26 : 32, value: `Day ${Math.floor(t)}` });
+    const [ty, tStep] = compact ? [14, 13] : tablet ? [20, 14] : [24, 16];
+    const stamps = ['Illustrative', 'Not to scale', 'Time compressed'].map((s, i) => F.caps(root, rxEdge, ty + i * tStep, s, { anchor: 'end', fill: INK.type2 }));
+    const headEl = F.lines(root, headX, compact ? 61 : 70, compact ? ['', ''] : [''], 'fk-head', { fill: INK.type, lh: 20 });
 
-    // Body-cell cytoplasm slab (ground) + lipid bilayer membrane
-    const br = S.bodyRect;
-    el('path', {
-      d: roundedRectD(br.x, br.y, br.w, br.h, br.corners),
-      fill: BODY_FILL, stroke: COMP_RIM, 'stroke-width': 1,
-      class: 'fk-ground', 'data-fk-ground': '',
-    }, root);
-    if (S.vertical) {
-      const mg = g(root, { transform: `translate(${S.memX}, ${br.y + br.h / 2}) rotate(90)` });
-      F.membrane(mg, -(br.h / 2 - 6), br.h / 2 - 6, 0, S.memTh, membraneTone('healthy', 'subject'));
-    } else {
-      F.membrane(root, br.x + 6, br.x + br.w - 6, S.memY, S.memTh, membraneTone('healthy', 'subject'));
-    }
+    // the wall between marrow and blood, its junctions open where the macrophages stand over them
+    const wall = F.vesselWall(g(root, { class: 'fk-ground', 'data-fk-ground': '' }), {
+      x0: P.x + 0.5, x1: P.x + P.w - 0.5, y: S.wall.y, th: S.wall.th, side: 1, cell: S.wall.cell, j0: S.wall.gaps[0][0],
+      gaps: S.wall.gaps.map(([at, w]) => ({ at, w })), emph: 'context', seed: 3,
+    });
+    // where IL-6 passes: in the middle of each open junction, and beside the arrow in the one under the hero
+    S.cross = S.wall.gaps.map(([at], i) => [wall.js[wall.junction(at)] + (i ? 0 : S.wall.aside), S.wall.y - 1]);
+    el('path', { d: panelD(P), fill: 'none', stroke: RIM, 'stroke-width': 1, class: 'fk-ground', 'data-fk-ground': '' }, root);
 
+    S.halves = halfClips(root);
     const art = g(root);
 
-    // Faint red blood cells (named on hover/tap for scale gloss)
-    S.rbcs.forEach(([rxp, ryp, rad, ang], idx) => {
-      const rg = g(art, { transform: `rotate(${fx(ang)} ${fx(rxp)} ${fx(ryp)})` });
-      F.redBloodCell(rg, { x: rxp, y: ryp, r: rad, view: 'side', emph: 'faint' });
-      if (idx === 0) regName(rg, 'rbc', {
-        name: 'Red blood cell',
-        gloss: ['Bloodstream context (~7–8 µm).', 'Molecules are enlarged for visibility.'],
-        fill: tone('rbc').text,
-      });
+    // the red cells are painted in the crowd's ground; the first answers with its name through a bare circle over it
+    const [rx, ry, rr] = S.rbcs[0], rbcG = g(art);
+    el('circle', { cx: rx, cy: ry, r: rr, fill: 'none' }, rbcG);
+    regName(rbcG, 'rbc', {
+      name: 'Red blood cell',
+      gloss: ['Bloodstream context (~7–8 µm).', 'Molecules are enlarged for visibility.'],
+      fill: tone('rbc').text,
     });
 
-    let capBlood = null;
-    let capBody = null;
-    if (compact) {
-      capBlood = F.caps(art, 22, 326, 'Blood', { fill: INK.type2 });
-      capBody = F.caps(root, 18, 493, 'Body cells', { fill: INK.type2 });
-      capNodes.push(capBlood, capBody);
-    }
+    // The rooms' names: the marrow's over the panel, the blood's in its room, the body cells' in theirs or under the panel
+    const capMarrow = F.caps(root, P.x + (compact ? 4 : 6), P.y - (compact ? 9 : 12), 'Bone marrow', { fill: INK.type2 });
+    const cb = S.capBlood, capBlood = F.caps(root, cb.x, cb.y, 'Blood', { anchor: cb.anchor || 'start', fill: INK.type2 });
+    const capBody = S.name === 'desktop' ? F.caps(root, P.x + 14, P.y + P.h - 11, 'Body cells', { fill: INK.type2 }) : F.caps(root, P.x + (compact ? 4 : 6), P.y + P.h + 15, 'Body cells', { fill: INK.type2 });
+    const capNodes = [capMarrow, capBlood, capBody];
 
     // Flow cues & explicit anchor molecules (leaders always land on real molecules)
     const activeArtG = g(art);
-    const sigCueG = g(activeArtG);
-    flowCue(sigCueG, { ...S.flowSig, color: mix(tone('cd8').line, INK.lead, 0.25), head: compact ? 4.6 : 5.6 });
-    const il6CueG = S.flowIl6 ? g(activeArtG) : null;
-    if (il6CueG) flowCue(il6CueG, { ...S.flowIl6, color: mix(tone('macrophage').line, INK.lead, 0.2), head: 5.8 });
+    const sigCueG = flow(activeArtG, S.flowSig, tone('cd8').line, compact ? 1.4 : 1.7, compact ? 4.8 : 6);
+    const il6CueG = S.flowIl6 ? flow(activeArtG, S.flowIl6, tone('macrophage').line, 1.7, 6) : null;
 
     const sigAnchorG = g(activeArtG);
-    F.ifng(sigAnchorG, { x: S.anchorSig[0], y: S.anchorSig[1], r: compact ? 3.0 : 3.5 });
+    F.ifng(sigAnchorG, { x: S.sig.anchor[0], y: S.sig.anchor[1], r: S.sigR });
     regName(sigAnchorG, 'signals', {
       name: 'IFN-γ and TNF',
       gloss: ['Cytokines secreted by active CAR-T cells.', 'Help activate macrophages alongside CD40L', '(a surface protein) and dying-cell DAMPs.'],
       fill: tone('cd8').text, pad: 10,
     });
     const il6AnchorG = g(activeArtG);
-    F.cytokine(il6AnchorG, { x: S.anchorIl6[0], y: S.anchorIl6[1], r: compact ? 3.5 : 4.4, from: 'm1' });
+    il6(il6AnchorG, { x: S.il6At[0], y: S.il6At[1], s: S.il6S, rot: 20 });
     regName(il6AnchorG, 'il6', {
       name: 'IL-6',
       gloss: ['Mostly from host macrophages and', 'monocytes. Surges orders of magnitude', 'and rises transiently after blockade.'],
       fill: tone('macrophage').text, pad: 10,
     });
 
-    // Hero cancer cell (alive in early & active; hidden when cleared)
-    const heroCaG = g(art);
-    const heroCa = cancerWithPins(heroCaG, { x: S.heroCa.x, y: S.heroCa.y, r: S.heroCa.r, seed: 3, state: 'alive', emph: 'subject', pins: 4, targetDeg: 0 });
-    regName(heroCaG, 'cancer', {
+    // The subject pair: a CAR T cell pressed on a cancer cell, two CARs closed on their targets
+    const cancerCard = {
       name: 'Cancer cell',
       gloss: ['Carries a surface target (such as CD19)', 'recognized by the CAR. Dying cells', 'release danger signals (DAMPs).'],
       fill: tone('cancer').text,
+    };
+    const hc = S.heroCa, off = S.heroCt.r * 0.42, lv = compact ? { level: 'M' } : {};
+    const pins = [70, 125, 180, 235, 290].map((deg) => ({ deg, pin: 'antigen' }));
+    const pairG = g(art);
+    const pair = F.dock(pairG, {
+      a: { draw: F.carT, r: S.heroCt.r, state: 'activated', car: [-118, -62, -8, 52, 108], seed: 2, ...lv },
+      b: { draw: F.cancerCell, x: hc.x, y: hc.y, r: hc.r, seed: 3, pins, ...lv },
+      ang: 0, pairs: [{ a: 'car', b: 'antigen', off: -off }, { a: 'car', b: 'antigen', off }],
     });
-
-    // Hero CAR-T cell + recognition ring (active regime)
-    const heroCtG = g(art);
-    F.carT(heroCtG, { x: S.heroCt.x, y: S.heroCt.y, r: S.heroCt.r, state: 'activated', polarity: 180, car: [180, -135, 135, -75, 75, 0], granules: !compact, emph: 'subject' });
-    const [tipX, tipY] = heroCa.targetTip || [S.heroCa.x + S.heroCa.r + 8, S.heroCa.y];
-    const recRingG = g(art);
-    F.recognition(recRingG, { x: tipX + (compact ? 2 : 3), y: tipY, r: compact ? 6.8 : 9.2, line: 'cd8', chip: true, chipR: compact ? 5.2 : 6.8, ang: -60, gap: 3 });
-    regName(heroCtG, 'carT', {
+    regName(pair.b.grp, 'cancer', cancerCard);
+    regName(pair.lifted, 'carT', {
       name: 'CAR-T cell',
       gloss: ['Engineered killer T cell. Kills cancer on', 'contact and divides; triggers CRS, but is', 'not the main source of IL-6.'],
       fill: tone('cd8').text,
     });
+    const recRingG = g(art);
+    F.recognition(recRingG, { x: pair.pairs[0].at[0], y: pair.pairs[0].at[1], r: S.ringR * 0.72, line: 'cd8', chip: true, chipR: S.ringChip, ang: S.ringAng, gap: 2.5 });
+    // before they have met: the cancer cell alone
+    const loneCa = part(g(art), (p) => {
+      F.cancerCell(p, { x: hc.x, y: hc.y, r: hc.r, seed: 3, pins: [...pins, { deg: 8, pin: 'antigen' }], ...lv });
+      regName(p, 'cancer', cancerCard);
+    });
 
     // Secondary context kill pair (high-active desktop/tablet)
     const secPairG = g(art);
-    if (S.secCa && S.secCt) {
-      cancerWithPins(secPairG, { x: S.secCa.x, y: S.secCa.y, r: S.secCa.r, seed: 11, state: 'alive', emph: 'context', pins: 3, targetDeg: 155 });
-      F.carT(secPairG, { x: S.secCt.x, y: S.secCt.y, r: S.secCt.r, state: 'activated', polarity: -25, car: [-25, 45, -100, 155], granules: false, emph: 'context' });
+    if (S.sec) {
+      const [x, y, r] = S.sec.ca;
+      F.dock(secPairG, {
+        a: { draw: F.carT, r: S.sec.ct, state: 'activated', car: [100, 180, 260], granules: false, emph: 'context', seed: 6 },
+        b: { draw: F.cancerCell, x, y, r, seed: 11, emph: 'context', pins: [-68, 4, 118].map((deg) => ({ deg, pin: 'antigen' })) },
+        ang: S.sec.ang, pairs: [{ a: 'car', b: 'antigen' }],
+      });
     }
 
     // Dividing CAR-T with CAR pins on BOTH daughters (SF2)
     const divCtG = g(art);
-    if (S.divCt) {
-      dividingCarT(divCtG, { x: S.divCt.x, y: S.divCt.y, r: S.divCt.r, ang: S.divCt.ang, emph: 'context' });
-      regName(divCtG, 'carTDiv', {
-        name: 'Dividing CAR-T cell',
-        gloss: ['The CAR gene is integrated into DNA,', 'so both daughter cells inherit it.'],
-        fill: tone('cd8').text,
-      });
-    }
-
-    // Early (d0) & cleared (d14) resting CAR-T cells
-    const earlyCtG = g(art);
-    S.d0Cts.forEach((c, idx) => {
-      const cg = g(earlyCtG);
-      F.carT(cg, { x: c.x, y: c.y, r: c.r, state: 'resting', car: [0, 60, 120, 180, -120, -60], granules: false, emph: idx === 0 ? 'subject' : 'context' });
-      if (idx === 0) regName(cg, 'carT', {
-        name: 'CAR-T cell',
-        gloss: ['Infused engineered T cell patrolling', 'the bone marrow for target cancer cells.'],
-        fill: tone('cd8').text,
-      });
+    F.dividingCell(divCtG, { x: S.divCt.x, y: S.divCt.y, r: S.divCt.r, ang: S.divCt.ang, entity: 'cd8', progress: 0.82, granules: false, pins: { pin: 'car', n: 3 }, emph: 'context' });
+    regName(divCtG, 'carTDiv', {
+      name: 'Dividing CAR-T cell',
+      gloss: ['The CAR gene is integrated into DNA,', 'so both daughter cells inherit it.'],
+      fill: tone('cd8').text,
     });
-    const clearedCtG = g(art);
+
+    // Early (d0) & cleared (d14) resting CAR-T cells, the first of them the subject, with its label
+    const RING_CAR = [0, 60, 120, 180, -120, -60];
+    const resting = (list, name, gloss, spot, deg, word) => part(g(art), (p) => {
+      const tops = list.map((c, idx) => {
+        const cg = g(p), first = idx === 0;
+        if (word === 'resting') restCtNodes.push(cg);
+        const cell = F.carT(cg, { x: c.x, y: c.y, r: c.r, state: 'resting', car: RING_CAR.map((a) => a + idx * 23), granules: first, seed: 3 + idx * 4, emph: first ? 'subject' : 'context', ...(first ? lv : {}) });
+        if (first) regName(cg, 'carT', { name, gloss, fill: tone('cd8').text });
+        return cell.edge(deg).slice(0, 2);
+      });
+      const lab = F.label(markLabs, { ...spot, name: S.name === 'desktop' ? 'CAR-T cell' : 'CAR-T', gloss: [word], fill: tone('cd8').text, to: tops[0] });
+      keepOut.push(lab.grp);
+      return [lab.grp];
+    });
     const restCtNodes = [];
-    S.restCts.forEach((c, idx) => {
-      const cg = g(clearedCtG);
-      F.carT(cg, { x: c.x, y: c.y, r: c.r, state: 'resting', car: [0, 60, 120, 180, -120, -60], granules: false, emph: 'context' });
-      if (idx === 0) regName(cg, 'carT', {
-        name: 'Resting CAR-T cell',
-        gloss: ['After target cells are cleared, the', 'CAR-T population contracts; some persist.'],
-        fill: tone('cd8').text,
+    const early = resting(S.d0Cts, 'CAR-T cell', ['Infused engineered T cell patrolling', 'the bone marrow for target cancer cells.'],
+      compact ? { x: 306, y: 131, anchor: 'end' } : { x: X.ct, y: topY }, compact ? -40 : -100, 'patrolling');
+    const cleared = resting(S.restCts, 'Resting CAR-T cell', ['After target cells are cleared, the', 'CAR-T population contracts; some persist.'],
+      compact ? { x: 22, y: 131 } : { x: X.rest, y: topY }, compact ? 212 : -110, 'resting');
+
+    // 3 host macrophages, drawn quiet / mid / big so that the pen keeps its width at each size
+    const macTops = {};
+    const macTier = (tier) => part(g(art), (p) => {
+      const on = tier !== 'quiet';
+      for (const m of S.macs) {
+        const r = m.r[tier], emph = m.hero && on ? 'subject' : 'context', mg = g(p);
+        const mc = F.macrophage(mg, { x: m.x, y: m.y, r, kind: 'm1', seed: m.seed, emph, ...(m.hero ? lv : {}) });
+        if (!m.hero) continue;
+        S.sensors.degs.forEach((a, i) => macSensor(mg, mc, a, S.sensors.s, tier === 'big' || (on && i !== S.sensors.last), on ? emph : 0.7, S.sensors.chip[tier]));
+        mg.setAttribute('data-crs-tier', tier);
+        // tablet and phone: a ring close round the cell and its receptors, clear of the name over it and the wall under it,
+        // where one fitted to the box is not; phone: the card leaves the marrow and the row of receptors in sight
+        const [ox, oy, or] = S.name === 'desktop' ? [] : roundMac(mc, S.sensors.degs, S.sensors.s);
+        regName(mg, 'macrophage', {
+          ...(or ? { at: () => [ox, oy + (tablet ? 0.4 : 0), or - 3.2] } : {}),
+          ...(compact ? { keepOut: [[P.x, P.y, P.w, oy + or - 0.5 - P.y], [P.x, S.faceY - S.s * 9, P.w, S.s * 9]] } : {}),
+          name: 'Macrophage (patient’s own)',
+          gloss: ['In mice, host macrophages and monocytes', 'supply most IL-6 (plus IL-1 and nitric', 'oxide); human data are consistent.'],
+          fill: tone('macrophage').text,
+        });
+        macTops[tier] = mc.edge(S.macTop).slice(0, 2);
+      }
+    });
+    const macTiers = { quiet: macTier('quiet'), mid: macTier('mid'), big: macTier('big') };
+    macTiers.big(true);
+
+    // 5 IL-6 receptors: empty (subject, or quieter when nothing is happening to them) or holding IL-6
+    const rcCard = {
+      name: 'IL-6 receptor',
+      gloss: ['Drawn membrane-bound; most body cells lack', 'this form and use soluble IL-6R with gp130.', 'Tocilizumab blocks IL-6R, not gp130 (gray).'],
+      fill: INK.type, pad: 4,
+    };
+    const rcQuiet = part(g(art), (p) => { S.recX.forEach((x, i) => il6Receptor(p, S, i, { emph: 'context' })); });
+    const rcOf = (bound) => S.recX.map((x, i) => part(g(art), (p) => { il6Receptor(p, S, i, { bound }); regName(p, 'il6r', rcCard); }));
+    const rcFree = rcOf(false), rcBound = rcOf(true);
+    const rcFlank = inFrame(S, 0, [-4.7, 2.1]);
+
+    // Tocilizumab, one arm on the head of each IL-6R and clear of gp130, each as it happened to land; and at the middle
+    // receptor, where the antibody leans clear of the way in, the IL-6 it turns away
+    const drugIggs = [], drugRings = [], drugCircles = [], bounceNodes = [], drugSegs = [], tociSegs = [], tociBox = [];
+    const cues = [[sigCueG, along(S.flowSig)], ...(il6CueG ? [[il6CueG, along(S.flowIl6)]] : [])];   // the arrows
+    const drug = part(g(art), (p) => {
+      const at = S.recX.map((x, i) => {
+        const inner = g(p), [fab1, fab2, fc] = S.igg[i];
+        const ab = F.igg(inner, { tip: inFrame(S, i, FAB_SEAT), s: S.s, k: 0.6, fab1, fab2, fc, variant: 'drug', labels: false });
+        inner.setAttribute('data-crs-toci', i === MID ? 'mid' : String(i));
+        // a ring close round the three parts, which leaves the IL-6 turned away beside it and the next receptors in sight
+        const [ox, oy, r0] = roundIgg(ab.at, S.s * 2.05), or = r0 + 1.4;
+        drugRings.push([ox, oy, or]);
+        regName(inner, 'tocilizumab', {
+          name: 'Tocilizumab',
+          gloss: ['Humanized antibody (dark hinge = drug).', 'Blocks membrane and soluble IL-6R', '(not gp130 or IL-6 itself).'],
+          fill: ROLE.drug.text, pad: 6, at: () => [ox, oy, or - 5],
+          // (its card leaves the row of receptors in sight)
+          keepOut: [[P.x, S.faceY - S.s * 18, P.w, S.s * 18 + S.chip.dy + S.chip.r]],
+        });
+        drugIggs.push(inner);
+        for (const k of ['tip1', 'tip2', 'fcEnd']) drugSegs.push([...ab.at.hinge, ...ab.at[k], S.s * 2.35 + S.il6R * 0.6]);
+        return ab.at;
       });
-      restCtNodes.push(cg);
+      const b = turnedAway(p, S);
+      bounceNodes.push(b.grp);
+      cues.push([b.arrow, along(b.pts)]);
+      for (let j = 0; j + 1 < b.pts.length; j++) drugSegs.push([...b.pts[j], ...b.pts[j + 1], S.il6R * 1.5]);
+      drugCircles.push([b.il6[0], b.il6[1], S.il6R * 2.4]);
+      const to = compact ? at[N_REC - 1].fcEnd : [at[0].fc[0] - S.s * 2.35, at[0].fc[1] + S.s * 0.4];
+      const lab = F.label(tociG, compact ? { x: 306, y: 326, anchor: 'end', name: 'Tocilizumab', fill: ROLE.drug.text, to } : { x: X.col, y: X.rows[1], name: 'Tocilizumab', gloss: ['caps receptor'], fill: ROLE.drug.text, to });
+      keepOut.push(lab.grp);
+      tociSegs.push(leadOf(lab, to, 3));
+      tociBox.push(boxOf(lab.box));
+      return [lab.grp];
     });
 
-    // 3 host macrophages — pre-drawn at quiet / mid / big so kit strokes stay razor-sharp with zero scaling distortion
-    const macWrap = g(art);
-    const macTiers = { quiet: g(macWrap), mid: g(macWrap), big: g(macWrap) };
-    const macEdges = {};
-    for (const tier of ['quiet', 'mid', 'big']) {
-      for (const m of S.macs) {
-        const rad = m.r[tier];
-        // Hero leads at subject in active states; companions stay softer context so hero dominates greyscale (Judge Looks)
-        const emph = m.hero ? (tier === 'quiet' ? 'context' : 'subject') : (tier === 'quiet' ? 'faint' : 'context');
-        const mg = g(macTiers[tier]);
-        const mc = F.macrophage(mg, { x: m.x, y: m.y, r: rad, kind: 'm1', seed: m.seed, emph });
-        if (m.hero) {
-          for (const a of S.sensorDegs) {
-            const [ex, ey, na] = mc.edge(a);
-            cytokineSensor(mg, { x: ex, y: ey, ang: na, len: compact ? 6.2 : 9.0, hr: compact ? 3.5 : 4.5, emph });
-          }
-          if (tier !== 'quiet') {
-            const [ix, iy] = polar(m.x, m.y, rad * (compact ? 0.54 : 0.6), S.chipAng);
-            F.chip(mg, { x: ix, y: iy, r: tier === 'big' ? (compact ? 5.8 : 7.8) : (compact ? 4.8 : 6.2), sign: 1, state: 'on', emph });
-          }
-          mg.setAttribute('data-crs-tier', tier);
-          regName(mg, 'macrophage', {
-            name: 'Macrophage (patient’s own)',
-            gloss: ['In mice, host macrophages and monocytes', 'supply most IL-6 (plus IL-1 and nitric', 'oxide); human data are consistent.'],
-            fill: tone('macrophage').text,
-          });
-          macEdges[tier] = mc.edge;
-        }
-      }
-    }
-    const macTarget = (tier) => {
-      const ed = macEdges[tier] || macEdges.big;
-      const [mx, my] = ed(compact ? -152 : 118);
-      return compact ? [mx, my] : [mx, my + 2];
-    };
-
-    // 5 IL-6 receptors + bound beads + Fab-bound tocilizumab IgGs + bold bounce arcs + signal chips
-    const rcSubjG = g(art), rcCtxG = g(art);
-    const boundBeads = [];
-    const drugIggs = [];
-    const iggCircles = [];
-    const bounceNodes = [];
-    const bounceSegs = [];
-    const origBounceSegs = []; // the original figure's arcs (rows 2–4; 2 and 4 on the phone), for its dot pool
+    // one signal chip inside each cell
     const chipsOn = [], chipsOff = [];
-    let topFc = null, topHinge = null, botTip = null;
-
-    S.recPos.forEach((pos, i) => {
-      const rx = S.vertical ? S.memX - S.memTh / 2 : pos;
-      const ry = S.vertical ? pos : S.memY - S.memTh / 2;
-      const ang = S.vertical ? 180 : -90;
-      const rcS = il6Receptor(rcSubjG, { x: rx, y: ry, ang, len: S.recLen, cupR: S.cupR, memTh: S.memTh, emph: 'subject' });
-      il6Receptor(rcCtxG, { x: rx, y: ry, ang, len: S.recLen, cupR: S.cupR, memTh: S.memTh, emph: 'context' });
-      if (i === N_REC - 1) botTip = rcS.at.tip;
-      regName(rcS.grp, 'il6r', {
-        name: 'IL-6 receptor',
-        gloss: ['Most body cells lack membrane IL-6Rα;', 'soluble IL-6R pairs with gp130 to signal.', 'Tocilizumab blocks IL-6R, not gp130.'],
-        fill: INK.type, pad: 8,
-      });
-
-      // Bound IL-6 bead + open contact ring
-      const bg = g(art);
-      F.cytokine(bg, { x: rcS.at.cup[0], y: rcS.at.cup[1], r: S.cupR * 0.82, from: 'm1' });
-      const [cx, cy] = polar(rcS.at.cup[0], rcS.at.cup[1], S.cupR * 0.7, ang + 180);
-      F.contact(bg, cx, cy, compact ? 1.9 : 2.4);
-      boundBeads.push(bg);
-
-      // Tocilizumab IgG — Fab1–Fab2 paired (60°) toward membrane, Fc outward (MF1!)
-      const tip = S.vertical ? [rcS.at.tip[0] - 1, pos] : [pos, rcS.at.tip[1] + 1];
-      const dgWrap = g(art);
-      const dgInner = g(dgWrap);
-      const ab = F.igg(dgInner, {
-        tip, s: S.iggS, k: 0.6,
-        ...S.iggAngles,
-        variant: 'drug', labels: false, emph: 'subject',
-      });
-      // the stage label's leader ends on this antibody's Fc end: the bounce arc holds the side above its hinge
-      if ((S.vertical && i === 0) || (!S.vertical && i === N_REC - 1)) { topFc = ab.at.fcEnd; topHinge = ab.at.hinge; }
-      dgInner.setAttribute('data-crs-toci', i === 2 ? 'mid' : String(i));
-      regName(dgInner, 'tocilizumab', {
-        name: 'Tocilizumab',
-        gloss: ['Humanized antibody (dark hinge = drug).', 'Blocks membrane and soluble IL-6R', '(not gp130 or IL-6 itself).'],
-        fill: ROLE.drug.text, pad: 8,
-      });
-      drugIggs.push({ wrap: dgWrap, inner: dgInner, ab });
-      const igR = S.iggS * 1.75;
-      for (const k of ['fcEnd', 'fc', 'hinge', 'fab1', 'fab2', 'tip1', 'tip2']) {
-        if (ab.at[k]) iggCircles.push([ab.at[k][0], ab.at[k][1], igR]);
-      }
-
-      // Bold bounce arc deflecting off each capped receptor / Fab1 arm (one per receptor the label counts)
-      {
-        const bgm = makeBounceGeom(S, i, rcS, ab);
-        const bn = bounceArc(art, bgm);
-        bn.setAttribute('pointer-events', 'none');
-        bounceNodes.push({ i, node: bn });
-        const pad = compact ? 7 : 10;
-        bounceSegs.push([bgm.from[0], bgm.from[1], bgm.apex[0], bgm.apex[1], pad]);
-        bounceSegs.push([bgm.apex[0], bgm.apex[1], bgm.to[0], bgm.to[1], pad]);
-        if ((compact ? [1, 3] : [1, 2, 3]).includes(i)) {
-          const og = origBounceGeom(S, i, rcS);
-          origBounceSegs.push([og.from[0], og.from[1], og.apex[0], og.apex[1], pad], [og.apex[0], og.apex[1], og.to[0], og.to[1], pad]);
-        }
-      }
-
-      // Intracellular signal chip (on vs dashed off)
-      const chx = S.vertical ? S.memX + S.chipOff : pos;
-      const chy = S.vertical ? pos : S.memY + S.chipOff;
-      const cOn = g(art), cOff = g(art);
-      F.chip(cOn, { x: chx, y: chy, r: S.chipR, sign: 1, state: 'on' });
-      F.chip(cOff, { x: chx, y: chy, r: S.chipR, sign: 1, state: 'off' });
+    S.recX.forEach((x, i) => {
+      const cOn = g(art), cOff = g(art), cy = S.feet[i].y + S.chip.dy;
+      F.chip(cOn, { x, y: cy, r: S.chip.r, sign: 1, state: 'on' });
+      F.chip(cOff, { x, y: cy, r: S.chip.r, sign: 1, state: 'off' });
       if (i === 0) {
         const spec = {
           name: 'Cell signal',
@@ -1478,104 +1066,74 @@ export default async function mount(fig, ctx) {
       chipsOff.push(cOff);
     });
 
-    // ---- Direct stage labels (zero legend box; all in clean keep-out pockets; non-interactive so hitpads below answer)
+    // ---- Direct stage labels: the marrow's in one row over their subjects; the blood's and the body cells' in a column
+    // beside the first receptor, in the order of what stands there (non-interactive, so that the hit pads below answer)
     const labs = g(root, { 'pointer-events': 'none' });
-    let topLeaderSegs = [];
-    const Lref = {};
-
-    let topLabsG = null;
-    if (S.name === 'desktop') {
-      Lref.cancer = F.label(labs, { x: 38, y: 174, name: 'Cancer cell', fill: tone('cancer').text, to: [82, 274] });
-      Lref.carActive = F.label(labs, { x: 136, y: 174, name: 'CAR-T cell', gloss: ['kills & divides'], fill: tone('cd8').text, to: [160, 276] });
-      Lref.carEarly = F.label(labs, { x: 136, y: 174, name: 'CAR-T cell', gloss: ['patrolling'], fill: tone('cd8').text, to: [156, 258] });
-      Lref.carCleared = F.label(labs, { x: 42, y: 174, name: 'CAR-T cell', gloss: ['resting'], fill: tone('cd8').text, to: [122, 232] });
-      Lref.noCancer = F.text(labs, 134, 332, 'No live cancer left', 'fk-name', { anchor: 'middle', fill: INK.type2 });
-      Lref.sig = F.label(labs, { x: 202, y: 226, name: 'IFN-γ, TNF', gloss: ['from CAR-T'], fill: tone('cd8').text, to: [232, 294] });
-      Lref.mac = F.label(labs, { x: 266, y: 446, anchor: 'middle', name: 'Macrophage', gloss: ['patient’s own'], fill: tone('macrophage').text, to: macTarget('big') });
-      Lref.il6 = F.label(labs, { x: 458, y: 602, anchor: 'middle', name: 'IL-6', gloss: ['from macrophages'], fill: tone('macrophage').text, to: [474, 526] });
-      Lref.toci = F.label(labs, {
-        x: 434, y: 143, name: 'Tocilizumab', gloss: ['caps receptor'],
-        fill: ROLE.drug.text, from: [476, 169], to: topFc,
-      });
-      topLeaderSegs = [[476, 169, topFc[0], topFc[1], 10]];
-      Lref.rc = F.label(labs, { x: 562, y: 602, anchor: 'middle', name: 'IL-6 receptors', gloss: ['4/5 bound'], fill: INK.type, to: [botTip[0] + 10, botTip[1] + 8] });
-      // Explicit body-cell signal label (Judge A.4)
-      Lref.sigName = F.text(labs, 662, 602, 'Cell signal', 'fk-gloss', { anchor: 'middle', fill: INK.type2 });
-      Lref.sigName.style.fontWeight = '600';
-      Lref.sigVal = F.text(labs, 662, 619, '4/5 on', 'fk-gloss fk-num', { anchor: 'middle', fill: ROLE.go.text });
-    } else if (S.name === 'tablet') {
-      Lref.cancer = F.label(labs, { x: 28, y: 144, name: 'Cancer cell', fill: tone('cancer').text, to: [70, 208] });
-      Lref.carActive = F.label(labs, { x: 118, y: 144, name: 'CAR-T cell', gloss: ['kills & divides'], fill: tone('cd8').text, to: [134, 212] });
-      Lref.carEarly = F.label(labs, { x: 118, y: 144, name: 'CAR-T cell', gloss: ['patrolling'], fill: tone('cd8').text, to: [132, 204] });
-      Lref.carCleared = F.label(labs, { x: 32, y: 144, name: 'CAR-T cell', gloss: ['resting'], fill: tone('cd8').text, to: [104, 184] });
-      Lref.noCancer = F.text(labs, 114, 260, 'No live cancer left', 'fk-name', { anchor: 'middle', fill: INK.type2 });
-      Lref.sig = F.label(labs, { x: 168, y: 192, name: 'IFN-γ, TNF', gloss: ['from CAR-T'], fill: tone('cd8').text, to: [194, 228] });
-      Lref.mac = F.label(labs, { x: 216, y: 338, anchor: 'middle', name: 'Macrophage', gloss: ['patient’s own'], fill: tone('macrophage').text, to: macTarget('big') });
-      Lref.il6 = F.label(labs, { x: 358, y: 438, anchor: 'middle', name: 'IL-6', gloss: ['from macrophages'], fill: tone('macrophage').text, to: [392, 378] });
-      Lref.toci = F.label(labs, {
-        x: 350, y: 132, name: 'Tocilizumab', gloss: ['caps receptor'],
-        fill: ROLE.drug.text, from: [384, 157], to: topFc,
-      });
-      topLeaderSegs = [[384, 157, topFc[0], topFc[1], 8]];
-      Lref.rc = F.label(labs, { x: 458, y: 438, anchor: 'middle', name: 'IL-6 receptors', gloss: ['4/5 bound'], fill: INK.type, to: [botTip[0] + 8, botTip[1] + 6] });
-      Lref.sigName = F.text(labs, 558, 438, 'Cell signal', 'fk-gloss', { anchor: 'middle', fill: INK.type2 });
-      Lref.sigName.style.fontWeight = '600';
-      Lref.sigVal = F.text(labs, 558, 454, '4/5 on', 'fk-gloss fk-num', { anchor: 'middle', fill: ROLE.go.text });
+    const Lref = {}, tags = F.labelBatch();
+    const topLabsG = compact ? g(labs) : null, tociG = g(labs), markLabs = topLabsG || labs;
+    const ctTop = pair.a.edge(compact ? -40 : -84).slice(0, 2), caTop = pair.b.edge(compact ? 212 : -96).slice(0, 2);
+    const cd8Text = tone('cd8').text, macText = tone('macrophage').text;
+    if (!compact) {
+      Lref.cancer = tags.add(labs, { x: X.ca, y: topY, name: tablet ? 'Cancer' : 'Cancer cell', fill: tone('cancer').text, to: caTop });
+      Lref.carActive = tags.add(labs, { x: X.ct, y: topY, name: tablet ? 'CAR-T' : 'CAR-T cell', gloss: ['kills & divides'], fill: cd8Text, to: ctTop });
+      Lref.noCancer = F.text(labs, X.none[0], X.none[1], 'No live cancer left', 'fk-name', { anchor: 'middle', fill: INK.type2 });
+      Lref.sig = tags.add(labs, { x: X.sig, y: topY, name: 'IFN-γ, TNF', gloss: ['from CAR-T'], fill: cd8Text, to: [S.sig.anchor[0], S.sig.anchor[1] - S.sigR] });
+      Lref.mac = tags.add(labs, { x: X.mac, y: topY, anchor: 'middle', name: 'Macrophage', gloss: ['patient’s own'], fill: macText, to: macTops.big });
+      const [y1, , y3, y4] = X.rows;
+      Lref.il6 = tags.add(labs, { x: X.col, y: y1, name: 'IL-6', gloss: ['from macrophages'], fill: macText, from: [X.col + 32, y1 - 5], to: [S.il6At[0] - S.il6R, S.il6At[1]] });
+      Lref.rc = tags.add(labs, { x: X.col, y: y3, name: 'IL-6 receptors', gloss: ['4/5 bound'], fill: INK.type, to: rcFlank });
+      const [gx, gy] = S.partner;
+      Lref.partner = tags.add(labs, { x: gx, y: gy, gloss: ['gp130'], ...(tablet ? {} : { from: [gx - 3, gy - 4.5], to: inFrame(S, MID, [4.6, 4]) }) });
+      Lref.sigLab = tags.add(labs, { x: X.col, y: y4, name: 'Cell signal', gloss: ['4/5 on'], fill: INK.type, to: [S.recX[0] - S.chip.r, S.feet[0].y + S.chip.dy] });
     } else {
-      // Compact — restore "patient's own" gloss (SF6), explicit signal label (Judge A.4), Tocilizumab leader straight down onto the Fc end
-      topLabsG = g(labs);
-      Lref.cancer = F.label(topLabsG, { x: 20, y: 130, name: 'Cancer', fill: tone('cancer').text, to: [114, 144] });
-      Lref.carActive = F.label(topLabsG, { x: 308, y: 130, anchor: 'end', name: 'CAR-T', gloss: ['kills'], fill: tone('cd8').text, to: [200, 144] });
-      Lref.carEarly = F.label(topLabsG, { x: 308, y: 130, anchor: 'end', name: 'CAR-T', gloss: ['patrolling'], fill: tone('cd8').text, to: [208, 148] });
-      Lref.carCleared = F.label(topLabsG, { x: 20, y: 130, name: 'CAR-T', gloss: ['resting'], fill: tone('cd8').text, to: [100, 142] });
-      Lref.noCancer = F.text(labs, 216, 198, 'No live cancer left', 'fk-name', { anchor: 'middle', fill: INK.type2 });
-      Lref.sig = null;
-      Lref.mac = F.label(labs, { x: 20, y: 206, name: 'Macrophage', gloss: ['patient’s own'], fill: tone('macrophage').text, from: [112, 202], to: macTarget('big') });
-      Lref.il6 = F.label(labs, { x: 222, y: 214, anchor: 'middle', name: 'IL-6', fill: tone('macrophage').text, to: [222, 289] });
-      Lref.toci = F.label(labs, { x: 306, y: 328, anchor: 'end', name: 'Tocilizumab', fill: ROLE.drug.text, to: topFc });
-      topLeaderSegs = [[topFc[0], 334, topFc[0], topFc[1], 9]];
+      Lref.cancer = tags.add(topLabsG, { x: 22, y: 131, name: 'Cancer', fill: tone('cancer').text, to: caTop });
+      Lref.carActive = tags.add(topLabsG, { x: 306, y: 131, anchor: 'end', name: 'CAR-T', gloss: ['kills'], fill: cd8Text, to: ctTop });
+      Lref.noCancer = F.text(labs, 236, 195, 'No live cancer left', 'fk-name', { anchor: 'middle', fill: INK.type2 });
+      Lref.sig = tags.add(topLabsG, { x: 122, y: 195, anchor: 'end', name: 'IFN-γ, TNF', fill: cd8Text, to: [S.sig.anchor[0] - S.sigR * 1.6, S.sig.anchor[1]] });
+      Lref.mac = tags.add(labs, { x: 22, y: 218, name: 'Macrophage', gloss: ['patient’s own'], fill: macText, to: macTops.big });
+      Lref.il6 = tags.add(labs, { x: 234, y: 241, anchor: 'middle', name: 'IL-6', fill: macText, to: [S.il6At[0], S.il6At[1] - S.il6R] });
+      Lref.il6Trace = tags.add(labs, { x: 237, y: 229, anchor: 'middle', name: 'IL-6', gloss: ['only a trace'], fill: macText, to: [S.il6At[0], S.il6At[1] - S.il6R] });
       Lref.rc = null;
-      Lref.status = F.text(labs, 164, 510, '4/5 IL-6 receptors bound · signal 4/5 on', 'fk-ctx fk-num', { anchor: 'middle', fill: INK.type2 });
+      Lref.partner = F.text(labs, 310, P.y + P.h + 15, 'gray chain: gp130', 'fk-ctx', { anchor: 'end', fill: INK.type2 });
+      Lref.status = F.text(labs, 164, 512, '4/5 IL-6 receptors bound · signal 4/5 on', 'fk-ctx fk-num', { anchor: 'middle', fill: INK.type2 });
     }
 
+    tags.end();
     const charts = buildCharts(root, S);
-    // the original Tocilizumab leader (to the first antibody's hinge), for the original dot pool
-    const origLeaderSegs = S.name === 'desktop' ? [[524, 152, topHinge[0], topHinge[1], 10]]
-      : S.name === 'tablet' ? [[440, 136, topHinge[0], topHinge[1], 8]]
-      : [[296, 336, 294, 368, 9], [294, 368, topHinge[0], topHinge[1], 9]];
-    // IL-6 dots keep off the IL-6 label's leader and off the marrow's cells
-    const il6Lead = S.name === 'desktop' ? [474, 526, 474, 588, 3] : S.name === 'tablet' ? [392, 378, 392, 424, 3] : [222, 222, 222, 289, 3];
+    // what the drifting molecules keep off
+    const boxes = [Lref.il6, Lref.mac, Lref.rc, compact ? null : Lref.partner].filter(Boolean).map((l) => boxOf(l.box));
+    boxes.push(cb.anchor ? [cb.x - 54, cb.y - 14, cb.x + 4, cb.y + 5] : [cb.x - 4, cb.y - 14, cb.x + 56, cb.y + 5]);
+    // beside the first receptor stand the names of the blood's things, and nothing else
+    const column = compact ? [] : [[P.x, S.il6At[1] + S.il6R * 2, S.recX[0] - S.s * 6.6, S.faceY]];
+    const leadSegs = [leadOf(Lref.il6, S.il6At, 3), ...(Lref.rc ? [leadOf(Lref.rc, rcFlank, 3)] : [])];
     const cellCircles = [
-      ...[S.heroCa, S.heroCt, S.divCt, S.secCa, S.secCt, ...S.restCts, ...S.d0Cts].filter(Boolean).map((c) => [c.x, c.y, c.r + 3]),
-      ...slots.cancers.map((c) => [c.x, c.y, S.caR + 3]), ...slots.carTs.map((c) => [c.x, c.y, S.ctR + 3]),
-      ...slots.apops.map((c) => [c.x, c.y, S.apR + 3]), ...slots.restPts.map((c) => [c.x, c.y, S.ctR + 3]),
-      ...slots.apopD14.map((c) => [c.x, c.y, S.apR + 3]),
+      [hc.x, hc.y, hc.r + 9], [pair.a.x, pair.a.y, S.heroCt.r + 9], [S.divCt.x, S.divCt.y, S.divCt.r * 1.5],
+      ...(S.sec ? [[S.sec.ca[0], S.sec.ca[1], S.sec.ca[2] + 6]] : []),
+      ...S.cancers.map(([x, y]) => [x, y, S.caR + 6]), ...S.carTs.map(([x, y]) => [x, y, S.ctR + 6]), ...S.apops.map(([x, y]) => [x, y, S.apR + 3]),
+      ...S.restCts.map((c) => [c.x, c.y, c.r + 6]),
     ];
-    const dotExtra = { segs: [il6Lead], circles: cellCircles };
     // Keep-out uses individual visible label elements (not the full `labs` wrapper!) so naming cards stay local
     const labelNodes = Object.values(Lref).map((v) => v?.grp || v).filter(Boolean);
-    const keepOut = [clk.grp, tag1, tag2, headEl, ...capNodes, ...labelNodes, ...charts.textEls];
+    keepOut.push(clk.grp, ...stamps, headEl, ...capNodes, ...labelNodes, ...charts.textEls);
 
-    const compactFade = compact ? [capBlood, capBody, Lref.status].filter(Boolean) : null;
-    const compactTopFade = compact ? [capMarrow, topLabsG].filter(Boolean) : null;
     V = {
-      S, L, root, cr, slots, clk, headEl, compactFade, compactTopFade, capBlood,
-      activeArtG, sigCueG, il6CueG, sigAnchorG, il6AnchorG,
-      heroCaG, heroCtG, recRingG, secPairG, divCtG, earlyCtG, clearedCtG, restCtNodes,
-      macTiers, macTarget, rcSubjG, rcCtxG, boundBeads, drugIggs, iggCircles, bounceNodes, bounceSegs, topLeaderSegs,
-      chipsOn, chipsOff, Lref, charts, keepOut, origBounceSegs, origLeaderSegs, dotExtra,
+      S, root, cues, cr, agents: [], clk, headEl,
+      sigCueG, il6CueG, sigAnchorG, il6AnchorG, pairG, loneCa, recRingG, secPairG, divCtG, early, cleared, restCtNodes,
+      macTiers, macTops, rcFree, rcBound, rcQuiet, drug, drugIggs, bounceNodes, chipsOn, chipsOff, Lref, charts, keepOut,
+      bloodNames: [capBlood, tociG], boxes, column, leadSegs, cellCircles, drugRings, drugCircles, drugSegs, tociBox, tociSegs,
     };
     prevRegime = '';
     prevBlocked = false;
     prevHasSig = false;
     prevHasIl6 = false;
     prevBound = -1;
-    prevMacTier = '';
+    prevMacTier = 'big';
     lastSigKey = '';
     lastIl6Key = '';
     prevDay = -1;
+    drawing = true;
     render(true);
-    names.sync();
+    drawing = false;
   }
 
   function setGloss(lbl, str) {
@@ -1588,11 +1146,10 @@ export default async function mount(fig, ctx) {
   // -------------------------------------------------------------------- render
   function render(snap = false) {
     if (!V) return;
-    const { S, cr, slots, Lref } = V;
+    const { S, Lref } = V;
     const compact = S.name === 'compact';
     const M = model(t, burden, tb);
     const blocked = tb != null && t >= tb;
-    const isLow = burden === 'low';
     const isHigh = burden === 'high';
     const clearDay = isHigh ? 11.8 : 10.6;
     const regime = t < 0.8 ? 'early' : (t >= clearDay ? 'cleared' : 'active');
@@ -1601,6 +1158,7 @@ export default async function mount(fig, ctx) {
     const isCleared = regime === 'cleared';
     const hasSig = isActive && t >= 1.1;
     const hasIl6 = isActive && M.L >= IL6_ON;
+    const traceIl6 = !hasIl6 && (isCleared || (t > PEAK_DAY(burden) && M.L < IL6_ON));
     const nBound = boundCountFor(M, blocked);
 
     // Clock & headline (gated on M.temp & nBound so below-38°C never claims fever)
@@ -1613,21 +1171,19 @@ export default async function mount(fig, ctx) {
 
     // Macrophage tier (quiet / mid / big) sharing IL6_ON threshold + retarget leader to exact rim
     const macTier = (isCleared || M.L < IL6_ON) ? 'quiet' : (M.L >= 0.30 ? 'big' : 'mid');
-    setAutoAlpha(V.macTiers.quiet, macTier === 'quiet' ? 1 : 0);
-    setAutoAlpha(V.macTiers.mid, macTier === 'mid' ? 1 : 0);
-    setAutoAlpha(V.macTiers.big, macTier === 'big' ? 1 : 0);
+    for (const k of ['quiet', 'mid', 'big']) V.macTiers[k](macTier === k);
     if (macTier !== prevMacTier) {
       prevMacTier = macTier;
-      Lref.mac.retarget(V.macTarget(macTier), { via: compact && macTier === 'quiet' ? [[138, 204]] : [] });
-      names.sync();
+      Lref.mac.retarget(V.macTops[macTier], { via: compact && macTier === 'quiet' ? [[137, 213]] : [] });
+      drewPart = true;
     }
 
     // Total live cancer & CAR-T targets (counting SVG hero/sec/div against totals so counts never jump)
     const targetCt = isEarly ? S.d0Cts.length : carTCountFor(S, M.logC);
     let targetCa = 0;
     if (!isCleared) {
-      const maxCa = Math.min(isHigh ? S.caTotalHigh : S.caTotalLow, 1 + slots.cancers.length);
-      const d9Ca = Math.min(isHigh ? S.caD9High : S.caD9Low, maxCa);
+      const maxCa = Math.min(S.caTotal[burden], 1 + S.cancers.length);
+      const d9Ca = Math.min(S.caD9[burden], maxCa);
       if (t <= STILL_DAY) {
         const frac = sm((t - 1.4) / (STILL_DAY - 1.4));
         targetCa = Math.round(maxCa + (d9Ca - maxCa) * frac);
@@ -1636,38 +1192,34 @@ export default async function mount(fig, ctx) {
         targetCa = Math.max(1, Math.round(d9Ca * (1 - frac)));
       }
     }
-    const showSec = isActive && isHigh && !!S.secCa && t <= 10.6 && targetCa >= 2 && targetCt >= 2;
+    const showSec = isActive && isHigh && !!S.sec && t <= 10.6 && targetCa >= 2 && targetCt >= 2;
     const svgBaseCt = isActive ? (1 + (showSec ? 1 : 0)) : 0;
-    const showDiv = isActive && isHigh && !!S.divCt && t >= 2.8 && t <= 10.2 && targetCt >= svgBaseCt + 1 && targetCt > S.d0Cts.length;
+    const showDiv = isActive && isHigh && t >= 2.8 && t <= 10.2 && targetCt >= svgBaseCt + 1 && targetCt > S.d0Cts.length;
 
     // Foreground cell groups
-    setAutoAlpha(V.heroCaG, isCleared ? 0 : 1);
-    setAutoAlpha(V.heroCtG, isActive ? 1 : 0);
+    setAutoAlpha(V.pairG, isActive ? 1 : 0);
+    V.loneCa(isEarly);
     setAutoAlpha(V.recRingG, isActive && t >= 1.0 ? 1 : 0);
     setAutoAlpha(V.secPairG, showSec ? 1 : 0);
     setAutoAlpha(V.divCtG, showDiv ? 1 : 0);
-    setAutoAlpha(V.earlyCtG, isEarly ? 1 : 0);
-    setAutoAlpha(V.clearedCtG, isCleared ? 1 : 0);
-    if (isCleared) {
-      V.restCtNodes.forEach((n, idx) => setAutoAlpha(n, idx < targetCt ? 1 : 0));
-    }
+    V.early(isEarly);
+    V.cleared(isCleared);
+    if (isCleared) V.restCtNodes.forEach((n, idx) => setAutoAlpha(n, idx < targetCt ? 1 : 0));
 
     // Flow cues & molecule anchors (keep sigAnchorG tappable on compact)
     setAutoAlpha(V.sigCueG, hasSig ? 1 : 0);
     setAutoAlpha(V.sigAnchorG, hasSig ? 1 : 0);
     if (V.il6CueG) setAutoAlpha(V.il6CueG, hasIl6 ? 1 : 0);
-    setAutoAlpha(V.il6AnchorG, hasIl6 ? 1 : 0);
+    setAutoAlpha(V.il6AnchorG, hasIl6 ? 1 : traceIl6 ? 0.6 : 0);
 
-    // Receptors emphasis
-    const rcSubj = !isCleared || blocked;
-    setAutoAlpha(V.rcSubjG, rcSubj && !isEarly ? 1 : 0);
-    setAutoAlpha(V.rcCtxG, !rcSubj || isEarly ? 1 : 0);
-
-    // Bound receptors & intracellular signal chips
+    // Receptors: quieter while nothing reaches them, else empty or holding IL-6; the cells' signal chips
+    const quietRow = isEarly || (isCleared && !blocked);
+    V.rcQuiet(quietRow);
     const boundSet = new Set(BOUND_ORDER.slice(0, nBound));
     for (let i = 0; i < N_REC; i++) {
       const on = boundSet.has(i);
-      setAutoAlpha(V.boundBeads[i], on ? 1 : 0);
+      V.rcFree[i](!quietRow && !on);
+      V.rcBound[i](!quietRow && on);
       setAutoAlpha(V.chipsOn[i], on ? 1 : 0);
       setAutoAlpha(V.chipsOff[i], on ? 0 : 1);
     }
@@ -1680,50 +1232,39 @@ export default async function mount(fig, ctx) {
       }
     }
 
-    // Tocilizumab antibodies (dock along axis when triggered mid-run; snap under reduced motion)
-    const dockShift = S.vertical ? { x: -34, y: 0 } : { x: 0, y: -28 };
+    // Tocilizumab antibodies (come down onto their seats when given mid-run; snap under reduced motion)
     const newlyBlocked = blocked && !prevBlocked;
-    V.drugIggs.forEach(({ wrap, inner }, i) => {
-      setAutoAlpha(wrap, blocked ? (isCleared ? 0.62 : 1) : 0);
-      if (blocked && (snap || ctx.reducedMotion || !ctx.visible || !newlyBlocked)) {
-        inner.setAttribute('transform', 'translate(0,0)');
-      }
-      void i;
-    });
+    V.drug(blocked);
     if (newlyBlocked && !snap && !ctx.reducedMotion && ctx.visible) {
       activeDockTw?.kill();
-      const inners = V.drugIggs.map((d) => d.inner);
-      activeDockTw = gsap.fromTo(inners,
-        { attr: { transform: `translate(${dockShift.x},${dockShift.y})` }, opacity: 0.2 },
+      activeDockTw = gsap.fromTo(V.drugIggs,
+        { attr: { transform: `translate(0,${fx(-S.s * 6)})` }, opacity: 0.2 },
         { attr: { transform: 'translate(0,0)' }, opacity: 1, duration: 0.52, stagger: 0.04, ease: F.EASE.move },
       );
     }
 
-    // Bounce arcs (shown when blocked and active IL-6 present)
-    const showBounce = blocked && hasIl6;
-    V.bounceNodes.forEach(({ node }) => setAutoAlpha(node, showBounce ? 1 : 0));
+    // IL-6 turned away (shown when blocked and active IL-6 present)
+    V.bounceNodes.forEach((node) => setAutoAlpha(node, blocked && hasIl6 ? 1 : 0));
 
     // Labels visibility & dynamic glosses
     setAutoAlpha(Lref.cancer.grp, isCleared ? 0 : 1);
     setAutoAlpha(Lref.carActive.grp, isActive ? 1 : 0);
-    setAutoAlpha(Lref.carEarly.grp, isEarly ? 1 : 0);
-    setAutoAlpha(Lref.carCleared.grp, isCleared ? 1 : 0);
     setAutoAlpha(Lref.noCancer, isCleared ? 1 : 0);
-    if (Lref.sig) setAutoAlpha(Lref.sig.grp, hasSig ? 1 : 0);
+    showSigName(hasSig);
     setGloss(Lref.carActive, blocked ? 'still killing' : (compact ? 'kills' : 'kills & divides'));
     setGloss(Lref.mac, macTier === 'quiet' ? 'patient’s own; quiet' : 'patient’s own');
 
-    setAutoAlpha(Lref.il6.grp, hasIl6 ? 1 : 0);
-    if (!compact) setGloss(Lref.il6, blocked
+    setAutoAlpha(Lref.il6.grp, hasIl6 || (traceIl6 && !compact) ? 1 : 0);
+    if (compact) setAutoAlpha(Lref.il6Trace.grp, traceIl6 ? 1 : 0);
+    if (!compact) setGloss(Lref.il6, traceIl6 ? 'only a trace' : blocked
       ? (M.Lfree >= 0.30 ? 'unbound; higher' : 'from macrophages')
       : (M.L < 0.30 ? 'small amount' : 'from macrophages'));
-    setAutoAlpha(Lref.toci.grp, blocked ? 1 : 0);
 
     const sigWord = nBound > 0 ? `${nBound}/${N_REC} on` : 'all off';
     if (!compact) {
       setGloss(Lref.rc, blocked ? `${N_REC}/${N_REC} blocked` : `${nBound}/${N_REC} bound`);
-      Lref.sigVal.textContent = sigWord;
-      Lref.sigVal.style.fill = nBound > 0 ? ROLE.go.text : INK.type2;
+      setGloss(Lref.sigLab, sigWord);
+      Lref.sigLab.grp.querySelector('.fk-gloss').style.fill = nBound > 0 ? ROLE.go.text : INK.type2;
     } else {
       Lref.status.textContent = blocked
         ? `${N_REC}/${N_REC} IL-6 receptors blocked · signal all off`
@@ -1732,111 +1273,66 @@ export default async function mount(fig, ctx) {
     }
 
     // ---- Canvas crowd (background cells + cytokines)
-    const agents = [];
+    const agents = [], put = (kind, [x, y, dir], e, v = 0) => agents.push({ kind, x, y, e, v, dir });
     if (isCleared) {
-      for (let i = 0; i < (isHigh ? S.apopHigh : S.apopLow); i++) {
-        const a = slots.apopD14[i];
-        if (a) agents.push({ kind: 'apop', x: a.x, y: a.y, v: a.v, e: 0.25 });
-      }
-      const nSvgRest = Math.min(targetCt, V.restCtNodes.length);
-      const nCrowdRest = clamp(targetCt - nSvgRest, 0, slots.restPts.length);
-      for (let i = 0; i < nCrowdRest; i++) {
-        const c = slots.restPts[i];
-        if (c) agents.push({ kind: 'carTRest', x: c.x, y: c.y, e: 0.58 });
-      }
+      S.apopD14.slice(0, S.apop[burden]).forEach((a, i) => put('apop', a, 0.4, i % 2));
+      S.rests.slice(0, Math.max(0, targetCt - V.restCtNodes.length)).forEach((c, i) => put('carTRest', c, 1, i % 3));
     } else {
-      const svgCa = 1 + (showSec ? 1 : 0);
-      const nCa = clamp(targetCa - svgCa, 0, slots.cancers.length);
-      for (let i = 0; i < nCa; i++) {
-        const c = slots.cancers[i];
-        agents.push({ kind: 'cancer', x: c.x, y: c.y, v: c.v, e: isHigh ? 0.88 : 0.72 });
-      }
-      if (t >= 2.0) {
-        const nAp = Math.min(isHigh ? S.apopHigh : S.apopLow, slots.apops.length);
-        for (let i = 0; i < nAp; i++) {
-          const a = slots.apops[i];
-          agents.push({ kind: 'apop', x: a.x, y: a.y, v: a.v, e: 0.25 });
-        }
-      }
-      if (isActive) {
-        const svgCt = svgBaseCt + (showDiv ? 1 : 0);
-        const nCt = clamp(targetCt - svgCt, 0, slots.carTs.length);
-        const ctKind = t < 2.2 ? 'carTRest' : 'carT';
-        for (let i = 0; i < nCt; i++) {
-          const c = slots.carTs[i];
-          agents.push(ctKind === 'carT'
-            ? { kind: 'carT', x: c.x, y: c.y, dir: c.dir, e: 0.56 }
-            : { kind: 'carTRest', x: c.x, y: c.y, e: 0.56 });
-        }
-      }
+      S.cancers.slice(0, Math.max(0, targetCa - 1 - (showSec ? 1 : 0))).forEach((c, i) => put('cancer', c, 1, i % 5));
+      if (t >= 2.0) S.apops.slice(0, S.apop[burden]).forEach((a, i) => put('apop', a, 0.6, i % 2));
+      if (isActive) S.carTs.slice(0, Math.max(0, targetCt - svgBaseCt - (showDiv ? 1 : 0))).forEach((c, i) => put(t < 2.2 ? 'carTRest' : 'carT', c, 1, c[3] ?? i % 3));
     }
 
-    // Seed deterministic particles (IL-6 uses one burden-independent pool scaled by M.Lfree / IL6_PEAK_FREE)
-    const il6Regime = isCleared ? 'cleared' : 'active';
-    const il6Dk = buildDotKeep(S, il6Regime, blocked, V.bounceSegs, V.topLeaderSegs, V.iggCircles, V.dotExtra);
+    // Molecules: laid once for a state (IL-6 is one burden-independent pool, shown in proportion to M.Lfree)
     const sigKey = `${S.name}|${isActive ? 'active' : 'off'}|${burden}`;
     if (sigKey !== lastSigKey) {
       lastSigKey = sigKey;
-      const nSigMax = isActive ? (isHigh ? S.nSigHigh : S.nSigLow) : 0;
-      const sigDk = buildDotKeep(S, 'active', false, V.bounceSegs, V.topLeaderSegs, V.iggCircles);
-      cachedSig = seedParticles(S, nSigMax, 'sig', false, 'active', burden, sigDk);
+      cachedSig = isActive ? seedSignals(S, S.sig.n[burden], { boxes: [], segs: [], circles: [] }) : [];
     }
-    const il6Key = `${S.name}|${il6Regime}|${blocked ? 1 : 0}`;
+    const il6Key = `${S.name}|${isCleared ? 'cleared' : 'active'}|${blocked ? 1 : 0}`;
     if (il6Key !== lastIl6Key) {
       lastIl6Key = il6Key;
-      const nIl6Max = isCleared ? S.nIl6D14 : S.nIl6Pool;
-      cachedIl6 = seedIl6(S, nIl6Max, blocked, il6Regime, il6Dk, buildDotKeepOrig(S, il6Regime, blocked, V));
+      il6Keep = keepOff(S, V, { blocked, quiet: isCleared });
+      cachedIl6 = il6Pool(S, isCleared ? S.il6D14 : S.il6Pool, il6Keep, { blocked, quiet: isCleared });
     }
 
     const drift = loop.playing && !ctx.reducedMotion;
     if (hasSig) {
       const sigFrac = t < 2.4 ? sm((t - 1.0) / 1.4) : (t > clearDay - 1.2 ? 1 - sm((t - (clearDay - 1.2)) / 1.2) : 1);
-      const nSig = Math.round(cachedSig.length * sigFrac);
-      const eSig = isHigh ? 2 : 1.65;
-      for (let i = 0; i < nSig; i++) {
-        const p = cachedSig[i];
-        const jx = drift ? Math.cos(livePhase * 2.1 + p.phase) * 2.2 : 0;
-        const jy = drift ? Math.sin(livePhase * 1.9 + p.phase) * 1.8 : 0;
-        agents.push({ kind: p.kind, x: p.x + jx, y: p.y + jy, e: eSig });
-      }
+      cachedSig.slice(0, Math.round(cachedSig.length * sigFrac)).forEach((p) => {
+        const jx = drift ? Math.cos(livePhase * 2.1 + p.phase) * 2 : 0;
+        const jy = drift ? Math.sin(livePhase * 1.9 + p.phase) * 1.6 : 0;
+        agents.push({ kind: p.kind, x: p.x + jx, y: p.y + jy, e: 2 });
+      });
     }
-    const showFaintIl6 = !hasIl6 && (isCleared || (t > PEAK_DAY(burden) && M.L < IL6_ON));
-    if (hasIl6 || showFaintIl6) {
-      const nIl6 = hasIl6
-        ? Math.min(cachedIl6.length, Math.round(S.nIl6Pool * clamp(M.Lfree / IL6_PEAK_FREE, 0, 1)))
-        : Math.min(S.nIl6D14, cachedIl6.length);
-      const eIl6 = hasIl6 ? (M.Lfree >= 0.28 ? 2 : 1.65) : 0.22;
-      for (let i = 0; i < nIl6; i++) {
-        const p = cachedIl6[i];
-        let dx = 0, dy = 0;
-        if (drift) {
-          const wave = Math.sin(livePhase * 2.4 + p.phase);
-          const sway = Math.cos(livePhase * 1.7 + p.phase * 1.3);
-          dx = S.vertical ? wave * 3.0 : sway * 2.0;
-          dy = S.vertical ? sway * 2.0 : wave * 2.8;
+    if (hasIl6 || traceIl6) {
+      for (const p of cachedIl6(hasIl6 ? Math.round(S.il6Pool * clamp(M.Lfree / IL6_PEAK_FREE, 0, 1)) : S.il6D14)) {
+        let { x, y } = p;
+        if (drift && p.through) y += Math.sin(livePhase * 2.4 + p.phase) * 2.6;
+        else if (drift) {
+          const px = x + Math.cos(livePhase * 1.7 + p.phase * 1.3) * 2, py = y + Math.sin(livePhase * 2.4 + p.phase) * 2.6;
+          if (clear(px, py, S.il6R + 0.5, il6Keep(y))) { x = px; y = py; }
         }
-        const px = p.x + dx, py = p.y + dy;
-        const ok = !drift || (clearBoxes(px, py, S.il6R + 1, il6Dk.boxes) && clearCircles(px, py, S.il6R + 1, il6Dk.circles) && clearSegs(px, py, S.il6R + 1, il6Dk.segs));
-        agents.push({ kind: 'il6', x: ok ? px : p.x, y: ok ? py : p.y, e: eIl6 });
+        agents.push({ kind: 'il6', x, y, v: p.v, e: hasIl6 ? 2 : 0.5 });
       }
     }
 
-    cr.agents = agents;
-    cr.draw();
+    V.agents = agents;
+    drawCrowd();
 
     // Update stacked charts
     V.charts.update(t, burden, tb, M);
 
     // Sync namer keyboard stops & hitpads whenever visibility regime, block, or cytokine anchors change
-    if (regime !== prevRegime || blocked !== prevBlocked || hasSig !== prevHasSig || hasIl6 !== prevHasIl6) {
+    if (regime !== prevRegime || blocked !== prevBlocked || hasSig !== prevHasSig || hasIl6 !== prevHasIl6 || nBound !== prevBound || drewPart) {
       prevRegime = regime;
       prevBlocked = blocked;
       prevHasSig = hasSig;
       prevHasIl6 = hasIl6;
-      names.sync();
+      drewPart = false;
+      if (!drawing) names.sync();
     }
     prevBound = nBound;
-    void setAlpha;
   }
 
   // -------------------------------------------------------------------- simulation step & lifecycle

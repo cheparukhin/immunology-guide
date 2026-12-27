@@ -1,38 +1,33 @@
 // home-window · "What's in the window?", the home page's first figure ("How to read this guide",
 // layer 2), on the Focus kit (assets/js/focus/).
 //
-// One body cell, large, with what it is making drawn inside it as chains of beads: a protein, each
-// bead one fragment of it (a peptide). Each chain's cut end breaks into single peptides on their way to
-// an MHC class I pin, which holds one outside. A loupe on one pin shows the molecule and the peptide
-// in its groove. The cell, its ten pins, the two routes and the loupe keep their places in all
-// three states; only what chain A is made of changes, and so what the pins hold:
-//   healthy   both chains are the cell's own: all ten pins hold a self piece
-//   infected  three capsids and a viral chain inside; its pieces take 4 of the 10 pins
-//   cancer    a cancer cell (silhouette and nucleus); one piece of chain A carries the change, and
-//             it takes 2 of the 10 pins
-// Self pieces look the same in every state (the self-peptide role at context emphasis) and foreign
-// ones take the hot role at full strength, so a foreign piece differs in value as well as hue
-// (FIGURE-AUDIT §4 rule 3), and is square where a self piece is round, as on the cover: in the chains,
-// on its way out and on the pins. A unit of a chain follows the chain: turned to it, on its line,
-// evenly spaced with a clear gap and no backbone drawn to it, so a viral chain reads as units; a
-// fragment on its own (on its way out, on a pin) is upright on the page (§6, Signs). A pin holding a
-// foreign piece shows the square alone: its self bead leaves as the square comes. In the loupe the
-// peptide in the groove is nine separate units in every state, drawn as the chains in the cell: round
-// for the cell's own (opaque, in the colour a self piece shows in the cell), red squares for a viral
-// peptide, and for the mutated one round units with the changed one a red square in line; each unit
-// outlined so it reads against the helix behind it.
+// One body cell, large, with what it is making drawn inside it as chains of amino acids: beads on a thread,
+// five beads to a fragment (a peptide), the same five that lie in the groove in the loupe. A fragment is cut from
+// each chain's end and drifts out to an MHC class I pin; the pin holds one outside. A loupe on one pin shows the
+// molecule itself and the peptide in its groove. The cell, its ten pins, the two routes and the loupe keep their places in all three
+// states; only what chain A is made of changes, and so what the pins hold:
+//   healthy   both chains are the cell's own: all ten pins hold a self peptide
+//   infected  three capsids and a viral chain inside; its peptides take 4 of the 10 pins
+//   cancer    a cancer cell (silhouette and nucleus); chain A is the cell's own but for one amino acid, the middle
+//             bead of one fragment, vermilion, twice as wide as the grey ones and with air on either side of it; that
+//             fragment takes 2 of the 10 pins
+// Self peptides are grey in every state and lie flat on their pins; the viral ones are vermilion all through and stand
+// up from their pins as a knob; the mutated one is grey with its one changed bead vermilion, and that bead alone
+// stands up, large, on the pin as in the loupe. So foreign and self differ in shape and value as well as hue. In the
+// loupe the kit's class I molecule holds the same string of beads: self, viral, or the mutant one with its changed bead
+// raised.
+// The pins stand unevenly round the cell and each leans its own way, as molecules do; the two that a chain feeds stand
+// where its route ends.
 //
-// A switch replays the route in order: the old chain A and its pieces fade, the new chain A is made
-// bead by bead from the end where it starts, then cut into its pieces; then the loupe's pin and
-// peptide, then the other foreign pins. Capsids fade in or out, and to and from cancer the body
-// cross-fades in place while the pins ride to the new outline. One linear
-// clock driven by F.settle runs it (each part eases in its own window), so reduced motion and an
-// off-screen figure land on the end state. Hover, tap or keyboard names the parts (F.namer).
-// The captions are the figure's own (the home page is hand-written: there is no draft).
+// A switch replays the route in order: the old chain A and its fragments fade, the new chain A is made
+// fragment by fragment from the end where it starts, then cut; then the loupe's pin and peptide, then the
+// other foreign pins. Capsids fade in or out, and to and from cancer the body cross-fades in place while the
+// pins ride to the new outline. One linear clock driven by F.settle runs it (each part eases in its own
+// window), so reduced motion and an off-screen figure land on the end state. Hover, tap or keyboard names the
+// parts (F.namer). The captions are the figure's own (the home page is hand-written: there is no draft).
 import * as F from '../focus/index.js';
 
 const { g, el, fx, INK, ROLE } = F;
-const SELF_O = F.EMPH.context;   // self pieces, in every state
 const D2R = Math.PI / 180;
 
 // ------------------------------------------------------------------ the three cells
@@ -68,60 +63,67 @@ const KEYS = Object.keys(STATES);
 const LAYOUTS = { desktop: { w: 600, h: 400, max: 1.52 }, tablet: { w: 428, h: 396, max: 1.4 }, compact: { w: 328, h: 503, max: 1.3 } };
 const pick = ({ width }) => (width >= 600 ? 'desktop' : width >= 428 ? 'tablet' : 'compact');
 
-// Ten MHC class I pins, every 36° from pin0. Routes: polar control points [deg, share of the cell's
-// radius] from the chain's free end to just under the pin it feeds (A: the loupe's pin); n beads, then
-// two cut pieces. mut: chain A's changed bead (cancer). hot: the pins that hold a foreign piece, by
-// state, the loupe's first. countWrap: the outcome under the cell's name in two lines. A label's
-// wrap: its gloss wrapped at that many characters; pLabel.row: the peptide's label level with the
-// peptide, its leader to the row's first unit.
+// Ten MHC class I pins, one in each 36° from pin0, each set off its place by `stray` (degrees; 0 where a route
+// ends). Routes: polar control points [deg, share of the cell's
+// radius] from the chain's free end to just under the pin it feeds (A: the loupe's pin); n fragments still
+// in the chain, then one cut from it. bead: a bead's radius. mut: chain A's changed fragment (cancer).
+// virions: [deg, share, turn]. pin: [stalk, peptide size]. hot: the pins that hold a foreign peptide, by
+// state, the loupe's first. countWrap: the outcome under the cell's name in two lines. aLabel.at: the
+// fragment its leader ends by. A label's wrap: its gloss wrapped at that many characters; pLabel.row: the
+// peptide's label level with the peptide, its leader to the peptide's near end. mCard: the molecule's card in lines
+// short enough to stand beside the loupe. cellCard: the cell's card in lines that let it stand under the cell, off the
+// loupe.
+const HOT = { infected: [0, 2, 6, 8], cancer: [0, 6] };
+const STRAY = [0, 2, -7, 8, 0, -7, 9, -3, -6, 4];
+// how each pin leans (degrees) and how much longer its stalk is than the mean
+const POISE = [[0, 1], [6, 1.1], [-7, 0.92], [4, 1.05], [-3, 0.95], [8, 1], [-5, 1.1], [3, 0.9], [-8, 1.06], [5, 0.96]];
 const GEO = {
   desktop: {
-    cell: [178, 212], r: 118, bead: 5, pin: 13, pin0: -14,
-    loupe: { cx: 492, cy: 222, r: 84, s: 11.4, pin: 0 },
-    A: { pts: [[-130, 0.68], [-106, 0.68], [-82, 0.68], [-60, 0.7], [-42, 0.75], [-27, 0.84], [-17, 0.94]], n: 9, mut: 7 },
-    B: { pts: [[36, 0.68], [60, 0.68], [84, 0.69], [102, 0.72], [115, 0.78], [124, 0.86], [129, 0.94]], n: 9 },
-    virions: [[160, 0.6], [189, 0.58], [218, 0.6]], vr: 11,
-    hot: { infected: [0, 2, 6, 8], cancer: [0, 6] },
+    cell: [176, 220], r: 122, bead: 3.5, pin: [10, 6.4], pin0: -14, stray: STRAY,
+    loupe: { cx: 490, cy: 226, r: 88, s: 13.2, pin: 0 },
+    A: { pts: [[-141, 0.7], [-116, 0.72], [-90, 0.72], [-66, 0.73], [-45, 0.77], [-28, 0.85], [-17, 0.95]], n: 3, mut: 1 },
+    B: { pts: [[30, 0.72], [54, 0.72], [78, 0.72], [98, 0.74], [113, 0.79], [123, 0.87], [128, 0.95]], n: 2 },
+    virions: [[161, 0.62, 8], [188, 0.6, 31], [208, 0.72, 50]], vr: 12,
+    hot: HOT,
     caps: [24, 34],
-    aLabel: { x: 262, y: 40, anchor: 'start', bead: 8 },
-    vLabel: { x: 22, y: 108, anchor: 'start', virion: 2 },
-    pLabel: { x: 492, y: 104, anchor: 'middle' },
-    mLabel: { x: 492, y: 336, anchor: 'middle', gloss: ['holds one peptide, facing out'] },
-    arrow: 7.5,
+    aLabel: { x: 278, y: 40, anchor: 'start', at: 2 },
+    vLabel: { x: 20, y: 104, anchor: 'start', virion: 2 },
+    pLabel: { x: 490, y: 102, anchor: 'middle' },
+    mLabel: { x: 490, y: 344, anchor: 'middle', gloss: ['holds one peptide, facing out'] },
+    cellCard: ['Its ten pins stand for about 100,000 or more,', 'carrying a few thousand different peptides.'],
+    arrow: 11,
   },
   tablet: {
-    cell: [138, 222], r: 100, bead: 4.6, pin: 12, pin0: -14,
-    loupe: { cx: 346, cy: 236, r: 68, s: 9.4, pin: 0 },
-    A: { pts: [[-130, 0.68], [-106, 0.68], [-82, 0.68], [-60, 0.7], [-42, 0.75], [-27, 0.84], [-17, 0.94]], n: 9, mut: 7 },
-    B: { pts: [[36, 0.68], [60, 0.68], [84, 0.69], [102, 0.72], [115, 0.78], [124, 0.86], [129, 0.94]], n: 9 },
-    virions: [[160, 0.6], [189, 0.58], [218, 0.6]], vr: 10,
-    hot: { infected: [0, 2, 6, 8], cancer: [0, 6] },
+    cell: [137, 228], r: 102, bead: 3.1, pin: [9, 5.8], pin0: -14, stray: STRAY,
+    loupe: { cx: 346, cy: 240, r: 70, s: 10.6, pin: 0 },
+    A: { pts: [[-141, 0.7], [-116, 0.72], [-90, 0.72], [-66, 0.73], [-45, 0.77], [-28, 0.85], [-17, 0.95]], n: 3, mut: 1 },
+    B: { pts: [[30, 0.72], [54, 0.72], [78, 0.72], [98, 0.74], [113, 0.79], [123, 0.87], [128, 0.95]], n: 2 },
+    virions: [[161, 0.62, 8], [188, 0.6, 31], [208, 0.72, 50]], vr: 10.5,
+    hot: HOT,
     caps: [16, 30],
-    aLabel: { x: 194, y: 72, anchor: 'start', bead: 8 },
+    aLabel: { x: 208, y: 72, anchor: 'start', at: 2 },
     vLabel: { x: 14, y: 112, anchor: 'start', virion: 2 },
     pLabel: { x: 412, y: 138, anchor: 'end' },
-    mLabel: { x: 412, y: 336, anchor: 'end', gloss: ['holds one peptide, facing out'] },
-    arrow: 7,
+    mLabel: { x: 412, y: 342, anchor: 'end', gloss: ['holds one peptide, facing out'] },
+    arrow: 9,
   },
   compact: {
-    cell: [164, 186], r: 100, bead: 4.6, pin: 12, pin0: -14,
-    loupe: { cx: 238, cy: 413, r: 76, s: 10.6, pin: 2 },
-    A: { pts: [[182, 0.66], [160, 0.64], [138, 0.64], [116, 0.65], [97, 0.68], [81, 0.74], [68, 0.84], [61, 0.94]], n: 9, mut: 7 },
-    B: { pts: [[38, 0.66], [16, 0.64], [-6, 0.64], [-26, 0.67], [-38, 0.74], [-45, 0.84], [-49, 0.94]], n: 7 },
-    virions: [[216, 0.6], [246, 0.6], [276, 0.58]], vr: 10,
+    cell: [164, 188], r: 102, bead: 3.2, pin: [9, 6], pin0: -14, stray: [5, -6, 0, 6, 8, -4, 3, -5, 4, 0],
+    loupe: { cx: 238, cy: 413, r: 78, s: 11.8, pin: 2 },
+    A: { pts: [[196, 0.72], [172, 0.72], [148, 0.72], [124, 0.72], [103, 0.74], [84, 0.79], [69, 0.87], [61, 0.95]], n: 3, mut: 1 },
+    B: { pts: [[38, 0.72], [16, 0.72], [-6, 0.72], [-24, 0.74], [-37, 0.79], [-45, 0.87], [-49, 0.95]], n: 2 },
+    virions: [[222, 0.62, 8], [250, 0.68, 31], [280, 0.6, 50]], vr: 11,
     hot: { infected: [2, 4, 6, 8], cancer: [2, 6] },
     caps: [14, 26], countWrap: true,
-    aLabel: { x: 14, y: 316, anchor: 'start', bead: 6, wrap: 21 },
+    aLabel: { x: 14, y: 318, anchor: 'start', at: 2, wrap: 21 },
     vLabel: { x: 14, y: 106, anchor: 'start', virion: 0 },
     pLabel: { x: 14, anchor: 'start', wrap: 15, row: true },
-    mLabel: { x: 14, y: 440, anchor: 'start', gloss: ['holds one peptide,', 'facing out'] },
-    arrow: 7,
+    mLabel: { x: 14, y: 457, anchor: 'start', gloss: ['holds one peptide,', 'facing out'] },
+    mCard: ['Its groove holds', 'one peptide of 8', 'to 10 amino acids,', 'drawn as five beads.'],
+    cellCard: ['Its ten pins stand for', 'about 100,000 or', 'more, carrying a few', 'thousand different', 'peptides.'],
+    arrow: 9,
   },
 };
-
-// The loupe's peptide: nine units in a row along the groove, SPAN groove units either side of its
-// middle, GAP apart (in the same units); MUT is the mutated peptide's changed unit.
-const SPAN = 2.9, GAP = 0.18, MUT = 4;
 
 // ------------------------------------------------------------------ name cards
 // [name, gloss lines, the name's colour], read when a card opens
@@ -133,55 +135,36 @@ const NAMES = {
   chainA: () => [STATES[cur].aName, cur === 'cancer' ? ['A protein the cell is making, cut into', 'peptides; one carries the change.']
     : cur === 'infected' ? ['Made by the cell from the virus’s', 'genes, then cut into peptides.'] : ['A protein the cell is making,', 'cut into peptides.'], hotText()],
   chainB: () => ['Own protein', ['One of the cell’s own proteins,', 'cut into peptides too.'], ROLE.pep.text],
-  pieces: () => ['Peptides', ['Fragments of the protein. A few are', 'loaded onto MHC class I inside, then', 'carried out; most are recycled.'], INK.type],
+  pieces: () => ['Peptide', ['A fragment of the protein. A few are', 'loaded onto MHC class I inside, then', 'carried out; most are recycled.'], INK.type],
   pin: () => ['MHC class I', ['Holds one peptide at the surface,', 'facing out.'], ROLE.self.text],
   peptide: () => [STATES[cur].pName, cur === 'cancer' ? ['A fragment of a mutated protein:', 'one amino acid differs from self.']
     : cur === 'infected' ? ['A fragment of a viral protein,', 'made and cut up in the cell.'] : ['A fragment of one of the cell’s', 'own proteins.'], hotText()],
-  mhc: () => ['MHC class I', ['Its groove holds one peptide of', '8 to 10 amino acids.'], ROLE.self.text],
+  mhc: () => ['MHC class I', ['Its groove holds one peptide of 8 to 10', 'amino acids, drawn as five beads.'], ROLE.self.text],
 };
 let cur = 'healthy', prev = 'healthy';
 
-// ------------------------------------------------------------------ local parts (kit requests)
-/** a kit colour moved dL in OKLab lightness, its chroma times c (as F.lift does to a whole cell) */
-const shade = (hex, dL, c = 1) => { const [L, a, b] = F.oklab(hex); return F.fromOklab([Math.min(0.97, L + dL), a * c, b * c]); };
+// ------------------------------------------------------------------ local parts
+/**
+ * The body cell's outline as its neighbours have left it, for healthyCell's `flat`: a polygon of unequal sides, its
+ * corners [deg, share of r] rounded off, given by its tangents every 10 degrees. (The same in home-big-idea.js.)
+ */
+const SOFT = 0.5;   // the corners' radius, a share of r
+const softSides = (r, corners) => Array.from({ length: 36 }, (_, i) => ({ ang: 10 * i, d: r * (SOFT + (1 - SOFT) * Math.max(...corners.map(([deg, k]) => k * Math.cos((10 * i - deg) * D2R)))) }));
+const CORNERS = [[-134, 1.06], [-66, 1.02], [-12, 1.1], [48, 1.04], [112, 1.1], [172, 1.04]];
 /** a leader's end on the rim of a disc (x, y, rad), seen from the label: a function of its box */
 const rimOf = (x, y, rad) => (box) => { const f = F.leaderFrom(box, [x, y]), d = Math.hypot(x - f[0], y - f[1]) || 1, k = rad / d; return [x + (f[0] - x) * k, y + (f[1] - y) * k]; };
-/** points at a fixed pitch along a spline c (F.spline) from arc length d0 → [[x, y, deg], …] */
-const along = (c, d0, pitch, n) => Array.from({ length: n }, (_, i) => c.at(Math.min(1, (d0 + i * pitch) / c.len)));
-
-// a virion inside a cell: a small vermilion capsid. Copied unchanged from the kit's cells.js, where it
-// is private (kit request: export it as virion()).
-function virion(p, x, y, r, emph) {
-  const d = F.polyD(Array.from({ length: 6 }, (_, i) => F.polar(x, y, r, i * 60 + 30)), true);
-  F.solid(p, d, emph === 'faint' ? { lit: F.mix(ROLE.virus.lit, INK.plate, 0.55), sh: F.mix(ROLE.virus.sh, INK.plate, 0.55) } : 'virus', { size: 2 * r, e: Math.max(0.9, r * 0.3) });
+/** an MHC class I pin that holds a mutated peptide: the self pin's grey lid, its changed bead standing on the middle of it */
+function neoPin(p, o) {
+  const pin = F.mhcPin(p, { ...o, role: 'pep' }), set = F.roleSet('hot'), rad = 0.82 * o.r, [x, y] = F.polar(o.x, o.y, o.len + 1.92 * o.r, o.ang);
+  F.solid(p, F.circleD(x, y, rad), { lit: set.base, sh: F.mix(set.base, set.deep, 0.6), ink: F.PEN }, { size: 2 * rad, line: true, lw: 1.1 });
+  return pin;
 }
-
-// the loupe's self peptide: the colour a self piece shows in the cell (the self-peptide role at context
-// over the plate), made opaque, with the role's outline
-const LOUPE_SELF = { lit: F.mix(ROLE.pep.lit, INK.plate, 1 - SELF_O), sh: F.mix(ROLE.pep.sh, INK.plate, 1 - SELF_O), line: ROLE.pep.line };
-
-/** one unit of the loupe's peptide at (x, y), u its radius: a disc in tone, or ('hot') an upright
- *  square of the same weight, outlined so it reads against the helix behind it (kit request: an
- *  outlined, spaced option for peptide(), whose beads overlap on a backbone) → its group */
-function unit(p, x, y, u, tone, lw) {
-  const sq = tone === 'hot', side = SQ * u;
-  return F.solid(p, sq ? F.rrect(x, y, side, side, 0) : F.circleD(x, y, u), tone, { size: sq ? side : 2 * u, e: Math.max(1, u * 0.35), line: true, lw }).grp;
-}
-
-/** a square of side `side` centred on (x, y), its faces along ang (0: upright on the page), shaded
- *  as the kit's square on an MHC pin (marks.js mhcPin, which always turns it to the stalk; kit
- *  request: an upright option) → its group */
-function square(p, x, y, side, ang = 0) {
-  const grp = g(p);
-  const d = ang ? F.polyD([45, 135, 225, 315].map((a) => F.polar(x, y, (side / 2) * Math.SQRT2, ang + a)), true) : F.rrect(x, y, side, side, 0);
-  F.solid(grp, d, 'hot', { size: side, e: Math.min(0.22 * side, Math.max(1.4, side * 0.085)) });
-  return grp;
-}
-/** a foreign piece's side, in bead radii: the kit's square on a pin, of a round bead's weight */
-const SQ = 1.64;
-/** a peptide in the cell: a self one a round bead (F.dot), a foreign one a square, turned to ang
- *  (kit request: a shape option for dot()) → its group */
-const piece = (p, x, y, r, role, ang = 0) => (role === 'hot' ? square(p, x, y, SQ * r, ang) : F.dot(p, x, y, r, role));
+/** a chain's thread, between two fragments of one kind */
+const threadOf = (role, emph) => { const c = F.quiet(F.roleSet(role), emph); return F.mix(c.deep, c.core, 0.4); };
+const FRAG = 5, MID = (FRAG - 1) / 2;   // beads in a fragment, and its middle one
+const BIG = 1.95, AIR = 1.5;            // the changed bead's radius, and how much further from it its neighbours stand than from one another (in a bead's radius)
+/** a fragment about c (its middle bead), along deg, bent a little: [[x, y], …]; air: how much further the others stand from the middle one */
+const bent = ([x, y], deg, pitch, lean, air = 0) => Array.from({ length: FRAG }, (_, i) => { const u = i - MID, q = F.polar(x, y, u * pitch * 0.97 + Math.sign(u) * air, deg); return F.polar(q[0], q[1], lean * ((u / MID) ** 2 - 0.45) + (i % 2 ? 0.25 : -0.25) * lean, deg + 90); });
 
 // ------------------------------------------------------------------ a linear clock for F.settle
 // The route replays at an even pace, so the clock is linear (each part eases inside its own window);
@@ -202,8 +185,8 @@ const W = {
   // it, holds, then leaves (so the plate never shows through where the two overlap)
   bodyIn: [0, 0.22], bodyOut: [0.12, 0.3],
   virus: [0.02, 0.24],
-  bead: (i) => [0.12 + i * 0.03, 0.2 + i * 0.03],   // the new chain A, made from the end where it starts
-  piece: (j) => [0.46 + j * 0.06, 0.56 + j * 0.06],  // then cut
+  part: (i) => [0.12 + i * 0.1, 0.23 + i * 0.1],   // the new chain A, made from the end where it starts
+  piece: (j) => [0.47 + j * 0.06, 0.6 + j * 0.06],   // then cut
   loupe: [0.6, 0.72],
   pin: (k) => [0.72 + k * 0.06, 0.82 + k * 0.06],
   out: [0, 0.12],                    // the old chain A, its pieces and the labels leaving
@@ -229,6 +212,9 @@ export default async function mount(fig, ctx) {
   // while the loupe's peptide is named, its card stands where its label was
   const names = F.namer(ctx, {
     order: ['cell', 'chainA', 'pieces', 'pin', 'peptide', 'mhc', 'virus', 'chainB'],
+    // the molecule's card stands where its own label was, clear of the cell and of the peptide's label: below the
+    // loupe, or on a phone beside it. The peptide's stands above the loupe, clear of the cell and of the molecule
+    keepOut: (rec) => V?.keep[rec.kind] || [],
     onChange: (rec) => { if (V) { cover(rec); render(springs.p.x); } },
   });
 
@@ -236,99 +222,75 @@ export default async function mount(fig, ctx) {
 
   // ---------------------------------------------------------------- drawing
   function draw(root, L) {
-    const G = GEO[L.name], [cx, cy] = G.cell, r = G.r, br = G.bead;
+    const G = GEO[L.name], [cx, cy] = G.cell, r = G.r, br = G.bead, [pinLen, pinR] = G.pin;
     const P = (deg, k) => [cx + Math.cos(deg * D2R) * k * r, cy + Math.sin(deg * D2R) * k * r];
-    const fades = [];   // { node, on(state) → 0..1, w: [a, b] | (dir) → [a, b], a, label, cover }
-    const fade = (node, on, w, label = false) => { fades.push({ node, on, w, label, cover: false, a: on(cur), from: on(cur), to: on(cur) }); return node; };
+    const fades = [];   // { node, on(state) → 0..1, w: [a, b] | (dir) → [a, b], a, cover }
+    const fade = (node, on, w) => { fades.push({ node, on, w, cover: false, a: on(cur), from: on(cur), to: on(cur) }); return node; };
     // a named entity: its card reads NAMES[kind] when it opens; the name's colour follows the state
     const named = [];
     const nameIt = (node, kind, o = {}) => { node.setAttribute('data-hit', kind); const rec = names.add(node, { kind, name: () => NAMES[kind]()[0], gloss: () => NAMES[kind]()[1], fill: NAMES[kind]()[2], ...o }); named.push(rec); return rec; };
 
-    // ---- the two bodies: the healthy body cell (lifted off the plate's colour) and the cancer cell
+    // ---- the two bodies: the healthy body cell and the cancer cell, each without its mitochondria (nothing
+    // is in here but what the figure is about)
     const cellG = g(root, { class: 'hw-cell' });
     const hcG = g(cellG), ccG = g(cellG);
-    const hc = F.healthyCell(hcG, { x: cx, y: cy, r, sides: 6, seed: 4, state: 'healthy', mhc: 0 });
-    F.lift(hc, -0.045, 1.7);
-    // the cancer cell is context here (route A is the subject): its pale plum, with more colour, and a
-    // nucleus kept lighter than any foreign piece, so in greyscale the pieces still lead
-    const cc = F.cancerCell(ccG, { x: cx, y: cy, r: r * 0.97, seed: 20, mhc: 0, emph: 'context' });
-    F.lift(cc, -0.05, 1.7);
-    const ct = F.tone('cancer', 'context');
-    F.refine(cc, { nucleus: { tone: { lit: shade(ct.nuc, 0.07, 1.45), sh: shade(ct.nucSh, 0.07, 1.45) } } });
+    const hc = F.healthyCell(hcG, { x: cx, y: cy, r: r * 1.05, sides: 16, seed: 4, flat: softSides(r, CORNERS) });
+    F.lift(hc, -0.025, 1.7);
+    const cc = F.cancerCell(ccG, { x: cx, y: cy, r: r * 0.97, seed: 20 });
+    for (const m of cellG.querySelectorAll('.fk-mito')) m.remove();
     const bodyW = (dir) => (dir > 0 ? W.bodyIn : W.bodyOut);
     fade(hcG, (s) => (s === 'cancer' ? 0 : 1), bodyW);
     fade(ccG, (s) => (s === 'cancer' ? 1 : 0), bodyW);
     const pairs = [[hcG, ccG]];
-    for (const bg of [hcG, ccG]) nameIt(bg, 'cell', { at: () => [cx, cy, r * 1.05] });
+    for (const bg of [hcG, ccG]) nameIt(bg, 'cell', { at: () => [cx, cy, r * 1.05], ...(G.cellCard ? { gloss: G.cellCard } : {}) });
 
     // ---- inside: capsids (infected), then the chains and their pieces
     const inside = g(cellG, { class: 'hw-inside' });
     const virG = g(inside);
     const virPts = G.virions.map(([d, k]) => P(d, k));
-    for (const [x, y] of virPts) virion(virG, x, y, G.vr);
+    virPts.forEach(([x, y], i) => F.capsid(virG, { x, y, r: G.vr, ang: G.virions[i][2] }));
     fade(virG, (s) => (s === 'infected' ? 1 : 0), W.virus);
     nameIt(virG, 'virus');
 
-    const pitch = br * 1.86, hs = (SQ * br) / 2, gap = 0.45 * br;
-    const routeOf = (R) => F.spline(R.pts.map(([d, k]) => P(d, k)));
-    const isHot = (route, s, i, piece = false) => {
-      if (route === 'B' || s === 'healthy') return false;
-      if (s === 'infected') return true;
-      return piece ? i === 1 : i === G.A.mut;   // cancer: the changed bead, and the piece nearest the pin
-    };
-    // a chain's units along c from its free end, sq[i] true for a square (turned to the chain): two self
-    // beads at the pitch, overlapping; a square `gap` clear of its neighbours along the chain
-    // → [[x, y, deg], …]
-    const lay = (c, sq) => {
-      let d = 0;
-      return sq.map((s, i) => {
-        if (i) d += !s && !sq[i - 1] ? pitch : (sq[i - 1] ? hs : br) + (s ? hs : br) + gap;
-        return c.at(Math.min(1, d / c.len));
-      });
-    };
+    // A chain of n fragments along its route from the free end, then the one cut from it, turned a little as
+    // it drifts out. Chain A is one chain per state: the cell's own, the virus's or the mutated one. A
+    // switch fades the old chain and its cut fragment out; the new one is then made fragment by fragment
+    // from the end where it starts, and cut: nothing converts in place. Chain B is the cell's own in every
+    // state, and context.
+    const pitch = br * 2.3, frag = pitch * FRAG;
+    const isHot = (route, s, i, piece = false) => route === 'A' && (s === 'infected' || (s === 'cancer' && (piece || i === G.A.mut)));
     function chain(R, route) {
-      const c = routeOf(R), base = along(c, 0, pitch, R.n), end = (R.n - 1) * pitch;
-      const grp = g(inside, { class: `hw-chain hw-chain-${route}` });
-      const rest = c.len - end, step = rest / 2.6;
-      const piecesG = g(inside, { class: 'hw-pieces' });
-      const pp = [end + step * 1.05, end + step * 2.05].map((d) => c.at(d / c.len));
-      const at = {};
-      // Chain A is one chain per state: the cell's own, the virus's or the mutated one. A switch fades
-      // the old chain and its pieces out; the new one is then made bead by bead from the end where it
-      // starts, and cut: nothing converts in place. Chain B is the cell's own in every state. Self beads
-      // are set back as one group, so no bead shows the backbone through. A square is a unit of its
-      // chain: turned to the chain, on its line, with no backbone drawn to it.
-      for (const v of route === 'A' ? KEYS : [null]) {
-        const hot = (i, piece = false) => !!v && isHot('A', v, i, piece);
-        const on = v ? (s) => (s === v ? 1 : 0) : null;
-        // the viral chain: as many squares as keep `gap` between them in a self chain's length, evenly
-        const nv = Math.floor(end / (2 * hs + gap)) + 1;
-        const pts = v === 'infected' ? along(c, 0, end / (nv - 1), nv) : v ? lay(c, base.map((_, i) => hot(i))) : base;
-        at[v] = pts;
-        const seg = (p, i) => el('line', { x1: fx(pts[i - 1][0]), y1: fx(pts[i - 1][1]), x2: fx(pts[i][0]), y2: fx(pts[i][1]), stroke: ROLE.pep.sh, 'stroke-width': fx(br * 0.75), 'stroke-linecap': 'round' }, p);
-        const selfG = g(grp, { opacity: SELF_O }), hotG = g(grp);
-        const lines = g(selfG), dots = [g(selfG), g(hotG)];
-        pts.forEach(([x, y, deg], i) => {
-          const parts = [];
-          if (i && !hot(i - 1) && !hot(i)) parts.push(seg(lines, i));
-          parts.push(piece(dots[+hot(i)], x, y, br, hot(i) ? 'hot' : 'pep', deg));
-          if (on) for (const n of parts) fade(n, on, (dir) => (dir > 0 ? W.bead(i) : W.out));
-        });
-        // the cut pieces on their way to the pin
-        const pSelf = g(piecesG, { opacity: SELF_O });
-        pp.forEach(([x, y], j) => {
-          const d = piece(hot(j, true) ? piecesG : pSelf, x, y, br, hot(j, true) ? 'hot' : 'pep');
-          if (on) fade(d, on, (dir) => (dir > 0 ? W.piece(j) : W.out));
+      const c = F.spline(R.pts.map(([d, k]) => P(d, k))), at = (d) => { const q = c.at(Math.min(1, Math.max(0, d) / c.len)); return d < 0 ? [...F.polar(q[0], q[1], d, q[2]), q[2]] : q; };   // (before its start, straight on)
+      const wave = (i, more = 0) => { const [x, y, deg] = at(pitch * (i + 0.5) + more); return F.polar(x, y, br * 0.95 * Math.sin(i * 1.15 + 0.6), deg + 90); };
+      const beads = Array.from({ length: R.n * FRAG }, (_, i) => wave(i));
+      // (the mutated chain: the same, opened both ways round its changed bead)
+      const hotAt = (R.mut ?? 0) * FRAG + MID, opened = beads.map((_, i) => wave(i, Math.sign(i - hotAt) * AIR * br));
+      const grp = g(inside, { class: `hw-chain hw-chain-${route}` }), piecesG = g(inside, { class: 'hw-pieces' });
+      const end = R.n * frag, rest = c.len - end, out = R.pts[0][0] < R.pts[1][0] ? -90 : 90;   // the side of the route the membrane is on
+      const cut = [0.5].map((k) => { const [x, y, deg] = at(end + rest * k); return [...F.polar(x, y, br * 1.3, deg - out), deg]; });
+      const B0 = route === 'B', links = g(grp);   // the thread from fragment to fragment, under the beads
+      for (const v of B0 ? [null] : KEYS) {
+        const emph = B0 ? 'context' : 'subject', on = v ? (s) => (s === v ? 1 : 0) : null;
+        // a viral chain is foreign all through; in the mutated one a single amino acid is, the middle bead of its fragment
+        const role = () => (v === 'infected' ? 'hot' : 'pep');
+        const marks = (i, piece) => (v === 'cancer' && isHot(route, v, i, piece) ? [{ i: MID, role: 'hot', r: BIG }] : []), all = v === 'cancer' ? opened : beads;
+        for (let i = 0; i < R.n; i++) {
+          const q = g(grp), r0 = role(), pts = all.slice(i * FRAG, (i + 1) * FRAG);
+          if (i) { const [ax, ay] = all[i * FRAG - 1], [bx, by] = pts[0], ln = el('line', { x1: fx(ax), y1: fx(ay), x2: fx(bx), y2: fx(by), stroke: threadOf(r0, emph), 'stroke-width': fx(Math.max(1.2, br * 0.5)) }, links); if (on) fade(ln, on, (dir) => (dir > 0 ? W.part(i) : W.out)); }
+          F.beadChain(q, { pts, r: br, role: r0, marks: marks(i), emph });
+          if (on) fade(q, on, (dir) => (dir > 0 ? W.part(i) : W.out));
+        }
+        cut.forEach(([x, y, deg], j) => {
+          const q = g(piecesG);
+          F.beadChain(q, { pts: bent([x, y], deg - Math.sign(out) * 5, pitch, br * 0.8, v === 'cancer' ? AIR * br : 0), r: br, role: role(), marks: marks(j, true), emph });
+          if (on) fade(q, on, (dir) => (dir > 0 ? W.piece(j) : W.out));
         });
       }
-      // a faint arrow beside the route, from the cut end out to the membrane
-      const off = G.arrow, d0 = end + br * 1.6, d1 = c.len - br * 0.4;
-      const ap = Array.from({ length: 14 }, (_, k) => {
-        const [x, y, deg] = c.at((d0 + ((d1 - d0) * k) / 13) / c.len);
-        return F.polar(x, y, off, deg - 90);
-      });
-      F.arrow(g(inside, { class: 'hw-route' }), ap, { head: 4.5, w: 1.1 });
-      return { grp, pts: base, at, pieces: pp, piecesG, c };
+      // the way out, beside the cut fragment, to the membrane
+      const d0 = end + rest * 0.12, d1 = c.len - br - 6;   // short of the outline of either cell
+      const ap = Array.from({ length: 14 }, (_, k) => { const [x, y, deg] = at(d0 + ((d1 - d0) * k) / 13); return F.polar(x, y, G.arrow * (1 - 0.65 * (k / 13) ** 2), deg + out); });
+      F.arrow(g(inside, { class: 'hw-route' }), ap, { head: 6, w: 1.5, color: INK.type2 });
+      return { grp, beads, hot: opened[hotAt], piecesG };
     }
     const cA = chain(G.A, 'A'), cB = chain(G.B, 'B');
     nameIt(cA.grp, 'chainA', { pad: 6 });
@@ -336,29 +298,28 @@ export default async function mount(fig, ctx) {
     nameIt(cA.piecesG, 'pieces', { pad: 6 });
     nameIt(cB.piecesG, 'pieces', { pad: 6 });
 
-    // ---- the display: ten MHC class I pins, each holding one piece; they ride between the outlines
+    // ---- the display: ten MHC class I pins, each holding one peptide; they ride between the outlines
     const pinsG = g(cellG, { class: 'hw-pins' });
-    const hotOrder = (s) => G.hot[s] || [];
+    const hotOrder = (s) => G.hot[s] || [], everHot = new Set(Object.values(G.hot).flat());
     const pins = Array.from({ length: 10 }, (_, i) => {
-      const deg = G.pin0 + i * 36;
-      const [hx, hy, ha] = hc.edge(deg, 0.4), [kx, ky, ka] = cc.edge(deg, 0.4);
-      const pg = g(pinsG);
-      const pr = br + 0.9, self = F.mhcPin(pg, { x: hx, y: hy, ang: ha, len: G.pin, r: pr, role: 'pep' });
-      // the self bead in a group of its own, so it can leave where the pin holds a foreign piece
-      const bead = self.grp.lastChild, selfHead = g(self.grp);
-      bead.setAttribute('opacity', SELF_O);
-      selfHead.append(bead);
-      // the foreign piece: the kit's square on a pin, upright, sitting on the stalk's tip
-      const side = SQ * pr, sc = F.polar(hx, hy, G.pin + side / 2 - 0.6, ha);
-      const hotG = g(pg), sq = square(hotG, sc[0], sc[1], side);
+      const deg = G.pin0 + i * 36 + G.stray[i], [turn, tall] = i === G.loupe.pin ? POISE[0] : POISE[i];
+      const [hx, hy, ha] = hc.edge(deg, 0), [kx, ky, ka] = cc.edge(deg, 0);
+      const pg = g(pinsG), at = { x: hx, y: hy, ang: ha + turn, len: pinLen * tall, r: pinR };
       // the loupe's pin turns with the loupe; the others after it, in the order the state lists them
       const k = (s) => hotOrder(s).indexOf(i);
       const w = (dir) => (i === G.loupe.pin ? W.loupe : W.pin(Math.max(0, k(dir > 0 ? cur : prev) - 1)));
-      fade(hotG, (s) => (k(s) >= 0 ? 1 : 0), w);
-      fade(selfHead, (s) => (k(s) >= 0 ? 0 : 1), (dir) => w(-dir));
+      const selfG = g(pg), self = F.mhcPin(selfG, { ...at, role: 'pep' });
+      if (everHot.has(i)) {
+        for (const v of Object.keys(G.hot)) if (k(v) >= 0) {
+          const q = g(pg);
+          if (v === 'cancer') neoPin(q, at); else F.mhcPin(q, { ...at, role: 'hot' });
+          fade(q, (s) => (s === v ? 1 : 0), w);
+        }
+        fade(selfG, (s) => (k(s) >= 0 ? 0 : 1), (dir) => w(-dir));
+      }
       let da = ka - ha; da -= Math.round(da / 360) * 360;
       nameIt(pg, 'pin', { pad: 3 });
-      return { pg, foot: [hx, hy], to: [kx - hx, ky - hy], da, head: self.head, sq, sc, i };
+      return { pg, foot: [hx, hy], to: [kx - hx, ky - hy], da, head: self.head, i };
     });
     const pinAt = (pin, m) => {
       const a = pin.da * m * D2R, [fxh, fyh] = pin.foot, [hx, hy] = pin.head;
@@ -367,66 +328,70 @@ export default async function mount(fig, ctx) {
     };
 
     // ---- the loupe: one MHC class I molecule and the piece in its groove
-    const LP = G.loupe, lpPin = pins[LP.pin];
-    const lp = F.loupe(root, { cx: LP.cx, cy: LP.cy, r: LP.r, from: { x: lpPin.head[0], y: lpPin.head[1], r: br + 5.5 }, k: 1, layout: L.name });
-    const s = LP.s, I = lp.inner, R = lp.R, th = F.SYN.th * s, yM = R * 0.66, yF = yM - th / 2;
-    const lpRing = lp.grp.querySelector(':scope > circle'), lpLines = [...lp.grp.querySelectorAll(':scope > line')];
+    const LP = G.loupe, lpPin = pins[LP.pin], srcR = pinR * 2.55;
+    const lp = F.loupe(root, { cx: LP.cx, cy: LP.cy, r: LP.r, from: { x: lpPin.head[0], y: lpPin.head[1], r: srcR }, k: 1, layout: L.name });
+    const s = LP.s, I = lp.inner, R = lp.R, th = F.SYN.th * s, yF = R * 0.62, yM = yF + th / 2;
     const mgs = [];
     for (const ent of ['healthy', 'cancer']) {
       const mg = g(I);
       mgs.push(mg);
       el('rect', { x: -R, y: yM, width: 2 * R, height: R, fill: F.tone(ent).wash }, mg);
-      F.membrane(mg, -R, R, yM, th, F.membraneTone(ent, 'context'));
+      F.membrane(mg, -R, R, yM, th, F.membraneTone(ent, 'context'), { level: 'bands' });
       fade(mg, (st) => ((st === 'cancer') === (ent === 'cancer') ? 1 : 0), bodyW);
     }
     pairs.push(mgs);
     const mw = g(I, { class: 'hw-mhc' });
     const m = F.mhc1(mw, { x: 0, y: yF, s, dir: -1, peptide: 'self', labels: false });
-    // The groove's peptide replaces the kit's, under the near helix: nine units apart, as the chains in
-    // the cell are drawn. In this side view it lies over the far helix, so the round units are opaque,
-    // one value step off the helix, and every unit is outlined. In each state the same nine places:
-    // the self row (its changed unit leaving in the cancer cell), the viral row, the changed unit.
-    const nearHelix = m.grp.lastChild;
-    nearHelix.previousElementSibling.remove();
-    const [mx, my] = m.at.peptide[4], up = (2 * SPAN * s) / 8, u = (up - GAP * s) / 2, plw = Math.max(0.8, u * 0.28);
-    const units = Array.from({ length: 9 }, (_, i) => [mx + (i - 4) * up, my]);
-    const selfPepG = g(null), viralG = g(null), mutG = g(null);
-    for (const q of [selfPepG, viralG, mutG]) m.grp.insertBefore(q, nearHelix);
-    const selfUnits = units.map(([x, y]) => unit(selfPepG, x, y, u, LOUPE_SELF, plw));
-    for (const [x, y] of units) unit(viralG, x, y, u, 'hot', plw);
-    unit(mutG, units[MUT][0], units[MUT][1], u, 'hot', plw);
-    fade(selfPepG, (st) => (st === 'infected' ? 0 : 1), W.loupe);
-    fade(selfUnits[MUT], (st) => (st === 'cancer' ? 0 : 1), W.loupe);
+    // one peptide per state in the same groove, under what shows of the near helix: the cell's own, a viral one, the
+    // mutant one with its changed side chain raised. tops: where each stands highest
+    const pepOf = (peptide) => { const q = F.mhc1(mw, { x: 0, y: yF, s, dir: -1, peptide, labels: false }); m.front.before(q.pep); q.grp.remove(); return [q.pep, q.at.top, q.at.peptide[4]]; };
+    const [viralG, viralTop] = pepOf('foreign'), [mutG, mutTop, mutAt] = pepOf('neo'), selfPepG = m.pep;
+    // (its changed bead, larger than the kit has it: standing where that one stands, as the pins' does)
+    const r0 = mutAt[1] - mutTop[1], rHot = 1.38 * r0, hotC = [mutAt[0], mutAt[1] + r0 - rHot], tops = { healthy: m.at.top, infected: viralTop, cancer: [hotC[0], hotC[1] - rHot - 0.35 * s] };
+    const hotG = g(null);
+    m.front.before(hotG);
+    F.beadChain(hotG, { pts: [hotC], r: rHot, role: 'hot', thread: false });
+    fade(selfPepG, (st) => (st === 'healthy' ? 1 : 0), W.loupe);
     fade(viralG, (st) => (st === 'infected' ? 1 : 0), W.loupe);
-    fade(mutG, (st) => (st === 'cancer' ? 1 : 0), W.loupe);
-    // the peptide label's leader ends over the middle unit, or (a label level with the row, on a phone)
-    // just before the first
-    const pepTop = lp.map(mx, my - u - 3.5), pepEnd = lp.map(units[0][0] - u - 3, my);
-    // the peptide as an entity to name: an unseen box over its units (all three kinds)
+    for (const q of [mutG, hotG]) fade(q, (st) => (st === 'cancer' ? 1 : 0), W.loupe);
+    // the peptide label's leader ends on it: at its crown, or (a label level with it, on a phone) at its near end; the
+    // mutated one's on the changed bead's rim
+    const P9 = m.at.peptide, pepEnd = (k) => (k === 'cancer' ? lp.map(hotC[0] - 0.88 * rHot, hotC[1]) : lp.map(P9[0][0] - 0.2 * s, P9[0][1]));
+    // the molecule as an entity to name: an unseen box over what the lens shows of it, its ring round the lens, which
+    // shows nothing else; and the peptide, over that
+    nameIt(el('rect', { x: fx(LP.cx - 0.5 * R), y: fx(LP.cy - 0.64 * R), width: fx(R), height: fx(1.32 * R), fill: 'none', 'pointer-events': 'all' }, lp.labels), 'mhc', { pad: 0, at: () => [LP.cx, LP.cy, LP.r - 1], ...(G.mCard ? { gloss: G.mCard } : {}) });
     const pepBox = (() => {
-      const [a, b] = [lp.map(...units[0]), lp.map(...units[8])];
-      return el('rect', { x: fx(a[0] - u - 2), y: fx(a[1] - u - 3), width: fx(b[0] - a[0] + 2 * u + 4), height: fx(2 * u + 6), fill: 'none', 'pointer-events': 'all' }, lp.labels);
+      const [a, b] = [lp.map(...P9[0]), lp.map(...P9[8])], u = 0.7 * s;
+      const box = el('rect', { x: fx(a[0] - u - 2), width: fx(b[0] - a[0] + 2 * u + 4), fill: 'none', 'pointer-events': 'all' }, lp.labels);
+      const rec = nameIt(box, 'peptide');
+      // as high as what stands in the groove, for the changed bead stands above the rest (the namer keeps the box of a
+      // lone shape as it first was, so it is told the new one)
+      const fit = () => {
+        const hot = cur === 'cancer', y1 = a[1] + u + (hot ? 1 : 3), y0 = hot ? lp.map(hotC[0], hotC[1] - rHot)[1] : a[1] - u - 3;
+        box.setAttribute('y', fx(y0)); box.setAttribute('height', fx(y1 - y0));
+        rec.box = { x: a[0] - u - 2, y: y0, width: b[0] - a[0] + 2 * u + 4, height: y1 - y0 };
+      };
+      fit();
+      return { fit };
     })();
-    nameIt(pepBox, 'peptide');
-    nameIt(m.grp, 'mhc', { pad: 2 });
 
     // ---- words: the cell's name and the outcome, per state
-    const words = g(root, { class: 'hw-words' });
+    const words = g(root, { class: 'hw-words' }), heading = [];
     for (const k of KEYS) {
       const t = F.tone(STATES[k].entity, 'subject');
-      fade(F.caps(words, G.caps[0], G.caps[1], STATES[k].caps, { fill: t.text }), (st) => (st === k ? 1 : 0), (dir) => (dir > 0 ? W.labelIn : W.out), true);
+      const name = F.caps(words, G.caps[0], G.caps[1], STATES[k].caps, { fill: t.text });
+      fade(name, (st) => (st === k ? 1 : 0), (dir) => (dir > 0 ? W.labelIn : W.out));
       // on a phone the outcome takes two lines, clear of the stage's tags
       const n = STATES[k].count, cnt = G.countWrap ? F.lines(words, G.caps[0], G.caps[1] + 20, n.replace(' show ', ' show\n').split('\n'), 'fk-name', { lh: 18, fill: INK.type })
         : F.text(words, G.caps[0], G.caps[1] + 20, n, 'fk-name', { fill: INK.type });
-      fade(cnt, (st) => (st === k ? 1 : 0), (dir) => (dir > 0 ? W.countIn : W.out), true);
+      heading.push(name, cnt);
+      fade(cnt, (st) => (st === k ? 1 : 0), (dir) => (dir > 0 ? W.countIn : W.out));
     }
-    // chain A, per state: its leader ends by a bead (in the cancer cell, the changed one; in the
-    // infected cell, the square nearest that bead), clear of a square's corner
+    // chain A, per state: its leader ends by a fragment (in the cancer cell, the changed one)
     for (const k of KEYS) {
-      const { bead: ab, wrap: aw, ...aL } = G.aLabel, ps = cA.at[k], b0 = cA.pts[ab];
-      const at = k === 'cancer' ? ps[G.A.mut] : ps.reduce((m, q) => (Math.hypot(q[0] - b0[0], q[1] - b0[1]) < Math.hypot(m[0] - b0[0], m[1] - b0[1]) ? q : m));
-      const lb = F.label(words, { ...aL, name: STATES[k].aName, gloss: aw ? F.wrap(STATES[k].aGloss, aw) : STATES[k].aGloss, fill: k === 'healthy' ? ROLE.pep.text : ROLE.hot.text, to: rimOf(at[0], at[1], k === 'healthy' ? br + 2.5 : hs * Math.SQRT2 + 3.5) });
-      fade(lb.grp, (st) => (st === k ? 1 : 0), (dir) => (dir > 0 ? W.aLabelIn : W.out), true);
+      const { at: ai, wrap: aw, ...aL } = G.aLabel, [ax, ay] = k === 'cancer' ? cA.hot : cA.beads[ai * FRAG + MID];
+      const lb = F.label(words, { ...aL, name: STATES[k].aName, gloss: aw ? F.wrap(STATES[k].aGloss, aw) : STATES[k].aGloss, fill: k === 'healthy' ? ROLE.pep.text : ROLE.hot.text, to: rimOf(ax, ay, br * (k === 'cancer' ? BIG : 1) + 3) });
+      fade(lb.grp, (st) => (st === k ? 1 : 0), (dir) => (dir > 0 ? W.aLabelIn : W.out));
     }
     // the capsids (chain B, the cell's own in every state, is not labelled: chain A introduces own
     // protein in the healthy cell, and its card names it)
@@ -434,40 +399,27 @@ export default async function mount(fig, ctx) {
       const { virion: vi, ...vL } = G.vLabel;
       const [vx, vy] = virPts[vi];
       const lb = F.label(words, { ...vL, name: 'Virus', fill: ROLE.hot.text, to: rimOf(vx, vy, G.vr + 2) });
-      fade(lb.grp, (st) => (st === 'infected' ? 1 : 0), (dir) => (dir > 0 ? W.labelIn : W.out), true);
+      fade(lb.grp, (st) => (st === 'infected' ? 1 : 0), (dir) => (dir > 0 ? W.labelIn : W.out));
     }
-    // the loupe's labels: the peptide's, per state, and the molecule's
+    // the loupe's labels: the peptide's, per state, and the molecule's. keep: what a card stays clear of, by what it names
+    // (the chain's and its fragment's: the cell's name and count; the cell's: those, its own middle and the loupe)
+    const body = [cx - r, cy - r, 2 * r, 2 * r], mid = [cx - 0.8 * r, cy - 0.8 * r, 1.6 * r, 1.6 * r], lens = [LP.cx - LP.r - 2, LP.cy - LP.r, 2 * LP.r + 4, 2 * LP.r];
+    const keep = { cell: [...heading, mid, lens], chainA: heading, pieces: heading, mhc: [body], peptide: G.pLabel.row ? [] : [body, [LP.cx - LP.r, LP.cy, 2 * LP.r, LP.r]] };
     for (const k of KEYS) {
       const PL = G.pLabel, gl = PL.wrap ? F.wrap(STATES[k].pGloss, PL.wrap) : [STATES[k].pGloss];
-      const lb = F.label(lp.labels, { x: PL.x, y: PL.row ? pepEnd[1] + 5 : PL.y, anchor: PL.anchor, name: STATES[k].pName, gloss: gl, fill: k === 'healthy' ? ROLE.pep.text : ROLE.hot.text, to: PL.row ? pepEnd : pepTop });
-      fade(lb.grp, (st) => (st === k ? 1 : 0), (dir) => (dir > 0 ? W.pLabelIn : W.out), true);
+      const lb = F.label(lp.labels, { x: PL.x, y: PL.row ? pepEnd(k)[1] + 5 : PL.y, anchor: PL.anchor, name: STATES[k].pName, gloss: gl, fill: k === 'healthy' ? ROLE.pep.text : ROLE.hot.text, to: PL.row ? pepEnd(k) : lp.map(tops[k][0], tops[k][1] + 0.15 * s) });
+      fade(lb.grp, (st) => (st === k ? 1 : 0), (dir) => (dir > 0 ? W.pLabelIn : W.out));
       fades[fades.length - 1].peptide = true;
+      if (!PL.row) keep.mhc.push(lb.box);
     }
-    fade(F.label(lp.labels, { x: G.mLabel.x, y: G.mLabel.y, anchor: G.mLabel.anchor, name: 'MHC class I', gloss: G.mLabel.gloss, fill: ROLE.self.text, to: lp.map(m.at.a3Side[0] + 0.2 * s, m.at.a3Side[1]) }).grp, () => 1, W.out, true);
+    fade(F.label(lp.labels, { x: G.mLabel.x, y: G.mLabel.y, anchor: G.mLabel.anchor, name: 'MHC class I', gloss: G.mLabel.gloss, fill: ROLE.self.text, to: lp.map(m.at.a3Side[0] + 0.2 * s, m.at.a3Side[1]) }).grp, () => 1, W.out);
 
-    V = { fades, named, pairs, pins, pinAt, lpPin, lpRing, lpLines, LP, br, root, morph: { from: cur === 'cancer' ? 1 : 0, to: cur === 'cancer' ? 1 : 0, m: cur === 'cancer' ? 1 : 0 } };
+    V = { keep, pepBox, fades, named, pairs, pins, pinAt, lpPin, source: lp.source, root, morph: { from: cur === 'cancer' ? 1 : 0, to: cur === 'cancer' ? 1 : 0, m: cur === 'cancer' ? 1 : 0 } };
     render(springs.p.x);
   }
 
-  // ---------------------------------------------------------------- name cards over labels
-  // A label the open card covers steps back while it is open; the loupe's peptide label always does
-  // while the peptide is named (its card stands where the label was).
-  function cover(rec) {
-    const plate = rec && V.root.querySelector('.fk-card-plate');
-    let b = null;
-    try { b = plate?.getBBox(); } catch { b = null; }
-    for (const f of V.fades) {
-      if (!f.label) continue;
-      if (!rec || !b) { f.cover = false; continue; }
-      const texts = f.node.tagName === 'text' ? [f.node] : [...f.node.querySelectorAll('text')];
-      const hit = texts.some((t) => {
-        let lb = null;
-        try { lb = t.getBBox(); } catch { lb = null; }
-        return lb && lb.width && lb.x < b.x + b.width && lb.x + lb.width > b.x && lb.y < b.y + b.height && lb.y + lb.height > b.y;
-      });
-      f.cover = !!hit || (f.peptide && rec.kind === 'peptide');
-    }
-  }
+  // the loupe's peptide label steps back while the peptide is named: its card stands where the label was
+  function cover(rec) { for (const f of V.fades) f.cover = !!f.peptide && rec?.kind === 'peptide'; }
 
   // ---------------------------------------------------------------- rendering the clock
   const winOf = (f, dir) => (typeof f.w === 'function' ? f.w(dir) : f.w);
@@ -484,16 +436,9 @@ export default async function mount(fig, ctx) {
     for (const pin of V.pins) {
       const a = pin.da * M.m, [x, y] = pin.foot;
       pin.pg.setAttribute('transform', M.m ? `translate(${fx(pin.to[0] * M.m)},${fx(pin.to[1] * M.m)}) rotate(${fx(a)},${fx(x)},${fx(y)})` : '');
-      // the square turns back about its centre, so it stays upright as the pin turns
-      pin.sq.setAttribute('transform', a ? `rotate(${fx(-a)},${fx(pin.sc[0])},${fx(pin.sc[1])})` : '');
     }
-    const [hx, hy] = V.pinAt(V.lpPin, M.m), rr = V.br + 5.5, { cx, cy, r } = V.LP;
-    V.lpRing.setAttribute('cx', fx(hx)); V.lpRing.setAttribute('cy', fx(hy));
-    F.tangents(hx, hy, rr, cx, cy, r).forEach(([a, b], i) => {
-      const ln = V.lpLines[i];
-      if (!ln) return;
-      ln.setAttribute('x1', fx(a[0])); ln.setAttribute('y1', fx(a[1])); ln.setAttribute('x2', fx(b[0])); ln.setAttribute('y2', fx(b[1]));
-    });
+    const [x, y] = V.pinAt(V.lpPin, M.m);
+    V.source.set({ x, y });
     // the keyboard stops follow what is shown once the replay comes to rest
     if (p >= 1 && pendingSync) { pendingSync = false; names.sync(); }
   }
@@ -507,6 +452,7 @@ export default async function mount(fig, ctx) {
     names.hide();
     if (V) {
       for (const rec of V.named) rec.fill = NAMES[rec.kind]()[2];
+      V.pepBox.fit();
       for (const f of V.fades) { f.from = f.a; f.to = f.on(cur); }
       // the incoming body (and the loupe's membrane) goes on top of the outgoing one
       for (const [h, c] of V.pairs) { const inc = cur === 'cancer' ? c : h, out = inc === c ? h : c; if (inc.previousElementSibling !== out) out.after(inc); }

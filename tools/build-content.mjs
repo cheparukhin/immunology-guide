@@ -752,7 +752,7 @@ function buildPage(draftFile, glossaryAll) {
     label: listed?.label || (fm.number != null && fm.number !== '' ? `Chapter ${fm.number}` : ''),
     part: fm.part || listed?.part || null,
     title: fm.title || listed?.title || id,
-    subtitle: fm.subtitle || '',
+    subtitle: fm.subtitle || '', description: fm.description || '',
   };
   for (const k of ['title', 'subtitle', 'part', 'reading_time']) if (!fm[k]) warn(where, `frontmatter is missing "${k}"`);
   if (listed && fm.title && fm.title !== listed.title) warn(where, `title "${fm.title}" differs from chapters.json "${listed.title}"`);
@@ -892,7 +892,7 @@ ${pager ? indent(pager, 4) : ''}
     : '';
   const htmlOut = page({
     title: info.title,
-    description: stripTags(st.inline(info.subtitle || '')),
+    description: stripTags(st.inline(info.description || info.subtitle || '')),   // (a subtitle over 160 characters is cut off in search results)
     bodyClass: 'page-chapter',
     pageId: info.id,
     main: article.replace(/\n{2,}/g, '\n'),

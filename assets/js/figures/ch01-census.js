@@ -4,15 +4,20 @@
 // 10 billion cells, set as bars that grow from one reference line, one bar per place (default) or per
 // cell type, then 122 squares of 10 g of cells (by weight). The same square objects fly between the
 // three views. A cell type is highlighted from its name (the key in the place view, the row names in
-// the others) or from any of its squares: its squares turn deep, the rest pale, and its details (what
-// it is, how many, how heavy, where it lives) are set in the plate's right column on the desktop
-// layout, under the plot on narrower ones (the place view's details go to the card under the stage
-// there). A "Show numbers" table carries the full 11-type × 10-place data.
+// the others) or from any of its squares, a place from its row: its squares stay deep, the rest turn pale,
+// and its details (what it is, how many, how heavy, where it lives; for a place, who lives there) are set in
+// the plate's right column on the desktop layout, under the plot on narrower ones (the place view's details
+// go to the card under the stage there). Under a finger, and on the phone, the whole row is the target.
+// A "Show numbers" table carries the full 11-type × 10-place data.
 //
 // The Focus chart style (FIGURE-AUDIT §4, Charts; docs/shared/chart.md): the finding top left, names
 // and values on the bars, lengths from a reference line, the source line at the foot of the plate.
-// The series are cell types, so they take the kit's entity tones (rule 20): the state's subject deep,
-// the rest pale. Captions are the draft's steps (ctx.steps), one per view.
+// The series are cell types, so they take the kit's entity tones (rule 20). By place every square is at full
+// strength, as in the key, and a bracket carries the "four in five"; by type and by weight the finding's rows are
+// deep and the rest pale. Each type is also drawn: in the key beside its square, by its name in the details under
+// that key, and at its row in the type views, there to one scale, a cell's diameter from its mean mass
+// (the row's grams over its count), so that the macrophages' share of the weight can be seen in the cell.
+// Captions are the draft's steps (ctx.steps), one per view.
 import * as F from '../focus/index.js';
 import { C, chartRoot, headline, textBlock, sourceLine, defId } from './shared/chart.js';
 
@@ -101,9 +106,9 @@ const FINDINGS = {
   type: 'Neutrophils and T cells are the most numerous',
   weight: 'Macrophages: a tenth of the cells, nearly half the weight',
 };
-// Each view's subject when nothing is selected: the lymphoid organs (places 0–3), the two largest
-// groups, the heaviest group.
-const LYMPHOID = 3;
+// The rows the bracket of the place view gathers, and what it says: the lymphoid organs (places 0–3).
+const LYMPHOID = { from: 'marrow', to: 'thymus', text: 'four in five' };
+// The subject of the type views when nothing is selected: the two largest groups, the heaviest group.
 const SUBJECTS = { type: ['neutrophil', 'tcell'], weight: ['macrophage'] };
 const HEADS = [{ after: 'marrow', text: 'Other lymphoid organs · 39%' }, { after: 'thymus', text: 'Tissues · 19%' }];
 
@@ -118,7 +123,10 @@ const gramsText = (G) => (G.grams < 10 ? '4' : sig2(G.grams));
 const one = (v) => (v === 0 ? '' : v.toFixed(1));
 const countText = (G) => `≈ ${sig2(G.total)} billion`;
 const weightText = (G) => `≈ ${gramsText(G)} g`;
-const allText = (G) => `All ${LOWER[G.id]}: ${G.total.toFixed(1)} billion`;
+/** who lives in a place, most numerous first: [{ G, v }] */
+const whoIn = (p) => GROUPS.map((G) => ({ G, v: G.bn[p] })).filter((d) => d.v >= 0.05).sort((a, b) => b.v - a.v);
+const allText = (G) => `All ${LOWER[G.id]}: ${countText(G)}`;
+const placeId = (p) => `place-${PLACES[p].id}`;
 /** the places a group lives in, largest first: [{ p, v }] */
 const whereOf = (G) => G.bn.map((v, p) => ({ p, v })).filter((d) => d.v >= 0.05).sort((a, b) => b.v - a.v);
 
@@ -135,19 +143,47 @@ const shownIn = (u, v) => u.k < (v === 'weight' ? GBY[u.grp].wsq : GBY[u.grp].co
 
 // ------------------------------------------------------------------ tones (rule 20: the entities' own)
 // The subject square takes the cell's deep tone (the nucleus of its glyph, outlined in its membrane
-// line); a context square its pale body and line. Mast cells keep their indigo granules, plasma cells
+// line), with one facet turned from the light, as the kit's tiles have; a context square its pale body and line. Mast cells keep their indigo granules, plasma cells
 // the B-cell tone with a hatch, so neither is told apart by hue alone.
 const ENT = { neutrophil: 'neutrophil', tcell: 'cd8', bcell: 'bCell', macrophage: 'macrophage', mast: 'mast', dc: 'dc', plasma: 'bCell', nk: 'nk' };
+// The NK cell's body is a tint of its own brown, as a T cell's is of its blue: the kit's peach is the macrophage's too.
+const brown = (emph) => { const n = F.quiet(F.CELL.nk.nuc, emph), k = emph === 'subject' ? 1 : 0.8; return { lit: F.mix(F.INK.plate, n.base, 0.5 * k), sh: F.mix(F.INK.plate, n.deep, 0.52 * k) }; };
 function looks(id) {
   if (id === 'other') {
-    return { s: { fill: F.INK.lead, line: F.INK.type2, text: F.INK.type2 }, c: { fill: F.ROLE.none.lit, line: F.ROLE.none.line } };
+    return { s: { fill: F.INK.lead, line: F.INK.type2, facet: F.mix(F.INK.lead, F.INK.type2, 0.55) }, c: { fill: F.ROLE.none.lit, line: F.ROLE.none.line } };
   }
   const S = F.tone(ENT[id], 'subject'), X = F.tone(ENT[id], 'context');
-  if (id === 'mast') return { s: { fill: S.lit, line: S.line, dot: F.ROLE.granM.lit }, c: { fill: X.lit, line: X.line, dot: F.mix(F.ROLE.granM.lit, X.lit, 0.55) } };
-  if (id === 'plasma') return { s: { fill: S.lit, line: S.line, hatch: S.line }, c: { fill: X.lit, line: X.line, hatch: X.line } };
-  return { s: { fill: S.nuc, line: S.line }, c: { fill: X.lit, line: X.line } };
+  if (id === 'mast') return { s: { fill: S.lit, line: S.line, dot: F.ROLE.granM.lit, facet: F.mix(S.lit, S.line, 0.3) }, c: { fill: X.lit, line: X.line, dot: F.mix(F.ROLE.granM.lit, X.lit, 0.55) } };
+  if (id === 'plasma') return { s: { fill: S.lit, line: S.line, hatch: S.line, facet: F.mix(S.lit, S.line, 0.3) }, c: { fill: X.lit, line: X.line, hatch: X.line } };
+  return { s: { fill: S.nuc, line: S.line, facet: F.mix(S.nuc, S.line, 0.5) }, c: { fill: id === 'nk' ? brown('context').lit : X.lit, line: X.line } };
 }
 const LOOK = Object.fromEntries(GROUPS.map((G) => [G.id, looks(G.id)]));
+
+// ------------------------------------------------------------------ the cells themselves
+// A cell's radius, in units of a cell of 1 ng: the cube root of its mean mass (grams / billions = ng).
+const SIZE = Object.fromEntries(GROUPS.map((G) => [G.id, Math.cbrt(G.grams / G.total)]));
+const SCALE_NOTE = 'cells to one scale';
+// 'Other cells' is a mixture, so its cell is a monocyte in the squares' stone and no type's own colour
+const stone = (emph) => { const n = F.ROLE.none, k = emph === 'subject' ? 0 : 0.45; return { lit: F.mix(n.lit, F.INK.plate, k), sh: F.mix(n.sh, F.INK.plate, k), nuc: F.mix(F.INK.lead, n.lit, k), nucSh: F.mix(F.INK.type2, n.lit, 0.3 + k), line: F.mix(F.INK.type2, n.lit, k * 0.6) }; };
+/** One cell of a group, about r in radius (a dendritic cell's arms reach a little past it). */
+function drawCell(p, id, x, y, r, emph) {
+  const o = { x, y, r, emph };
+  switch (id) {
+    case 'neutrophil': return F.neutrophil(p, { ...o, seed: 4 });
+    case 'tcell': return F.killerT(p, { ...o, seed: 3 });
+    case 'bcell': return F.bCell(p, { ...o, seed: 6, bcr: 0 });
+    case 'macrophage': return F.macrophage(p, { ...o, r: r * 0.94, seed: 5 });
+    case 'mast': return F.mastCell(p, { ...o, seed: 7 });
+    case 'dc': return F.dendritic(p, { ...o, r: r * 0.62, seed: 9 });
+    case 'plasma': return F.plasmaCell(p, { ...o, secreting: false, ang: 205 });
+    case 'nk': return F.nkCell(p, { ...o, seed: 5 }).recolor(brown(emph));
+    default: {
+      const c = F.monocyte(p, { ...o, seed: 5 }), t = stone(emph);
+      c.recolor(t).nucleus.grp.querySelectorAll('[stroke]:not([stroke="none"])').forEach((n) => n.setAttribute('stroke', t.line));   // its nucleus's contour too
+      return c;
+    }
+  }
+}
 
 // ------------------------------------------------------------------ layouts
 const LAYOUTS = {
@@ -157,18 +193,19 @@ const LAYOUTS = {
 };
 // m: margin. top: the first row. nameX: right edge of the names. bx: the reference line, where the
 // bars start. sq, gap: a square and the space between squares. k: squares across a bar. rowP, rowT: row
-// pitch in the place view and in the type views. panel: the right column (desktop); slot: the key or the
-// details under the plot (narrower layouts).
+// pitch in the place view and in the type views. cell: the drawn cells' column in the type views, k px to a
+// cell of 1 ng, centred on x (left of the names) or ending at right (at the plate's edge, past the bars). panel:
+// the right column (desktop); bracket: the x of the lymphoid organs' bracket; slot: the key or the details under the plot (narrower layouts).
 const GEO = {
   desktop: { m: 36, headY: 50, headW: 740, headLines: 1, unitLines: 1, top: 98, nameX: 188, bx: 204, sq: 12, gap: 2, k: 2,
-    rowP: 40, rowT: 52, headH: 30, bloodGap: 10, valGap: 10, valueUnder: false, rowFs: 15,
+    rowP: 40, rowT: 52, headH: 30, bloodGap: 10, valGap: 10, valueUnder: false, rowFs: 15, bracket: 776, cell: { k: 14.6, x: 58 },
     panel: { x: 836, w: 280, sep: 800 }, slot: null, where: 4 },
-  tablet: { m: 20, headY: 40, headW: 560, headLines: 1, unitLines: 1, top: 88, nameX: 144, bx: 158, sq: 10, gap: 2, k: 3,
-    rowP: 44, rowT: 54, headH: 28, bloodGap: 8, valGap: 9, valueUnder: false, rowFs: 15,
-    panel: null, slot: { cols: 3, rowH: 30, gap: 30, detailsH: 162 }, where: 3 },
+  tablet: { m: 20, headY: 40, headW: 574, headLines: 1, unitLines: 1, top: 88, nameX: 144, bx: 158, sq: 10, gap: 2, k: 3,
+    rowP: 44, rowT: 54, headH: 28, bloodGap: 8, valGap: 9, valueUnder: false, rowFs: 15, bracket: 524, cell: { k: 14.6, right: 580 },
+    panel: null, slot: { cols: 3, rowH: 40, gap: 30, detailsH: 162 }, where: 3 },
   compact: { m: 14, headY: 32, headW: 300, headLines: 2, unitLines: 2, top: 114, nameX: 108, bx: 120, sq: 8, gap: 2, k: 4,
-    rowP: 46, rowT: 52, headH: 26, bloodGap: 8, valGap: 8, valueUnder: true, rowFs: 14,
-    panel: null, slot: { cols: 2, rowH: 30, gap: 26, detailsH: 245 }, where: 3 },
+    rowP: 46, rowT: 52, headH: 26, bloodGap: 8, valGap: 8, valueUnder: true, rowFs: 14, bracket: 317, cell: { k: 12, right: 315 },
+    panel: null, slot: { cols: 2, rowH: 37, gap: 26, detailsH: 245 }, where: 3 },
 };
 
 const STYLE = `
@@ -180,8 +217,10 @@ const STYLE = `
 [data-figure="${ID}"] svg .cz-leg:focus-visible .cz-leg__band, [data-figure="${ID}"] svg .cz-band.is-focus { stroke: var(--stage-focus); stroke-width: 2px; }
 [data-figure="${ID}"] svg .cz-leg__hit { fill: transparent; }
 [data-figure="${ID}"] svg .cz-l-typeVals text, [data-figure="${ID}"] svg .cz-l-weightVals text, [data-figure="${ID}"] svg .cz-l-place text { pointer-events: none; }
+[data-figure="${ID}"] svg .cz-cell, [data-figure="${ID}"] svg .cz-bracket { pointer-events: none; }
+[data-figure="${ID}"] svg .cz-bracket path { fill: none; stroke: ${F.INK.type2}; stroke-width: 1.4px; stroke-linecap: round; stroke-linejoin: round; }
 [data-figure="${ID}"] svg .cz-ring { fill: none; stroke: ${F.INK.type}; stroke-width: 2px; pointer-events: none; }
-[data-figure="${ID}"] .cz-numbers { flex-basis: 100%; font-family: var(--font-ui); }
+[data-figure="${ID}"] .cz-numbers { flex-basis: 100%; min-width: 0; font-family: var(--font-ui); }
 [data-figure="${ID}"] .cz-numbers > summary { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px; border: 1px solid var(--rule-strong, var(--line)); border-radius: 999px;
   font-size: 14px; font-weight: 500; color: var(--fg-2); cursor: pointer; list-style: none; }
 [data-figure="${ID}"] .cz-numbers > summary::-webkit-details-marker { display: none; }
@@ -213,13 +252,14 @@ export default async function mount(fig, ctx) {
   let view = 'place';
   let G = GEO.desktop;
   let E = null;            // everything drawn for the current layout (refilled by draw)
-  let pin = null;          // the selection a click, tap or key made: { type, place? }
-  let hover = null;        // a mouse preview: { type, place? }
+  let pin = null;          // the selection a click, tap or key made: { type }, { place }, or a square's { type, place }
+  let hover = null;        // a mouse preview: the same
   let hot = -1;            // the square a selection came from (ringed)
   let tl = null;           // the running view change
   let seg = null;
-  let focusType = null;    // the name that holds the keyboard stop
+  let focusId = null;      // the name that holds the keyboard stop
   let hoverSq = -1;        // the square a mouse preview came from
+  let idle = null;         // the rows' cells still to be drawn
 
   // The place view's details on narrow layouts: the foundation's card under the stage.
   const card = ctx.ui.infoCard({ placement: 'below', empty: null, closable: true });
@@ -252,28 +292,48 @@ export default async function mount(fig, ctx) {
     const lk = LOOK[id][which];
     const h = s / 2;
     let fill = lk.fill;
-    if (lk.dot || lk.hatch) {
+    if (lk.dot || lk.hatch || lk.facet) {
       const pid = defId(p, 'cz-pat', `${id}-${which}-${s}`);
       if (!E.defs.querySelector(`#${CSS.escape(pid)}`)) {
         const pat = F.el('pattern', { id: pid, patternUnits: 'userSpaceOnUse', x: -h, y: -h, width: s, height: s }, E.defs);
         F.el('rect', { width: s, height: s, style: { fill: lk.fill } }, pat);
+        if (lk.facet) { const e = 0.5 + s * 0.15; F.el('path', { d: `M${s},0V${s}H0V${F.fx(s - e)}H${F.fx(s - e)}V0Z`, style: { fill: lk.facet } }, pat); }
         if (lk.dot) {
           const r = Math.max(0.9, s * 0.11);
           for (const [a, b] of [[0.32, 0.32], [0.68, 0.68], [0.7, 0.3], [0.3, 0.7]]) F.el('circle', { cx: s * a, cy: s * b, r, style: { fill: lk.dot } }, pat);
-        } else {
+        } else if (lk.hatch) {
           const w = Math.max(1, s * 0.12);
           for (const o of [-0.5, 0, 0.5, 1]) F.el('line', { x1: s * o, y1: s, x2: s * (o + 1), y2: 0, style: { stroke: lk.hatch, strokeWidth: `${w}px` } }, pat);
         }
       }
       fill = `url(#${pid})`;
     }
-    return F.el('rect', { x: -h + 0.5, y: -h + 0.5, width: s - 1, height: s - 1, style: { fill, stroke: lk.line, strokeWidth: '1px' } }, p);
+    return F.el('rect', { x: -h + 0.5, y: -h + 0.5, width: s - 1, height: s - 1, rx: s * 0.13, style: { fill, stroke: lk.line, strokeWidth: '1px' } }, p);
   }
-  // A key swatch: the subject's look, at the bar's square size.
+  // A key swatch, at the bar's square size and in both strengths: it pales with the squares it stands for.
   function swatch(p, id, x, y, s) {
     const g = F.g(p, { transform: `translate(${F.fx(x + s / 2)} ${F.fx(y)})` });
-    squareLook(g, id, 's', s);
-    return g;
+    squareLook(g, id, 'c', s);
+    return squareLook(g, id, 's', s);
+  }
+
+  // A cell in both strengths, the subject's over the context's, so that emphasis fades as the squares' does. The
+  // context one is drawn when it is first wanted (under()).
+  function portrait(p, id, x, y, r, slot) {
+    const g = F.g(p, { class: 'cz-cell' }), s = F.g(g);
+    drawCell(s, id, x, y, r, 'subject');
+    let c = null;
+    slot[id] = { s, under() { if (!c) { c = F.g(g); g.insertBefore(c, s); drawCell(c, id, x, y, r, 'context'); } } };
+  }
+  // The rows' cells, not seen in the first view, are drawn in the browser's idle time, or at once when a type view opens.
+  function drawRowCell() {
+    const id = E.due.shift();
+    if (!id) return true;
+    const r = G.cell.k * SIZE[id];
+    portrait(E.layers.names, id, G.cell.x ?? G.cell.right - r, E.T.y[id] + G.rowT / 2, r, E.cells.row);
+    E.cells.row[id].under();
+    E.cells.row[id].s.style.opacity = 0;
+    return false;
   }
 
   // Square centres per view: bars k squares across, filled column by column from the reference line.
@@ -305,10 +365,11 @@ export default async function mount(fig, ctx) {
     card.el.style.display = narrow ? '' : 'none';
     if (!narrow) card.hide();
     if (tl) { tl.kill(); tl = null; }
+    idle?.cancel();
     const ck = chartRoot(root, { plate: true });
     ck.style.setProperty('--ck-row-fs', `${G.rowFs}px`);
     const P = placeRows(), T = typeRows();
-    E = { root, ck, P, T, defs: F.el('defs', {}, ck), layers: {}, sq: [], handles: [], bands: {}, emph: new Array(UNITS.length).fill(-1) };
+    E = { root, ck, P, T, defs: F.el('defs', {}, ck), layers: {}, sq: [], cells: { row: {}, key: {} }, due: GROUPS.map((Gr) => Gr.id), handles: [], bands: {}, swatches: {}, emph: new Array(UNITS.length).fill(-1) };
     const tg = computeTargets(P, T);
     E.pos = tg.pos; E.ends = tg.ends;
 
@@ -326,13 +387,15 @@ export default async function mount(fig, ctx) {
       const y = P.y.blood;
       F.el('rect', { x: bandX0, y, width: bandX1 - bandX0, height: G.rowP, 'data-fk-ground': '', style: { fill: C.band } }, backPlace);
     }
-    for (const Gr of GROUPS) {
-      const b = F.el('rect', { class: 'cz-band', x: bandX0, y: T.y[Gr.id], width: bandX1 - bandX0, height: G.rowT, 'data-fk-ground': '', 'data-group': Gr.id }, backType);
-      E.bands[Gr.id] = b;
-      ctx.on(b, 'pointerenter', (e) => { if (e.pointerType === 'mouse' && view !== 'place') setHover({ type: Gr.id }); });
+    // each row whole is a target: it picks its place, or its cell type
+    const rowBand = (p, id, y, height, sel) => {
+      const b = (E.bands[id] = F.el('rect', { class: 'cz-band', x: bandX0, y, width: bandX1 - bandX0, height, 'data-fk-ground': '', 'data-row': id }, p));
+      ctx.on(b, 'pointerenter', (e) => { if (e.pointerType === 'mouse') setHover(sel); });
       ctx.on(b, 'pointerleave', (e) => { if (e.pointerType === 'mouse') setHover(null); });
-      ctx.on(b, 'click', () => { if (view !== 'place') togglePin({ type: Gr.id }); });
-    }
+      ctx.on(b, 'click', () => togglePin(sel));
+    };
+    PLACES.forEach((Pl, k) => rowBand(backPlace, placeId(k), P.y[Pl.id], G.rowP, { place: k }));
+    for (const Gr of GROUPS) rowBand(backType, Gr.id, T.y[Gr.id], G.rowT, { type: Gr.id });
 
     // the reference line each bar grows from: one per group of rows
     const rule = (p, y0, y1) => F.el('line', { class: 'ck-axis', x1: G.bx - 6, x2: G.bx - 6, y1: y0 + 4, y2: y1 - 4 }, p);
@@ -348,7 +411,7 @@ export default async function mount(fig, ctx) {
       const s = squareLook(g, u.grp, 's', G.sq);
       E.sq.push({ g, c, s });
     });
-    E.ring = F.el('rect', { class: 'cz-ring', x: -G.sq / 2 - 2, y: -G.sq / 2 - 2, width: G.sq + 4, height: G.sq + 4, visibility: 'hidden' }, ck);
+    E.ring = F.el('rect', { class: 'cz-ring', x: -G.sq / 2 - 2, y: -G.sq / 2 - 2, width: G.sq + 4, height: G.sq + 4, rx: 2.5, visibility: 'hidden' }, ck);
 
     // front: names, values, group heads
     const fPlace = layer('place');
@@ -366,11 +429,21 @@ export default async function mount(fig, ctx) {
       if (G.valueUnder) return F.text(p, G.nameX, cy + 14, str, `ck-val${strong ? ' is-strong' : ''}`, { anchor: 'end' });
       return F.text(p, end + G.valGap, cy + 4.5, str, `ck-val${strong ? ' is-strong' : ''}`);
     };
-    for (const Pl of PLACES) {
-      nameAt(fPlace, P.y[Pl.id], G.rowP, Pl.name);
+    for (const [k, Pl] of PLACES.entries()) {
+      const hd = F.g(fPlace, { class: 'cz-leg', role: 'button', tabindex: -1, 'aria-pressed': 'false', 'data-place': Pl.id,
+        'aria-label': `${Pl.name}: about ${sig2(PLACE_TOTALS[k])} billion immune cells, ${Pl.share}% of them all. Highlight` });
+      F.el('rect', { class: 'cz-leg__hit', x: bandX0, y: P.y[Pl.id], width: G.bx - 12 - bandX0, height: G.rowP }, hd);
+      nameAt(hd, P.y[Pl.id], G.rowP, Pl.name);
+      wireHandle(hd, placeId(k), 'place', { place: k });
       valueAt(fPlace, P.y[Pl.id], G.rowP, E.ends.place[Pl.id], Pl.id === 'blood' ? 'only ~2%' : `${Pl.share}%`, Pl.id === 'blood');
     }
     for (const h of P.heads) F.caps(fPlace, G.m, h.y + G.headH / 2 + 4, h.text);
+    {
+      // the finding, on the rows it adds up
+      const b = F.g(fPlace, { class: 'cz-bracket' }), y0 = P.y[LYMPHOID.from] + 6, y1 = P.y[LYMPHOID.to] + G.rowP - 6, x = G.bracket;
+      F.el('path', { d: `M${x - 6},${y0}H${x}V${y1}H${x - 6}` }, b);
+      F.text(b, x - 11, P.y[G.valueUnder ? 'spleen' : 'nodes'] + G.rowP / 2 + 5, LYMPHOID.text, 'fk-name', { anchor: 'end', fill: F.INK.type });
+    }
 
     for (const Gr of GROUPS) {
       const y = T.y[Gr.id];
@@ -378,10 +451,12 @@ export default async function mount(fig, ctx) {
         'aria-label': `${Gr.name}: ${countText(Gr)} cells, ${weightText(Gr)}. Highlight` });
       F.el('rect', { class: 'cz-leg__hit', x: bandX0, y, width: G.bx - 12 - bandX0, height: G.rowT }, hd);
       nameAt(hd, y, G.rowT, Gr.name);
-      wireHandle(hd, Gr.id, 'row');
+      wireHandle(hd, Gr.id, 'row', { type: Gr.id });
       valueAt(fType, y, G.rowT, E.ends.type[Gr.id], countText(Gr));
       valueAt(fWeight, y, G.rowT, E.ends.weight[Gr.id], weightText(Gr));
     }
+    if (G.cell.x != null) F.note(fNames, G.m, T.bottom + 13, SCALE_NOTE);
+    else F.note(fNames, G.cell.right, G.top - 6, SCALE_NOTE, { anchor: 'end' });
     // NK cells weigh ~4 g: less than one 10 g square, drawn as a partial square
     {
       const y = T.y.nk + G.rowT / 2;
@@ -389,8 +464,8 @@ export default async function mount(fig, ctx) {
       const part = (which) => {
         const lk = LOOK.nk[which], h = G.sq / 2, f = 0.38;
         const pgw = F.g(pg);
-        F.el('rect', { x: -h + 0.5, y: -h + 0.5 + (G.sq - 1) * (1 - f), width: G.sq - 1, height: (G.sq - 1) * f, style: { fill: lk.fill } }, pgw);
-        F.el('rect', { x: -h + 0.5, y: -h + 0.5, width: G.sq - 1, height: G.sq - 1, style: { fill: 'none', stroke: lk.line, strokeWidth: '1px' } }, pgw);
+        F.el('rect', { x: -h + 0.5, y: -h + 0.5 + (G.sq - 1) * (1 - f), width: G.sq - 1, height: (G.sq - 1) * f, rx: 1, style: { fill: lk.fill } }, pgw);
+        F.el('rect', { x: -h + 0.5, y: -h + 0.5, width: G.sq - 1, height: G.sq - 1, rx: G.sq * 0.13, style: { fill: 'none', stroke: lk.line, strokeWidth: '1px' } }, pgw);
         return pgw;
       };
       E.partial = { c: part('c'), s: part('s'), g: pg };
@@ -411,7 +486,7 @@ export default async function mount(fig, ctx) {
       E.keyBottom = drawKey(fKey, x, G.top + 12, w, 1);
       E.detailY = { place: E.keyBottom + 34, type: G.top + 12, weight: G.top + 12 };
       E.detailW = w; E.detailX = x;
-      footY = Math.max(P.bottom, T.bottom) + 34;
+      footY = Math.max(P.bottom, T.bottom) + 38;
     } else {
       const S = G.slot;
       const ky = P.bottom + S.gap;
@@ -424,27 +499,32 @@ export default async function mount(fig, ctx) {
     E.footBottom = src.bottom;
     if (src.bottom + 24 > L.h) console.warn(`[${ID}] ${L.name}: the foot ends at ${src.bottom}, the plate at ${L.h}`);
 
-    // pointer on the squares: a mouse hover previews its type (and place), a click or tap pins it
-    ctx.on(sqL, 'pointerover', (e) => { if (e.pointerType !== 'mouse') return; const i = unitAt(e.target); if (i >= 0) setHover(squareSel(i), i); });
+    // pointer on the squares: a mouse hover previews its type (and place), a click pins it; on the phone the
+    // squares are too small to hit, and under a finger anywhere, so there a tap takes the row
+    const byRow = (e) => G.valueUnder || e.pointerType === 'touch';
+    ctx.on(sqL, 'pointerover', (e) => { if (e.pointerType !== 'mouse') return; const i = unitAt(e.target); if (i >= 0) { if (byRow(e)) setHover(rowSel(i)); else setHover(squareSel(i), i); } });
     ctx.on(sqL, 'pointerout', (e) => { if (e.pointerType !== 'mouse') return; if (unitAt(e.relatedTarget) < 0) setHover(null); });
-    ctx.on(sqL, 'click', (e) => { const i = unitAt(e.target); if (i >= 0) togglePin(squareSel(i), i); });
+    ctx.on(sqL, 'click', (e) => { const i = unitAt(e.target); if (i >= 0) { if (byRow(e)) togglePin(rowSel(i)); else togglePin(squareSel(i), i); } });
 
     applyView(true);
+    idle = F.later(drawRowCell);
   }
 
   function drawUnit() {
     const g = E.unitG;
     g.replaceChildren();
     const s = 11, y = E.unitY;
-    F.el('rect', { x: G.m + 0.5, y: y - s + 1.5, width: s - 1, height: s - 1, style: { fill: 'none', stroke: F.INK.type2, strokeWidth: '1px' } }, g);
+    F.el('rect', { x: G.m + 0.5, y: y - s + 1.5, width: s - 1, height: s - 1, rx: s * 0.13, style: { fill: 'none', stroke: F.INK.type2, strokeWidth: '1px' } }, g);
     const [a, b] = UNIT[view];
     if (G.unitLines > 1) F.lines(g, G.m + s + 7, y, [a, b], 'ck-unit', { lh: 16 });
     else F.text(g, G.m + s + 7, y, `${a} · ${b}`, 'ck-unit');
   }
 
-  // The key: one name per cell type with its subject swatch; each is a highlight control.
+  // The key: one name per cell type with its subject swatch and its cell (here all of one size: which cell is which,
+  // not how large); each is a highlight control.
   function drawKey(p, x, y, w, cols) {
     F.caps(p, x, y, 'Cell types');
+    if (G.slot) F.text(p, x + w, y, 'Tap one, or a row, for its numbers', 'fk-gloss', { anchor: 'end', fill: F.INK.type2 });
     const rh = G.slot ? G.slot.rowH : 26;
     const colW = w / cols;
     const per = Math.ceil(GROUPS.length / cols);
@@ -454,24 +534,26 @@ export default async function mount(fig, ctx) {
       const cx = x + Math.floor(i / per) * colW, cy = y + 10 + (i % per) * rh;
       const hd = F.g(p, { class: 'cz-leg', role: 'button', tabindex: -1, 'aria-pressed': 'false', 'data-group': Gr.id, 'aria-label': `Highlight ${LOWER[Gr.id]}` });
       F.el('rect', { class: 'cz-leg__band', x: cx - 6, y: cy, width: colW - 4, height: rh, 'data-fk-ground': '' }, hd);
-      swatch(hd, Gr.id, cx, cy + rh / 2, s);
-      F.text(hd, cx + s + 9, cy + rh / 2 + 4.5, Gr.name, 'fk-gloss', { fill: F.INK.type });
-      wireHandle(hd, Gr.id, 'key');
+      E.swatches[Gr.id] = swatch(hd, Gr.id, cx, cy + rh / 2, s);
+      portrait(hd, Gr.id, cx + s + 20, cy + rh / 2, 10.5, E.cells.key);
+      F.text(hd, cx + s + 38, cy + rh / 2 + 4.5, Gr.name, 'fk-gloss', { fill: F.INK.type });
+      wireHandle(hd, Gr.id, 'key', { type: Gr.id });
       bottom = Math.max(bottom, cy + rh);
     });
     return bottom;
   }
 
-  function wireHandle(hd, id, kind) {
-    E.handles.push({ el: hd, id, kind });
-    ctx.on(hd, 'click', () => togglePin({ type: id }));
-    ctx.on(hd, 'pointerenter', (e) => { if (e.pointerType === 'mouse') setHover({ type: id }); });
+  /** A name as a control: kind 'place' or 'key' (the place view), 'row' (the type views); sel: what it picks. */
+  function wireHandle(hd, id, kind, sel) {
+    E.handles.push({ el: hd, id, kind, sel });
+    ctx.on(hd, 'click', () => togglePin(sel));
+    ctx.on(hd, 'pointerenter', (e) => { if (e.pointerType === 'mouse') setHover(sel); });
     ctx.on(hd, 'pointerleave', (e) => { if (e.pointerType === 'mouse') setHover(null); });
     ctx.on(hd, 'focus', () => {
-      focusType = id;
+      focusId = id;
       let kb = true;
       try { kb = hd.matches(':focus-visible'); } catch { /* older engines: show the ring */ }
-      E.bands[id]?.classList.toggle('is-focus', kind === 'row' && kb);
+      E.bands[id]?.classList.toggle('is-focus', kind !== 'key' && kb);
     });
     ctx.on(hd, 'blur', () => { E.bands[id]?.classList.remove('is-focus'); });
     ctx.on(hd, 'keydown', (e) => {
@@ -482,19 +564,19 @@ export default async function mount(fig, ctx) {
       else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') j = Math.max(0, i - 1);
       else if (e.key === 'Home') j = 0;
       else if (e.key === 'End') j = list.length - 1;
-      else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); togglePin({ type: id }); return; }
+      else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); togglePin(sel); return; }
       else if (e.key === 'Escape') { if (pin) { e.preventDefault(); setPin(null); } return; }
       if (j == null) return;
       e.preventDefault();
-      focusType = list[j].id;
+      focusId = list[j].id;
       syncTabStops();
       list[j].el.focus();
     });
   }
-  const activeHandles = () => E.handles.filter((h) => (view === 'place' ? h.kind === 'key' : h.kind === 'row'));
+  const activeHandles = () => E.handles.filter((h) => (view === 'place' ? h.kind !== 'row' : h.kind === 'row'));
   function syncTabStops() {
     const list = activeHandles();
-    const cur = list.find((h) => h.id === focusType) || list.find((h) => h.id === pin?.type) || list[0];
+    const cur = list.find((h) => h.id === focusId) || list.find((h) => pin && same(h.sel, pin)) || list[0];
     for (const h of E.handles) h.el.setAttribute('tabindex', h === cur ? 0 : -1);
   }
 
@@ -505,6 +587,7 @@ export default async function mount(fig, ctx) {
     return i >= 0 && shownIn(UNITS[i], view) ? i : -1;
   };
   const squareSel = (i) => ({ type: UNITS[i].grp, place: view === 'weight' ? null : placeOfUnit(UNITS[i]) });
+  const rowSel = (i) => (view === 'place' ? { place: placeOfUnit(UNITS[i]) } : { type: UNITS[i].grp });
 
   // ---------------------------------------------------------------- selection
   const same = (a, b) => (a?.type ?? null) === (b?.type ?? null) && (a?.place ?? null) === (b?.place ?? null);
@@ -515,7 +598,10 @@ export default async function mount(fig, ctx) {
     pin = sel;
     hot = sel ? square : -1;
     hover = null;
-    if (sel) {
+    if (sel && !sel.type) {
+      const Pl = PLACES[sel.place];
+      ctx.announce(`${Pl.name}: about ${sig2(PLACE_TOTALS[sel.place])} billion immune cells, ${Pl.share}% of them all.`);
+    } else if (sel) {
       const Gr = GBY[sel.type];
       ctx.announce(sel.place != null && view !== 'weight'
         ? `${Gr.name} ${PLACES[sel.place].in}: about ${sig2(Gr.bn[sel.place])} billion`
@@ -532,8 +618,9 @@ export default async function mount(fig, ctx) {
 
   function subjectTest() {
     const sel = current();
-    if (sel) return (i) => UNITS[i].grp === sel.type;
-    if (view === 'place') return (i) => { const p = placeOfUnit(UNITS[i]); return p != null && p <= LYMPHOID; };
+    if (sel?.type) return (i) => UNITS[i].grp === sel.type;
+    if (sel) return (i) => placeOfUnit(UNITS[i]) === sel.place;
+    if (view === 'place') return () => true;
     return (i) => SUBJECTS[view].includes(UNITS[i].grp);
   }
 
@@ -547,8 +634,12 @@ export default async function mount(fig, ctx) {
       E.emph[i] = t;
       (t ? on : off).push(q.s);
     });
-    const sel = current();
-    const nk = sel ? sel.type === 'nk' : false;
+    // the drawn cells and the key's swatches follow their squares: all in full until a type is picked
+    const sel = current(), type = sel?.type;
+    for (const [id, c] of Object.entries(E.cells.key)) { if (type) c.under(); (!type || type === id ? on : off).push(c.s, E.swatches[id]); }
+    if (view !== 'place') while (!drawRowCell());
+    for (const [id, c] of Object.entries(E.cells.row)) ((type ? type === id : view !== 'place' && SUBJECTS[view].includes(id)) ? on : off).push(c.s);
+    const nk = type === 'nk';
     if (dur) {
       if (on.length) gsap.to(on, { opacity: 1, duration: dur, ease: 'none', overwrite: 'auto' });
       if (off.length) gsap.to(off, { opacity: 0, duration: dur, ease: 'none', overwrite: 'auto' });
@@ -564,11 +655,11 @@ export default async function mount(fig, ctx) {
     const sel = current();
     applyEmphasis(instant);
     for (const h of E.handles) {
-      const on = !!sel && h.id === sel.type;
-      h.el.classList.toggle('is-on', on && h.kind === 'key');
-      h.el.setAttribute('aria-pressed', String(!!pin && pin.type === h.id));
+      h.el.classList.toggle('is-on', h.kind === 'key' && sel?.type === h.id);
+      h.el.setAttribute('aria-pressed', String(!!pin && (h.sel.type ? pin.type === h.id : same(pin, h.sel))));
     }
-    for (const [id, b] of Object.entries(E.bands)) b.classList.toggle('is-on', !!sel && sel.type === id && view !== 'place');
+    const lit = !sel ? null : sel.type ? (view !== 'place' ? sel.type : null) : placeId(sel.place);
+    for (const [id, b] of Object.entries(E.bands)) b.classList.toggle('is-on', id === lit);
     const sq = hover ? hoverSq : hot;
     if (sel && sq >= 0 && E.pos[view][sq]) {
       const p = E.pos[view][sq];
@@ -588,7 +679,6 @@ export default async function mount(fig, ctx) {
     // narrow layouts: the place view's details go to the card under the stage (pinned only)
     if (!G.panel && view === 'place') {
       if (pin) showCard(pin); else card.hide();
-      textBlock(g, { x, y: E.keyBottom + 30, w, text: 'Tap a cell type or a square to see its numbers.', className: 'ck-unit', lh: 17 });
       return;
     }
     card.hide();
@@ -600,14 +690,15 @@ export default async function mount(fig, ctx) {
     if (sel) {
       // under the desktop key (place view) there is room for less
       const where = G.panel && view === 'place' ? 3 : G.where;
-      if (sel.place != null && view !== 'weight') {
+      if (!sel.type) end = placeBlock(g, x, y, w, sel.place, 4);
+      else if (sel.place != null && view !== 'weight') {
         if (two) end = Math.max(squareBlock(g, x, y, half, sel, 0, false), typeBrief(g, x2, y, half, sel.type, G.where, false));
         // the phone keeps a square's details to the height of a type's: two places, not three
         else end = squareBlock(g, x, y, w, sel, G.panel ? (view === 'place' ? 0 : G.where) : G.where - 1);
       } else if (two) end = Math.max(typeBlock(g, x, y, half, sel.type, 0), whereList(g, x2, y + 4, half, sel.type, G.where + 1));
       else end = typeBlock(g, x, y, w, sel.type, where);
     } else if (view === 'place') {
-      textBlock(g, { x, y: y + 4, w, text: 'Hover over or tap a cell type or a square to see its numbers.', className: 'ck-unit', lh: 17 });
+      textBlock(g, { x, y: y + 4, w, text: 'Hover over or tap a row, a square or a cell type to see its numbers.', className: 'ck-unit', lh: 17 });
       return;
     } else if (view === 'type') {
       if (two) end = Math.max(...SUBJECTS.type.map((id, k) => typeBrief(g, k ? x2 : x, y, half, id, 3, true)));
@@ -615,6 +706,12 @@ export default async function mount(fig, ctx) {
     } else if (two) end = Math.max(typeBlock(g, x, y, half, 'macrophage', 0), whereList(g, x2, y + 4, half, 'macrophage', G.where + 1));
     else end = typeBlock(g, x, y, w, 'macrophage', G.where);
     F.text(g, x, end + 26, CITE, 'fk-gloss', { fill: F.INK.type3 });
+  }
+  // The cell beside its name, at the key's size, where no row of the plot shows it (the place view). → the name's x
+  function headCell(g, x, y, id) {
+    if (view !== 'place') return x;
+    drawCell(F.g(g, { 'data-fk-ids': `${ID}-cell-${id}` }), id, x + 11, y - 1.5, 10.5, 'subject');
+    return x + 30;
   }
   function aboutRow(g, x, y, big, unit, sub) {
     F.caps(g, x, y, 'About');
@@ -626,22 +723,28 @@ export default async function mount(fig, ctx) {
     if (sub) F.text(g, x + bw + 10, y + 40, sub, 'fk-gloss', { fill: F.INK.type2 });
     return y + 40;
   }
-  // where a group lives: its largest places, in billions of cells (caps head, then rows)
-  function whereList(g, x, y, w, id, n, head = true) {
-    if (!n) return y;
-    let yy = y;
-    if (head) { F.caps(g, x, yy, 'Where, in billions of cells'); yy += 20; }
+  // a short table, in billions of cells: a caps head, then [name, value] rows
+  function shortList(g, x, y, w, head, items) {
+    F.caps(g, x, y, head);
     const vx = x + Math.min(w, 220);
-    whereOf(GBY[id]).slice(0, n).forEach((d) => {
-      F.text(g, x, yy, PLACES[d.p].name, 'fk-gloss', { fill: F.INK.type });
-      F.text(g, vx, yy, sig2(d.v), 'ck-val', { anchor: 'end' });
-      yy += 18;
+    items.forEach(([name, v], i) => {
+      F.text(g, x, y + 20 + i * 18, name, 'fk-gloss', { fill: F.INK.type });
+      F.text(g, vx, y + 20 + i * 18, sig2(v), 'ck-val', { anchor: 'end' });
     });
-    return yy - 18;
+    return y + 2 + items.length * 18;
+  }
+  // where a group lives: its largest places
+  const whereList = (g, x, y, w, id, n) => (n ? shortList(g, x, y, w, 'Where, in billions of cells', whereOf(GBY[id]).slice(0, n).map((d) => [PLACES[d.p].name, d.v])) : y);
+  // a place: how many of the immune cells are there, and which
+  function placeBlock(g, x, y, w, p, n) {
+    const Pl = PLACES[p];
+    F.text(g, x, y + 4, Pl.name, 'fk-head');
+    const yy = aboutRow(g, x, y + 36, sig2(PLACE_TOTALS[p]), 'billion cells', `${Pl.share}% of all immune cells`);
+    return shortList(g, x, yy + 30, w, 'Which cells, in billions', whoIn(p).slice(0, n).map((d) => [d.G.name, d.v]));
   }
   function typeBlock(g, x, y, w, id, where) {
     const Gr = GBY[id];
-    F.text(g, x, y + 4, Gr.name, 'fk-head');
+    F.text(g, headCell(g, x, y, id), y + 4, Gr.name, 'fk-head');
     let yy = textBlock(g, { x, y: y + 26, w, text: Gr.desc, className: 'fk-gloss', fill: F.INK.type2, lh: 17 }).bottom + 32;
     yy = view === 'weight'
       ? aboutRow(g, x, yy, gramsText(Gr), 'grams', `${sig2(Gr.total)} billion cells`)
@@ -650,9 +753,9 @@ export default async function mount(fig, ctx) {
   }
   function squareBlock(g, x, y, w, sel, where, desc = true) {
     const Gr = GBY[sel.type], Pl = PLACES[sel.place];
-    const t = textBlock(g, { x, y: y + 4, w, text: `${Gr.name} ${Pl.in}`, className: 'fk-head', lh: 21 });
+    const hx = headCell(g, x, y, sel.type), t = textBlock(g, { x: hx, y: y + 4, w: w - (hx - x), text: `${Gr.name} ${Pl.in}`, className: 'fk-head', lh: 21 });
     let yy = aboutRow(g, x, t.bottom + 30, sig2(Gr.bn[sel.place]), 'billion cells', null);
-    const all = view === 'place' ? `All immune cells ${Pl.in}: ${PLACE_TOTALS[sel.place].toFixed(1)} billion` : allText(Gr);
+    const all = view === 'place' ? `All immune cells ${Pl.in}: ≈ ${sig2(PLACE_TOTALS[sel.place])} billion` : allText(Gr);
     yy = textBlock(g, { x, y: yy + 26, w, text: all, className: 'fk-gloss', fill: F.INK.type2, lh: 17 }).bottom;
     if (desc) yy = textBlock(g, { x, y: yy + 22, w, text: `${Gr.name}: ${Gr.desc}`, className: 'fk-gloss', fill: F.INK.type2, lh: 17 }).bottom;
     return where ? whereList(g, x, yy + 30, w, sel.type, where) : yy;
@@ -666,6 +769,18 @@ export default async function mount(fig, ctx) {
     return whereList(g, x, d.bottom + 30, w, id, where);
   }
   function showCard(sel) {
+    if (!sel.type) {
+      const Pl = PLACES[sel.place], who = whoIn(sel.place).slice(0, 4).map((d) => `${d.G.name} ${sig2(d.v)}`).join(', ');
+      card.show({
+        title: Pl.name,
+        body: [
+          `<p class="ck-info__line">About ${sig2(PLACE_TOTALS[sel.place])} billion cells, ${Pl.share}% of all immune cells</p>`,
+          `<p class="ck-info__line"><span class="k">Which cells, in billions:</span> ${who}</p>`,
+          `<p class="ck-info__src">${CITE}</p>`,
+        ].join(''),
+      });
+      return;
+    }
     const Gr = GBY[sel.type];
     if (sel.place != null) {
       const Pl = PLACES[sel.place];
@@ -673,7 +788,7 @@ export default async function mount(fig, ctx) {
         title: `${Gr.name} ${Pl.in}`,
         body: [
           `<p class="ck-info__line">About ${sig2(Gr.bn[sel.place])} billion cells</p>`,
-          `<p class="ck-info__line"><span class="k">All immune cells ${Pl.in}:</span> ${PLACE_TOTALS[sel.place].toFixed(1)} billion</p>`,
+          `<p class="ck-info__line"><span class="k">All immune cells ${Pl.in}:</span> about ${sig2(PLACE_TOTALS[sel.place])} billion</p>`,
           `<p class="ck-info__note">${Gr.name}: ${Gr.desc}</p>`,
           `<p class="ck-info__src">${CITE}</p>`,
         ].join(''),
@@ -716,7 +831,7 @@ export default async function mount(fig, ctx) {
     syncCaption();
     ctx.announce(`${VIEWS.find((x) => x.value === v).label}. ${ctx.steps[VIEWS.findIndex((x) => x.value === v)]?.text || ''}`);
     hover = null; hoverSq = -1;
-    if (pin) { pin = { type: pin.type }; hot = -1; }
+    if (pin) { pin = pin.type ? { type: pin.type } : null; hot = -1; }
     E.head.set(FINDINGS[v]);
     drawUnit();
     if (ctx.reducedMotion || !ctx.visible) { applyView(true); return; }
@@ -757,7 +872,7 @@ export default async function mount(fig, ctx) {
   await F.focusStage(ctx, {
     layouts: LAYOUTS,
     draw,
-    svg: { interactive: true, label: 'Unit chart of the body’s immune cells, about 1.8 trillion in an adult man, each square 10 billion cells, as bars by place, by cell type or by weight. Tab to the cell-type names, use the arrow keys to move and Enter to highlight one.' },
+    svg: { interactive: true, label: 'Unit chart of the body’s immune cells, about 1.8 trillion in an adult man, each square 10 billion cells, as bars by place, by cell type or by weight. Tab to the names of the places and cell types, use the arrow keys to move and Enter to highlight one.' },
   });
   // a tap or click on the plate away from the marks clears the selection; Escape too
   ctx.on(E.root.closest?.('svg') || E.root, 'click', (e) => {
@@ -775,5 +890,5 @@ export default async function mount(fig, ctx) {
 <tr class="is-total"><th scope="row">Total</th>${PLACE_TOTALS.map((v) => `<td>${v.toFixed(1)}</td>`).join('')}<td>1,838.0</td></tr></tbody></table></div>`;
   ctx.controls.append(numbers);
 
-  return { destroy() { tl?.kill(); card.hide(); } };
+  return { destroy() { tl?.kill(); idle?.cancel(); card.hide(); } };
 }

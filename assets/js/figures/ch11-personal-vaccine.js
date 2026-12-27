@@ -1,35 +1,28 @@
 // ch11-personal-vaccine · Figure 11.3 "Design a personal vaccine", on the Focus kit (assets/js/focus/).
 //
-// Four-step interactive design game on one cream plate pairing tumor biology (left / top: family
-// tree over a 60-cell tumor of Branch B and Branch C) with the vaccine design bench (right / below:
-// up to six HLA class I grooves, physical peptide-groove fit pair, eight ranked candidate rows,
-// single-stranded mRNA coding segments, dendritic-cell priming flow, and 1-in-3 vs 1-in-9 real
-// trial comparison).
+// Four-step interactive design game on one plate. On the left (above, on narrow stages) the tumor: its family
+// tree, and the 60 cells of its two branches packed as tissue. On the right (below) the vaccine bench: the
+// patient's six HLA class I grooves from above, a peptide that seats and one that does not, eight ranked
+// candidates, the mRNA strand with up to four coding stretches, the priming flow, and the game's hit rate
+// beside a real trial's.
 //
-// Shared parts copied with kit-grammar source comments (kit requests):
-//   - hueShiftL, shiftTone, BR, cancerTone, hatchMark, cloneCell  <- ch06-clonal-evolution.js
-//   - grooveMini (extended with alpha-helix rims & beta floor)     <- ch06-typo-to-target.js
-//   - LNP_TONE, lipidParticle                                      <- ch11-hero.js
-// Local parts in Focus kit grammar:
-//   - dividingCloneCell, apoptoticCloneCell, branchSwatch, pocketFitChip, mrnaStrand,
-//     fitMeter, tumorFootprint, numBadge
+// Cells, grooves, the lipid particle and the marks are the kit's. A branch is a kit subclone: B is clone 1
+// (rose, striped), C clone 2 (violet, dotted), the trunk clone 0. Local parts: the packing of the 60 cells and
+// what each step draws on it, the tree's limbs, the mRNA's coding stretches, the fit meter, the numbered discs.
 //
-// Captions live in content/drafts/11-vaccines.md (ctx.steps). Real clinical status string is
-// imported verbatim from ./shared/cycle-data.js (STATUS['mrna-vaccine'].text).
+// Captions live in the draft (ctx.steps). The clinical status line comes from ./shared/cycle-data.js
+// (STATUS['mrna-vaccine'].text).
 import * as F from '../focus/index.js';
 import { STATUS } from './shared/cycle-data.js';
 
 const ID = 'ch11-personal-vaccine';
-const {
-  INK, ROLE, el, g, fx, mix, solid, dot, tile, cellBody, blobD, circleD, rrect, rng,
-  helix, pocketHole, seatShade, ANCHOR, shapeD, mhcPin, verdictMark,
-} = F;
+const { INK, ROLE, D2R, el, g, fx, mix, solid, tile, rrect, rng, mhcPin, verdictMark, verdictDisc } = F;
 
 // ------------------------------------------------------------------ layouts (literal for build reserve)
 const LAYOUTS = {
   desktop: { w: 1152, h: 680 },
   tablet: { w: 600, h: 840 },
-  compact: { w: 328, h: 748 },
+  compact: { w: 328, h: 764 },
 };
 
 // ------------------------------------------------------------------ fixed illustrative data (CONTENT.md)
@@ -47,6 +40,9 @@ const BY_ID = Object.fromEntries(MUTS.map((m) => [m.id, m]));
 const MAX = 4;
 const N_B = 33;
 const N_C = 27;
+/** the cells that show no class I once T cells attack their branch: so many in each, whatever the vaccine */
+const N_BARE = { B: 2, C: 1 };
+const bareText = (n, noun) => `${n} ${n === 1 ? noun : `${noun}s`}`;
 const LOC_NAME = { T: 'Trunk', B: 'Branch B', C: 'Branch C' };
 
 // Six inherited HLA class I grooves per patient (up to six: two alleles each of HLA-A, -B, -C).
@@ -58,7 +54,7 @@ const HLA_GROOVES = [
   [['triangle', 'triangle'], ['triangle', 'square'], ['square', 'triangle'], ['triangle', 'round'], ['round', 'triangle'], ['wide', 'triangle']],
 ];
 
-// Verbatim reader-facing copy (CONTENT.md, EARLY-ACCURACY.md, draft verbs)
+// Reader-facing copy
 const TXT = {
   s1Note: 'Tumor DNA was compared with normal DNA from blood: these eight protein-changing mutations are found only in the tumor. Tap a row to see which cancer cells carry it.',
   micro: 'Same tumor, different HLA types: a thought experiment. Each person’s HLA molecules bind different peptides, so the predictions change.',
@@ -134,329 +130,73 @@ function injectCSS() {
   document.head.append(s);
 }
 
-// ------------------------------------------------------------------ subclones (ch06-clonal-evolution grammar)
-// Within ±25° hue of cancer plum (FIGURE-AUDIT §4 rule 15) PLUS distinct OKLab lightnesses
-// so Branch B (lighter warm plum, dark diagonal stripes) and Branch C (deeper cool plum, bright
-// paper dots) separate clearly in greyscale as well as colour and pattern.
-function hueShiftL(hex, deg, dL = 0) {
-  const [L, a, b] = F.oklab(hex);
-  const C = Math.hypot(a, b);
-  const h = Math.atan2(b, a) + (deg * Math.PI) / 180;
-  const nL = Math.max(0.18, Math.min(0.95, L + dL));
-  return F.fromOklab([nL, C * Math.cos(h), C * Math.sin(h)]);
+// ------------------------------------------------------------------ the branches
+/** a branch's subclone in the kit: the trunk is the cancer cell as it is, B striped, C dotted */
+const CLONE_OF = { T: 0, B: 1, C: 2 };
+
+/** A branch's sign in a row or a key: one of its cells, small. */
+function branchSwatch(p, { x, y, r = 8, loc = 'T', emph = 'subject' }) {
+  return F.cancerCell(p, { x, y, r, seed: loc === 'T' ? 3 : loc === 'B' ? 11 : 17, clone: CLONE_OF[loc], emph }).grp;
 }
 
-const BR = [
-  { key: 'T', hue: 0,   dL: 0,      dLCtx: 0,     hatch: null },
-  { key: 'B', hue: 22,  dL: 0.068,  dLCtx: 0.032, hatch: 'diag' },
-  { key: 'C', hue: -22, dL: -0.058, dLCtx: -0.03, hatch: 'dots' },
-];
-
-function cancerTone(emph = 'subject', k = 0) {
-  const base = F.tone('cancer', emph);
-  const br = BR[k];
-  if (!br.hue && !br.dL) return base;
-  const dL = emph === 'subject' ? br.dL : emph === 'context' ? br.dLCtx : br.dLCtx * 0.5;
-  return {
-    ...base,
-    lit: hueShiftL(base.lit, br.hue, dL),
-    sh: hueShiftL(base.sh, br.hue, dL * 0.9),
-    line: hueShiftL(base.line, br.hue, dL * 0.5),
-    nuc: hueShiftL(base.nuc, br.hue, dL * 0.75),
-    nucSh: hueShiftL(base.nucSh, br.hue, dL * 0.75),
-    text: F.textOn(hueShiftL(base.text, br.hue, 0)),
-  };
-}
-
-function hatchInk(t, emph, k) {
-  if (k === 1) {
-    // Lighter Branch B gets deep dark plum diagonal stripes (high luminance contrast in greyscale)
-    return emph === 'subject' ? mix(t.line, INK.type, 0.25) : mix(t.line, t.sh, 0.25);
-  }
-  // Deeper Branch C gets crisp paper dots on subject, clear deep dots on pale context
-  return emph === 'subject' ? mix(INK.paper, t.lit, 0.14) : mix(t.line, t.nuc, 0.2);
-}
-
-function hatchMark(p, x, y, r, kind, color, w = 1.35) {
-  const grp = g(p, { class: 'pv-hatch' });
-  const k = r * 0.52;
-  const ln = (x1, y1, x2, y2) => el('line', {
-    x1: fx(x + x1), y1: fx(y + y1), x2: fx(x + x2), y2: fx(y + y2),
-    stroke: color, 'stroke-width': w, 'stroke-linecap': 'round',
-  }, grp);
-  if (kind === 'diag') {
-    for (const o of [-0.44, 0.44]) ln(-k + o * r, k * 0.88, k + o * r, -k * 0.88);
-  }
-  if (kind === 'dots') {
-    const pts = [[-0.42, -0.36], [0.42, -0.36], [-0.42, 0.4], [0.42, 0.4]];
-    for (const [u, v] of pts) {
-      el('circle', { cx: fx(x + u * r), cy: fx(y + v * r), r: fx(Math.max(1.4, r * 0.15)), fill: color }, grp);
-    }
-  }
-  return grp;
-}
-
-/** The outline radius R(a) of cloneCell() for a seed and size (a ring can follow it exactly). */
-function cloneRadius(seed, r) {
-  const q = rng(seed * 7919 + 13);
-  const rot = q() * Math.PI;
-  return (a) => r * (1 + 0.065 * Math.sin(2 * (a - rot)) + 0.045 * Math.sin(3 * a + rot));
-}
-
-/** Subclone cancer cell in branch hue + lightness + hatch, with optional MHC class I pins. */
-function cloneCell(p, {
-  x = 0, y = 0, r = 15, seed = 1, emph = 'subject', k = 0, lw = null,
-  mhc = 0, mhcRole = 'pep', neo = false, foreign = 'square',
-}) {
-  const q = rng(seed * 7919 + 13);
-  q();
-  const nu = [q() - 0.5, q() - 0.5];
-  const R = cloneRadius(seed, r);
-  const t = cancerTone(emph, k);
-  const grp = g(p, { class: 'fk-cancer' });
-  const w = lw ?? (emph === 'faint' ? 0.9 : emph === 'context' ? 1.1 : 1.55);
-  cellBody(grp, blobD(x, y, R, { n: 32 }), t, { size: 2 * r, lw: w, cased: false });
-  dot(grp, x + nu[0] * r * 0.28, y + nu[1] * r * 0.28, r * 0.36, { lit: t.nuc, sh: t.nucSh });
-  if (BR[k].hatch) {
-    hatchMark(grp, x, y, r, BR[k].hatch, hatchInk(t, emph, k), emph === 'subject' ? 1.45 : 1.05);
-  }
-  const edge = (deg, out = 0) => {
-    const a = (deg * Math.PI) / 180;
-    const rad = R(a);
-    return [x + Math.cos(a) * (rad + out), y + Math.sin(a) * (rad + out), deg];
-  };
-  if (mhc) {
-    const len = Math.max(3.2, r * 0.22);
-    const pr = Math.max(1.9, r * 0.12);
-    const list = Array.isArray(mhc) ? mhc : Array.from({ length: mhc }, (_, i) => (i * 360) / mhc - 50 + (seed % 5) * 14);
-    list.forEach((deg, i) => {
-      const [px, py, ang] = edge(deg, 0.25);
-      const role = neo && i % 2 === 0 ? 'hot' : mhcRole;
-      mhcPin(grp, { x: px, y: py, ang, len, r: pr, role, shape: role === 'hot' ? foreign : 'circle' });
-    });
-  }
-  return { grp, x, y, r, edge };
-}
-
-/** Dividing subclone cancer cell (pinched hourglass, two nuclei, branch hue + hatch + optional MHC-I pins). */
-function dividingCloneCell(p, { x = 0, y = 0, r = 16, ang = -25, emph = 'subject', k = 2, lw = 1.55, mhc = true }) {
-  const t = cancerTone(emph, k);
-  const grp = g(p, { class: 'fk-cancer fk-cancer-dividing' });
-  const ax = (ang * Math.PI) / 180;
-  const R = (a) => r * (0.72 + 0.4 * Math.cos(2 * (a - ax)));
-  cellBody(grp, blobD(x, y, R, { n: 60 }), t, { size: 1.6 * r, lw, cased: false });
-  const hi = hatchInk(t, emph, k);
-  for (const sg of [-1, 1]) {
-    const nx = x + sg * Math.cos(ax) * r * 0.54;
-    const ny = y + sg * Math.sin(ax) * r * 0.54;
-    dot(grp, nx, ny, r * 0.28, { lit: t.nuc, sh: t.nucSh });
-    if (BR[k].hatch) hatchMark(grp, nx, ny, r * 0.62, BR[k].hatch, hi, 1.2);
-  }
-  if (mhc) {
-    const len = Math.max(3.2, r * 0.22);
-    const pr = Math.max(1.9, r * 0.12);
-    for (const deg of [ang + 32, ang - 148]) {
-      const a = (deg * Math.PI) / 180;
-      const rad = R(a);
-      mhcPin(grp, { x: x + Math.cos(a) * rad, y: y + Math.sin(a) * rad, ang: deg, len, r: pr, role: 'pep', shape: 'circle' });
-    }
-  }
-  return { grp, x, y, r };
-}
-
-/** Apoptotic subclone cancer cell (shrunken, blebbed, condensed chromatin; FIGURE-AUDIT §4 rule 6). */
-function apoptoticCloneCell(p, { x = 0, y = 0, r = 15, seed = 1, emph = 'context', k = 1, mhc = null }) {
-  const q = rng(seed * 4127 + 9);
-  const rot = q() * Math.PI;
-  const sc = 0.78;
-  const R = (a) => r * sc * (1 + 0.08 * Math.sin(2 * (a - rot)) + 0.08 * Math.sin(7 * a + rot));
-  const t = cancerTone(emph === 'subject' ? 'context' : 'faint', k);
-  const grp = g(p, { class: 'fk-cancer fk-cancer-apoptotic' });
-  cellBody(grp, blobD(x, y, R, { n: 40 }), t, { size: 1.6 * r, lw: emph === 'subject' ? 1.25 : 0.9, cased: false });
-  for (const [dx, dy, rr] of [[-0.18, -0.1, 0.2], [0.16, 0.04, 0.17], [-0.02, 0.22, 0.14]]) {
-    solid(grp, circleD(x + dx * r, y + dy * r, rr * r), 'cond', { size: rr * r * 2, e: 1.2 });
-  }
-  for (let i = 0; i < 4; i++) {
-    const a = rot * 0.3 + i * 1.55;
-    const r0 = R(a) * 1.04;
-    cellBody(grp, circleD(x + Math.cos(a) * r0, y + Math.sin(a) * r0, Math.max(2.2, r * 0.13)), t, { size: 6, lw: 0.9, cased: false });
-  }
-  if (mhc) {
-    const len = Math.max(4.2, r * 0.27);
-    const pr = Math.max(2.3, r * 0.145);
-    mhc.forEach((deg, idx) => {
-      const a = (deg * Math.PI) / 180;
-      const rad = R(a);
-      const role = idx === 0 ? 'hot' : 'pep';
-      mhcPin(grp, { x: x + Math.cos(a) * rad, y: y + Math.sin(a) * rad, ang: deg, len, r: pr, role, shape: role === 'hot' ? 'square' : 'circle' });
-    });
-  }
-  return { grp, x, y, r: r * sc };
-}
-
-/** Small circular branch swatch (Trunk plum / Branch B light striped / Branch C deep dotted).
- *  Uses kit dot() (no clipPath) so dynamic row redraws never allocate new SVG clip-path IDs. */
-function branchSwatch(p, { x, y, r = 6.2, loc = 'T', emph = 'subject' }) {
-  const k = loc === 'T' ? 0 : loc === 'B' ? 1 : 2;
-  const t = cancerTone(emph, k);
-  const grp = g(p);
-  dot(grp, x, y, r, { lit: t.lit, sh: t.sh, line: t.line });
-  el('circle', { cx: fx(x), cy: fx(y), r: fx(r), fill: 'none', stroke: t.line, 'stroke-width': 1.1 }, grp);
-  if (BR[k].hatch) hatchMark(grp, x, y, r * 1.05, BR[k].hatch, hatchInk(t, emph, k), 1.05);
-  return grp;
-}
-
-// ------------------------------------------------------------------ HLA grooves (ch06-typo-to-target + grooveTop rims)
-/** Top-down biological MHC class I groove capsule with alpha-helix walls, beta-sheet floor & two pocketHoles. */
-function grooveMini(p, { x, y, w = 80, h = 34, pockets, emph = 'subject', highlight = false, seated = null }) {
-  const grp = g(p, { class: 'pv-groove' });
-  const op = emph === 'faint' ? 0.45 : emph === 'context' ? 0.72 : 1;
-  const inner = g(grp, op < 1 ? { opacity: op } : {});
-  const bodyRole = highlight
-    ? 'self'
-    : {
-        lit: mix(ROLE.self.lit, INK.paper, 0.14),
-        sh: mix(ROLE.self.sh, INK.paper, 0.14),
-        line: mix(ROLE.self.line, INK.paper, 0.14),
-      };
-  solid(inner, rrect(x, y, w, h, h / 2), bodyRole, { size: h, line: true, lw: highlight ? 1.55 : 1.05 });
-  // Beta-sheet floor with subtle strand ridges
-  const fw = w * 0.68;
-  const fh = h * 0.56;
-  el('rect', {
-    x: fx(x - fw / 2), y: fx(y - fh / 2), width: fx(fw), height: fx(fh), rx: 3,
-    fill: mix(ROLE.self.lit, INK.paper, 0.42),
-  }, inner);
-  for (let i = 0; i < 6; i++) {
-    const sx = x - fw / 2 + ((i + 0.5) * fw) / 6;
-    el('line', {
-      x1: fx(sx), y1: fx(y - fh * 0.44), x2: fx(sx + 2), y2: fx(y + fh * 0.44),
-      stroke: ROLE.self.sh, 'stroke-width': 1.4, 'stroke-linecap': 'round', opacity: 0.45,
-    }, inner);
-  }
-  // Upper & lower alpha-1 / alpha-2 helix walls (eliminates "UI toggle pill" look)
-  const hd = Math.max(4.4, h * 0.165);
-  const hx0 = x - w * 0.34;
-  const hx1 = x + w * 0.34;
-  helix(inner, hx0, hx1, y - h * 0.39, hd, { role: bodyRole, lw: highlight ? 0.95 : 0.75 });
-  helix(inner, hx0, hx1, y + h * 0.39, hd, { role: bodyRole, lw: highlight ? 0.95 : 0.75 });
-
-  const u = h * 0.43;
-  const px0 = x - w * 0.21;
-  const px1 = x + w * 0.21;
-  pocketHole(inner, { x: px0, y, u, pocket: pockets[0] });
-  pocketHole(inner, { x: px1, y, u, pocket: pockets[1] });
-  if (seated) {
-    drawMiniPeptide(inner, { px0, px1, y, u, anchors: seated.anchors, role: seated.role || 'hot', seated: true });
-  }
-  return { grp, px: [px0, px1], u };
-}
-
-function drawMiniPeptide(p, { px0, px1, y, u, anchors, role = 'hot', seated = true }) {
-  const R = F.roleOf(role);
-  const step = (px1 - px0) / 7;
-  el('line', {
-    x1: fx(px0 - step), y1: fx(y), x2: fx(px1), y2: fx(y),
-    stroke: R.sh, 'stroke-width': 2, 'stroke-linecap': 'round',
-  }, p);
-  for (let i = 1; i <= 8; i++) {
-    if (i === 2) continue;
-    const bx = px0 + (i - 2) * step;
-    dot(p, bx, y, i === 5 ? 2.5 : 1.85, role);
-  }
-  [[px0, anchors[0]], [px1, anchors[1]]].forEach(([px, sh]) => {
-    const rr = ANCHOR[sh] * u;
-    solid(p, shapeD(sh, px, y, rr), role, { size: 2 * rr, line: true, lw: 1 });
-    if (seated) seatShade(p, { shape: sh, x: px, y, r: rr, role: 'self' });
-  });
-}
-
+// ------------------------------------------------------------------ peptide in a groove
+/** One groove with a peptide seated in it, or (fits: false) held over the pockets its anchors do not enter. */
 function pocketFitChip(p, { x, y, w = 86, h = 30, pockets, anchors, fits = true }) {
   const grp = g(p, { class: 'pv-fit-chip' });
-  const gr = grooveMini(grp, {
-    x, y, w, h, pockets, highlight: fits,
-    seated: fits ? { anchors, role: 'hot' } : null,
-  });
+  const gr = F.grooveMini(grp, { x, y, w, h, pockets, highlight: true, seated: fits ? { anchors, role: 'pep', mutant: 5 } : null });
   if (!fits) {
-    const ly = y - h * 0.68;
-    const [px0, px1] = gr.px;
-    const u = gr.u;
-    drawMiniPeptide(grp, { px0, px1, y: ly, u, anchors, role: 'hot', seated: false });
-    [px0, px1].forEach((px, i) => {
-      const rr = ANCHOR[anchors[i]] * u;
-      el('line', {
-        x1: fx(px), y1: fx(ly + rr + 1.6), x2: fx(px), y2: fx(y - h * 0.36),
-        stroke: ROLE.brake.lit, 'stroke-width': 1.2, 'stroke-dasharray': '2 2',
-      }, grp);
-    });
+    const u = gr.u, ly = y - h * 0.82;
+    el('path', {
+      d: gr.px.map((q) => `M${fx(q)},${fx(ly + u * 0.42)}V${fx(y - u * 0.5)}`).join(''),
+      fill: 'none', stroke: ROLE.brake.lit, 'stroke-width': 1.3, 'stroke-dasharray': '2.4 2.4',
+    }, grp);
+    F.peptideMini(grp, { px0: gr.px[0], px1: gr.px[1], y: ly, u, anchors, role: 'pep', mutant: 5, seated: false });
   }
   return grp;
 }
 
-// ------------------------------------------------------------------ Lipid-wrapped mRNA (from ch11-hero.js)
-const LNP_TONE = (() => {
-  const r = F.ramp('linker');
-  return { lit: mix(r.body, r.mid, 0.35), sh: r.mid, line: r.rim };
-})();
-
-function lipidParticle(p, { x = 0, y = 0, r = 24, emph = 'subject' }) {
-  const op = F.emphOpacity(emph) ?? 1;
-  const grp = g(p, { transform: `translate(${fx(x)} ${fx(y)})`, ...(op < 1 ? { opacity: op } : {}) });
-  solid(grp, circleD(0, 0, r), LNP_TONE, { size: 2 * r, line: true, lw: Math.max(1.2, r * 0.07) });
-  el('circle', { cx: 0, cy: 0, r: fx(r * 0.76), fill: mix(LNP_TONE.lit, INK.paper, 0.45), stroke: LNP_TONE.line, 'stroke-width': 0.8, opacity: 0.7 }, grp);
-  const s = r * 0.46;
-  el('path', {
-    d: `M${fx(-1.1 * s)},${fx(0.32 * s)}C${fx(-0.62 * s)},${fx(-0.92 * s)} ${fx(-0.08 * s)},${fx(0.92 * s)} ${fx(0.32 * s)},${fx(-0.18 * s)}S${fx(0.92 * s)},${fx(-0.55 * s)} ${fx(1.08 * s)},${fx(0.22 * s)}`,
-    fill: 'none', stroke: ROLE.hot.lit, 'stroke-width': fx(Math.max(1.8, r * 0.14)), 'stroke-linecap': 'round',
-  }, grp);
-  return grp;
-}
-
-/** Single-stranded mRNA carrying up to 4 coding segments (~25-34 aa stretches, not 9-aa beads). */
-function mrnaStrand(p, { x, y, w, h = 28, picks = [], compact = false }) {
+// ------------------------------------------------------------------ the vaccine's mRNA
+/**
+ * One messenger RNA strand with room for four coding stretches, its bases hanging from it: the kit's rope, its cap
+ * at the left end, and on it a stretch that swells in vermilion for each pick (its branch's cell and its number over
+ * it), an open place where none is chosen, and the tail. (x, y): the top left of the labels; the strand lies 27 below.
+ */
+function mrnaStrand(p, { x, y, w, picks = [], compact = false }) {
   const grp = g(p, { class: 'pv-mrna' });
-  const cy = y + h / 2;
-  el('line', { x1: fx(x + 4), y1: fx(cy), x2: fx(x + w - 4), y2: fx(cy), stroke: ROLE.ink.sh, 'stroke-width': 2.2, 'stroke-linecap': 'round', opacity: 0.78 }, grp);
-  el('circle', { cx: fx(x + 4), cy: fx(cy), r: 3.4, fill: ROLE.ink.lit }, grp);
-  for (let i = 0; i < 3; i++) {
-    const tx = x + w - 12 + i * 4;
-    el('line', { x1: fx(tx), y1: fx(cy), x2: fx(tx), y2: fx(cy + 4.5), stroke: ROLE.ink.sh, 'stroke-width': 1.2 }, grp);
-  }
-  const padL = 16;
-  const padR = 18;
-  const gap = compact ? 8 : 14;
-  const sw = (w - padL - padR - gap * 3) / 4;
+  const wave = (t) => y + 29 + 1.7 * Math.sin((t / w) * (compact ? 11 : 17) + 0.6);
+  const teeth = (a, b, len) => { let d = ''; for (let t = a; t <= b; t += 4.6) d += `M${fx(x + t)},${fx(wave(t))}v${fx(len)}`; return d; };
+  /** a length of the strand from a to b, wd thick, round-ended, in the pen's line */
+  const cord = (a, b, wd, lit, sh) => {
+    const n = Math.max(3, Math.round((b - a) / 16)), d = F.I.toD(F.I.spline(Array.from({ length: n + 1 }, (_, i) => { const t = a + ((b - a) * i) / n; return [x + t, wave(t)]; }), false, 0.5), 2);
+    const lay = (stroke, sw, move) => el('path', { d, fill: 'none', stroke, 'stroke-width': fx(sw), 'stroke-linecap': 'round', ...(move ? { transform: `translate(${move})` } : {}) }, grp);
+    lay(INK.pen, wd + 2, '0.4,0.6');
+    lay(sh, wd);
+    lay(lit, wd * 0.64, `${fx(-wd * 0.05)},${fx(-wd * 0.15)}`);
+  };
+  const padL = compact ? 13 : 20, tail = compact ? 20 : 40, gap = compact ? 9 : 16, thick = compact ? 7.6 : 8.4;
+  const sw = (w - padL - tail - gap * 3) / 4;
+  // the bases, then the strand over them
+  const at = (i) => { const a = padL + i * (sw + gap); return [a, a + sw]; };
+  const bare = [[8, at(0)[0] - 3], ...[0, 1, 2].map((i) => [at(i)[1] + 3, at(i + 1)[0] - 2]), [at(3)[1] + 3, w - 3]];
+  el('path', { d: bare.map(([a, b]) => teeth(a, b, 6.5)).join(''), fill: 'none', stroke: mix(ROLE.hot.sh, INK.paper, 0.3), 'stroke-width': 1.3, 'stroke-linecap': 'round' }, grp);
+  const nR = Math.round(w / 16);
+  F.mrnaRope(grp, Array.from({ length: nR + 1 }, (_, i) => { const t = w - 3 - ((w - 7.5) * i) / nR; return [x + t, wave(t)]; }), { w: 3.2, cap: true, emph: 'context' });
   for (let i = 0; i < 4; i++) {
-    const sx = x + padL + i * (sw + gap);
-    const scx = sx + sw / 2;
-    const pk = picks[i];
-    if (pk) {
-      const segG = g(grp, { class: 'fk-badge' });
-      tile(segG, scx, cy, sw, h, 5, {
-        lit: mix(ROLE.hot.lit, INK.paper, 0.84),
-        sh: mix(ROLE.hot.lit, INK.paper, 0.72),
-        line: ROLE.hot.line,
-      }, { lw: 1.5 });
-      const nTicks = compact ? 5 : 7;
-      for (let t = 0; t < nTicks; t++) {
-        const tx = sx + 8 + ((sw - 16) * t) / (nTicks - 1);
-        el('line', { x1: fx(tx), y1: fx(y + h), x2: fx(tx), y2: fx(y + h + 3.5), stroke: ROLE.hot.sh, 'stroke-width': 1.2 }, grp);
-      }
-      const swX = compact ? sx + 11 : sx + 14;
-      branchSwatch(segG, { x: swX, y: cy, r: compact ? 4.4 : 5.5, loc: pk.loc, emph: 'subject' });
-      F.text(segG, scx + (compact ? 6 : 8), cy + 4.5, `M${pk.id}`, 'fk-key', { anchor: 'middle', fill: ROLE.hot.text });
-    } else {
-      el('rect', {
-        x: fx(sx), y: fx(y + 2), width: fx(sw), height: fx(h - 4), rx: 5,
-        fill: INK.plate, stroke: INK.lead, 'stroke-width': 1.2, 'stroke-dasharray': '4 3',
-      }, grp);
+    const a = at(i)[0] + thick / 2, b = at(i)[1] - thick / 2, mid = x + (a + b) / 2, pk = picks[i];
+    if (!pk) {
+      el('path', { d: rrect(mid, wave((a + b) / 2), b - a + thick, thick + 1.5, (thick + 1.5) / 2), fill: INK.plate, stroke: INK.lead, 'stroke-width': 1.2, 'stroke-dasharray': '4 3' }, grp);
+      continue;
     }
+    el('path', { d: teeth(a, b, thick / 2 + 7), fill: 'none', stroke: ROLE.hot.sh, 'stroke-width': 1.6, 'stroke-linecap': 'round' }, grp);
+    cord(a, b, thick, ROLE.hot.lit, ROLE.hot.sh);
+    branchSwatch(grp, { x: mid - 15, y: y + 9, r: compact ? 7.4 : 8.5, loc: pk.loc });
+    F.text(grp, mid - 2, y + 14, `M${pk.id}`, 'fk-key', { fill: ROLE.hot.text });
   }
   return grp;
 }
 
-/** Relative predicted HLA-binding meter (no fake 0-100 scores: FIGURE-AUDIT §4 rule 19).
- *  Uses kit tile() (no clipPath) so dynamic row redraws keep clip-path IDs invariant. */
+/** Relative predicted HLA-binding meter: a bar without a number, since the game's
+ *  fits are made up. Drawn with tile(), which needs no clip path, so rows can be redrawn freely. */
 function fitMeter(p, { x, y, w = 132, h = 9, value = 50, emph = 'subject', picked = false }) {
   const grp = g(p, { class: 'pv-meter' });
   const op = emph === 'faint' ? 0.52 : emph === 'context' ? 0.85 : 1;
@@ -473,16 +213,6 @@ function fitMeter(p, { x, y, w = 132, h = 9, value = 50, emph = 'subject', picke
   return grp;
 }
 
-/** Flat organic tumor footprint (Step 4 ground showing original 60-cell boundary). */
-function tumorFootprint(p, sites, rPad) {
-  const grp = g(p, { class: 'fk-ground pv-footprint', 'data-fk-ground': '' });
-  const rimCol = mix(INK.frame, F.tone('cancer', 'context').line, 0.3);
-  const fillCol = mix(INK.plate, F.tone('cancer', 'faint').lit, 0.74);
-  for (const s of sites) el('circle', { cx: fx(s.x), cy: fx(s.y), r: fx(rPad + 1.5), fill: rimCol, 'data-fk-ground': '' }, grp);
-  for (const s of sites) el('circle', { cx: fx(s.x), cy: fx(s.y), r: fx(rPad), fill: fillCol, 'data-fk-ground': '' }, grp);
-  return grp;
-}
-
 /** Numbered badge disc (audit-safe via fk-badge). */
 function numBadge(p, x, y, n, { r = 9.5, fill = INK.paper, stroke = INK.type2, textFill = INK.type, lw = 1.2, opacity = 1 } = {}) {
   const grp = g(p, { class: 'fk-badge', ...(opacity < 1 ? { opacity } : {}) });
@@ -491,12 +221,16 @@ function numBadge(p, x, y, n, { r = 9.5, fill = INK.paper, stroke = INK.type2, t
   return { grp, disc, label };
 }
 
-/** Peptide text with mutant residue highlighted + optional anchor-position geometric markers (pos 2 & 9). */
+/** an anchor's shape, small: under a letter, and in the line that names it */
+const anchorSign = (p, shape, x, y, r) => el('path', { d: F.anchorD(shape, x, y, r), fill: ROLE.pep.sh, stroke: ROLE.pep.line, 'stroke-width': 0.8 }, p);
+
+/** A peptide's letters, the changed one in red; showAnchors: under the two anchor letters (positions 2 and 9) of the
+ *  peptides the grooves above are shown with (M1 and M2), the anchors' shapes. */
 function peptideText(p, x, y, m, cls, emph = 'subject', { showAnchors = false, compact = false } = {}) {
   const pre = m.pep.slice(0, m.mut);
   const ch = m.pep[m.mut];
   const post = m.pep.slice(m.mut + 1);
-  // Darkened, readable text at every emphasis (fixes prototype Flaw 1: never double-fade text!)
+  // Text stays dark enough to read at every emphasis
   const baseFill = emph === 'subject' ? INK.type : emph === 'context' ? INK.type2 : INK.type3;
   const mutFill = emph === 'faint' ? mix(ROLE.hot.text, INK.type3, 0.32) : ROLE.hot.text;
   const op = emph === 'faint' ? 0.78 : 1;
@@ -506,8 +240,8 @@ function peptideText(p, x, y, m, cls, emph = 'subject', { showAnchors = false, c
   el('tspan', { class: 'pv-mut', style: { fill: mutFill }, text: ch }, t);
   if (post) el('tspan', { style: { fill: baseFill }, text: post }, t);
 
-  if (showAnchors) {
-    // Measure exact rendered char boxes for anchor positions 2 (idx 1) and 9 (idx 8)
+  if (showAnchors && m.anchors) {
+    // under the letters as they are set
     const chW = compact ? 7.5 : 8.7;
     const anchorG = g(grp, { class: 'pv-anchors' });
     [1, 8].forEach((idx, k) => {
@@ -520,55 +254,98 @@ function peptideText(p, x, y, m, cls, emph = 'subject', { showAnchors = false, c
           bottom = Math.max(bottom, ext.y + ext.height);
         }
       } catch { /* fallback to estimated width */ }
-      const ay = bottom + (compact ? 3.6 : 4.2);
-      if (m.anchors) {
-        const sh = m.anchors[k];
-        const rr = compact ? 2.1 : 2.5;
-        el('path', {
-          d: shapeD(sh, cx, ay, rr),
-          fill: emph === 'faint' ? INK.type3 : ROLE.hot.lit,
-          stroke: emph === 'faint' ? INK.type3 : ROLE.hot.line,
-          'stroke-width': 0.7,
-        }, anchorG);
-      } else {
-        el('line', {
-          x1: fx(cx - 2.2), y1: fx(ay), x2: fx(cx + 2.2), y2: fx(ay),
-          stroke: INK.lead, 'stroke-width': 1.2, 'stroke-linecap': 'round',
-        }, anchorG);
-      }
+      anchorSign(anchorG, m.anchors[k], cx, bottom + (compact ? 3.4 : 4), compact ? 2.9 : 3.3);
     });
   }
   return grp;
 }
 
-// ------------------------------------------------------------------ deterministic 60-cell tumor lattice (33 B, 27 C)
-function makeTumorSites(cx, cy, ax, ay, pitch) {
-  const R = rng(707);
-  const ph1 = R() * 6.28;
-  const ph2 = R() * 6.28;
-  const all = [];
+// ------------------------------------------------------------------ the tumor: 60 cells on one lattice (33 B, 27 C)
+/**
+ * The tumor's 60 places, the same at every size: T = { cx, cy, pitch, ratio } centres them in their own box.
+ * → { sites, rc (a cell's radius), hw, hh (the half box), pts(pad) (the outline round them), out(deg, d), inside(x, y, m) }.
+ * A site is { x, y, idx, br, k (its branch and subclone), seed, nk (its nucleus's size), rim }.
+ */
+function tumorPlan(T) {
+  const { cx, cy, pitch, ratio } = T;
+  const R = rng(707), ph1 = R() * 6.28, ph2 = R() * 6.28, all = [];
   for (let j = -10; j <= 10; j++) {
     for (let i = -12; i <= 12; i++) {
-      const dx = (i + (j & 1) * 0.5) * pitch + (R() - 0.5) * 0.14 * pitch;
-      const dy = j * pitch * 0.866 + (R() - 0.5) * 0.14 * pitch;
-      const a = Math.atan2(dy, dx);
-      const d = Math.hypot(dx / ax, dy / ay) * (1 + 0.09 * Math.sin(3 * a + ph1) + 0.06 * Math.sin(5 * a + ph2));
-      all.push({ x: cx + dx, y: cy + dy, d });
+      const u = i + (j & 1) * 0.5 + (R() - 0.5) * 0.18, v = j * 0.866 + (R() - 0.5) * 0.18, a = Math.atan2(v, u);
+      all.push({ u, v, d: Math.hypot(u / ratio, v) * (1 + 0.09 * Math.sin(3 * a + ph1) + 0.06 * Math.sin(5 * a + ph2)) });
     }
   }
-  all.sort((a, b) => a.d - b.d);
-  const cells = all.slice(0, N_B + N_C);
-  const vx = -0.82;
-  const vy = -0.57;
-  cells.forEach((s, idx) => {
-    s.idx = idx;
-    s.score = -((s.x - cx) * vx + (s.y - cy) * vy) / ax + (R() - 0.5) * 0.34;
-  });
-  [...cells].sort((a, b) => a.score - b.score).forEach((s, i) => {
-    s.br = i < N_B ? 'B' : 'C';
-    s.k = s.br === 'B' ? 1 : 2;
-  });
-  return cells;
+  const cells = all.sort((a, b) => a.d - b.d).slice(0, N_B + N_C);
+  const span = (k) => [Math.min(...cells.map((s) => s[k])), Math.max(...cells.map((s) => s[k]))];
+  const [u0, u1] = span('u'), [v0, v1] = span('v'), rc = pitch * 0.5;
+  const S = cells.map((s, idx) => ({
+    idx, x: cx + (s.u - (u0 + u1) / 2) * pitch, y: cy + (s.v - (v0 + v1) / 2) * pitch,
+    seed: 100 + idx, nk: 0.82 + 0.36 * ((idx * 0.618) % 1),
+    score: (0.82 * s.u + 0.57 * s.v) / ratio + (R() - 0.5) * 0.7,
+  }));
+  [...S].sort((a, b) => a.score - b.score).forEach((s, i) => { s.br = i < N_B ? 'B' : 'C'; s.k = CLONE_OF[s.br]; });
+  // the outline: out along each ray to the farthest cell it meets, then smoothed
+  const rayR = (a, pad) => Math.max(...S.map((s) => { const dx = s.x - cx, dy = s.y - cy, t = dx * Math.cos(a) + dy * Math.sin(a), h = Math.abs(dy * Math.cos(a) - dx * Math.sin(a)), q = rc * 1.2 + pad; return h < q ? t + Math.sqrt(q * q - h * h) : 0; }));
+  const N = 72, memo = {};
+  const radii = (pad) => (memo[pad] ??= (() => {
+    const raw = Array.from({ length: N }, (_, i) => rayR((i / N) * 2 * Math.PI, pad)), wide = raw.map((_, i) => Math.max(...[-2, -1, 0, 1, 2].map((j) => raw[(i + j + N) % N])));
+    return wide.map((_, i) => { let u = 0, v = 0; for (let j = -4; j <= 4; j++) { const k = Math.exp(-(j * j) / 7); u += k * wide[(i + j + N) % N]; v += k; } return u / v; });
+  })());
+  const pts = (pad = 0) => radii(pad).map((r, i) => [cx + Math.cos((i / N) * 2 * Math.PI) * r, cy + Math.sin((i / N) * 2 * Math.PI) * r]);
+  const out = (deg, d = 0) => { const r = radii(0)[Math.round((((deg % 360) + 360) % 360) / (360 / N)) % N] + d; return [cx + Math.cos(deg * D2R) * r, cy + Math.sin(deg * D2R) * r]; };
+  /** whether a point lies in the outline by at least m px */
+  const inside = (x, y, m = 0) => { const t = Math.atan2(y - cy, x - cx) / (2 * Math.PI) * N; return Math.hypot(x - cx, y - cy) < radii(0)[((Math.round(t) % N) + N) % N] - m; };
+  S.forEach((s) => { s.rim = Math.hypot(s.x - cx, s.y - cy) > rayR(Math.atan2(s.y - cy, s.x - cx), 0) - rc * 1.5; });
+  return { cx, cy, pitch, rc, sites: S, hw: ((u1 - u0) / 2) * pitch + rc, hh: ((v1 - v0) / 2) * pitch + rc, pts, out, inside };
+}
+
+/** How each place of `list` is pressed by its neighbours: the kit's packing, only laid out. special: places kept for others. */
+function pressed(plan, list, special = []) {
+  const nest = F.tumourNest(null, { pts: plan.pts(0), cells: list.map((s) => ({ x: s.x, y: s.y, r: s.r ?? plan.rc })), special, cell: plan.rc, draw: false, ground: false, grow: 1.26, gap: Math.max(1.4, plan.pitch * 0.045), dividing: 0 });
+  return list.map((s, i) => ({ s, x: s.x, y: s.y, r: nest.cells[i].r, flat: nest.cells[i].flat }));
+}
+
+/** the free side of a pressed cell: the middle and width (deg) of the widest arc no neighbour takes */
+function freeArc(flat) {
+  if (!flat || !flat.length) return { mid: -90, width: 360 };
+  const a = flat.map((f) => ((f.ang % 360) + 360) % 360).sort((p, q) => p - q);
+  let best = { mid: 0, width: 0 };
+  a.forEach((v, i) => { const next = i + 1 < a.length ? a[i + 1] : a[0] + 360; if (next - v > best.width) best = { mid: (v + next) / 2, width: next - v }; });
+  return best;
+}
+
+/**
+ * One cell of the packed tumor, with its MHC class I pins in a layer above the cells: two on a free side, one at a
+ * corner between neighbours. pins: false for a cell that has lost its class I.
+ */
+function nestCell(p, pinLayer, q, { k = q.s.k, emph = 'subject', pins = true } = {}) {
+  const cell = F.cancerCell(p, { x: q.x, y: q.y, r: q.r, seed: q.s.seed, clone: k, flat: q.flat, nucleus: { k: q.s.nk }, emph });
+  let pinG = null;
+  if (pins) {
+    pinG = g(pinLayer, { class: 'fk-pins' });
+    const arc = freeArc(q.flat), at = arc.width > 100 ? [arc.mid - arc.width * 0.17, arc.mid + arc.width * 0.17] : [arc.mid];
+    const len = Math.max(3.2, q.r * 0.15), r = Math.max(1.9, q.r * 0.092);
+    for (const deg of at) { const [px, py, a] = cell.edge(deg, -0.4); mhcPin(pinG, { x: px, y: py, ang: arc.width > 100 ? a : deg, len, r, role: 'pep', emph }); }
+  }
+  return { cell, pinG };
+}
+
+/** the places cells have left, on the tumor's ground: each cell's outline as it was packed, tone on tone */
+function emptyPlaces(p, list, color, w) {
+  let d = '';
+  for (const q of list) {
+    const stop = (a) => (q.flat || []).reduce((r, f) => { const c = Math.cos(a - f.ang * D2R); return c > 0.05 ? Math.min(r, f.d / c) : r; }, q.r * 0.99);
+    d += F.I.toD(F.I.spline(Array.from({ length: 16 }, (_, i) => { const a = (i / 16) * 2 * Math.PI + 0.2, r = stop(a); return [q.x + Math.cos(a) * r, q.y + Math.sin(a) * r]; }), true, 0.42), 1);
+  }
+  return el('path', { d, fill: 'none', stroke: color, 'stroke-width': w, 'stroke-linejoin': 'round', class: 'fk-ground', 'data-fk-ground': '' }, p);
+}
+
+/** the least circle round circles [x, y, r], as [x, y, r]: a centre that walks toward whatever reaches farthest */
+function around(list) {
+  let x = list.reduce((n, q) => n + q[0], 0) / list.length, y = list.reduce((n, q) => n + q[1], 0) / list.length;
+  const far = () => list.reduce((a, q) => { const d = Math.hypot(q[0] - x, q[1] - y) + q[2]; return d > a.d ? { q, d } : a; }, { d: -1 });
+  for (let i = 1; i <= 120; i++) { const { q } = far(); x += (q[0] - x) / (i + 1); y += (q[1] - y) / (i + 1); }
+  return [x, y, far().d];
 }
 
 // Attach synthetic .click() on SVG interactive groups so eval("fig.querySelector(...).click()") works like HTML buttons
@@ -626,22 +403,22 @@ function outcomeSummaryLines(o, compact) {
   }
   const miss = o.cov.B ? 'C' : 'B';
   const hitBr = o.cov.B ? 'B' : 'C';
-  const clearedN = o.cov.B ? N_B - 3 : N_C - 3;
   const totalN = o.cov.B ? N_B : N_C;
+  const clearedN = totalN - N_BARE[hitBr];
+  const hid = `${bareText(N_BARE[hitBr], 'bare cell')} hid`;
   return {
     head: compact ? `Branch ${miss} had no target and regrew` : `Branch ${miss} had no recognized target, and grew back`,
     sub: compact
-      ? [`Branch ${hitBr} cleared (${clearedN}/${totalN}); 3 bare cells hid.`]
-      : [`Branch ${hitBr} cleared (${clearedN} of ${totalN}; 3 bare cells hid);`, `Branch ${miss} keeps class I, lacks the target and divides.`],
+      ? [`Branch ${hitBr} cleared (${clearedN}/${totalN}); ${hid}.`]
+      : [`Branch ${hitBr} cleared (${clearedN} of ${totalN}; ${hid});`, `Branch ${miss} keeps class I, lacks the target and divides.`],
   };
 }
 
 // ------------------------------------------------------------------ phone step 4: vertical layout
 // The plate's height is held across steps (step 1's table needs it). The pick ledger holds one
 // position in every outcome, so it never jumps when the outcome changes: placed for the tallest
-// outcome (two rows of chips, a two-line result) so that its last line ends at lastBase. The tumor,
-// with its lower label, is centred between the top labels and the ledger.
-const S4C = { lastBase: 716.5, subStep: 16.5, rowPitch: 42, rowH: 36, headGap: 26, labDrop: 30 };
+// outcome (two rows of chips, a two-line result) so that its last line ends at lastBase.
+const S4C = { lastBase: 743, subStep: 16.5, rowPitch: 42, rowH: 36, headGap: 26 };
 
 /** Rows of pick chips on the phone: one chip a row for two picks or fewer, else two a row. */
 const compactChipRows = (n) => (n <= 2 ? n : Math.ceil(n / 2));
@@ -649,37 +426,23 @@ const compactChipRows = (n) => (n <= 2 ? n : Math.ceil(n / 2));
 /** Phone step 4: the ledger's top (its heading sits 12 below), the same in every outcome. */
 const COMPACT_LEDGER_Y = S4C.lastBase - 20 - S4C.subStep - S4C.headGap - (2 * S4C.rowPitch - (S4C.rowPitch - S4C.rowH)) - 20;
 
-/** Phone step 4: the tumor's centre, so its block (with the lower label) sits midway between the top
- *  labels and the ledger's heading. */
-function compactTumorY(G) {
-  const T = G.tumor4;
-  const sites = makeTumorSites(T.cx, 0, T.ax, T.ay, T.pitch);
-  const pad = T.rCell * 1.42 + 1.5;
-  const top = Math.min(...sites.map((s) => s.y)) - pad;
-  const labBottom = T.ay + S4C.labDrop + 17 + 4;
-  const bot = Math.max(Math.max(...sites.map((s) => s.y)) + pad, labBottom);
-  const above = T.titleY + 28 + 17 + 4;
-  const below = COMPACT_LEDGER_Y + 3;
-  return above + (below - above - (bot - top)) / 2 - top;
-}
-
 // ------------------------------------------------------------------ layout geometry per tier
+// tumor13 and tumor4 are the same 60 places (tumorPlan): on desktop they coincide, so that the tumor of step 4
+// is the one of steps 1–3, months later; on narrow stages step 4 draws it larger.
 function geomFor(name) {
   if (name === 'compact') {
     return {
-      name, compact: true, w: 328, h: 748, pad: 12,
+      name, compact: true, w: 328, h: 764, pad: 12,
       tag: [316, 24],   // on the tree heading's baseline
       tree: { x0: 12, y0: 12, w: 304, compact: true },
-      tumor13: { cx: 164, cy: 266, ax: 112, ay: 80, pitch: 23.2, rCell: 10.2, titleX: 12, titleY: 160 },
-      // cy is set per outcome (compactTumorY); cx centres the lattice, which reaches 155.9 left, 139.1 right
-      tumor4: { cx: 172.4, cy: null, ax: 143.9, ay: 112.7, pitch: 29.98, rCell: 13.41, tR: 15.37, titleX: 12, titleY: 164 },
+      tumor13: { cx: 164, cy: 273, pitch: 25, ratio: 1.4, titleX: 12, titleY: 160 },
+      tumor4: { cx: 164, cy: 370, pitch: 30, ratio: 1.4, tR: 14, titleX: 12, titleY: 164 },
       benchX: 12, benchW: 304,
       hlaY: 164,
-      tableY1: 378, tableY2: 298, rowH12: 37,
-      s1SumY: 718,
-      mrnaY: 642,
-      flowY3: 158, tableY3: 274, rowH3: 35, tallyY3: 590,
-      // step 4's tumor and ledger heights: compactTumorY(), COMPACT_LEDGER_Y
+      tableY1: 391, tableY2: 304, rowH12: 38, keyH: 14,
+      s1SumY: 750,
+      mrnaY: 668,
+      flowY3: 158, tableY3: 302, rowH3: 36, tallyY3: 628,
     };
   }
   if (name === 'tablet') {
@@ -687,30 +450,30 @@ function geomFor(name) {
       name, compact: false, tablet: true, w: 600, h: 840, pad: 20,
       tag: [580, 26],
       tree: { x0: 20, y0: 14, w: 560, compact: false, tight: true },
-      tumor13: { cx: 300, cy: 312, ax: 152, ay: 100, pitch: 30.6, rCell: 13.6, titleX: 20, titleY: 184 },
-      tumor4: { cx: 300, cy: 368, ax: 176, ay: 118, pitch: 35.2, rCell: 15.6, tR: 17.5, titleX: 20, titleY: 184 },
+      tumor13: { cx: 300, cy: 321, pitch: 33.6, ratio: 1.9, titleX: 20, titleY: 188 },
+      tumor4: { cx: 300, cy: 384, pitch: 43, ratio: 1.9, tR: 19, titleX: 20, titleY: 188 },
       benchX: 20, benchW: 560,
-      hlaY: 174,
-      tableY1: 446, tableY2: 346, rowH12: 38,
-      s1SumY: 804,
-      mrnaY: 696,
-      flowY3: 182, tableY3: 314, rowH3: 38, tallyY3: 662,
-      ledgerY4: 558,
+      hlaY: 176,
+      tableY1: 450, tableY2: 356, rowH12: 38, keyH: 16,
+      s1SumY: 814,
+      mrnaY: 724,
+      flowY3: 174, tableY3: 357, rowH3: 38, tallyY3: 708,
+      ledgerY4: 590,
     };
   }
   return {
     name, compact: false, tablet: false, w: 1152, h: 680, pad: 32,
-    tag: [1120, 32],
+    tag: [1120, 34],
     tree: { x0: 32, y0: 22, w: 504, compact: false, tight: false },
-    tumor13: { cx: 282, cy: 440, ax: 174, ay: 134, pitch: 36.6, rCell: 16.4, titleX: 32, titleY: 238 },
-    tumor4: { cx: 326, cy: 438, ax: 202, ay: 146, pitch: 41.6, rCell: 18.6, tR: 20.4, titleX: 32, titleY: 236 },
+    tumor13: { cx: 284, cy: 453, pitch: 46, ratio: 1.4, titleX: 32, titleY: 238 },
+    tumor4: { cx: 284, cy: 453, pitch: 46, ratio: 1.4, tR: 21, titleX: 32, titleY: 238 },
     benchX: 576, benchW: 544,
     hlaY: 28,
-    tableY1: 126, tableY2: 194, rowH12: 38,
-    s1SumY: 486,
-    mrnaY: 542,
-    flowY3: 36, tableY3: 174, rowH3: 37, tallyY3: 512,
-    ledgerX4: 676, ledgerW4: 444, ledgerY4: 78,
+    tableY1: 150, tableY2: 204, rowH12: 40, keyH: 16,
+    s1SumY: 526,
+    mrnaY: 583,
+    flowY3: 22, tableY3: 208, rowH3: 37, tallyY3: 544,
+    ledgerX4: 676, ledgerW4: 444, ledgerY4: 84,
   };
 }
 
@@ -830,19 +593,20 @@ export default async function mount(fig, ctx) {
 
   // ---------------------------------------------------------------- build scene once per layout
   function drawScene(root, L) {
+    V?.ctxTumor?.cancel();
+    V?.ahead?.cancel();
     const G = geomFor(L.name);
     V = {
       root, L, G,
       tree: null,
-      tumorSub: null, tumorCtx: null, tumorCellsSub: [], tumorPatchesSub: {},
-      tumorBadgesSub: [], tumorBadgesCtx: [],
+      tumorSub: null, tumorCtx: null, ctxTumor: null, tumorCellsSub: [], tumorBadges: [],
       gTumor13: null, gStep4Tumor: null,
       s4FootWrap: null, s4UncovWrap: null, s4BareWrap: null, s4KillWrap: null, s4Labs: null,
       s4BareAnchor: null, s4KillAnchor: null, s4UncovAnchor: null,
       s4BareRec: null, s4UncovRec: null,
       gBench12: null, gHlaWrap: null, gGrooves: [null, null], gFitWrap: null, gFit: [null, null],
-      tabBtns: [], tabUnderline: null, thoughtText: null, hlaCompactCap: null, hlaCompactFit: null,
-      gTable12Step: null, rows: {}, infoG: null,
+      tabBtns: [], tabUnderline: null, changedKey: null, thoughtText: null, hlaCompactCap: null, hlaCompactFit: null,
+      gTable12Step: null, anchorKey: null, rows: {}, infoG: null,
       gStep1Sum: null, s1SumBars: null, s1SumMsg: null,
       gStep2Mrna: null, mrnaCount: null, mrnaSlotWrap: null, mrnaNotice: null, mrnaKey: '',
       gBench3: null, flow3Wrap: null, flow3LnpWrap: null, flow3DcWrap: null, flow3ReadWrap: null, dcAnchor: null,
@@ -851,7 +615,7 @@ export default async function mount(fig, ctx) {
       s4PlanKey: '', s3PlanKey: '',
     };
 
-    // Always-visible stage tag (FIGURE-AUDIT §4 rule 17)
+    // The stage tag, in every step
     F.caps(root, G.tag[0], G.tag[1], 'Illustrative', { anchor: 'end', fill: INK.type2 });
 
     // 1. Anchored Tumor Family Tree (Steps 1–4)
@@ -872,7 +636,7 @@ export default async function mount(fig, ctx) {
       kind: 'bare-survivor',
       name: 'Bare survivor (no MHC class I)',
       gloss: 'Stopped displaying MHC class I (for example by losing B2M), hiding from killer T cells even though it carries the targeted mutation.',
-      fill: cancerTone('subject', 1).text,
+      fill: F.cloneTone(1).text,
       at: () => V.s4BareAnchor,
       // The card keeps off every cell of the step-4 tumor, so it never half-covers one. On the phone,
       // where no place beside the survivor is free, it keeps off the whole span of cells and leaves
@@ -890,7 +654,7 @@ export default async function mount(fig, ctx) {
     names.add(V.s4KillWrap, {
       kind: 'killer-t',
       name: 'Activated killer T cell',
-      gloss: 'Recognizes a target neoantigen on MHC class I, forms a contact ring, and triggers apoptosis in the cancer cell.',
+      gloss: 'Recognizes a target neoantigen on MHC class I, presses close, and triggers apoptosis in the cancer cell.',
       fill: ROLE.ink.text,
       at: () => V.s4KillAnchor,
     });
@@ -906,7 +670,7 @@ export default async function mount(fig, ctx) {
           ? 'Still displays MHC class I, but none of your vaccine picks triggered killer T cells, so the tumor keeps growing.'
           : 'Still displays MHC class I, but carries none of the targets that triggered T cells, so vaccine-primed killers cannot recognize it.';
       },
-      fill: cancerTone('subject', 2).text,
+      fill: F.cloneTone(2).text,
       at: () => V.s4UncovAnchor,
     });
 
@@ -919,129 +683,108 @@ export default async function mount(fig, ctx) {
     // 6. Step 4 Quiet 4-pick Ledger & Dynamic Outcome
     V.gStep4Ledger = buildStep4Ledger(root, G);
 
-    // Populate dynamic Step 3 & Step 4 content for current patient/picks
-    refreshStep3Content();
-    refreshStep4Content();
+    // Steps 3 and 4 follow in idle time, or when they are reached (applyInteractiveState)
     applyInteractiveState({ animateRank: false });
   }
 
   // ---------------------------------------------------------------- 1. TUMOR FAMILY TREE
+  // One limb for the trunk and one for each branch, tapering toward the cells they lead to; each mutation a
+  // numbered disc on the limb where it arose.
   function buildTree(root, G) {
     const { x0, y0, w, compact, tight } = G.tree;
     const grp = g(root, { class: 'pv-tree' });
     const titleEl = F.caps(grp, x0, y0 + 12, 'Tumor family tree', { fill: INK.type });
 
-    const yc = y0 + (compact ? 78 : tight ? 84 : 94);
-    const rootR = compact ? 11.5 : tight ? 13.5 : 15.5;
+    const yc = y0 + (compact ? 78 : tight ? 84 : 96);
+    const rootR = compact ? 12 : tight ? 15 : 18;
     // Phone: the root sits far enough in that its two-line label starts at the margin, and the
     // founder far enough right that the trunk heading clears the rising branch.
-    const xr = x0 + (compact ? 23 : rootR + 4);
+    const xr = x0 + Math.max(23, rootR + 5);
     const xF = x0 + w * (compact ? 0.445 : 0.49);
-    const rF = compact ? 10.5 : tight ? 13 : 14.5;
-    const xN = x0 + w - (compact ? 60.5 : tight ? 78 : 84);
-    const rN = compact ? 11.5 : tight ? 14 : 16;
-    const off = compact ? 37 : tight ? 42 : 47;
+    const rF = compact ? 11.5 : tight ? 14.5 : 17;
+    const xN = x0 + w - (compact ? 60 : tight ? 80 : 84);
+    const rN = compact ? 13.5 : tight ? 17 : 20.5;
+    const off = compact ? 37 : tight ? 42 : 48;
     const yB = yc - off;
     const yC = yc + off;
     const mr = compact ? 8 : 10;
+    const W = compact ? [10, 8.4, 6.6, 4.4] : tight ? [12.5, 10.5, 8, 5] : [14.5, 12, 9.4, 5.8];   // trunk, then branch: at its start and its end
 
-    // Step 4 trunk-hit Prussian highlight band
-    const trunkBandHit = el('line', {
-      x1: fx(xr + rootR), y1: fx(yc), x2: fx(xF), y2: fx(yc),
-      stroke: ROLE.ink.lit, 'stroke-width': 15, 'stroke-linecap': 'round', opacity: 0,
-    }, grp);
-
-    const xStart = xF + rF * 0.72;
-    const curveSpan = compact ? 13 : 26;
+    const xStart = xF + rF * 0.5;
+    const curveSpan = compact ? 15 : 30;
     const xRun0 = xStart + curveSpan;
-    const branchPaths = {};
-    const branchDash = {};
-    for (const [k, ey, idx] of [['B', yB, 1], ['C', yC, 2]]) {
-      const d = `M${fx(xStart)},${fx(yc)}C${fx(xStart + curveSpan * 0.65)},${fx(yc)} ${fx(xStart + curveSpan * 0.35)},${fx(ey)} ${fx(xRun0)},${fx(ey)}H${fx(xN - rN)}`;
-      branchPaths[k] = el('path', {
-        d, fill: 'none', stroke: cancerTone('subject', idx).lit, 'stroke-width': 4.4, 'stroke-linecap': 'round',
-      }, grp);
-      branchDash[k] = el('path', {
-        d, fill: 'none', stroke: ROLE.ink.lit, 'stroke-width': 2, 'stroke-dasharray': '4 3', opacity: 0,
-      }, grp);
+    const limbOf = { T: [[xr, yc], [(xr + xF) / 2, yc - 0.8], [xF, yc]] };
+    for (const [k, ey] of [['B', yB], ['C', yC]]) {
+      limbOf[k] = [[xStart - 4, yc], [xStart + curveSpan * 0.3, yc + (ey - yc) * 0.13], [xStart + curveSpan * 0.52, yc + (ey - yc) * 0.52], [xStart + curveSpan * 0.86, ey - (ey - yc) * 0.08], [xRun0 + curveSpan * 0.6, ey], [(xRun0 + xN) / 2, ey + (k === 'B' ? -0.8 : 0.8)], [xN, ey]];
     }
+    const limbD = (k, grow = 0) => F.I.stroke(F.I.spline(limbOf[k], false, 0.5), (k === 'T' ? W[0] : W[2]) + grow, (k === 'T' ? W[1] : W[3]) + grow, null, 1);
+    const limbTone = (k, emph) => { const t = F.cloneTone(CLONE_OF[k], emph); return { lit: mix(t.lit, t.sh, 0.25), sh: mix(t.sh, t.line, 0.12), line: t.line, ink: t.ink }; };
 
-    const trunkLine = el('line', {
-      x1: fx(xr + rootR * 0.8), y1: fx(yc), x2: fx(xF - rF * 0.6), y2: fx(yc),
-      stroke: cancerTone('subject', 0).lit, 'stroke-width': 8.5, 'stroke-linecap': 'round',
-    }, grp);
-
-    // Subtle passenger ticks (ch06-clonal-evolution vocabulary)
-    const tSpan0 = xr + rootR + (compact ? 6 : 8);
-    const tSpan1 = xF - rF - (compact ? 6 : 10);
-    const tSlots = (compact ? [0.14, 0.5, 0.86] : [0.18, 0.5, 0.82]).map((t) => tSpan0 + (tSpan1 - tSpan0) * t);
-    for (let i = 0; i < 6; i++) {
-      const tx = tSpan0 + ((i + 0.5) / 6) * (tSpan1 - tSpan0);
-      if (tSlots.every((s) => Math.abs(s - tx) > mr + 3)) {
-        el('line', { x1: fx(tx), y1: fx(yc - 2.4), x2: fx(tx), y2: fx(yc + 2.4), stroke: INK.paper, 'stroke-width': 1.2 }, grp);
-      }
-    }
+    // Step 4: the stretch of the tree that a recognized mutation reaches, as a band of the T cells' blue behind it
+    const reach = g(grp, { class: 'pv-reach' });
+    const limbs = {};
+    for (const k of ['B', 'C', 'T']) limbs[k] = solid(grp, limbD(k), limbTone(k, 'subject'), { size: k === 'T' ? W[0] : W[2], line: true, lw: compact ? 1.1 : 1.35 });
 
     // Root: original healthy cell
     const rootWrap = g(grp);
-    F.healthyCell(rootWrap, { x: xr, y: yc, r: rootR, seed: 4, emph: 'subject', lw: 1.3 });
+    const pair = (wrap, draw) => { const ctx1 = draw(wrap, 'context'), sub = draw(wrap, 'subject'); return { sub: sub.grp, ctx: ctx1.grp }; };
+    const rootCells = pair(rootWrap, (p, emph) => F.healthyCell(p, { x: xr, y: yc, r: rootR, seed: 4, emph }));
     names.add(rootWrap, {
       kind: 'original-cell',
       name: 'Original healthy cell',
       gloss: 'The normal cell this tumor began from, before acquiring cancer mutations.',
       fill: F.tone('healthy', 'subject').text,
     });
-    F.lines(grp, xr, yc + rootR + 15, ['Original', 'cell'], 'fk-gloss', { anchor: 'middle', fill: INK.type2, lh: 14 });
+    F.lines(grp, xr, yc + rootR + (compact ? 15 : 16), ['Original', 'cell'], 'fk-gloss', { anchor: 'middle', fill: INK.type2, lh: 14 });
 
     // Founder: first cancer cell
     const founderWrap = g(grp);
-    cloneCell(founderWrap, { x: xF, y: yc, r: rF, seed: 3, k: 0, emph: 'subject', lw: 1.4 });
+    const founderCells = pair(founderWrap, (p, emph) => F.cancerCell(p, { x: xF, y: yc, r: rF, seed: 3, emph }));
     names.add(founderWrap, {
       kind: 'founder-cell',
       name: 'First cancer cell',
       gloss: 'Every cancer cell in the tumor descends from here and shares trunk mutations 1–3.',
-      fill: cancerTone('subject', 0).text,
+      fill: F.cloneTone(0).text,
     });
     if (!compact) {
       F.text(grp, xF - 4, yc - rF - 11, 'First cancer cell', 'fk-gloss', { anchor: 'end', fill: INK.type2 });
     }
 
     const trunkLab = compact
-      ? F.caps(grp, x0, yc - 24, 'Trunk · every cell', { fill: cancerTone('subject', 0).text })
-      : F.caps(grp, (xr + xF) / 2 + 12, yc + 32, 'Trunk · every cell', { anchor: 'middle', fill: cancerTone('subject', 0).text });
+      ? F.caps(grp, x0, yc - 24, 'Trunk · every cell', { fill: F.cloneTone(0).text })
+      : F.caps(grp, (xr + xF) / 2 + 12, yc + 32, 'Trunk · every cell', { anchor: 'middle', fill: F.cloneTone(0).text });
 
-    // Branch end nodes (B striped warm-light plum, C dotted cool-deep plum)
+    // Branch end nodes: a cell of each branch
     const nodes = {};
     for (const bn of [{ key: 'B', k: 1, y: yB, pct: '55%', seed: 11 }, { key: 'C', k: 2, y: yC, pct: '45%', seed: 17 }]) {
       const wrap = g(grp);
       // Step 4 "covered" ring: a true circle with an air gap round the cell. The branch letter
       // (lx below) and the last mutation disc (bPadR) stand far enough off to clear it.
-      const ring = el('circle', {
-        cx: fx(xN), cy: fx(bn.y), r: fx(rN + (compact ? 4.4 : 5.2)),
-        fill: 'none', stroke: ROLE.ink.lit, 'stroke-width': compact ? 1.9 : 2.4, opacity: 0,
-      }, wrap);
-      const subCell = cloneCell(wrap, { x: xN, y: bn.y, r: rN, seed: bn.seed, k: bn.k, emph: 'subject', lw: 1.5 });
-      const ctxCell = cloneCell(wrap, { x: xN, y: bn.y, r: rN, seed: bn.seed, k: bn.k, emph: 'context', lw: 1.25 });
-      F.setAutoAlpha(ctxCell.grp, 0);
+      const rRing = rN * 1.08 + (compact ? 3.6 : 4.6);
+      const ring = g(wrap, { opacity: 0 });
+      el('circle', { cx: fx(xN), cy: fx(bn.y), r: fx(rRing), fill: INK.plate, stroke: ROLE.ink.lit, 'stroke-width': compact ? 2 : 2.6 }, ring);
+      const { sub, ctx: ctx1 } = pair(wrap, (p, emph) => F.cancerCell(p, { x: xN, y: bn.y, r: rN, seed: bn.seed, clone: bn.k, emph }));
+      F.setAutoAlpha(ctx1, 0);
       names.add(wrap, {
         kind: `tree-branch-${bn.key.toLowerCase()}`,
         name: `Branch ${bn.key} (${bn.pct} of cells)`,
         gloss: bn.key === 'B'
           ? '33 of 60 cancer cells: carries trunk mutations 1–3 plus Branch B mutations 4–6.'
           : '27 of 60 cancer cells: carries trunk mutations 1–3 plus Branch C mutations 7–8.',
-        fill: cancerTone('subject', bn.k).text,
+        fill: F.cloneTone(bn.k).text,
       });
-      const lx = xN + rN + (compact ? 10.5 : 12);
-      const labelEl = F.text(grp, lx, bn.y + 4.5, [[bn.key, 'fk-name', cancerTone('subject', bn.k).text], [` ${bn.pct}`, 'fk-gloss', INK.type2]], 'fk-name');
-      nodes[bn.key] = { wrap, ring, sub: subCell.grp, ctx: ctxCell.grp, labelEl };
+      const lx = xN + rRing + (compact ? 5 : 8);
+      const labelEl = F.text(grp, lx, bn.y + 4.5, [[bn.key, 'fk-name', F.cloneTone(bn.k).text], [` ${bn.pct}`, 'fk-gloss', INK.type2]], 'fk-name');
+      nodes[bn.key] = { wrap, ring, sub, ctx: ctx1, labelEl };
     }
 
     // Candidate mutation discs 1..8
     // Phone: the first branch disc sits at the end of the branch's bend, to space the discs out.
-    const bPadL = compact ? 4 : 12;
-    const bPadR = compact ? 20 : 26;
-    const bA = xRun0 + bPadL;
-    const bB = xN - rN - bPadR;
+    const tSpan0 = xr + rootR + (compact ? 5 : 8);
+    const tSpan1 = xF - rF - (compact ? 5 : 10);
+    const tSlots = (compact ? [0.14, 0.5, 0.86] : [0.18, 0.5, 0.82]).map((t) => tSpan0 + (tSpan1 - tSpan0) * t);
+    const bA = xRun0 + (compact ? 3 : 14);
+    const bB = xN - rN - (compact ? 17.5 : 27);
     const pos = {
       1: [tSlots[0], yc], 2: [tSlots[1], yc], 3: [tSlots[2], yc],
       4: [bA, yB], 5: [(bA + bB) / 2, yB], 6: [bB, yB],
@@ -1065,19 +808,34 @@ export default async function mount(fig, ctx) {
       discs[m.id] = { grp: dg, hiRing, ...b, okG, noG };
     }
 
-    return { grp, titleEl, trunkBandHit, trunkLine, trunkLab, branchPaths, branchDash, nodes, discs };
+    /** the reach of the recognized mutations: from the first one on a limb to the cells that inherit it */
+    let reachKey = '';
+    function setReach(hits) {
+      const key = hits.join(',');
+      if (key === reachKey) return;
+      reachKey = key;
+      reach.replaceChildren();
+      const first = (loc) => Math.min(...hits.filter((id) => BY_ID[id].loc === loc).map((id) => pos[id][0]));
+      const trunk = first('T'), wide = compact ? 7.5 : 10;
+      let d = '';
+      if (Number.isFinite(trunk)) d += `${limbD('B', wide)}${limbD('C', wide)}${F.I.stroke(F.I.spline([[trunk, yc], [(trunk + xF) / 2, yc], [xF + 4, yc]], false, 0.5), W[0] + wide, W[1] + wide, null, 1)}`;
+      else for (const [k, ey] of [['B', yB], ['C', yC]]) { const x1 = first(k); if (Number.isFinite(x1)) d += F.I.stroke(F.I.spline([[x1, ey], [(x1 + xN) / 2, ey], [xN, ey]], false, 0.5), W[2] + wide - 1, W[3] + wide, null, 1); }
+      if (d) el('path', { d, fill: mix(ROLE.ink.lit, INK.plate, 0.32), stroke: mix(ROLE.ink.lit, INK.plate, 0.32), 'stroke-width': 1, 'stroke-linejoin': 'round' }, reach);
+    }
+
+    const paint = {};
+    const setLimb = (k, emph) => { if (paint[k] !== emph) { paint[k] = emph; limbs[k].recolor(limbTone(k, emph)); } };
+    return { grp, titleEl, trunkLab, setLimb, setReach, ends: [rootCells, founderCells], nodes, discs };
   }
 
   // ---------------------------------------------------------------- 2. INTACT 60-CELL TUMOR (STEPS 1–3)
   function buildTumor13(root, G) {
     const T = G.tumor13;
-    const sites = makeTumorSites(T.cx, T.cy, T.ax, T.ay, T.pitch);
-    const bSites = sites.filter((s) => s.br === 'B');
-    const cSites = sites.filter((s) => s.br === 'C');
+    const plan = V.plan13 = tumorPlan(T);
+    const packed = pressed(plan, plan.sites);
     const grp = g(root, { class: 'pv-tumor-13' });
 
     const titleEl = F.caps(grp, T.titleX, T.titleY, 'The tumor', { fill: INK.type });
-    // Clean subhead with NO stray leader dot (fixes prototype Flaw 6!)
     const subStr = G.compact
       ? '60 cells · 33 B · 27 C'
       : 'All 60 cells carry trunk 1–3 · 33 striped (B) · 27 dotted (C)';
@@ -1087,86 +845,42 @@ export default async function mount(fig, ctx) {
       T.titleY,
       subStr,
       'fk-gloss',
-      { anchor: G.compact ? 'end' : 'start', fill: cancerTone('subject', 0).text },
+      { anchor: G.compact ? 'end' : 'start', fill: F.cloneTone(0).text },
     );
 
-    // Subject tumor (Step 1)
-    const subG = g(grp, { class: 'pv-tumor-sub' });
-    for (const [arr, k, br] of [[bSites, 1, 'B'], [cSites, 2, 'C']]) {
-      const wg = g(subG, { class: 'fk-ground', 'data-fk-ground': '', opacity: 0.58 });
-      const col = mix(INK.plate, cancerTone('context', k).lit, 0.8);
-      for (const s of arr) el('circle', { cx: fx(s.x), cy: fx(s.y), r: fx(T.rCell * 1.16), fill: col, 'data-fk-ground': '' }, wg);
-      V.tumorPatchesSub[br] = wg;
-    }
-    const maxDist = Math.max(...sites.map((s) => s.d));
-    const bSpot = bSites.reduce((a, b) => (a.x + a.y < b.x + b.y ? a : b));
-    const cSpot = cSites.reduce((a, b) => (a.x + a.y > b.x + b.y ? a : b));
-    // Register tumor-cell-b and tumor-cell-c on rim cells with visible MHC class I pins,
-    // clear of the B/C patch badges (ACCURACY.md SHOULD-FIX 1).
-    const rimBAll = bSites.filter((s) => s.d > maxDist * 0.84);
-    const rimBClear = rimBAll.filter((s) => s !== bSpot && Math.hypot(s.x - bSpot.x, s.y - bSpot.y) > T.rCell * 2.5);
-    const rimTargetB = (rimBClear.length ? rimBClear : rimBAll).reduce((a, b) => (a.x < b.x ? a : b));
-    const rimCAll = cSites.filter((s) => s.d > maxDist * 0.84);
-    const rimCClear = rimCAll.filter((s) => s !== cSpot && Math.hypot(s.x - cSpot.x, s.y - cSpot.y) > T.rCell * 2.5);
-    const rimTargetC = (rimCClear.length ? rimCClear : rimCAll).reduce((a, b) => (a.x > b.x ? a : b));
+    F.tissueGround(grp, { kind: 'tumour', pts: plan.pts(plan.pitch * 0.12) });
 
-    V.tumorCellsSub = sites.map((s) => {
-      const isRim = s.d > maxDist * 0.84;
-      const outAng = Math.atan2(s.y - T.cy, s.x - T.cx) * (180 / Math.PI);
-      // Outer rim cells show subtle untargeted MHC class I pins so intact tumor reads MHC-I+
-      const c = cloneCell(subG, {
-        x: s.x, y: s.y, r: T.rCell, seed: 100 + s.idx, k: s.k, emph: 'subject',
-        mhc: isRim ? [outAng] : 0, mhcRole: 'pep',
-      });
-      if (s === rimTargetB) {
-        names.add(c.grp, {
-          kind: 'tumor-cell-b',
-          name: 'Branch B cancer cell',
-          gloss: 'Displays peptides on MHC class I. Carries trunk mutations 1–3 plus Branch B mutations 4–6.',
-          fill: cancerTone('subject', 1).text,
-        });
-      }
-      if (s === rimTargetC) {
-        names.add(c.grp, {
-          kind: 'tumor-cell-c',
-          name: 'Branch C cancer cell',
-          gloss: 'Displays peptides on MHC class I. Carries trunk mutations 1–3 plus Branch C mutations 7–8.',
-          fill: cancerTone('subject', 2).text,
-        });
-      }
-      return { ...s, grp: c.grp };
-    });
-
-    // Context tumor (Steps 2–3 on desktop: crisp pale fills, clear outlines & hatches — never muddy!)
+    // The same cells twice, one over the other: pale behind, where a step or a chosen row takes a cell back to
+    // context, and full in front. The pale ones wait for idle time, or for the moment they are first shown.
     const ctxG = g(grp, { class: 'pv-tumor-ctx' });
-    if (!G.compact && !G.tablet) {
-      for (const [arr, k] of [[bSites, 1], [cSites, 2]]) {
-        const wg = g(ctxG, { class: 'fk-ground', 'data-fk-ground': '', opacity: 0.34 });
-        const col = mix(INK.plate, cancerTone('context', k).lit, 0.55);
-        for (const s of arr) el('circle', { cx: fx(s.x), cy: fx(s.y), r: fx(T.rCell * 1.16), fill: col, 'data-fk-ground': '' }, wg);
-      }
-      for (const s of sites) {
-        cloneCell(ctxG, { x: s.x, y: s.y, r: T.rCell, seed: 100 + s.idx, k: s.k, emph: 'context', lw: 1.05 });
-      }
+    const ctxCells = g(ctxG);
+    const ctxPins = g(ctxG);
+    let nCtx = 0;
+    V.ctxTumor = F.later(() => {
+      if (nCtx < packed.length) nestCell(ctxCells, ctxPins, packed[nCtx++], { emph: 0.3 });
+      return nCtx >= packed.length;
+    });
+    const subG = g(grp, { class: 'pv-tumor-sub' });
+    const subCells = g(subG);
+    const subPins = g(subG, { style: 'pointer-events:none' });
+    const drawn = packed.map((q) => ({ ...q.s, ...nestCell(subCells, subPins, q) }));
+    V.tumorCellsSub = drawn;
+
+    // The cells that carry a name card: one on each branch's free edge
+    const rim = (br, dir) => drawn.filter((s) => s.br === br && s.rim).reduce((a, b) => (dir * a.x > dir * b.x ? a : b));
+    for (const [s, br, more] of [[rim('B', -1), 'B', 'Branch B mutations 4–6'], [rim('C', 1), 'C', 'Branch C mutations 7–8']]) {
+      names.add(s.cell.grp, {
+        kind: `tumor-cell-${br.toLowerCase()}`,
+        name: `Branch ${br} cancer cell`,
+        gloss: `Displays peptides on MHC class I. Carries trunk mutations 1–3 plus ${more}.`,
+        fill: F.cloneTone(CLONE_OF[br]).text,
+      });
     }
 
-    // B & C patch badges (deep on subject, soft paper on context)
-    const bR = G.compact ? 8.5 : 10.5;
-    for (const [spot, br, k] of [[bSpot, 'B', 1], [cSpot, 'C', 2]]) {
-      const bx = spot.x + (br === 'B' ? T.rCell * 0.42 : -T.rCell * 0.42);
-      const by = spot.y + (br === 'B' ? T.rCell * 0.42 : -T.rCell * 0.42);
-      const tnS = cancerTone('subject', k);
-      const tnC = cancerTone('context', k);
-      V.tumorBadgesSub.push({
-        br,
-        grp: numBadge(subG, bx, by, br, { r: bR, fill: tnS.line, stroke: INK.paper, textFill: INK.white, lw: 1.6 }).grp,
-      });
-      if (!G.compact && !G.tablet) {
-        V.tumorBadgesCtx.push({
-          br,
-          grp: numBadge(ctxG, bx, by, br, { r: bR, fill: INK.paper, stroke: tnC.line, textFill: INK.type2, lw: 1.4 }).grp,
-        });
-      }
+    // Each branch's letter, just off the tumor's edge beside its own cells
+    for (const [br, k, deg] of [['B', 1, G.compact ? 216 : 200], ['C', 2, G.tablet ? 26 : 38]]) {
+      const [bx, by] = plan.out(deg, G.compact ? 16 : 25);
+      V.tumorBadges.push({ br, ...numBadge(grp, bx, by, br, { r: G.compact ? 8.5 : 10.5, fill: F.cloneTone(k).line, stroke: INK.plate, textFill: INK.white, lw: 1.4 }) });
     }
 
     V.tumorSub = subG;
@@ -1177,6 +891,9 @@ export default async function mount(fig, ctx) {
   }
 
   // ---------------------------------------------------------------- 3. STEP 4 HERO TUMOR (DYNAMIC BY OUTCOME)
+  // The 60 places of step 1, months later. A branch the T cells do not recognize still fills its places, class I
+  // pins and all, and divides into the ones left empty beside it; a cleared branch has left its cells' empty
+  // places, its bare survivors (the same cells in every outcome), killer T cells among them and one at work.
   function refreshStep4Content() {
     if (!V) return;
     const G = V.G;
@@ -1185,445 +902,255 @@ export default async function mount(fig, ctx) {
     if (key === V.s4PlanKey) return;
     V.s4PlanKey = key;
 
-    V.s4FootWrap.replaceChildren();
-    V.s4UncovWrap.replaceChildren();
-    V.s4BareWrap.replaceChildren();
-    V.s4KillWrap.replaceChildren();
-    V.s4Labs.replaceChildren();
+    for (const layer of [V.s4FootWrap, V.s4UncovWrap, V.s4BareWrap, V.s4KillWrap, V.s4Labs]) layer.replaceChildren();
     V.s4BareAnchor = null;
     V.s4KillAnchor = null;
     V.s4UncovAnchor = null;
     V.s4Cells = [];
+    refreshStep4Ledger(o);
 
-    const regrowC = o.cov.B && !o.cov.C;
-    const regrowB = !o.cov.B && o.cov.C;
-    const allCov = o.all;
-    const noneCov = o.none;
-
-    // On the phone the tumor's height on the plate depends on the outcome (compactTumorY).
-    const T = G.compact ? { ...G.tumor4, cy: compactTumorY(G) } : G.tumor4;
-    const sites = makeTumorSites(T.cx, T.cy, T.ax, T.ay, T.pitch);
-    const bCells = sites.filter((s) => s.br === 'B');
-    const cCells = sites.filter((s) => s.br === 'C');
-    const byLeft = (arr) => [...arr].sort((a, b) => a.x - b.x || a.y - b.y);
-    const byRight = (arr) => [...arr].sort((a, b) => b.x - a.x || a.y - b.y);
-    const byBot = (arr) => [...arr].sort((a, b) => b.y - a.y || a.x - b.x);
+    const T = G.tumor4;
+    const plan = V.plan4 ??= tumorPlan(T);
+    const { sites, rc, pitch, cx, cy, hw, hh } = plan;
+    const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+    const regrow = o.all || o.none ? null : o.cov.B ? 'C' : 'B';   // the branch nothing recognizes
 
     F.caps(V.s4FootWrap, T.titleX, T.titleY, 'The tumor', { fill: INK.type });
-    tumorFootprint(V.s4FootWrap, sites, T.rCell * 1.42);
+    F.tissueGround(V.s4FootWrap, { kind: 'tumour', pts: plan.pts(pitch * 0.12) });
 
-    // Match uncovered-cell naming card title colour to current outcome (ACCURACY.md MUST-FIX 2)
-    if (V.s4UncovRec) {
-      V.s4UncovRec.fill = cancerTone('subject', noneCov ? 0 : regrowC ? 2 : 1).text;
+    // Match the uncovered cell's name card to the current outcome
+    if (V.s4UncovRec) V.s4UncovRec.fill = F.cloneTone(o.none ? 0 : CLONE_OF[regrow] ?? 0).text;
+
+    // ---- the cells without class I: two of B, one of C, on the rim away from the other branch. No pin on them, ever
+    const pickNear = (pool, u, v) => pool.reduce((a, b) => (Math.hypot(a.x - cx - u * hw, a.y - cy - v * hh) <= Math.hypot(b.x - cx - u * hw, b.y - cy - v * hh) ? a : b));
+    const survivors = [['B', -0.62, -0.66], ['B', -0.88, 0.28], ['C', 0.9, -0.43]]
+      .filter(([br]) => !o.none && br !== regrow)
+      .map(([br, u, v]) => pickNear(sites.filter((s) => s.br === br && s.rim), u, v));
+
+    // ---- the cells that are alive and unrecognized, and those of them that divide
+    const front = [];      // places the regrowing branch has taken back from the cleared one
+    let dividers = [];     // { x, y, ang, r, k }
+    if (o.none) {
+      // four of the sixty are dividing, on the rim, each drawn out along it
+      const taken = [];
+      for (const deg of G.compact ? [-62, 68, 128, -128] : [-52, 30, 140, -138]) {
+        const [tx, ty] = plan.out(deg, -rc);
+        const s = sites.filter((q) => q.rim && !taken.includes(q)).reduce((a, b) => (Math.hypot(a.x - tx, a.y - ty) < Math.hypot(b.x - tx, b.y - ty) ? a : b));
+        taken.push(s);
+        const a = Math.atan2(s.y - cy, s.x - cx);
+        dividers.push({ s, x: s.x + Math.cos(a) * pitch * 0.12, y: s.y + Math.sin(a) * pitch * 0.12, ang: a / D2R + 90, k: s.k });
+      }
+    } else if (regrow) {
+      const own = sites.filter((s) => s.br === regrow);
+      const near = sites.filter((s) => s.br !== regrow && !survivors.includes(s))
+        .map((s) => ({ s, d: Math.min(...own.map((u) => dist(u, s))) }))
+        .sort((a, b) => a.d - b.d).slice(0, regrow === 'B' ? 4 : 5).map((q) => q.s)
+        .sort((a, b) => a.y - b.y);
+      const div = [near[0], near[near.length >> 1], near[near.length - 1]];
+      near.filter((s) => !div.includes(s)).forEach((s) => front.push({ ...s, k: CLONE_OF[regrow], seed: 300 + s.idx }));
+      dividers = div.map((s, i) => {
+        // away from its own branch by a little, and drawn out along the front
+        const sum = own.reduce((u, q) => { const d = dist(q, s), f = d < pitch * 1.7 ? 1 / d : 0; return [u[0] + (s.x - q.x) * f, u[1] + (s.y - q.y) * f]; }, [0, 0]), a = Math.atan2(sum[1], sum[0]);
+        return { s, x: s.x + Math.cos(a) * pitch * 0.1, y: s.y + Math.sin(a) * pitch * 0.1, ang: a / D2R + 90 + [-14, 10, 16][i], k: CLONE_OF[regrow] };
+      });
     }
+    const rDiv = rc * 0.84;
+    const living = o.all ? [] : [...sites.filter((s) => (o.none || s.br === regrow) && !dividers.some((d) => d.s === s)), ...front];
+    const nest = living.length ? pressed(plan, living, dividers.map((d) => ({ x: d.x, y: d.y, r: rc * 0.98 }))) : [];
+    const cellLayer = g(V.s4UncovWrap);
+    const pinLayer = g(V.s4UncovWrap, { style: 'pointer-events:none' });
+    const divLayer = g(V.s4UncovWrap);
+    const occupied = [...living, ...dividers];
+    const cleared = sites.filter((s) => !o.none && s.br !== regrow && occupied.every((q) => dist(q, s) > pitch * 0.4));
 
-    // 1. Living / dividing uncovered cells — EVERY intact cell gets untargeted (pep) MHC class I pins
-    // so only the 3 MHC-less survivors are bare (EARLY-ACCURACY SHOULD-FIX 1).
-    let topDivide = null;
-    let badgeCell = null;   // the uncovered cell carrying the branch letter
-    const occupied = [];
+    // ---- the empty places of the cleared cells
+    if (cleared.length) emptyPlaces(V.s4FootWrap, pressed(plan, cleared), mix(F.GROUND.tumour, F.cloneTone(0, 'context').sh, 0.55), G.compact ? 0.9 : 1.1);
 
-    if (noneCov) {
-      // All 60 cells intact with MHC-I pep pins + 4 dividing cells budding cleanly along the outer rim
-      for (const s of sites) {
-        const outAng = Math.atan2(s.y - T.cy, s.x - T.cx) * (180 / Math.PI);
-        cloneCell(V.s4UncovWrap, {
-          x: s.x, y: s.y, r: T.rCell, seed: 100 + s.idx, k: s.k, emph: 'subject',
-          mhc: [outAng - 28, outAng + 36], mhcRole: 'pep',
-        });
+    // ---- killer T cells and dying cells, each on open ground: clear of every living cell and its pins, of the bare
+    // survivors, which nothing recognizes, and of one another
+    const open = [];
+    if (cleared.length) {
+      const step = pitch / 3, xs = cleared.map((s) => s.x), ys = cleared.map((s) => s.y);
+      for (let y = Math.min(...ys); y <= Math.max(...ys); y += step) for (let x = Math.min(...xs); x <= Math.max(...xs); x += step) if (cleared.some((s) => Math.hypot(s.x - x, s.y - y) < pitch * 0.85)) open.push({ x, y });
+    }
+    const taken = [...occupied.map((s) => ({ x: s.x, y: s.y, r: rc * 1.34 })), ...survivors.map((s) => ({ x: s.x, y: s.y, r: rc * 1.16 }))];
+    const room = (x, y, r) => Math.min(999, ...taken.map((q) => Math.hypot(q.x - x, q.y - y) - q.r - r));
+    /** the open spot nearest (u, v), in half boxes from the tumor's centre, with room for a thing of radius r (or for its
+     *  `parts`); null when the nearest is not near */
+    const seat = (u, v, r, parts = [[0, 0, r]], gap = G.compact ? 3 : 4.5) => {
+      const ok = open.filter((c) => parts.every(([dx, dy, q]) => plan.inside(c.x + dx, c.y + dy, q * 0.8) && room(c.x + dx, c.y + dy, q) >= gap));
+      const c = ok.length ? pickNear(ok, u, v) : null;
+      return c && Math.hypot(c.x - cx - u * hw, c.y - cy - v * hh) < pitch * 1.9 ? c : null;
+    };
+    const tR = T.tR, side = regrow === 'B' ? -1 : 1;
+    const tReach = tR * (G.compact ? 1.24 : 1.54);   // a crawling T cell, with its receptors where they are drawn
+    const sep = tR * 0.84 + rc * 0.86 + (G.compact ? 5 : 7);
+    // (say: the side of the docked pair its label stands on, 1 below, -1 above)
+    const plot = o.all
+      ? { dock: [-0.05, -0.02], say: 1, t: [[0.42, -0.52, 152], [0.44, 0.56, -140], [-0.5, -0.06, 20], [-0.12, -0.74, 40], [-0.52, 0.66, -30]], d: [[0.14, -0.58], [0.7, 0.06], [0.1, 0.72], [-0.34, 0.4], [-0.34, -0.44]] }
+      : regrow === 'C'
+        ? { dock: [-0.42, -0.02], say: -1, t: [[-0.24, -0.66, -150], [-0.6, 0.62, 196], [-0.86, -0.2, 20]], d: [[-0.5, 0.3], [-0.1, -0.66], [-0.8, -0.5]] }
+        : { dock: [0.62, 0.06], say: 1, t: [[0.42, 0.66, -28], [0.64, -0.28, 160]], d: [[0.16, 0.8], [0.34, 0.4], [0.97, -0.08], [0.66, 0.5]] };
+    const nearestSite = (c) => sites.reduce((a, b) => (dist(a, c) < dist(b, c) ? a : b));
+    let kill = null, say = null;
+    // The words for the docked pair's contact, on the open ground over or under it, a leader's length off
+    const SAY = { w: 98, h: 30, lines: ['receptor meets', 'target on class I'], off: Math.max(tR, rc) + (G.compact ? 23 : 25) };
+    const sayAt = (dir) => {
+      const x0 = (kill.x + kill.tx) / 2, y = (kill.y + kill.ty) / 2 + dir * SAY.off;
+      const clear = (x) => plan.inside(x - SAY.w / 2, y, -3) && plan.inside(x + SAY.w / 2, y, -3)
+        && taken.slice(0, -2).every((q) => Math.hypot(Math.max(Math.abs(q.x - x) - SAY.w / 2, 0), Math.max(Math.abs(q.y - y) - SAY.h / 2, 0)) > q.r - rc * 0.2);
+      const dx = [0, 5, -5, 10, -10, 16, -16, 22, -22, 28, -28, 34, -34].find((d) => clear(x0 + d));
+      return dx == null ? null : { x: x0 + dx, y, dir };
+    };
+    const crawlers = [];
+    const dying = [];
+    if (cleared.length) {
+      const at = seat(...plot.dock, 0, [[-side * sep * 0.5, 0, tR * 1.12], [side * sep * 0.5, 0, rc * 1.02]]);
+      if (at) {
+        kill = { x: at.x + side * sep * 0.5, y: at.y + 2, k: regrow === 'B' ? 2 : 1, tx: at.x - side * sep * 0.5, ty: at.y - 2 };
+        taken.push({ x: kill.tx, y: kill.ty, r: tR * 1.15 }, { x: kill.x, y: kill.y, r: rc * 1.3 });
+        say = sayAt(plot.say) || sayAt(-plot.say);
+        if (say) taken.push(...[-0.3, 0, 0.3].map((k) => ({ x: say.x + k * SAY.w, y: say.y, r: SAY.h / 2 + 2 })));
       }
-      const rimAngles = [-36, 34, 148, -144];
-      const rimDivs = rimAngles.map((deg) => {
-        const rad = (deg * Math.PI) / 180;
-        const rx = T.cx + Math.cos(rad) * (T.ax * 1.03);
-        const ry = T.cy + Math.sin(rad) * (T.ay * 1.03);
-        const k = Math.cos(rad) < 0 ? 1 : 2;
-        dividingCloneCell(V.s4UncovWrap, { x: rx, y: ry, r: T.rCell * 0.96, ang: deg, k, emph: 'subject', mhc: true });
-        return { x: rx, y: ry, deg };
-      });
-      topDivide = rimDivs[0];
-      V.s4UncovAnchor = [topDivide.x, topDivide.y, T.rCell * 1.25];
-      const topLeftCell = sites.filter((s) => s.x < T.cx - T.rCell * 0.5).reduce((a, b) => (a.y < b.y ? a : b));
-      const noneTopY = G.compact ? T.titleY + 26 : T.cy - T.ay - 22;
-      const noneRightX = G.compact ? G.w - G.pad : G.tablet ? G.w - G.pad : T.cx + T.ax + 24;
-      F.label(V.s4Labs, {
-        x: T.titleX, y: noneTopY,
-        name: 'No T cells responded',
-        gloss: [G.compact ? '60 intact, with class I' : 'all 60 intact, with class I'],
-        fill: cancerTone('subject', 0).text,
-        to: [topLeftCell.x - T.rCell * 0.25, topLeftCell.y - T.rCell * 0.9],
-      });
-      if (G.compact) {
-        // Phone: under the tumor, pointing up into the outer lobe of the lower-right dividing cell,
-        // so the tumor sits between its two labels as in the other outcomes.
-        const dv = rimDivs[1];
-        const a = (dv.deg * Math.PI) / 180;
-        const lobe = T.rCell * 0.96 * 0.54;
-        F.label(V.s4Labs, {
-          x: noneRightX, y: T.cy + T.ay + S4C.labDrop,
-          name: 'Tumor keeps growing',
-          gloss: ['divides at rim'],
-          anchor: 'end',
-          fill: cancerTone('subject', 2).text,
-          to: [dv.x + Math.cos(a) * lobe, dv.y + Math.sin(a) * lobe + T.rCell * 0.2],
-        });
-      } else {
-        F.label(V.s4Labs, {
-          x: noneRightX, y: noneTopY,
-          name: 'Tumor keeps growing',
-          gloss: ['divides at rim'],
-          anchor: 'end',
-          fill: cancerTone('subject', 2).text,
-          to: [topDivide.x + T.rCell * 0.15, topDivide.y - T.rCell * 0.95],
-        });
+      for (const [u, v, pol] of plot.t) {
+        const c = seat(u, v, tReach);
+        if (c) { crawlers.push({ x: c.x, y: c.y, pol }); taken.push({ x: c.x, y: c.y, r: tReach }); }
       }
-    } else {
-      // Uncovered regrowing branch (either C or B)
-      if (regrowC || regrowB) {
-        const uncovCells = regrowC ? cCells : bCells;
-        const clearedCells = regrowC ? bCells : cCells;
-        const uncovK = regrowC ? 2 : 1;
-        for (const s of uncovCells) {
-          const outAng = Math.atan2(s.y - T.cy, s.x - T.cx) * (180 / Math.PI);
-          cloneCell(V.s4UncovWrap, {
-            x: s.x, y: s.y, r: T.rCell, seed: 100 + s.idx, k: uncovK, emph: 'subject',
-            mhc: [outAng - 24, outAng + 42], mhcRole: 'pep',
-          });
-          occupied.push(s);
-        }
-        // Advancing leading-edge cells into the cleared boundary (3 visibly dividing).
-        // Trimmed to 4 in regrowB (5 in regrowC) so the smaller cleared Branch C pocket stays open
-        // for patrolling killer T cells without touching Branch B (ACCURACY.md MUST-FIX 1).
-        const nFront = regrowB ? 4 : 5;
-        const nearBoundary = clearedCells
-          .map((cl) => ({ cl, d: Math.min(...uncovCells.map((u) => Math.hypot(u.x - cl.x, u.y - cl.y))) }))
-          .sort((a, b) => a.d - b.d)
-          .slice(0, nFront)
-          .map((item) => item.cl);
-        const byY = [...nearBoundary].sort((a, b) => a.y - b.y);
-        const frontDiv = [byY[0], byY[Math.floor(byY.length / 2)], byY[byY.length - 1]];
-        const divSet = new Set(frontDiv);
-        for (const s of nearBoundary) {
-          if (!divSet.has(s)) {
-            cloneCell(V.s4UncovWrap, {
-              x: s.x, y: s.y, r: T.rCell * 0.96, seed: 300 + s.idx, k: uncovK, emph: 'subject',
-              mhc: [regrowC ? 160 : -20, regrowC ? -130 : 50], mhcRole: 'pep',
-            });
-            occupied.push(s);
-          }
-        }
-        frontDiv.forEach((s, i) => {
-          const ang = regrowC
-            ? (i === 0 ? -145 : i === 1 ? 175 : 145)
-            : (i === 0 ? -35 : i === 1 ? 5 : 35);
-          dividingCloneCell(V.s4UncovWrap, { x: s.x, y: s.y, r: T.rCell * 1.02, ang, k: uncovK, emph: 'subject', mhc: true });
-          occupied.push(s);
-        });
-        topDivide = frontDiv[0];
-        V.s4UncovAnchor = [topDivide.x, topDivide.y, T.rCell * 1.25];
-        const corner = regrowC
-          ? cCells.reduce((a, b) => (a.x + a.y > b.x + b.y ? a : b))
-          : bCells.reduce((a, b) => (a.x + a.y < b.x + b.y ? a : b));
-        badgeCell = corner;
-        numBadge(V.s4UncovWrap, corner.x + (regrowC ? -T.rCell * 0.32 : T.rCell * 0.32), corner.y + (regrowC ? -T.rCell * 0.32 : T.rCell * 0.32), regrowC ? 'C' : 'B', {
-          r: G.compact ? 8.5 : 10.5, fill: cancerTone('subject', uncovK).line, stroke: INK.paper, textFill: INK.white, lw: 1.7,
-        });
-      }
-
-      // 2. Three bare MHC-less survivors (ZERO MHC pins, ZERO rings!)
-      let survivors = [];
-      if (regrowC) {
-        const farLeft = byLeft(bCells).filter((s) => occupied.every((c) => Math.hypot(c.x - s.x, c.y - s.y) > T.pitch * 1.65));
-        const upper = farLeft.filter((s) => s.y < T.cy - T.rCell * 0.25);
-        const lower = farLeft.filter((s) => s.y >= T.cy - T.rCell * 0.25);
-        survivors = [upper[0] || farLeft[0], upper[1] || farLeft[1], lower[0] || farLeft[2]].filter(Boolean);
-      } else if (regrowB) {
-        const farRight = byRight(cCells).filter((s) => occupied.every((c) => Math.hypot(c.x - s.x, c.y - s.y) > T.pitch * 1.65));
-        const upper = farRight.filter((s) => s.y < T.cy - T.rCell * 0.25);
-        const lower = farRight.filter((s) => s.y >= T.cy - T.rCell * 0.25);
-        survivors = [upper[0] || farRight[0], upper[1] || farRight[1], lower[0] || farRight[2]].filter(Boolean);
-      } else if (allCov) {
-        const leftB = byLeft(bCells);
-        const rightC = byRight(cCells);
-        survivors = [leftB[1], byBot(bCells)[1], rightC[2]].filter(Boolean);
-      }
-      for (const sv of survivors) {
-        cloneCell(V.s4BareWrap, { x: sv.x, y: sv.y, r: T.rCell, seed: 100 + sv.idx, k: sv.k, emph: 'subject', mhc: 0 });
-      }
-      if (survivors[0]) {
-        const s0 = survivors.reduce((a, b) => (a.x < b.x ? a : b));
-        V.s4BareAnchor = [s0.x, s0.y, T.rCell + 4];
-        if (V.s4BareRec) V.s4BareRec.fill = cancerTone('subject', s0.k).text;
-      }
-
-      // 3. Docked Killer T cell (recognition ring + dying MHC-I+ hot target) + patrolling Killer T cells
-      // Geometrically verified clear of EVERY uncovered living/dividing cell (including MHC-I pins and
-      // activated T-cell leading edge / uropod ~1.42*tR) and every bare survivor (ACCURACY.md MUST-FIX 1).
-      const clearedPool = (regrowC ? bCells : regrowB ? cCells : sites)
-        .filter((s) => !survivors.includes(s) && occupied.every((u) => Math.hypot(u.x - s.x, u.y - s.y) > T.rCell * 1.45));
-      const finePool = [...clearedPool];
-      for (let i = 0; i < clearedPool.length; i++) {
-        for (let j = i + 1; j < clearedPool.length; j++) {
-          if (Math.hypot(clearedPool[i].x - clearedPool[j].x, clearedPool[i].y - clearedPool[j].y) < T.pitch * 1.35) {
-            finePool.push({ x: (clearedPool[i].x + clearedPool[j].x) / 2, y: (clearedPool[i].y + clearedPool[j].y) / 2 });
-          }
-        }
-      }
-
-      const occMin = T.rCell * 1.15 + T.tR * 1.45 + 6;
-      const srvMin = T.rCell * 1.05 + T.tR * 1.32 + 3;
-      const clearDist = (x, y, extra = []) => {
-        const dOcc = occupied.length ? Math.min(...occupied.map((u) => Math.hypot(u.x - x, u.y - y))) : 999;
-        const dSrv = survivors.length ? Math.min(...survivors.map((u) => Math.hypot(u.x - x, u.y - y))) : 999;
-        const dEx = extra.length ? Math.min(...extra.map((u) => Math.hypot(u.x - x, u.y - y))) : 999;
-        return { dOcc, dSrv, dEx, min: Math.min(dOcc, dSrv, dEx) };
-      };
-
-      let dockT = null;
-      let dockCell = null;
-      let tCells = [];
-      let apopSpots = [];
-
-      if (allCov) {
-        dockCell = { x: T.cx + T.rCell * 0.48, y: T.cy - T.rCell * 0.16, k: 1 };
-        dockT = {
-          x: T.cx - T.tR * 1.15 - T.rCell * 0.44,
-          y: T.cy - T.rCell * 0.36,
-          pol: 0,
-        };
-        dockT.pol = Math.atan2(dockCell.y - dockT.y, dockCell.x - dockT.x) * (180 / Math.PI);
-        tCells = [
-          { x: T.cx + T.ax * 0.38, y: T.cy - T.ay * 0.34, pol: 150 },
-          { x: T.cx + T.ax * 0.24, y: T.cy + T.ay * 0.38, pol: -135 },
-          { x: T.cx - T.ax * 0.48, y: T.cy - T.ay * 0.18, pol: 22 },
-        ];
-        apopSpots = [
-          { x: T.cx + T.ax * 0.08, y: T.cy - T.ay * 0.52, k: 1 },
-          { x: T.cx + T.ax * 0.54, y: T.cy + T.ay * 0.12, k: 2 },
-          { x: T.cx - T.ax * 0.06, y: T.cy + T.ay * 0.46, k: 2 },
-          { x: T.cx - T.ax * 0.24, y: T.cy - T.ay * 0.48, k: 1 },
-        ];
-      } else {
-        // Pick optimal open spot inside the cleared branch for the docked kill pair (strictly clear of uncovered branch & survivors)
-        const dirSign = regrowC ? 1 : -1;
-        const pairSep = T.tR + T.rCell * 0.92 + 5;
-        const dockCellOccMin = T.rCell * 1.15 + T.rCell * 1.05 + 6;
-        const dockCellSrvMin = T.rCell * 1.05 + T.rCell * 1.0 + 3;
-        let bestPair = null;
-        for (const cand of finePool) {
-          const tx = cand.x - dirSign * pairSep * 0.56;
-          const ty = cand.y - T.rCell * 0.12;
-          const cxT = cand.x + dirSign * pairSep * 0.44;
-          const cyT = cand.y + T.rCell * 0.12;
-          const c1 = clearDist(tx, ty);
-          const c2 = clearDist(cxT, cyT);
-          const margin = Math.min(c1.dOcc - occMin, c1.dSrv - srvMin, c2.dOcc - dockCellOccMin, c2.dSrv - dockCellSrvMin);
-          const midBias = -Math.abs(cand.y - T.cy) * 0.18;
-          const score = margin + 0.18 * Math.min(c1.dOcc, c2.dOcc) + midBias;
-          if (margin >= 0 && (!bestPair || score > bestPair.score)) {
-            bestPair = { score, tx, ty, cxT, cyT };
-          }
-        }
-        if (bestPair) {
-          dockT = {
-            x: bestPair.tx, y: bestPair.ty,
-            pol: Math.atan2(bestPair.cyT - bestPair.ty, bestPair.cxT - bestPair.tx) * (180 / Math.PI),
-          };
-          dockCell = { x: bestPair.cxT, y: bestPair.cyT, k: regrowC ? 1 : 2 };
-        }
-        // Pick 2 patrolling T cells strictly inside the open cleared zone (rejecting any negative clearance margin),
-        // oriented away from the uncovered branch into the cleared zone (ACCURACY.md MUST-FIX 1 & SHOULD-FIX 2).
-        const taken = dockT ? [{ x: dockT.x, y: dockT.y, r: T.tR * 1.3 }, { x: dockCell.x, y: dockCell.y, r: T.rCell * 0.95 }] : [];
-        for (let ti = 0; ti < 2; ti++) {
-          let bestT = null;
-          for (const cand of finePool) {
-            const cd = clearDist(cand.x, cand.y);
-            const dEx = taken.length
-              ? Math.min(...taken.map((u) => Math.hypot(u.x - cand.x, u.y - cand.y) - (u.r + T.tR * 1.3 + 2)))
-              : 999;
-            const margin = Math.min(cd.dOcc - occMin, cd.dSrv - srvMin, dEx);
-            const yBias = ti === 0 ? (cand.y < T.cy ? 10 : -8) : (cand.y > T.cy ? 10 : -8);
-            const score = margin + yBias * 0.25;
-            if (margin >= 0 && (!bestT || score > bestT.score)) bestT = { score, x: cand.x, y: cand.y };
-          }
-          if (bestT) {
-            const pol = regrowC ? (ti === 0 ? -152 : 148) : (ti === 0 ? -28 : 32);
-            tCells.push({ x: bestT.x, y: bestT.y, pol });
-            taken.push({ x: bestT.x, y: bestT.y, r: T.tR * 1.3 });
-          }
-        }
-        // Up to 3 quiet apoptotic remnants tucked in remaining open cleared pockets
-        for (let ai = 0; ai < 3; ai++) {
-          let bestA = null;
-          for (const cand of clearedPool) {
-            const cd = clearDist(cand.x, cand.y);
-            const dEx = taken.length
-              ? Math.min(...taken.map((u) => Math.hypot(u.x - cand.x, u.y - cand.y) - (u.r + T.rCell * 0.85 + 3)))
-              : 999;
-            const score = Math.min(cd.dOcc - T.rCell * 2.05, cd.dSrv - T.rCell * 1.9, dEx);
-            if (score >= 0 && (!bestA || score > bestA.score)) bestA = { score, x: cand.x, y: cand.y };
-          }
-          if (bestA) {
-            apopSpots.push({ x: bestA.x, y: bestA.y, k: regrowC ? 1 : 2 });
-            taken.push({ x: bestA.x, y: bestA.y, r: T.rCell * 0.85 });
-          }
-        }
-      }
-
-      // Draw faint apoptotic remnants
-      apopSpots.forEach((ap, i) => {
-        apoptoticCloneCell(V.s4FootWrap, { x: ap.x, y: ap.y, r: T.rCell * 0.85, seed: 500 + i, emph: 'context', k: ap.k });
-      });
-
-      // Draw docked Killer T cell + dying MHC-I+ hot target + recognition ring + "+" chip
-      if (dockCell && dockT) {
-        V.s4KillAnchor = [dockT.x, dockT.y, T.tR + 4];
-        const faceDeg = Math.atan2(dockT.y - dockCell.y, dockT.x - dockCell.x) * (180 / Math.PI);
-        const tgt = apoptoticCloneCell(V.s4KillWrap, {
-          x: dockCell.x, y: dockCell.y, r: T.rCell * 0.98, seed: 610, emph: 'subject', k: dockCell.k,
-          mhc: [faceDeg, faceDeg + 115, faceDeg - 115],
-        });
-        const kt = F.killerT(V.s4KillWrap, { x: dockT.x, y: dockT.y, r: T.tR, state: 'activated', polarity: dockT.pol, granules: true, emph: 'subject' });
-        const [txE, tyE, tAng] = kt.edge(dockT.pol, 0.2);
-        F.tcrPin(V.s4KillWrap, { x: txE, y: tyE, ang: tAng, len: G.compact ? 4.5 : 5.5, cup: G.compact ? 3 : 3.6 });
-        const rx = (txE + (dockCell.x + Math.cos((faceDeg * Math.PI) / 180) * tgt.r)) / 2;
-        const ry = (tyE + (dockCell.y + Math.sin((faceDeg * Math.PI) / 180) * tgt.r)) / 2;
-        F.recognition(V.s4KillWrap, {
-          x: rx, y: ry, r: G.compact ? 8 : 9.5, line: 'cd8', chip: true, chipR: G.compact ? 5.2 : 6,
-          ang: regrowB ? -115 : -65,
-        });
-      }
-
-      // Draw patrolling activated Killer T cells with migrating rear-uropod granules (ACCURACY.md SHOULD-FIX 2)
-      for (const tc of tCells) {
-        F.killerT(V.s4KillWrap, { x: tc.x, y: tc.y, r: T.tR, state: 'activated', polarity: tc.pol, granules: 'rear', emph: 'subject' });
-      }
-
-      // Every cell drawn, as [x, y, r]: what leaders must not cross, and what the bare survivor's
-      // name card keeps off.
-      const cellsAt = [
-        ...occupied.map((s) => [s.x, s.y, T.rCell * 1.3]),   // with their class I pins
-        ...survivors.map((s) => [s.x, s.y, T.rCell * 1.05]),
-        ...apopSpots.map((s) => [s.x, s.y, T.rCell * 0.9]),
-        ...(dockCell ? [[dockCell.x, dockCell.y, T.rCell * 1.05]] : []),
-        ...[...tCells, ...(dockT ? [dockT] : [])].map((s) => [s.x, s.y, T.tR * 1.3]),
-      ];
-      V.s4Cells = cellsAt;
-
-      // 4. Exterior non-crossing labels
-      const leftX = T.titleX;
-      const rightX = G.compact ? G.w - G.pad : G.tablet ? G.w - G.pad : T.cx + T.ax + 24;
-      const topLabY = G.compact ? T.titleY + 28 : T.cy - T.ay - 22;
-      const botLabY = T.cy + T.ay + (G.compact ? S4C.labDrop : 28);
-
-      if (allCov) {
-        const labelSurv = survivors.reduce((a, b) => (a.x < b.x ? a : b));
-        const topT = tCells[0];
-        F.label(V.s4Labs, {
-          x: leftX, y: topLabY,
-          name: 'No MHC class I',
-          gloss: [G.compact ? '3 bare cells hide' : '3 bare survivors hide'],
-          fill: cancerTone('subject', labelSurv.k).text,
-          to: [labelSurv.x - T.rCell * 0.2, labelSurv.y - T.rCell * 0.9],
-        });
-        F.label(V.s4Labs, {
-          x: rightX, y: topLabY,
-          name: 'Killer T cells',
-          gloss: ['clear both branches'],
-          anchor: 'end',
-          fill: ROLE.ink.text,
-          to: [topT.x + T.tR * 0.2, topT.y - T.tR * 0.9],
-        });
-        // EARLY-ACCURACY MUST-FIX 3: dynamic footprint summary (57 of 60 cleared, never "reached all 60")
-        const fpGloss = o.trunkHits.length ? 'trunk mutation in all 60' : 'both branches targeted';
-        F.label(V.s4Labs, {
-          x: leftX, y: botLabY,
-          name: '57 of 60 cleared',
-          gloss: [fpGloss],
-          fill: INK.type2,
-          to: [T.cx - T.ax * 0.14, T.cy + T.ay * 0.72],
-        });
-      } else if (regrowC) {
-        const labelSurv = survivors.reduce((a, b) => (a.x < b.x ? a : b));
-        const allT = dockT ? [...tCells, dockT] : tCells;
-        const botT = allT.reduce((a, b) => (a.y > b.y ? a : b));
-        F.label(V.s4Labs, {
-          x: leftX, y: topLabY,
-          name: 'No MHC class I',
-          gloss: [G.compact ? '3 bare cells hide' : '3 bare survivors hide'],
-          fill: cancerTone('subject', 1).text,
-          to: [labelSurv.x - T.rCell * 0.2, labelSurv.y - T.rCell * 0.9],
-        });
-        if (topDivide) {
-          F.label(V.s4Labs, {
-            x: rightX, y: topLabY,
-            name: 'Branch C regrows',
-            gloss: ['no target · divides'],
-            anchor: 'end',
-            fill: cancerTone('subject', 2).text,
-            to: [topDivide.x + T.rCell * 0.15, topDivide.y - T.rCell * 0.92],
-          });
-        }
-        F.label(V.s4Labs, {
-          x: leftX, y: botLabY,
-          name: 'Killer T cells',
-          gloss: [G.compact ? 'clear Branch B' : 'dock on class I · clear B'],
-          fill: ROLE.ink.text,
-          to: [botT.x - T.tR * 0.2, botT.y + T.tR * 0.9],
-        });
-      } else if (regrowB) {
-        const labelSurv = survivors.reduce((a, b) => (a.x > b.x ? a : b));
-        const allT = dockT ? [...tCells, dockT] : tCells;
-        const botT = allT.reduce((a, b) => (a.y > b.y ? a : b));
-        // The regrowing branch's label ends inside the nearest Branch B cell its leader can reach
-        // without crossing another cell.
-        F.label(V.s4Labs, {
-          x: leftX, y: topLabY,
-          name: 'Branch B regrows',
-          gloss: ['no target · divides'],
-          fill: cancerTone('subject', 1).text,
-          to: F.nearestClear(occupied.filter((s) => s !== badgeCell).map((s) => [s.x, s.y, T.rCell * 0.45]), { blockers: cellsAt }),
-        });
-        F.label(V.s4Labs, {
-          x: rightX, y: topLabY,
-          name: 'No MHC class I',
-          gloss: [G.compact ? '3 bare cells hide' : '3 bare survivors hide'],
-          anchor: 'end',
-          fill: cancerTone('subject', 2).text,
-          to: [labelSurv.x + T.rCell * 0.2, labelSurv.y - T.rCell * 0.9],
-        });
-        // The killer T cells' label stands beside the lowest T cell, off the tumor's footprint, where
-        // it fits; else (phone) under the tumor's left, pointing at the nearest T cell it can reach clear.
-        const kName = 'Killer T cells';
-        const kGloss = [G.compact ? 'clear Branch C' : 'dock on class I · clear C'];
-        const kTo = F.nearestClear([[botT.x, botT.y, T.tR * 0.45]], { blockers: cellsAt });
-        const sideY = botT.y + T.tR * 0.5 + 6;
-        const kBox = F.measureLabel(V.s4Labs, { x: 0, y: sideY, name: kName, gloss: kGloss });
-        const rFoot = T.rCell * 1.42 + 1.5;
-        const footRight = Math.max(...sites.flatMap((s) => [kBox.y0, (kBox.y0 + kBox.y1) / 2, kBox.y1].map((yy) => {
-          const dy = Math.abs(s.y - yy);
-          return dy < rFoot ? s.x + Math.sqrt(rFoot * rFoot - dy * dy) : -Infinity;
-        })));
-        const sideX = Math.max(botT.x + T.tR * 1.45 + 14, footRight + 10);
-        const sideLim = G.compact || G.tablet ? G.w - G.pad : G.ledgerX4 - 24;
-        if (sideX + (kBox.x1 - kBox.x0) <= sideLim) {
-          F.label(V.s4Labs, { x: sideX, y: sideY, name: kName, gloss: kGloss, fill: ROLE.ink.text, to: kTo });
-        } else if (G.compact) {
-          F.label(V.s4Labs, {
-            x: leftX, y: botLabY, name: kName, gloss: kGloss, fill: ROLE.ink.text,
-            to: F.nearestClear(allT.map((t) => [t.x, t.y, T.tR * 0.45]), { blockers: cellsAt }),
-          });
-        } else {
-          F.label(V.s4Labs, {
-            x: rightX, y: botLabY, name: kName, gloss: kGloss, anchor: 'end', fill: ROLE.ink.text,
-            to: [botT.x + T.tR * 0.2, botT.y + T.tR * 0.9],
-          });
-        }
+      // (a cleared Branch C is narrow: on desktop, where the plate beside it is free, one comes in from outside)
+      if (regrow === 'B' && !G.compact && !G.tablet) crawlers.push({ x: cx + hw * 1.13, y: cy - hh * 0.06, pol: 196 });
+      for (const [u, v] of plot.d) {
+        const c = seat(u, v, rc * 0.95, undefined, 3);
+        if (c) { dying.push({ x: c.x, y: c.y, k: regrow === 'B' ? 2 : regrow === 'C' ? 1 : nearestSite(c).k }); taken.push({ x: c.x, y: c.y, r: rc * 0.92 }); }
       }
     }
 
-    // Refresh Step 4 right-hand / bottom ledger
-    refreshStep4Ledger(o);
+    // ---- draw: what is dying lies lowest, then the living branch, its dividing cells, the survivors, the T cells
+    dying.forEach((d, i) => F.cancerCell(V.s4FootWrap, { x: d.x, y: d.y, r: rc * 0.98, seed: 500 + i, state: 'apoptotic', clone: d.k, emph: 'context' }));
+    for (const q of nest) nestCell(cellLayer, pinLayer, q);
+    dividers.forEach((d, i) => {
+      F.dividingCell(divLayer, {
+        x: d.x, y: d.y, r: rDiv, entity: 'cancer', clone: d.k, progress: 0.66, ang: d.ang, seed: 40 + i, emph: 'subject', spindle: false,
+        pins: { pin: 'mhc', at: [-72], len: Math.max(3.2, rc * 0.19), r: Math.max(1.9, rc * 0.115) },
+      });
+    });
+    for (const s of survivors) F.cancerCell(V.s4BareWrap, { x: s.x, y: s.y, r: rc * 1.04, seed: s.seed, clone: s.k, nucleus: { k: s.nk }, emph: 'subject' });
+    if (kill) {
+      const ang = Math.atan2(kill.ty - kill.y, kill.tx - kill.x) / D2R;
+      // the pair in the contact is drawn larger than the free pins, for it is what the label names; what has come away
+      // from the dying cell drifts on its far side, off the label's leader
+      const dk = F.dock(V.s4KillWrap, {
+        a: { draw: F.killerT, r: tR, state: 'activated', granules: true, seed: 5 },
+        b: { draw: F.cancerCell, x: kill.x, y: kill.y, r: rc * 1.06, seed: 610, state: 'apoptotic', clone: kill.k, bodies: [[ang + 152, 1.34, 0.15, 1], [ang + 212, 1.3, 0.11, 0]], pins: [{ deg: ang + 118, pin: 'neo' }, { deg: ang - 112, pin: 'mhc' }] },
+        ang, pairs: [{ a: { pin: 'tcr', cup: tR * 0.22 }, b: { pin: 'neo', r: tR * 0.17 } }],
+      });
+      kill.tx = dk.a.x; kill.ty = dk.a.y;
+      kill.at = dk.pairs[0].at;
+      V.s4KillAnchor = [kill.tx, kill.ty, tR + 4];
+    }
+    crawlers.forEach((t, i) => {
+      const c = F.killerT(V.s4KillWrap, { x: t.x, y: t.y, r: tR, state: 'activated', polarity: t.pol, granules: 'rear', seed: 2 + i * 3, emph: 0.74 });
+      if (!G.compact) for (const d of [-58, 4, 66]) { const [px, py, a] = c.edge(t.pol + d); F.tcrPin(c.grp, { x: px, y: py, ang: a, len: tR * 0.24, cup: tR * 0.13, emph: 0.74 }); }
+    });
+
+    if (survivors.length) {
+      const s0 = survivors[0];
+      V.s4BareAnchor = [s0.x, s0.y, rc + 4];
+      if (V.s4BareRec) V.s4BareRec.fill = F.cloneTone(s0.k).text;
+    }
+    if (dividers.length) V.s4UncovAnchor = [dividers[0].x, dividers[0].y, rc * 1.3];
+
+    // Every cell drawn, as [x, y, r]: what leaders must not cross, and what the bare survivor's name card keeps off.
+    const allT = [...crawlers.map((t) => [t.x, t.y, tR * 1.1]), ...(kill ? [[kill.tx, kill.ty, tR]] : [])];
+    const bareAt = survivors.map((s) => [s.x, s.y, rc * 0.98]);
+    const divAt = dividers.map((d) => [d.x, d.y, rc * 0.8]);
+    V.s4Cells = [
+      ...living.map((s) => [s.x, s.y, rc * 1.1]), ...divAt, ...bareAt, ...allT,
+      ...dying.map((s) => [s.x, s.y, rc * 0.85]), ...(kill ? [[kill.x, kill.y, rc]] : []),
+    ];
+    const cellsAt = [...V.s4Cells], blockers = [...cellsAt];
+
+    // The receptor of the T cell at work, named where it meets its target
+    if (kill && say) {
+      const y0 = say.y - SAY.h / 2 + 11, [qx, qy] = kill.at, edge = say.y - say.dir * (SAY.h / 2 + 3);
+      F.label(V.s4Labs, { x: say.x, y: y0, gloss: SAY.lines, anchor: 'middle', from: [Math.min(say.x + SAY.w * 0.4, Math.max(say.x - SAY.w * 0.4, qx)), edge], to: [qx, qy + say.dir * tR * 0.36], dot: false });
+      blockers.push(...[-0.3, 0, 0.3].map((k) => [say.x + k * SAY.w, say.y, SAY.h / 2 + 2]));
+      cellsAt.push(...[-0.3, 0, 0.3].map((k) => [say.x + k * SAY.w, say.y, SAY.h / 2]));
+    }
+
+    // One of the dying cells is named, where a word has room beside it clear of every other cell, and well off the living
+    const word = { w: G.compact ? 31 : 33, h: 13 };
+    const spotsBy = (d) => [[0, rc * 1.02 + 10], [0, -rc * 1.02 - 2], [rc * 1.05 + word.w / 2 + 3, 4], [-rc * 1.05 - word.w / 2 - 3, 4]].map(([dx, dy]) => [d.x + dx, d.y + dy]);
+    const freeWord = ([x, y]) => plan.inside(x - word.w / 2, y, 4) && plan.inside(x + word.w / 2, y, 4)
+      && cellsAt.every(([a, b, r], i) => Math.hypot(Math.max(Math.abs(x - a) - word.w / 2, 0), Math.max(Math.abs(y - word.h * 0.35 - b) - word.h / 2, 0)) > r + (i < living.length ? rc * 0.6 : 4));
+    const named = dying.flatMap(spotsBy).find(freeWord);
+    if (named) {
+      F.text(V.s4Labs, named[0], named[1], 'dying', 'fk-gloss', { anchor: 'middle', fill: INK.type2 });
+      blockers.push([named[0], named[1] - 4, word.w / 2 + 3]);
+    }
+
+    // Each branch letter keeps its place beside the cells that are left of it
+    const letter = (br, deg) => {
+      const [bx, by] = plan.out(deg, G.compact ? 16 : 25);
+      blockers.push([bx, by, G.compact ? 14 : 18]);
+      numBadge(V.s4UncovWrap, bx, by, br, { r: G.compact ? 8.5 : 10.5, fill: F.cloneTone(CLONE_OF[br]).line, stroke: INK.plate, textFill: INK.white, lw: 1.4 });
+    };
+    if (regrow !== 'C' && !o.all) letter('B', G.compact ? 216 : 200);
+    if (regrow !== 'B' && !o.all) letter('C', G.tablet ? 26 : 38);
+
+    // ---- labels, outside the tumor, each leader on the nearest cell it can reach clear of the others
+    const leftX = T.titleX;
+    const rightX = G.compact || G.tablet ? G.w - G.pad : 536;
+    const topY = T.titleY + (G.compact ? 28 : 27);
+    const botY = G.compact ? cy + hh + 30 : G.tablet ? cy + hh + 22 : cy + hh - 2;
+    const toward = (list) => F.nearestClear(list, { blockers });
+    const lab = (opts) => F.label(V.s4Labs, opts);
+    const bareGloss = `${bareText(survivors.length, G.compact ? 'bare cell' : 'bare survivor')} ${survivors.length === 1 ? 'hides' : 'hide'}`;
+
+    // what this outcome does not draw answers nothing and takes no Tab stop
+    for (const [wrap, drawn] of [[V.s4UncovWrap, living.length], [V.s4BareWrap, survivors.length], [V.s4KillWrap, allT.length]]) wrap.style.display = drawn ? '' : 'none';
+
+    if (o.none) {
+      lab({
+        x: leftX, y: topY,
+        name: 'No T cells responded', gloss: [G.compact ? '60 intact, with class I' : 'all 60 intact, with class I'],
+        fill: F.cloneTone(0).text,
+        to: toward(living.filter((s) => s.rim && s.y < cy - hh * 0.3 && s.x < cx).map((s) => [s.x, s.y, rc * 0.98])),
+      });
+      lab({
+        x: rightX, y: G.compact ? botY : topY,
+        name: 'Tumor keeps growing', gloss: ['divides at rim'], anchor: 'end', fill: F.cloneTone(2).text,
+        to: toward([divAt[G.compact ? 1 : 0]]),
+      });
+      return;
+    }
+    if (o.all) {
+      lab({ x: leftX, y: topY, name: 'No MHC class I', gloss: [bareGloss], fill: F.cloneTone(survivors[0]?.k ?? 1).text, to: toward(bareAt) });
+      lab({ x: rightX, y: topY, name: 'Killer T cells', gloss: ['clear both branches'], anchor: 'end', fill: ROLE.ink.text, to: toward(allT) });
+      // The footprint: 57 of the 60 places are empty
+      const empty = cleared.filter((s) => s.y > cy + hh * 0.3 && cellsAt.every(([x, y, r]) => Math.hypot(x - s.x, y - s.y) > r + rc * 0.75));
+      lab({ x: G.compact ? leftX : rightX, y: botY, anchor: G.compact ? 'start' : 'end', name: '57 of 60 cleared', gloss: [o.trunkHits.length ? 'trunk mutation in all 60' : 'both branches targeted'], fill: INK.type2, to: empty.length ? toward(empty.map((s) => [s.x, s.y, rc * 0.5])) : [cx, cy + hh * 0.7] });
+      return;
+    }
+    lab({
+      x: regrow === 'C' ? rightX : leftX, y: topY, anchor: regrow === 'C' ? 'end' : 'start',
+      name: `Branch ${regrow} regrows`, gloss: ['no target · divides'], fill: F.cloneTone(CLONE_OF[regrow]).text,
+      // (C: a dividing cell, where the way to it is free)
+      to: (box) => {
+        const rim = living.filter((s) => s.rim && s.br === regrow).map((s) => [s.x, s.y, rc]), first = regrow === 'C' && F.nearestTarget(box, divAt.slice(0, 1), { blockers });
+        return (first && first.clear ? first : F.nearestTarget(box, rim, { blockers })).point;
+      },
+    });
+    lab({
+      x: regrow === 'C' ? leftX : rightX, y: topY, anchor: regrow === 'C' ? 'start' : 'end',
+      name: 'No MHC class I', gloss: [bareGloss], fill: F.cloneTone(survivors[0]?.k ?? 1).text, to: toward(bareAt),
+    });
+    const gone = regrow === 'C' ? 'B' : 'C';
+    // (right of a cleared Branch C the tumor's flank leaves room beside its T cells)
+    const beside = regrow === 'B' && !G.compact && !G.tablet;
+    lab({
+      x: beside ? 508 : regrow === 'C' ? leftX : rightX, y: beside ? 566 : botY, anchor: beside || regrow === 'C' ? 'start' : 'end',
+      name: 'Killer T cells', gloss: [`clear Branch ${gone}`], fill: ROLE.ink.text, to: toward(allT),
+    });
   }
 
   // ---------------------------------------------------------------- 4. STEPS 1 & 2 DESIGN BENCH
@@ -1638,9 +1165,9 @@ export default async function mount(fig, ctx) {
 
     if (G.compact) {
       V.hlaCompactCap = F.caps(hlaWrap, x, hy + 10, 'Patient 1 · 6 HLA class I grooves', { fill: INK.type });
-      const gw = 94, gh = 32, gapX = 11, gapY = 10;
+      const gw = 94, gh = 42, gapX = 11, gapY = 9;
       const gx0 = x + gw / 2;
-      const gy0 = hy + 36;
+      const gy0 = hy + 40;
       const grHit = g(hlaWrap);
       for (const pIdx of [0, 1]) {
         const pg = g(grHit);
@@ -1650,9 +1177,9 @@ export default async function mount(fig, ctx) {
           const gx = gx0 + col * (gw + gapX);
           const gy = gy0 + row * (gh + gapY);
           const isFirst = i === 0;
-          grooveMini(pg, {
-            x: gx, y: gy, w: gw, h: gh, pockets: pk, emph: 'subject', highlight: isFirst,
-            seated: isFirst ? { anchors: pIdx === 0 ? ['circle', 'circle'] : ['triangle', 'triangle'], role: 'hot' } : null,
+          F.grooveMini(pg, {
+            x: gx, y: gy, w: gw, h: gh, pockets: pk, emph: isFirst ? 'subject' : 'faint', highlight: isFirst,
+            seated: isFirst ? { anchors: pIdx === 0 ? ['circle', 'circle'] : ['triangle', 'triangle'], role: 'pep', mutant: 5 } : null,
           });
         });
         V.gGrooves[pIdx] = pg;
@@ -1663,14 +1190,14 @@ export default async function mount(fig, ctx) {
         gloss: 'Most people inherit up to six main HLA class I grooves (two alleles each of HLA-A, -B and -C). Pocket shapes decide which peptides bind.',
         fill: ROLE.self.text,
       });
-      V.hlaCompactFit = F.text(hlaWrap, x, gy0 + gh + gapY + gh / 2 + 18, '', 'fk-gloss', { fill: INK.type2 });
+      V.hlaCompactFit = F.text(hlaWrap, x, gy0 + gh + gapY + gh / 2 + 17, '', 'fk-gloss', { fill: INK.type2 });
     } else {
       // Desktop & Tablet: clickable Patient 1 | Patient 2 stage tabs + 6 biological MHC-I grooves
       const tabY = hy + 14;
       V.tabBtns = [0, 1].map((pIdx) => {
         const tx = x + pIdx * 92;
         const tg = g(hlaWrap, { class: 'pv-tab' });
-        el('rect', { x: fx(tx - 4), y: fx(tabY - 16), width: 78, height: 24, fill: 'none', 'pointer-events': 'all', 'data-fk-ground': '' }, tg);
+        el('rect', { x: fx(tx - 8), y: fx(tabY - 26), width: 86, height: 40, fill: 'none', 'pointer-events': 'all', 'data-fk-ground': '' }, tg);
         const label = F.text(tg, tx, tabY, `Patient ${pIdx + 1}`, 'fk-name', { fill: pIdx === 0 ? ROLE.ink.text : INK.type3 });
         tg.addEventListener('click', (e) => { e.stopPropagation(); choosePatient(pIdx); }, { signal: ctx.signal });
         return { grp: tg, label, x: tx };
@@ -1681,19 +1208,19 @@ export default async function mount(fig, ctx) {
       }, hlaWrap);
       F.caps(hlaWrap, x + 188, tabY - 1, '6 HLA class I grooves', { fill: INK.type2 });
 
-      // Step 2 thought-experiment subtitle (EARLY-ACCURACY SHOULD-FIX 2), clear above the 6 grooves
+      // Step 2's subtitle, clear above the six grooves
       V.thoughtText = F.text(hlaWrap, x, tabY + 21, 'Same tumor, different HLA types: a thought experiment.', 'fk-gloss', { fill: INK.type2 });
 
-      const gw = G.tablet ? 82 : 80;
-      const gh = G.tablet ? 32 : 34;
-      const gap = G.tablet ? 13 : 12;
-      const gy = hy + (G.tablet ? 72 : 70);
+      const gw = G.tablet ? 86 : 84;
+      const gh = 42;
+      const gap = (w - 6 * gw) / 5;
+      const gy = hy + 72;
       const grHit = g(hlaWrap);
       for (const pIdx of [0, 1]) {
         const pg = g(grHit);
         HLA_GROOVES[pIdx].forEach((pk, i) => {
           const gx = x + gw / 2 + i * (gw + gap);
-          grooveMini(pg, { x: gx, y: gy, w: gw, h: gh, pockets: pk, emph: 'subject', highlight: i === 0 });
+          F.grooveMini(pg, { x: gx, y: gy, w: gw, h: gh, pockets: pk, emph: i ? 'faint' : 'subject', highlight: i === 0 });
         });
         V.gGrooves[pIdx] = pg;
       }
@@ -1704,27 +1231,26 @@ export default async function mount(fig, ctx) {
         fill: ROLE.self.text,
       });
 
-      // Step 2 physical fit / misfit comparison pair directly under Groove 1 (with anchor letters M,V / Y,F!)
+      // Step 2: that first groove drawn larger with a peptide that seats in it, and one that does not
       const fitWrap = g(hlaWrap, { class: 'pv-fit-wrap' });
-      const fy = gy + gh / 2 + 40;
-      el('line', { x1: fx(x + gw / 2), y1: fx(gy + gh / 2 + 2), x2: fx(x + gw / 2), y2: fx(fy - 16), stroke: INK.lead, 'stroke-width': 1 }, fitWrap);
+      const cw = G.tablet ? 118 : 116, ch = 46;
+      const fy = gy + 73;
+      el('line', { x1: fx(x + gw / 2), y1: fx(gy + gh / 2 + 3), x2: fx(x + gw / 2), y2: fx(fy - ch / 2 - 3), stroke: INK.lead, 'stroke-width': 1 }, fitWrap);
       for (const pIdx of [0, 1]) {
         const fg = g(fitWrap);
-        const fitA = pIdx === 0
-          ? { anchors: ['circle', 'circle'], pockets: ['round', 'round'], txt: 'M1 (M, V) seats in one groove' }
-          : { anchors: ['triangle', 'triangle'], pockets: ['triangle', 'triangle'], txt: 'M2 (Y, F) seats in one groove' };
-        const fitB = pIdx === 0
-          ? { anchors: ['triangle', 'triangle'], pockets: ['round', 'round'], txt: 'M2 (Y, F) fits no groove' }
-          : { anchors: ['circle', 'circle'], pockets: ['triangle', 'triangle'], txt: 'M1 (M, V) fits no groove' };
-
-        pocketFitChip(fg, { x: x + 39, y: fy, w: 78, h: 28, pockets: fitA.pockets, anchors: fitA.anchors, fits: true });
-        verdictMark(fg, { x: x + 86, y: fy, kind: 'yes', s: 9.5, color: ROLE.go.lit, w: 2 });
-        F.text(fg, x + 95, fy + 4.2, fitA.txt, 'fk-gloss', { fill: INK.type });
-
-        const rx = x + (G.tablet ? 302 : 294);
-        pocketFitChip(fg, { x: rx + 39, y: fy, w: 78, h: 28, pockets: fitB.pockets, anchors: fitB.anchors, fits: false });
-        verdictMark(fg, { x: rx + 86, y: fy, kind: 'no', s: 8.5, color: ROLE.brake.lit, w: 1.9 });
-        F.text(fg, rx + 95, fy + 4.2, fitB.txt, 'fk-gloss', { fill: INK.type2 });
+        const M1 = { anchors: ['circle', 'circle'], txt: 'M1 · anchors M, V' };
+        const M2 = { anchors: ['triangle', 'triangle'], txt: 'M2 · anchors Y, F' };
+        const pockets = pIdx === 0 ? ['round', 'round'] : ['triangle', 'triangle'];
+        const [good, bad] = pIdx === 0 ? [M1, M2] : [M2, M1];
+        const block = (bx, pep, fits) => {
+          pocketFitChip(fg, { x: bx + cw / 2, y: fy, w: cw, h: ch, pockets, anchors: pep.anchors, fits });
+          const tx = bx + cw + 14;
+          verdictMark(fg, { x: tx + 5, y: fy - 4, kind: fits ? 'yes' : 'no', s: fits ? 10 : 9, color: fits ? ROLE.go.lit : ROLE.brake.lit, w: 2.1 });
+          F.text(fg, tx + 17, fy + 0.5, pep.txt, 'fk-gloss', { fill: INK.type });
+          F.text(fg, tx + 17, fy + 16.5, fits ? 'seats in one groove' : 'fits no groove', 'fk-gloss', { fill: fits ? INK.type : INK.type2 });
+        };
+        block(x, good, true);
+        block(x + (G.tablet ? 296 : 284), bad, false);
         V.gFit[pIdx] = fg;
       }
       names.add(fitWrap, {
@@ -1740,22 +1266,18 @@ export default async function mount(fig, ctx) {
     // 4b. Unified 8-row Candidate Table (glides smoothly between Step 1 y and Step 2 y!)
     const tableStepG = g(grp, { class: 'pv-table-12', transform: `translate(0 ${fx(G.tableY1)})` });
     const col = G.compact
-      ? { num: x + 14.5, sw: x + 31, pep: x + 42, bar: x + 132, barW: 76, out: x + 266 }
-      : { num: x + 16, sw: x + 40, loc: x + 52, pep: x + 112, bar: x + 256, barW: G.tablet ? 156 : 148, out: x + (G.tablet ? 484 : 472) };
+      ? { num: x + 12.5, sw: x + 30.5, pep: x + 42, bar: x + 132, barW: 76, out: x + 266 }
+      : { num: x + 16, sw: x + 39, loc: x + 53, pep: x + 106, bar: x + 260, barW: G.tablet ? 156 : 146, out: x + (G.tablet ? 484 : 472) };
 
     const hyT = 12;
     F.caps(tableStepG, x, hyT, G.compact ? 'Candidates' : 'Mutation', { fill: INK.type2 });
     if (!G.compact) F.caps(tableStepG, col.pep, hyT, 'Peptide', { fill: INK.type2 });
     F.caps(tableStepG, col.bar, hyT, G.compact ? 'HLA fit' : 'Predicted HLA fit', { fill: INK.type2 });
 
-    // Stands out? info trigger (.pv-info) — FULL "STANDS OUT?" even on phone (fixes Judge Flaw 6!)
+    // "Stands out?" opens its explanation (.pv-info)
     const infoG = makeClickable(g(tableStepG, { class: 'pv-info' }));
     const infoRight = G.compact ? x + w - 2 : x + w - 2;
     const infoW = G.compact ? 94 : 114;
-    el('rect', {
-      x: fx(infoRight - infoW), y: fx(hyT - 13), width: fx(infoW + 4), height: 22, rx: 4,
-      fill: 'none', 'pointer-events': 'all', 'data-fk-ground': '',
-    }, infoG);
     el('rect', {
       class: 'pv-info-ring',
       x: fx(infoRight - infoW), y: fx(hyT - 13), width: fx(infoW + 4), height: 22, rx: 4,
@@ -1775,13 +1297,32 @@ export default async function mount(fig, ctx) {
       name: 'Stands out?',
       gloss: TXT.stands,
       fill: INK.type,
+      pad: 13,
+      // over the tumor's lower edge on narrow stages, over the last grooves on desktop: never on the table it heads
+      keepOut: () => [
+        [x, (stepIx ? G.tableY2 : G.tableY1) - 1, w, 400],
+        ...(G.compact || G.tablet ? [] : [[x, G.hlaY, 332, 100]]),
+        [G.tag[0] - 96, 0, 96, G.tag[1] + 4],
+      ],
     });
     V.infoG = infoG;
 
-    el('line', { x1: fx(x), y1: fx(hyT + 8), x2: fx(x + w), y2: fx(hyT + 8), stroke: INK.frame, 'stroke-width': 1 }, tableStepG);
+    // What the marks on the letters are, in the peptides' own column: the changed letter, and in Step 2 the anchors' shapes
+    const keyY = hyT + G.keyH, keyX = G.compact ? x : col.pep, ar = G.compact ? 3.1 : 3.4;
+    const key = (p, str) => F.text(p, keyX, keyY, [['W', 'pv-mut', ROLE.hot.text], [str, 'fk-gloss', INK.type2]], 'fk-gloss');
+    V.anchorKey = g(tableStepG, { class: 'pv-anchor-key' });
+    if (!G.compact) key(V.changedKey = g(tableStepG), ' the changed letter');
+    const changed = key(G.compact ? tableStepG : V.anchorKey, G.compact ? ' changed letter' : ' changed');
+    const ax = keyX + (changed.getBBox().width || (G.compact ? 92 : 68)) + (G.compact ? 17 : 16);
+    anchorSign(V.anchorKey, 'circle', ax, keyY - 4, ar);
+    anchorSign(V.anchorKey, 'triangle', ax + ar * 3, keyY - 4, ar);
+    F.text(V.anchorKey, ax + ar * 5.4, keyY, G.compact ? 'anchors: must fit the pockets' : 'anchors', 'fk-gloss', { fill: INK.type2 });
+
+    const ruleY = keyY + 7;
+    el('line', { x1: fx(x), y1: fx(ruleY), x2: fx(x + w), y2: fx(ruleY), stroke: INK.frame, 'stroke-width': 1 }, tableStepG);
 
     const rowH = G.rowH12;
-    const rowsWrap = g(tableStepG, { transform: `translate(0 ${fx(hyT + 10)})` });
+    const rowsWrap = g(tableStepG, { transform: `translate(0 ${fx(ruleY + 1)})` });
     const initList = rankedFor(0);
 
     MUTS.forEach((m) => {
@@ -1854,7 +1395,7 @@ export default async function mount(fig, ctx) {
     });
     V.gTable12Step = tableStepG;
 
-    // 4c. Step 1 carrier breakdown strip (eliminates empty lower-right void on desktop! Judge Flaw 2)
+    // 4c. Step 1: how many cells carry each group of mutations
     const s1Sum = g(grp, { class: 'pv-s1-summary' });
     if (!G.compact && !G.tablet) {
       const sy = G.s1SumY;
@@ -1871,15 +1412,15 @@ export default async function mount(fig, ctx) {
         const ig = g(s1Sum);
         const hi = el('rect', {
           x: fx(x - 4), y: fx(by - 2), width: fx(w + 8), height: 24, rx: 4,
-          fill: mix(cancerTone('subject', it.k).lit, INK.paper, 0.86), opacity: 0,
+          fill: mix(F.cloneTone(it.k).lit, INK.paper, 0.86), opacity: 0,
           class: 'fk-ground', 'data-fk-ground': '',
         }, ig);
-        branchSwatch(ig, { x: x + 8, y: by + 10, r: 5.5, loc: it.loc, emph: 'subject' });
+        branchSwatch(ig, { x: x + 8, y: by + 10, r: 7.8, loc: it.loc, emph: 'subject' });
         const lab = F.text(ig, x + 22, by + 14.5, it.label, 'fk-gloss', { fill: INK.type });
         const bx = x + 150;
         const bw = 224;
         el('rect', { x: fx(bx), y: fx(by + 6), width: fx(bw), height: 8, rx: 2, fill: mix(INK.plate, INK.frame, 0.55), class: 'fk-ground', 'data-fk-ground': '' }, ig);
-        const t = cancerTone('subject', it.k);
+        const t = F.cloneTone(it.k);
         solid(ig, rrect(bx + (bw * it.frac) / 2, by + 10, bw * it.frac, 8, 2), { lit: t.lit, sh: t.sh, line: t.line }, { size: 8, e: 1.1 });
         F.text(ig, bx + bw + 14, by + 14.5, it.count, 'fk-gloss', { fill: INK.type2 });
         V.s1SumBars[it.loc] = { grp: ig, hi, lab };
@@ -1901,7 +1442,7 @@ export default async function mount(fig, ctx) {
       gloss: 'One mRNA molecule encoding your chosen mutations as stretches of ~25–34 amino acids, translated inside cells and trimmed for MHC display.',
       fill: ROLE.hot.text,
     });
-    V.mrnaNotice = F.text(mrnaG, x, vy + (G.compact ? 70 : 62), TXT.chooseHint, 'fk-gloss', { fill: INK.type2 });
+    V.mrnaNotice = F.text(mrnaG, x, vy + (G.compact ? 76 : 70), TXT.chooseHint, 'fk-gloss', { fill: INK.type2 });
     V.gStep2Mrna = mrnaG;
 
     return grp;
@@ -1926,9 +1467,14 @@ export default async function mount(fig, ctx) {
     names.add(V.flow3DcWrap, {
       kind: 'mature-dc',
       name: 'Mature dendritic cell',
-      gloss: 'Takes up the mRNA, translates the encoded stretches, matures (showing B7), and presents fragments on MHC class I and II to prime killer and helper T cells.',
+      // Two long lines where the plate is wide: the card lies in the band of captions under the cell, and leaves the
+      // count above it and the results below it in sight.
+      gloss: G.compact
+        ? 'Takes up the mRNA, translates the encoded stretches, matures (showing B7), and presents fragments on MHC class I and II to prime killer and helper T cells.'
+        : ['Takes up the mRNA, translates the encoded stretches, matures (showing B7), and', 'presents fragments on MHC class I and II to prime killer and helper T cells.'],
       fill: F.tone('dc', 'subject').text,
       at: () => V.dcAnchor,
+      keepOut: () => [[G.benchX, G.tableY3 + (G.compact ? 0 : 31), G.benchW, 22 + 8 * G.rowH3], ...(G.compact ? [] : [[0, 0, G.w, G.flowY3 + 20]])],
     });
     names.add(V.tally3Wrap, {
       kind: 'hit-tally',
@@ -1960,61 +1506,60 @@ export default async function mount(fig, ctx) {
 
     // 5a. Make & test flow (put captions in flow3ReadWrap so namer() rings circle only the LNP/DC icons cleanly!)
     F.caps(V.flow3ReadWrap, x, fy + 12, `Vaccine made & tested · Patient ${patient + 1}`, { fill: INK.type });
-    if (o.auto) {
-      F.caps(V.flow3ReadWrap, x + w, fy + (G.compact ? 25 : 26), 'Best-predicted four', { anchor: 'end', fill: ROLE.ink.text });
-    }
+    // over the count, whose picks it names
+    const auto = (px, py, anchor) => o.auto && F.caps(V.flow3ReadWrap, px, py, 'Best-predicted four', { anchor, fill: ROLE.ink.text });
 
+    // The mature dendritic cell. In the notches between its processes that face the count, one T cell for each pick that
+    // worked, its receptor on that pick's peptide; in the others the vaccine's peptides wait, on class I or II, beside B7.
+    const priming = (cx, cy, r, tR) => {
+      const dc = F.dendritic(V.flow3DcWrap, { x: cx, y: cy, r, state: 'mature', seed: 192, emph: 'subject' });   // (a seed with three notches to the right)
+      const pins = g(dc.grp, { class: 'fk-pins' }), len = Math.max(3.4, r * 0.2), pr = Math.max(2, r * 0.12);
+      const off = (deg) => Math.abs(((deg + 540) % 360) - 180);
+      const notches = [...dc.at.notches].sort((p, q) => off(p) - off(q));
+      const stand = (deg, draw) => { const [px, py, a] = dc.edge(deg, 0.3); draw(pins, { x: px, y: py, ang: a, len, r: pr }); };
+      notches.slice(o.k).forEach((deg, i) => {
+        const side = deg > 90 || deg < -90 ? 1 : -1;
+        stand(deg - 15 * side, (pg, q) => mhcPin(pg, { ...q, role: 'hot', cls: i % 2 ? 2 : 1 }));
+        stand(deg + 16 * side, F.b7Pin);
+      });
+      const held = notches.slice(0, o.k).map((deg, i) => F.dock(V.flow3ReadWrap, {
+        a: { draw: F.killerT, r: tR * [1, 1.05, 0.96, 1.02][i], state: 'activated', granules: false, seed: 3 + i * 4 }, b: dc, ang: deg, pairs: [{ a: 'tcr', b: 'neo' }],
+      }).a);
+      V.dcAnchor = around([...dc.at.ends.map(([px, py]) => [px, py, 1]), ...held.map((t) => [t.x, t.y, t.r * 1.06])]);   // (with the T cells on it)
+    };
+    const says = `of ${o.n} ${o.n === 1 ? 'pick' : 'picks'}`;
     if (G.compact) {
-      const cy = fy + 45;
-      const xL = x + 28;
-      lipidParticle(V.flow3LnpWrap, { x: xL, y: cy, r: 16, emph: 'subject' });
-      F.lines(V.flow3ReadWrap, xL, cy + 37, ['Lipid', 'mRNA'], 'fk-gloss', { anchor: 'middle', fill: INK.type, lh: 14 });
-      F.arrow(V.flow3ReadWrap, [[xL + 22, cy], [xL + 44, cy]], { color: INK.lead, w: 1.3 });
-
-      const xD = xL + 72;
-      const dc = F.dendritic(V.flow3DcWrap, { x: xD, y: cy - 1, r: 11.5, state: 'mature', pins: 'b7', seed: 216, emph: 'subject', lw: 1.15 });
-      const [mx, my, mAng] = dc.edge(0, 0.3);
-      mhcPin(V.flow3DcWrap, { x: mx, y: my, ang: mAng, len: 4.5, r: 2.2, role: 'hot', shape: 'square' });
-      V.dcAnchor = [xD, cy - 1, 19];
-      F.lines(V.flow3ReadWrap, xD, cy + 37, ['Dendritic', 'cell'], 'fk-gloss', { anchor: 'middle', fill: INK.type2, lh: 14 });
-      F.arrow(V.flow3ReadWrap, [[xD + 24, cy], [xD + 44, cy]], { color: INK.lead, w: 1.3 });
-
-      const xR = xD + 54;
-      const num = F.text(V.flow3ReadWrap, xR, cy + 4, String(o.k), 'fk-head fk-num', { fill: ROLE.ink.text });
-      const nw = num.getBBox().width || 16;
-      F.text(V.flow3ReadWrap, xR + nw + 6, cy + 3, `of ${o.n} ${o.n === 1 ? 'pick' : 'picks'}`, 'fk-name', { fill: INK.type });
-      F.text(V.flow3ReadWrap, xR, cy + 24, 'triggered T cells', 'fk-gloss', { fill: INK.type2 });
+      const cy = fy + 65, base = cy + 59;
+      const xL = x + 34, xD = xL + 84, xR = xD + 58;
+      F.lipidNanoparticle(V.flow3LnpWrap, { x: xL, y: cy, r: 21, seed: 5 });
+      F.text(V.flow3ReadWrap, x, base, 'mRNA in lipid', 'fk-gloss', { fill: INK.type });
+      F.arrow(V.flow3ReadWrap, [[xL + 27, cy], [xL + 46, cy]], { color: INK.lead, w: 1.3 });
+      priming(xD, cy, 16.5, 10.5);
+      F.text(V.flow3ReadWrap, xD + 11, base, 'Dendritic cell', 'fk-gloss', { anchor: 'middle', fill: INK.type2 });
+      const num = F.text(V.flow3ReadWrap, xR, cy, String(o.k), 'fk-head fk-num', { fill: ROLE.ink.text });
+      F.text(V.flow3ReadWrap, xR + (num.getBBox().width || 16) + 6, cy, says, 'fk-name', { fill: INK.type });
+      F.text(V.flow3ReadWrap, xR, cy + 18, 'triggered T cells', 'fk-gloss', { fill: INK.type2 });
+      auto(x + w, fy + 30, 'end');
     } else {
-      const cy = fy + 58;
-      const xL = x + 36;
-      lipidParticle(V.flow3LnpWrap, { x: xL, y: cy, r: 23, emph: 'subject' });
-      F.lines(V.flow3ReadWrap, xL, cy + 44, ['Lipid-wrapped', 'mRNA'], 'fk-gloss', { anchor: 'middle', fill: INK.type, lh: 15 });
-      F.arrow(V.flow3ReadWrap, [[xL + 33, cy], [xL + 70, cy]], { color: INK.lead, w: 1.4 });
-
-      const xD = xL + 110;
-      const dc = F.dendritic(V.flow3DcWrap, { x: xD, y: cy - 3, r: 17, state: 'mature', pins: 'b7', seed: 216, emph: 'subject', lw: 1.25 });
-      const [mx, my, mAng] = dc.edge(0, 0.3);
-      mhcPin(V.flow3DcWrap, { x: mx, y: my, ang: mAng, len: 5.5, r: 2.5, role: 'hot', shape: 'square' });
-      V.dcAnchor = [xD, cy - 3, 27];
-      F.lines(V.flow3ReadWrap, xD, cy + 44, o.k > 0 ? ['Dendritic cell', 'primes T cells'] : ['Dendritic cell', 'presents targets'], 'fk-gloss', { anchor: 'middle', fill: INK.type2, lh: 15 });
-      F.arrow(V.flow3ReadWrap, [[xD + 36, cy], [xD + 72, cy]], { color: INK.lead, w: 1.4 });
-
-      const xR = xD + 90;
-      const tNum = F.text(V.flow3ReadWrap, xR, cy + 7, String(o.k), 'fk-read fk-num', { fill: ROLE.ink.text });
-      const nw = tNum.getBBox().width || 24;
-      F.text(V.flow3ReadWrap, xR + nw + 8, cy + 3, `of ${o.n} ${o.n === 1 ? 'pick' : 'picks'}`, 'fk-name', { fill: INK.type });
-      F.text(V.flow3ReadWrap, xR, cy + 28, 'triggered T cells', 'fk-gloss', { fill: INK.type2 });
-      for (let i = 0; i < o.k; i++) {
-        F.killerT(V.flow3ReadWrap, { x: xR + nw + 98 + i * 26, y: cy - 2, r: 10.5, state: 'resting', granules: true, emph: 'subject', lw: 1.3 });
-      }
+      const cy = fy + 75, base = cy + 71;
+      const xL = x + 62, xD = xL + 158, xR = xD + 100;
+      F.lipidNanoparticle(V.flow3LnpWrap, { x: xL, y: cy, r: 30, seed: 5 });
+      F.text(V.flow3ReadWrap, xL, base, 'Lipid-wrapped mRNA', 'fk-gloss', { anchor: 'middle', fill: INK.type });
+      F.arrow(V.flow3ReadWrap, [[xL + 46, cy], [xL + 90, cy]], { color: INK.lead, w: 1.4 });
+      priming(xD, cy, 24.5, 14);
+      F.text(V.flow3ReadWrap, xD + 6, base, o.k > 0 ? 'Dendritic cell primes T cells' : 'Dendritic cell presents targets', 'fk-gloss', { anchor: 'middle', fill: INK.type2 });
+      const num = F.text(V.flow3ReadWrap, xR, cy + 6, String(o.k), 'fk-read fk-num', { fill: ROLE.ink.text });
+      F.text(V.flow3ReadWrap, xR + (num.getBBox().width || 24) + 8, cy + 2, says, 'fk-name', { fill: INK.type });
+      F.text(V.flow3ReadWrap, xR, cy + 27, 'triggered T cells', 'fk-gloss', { fill: INK.type2 });
+      auto(xR, cy - 33, null);
     }
 
-    // 5b. 8 tested candidate rows (unpicked darkened cleanly per Judge Flaw 1)
+    // 5b. The eight candidates, tested
     const ty = G.tableY3;
     const rowH = G.rowH3;
     const col = G.compact
-      ? { num: x + 14.5, sw: x + 31, pep: x + 42, bar: x + 131, barW: 46, res: x + 186 }
-      : { num: x + 16, sw: x + 40, loc: x + 52, pep: x + 100, bar: x + 216, barW: 102, res: x + 344 };
+      ? { num: x + 13, sw: x + 31, pep: x + 42.5, bar: x + 131, barW: 46, res: x + 186 }
+      : { num: x + 16, sw: x + 39, loc: x + 53, pep: x + 100, bar: x + 216, barW: 102, res: x + 344 };
 
     F.caps(V.table3Wrap, x, ty + 12, G.compact ? 'Tested' : 'Mutation', { fill: INK.type2 });
     if (!G.compact) F.caps(V.table3Wrap, col.pep, ty + 12, 'Peptide', { fill: INK.type2 });
@@ -2044,7 +1589,7 @@ export default async function mount(fig, ctx) {
       const bStroke = picked ? (hit ? ROLE.ink.line : INK.lead) : INK.lead;
       const bTxt = picked ? (hit ? INK.white : INK.type2) : INK.type3;
       numBadge(V.table3Wrap, col.num, rcy, m.id, { r: G.compact ? 8 : 9.2, fill: bFill, stroke: bStroke, textFill: bTxt, lw: 1.2, opacity: picked ? 1 : 0.68 });
-      branchSwatch(V.table3Wrap, { x: col.sw, y: rcy, r: G.compact ? 4.8 : 5.8, loc: m.loc, emph: picked ? 'subject' : 'context' });
+      branchSwatch(V.table3Wrap, { x: col.sw, y: rcy, r: G.compact ? 6.8 : 8.2, loc: m.loc, emph: picked ? 'subject' : 'context' });
       if (!G.compact) {
         F.text(V.table3Wrap, col.loc, rcy + 4.3, m.loc === 'T' ? 'Trunk' : m.loc, 'fk-gloss', {
           fill: picked ? INK.type : INK.type3,
@@ -2057,11 +1602,9 @@ export default async function mount(fig, ctx) {
       if (picked) {
         if (hit) {
           const isUnexp = m.fit[patient] < 55;
-          el('circle', { cx: fx(col.res + 7.5), cy: fx(rcy), r: G.compact ? 6.8 : 7.8, fill: ROLE.go.lit }, V.table3Wrap);
-          verdictMark(V.table3Wrap, { x: col.res + 7.5, y: rcy, kind: 'yes', s: G.compact ? 7.2 : 8.2, color: INK.white, w: 1.8 });
+          verdictDisc(V.table3Wrap, { x: col.res + 7.5, y: rcy, r: G.compact ? 6.8 : 7.8 });
           if (!G.compact) {
-            F.killerT(V.table3Wrap, { x: col.res + 28, y: rcy, r: 8, state: 'resting', granules: false, emph: 'subject', lw: 1.1 });
-            // EARLY-ACCURACY SHOULD-FIX 3: "T cells responded" / "Unexpected response"
+            F.killerT(V.table3Wrap, { x: col.res + 28, y: rcy, r: 8, state: 'resting', granules: false, seed: 3 + m.id * 4, emph: 'subject', lw: 1.1 });
             F.text(V.table3Wrap, col.res + 44, rcy + 4.3, isUnexp ? 'Unexpected response' : 'T cells responded', 'fk-gloss', { fill: ROLE.ink.text });
           } else {
             F.text(V.table3Wrap, col.res + 20, rcy + 4.3, isUnexp ? 'Unexpected' : 'Responded', 'fk-gloss', { fill: ROLE.ink.text });
@@ -2074,23 +1617,22 @@ export default async function mount(fig, ctx) {
       }
     });
 
-    // 5c. 1-in-3 vs 1-in-9 real-trial tally directly under the T-cell test column
-    // (fixes Judge Flaw 5 + EARLY-ACCURACY MUST-FIX 1 & 2!)
-    const tly = G.tallyY3;
+    // 5c. The game's hit rate, over all its mutations and not the picks alone, beside a real trial's
+    const tly = G.tallyY3, works = list.filter((m) => m.resp[patient]).length;
     el('line', { x1: fx(x), y1: fx(tly), x2: fx(x + w), y2: fx(tly), stroke: INK.frame, 'stroke-width': 1 }, V.tally3Wrap);
     F.caps(V.tally3Wrap, x, tly + 18, G.compact ? 'Real vaccines: up to 20 or 34 targets' : 'Real vaccines carry up to 20 or 34 targets', { fill: INK.type });
 
     const dotY = tly + 36;
     const cellSz = G.compact ? 12 : 16;
     const dotGap = G.compact ? 4.5 : 6;
-    F.text(V.tally3Wrap, x, dotY + 10, G.compact ? 'Game · ~1 in 3' : 'This game · ~1 in 3', 'fk-gloss', { fill: INK.type2 });
+    F.text(V.tally3Wrap, x, dotY + 10, G.compact ? `Game: ${works} of all ${list.length}` : `This game: ${works} of all ${list.length} mutations`, 'fk-gloss', { fill: INK.type2 });
     F.tally(V.tally3Wrap, {
-      x, y: dotY + 19, cols: 3, cell: cellSz, gap: dotGap, shape: 'dot',
-      groups: [{ n: 1, role: 'ink' }, { n: 2, role: 'empty' }],
+      x, y: dotY + 19, cols: list.length, cell: cellSz, gap: dotGap, shape: 'dot',
+      groups: [{ n: works, role: 'ink' }, { n: list.length - works, role: 'empty' }],
     });
 
-    const rxT = x + (G.compact ? 116 : 168);
-    F.text(V.tally3Wrap, rxT, dotY + 10, G.compact ? 'Real trial · ~1 in 9' : 'Real trial · ~1 in 9', 'fk-gloss', { fill: INK.type });
+    const rxT = x + (G.compact ? 152 : 236);
+    F.text(V.tally3Wrap, rxT, dotY + 10, 'Real trial: ~1 in 9', 'fk-gloss', { fill: INK.type });
     F.tally(V.tally3Wrap, {
       x: rxT, y: dotY + 19, cols: 9, cell: cellSz, gap: dotGap, shape: 'dot',
       groups: [{ n: 1, role: 'ink' }, { n: 8, role: 'empty' }],
@@ -2106,7 +1648,7 @@ export default async function mount(fig, ctx) {
   // ---------------------------------------------------------------- 6. STEP 4 LEDGER & OUTCOME
   function buildStep4Ledger(root, G) {
     const grp = g(root, { class: 'pv-s4-ledger' });
-    V.s4LnpWrap = g(grp);
+    V.s4LnpWrap = g(grp, G.compact ? { style: 'display:none' } : {});   // (the phone's ledger has no particle)
     V.s4LedgerBody = g(grp);
     names.add(V.s4LnpWrap, {
       kind: 's4-lipid-mrna',
@@ -2145,14 +1687,13 @@ export default async function mount(fig, ctx) {
           fill: hit ? mix(ROLE.ink.lit, INK.paper, 0.9) : mix(INK.plate, INK.frame, 0.34),
           class: 'fk-ground', 'data-fk-ground': '',
         }, V.s4LedgerBody);
-        numBadge(V.s4LedgerBody, bx + 15, bcy, m.id, {
+        numBadge(V.s4LedgerBody, bx + 14, bcy, m.id, {
           r: 8.2, fill: hit ? ROLE.ink.lit : INK.paper, stroke: hit ? ROLE.ink.line : INK.lead, textFill: hit ? INK.white : INK.type2, lw: 1.1,
         });
-        branchSwatch(V.s4LedgerBody, { x: bx + 33, y: bcy, r: 4.8, loc: m.loc, emph: hit ? 'subject' : 'context' });
+        branchSwatch(V.s4LedgerBody, { x: bx + 32.5, y: bcy, r: 6.8, loc: m.loc, emph: hit ? 'subject' : 'context' });
         F.text(V.s4LedgerBody, bx + 45, bcy + 4, m.loc === 'T' ? 'Trunk' : m.loc, 'fk-gloss', { fill: hit ? INK.type : INK.type2 });
         if (hit) {
-          el('circle', { cx: fx(bx + cellW - 14), cy: fx(bcy), r: 6.8, fill: ROLE.go.lit }, V.s4LedgerBody);
-          verdictMark(V.s4LedgerBody, { x: bx + cellW - 14, y: bcy, kind: 'yes', s: 7.2, color: INK.white, w: 1.7 });
+          verdictDisc(V.s4LedgerBody, { x: bx + cellW - 14, y: bcy, r: 6.8 });
         } else {
           verdictMark(V.s4LedgerBody, { x: bx + cellW - 14, y: bcy, kind: 'no', s: 6.8, color: INK.type2, w: 1.5 });
         }
@@ -2167,7 +1708,7 @@ export default async function mount(fig, ctx) {
       const x = G.benchX;
       const w = G.benchW;
       const sy = G.ledgerY4;
-      lipidParticle(V.s4LnpWrap, { x: x + 18, y: sy + 20, r: 16, emph: 'context' });
+      F.lipidNanoparticle(V.s4LnpWrap, { x: x + 19, y: sy + 21, r: 18, emph: 'context', seed: 5 });
       F.caps(V.s4LedgerBody, x + 44, sy + 14, `Tested vaccine · Patient ${patient + 1}`, { fill: INK.type2 });
       F.text(V.s4LedgerBody, x + 44, sy + 32, `${o.k} of ${o.n} triggered T cells`, 'fk-name', { fill: INK.type });
 
@@ -2189,12 +1730,11 @@ export default async function mount(fig, ctx) {
         numBadge(V.s4LedgerBody, bx + 18, bcy, m.id, {
           r: 9, fill: hit ? ROLE.ink.lit : INK.paper, stroke: hit ? ROLE.ink.line : INK.lead, textFill: hit ? INK.white : INK.type2, lw: 1.1,
         });
-        branchSwatch(V.s4LedgerBody, { x: bx + 40, y: bcy, r: 5.5, loc: m.loc, emph: hit ? 'subject' : 'context' });
+        branchSwatch(V.s4LedgerBody, { x: bx + 40, y: bcy, r: 7.8, loc: m.loc, emph: hit ? 'subject' : 'context' });
         F.text(V.s4LedgerBody, bx + 54, bcy + 4.3, m.loc === 'T' ? 'Trunk' : m.loc, 'fk-gloss', { fill: hit ? INK.type : INK.type2 });
         const vx = bx + 116;
         if (hit) {
-          el('circle', { cx: fx(vx), cy: fx(bcy), r: 7, fill: ROLE.go.lit }, V.s4LedgerBody);
-          verdictMark(V.s4LedgerBody, { x: vx, y: bcy, kind: 'yes', s: 7.5, color: INK.white, w: 1.7 });
+          verdictDisc(V.s4LedgerBody, { x: vx, y: bcy, r: 7 });
           const covers = m.loc === 'T' ? 'Targets all cells' : `Targets ${m.loc}`;
           F.text(V.s4LedgerBody, vx + 15, bcy + 4.3, covers, 'fk-gloss', { fill: ROLE.ink.text });
         } else {
@@ -2212,14 +1752,14 @@ export default async function mount(fig, ctx) {
     // Desktop right column (x = 676..1120, balanced vertically alongside the larger hero tumor!)
     const x = G.ledgerX4;
     const w = G.ledgerW4;
-    const y = G.ledgerY4;
+    const y = G.ledgerY4 + (4 - Math.max(2, o.ids.length)) * 24;   // (a shorter ledger stands lower, beside the tumor's middle)
 
-    lipidParticle(V.s4LnpWrap, { x: x + 22, y: y + 26, r: 19, emph: 'context' });
+    F.lipidNanoparticle(V.s4LnpWrap, { x: x + 22, y: y + 26, r: 21, emph: 'context', seed: 5 });
     F.caps(V.s4LedgerBody, x + 54, y + 18, `Tested vaccine · Patient ${patient + 1}`, { fill: INK.type2 });
     F.text(V.s4LedgerBody, x + 54, y + 38, `${o.k} of ${o.n} triggered T cells`, 'fk-name', { fill: INK.type });
 
-    const ry0 = y + 66;
-    const rowH = 46;
+    const ry0 = y + 68;
+    const rowH = 50;
     el('line', { x1: fx(x), y1: fx(ry0), x2: fx(x + w), y2: fx(ry0), stroke: INK.frame, 'stroke-width': 1 }, V.s4LedgerBody);
 
     o.ids.forEach((id, i) => {
@@ -2237,15 +1777,13 @@ export default async function mount(fig, ctx) {
       numBadge(V.s4LedgerBody, x + 18, rcy, m.id, {
         r: 9.5, fill: hit ? ROLE.ink.lit : INK.paper, stroke: hit ? ROLE.ink.line : INK.lead, textFill: hit ? INK.white : INK.type2, lw: 1.2,
       });
-      branchSwatch(V.s4LedgerBody, { x: x + 44, y: rcy, r: 6, loc: m.loc, emph: hit ? 'subject' : 'context' });
+      branchSwatch(V.s4LedgerBody, { x: x + 44, y: rcy, r: 8.5, loc: m.loc, emph: hit ? 'subject' : 'context' });
       F.text(V.s4LedgerBody, x + 58, rcy + 4.5, m.loc === 'T' ? 'Trunk' : m.loc, 'fk-gloss', { fill: hit ? INK.type : INK.type2 });
       peptideText(V.s4LedgerBody, x + 114, rcy + 4.5, m, 'fk-gloss pv-mono', hit ? 'context' : 'faint');
 
       const rx = x + 266;
       if (hit) {
-        el('circle', { cx: fx(rx), cy: fx(rcy), r: 7.5, fill: ROLE.go.lit }, V.s4LedgerBody);
-        verdictMark(V.s4LedgerBody, { x: rx, y: rcy, kind: 'yes', s: 8, color: INK.white, w: 1.8 });
-        // EARLY-ACCURACY SHOULD-FIX 3: "Targets all cells" / "Targets B" / "Targets C"
+        verdictDisc(V.s4LedgerBody, { x: rx, y: rcy, r: 7.5 });
         const covers = m.loc === 'T' ? 'Targets all cells' : `Targets ${m.loc}`;
         F.text(V.s4LedgerBody, rx + 16, rcy + 4.5, covers, 'fk-gloss', { fill: ROLE.ink.text });
       } else {
@@ -2256,35 +1794,35 @@ export default async function mount(fig, ctx) {
     });
 
     // Dynamic outcome block beneath ledger
-    const oy = ry0 + Math.max(2, o.ids.length) * rowH + 40;
+    const oy = ry0 + Math.max(2, o.ids.length) * rowH + 44;
     F.text(V.s4LedgerBody, x, oy, sum.head, 'fk-head', { fill: INK.type });
     F.lines(V.s4LedgerBody, x, oy + 26, sum.sub, 'fk-body', { fill: INK.type2, lh: 21 });
 
-    // Branch outcome readout strip below outcome (fills lower right with meaningful visual counts!)
-    const by0 = oy + 88;
+    // Below it, how many cells each branch has left: the bar and the words beside it count the same cells
+    const by0 = oy + 92;
     el('line', { x1: fx(x), y1: fx(by0), x2: fx(x + w), y2: fx(by0), stroke: INK.frame, 'stroke-width': 1 }, V.s4LedgerBody);
-    F.caps(V.s4LedgerBody, x, by0 + 20, 'Outcome by branch', { fill: INK.type2 });
+    F.caps(V.s4LedgerBody, x, by0 + 20, 'Cancer cells left', { fill: INK.type2 });
 
     const branches = [
-      { key: 'B', k: 1, total: N_B, covered: o.cov.B, hide: o.all ? 2 : 3 },
-      { key: 'C', k: 2, total: N_C, covered: o.cov.C, hide: o.all ? 1 : 3 },
+      { key: 'B', k: 1, total: N_B, covered: o.cov.B, hide: N_BARE.B },
+      { key: 'C', k: 2, total: N_C, covered: o.cov.C, hide: N_BARE.C },
     ];
     branches.forEach((b, idx) => {
       const rY = by0 + 36 + idx * 32;
-      branchSwatch(V.s4LedgerBody, { x: x + 8, y: rY + 10, r: 5.5, loc: b.key, emph: b.covered ? 'context' : 'subject' });
+      branchSwatch(V.s4LedgerBody, { x: x + 8, y: rY + 10, r: 7.8, loc: b.key, emph: b.covered ? 'context' : 'subject' });
       F.text(V.s4LedgerBody, x + 22, rY + 14.5, `Branch ${b.key} (${b.total})`, 'fk-gloss', { fill: INK.type });
       const bx = x + 136;
       const bw = 136;
       const track = el('rect', { x: fx(bx), y: fx(rY + 6), width: fx(bw), height: 8, rx: 2, fill: mix(INK.plate, INK.frame, 0.52), class: 'fk-ground', 'data-fk-ground': '' }, V.s4LedgerBody);
       void track;
       const remFrac = b.covered ? b.hide / b.total : 1;
-      const t = cancerTone(b.covered ? 'context' : 'subject', b.k);
+      const t = F.cloneTone(b.k, b.covered ? 'context' : 'subject');
       const fw = Math.max(8, bw * remFrac);
       solid(V.s4LedgerBody, rrect(bx + fw / 2, rY + 10, fw, 8, 2), { lit: t.lit, sh: t.sh, line: t.line }, { size: 8, e: 1.1 });
       const statusTxt = b.covered
-        ? `${b.total - b.hide} cleared · ${b.hide} ${b.hide === 1 ? 'cell hides' : 'cells hide'}`
-        : (o.none ? 'intact · divides' : 'uncovered · regrows');
-      F.text(V.s4LedgerBody, bx + bw + 14, rY + 14.5, statusTxt, 'fk-gloss', { fill: b.covered ? INK.type2 : cancerTone('subject', b.k).text });
+        ? `${b.hide} of ${b.total} left (hidden)`
+        : `all ${b.total} left · ${o.none ? 'divides' : 'regrows'}`;
+      F.text(V.s4LedgerBody, bx + bw + 14, rY + 14.5, statusTxt, 'fk-gloss', { fill: b.covered ? INK.type2 : F.cloneTone(b.k).text });
     });
   }
 
@@ -2301,32 +1839,26 @@ export default async function mount(fig, ctx) {
     // --- 1. Tree emphasis & discs
     const T = V.tree;
     T.titleEl.style.fill = treeSub ? INK.type : INK.type2;
-    T.trunkBandHit.setAttribute('opacity', step === 4 && o.cov.trunk ? '0.22' : '0');
-    const cT = cancerTone(treeSub ? 'subject' : 'context', 0);
-    T.trunkLine.setAttribute('stroke', cT.lit);
-    T.trunkLine.setAttribute('stroke-width', treeSub ? '8.5' : '6.8');
-    T.trunkLab.style.fill = treeSub ? cT.text : INK.type2;
+    T.setReach(step === 4 ? o.hits : []);
+    T.setLimb('T', treeSub ? 'subject' : 'context');
+    T.trunkLab.style.fill = treeSub ? F.cloneTone(0).text : INK.type2;
+    for (const c of T.ends) { F.setAutoAlpha(c.sub, treeSub ? 1 : 0); F.setAutoAlpha(c.ctx, treeSub ? 0 : 1); }
 
-    for (const [k, idx] of [['B', 1], ['C', 2]]) {
+    for (const k of ['B', 'C']) {
       const uncovered = step === 4 && !o.cov[k];
-      const covered = step === 4 && o.cov[k];
-      const brTone = uncovered ? cancerTone('subject', idx) : cancerTone(treeSub ? 'subject' : 'context', idx);
-      T.branchPaths[k].setAttribute('stroke', brTone.lit);
-      T.branchPaths[k].setAttribute('stroke-width', uncovered ? '5.2' : treeSub ? '4.4' : '3.2');
-      T.branchDash[k].setAttribute('opacity', step === 4 && o.cov.trunk ? '0.68' : '0');
-
+      const lit = uncovered || (step === 1 && (!hotLoc || hotLoc === 'T' || hotLoc === k));
+      T.setLimb(k, lit ? 'subject' : 'context');
       const nd = T.nodes[k];
-      nd.ring.setAttribute('opacity', covered ? '1' : '0');
-      const useSub = uncovered || (step === 1 && (!hotLoc || hotLoc === 'T' || hotLoc === k));
-      F.setAutoAlpha(nd.sub, useSub ? 1 : 0);
-      F.setAutoAlpha(nd.ctx, useSub ? 0 : 1);
+      nd.ring.setAttribute('opacity', step === 4 && o.cov[k] ? '1' : '0');
+      F.setAutoAlpha(nd.sub, lit ? 1 : 0);
+      F.setAutoAlpha(nd.ctx, lit ? 0 : 1);
     }
 
     for (const m of MUTS) {
       const d = T.discs[m.id];
       const picked = activePicks.includes(m.id);
       const hit = picked && m.resp[patient];
-      let fill = INK.paper, stroke = INK.type2, textFill = INK.type, lw = 1.2, op = 1;
+      let fill = INK.paper, stroke = INK.type2, textFill = INK.type, lw = 1.2;
       if (step === 1 && hot === m.id) {
         fill = ROLE.hot.lit; stroke = ROLE.hot.line; textFill = INK.white; lw = 1.5;
       } else if (step === 2 && picked) {
@@ -2335,7 +1867,7 @@ export default async function mount(fig, ctx) {
         if (hit) { fill = ROLE.ink.lit; stroke = ROLE.ink.line; textFill = INK.white; lw = 1.4; }
         else { fill = mix(INK.plate, INK.frame, 0.55); stroke = INK.lead; textFill = INK.type2; lw = 1.1; }
       } else if (step >= 3) {
-        op = 0.42;
+        fill = mix(INK.paper, INK.plate, 0.5); stroke = mix(INK.lead, INK.plate, 0.3); textFill = INK.type3; lw = 1.1;
       } else if (!treeSub) {
         stroke = INK.lead; textFill = INK.type2;
       }
@@ -2343,24 +1875,25 @@ export default async function mount(fig, ctx) {
       d.disc.setAttribute('stroke', stroke);
       d.disc.setAttribute('stroke-width', String(lw));
       d.label.style.fill = textFill;
-      d.grp.setAttribute('opacity', String(op));
       d.hiRing.setAttribute('opacity', step === 1 && hot === m.id ? '0.7' : '0');
       d.okG.setAttribute('opacity', step >= 3 && picked && hit ? '1' : '0');
       d.noG.setAttribute('opacity', step >= 3 && picked && !hit ? '1' : '0');
     }
 
-    // --- 2. Step 1 tumor carrier highlight
+    // --- 2. Step 1: the cells that do not carry the chosen mutation go back to context (the pale ones behind them show)
+    const dims = (br) => hotLoc && hotLoc !== 'T' && hotLoc !== br;
+    if ((hotLoc && hotLoc !== 'T') || (step >= 2 && step < 4 && !G.compact && !G.tablet)) V.ctxTumor?.flush();
     V.tumorCellsSub.forEach((c) => {
-      const dim = hotLoc && hotLoc !== 'T' && hotLoc !== c.br;
-      c.grp.setAttribute('opacity', dim ? '0.24' : '1');
+      const v = dims(c.br) ? 'hidden' : 'inherit';
+      c.cell.grp.style.visibility = v;
+      if (c.pinG) c.pinG.style.visibility = v;
     });
-    for (const br of ['B', 'C']) {
-      const dim = hotLoc && hotLoc !== 'T' && hotLoc !== br;
-      V.tumorPatchesSub[br]?.setAttribute('opacity', dim ? '0.18' : '0.58');
-    }
-    V.tumorBadgesSub.forEach((b) => {
-      const dim = hotLoc && hotLoc !== 'T' && hotLoc !== b.br;
-      b.grp.setAttribute('opacity', dim ? '0.28' : '1');
+    V.tumorBadges.forEach((b) => {
+      const quiet = dims(b.br) || step !== 1;
+      const t = F.cloneTone(CLONE_OF[b.br]);
+      b.disc.setAttribute('fill', quiet ? INK.paper : t.line);
+      b.disc.setAttribute('stroke', quiet ? INK.lead : INK.plate);
+      b.label.style.fill = quiet ? INK.type2 : INK.white;
     });
     V.tumorTitle.style.fill = step === 1 ? INK.type : INK.type2;
     V.tumorSubhead.setAttribute('opacity', step === 1 ? '1' : '0');
@@ -2449,7 +1982,7 @@ export default async function mount(fig, ctx) {
         else if (isHot) { bFill = ROLE.ink.lit; bStroke = ROLE.ink.line; bTxt = INK.white; }
         else if (rowEmph === 'subject') { bStroke = INK.type2; bTxt = INK.type; }
         numBadge(R.contentG, c.num, rcy, m.id, { r: G.compact ? 8 : 9.5, fill: bFill, stroke: bStroke, textFill: bTxt, lw: 1.2 });
-        branchSwatch(R.contentG, { x: c.sw, y: rcy, r: G.compact ? 4.9 : 5.8, loc: m.loc, emph: rowEmph });
+        branchSwatch(R.contentG, { x: c.sw, y: rcy, r: G.compact ? 7.0 : 8.2, loc: m.loc, emph: rowEmph });
         if (!G.compact) {
           F.text(R.contentG, c.loc, rcy + 4.3, m.loc === 'T' ? 'Trunk' : m.loc, 'fk-gloss', {
             fill: rowEmph === 'subject' ? INK.type : INK.type2,
@@ -2502,7 +2035,7 @@ export default async function mount(fig, ctx) {
       V.mrnaKey = mk;
       V.mrnaSlotWrap.replaceChildren();
       mrnaStrand(V.mrnaSlotWrap, {
-        x: G.benchX, y: G.mrnaY + 12, w: G.benchW, h: G.compact ? 28 : 30,
+        x: G.benchX, y: G.mrnaY + (G.compact ? 10 : 8), w: G.benchW,
         picks: picks.map((id) => ({ id, loc: BY_ID[id].loc })),
         compact: G.compact,
       });
@@ -2514,8 +2047,13 @@ export default async function mount(fig, ctx) {
     }
 
     // --- 7. Refresh Step 3 & Step 4 hidden/visible layers
-    refreshStep3Content();
-    refreshStep4Content();
+    // (now if its step shows, else in idle time: a tap on a row need not wait for a tumor nobody sees yet)
+    if (step >= 3) refreshStep3Content();
+    if (step === 4) refreshStep4Content();
+    V.ahead?.cancel();
+    const drawnAs = () => `${V.s3PlanKey}/${V.s4PlanKey}`, was = drawnAs();
+    const ahead = [refreshStep3Content, refreshStep4Content, () => { if (drawnAs() !== was) names.sync(); }];
+    V.ahead = F.later(() => { ahead.shift()(); return !ahead.length; });
 
     // --- 8. HTML controls & live note below stage
     syncControlsAndNote(o);
@@ -2617,7 +2155,6 @@ export default async function mount(fig, ctx) {
     const G = V.G;
     F.setAutoAlpha(V.gTumor13, 1);
     F.setAutoAlpha(V.tumorSub, 1);
-    F.setAutoAlpha(V.tumorCtx, 0);
     F.setAutoAlpha(V.gStep4Tumor, 0);
     F.setAutoAlpha(V.gBench12, 1);
     F.setAutoAlpha(V.gHlaWrap, G.compact || G.tablet ? 0 : 1);
@@ -2625,6 +2162,8 @@ export default async function mount(fig, ctx) {
     if (V.thoughtText) F.setAutoAlpha(V.thoughtText, 0);
     F.setAutoAlpha(V.gStep1Sum, 1);
     F.setAutoAlpha(V.gStep2Mrna, 0);
+    F.setAutoAlpha(V.anchorKey, 0);
+    if (V.changedKey) F.setAutoAlpha(V.changedKey, 1);
     F.setAutoAlpha(V.gBench3, 0);
     F.setAutoAlpha(V.gStep4Ledger, 0);
     V.gTable12Step.setAttribute('transform', `translate(0 ${fx(G.tableY1)})`);
@@ -2651,13 +2190,14 @@ export default async function mount(fig, ctx) {
             F.fade(tl, V.gHlaWrap, 1, 0.12, 0.4);
           } else {
             F.fade(tl, V.tumorSub, 0, 0, 0.4);
-            F.fade(tl, V.tumorCtx, 1, 0, 0.4);
           }
           F.fade(tl, V.gStep1Sum, 0, 0, 0.3);
           if (V.thoughtText) F.fade(tl, V.thoughtText, 1, 0.15, 0.35);
           if (V.gFitWrap) F.fade(tl, V.gFitWrap, 1, 0.15, 0.4);
           tl.to(V.gTable12Step, { attr: { transform: `translate(0 ${fx(G.tableY2)})` }, duration: 0.55, ease: F.EASE.move }, 0.05);
           F.fade(tl, V.gStep2Mrna, 1, 0.2, 0.4);
+          F.fade(tl, V.anchorKey, 1, 0.2, 0.4);
+          if (V.changedKey) F.fade(tl, V.changedKey, 0, 0, 0.25);
         },
       },
       // Step 3: Make and test (lipid mRNA -> mature DC -> k of n + tested table + 1/3 vs 1/9 tally)
@@ -2665,9 +2205,6 @@ export default async function mount(fig, ctx) {
         enter(tl) {
           const G = V.G;
           F.fade(tl, V.gBench12, 0, 0, 0.3);
-          if (!G.compact && !G.tablet) {
-            F.fade(tl, V.tumorCtx, 0.52, 0, 0.4);
-          }
           F.fade(tl, V.gBench3, 1, 0.15, 0.45);
         },
       },
@@ -2702,6 +2239,8 @@ export default async function mount(fig, ctx) {
 
   return {
     destroy() {
+      V?.ctxTumor?.cancel();
+      V?.ahead?.cancel();
       trackHandle.stop();
       names.hide();
     },

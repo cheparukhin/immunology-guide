@@ -1,6 +1,6 @@
 # `shared/cycle-data.js`: the cancer-immunity cycle's data
 
-The seven-step cycle (Chen & Mellman 2013), as data shared by the figures that show it (FIGURE-AUDIT §2B, §3): `ch07-cycle` *learns* the steps, `ch12-resistance` *diagnoses*, `ch12-combinations` *treats*, and `int-timeline` reads its STATUS strings. Each figure draws the wheel with the Focus kit. Owner: **P5**.
+The seven-step cycle (Chen & Mellman 2013), as data shared by the figures that show it (FIGURE-AUDIT §2B, §3): `ch07-cycle` *learns* the steps, `ch12-resistance` *diagnoses*, `ch12-combinations` *treats*, and `int-timeline` reads its STATUS strings. Each figure draws the wheel with the Focus kit.
 
 ```js
 import { STEPS, THERAPIES, FAMILIES, MECHANISMS, PROFILES, TRAY, STATUS, CHAPTERS,
@@ -27,13 +27,13 @@ Ids are stable: `release, presentation, priming, trafficking, infiltration, reco
 
 ### 2. `STATUS`: one string per claim
 
-`STATUS[key] = { tag, text, chapter }`: `tag` is a short label for chips and badges, `text` the full status line. **Copy them verbatim** (FIGURE-AUDIT §7 red flags 1–2).
+`STATUS[key] = { tag, text, chapter }`: `tag` is a short label for chips and badges, `text` the full status line. **Copy them verbatim** (FIGURE-AUDIT §7, points 1 and 2).
 
 | key | `tag` | used by |
 |---|---|---|
-| `mrna-vaccine` | "Company-reported, not yet approved" | int-timeline, ch07-cycle, ch11-four-fixes, ch12-combinations (real-world card: `STATUS['mrna-vaccine'].text + ' (Chapter 11).'`). `text`: "A personalized mRNA vaccine given with pembrolizumab met its main goal in a phase 3 melanoma trial (company-reported, 2026); not yet approved" |
-| `satri-cel` | "Approved in China, June 2026" | `text` (supervisor-verified, lower-case start for embedding): "approved in China (June 2026) for Claudin18.2-positive advanced stomach cancer — the first CAR-T approved for a solid tumor". Used inside `STATUS['car-t'].text` |
-| one key per therapy (`radiation`, `vaccine`, `anti-pd1`, `car-t` …) | e.g. "Approved", "In trials", "Failed in phase 3" | ch07-cycle chips, ch12 tray |
+| `mrna-vaccine` | "Clinical trial, not yet approved" | int-timeline, ch06-antigen-kinds, ch07-cycle, ch11-four-fixes, ch11-personal-vaccine, ch12-combinations (real-world card: `STATUS['mrna-vaccine'].text + ' (Chapter 11).'`). `text`: "A personalized mRNA vaccine added to pembrolizumab after surgery reduced recurrences in a phase 3 melanoma trial (2026): at two years 82% of patients were alive without a recurrence, versus 70% on pembrolizumab alone; not yet approved" |
+| `satri-cel` | "Approved in China, June 2026" | `text` (lower-case start, for embedding): "approved in China (June 2026) for Claudin18.2-positive advanced stomach cancer — the first CAR-T approved for a solid tumor". Used inside `STATUS['car-t'].text` |
+| one key per therapy (`radiation`, `vaccine`, `anti-pd1`, `tgfb-block`, `car-t` …) | e.g. "Approved", "One approved in China, 2026", "Failed in phase 3" | ch07-cycle chips, ch12 tray |
 
 `STATUS.vaccine.text` and `STATUS['car-t'].text` are **composed** from those two claim strings, so each claim exists once. `statusOf(therapyOrId)` → the STATUS entry for a therapy.
 
@@ -53,7 +53,7 @@ Ids are stable: `release, presentation, priming, trafficking, infiltration, reco
 ```
 Rule (checked at load): no therapy skips or replaces steps 4, 5 or 7.
 
-**Anti-PD-1 / PD-L1** (SCIENCE-REVIEW M1, ch07 spec round 2): `acts: [7]` (killing, main: Chen & Mellman place it there), `also: [3]` (refuels priming/expansion from the stem-like reserve in lymph nodes and blood). Anti-CTLA-4 stays `acts: [3]`. `PD1_RINGS` = `{ acts: [7], also: [3] }` for ch12-resistance's switch. Ids: `radiation, chemo-icd, oncolytic, vaccine, innate-agonist, anti-ctla4, il2, anti-vegf, tgfb-block, anti-pd1, anti-lag3, ido-inhib, car-t, til-tcrt, bispecific`. `ch07: true` marks the seven Chapter 7 chips.
+**Anti-PD-1 / PD-L1**: `acts: [7]` (killing, main: Chen & Mellman place it there), `also: [3]` (refuels priming/expansion from the stem-like reserve in lymph nodes and blood). Anti-CTLA-4 stays `acts: [3]`. `PD1_RINGS` = `{ acts: [7], also: [3] }` for ch12-resistance's switch. Ids: `radiation, chemo-icd, oncolytic, vaccine, innate-agonist, anti-ctla4, il2, anti-vegf, tgfb-block, anti-pd1, anti-lag3, ido-inhib, car-t, til-tcrt, bispecific`. `ch07: true` marks the seven Chapter 7 chips.
 
 `FAMILIES` (Chapter 7 tray order): `start` "Start the cycle" (radiation, vaccine) · `brakes` "Release the brakes" (anti-ctla4, anti-pd1) · `walls` "Lower the walls" (tgfb-block) · `byo` "Ready-made or redirected killers" (car-t, bispecific).
 
@@ -61,7 +61,7 @@ Chapter links (`chapters`): Ch 8 checkpoints (anti-CTLA-4, anti-PD-1, anti-LAG-3
 
 ### 4. `therapyPreview(therapyId)` (Chapter 7 "Where Part III treatments act", display only)
 
-Never computes an outcome (ch07 spec round 2: only ch12-combinations prescribes). Returns
+Never computes an outcome (only ch12-combinations prescribes). Returns
 ```js
 { therapy,                       // the THERAPIES entry
   states,                        // engineered killers: skipped 1–3 ("not needed"), replaced 6 with tag "no MHC needed"; else []

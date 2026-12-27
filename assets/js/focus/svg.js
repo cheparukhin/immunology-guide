@@ -1,4 +1,26 @@
+//# allFunctionsCalledOnLoad
 // Focus kit · SVG primitives and geometry. No colour here (tokens.js), no glyphs (glyphs.js).
+import { fx as str } from './ink.js';
+
+// Safari leaves letter-spacing out of getComputedTextLength (SVG 2 counts it, as other browsers do), so that what stands
+// beside spaced capitals would touch them. The first spaced line measured shows which browser this is; there the spacing is added.
+const TEXT = globalThis.SVGTextContentElement?.prototype, textLength = TEXT?.getComputedTextLength;
+if (textLength) {
+  const spacing = (t) => parseFloat(getComputedStyle(t).letterSpacing) || 0;
+  const leavesOut = () => {
+    const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), t = s.appendChild(document.createElementNS('http://www.w3.org/2000/svg', 'text'));
+    s.style.cssText = 'position:absolute;width:0;height:0;visibility:hidden'; t.style.letterSpacing = '20px'; t.textContent = 'II';
+    document.body.append(s);
+    try { return textLength.call(t) < 30; } finally { s.remove(); }
+  };
+  TEXT.getComputedTextLength = function () {
+    const ls = spacing(this);
+    if (!ls) return textLength.call(this);
+    TEXT.getComputedTextLength = leavesOut() ? function () { return textLength.call(this) + spacing(this) * this.getNumberOfChars(); } : textLength;
+    return this.getComputedTextLength();
+  };
+}
+
 export const NS = 'http://www.w3.org/2000/svg';
 export const D2R = Math.PI / 180;
 export const fx = (v) => Math.round(v * 100) / 100;
@@ -13,7 +35,7 @@ export function el(tag, attrs = {}, parent = null) {
     if (v === undefined || v === null || v === false) continue;
     if (k === 'text') e.textContent = v;
     else if (k === 'style' && typeof v === 'object') Object.assign(e.style, v);
-    else e.setAttribute(k, typeof v === 'number' ? fx(v) : v);
+    else e.setAttribute(k, typeof v === 'number' ? str(v, 2) : v);
   }
   if (parent) parent.appendChild(e);
   return e;
@@ -28,18 +50,19 @@ const counters = new WeakMap();
 let pageCount = 0;
 export function uid(node, kind = 'c') {
   let n = node;
-  while (n && !(n.dataset && n.dataset.fkIds)) n = n.parentNode;
-  if (!n || !n.dataset) return `fk-${kind}${++pageCount}`;
+  while (n && !(n.getAttribute && n.getAttribute('data-fk-ids'))) n = n.parentNode;
+  if (!n) return `fk-${kind}${++pageCount}`;
   const c = (counters.get(n) || 0) + 1;
   counters.set(n, c);
-  return `${n.dataset.fkIds}-${kind}${c}`;
+  return `${n.getAttribute('data-fk-ids')}-${kind}${c}`;
 }
 /** Reset a root's id counter (call after clearing it, so a redraw reuses the same ids). */
 export const resetIds = (root) => counters.delete(root);
 
 // ------------------------------------------------------------------ paths
-const P = (q) => `${fx(q[0])},${fx(q[1])}`;
-export const polyD = (pts, close = false) => pts.map((q, i) => (i ? 'L' : 'M') + P(q)).join('') + (close ? 'Z' : '');
+// (str(v, 2) writes fx(v): the same digits, each number's string made once)
+const P = (q) => `${str(q[0], 2)},${str(q[1], 2)}`;
+export const polyD = (pts, close = false) => { let d = '', c = 'M'; for (const q of pts) { d += c + P(q); c = 'L'; } return close ? d + 'Z' : d; };
 export const circleD = (cx, cy, r) => `M${fx(cx - r)},${fx(cy)}a${fx(r)},${fx(r)} 0 1 0 ${fx(2 * r)},0a${fx(r)},${fx(r)} 0 1 0 ${fx(-2 * r)},0Z`;
 export const ellipseD = (cx, cy, rx, ry) => `M${fx(cx - rx)},${fx(cy)}a${fx(rx)},${fx(ry)} 0 1 0 ${fx(2 * rx)},0a${fx(rx)},${fx(ry)} 0 1 0 ${fx(-2 * rx)},0Z`;
 /** rounded rectangle centred on (cx, cy) */

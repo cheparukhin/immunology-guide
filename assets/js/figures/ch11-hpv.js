@@ -11,10 +11,13 @@
 // unit top left, square bars from zero, the row being read in the subject ink and the rest in the
 // context ink, every 95% range as a whisker, values on the marks, the row's readout in the plate (the
 // right column on the desktop layout, under the plot on narrower ones), then the dataset note, the
-// "why age matters" footnote and the source line at the foot of the plate. Rows: hover previews; a
-// click, a tap or Enter pins (rows({ hoverSelects: 'preview' })).
+// "why age matters" footnote and the source line at the foot of the plate. In England's grid a cancer that
+// still occurred is a cancer cell, in the cell's own plum, so that the bars' blue means only the row being
+// read; the prevented ones are ticks in pale rings. On the desktop layout the footnote is drawn twice over one lining,
+// at one scale: the virus coated by antibodies above the cells, and the virus inside a cell, out of their reach. Rows: hover previews; a click, a tap or Enter pins
+// (rows({ hoverSelects: 'preview' })).
 import * as F from '../focus/index.js';
-import { C, MARK, scale, chartRoot, axis, bars, whisker, rows, headline, textBlock, sourceLine } from './shared/chart.js';
+import { C, MARK, scale, chartRoot, axis, bars, whisker, rows, headline, textBlock, sourceLine, defId } from './shared/chart.js';
 import { unitGrid } from './shared/unit-grid.js';
 
 const ID = 'ch11-hpv';
@@ -70,6 +73,8 @@ const VALUE_WORD = { england: 'fewer', sweden: 'lower rate', scotland: 'per 100,
 const WHISKER_KEY = 'Thin line = range of plausible values (95% confidence interval).';
 const WHY_HEAD = 'Why age matters';
 const WHY = 'The vaccine prevents infection but cannot clear an infection that is already there, so it protects best when given before any exposure to the virus.';
+// the two halves of the drawing beside it: what is drawn, and what that means
+const WHY_ART = [{ name: 'Vaccine first', gloss: 'antibodies coat the virus' }, { name: 'Virus first', gloss: 'inside a cell, out of reach' }];
 const GRID_TITLE = 'Out of every 100 cervical cancers expected without vaccination…';
 const ZERO_TEXT = 'cases recorded among women vaccinated at 12 or 13. With so few of them yet old enough for cervical cancer, zero is not the same as no risk.';
 const NO_RANGE = 'With no cases, no interval can be given.';
@@ -79,24 +84,32 @@ const DEFAULT = { england: 'e1', sweden: 's1', scotland: 'c3' };
 // ------------------------------------------------------------------ layouts
 const LAYOUTS = {
   desktop: { w: 1152, h: 604 },
-  tablet: { w: 600, h: 748 },
-  compact: { w: 328, h: 834 },
+  tablet: { w: 600, h: 718 },
+  compact: { w: 328, h: 822 },
 };
 // m: margin. nameX: right edge of the row names (labels: 'left'), or names over the bars ('above').
-// px0–px1: the plot. side: the readout column (desktop). foot: the note, the footnote and the source.
+// px0–px1: the plot. side: the readout column (desktop). foot: the note, the footnote and the source. why: the
+// width of the footnote's words where its drawing stands beside them (from x0 to x1).
 const GEO = {
   desktop: { m: 36, headY: 50, headW: 720, headLines: 1, unitLines: 1, labels: 'left', nameX: 226, px0: 246, px1: 694, rowH: 64,
-    side: { x: 812, w: 304 }, rule: 782, footW: 712, read: 'col', grid: { cols: 10, size: 19, gap: 5 } },
-  tablet: { m: 20, headY: 40, headW: 560, headLines: 1, unitLines: 2, labels: 'left', nameX: 172, px0: 190, px1: 516, rowH: 56,
+    side: { x: 812, w: 304 }, rule: 782, footW: 712, why: { w: 316, x0: 392, x1: 748 }, read: 'col', grid: { cols: 10, size: 19, gap: 5 } },
+  tablet: { m: 20, headY: 40, headW: 560, headLines: 1, unitLines: 1, labels: 'left', nameX: 172, px0: 190, px1: 516, rowH: 56,
     side: null, footW: 560, read: 'two', grid: { cols: 10, size: 16, gap: 4 } },
   compact: { m: 14, headY: 32, headW: 300, headLines: 2, unitLines: 2, labels: 'above', px0: 14, px1: 250, rowH: 54,
     side: null, footW: 300, read: 'stack', grid: { cols: 20, size: 13, gap: 2 } },
 };
 
+// Under the plot on narrower layouts, the least distances between baselines: the scale's key, the readout, the dataset
+// note, the footnote, the source; ink: how much of each the capitals below and the descenders above take up.
+const AIR = { nat: [40, 37, 34, 28], ink: [16, 14, 13, 12] };
+
+// a prevented cancer: a tick in a pale ring
+const RING = F.mix(F.INK.lead, F.INK.paper, 0.45);
+
 const CSS = `
 [data-figure="${ID}"] svg .hp-bar path { transition: fill 0.25s ease; }
-[data-figure="${ID}"] svg .hp-units .ug-ring { stroke: var(--ck-context) !important; }
-[data-figure="${ID}"] svg .hp-units .ug-check { stroke: var(--ck-ink-2) !important; }
+[data-figure="${ID}"] svg .hp-units .ug-ring { stroke: ${RING} !important; stroke-width: 1px !important; }
+[data-figure="${ID}"] svg .hp-units .ug-check { stroke: ${F.INK.type2} !important; stroke-width: 1.5px !important; }
 [data-figure="${ID}"] .segmented__opt { min-height: 44px; }
 [data-figure="${ID}"].is-compact .segmented, [data-figure="${ID}"].is-compact .segmented__track { width: 100%; }
 [data-figure="${ID}"].is-compact .segmented__opt { flex: 1 1 0; justify-content: center; }
@@ -108,6 +121,60 @@ function injectCSS() {
   s.textContent = CSS;
   document.head.append(s);
 }
+
+// ------------------------------------------------------------------ the drawings
+// The papillomavirus's shell: 72 capsomeres, one on each corner of an icosahedron and three on each of its faces (a T = 7
+// lattice), as directions from its centre. Turned a little, so that no axis of it faces the reader.
+const CAPSOMERES = (() => {
+  const G = (1 + Math.sqrt(5)) / 2, V = [], out = [], unit = (v) => { const l = Math.hypot(...v); return v.map((q) => q / l); };
+  for (const a of [-1, 1]) for (const b of [-G, G]) V.push([0, a, b], [a, b, 0], [b, 0, a]);
+  const near = (a, b) => Math.abs(Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]) - 2) < 0.01;
+  const det = (a, b, c) => a[0] * (b[1] * c[2] - b[2] * c[1]) - a[1] * (b[0] * c[2] - b[2] * c[0]) + a[2] * (b[0] * c[1] - b[1] * c[0]);
+  V.forEach((a, i) => { out.push(a); V.forEach((b, j) => V.forEach((c, k) => { if (j > i && k > i && near(a, b) && near(b, c) && near(c, a) && det(a, b, c) > 0) for (const [q, r, s] of [[4, 2, 1], [1, 4, 2], [2, 1, 4]]) out.push([0, 1, 2].map((n) => q * a[n] + r * b[n] + s * c[n])); })); });
+  const [cx, sx, cy, sy] = [Math.cos(0.36), Math.sin(0.36), Math.cos(0.23), Math.sin(0.23)];
+  return out.map(unit).map(([x, y, z]) => [x * cy + z * sy, y * cx - (z * cy - x * sy) * sx, y * sx + (z * cy - x * sy) * cx]).filter((v) => v[2] > -0.12).sort((a, b) => a[2] - b[2]);
+})();
+/** a papillomavirus about (x, y), r to the crowns of its capsomeres → { edge(deg, out) } */
+function papilloma(p, { x, y, r, ang = 0, emph = 'subject' }) {
+  const t = F.tone('virus', emph), g = F.g(p), ca = Math.cos(ang * F.D2R), sa = Math.sin(ang * F.D2R), R = r * 0.82, a = r * 0.2;
+  const lit = F.mix(t.nuc, F.PAPER, 0.34), deep = F.mix(t.nucSh, t.line, 0.45), line = F.mix(t.ink, t.line, 0.55), L = [F.I.LIGHT[0], F.I.LIGHT[1], 0.8], l = Math.hypot(...L), pw = F.clamp(r * 0.055, 0.8, 1.2);
+  const knobs = CAPSOMERES.map(([u, v, z]) => { const px = u * ca - v * sa, py = u * sa + v * ca; return { d: F.circleD(x + px * R, y + py * R, a * (0.9 + 0.14 * z)), b: (px * L[0] + py * L[1] + z * L[2]) / l }; });
+  const all = F.circleD(x, y, R) + knobs.map((k) => k.d).join('');
+  F.el('path', { d: all, fill: t.ink, stroke: t.ink, 'stroke-width': F.fx(2 * pw), transform: `translate(${F.fx(-F.I.LIGHT[0] * pw * 0.35)},${F.fx(-F.I.LIGHT[1] * pw * 0.35)})`, class: 'fk-pen' }, g);
+  F.el('path', { d: F.circleD(x, y, R), fill: deep }, g);
+  for (const k of knobs) F.el('path', { d: k.d, fill: k.b > 0.86 ? lit : k.b > 0.42 ? t.nuc : deep, stroke: line, 'stroke-width': F.fx(F.clamp(r * 0.034, 0.45, 0.7)) }, g);
+  return { grp: g, x, y, r, edge: (deg, out = 0) => [x + Math.cos(deg * F.D2R) * (r + out), y + Math.sin(deg * F.D2R) * (r + out), deg] };
+}
+const VIRION = 14, AB = 7.6;   // px: a virion's radius, an antibody's size (its arms span 12; a real one spans a quarter of the virion)
+/** An antibody with its hinge at (x, y), its stem pointing along ang: the kit's Y of 18 px, set smaller. */
+const antibody = (p, x, y, ang) => F.yPin(F.g(p, { transform: `translate(${F.fx(x)} ${F.fx(y)}) scale(${AB / 9.5})` }), { x: 0, y: 0, ang, size: 9.5, variant: 'antibody' });
+/** … bound to a virion by the ends of both arms, its stem pointing straight out at `deg` */
+const bound = (p, v, deg) => { const half = AB * (5.5 / 7), [x, y] = v.edge(deg, AB * (6 / 7) - (v.r - Math.sqrt(v.r ** 2 - half ** 2)) - 0.6); antibody(p, x, y, deg); };
+/** Why age matters: one lining twice, each half the run from x0 to x1, its cells standing on y, at one scale: the antibodies
+ *  there before the virus, and after it. The virion stands at the same place in both, over the lining and in it. */
+const LINING = { h: 40, th: 4.5, sky: 57 }, SEEDS = [30, 126];   // (linings whose middle cell is a wide one)
+function drawWhy(p, x0, x1, y) {
+  const gap = 28, w = (x1 - x0 - gap) / 2, xb = x0 + w + gap, face = y - LINING.h - 3;
+  const lining = (x, seed, middle = {}) => {
+    F.basementMembrane(p, { x0: x - 2, x1: x + w + 2, y, th: LINING.th, fibrils: false, emph: 'context' });
+    return F.epithelium(p, { x0: x, x1: x + w, y, h: LINING.h, w: w / 3, th: false, seed, cells: (i) => ({ level: 'M', ...(i === 1 ? middle : {}) }) }).cells[1].at.walls;
+  };
+  // the vaccine first: the virion coated on every side, off the cells
+  const [a0, a1] = lining(x0, SEEDS[0]);
+  const v = papilloma(p, { x: (a0 + a1) / 2, y: face - 31, r: VIRION, ang: 8 });
+  for (const deg of [-178, -121, -63, 1, 57, 116]) bound(p, v, deg);
+  for (const [dx, dy, ang] of [[17, 34, -128], [146, 43, -24]]) antibody(p, x0 + dx, face - dy, ang);
+  // the virus first: it is in a cell, beside the nucleus, and the antibodies stay outside
+  const [b0, b1] = lining(xb, SEEDS[1], { nucleus: { at: [0.22, 0.6], rx: 5.6, ry: 9 } });
+  papilloma(p, { x: b0 + (b1 - b0) * 0.64, y: y - LINING.h / 2 - 0.5, r: VIRION, ang: 64 });
+  for (const [dx, dy, ang] of [[20, 27, -112], [57, 45, -40], [94, 24, 196], [139, 40, -68]]) antibody(p, xb + dx, face - dy, ang);
+  return [x0, xb];
+}
+
+// a cancer that still occurred: a cancer cell with its body near its nucleus's depth and its contour in its own plum, so
+// that at this size each is one solid mark and the block of them stands out
+const PLUM = (() => { const { cyt, nuc } = F.CELL.cancer; return { lit: F.mix(cyt.deep, nuc.base, 0.62), sh: F.mix(cyt.deep, nuc.base, 0.85), nuc: nuc.deep, nucSh: nuc.core }; })();
+const PLUM_LINE = F.mix(F.CELL.cancer.nuc.deep, F.CELL.cancer.nuc.core, 0.4);
 
 const describe = (d, it) => {
   if (it.none) return `${it.label}: no cases recorded. ${d.short}`;
@@ -249,7 +316,7 @@ export default async function mount(fig, ctx) {
     }
 
     // ---- the whisker key, under the scale it explains
-    const keyY = axisY + 28;
+    const keyY = axisY + (G.why ? 24 : 28);
     whiskerGlyph(ck, G.m, keyY - 4.5);
     const keyW = (G.side ? G.footW : L.w - 2 * G.m) - 44;
     const key = textBlock(ck, { x: G.m + 44, y: keyY, w: keyW, text: WHISKER_KEY, className: 'fk-gloss', fill: F.INK.type2, lh: 17 });
@@ -259,37 +326,47 @@ export default async function mount(fig, ctx) {
     const fw = G.footW;
     const whyBlock = (p, y) => {
       F.caps(p, G.m, y, WHY_HEAD, { fill: F.INK.type });
-      return textBlock(p, { x: G.m, y: y + 20, w: fw, text: WHY, className: 'fk-gloss', fill: F.INK.type, lh: 17 });
+      return textBlock(p, { x: G.m, y: y + 20, w: G.why?.w ?? fw, text: WHY, className: 'fk-gloss', fill: F.INK.type, lh: 17 });
     };
     let leftBottom = key.bottom;   // the bottom of the left column's text, above the foot
     const whyG = F.g(ck);
-    if (G.side) leftBottom = whyBlock(whyG, key.bottom + 44).bottom;
+    if (G.why) {
+      // the words, and beside them the drawing, under its two names
+      const wy = key.bottom + 35;
+      leftBottom = wy + 24 + LINING.sky + LINING.h + 3 + LINING.th;
+      whyBlock(whyG, wy);
+      const at = drawWhy(whyG, G.why.x0, G.why.x1, leftBottom - LINING.th);
+      WHY_ART.forEach((q, i) => {
+        F.text(whyG, at[i], wy, q.name, 'fk-name');
+        F.text(whyG, at[i], wy + 17, q.gloss, 'fk-gloss', { fill: F.INK.type2 });
+      });
+    }
     const footG = F.g(ck);           // the dataset note (and the source on the desktop layout)
-    const tailG = F.g(ck);           // narrower layouts: why age matters, then the source
+    const tailG = F.g(ck);           // narrower layouts: why age matters
+    const srcG = F.g(ck);            // … and the source
     const footBottom = L.h - (L.name === 'desktop' ? 30 : 22);
-    let footTop;
+    let footTop, tailTop;
     const note = textBlock(footG, { x: G.m, y: 0, w: fw, text: d.note, className: 'fk-gloss', fill: F.INK.type2, lh: 17 });
     if (G.side) {
       const src = sourceLine(footG, { x: G.m, y: note.bottom + 28, w: fw, text: d.source });
       footTop = footBottom - src.bottom;
     } else {
-      const src = sourceLine(tailG, { x: G.m, y: whyBlock(tailG, 0).bottom + 28, w: fw, text: d.source });
-      const tailTop = footBottom - src.bottom;
+      const src = sourceLine(srcG, { x: G.m, y: whyBlock(tailG, 0).bottom + 28, w: fw, text: d.source });
+      tailTop = footBottom - src.bottom;
+      srcG.setAttribute('transform', `translate(0 ${tailTop})`);
       tailG.setAttribute('transform', `translate(0 ${tailTop})`);
-      footTop = tailTop - 34 - note.bottom;
+      footTop = tailTop - AIR.nat[2] - note.bottom;
     }
     footG.setAttribute('transform', `translate(0 ${footTop})`);
-    // desktop: the footnote stands midway between the key and the foot
-    if (G.side) {
-      const slack = footTop - 40 - leftBottom;
-      if (slack > 0) whyG.setAttribute('transform', `translate(0 ${Math.round(slack / 2)})`);
-    }
+    // desktop: the footnote and its drawing keep their place in every country, above the longest note
+    if (G.why && footTop - 24 < leftBottom) console.warn(`[${ID}] "why age matters" reaches ${leftBottom - footTop + 24} into the foot (${country})`);
 
     // ---- the readout of the row being read
     const read = G.side
       ? { x: G.side.x, y: top + 16, w: G.side.w }
-      : { x: G.m, y: key.bottom + 46, w: L.w - 2 * G.m };
-    if (G.side) F.el('line', { x1: G.rule, x2: G.rule, y1: gridTop, y2: footBottom - 4, stroke: F.INK.frame, 'stroke-width': 1 }, ck);
+      : { x: G.m, y: key.bottom + AIR.nat[0], w: L.w - 2 * G.m };
+    // (the rule stands beside the plot, and beside England's grid under it)
+    if (G.side) F.el('line', { x1: G.rule, x2: G.rule, y1: gridTop, y2: country === 'england' ? footBottom - 4 : axisY, stroke: F.INK.frame, 'stroke-width': 1 }, ck);
     const readG = F.g(ck, { class: 'hp-read' });
     const gs = G.grid;
     const span = gs.cols * (gs.size + gs.gap) - gs.gap;
@@ -305,23 +382,30 @@ export default async function mount(fig, ctx) {
     const nameN = Math.max(...d.rows.map((it) => textBlock(probe, { x: 0, y: -999, w: nameW, text: it.label, className: 'fk-head', lh: 21 }).lines));
     probe.remove();
 
-    E = { country, d, ax, x, R, recs, read, readG, grid: null, gridAt: gridPlace(), nameN };
-    // Under the plot, the room the country's tallest readout leaves above the foot is shared in thirds:
-    // before the readout, after it and after the note, so a short country has no hole at one place.
+    E = { country, d, ax, x, R, recs, read, readG, ck, grid: null, gridAt: gridPlace(), nameN };
+    // Under the plot, the room the country's tallest readout leaves above the source is shared out so that the four gaps
+    // (before the readout, after it, after the note and after the footnote) look alike: a short country has no hole.
     if (!G.side) {
       let hMax = 0;
       for (const it of d.rows) { readout(it, false); hMax = Math.max(hMax, E.readBottom - read.y); }
       readG.replaceChildren();
-      const third = Math.round((footTop - 44 - (read.y + hMax)) / 3);
-      if (third > 0) {
-        read.y += third;
-        footG.setAttribute('transform', `translate(0 ${footTop - third})`);
-      }
+      const room = Math.max(0, footTop - AIR.nat[1] - (read.y + hMax));
+      const even = (AIR.nat.reduce((q, v) => q + v, room) - AIR.ink.reduce((q, v) => q + v, 0)) / 4;
+      const want = AIR.nat.map((v, i) => Math.max(0, even + AIR.ink[i] - v)), sum = want.reduce((q, v) => q + v, 0) || 1;
+      const share = want.map((v) => Math.round((room * v) / sum));
+      read.y += share[0];
+      tailTop -= share[3];
+      tailG.setAttribute('transform', `translate(0 ${tailTop})`);
+      // the note stands midway between the row's own readout and the footnote
+      E.placeNote = () => footG.setAttribute('transform', `translate(0 ${Math.round((E.readBottom + AIR.ink[1] + tailTop - AIR.ink[2] - note.bottom) / 2)})`);
       E.gridAt = gridPlace();
     }
     if (E.gridAt) {
       const gg = F.g(ck, { class: 'hp-units' });
       E.grid = unitGrid(gg, { count: 100, cols: gs.cols, size: gs.size, gap: gs.gap, shape: 'circle', x: E.gridAt.x, y: E.gridAt.y, color: C.s1, state: 'hidden', label: ' ' });
+      // a cancer that still occurred: one of six drawn cells in place of the unit's disc
+      const cells = cancerUses(ck, gs.size * 0.46);
+      E.grid.units.forEach((u) => u.parts.body.replaceChildren(F.el('use', { href: cells[(u.i * 5 + (u.i / gs.cols | 0) * 2) % cells.length] })));
     }
     const sel = pinned[country];
     if (sel) R.select(sel, { silent: true });
@@ -329,6 +413,20 @@ export default async function mount(fig, ctx) {
     // (the LAYOUTS heights fit England, the tallest country: its readout ends 24 units above the foot on
     // the desktop layout and 44 above it on the narrower ones)
     if (!revealed && !ctx.reducedMotion) hideMarks();
+  }
+
+  /** six small cancer cells of radius r in the plate's defs → their hrefs, for the grid and its key */
+  function cancerUses(ck, r) {
+    const defs = ck.querySelector(':scope > defs') || F.el('defs', {}, ck);
+    return [2, 5, 7, 11, 14, 17].map((seed) => {
+      const id = defId(ck, 'hp-cell', `${seed}-${Math.round(r * 10)}`);
+      if (!ck.querySelector(`#${window.CSS.escape(id)}`)) {
+        const c = F.g(defs, { id });
+        F.cancerCell(c, { x: 0, y: 0, r, seed }).recolor(PLUM);
+        c.querySelectorAll('.fk-pen').forEach((q) => { for (const k of ['fill', 'stroke']) { const v = q.getAttribute(k); if (v && v !== 'none') q.setAttribute(k, PLUM_LINE); } });
+      }
+      return `#${id}`;
+    });
   }
 
   // ---------------------------------------------------------------- the row being read: marks and readout
@@ -346,6 +444,7 @@ export default async function mount(fig, ctx) {
       rec.label?.classList.toggle('is-strong', on);
     }
     readout(d.rows.find((r) => r.id === id), animate);
+    E.placeNote?.();
   }
 
   function readout(it, animate) {
@@ -407,13 +506,13 @@ export default async function mount(fig, ctx) {
 
   function counts(p, x, y, it, stacked) {
     const a = F.g(p);
-    F.el('circle', { cx: x + 6, cy: y - 4.5, r: 6, style: `fill:${C.s1}` }, a);
+    F.el('use', { href: cancerUses(E.ck, 7)[1], x: x + 6, y: y - 4.5 }, a);
     const t1 = F.text(a, x + 18, y, [[String(it.still), 'fk-name'], [' still occurred', 'fk-gloss']], 'fk-gloss');
     const bx = stacked ? x : x + 18 + widthOf(t1, 120) + 22;
     const by = stacked ? y + 24 : y;
     const b = F.g(p);
-    F.el('circle', { cx: bx + 6, cy: by - 4.5, r: 5.4, style: `fill:none;stroke:${C.context};stroke-width:1.4` }, b);
-    F.el('path', { d: `M${bx + 3.2},${by - 4.3}L${bx + 5.2},${by - 2.3}L${bx + 9},${by - 6.4}`, style: `fill:none;stroke:${C.ink2};stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round` }, b);
+    F.el('circle', { cx: bx + 6, cy: by - 4.5, r: 5.4, style: `fill:none;stroke:${RING};stroke-width:1` }, b);
+    F.el('path', { d: `M${bx + 3.2},${by - 4.3}L${bx + 5.2},${by - 2.3}L${bx + 9},${by - 6.4}`, style: `fill:none;stroke:${F.INK.type2};stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round` }, b);
     F.text(b, bx + 18, by, [[String(100 - it.still), 'fk-name'], [' prevented', 'fk-gloss']], 'fk-gloss');
   }
 

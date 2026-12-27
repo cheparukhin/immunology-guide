@@ -24,8 +24,8 @@ const TYPES = {
   '.map': 'application/json',
 };
 
-/** Start a server rooted at `root`. Resolves to { url, port, close() }. */
-export function startServer(root) {
+/** Start a server rooted at `root` (a file that exists under `over` is served in place of the root's). Resolves to { url, port, close() }. */
+export function startServer(root, { over = null } = {}) {
   const base = path.resolve(root);
   const server = http.createServer((req, res) => {
     let rel;
@@ -35,6 +35,7 @@ export function startServer(root) {
     try {
       if (fs.statSync(file).isDirectory()) file = path.join(file, 'index.html');
     } catch { /* fallthrough to 404 */ }
+    if (over && fs.existsSync(path.join(over, path.relative(base, file)))) file = path.join(over, path.relative(base, file));
     fs.readFile(file, (err, buf) => {
       if (err) { res.writeHead(404, { 'content-type': 'text/plain' }).end('Not found'); return; }
       res.writeHead(200, {
@@ -56,7 +57,7 @@ export function startServer(root) {
 export const VIEWPORTS = {
   desktop: { width: 1440, height: 900 },
   laptop: { width: 1280, height: 800 },
-  tablet: { width: 768, height: 1024 },   // the Focus tablet width (FOCUS-PASS: 600–1151 px layouts)
+  tablet: { width: 768, height: 1024 },   // a figure's `tablet` layout serves stages of 600–1151 px
   mobile: { width: 390, height: 844, isMobile: true, hasTouch: true },
   small: { width: 360, height: 740, isMobile: true, hasTouch: true },
 };

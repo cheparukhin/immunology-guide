@@ -7,10 +7,12 @@
 //
 // A reference chart of the Focus chart style (FIGURE-AUDIT §4, Charts; docs/shared/chart.md): the
 // finding and the unit top left, a stem from "no change" to each mark so a rise is a length, values
-// on the marks, the subject group in the first series ink and the rest in umber, the source line at
-// the foot of the plate. Captions are the draft's steps (ctx.steps).
+// on the marks, the source line at the foot of the plate. The subject group's cause is a virus in every
+// row, so the group takes the kit's virus: its tone (rule 20) and, as its mark, a capsid, the
+// icosahedral shell that all these viruses have; the rest are umber. The details column draws the row's
+// own virus beside its number. Captions are the draft's steps (ctx.steps).
 import * as F from '../focus/index.js';
-import { C, MARK, fmt, scale, chartRoot, axis, threshold, marker, markerPath, whisker, rows, headline, sourceLine, textBlock, tweenTo } from './shared/chart.js';
+import { C, MARK, fmt, scale, chartRoot, axis, threshold, marker, whisker, rows, headline, sourceLine, textBlock, tweenTo } from './shared/chart.js';
 
 const ID = 'ch07-evidence';
 const SRC_ENGELS = 'Engels 2011 (<em>JAMA</em>), Table 2';
@@ -29,7 +31,7 @@ const DATA = [
   { id: 'cervix', label: 'Cervix', v: 1.03, lo: 0.75, hi: 1.38, group: 'infection', cause: 'Human papillomavirus (HPV)',
     note: 'Not raised in this study, possibly because recipients are regularly screened and precancers treated early. A 2024 meta-analysis of 67 transplant studies did find a raised rate (Jin 2024).' },
   { id: 'liver', label: 'Liver', v: 11.56, lo: 10.83, hi: 12.33, group: 'artifact', cause: 'Hepatitis B and C viruses (many cases)',
-    note: 'Mostly cancers already present in the diseased liver that was removed at transplant, recorded in the first months afterwards. Not raised in kidney or heart recipients; after the first 6 months, liver recipients’ rate was about 2×.' },
+    note: 'Mostly cancers already present in the diseased liver that was removed at transplant, recorded in the first months afterward. Not raised in kidney or heart recipients; after the first 6 months, liver recipients’ rate was about 2×.' },
   { id: 'lip', label: 'Lip', v: 16.78, lo: 14.02, hi: 19.92, group: 'none', cause: 'No established infectious cause (sun-exposed skin)',
     note: 'Behaves much like sun-induced skin cancer; some transplant drugs (azathioprine, cyclosporine) are themselves known causes of skin squamous-cell carcinoma (Jin 2024).' },
   { id: 'kidney', label: 'Kidney', v: 4.65, lo: 4.32, hi: 4.99, group: 'none', cause: 'No established infectious cause',
@@ -71,16 +73,17 @@ const DEFAULT_ROW = ['all', 'kaposi', 'liver'];
 
 const LAYOUTS = {
   desktop: { w: 1152, h: 680 },
-  tablet: { w: 600, h: 764 },
-  compact: { w: 328, h: 812 },
+  tablet: { w: 600, h: 820 },
+  compact: { w: 328, h: 910 },
 };
-// m: margin. nameX: right edge of the row names. px0–px1: the plot. panel: the details column.
+// m: margin. nameX: right edge of the row names. px0–px1: the plot. rowH: on the narrower layouts a row is 40 px of the
+// page, so that a finger can take it. panel: the details column.
 const GEO = {
   desktop: { m: 36, headY: 50, headW: 720, headLines: 1, nameX: 250, px0: 270, px1: 748, top: 140, rowH: 28, headerH: 28, wrap: 0,
     ticks: null, values: 46, panel: { x: 812, w: 304 } },
-  tablet: { m: 20, headY: 40, headW: 560, headLines: 1, nameX: 176, px0: 192, px1: 548, top: 124, rowH: 30, headerH: 28, wrap: 0,
+  tablet: { m: 20, headY: 40, headW: 560, headLines: 1, nameX: 180, px0: 192, px1: 548, top: 124, rowH: 34, headerH: 28, wrap: 0,
     ticks: null, values: 34, panel: null },
-  compact: { m: 14, headY: 32, headW: 300, headLines: 2, nameX: 108, px0: 120, px1: 290, top: 148, rowH: 30, headerH: 26, wrap: 12,
+  compact: { m: 14, headY: 32, headW: 300, headLines: 2, nameX: 108, px0: 120, px1: 290, top: 148, rowH: 37, headerH: 26, wrap: 12,
     ticks: [0.5, 1, 10, 100], values: 26, panel: null },
 };
 // The smallest gap between the 1× line and a value label (marks just under 1× would put theirs on the line).
@@ -101,12 +104,56 @@ function injectCSS() {
 }
 
 // The cause encoding (shape and ink together, never ink alone). The infection group is the subject.
+const VIRUS = F.tone('virus');
+const CAPSID = 7.6;       // its radius on the plot; in the key and the group's head KEY_CAPSID
+const KEY_CAPSID = 6.6;
 const causeMark = (d) => {
   if (d.group === 'all') return { shape: 'square', color: C.ink, fill: true, r: 5.5, stem: C.ink, sw: MARK.stem.subject };
-  if (d.group === 'infection') return { shape: 'circle', color: C.s1, fill: true, r: MARK.point.subject, stem: C.s1, sw: MARK.stem.subject };
-  if (d.group === 'artifact') return { shape: 'circle', color: C.s1, fill: false, dash: '2.4 1.9', width: 1.8, r: MARK.point.subject, stem: C.s1, sw: MARK.stem.context, sdash: '2.4 2.4' };
+  if (d.group === 'infection') return { shape: 'capsid', color: VIRUS.text, r: CAPSID, stem: VIRUS.line, sw: MARK.stem.subject };
+  if (d.group === 'artifact') return { shape: 'circle', color: VIRUS.line, fill: false, dash: '2.4 1.9', width: 1.8, r: MARK.point.subject, stem: VIRUS.line, sw: MARK.stem.context, sdash: '2.4 2.4' };
   return { shape: 'diamond', color: C.s5, fill: false, width: 1.6, r: MARK.point.series, stem: C.context, sw: MARK.stem.context };
 };
+
+/** A cause's mark at (x, y): a capsid, or one of the chart's shapes; `key` in a key or a head, where it is smaller. */
+function drawMark(p, mk, x, y, key = false) {
+  if (mk.shape === 'capsid') {
+    const r = key ? KEY_CAPSID : mk.r, g = F.g(p, { class: 'ev-capsid' });
+    if (!key) F.el('circle', { cx: F.fx(x), cy: F.fx(y), r: r + 2.4, style: `fill:${C.surface}` }, g);
+    F.capsid(g, { x, y, r });
+    return;
+  }
+  marker(p, { shape: mk.shape, color: mk.color, fill: mk.fill, dash: mk.dash, width: key ? 1.6 : mk.width, x, y, r: key ? 4.6 : mk.r, ring: !key });
+}
+// The papillomavirus's shell: 72 capsomeres, one on each corner of an icosahedron and three on each of its faces (a T = 7
+// lattice), as directions from its centre. Turned a little, so that no axis of it faces the reader.
+const CAPSOMERES = (() => {
+  const G = (1 + Math.sqrt(5)) / 2, V = [], out = [], unit = (v) => { const l = Math.hypot(...v); return v.map((q) => q / l); };
+  for (const a of [-1, 1]) for (const b of [-G, G]) V.push([0, a, b], [a, b, 0], [b, 0, a]);
+  const near = (a, b) => Math.abs(Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]) - 2) < 0.01;
+  const det = (a, b, c) => a[0] * (b[1] * c[2] - b[2] * c[1]) - a[1] * (b[0] * c[2] - b[2] * c[0]) + a[2] * (b[0] * c[1] - b[1] * c[0]);
+  V.forEach((a, i) => { out.push(a); V.forEach((b, j) => V.forEach((c, k) => { if (j > i && k > i && near(a, b) && near(b, c) && near(c, a) && det(a, b, c) > 0) for (const [q, r, s] of [[4, 2, 1], [1, 4, 2], [2, 1, 4]]) out.push([0, 1, 2].map((n) => q * a[n] + r * b[n] + s * c[n])); })); });
+  const [cx, sx, cy, sy] = [Math.cos(0.36), Math.sin(0.36), Math.cos(0.23), Math.sin(0.23)];
+  return out.map(unit).map(([x, y, z]) => [x * cy + z * sy, y * cx - (z * cy - x * sy) * sx, y * sx + (z * cy - x * sy) * cx]).filter((v) => v[2] > -0.12).sort((a, b) => a[2] - b[2]);
+})();
+/** a papillomavirus about (x, y), r to the crowns of its capsomeres → { edge(deg, out) } */
+function papilloma(p, { x, y, r, ang = 0, emph = 'subject' }) {
+  const t = F.tone('virus', emph), g = F.g(p), ca = Math.cos(ang * F.D2R), sa = Math.sin(ang * F.D2R), R = r * 0.82, a = r * 0.2;
+  const lit = F.mix(t.nuc, F.PAPER, 0.34), deep = F.mix(t.nucSh, t.line, 0.45), line = F.mix(t.ink, t.line, 0.55), L = [F.I.LIGHT[0], F.I.LIGHT[1], 0.8], l = Math.hypot(...L), pw = F.clamp(r * 0.055, 0.8, 1.2);
+  const knobs = CAPSOMERES.map(([u, v, z]) => { const px = u * ca - v * sa, py = u * sa + v * ca; return { d: F.circleD(x + px * R, y + py * R, a * (0.9 + 0.14 * z)), b: (px * L[0] + py * L[1] + z * L[2]) / l }; });
+  const all = F.circleD(x, y, R) + knobs.map((k) => k.d).join('');
+  F.el('path', { d: all, fill: t.ink, stroke: t.ink, 'stroke-width': F.fx(2 * pw), transform: `translate(${F.fx(-F.I.LIGHT[0] * pw * 0.35)},${F.fx(-F.I.LIGHT[1] * pw * 0.35)})`, class: 'fk-pen' }, g);
+  F.el('path', { d: F.circleD(x, y, R), fill: deep }, g);
+  for (const k of knobs) F.el('path', { d: k.d, fill: k.b > 0.86 ? lit : k.b > 0.42 ? t.nuc : deep, stroke: line, 'stroke-width': F.fx(F.clamp(r * 0.034, 0.45, 0.7)) }, g);
+  return { grp: g, x, y, r, edge: (deg, out = 0) => [x + Math.cos(deg * F.D2R) * (r + out), y + Math.sin(deg * F.D2R) * (r + out), deg] };
+}
+/** The virus behind a row, about 33 px in radius: a herpesvirus's capsid in its spiked envelope, a papillomavirus's bare
+ *  shell of knobs, and the two hepatitis viruses, B's capsid in an envelope beside C. right: where its picture ends. */
+function drawVirus(p, id, right, y) {
+  const x = right - ({ kaposi: 35, nhl: 35, liver: 40 }[id] || 28);
+  if (id === 'kaposi' || id === 'nhl') F.virus(p, { x, y, r: 23, spikes: 13, ang: id === 'nhl' ? 14 : 0 });
+  else if (id === 'liver') { F.envelopedVirus(p, { x: x + 18, y: y + 14, r: 15, spikes: 10, seed: 3 }); F.virus(p, { x: x - 17, y: y - 11, r: 16, spikes: 10 }); }
+  else papilloma(p, { x, y, r: 27, ang: { vulva: 0, anus: 17, cervix: -12 }[id] });
+}
 
 export default async function mount(fig, ctx) {
   injectCSS();
@@ -156,8 +203,7 @@ export default async function mount(fig, ctx) {
     let ky = y;
     for (const it of items) {
       const { mk } = it;
-      F.el('path', { d: markerPath(mk.shape, 4.6), transform: `translate(${x + 6} ${ky - 4.5})`,
-        style: mk.fill ? `fill:${mk.color}` : `fill:none;stroke:${mk.color};stroke-width:1.6`, 'stroke-dasharray': mk.dash || null }, g);
+      drawMark(g, mk, x + 6, ky - 4.5, true);
       const b = textBlock(g, { x: x + 20, y: ky, w: w - 20, text: it.text, className: 'ck-unit', lh: 16 });
       ky = b.bottom + gap;
     }
@@ -201,9 +247,13 @@ export default async function mount(fig, ctx) {
     const heads = Object.entries(HEADERS).map(([key, text]) => {
       const hg = F.g(headG, { transform: `translate(0 ${cl.heads[key] + G.headerH / 2 + 5})` });
       const mk = causeMark({ group: key });
-      F.el('path', { d: markerPath(mk.shape, 4.6), transform: `translate(${G.m + 6} -4.5)`,
-        style: mk.fill ? `fill:${mk.color}` : `fill:none;stroke:${mk.color};stroke-width:1.6` }, hg);
-      F.text(hg, G.m + 20, 0, text, 'fk-caps fk-halo', { fill: key === 'infection' ? C.s1 : F.INK.type2 });
+      // the plot's lines stop short of the group's name
+      const ground = F.el('rect', { x: G.m, y: 5 - G.headerH / 2 - 4, height: G.headerH - 6, style: `fill:${C.surface}`, 'data-fk-ground': '' }, hg);
+      drawMark(hg, mk, G.m + 6, -4.5, true);
+      const t = F.text(hg, G.m + 20, 0, text, 'fk-caps fk-halo', { fill: key === 'infection' ? mk.color : F.INK.type2 });
+      let tw = 0;
+      try { tw = t.getComputedTextLength(); } catch { /* not rendered */ }
+      ground.setAttribute('width', F.fx(20 + (tw || text.length * 9.4) + 8));
       return hg;
     });
 
@@ -247,8 +297,9 @@ export default async function mount(fig, ctx) {
       const mk = causeMark(d);
       rec.cause = F.g(c);
       F.el('line', { x1, x2: xv, y1: 0, y2: 0, 'stroke-dasharray': mk.sdash || null, style: `stroke:${mk.stem};stroke-width:${mk.sw}` }, rec.cause);
-      marker(rec.cause, { shape: mk.shape, color: mk.color, fill: mk.fill, dash: mk.dash, width: mk.width, x: xv, r: mk.r });
-      rec.vx = Math.max(xv + 11, x1 + VAL_CLEAR);
+      drawMark(rec.cause, mk, xv, 0);
+      rec.whiskerOver = F.g(c, { class: 'ev-whisker' });     // (for a range set under its mark: over the mark's paper ring)
+      rec.vx = Math.max(xv + (mk.shape === 'capsid' ? 13 : 11), x1 + VAL_CLEAR);
       rec.val = F.text(c, rec.vx, 4.5, fmt.times(d.v), `ck-val ev-val fk-halo${d.id === 'all' ? ' is-strong' : ''}`);
       if (d.id === 'liver') rec.val2 = F.text(c, rec.vx, 4.5, `${fmt.times(d.v)}†`, 'ck-val ev-val is-dagger fk-halo');
       recs[d.id] = rec;
@@ -269,8 +320,11 @@ export default async function mount(fig, ctx) {
       panelY = ruleY + 34;
       srcY = axisY + 44;
     } else {
-      slotHint = textBlock(ck, { x: G.m, y: axisY + 46, w: L.w - 2 * G.m, text: HINT, className: 'ck-unit', lh: 17 }).el;
       key = keyRows(ck, G.m, axisY + 46, L.w - 2 * G.m, 20);
+      // the hint stands in the middle of the slot
+      const hint = textBlock(ck, { x: G.m, y: axisY + 46, w: L.w - 2 * G.m, text: HINT, className: 'ck-unit', lh: 17 });
+      slotHint = hint.el;
+      slotHint.setAttribute('transform', `translate(0 ${F.fx((key.bottom - hint.bottom) / 2)})`);
       srcY = key.bottom + 26;
     }
     sourceLine(ck, { x: G.m, y: srcY, w: (wide ? G.px1 : L.w - G.m) - G.m, text: SOURCE });
@@ -284,13 +338,17 @@ export default async function mount(fig, ctx) {
   function drawWhisker(id) {
     for (const rec of Object.values(el.recs)) {
       rec.whisker.replaceChildren();
+      rec.whiskerOver.replaceChildren();
       rec.val.setAttribute('x', rec.vx);
       if (rec.val2) rec.val2.setAttribute('x', rec.vx);
     }
     if (!id) return;
     const rec = el.recs[id];
     const { d } = rec;
-    whisker(rec.whisker, { x0: el.x(d.lo), x1: el.x(d.hi), y: 0, cap: 11, color: C.ink, width: 1.6 });
+    // a range that its own mark would cover (under three marks wide) runs right under the mark, whole
+    const mk = causeMark(d), half = d.id !== 'all' && step < 2 ? MARK.point.series : mk.shape === 'diamond' ? mk.r * 1.3 : mk.r;
+    const x0 = el.x(d.lo), x1 = el.x(d.hi), under = x1 - x0 < 6 * half;
+    whisker(under ? rec.whiskerOver : rec.whisker, { x0, x1, y: under ? half + (mk.shape === 'capsid' ? 2.7 : 3.4) : 0, cap: under ? 4.4 : 11, color: C.ink, width: 1.5 });
     const vx = Math.max(rec.vx, el.x(d.hi) + 9);
     rec.val.setAttribute('x', vx);
     if (rec.val2) rec.val2.setAttribute('x', vx);
@@ -311,6 +369,7 @@ export default async function mount(fig, ctx) {
     bw = bw || fmt.times(d.v).length * 22;
     F.text(panel, x + bw + 12, y - 18, 'as common', 'fk-name');
     F.text(panel, x + bw + 12, y, `likely range ${fmt.range(d.lo, d.hi)}`, 'fk-gloss fk-num', { fill: F.INK.type2 });
+    if (d.group === 'infection' || d.group === 'artifact') drawVirus(F.g(panel, { 'data-fk-ids': `${ID}-virus-${d.id}` }), d.id, x + w, y - 18);
     y += 32;
     if (d.cause) {
       F.text(panel, x, y, 'Cause', 'fk-caps', { fill: F.INK.type2 });
@@ -329,7 +388,7 @@ export default async function mount(fig, ctx) {
     const d = shown ? DATA.find((q) => q.id === shown) : null;
     drawWhisker(shown);
     if (shown && !id && settle && ctx.visible && !ctx.reducedMotion) {
-      gsap.fromTo(el.recs[shown].whisker, { opacity: 0 }, { opacity: 1, duration: F.DUR.fade, delay: settle, ease: F.EASE.fade });
+      gsap.fromTo([el.recs[shown].whisker, el.recs[shown].whiskerOver], { opacity: 0 }, { opacity: 1, duration: F.DUR.fade, delay: settle, ease: F.EASE.fade, clearProps: 'opacity' });
     }
     if (G.panel) { drawPanel(d); return; }
     if (!d) { card.hide(); return; }

@@ -1,3 +1,4 @@
+//# allFunctionsCalledOnLoad
 // Focus kit · chapter heroes. A hero is one still picture of the chapter's idea, composed as a poster:
 // a flat ground that is a colour (HERO.ground), a far plane of two or three context cells printed in
 // the ground's own colour (h.far), the subject in full colour on top, and two or three saturated
@@ -14,13 +15,7 @@
 // the subtitle beside it says what it shows. API: README.md ("Heroes").
 import { resetIds, rng, el, fx, D2R } from './svg.js';
 import { settle } from './motion.js';
-import { INK, PALETTE, ROLE, oklab, fromOklab, contrast } from './tokens.js';
-
-/** a colour's hue at OKLab lightness L and chroma C */
-function hueAt(hex, L, C) {
-  const [, a, b] = oklab(hex), h = Math.atan2(b, a);
-  return fromOklab([L, C * Math.cos(h), C * Math.sin(h)]);
-}
+import { INK, NIGHT, tone, inHero, oklab, fromOklab, contrast } from './tokens.js';
 
 /**
  * Hero scale and stock, so every chapter's hero is one set (lengths in units of the frame's subject
@@ -28,31 +23,40 @@ function hueAt(hex, L, C) {
  *   thumb   discs smaller than this many px across are thumbnails (the Next card's 88–124 px)
  *   R       cell radii: a lymphocyte is 0.16 su, a body cell 0.38 su, a cancer cell 0.4 su ...
  *   ground  the plate's flat colour: `warm` (sand: the plate's own hue, deeper) under a subject whose
- *           largest shape is cool (blue, green, violet or plum), `cool` (the lymph's blue) under one
+ *           largest shape is cool (blue, green, violet or plum), `cool` (a pale grey blue) under one
  *           whose largest shape is warm or pale (a sand body cell, an ochre B cell, a coral macrophage).
  *           Each is a clear step deeper than the cream plate and paler than any deep cell, so a pale
  *           cell reads on it as a light shape by its fill and a deep one as a dark shape. Neither is
  *           the colour of the page round the picture, and no large shape on it should be either.
- *           `deep` is the cover's night: the T cell ink's hue at lightness 0.275, a ground on which
- *           every cell is a light shape. Ink lines vanish on it: draw them in a cell's lit tone, or
- *           in a colour passed through inkOn()
+ *           `deep` is the cover's night: a deep ink blue at lightness 0.275, a ground on which every
+ *           cell is a light shape. Ink lines vanish on it: the kit's cells take their contour there
+ *           in their own deep line; draw other lines in a lit tone, or in a colour passed through
+ *           inkOn(). The three are the page's own (tokens.css --fk-hero-warm, -cool, -deep, which
+ *           paint the plate before the module mounts): change them there and here together
  *   text    the plain text ink on each ground: the stage's type ink on warm and cool, paper on deep
  *   far     the far plane's tones, as steps of OKLab lightness away from the ground: below it on a
  *           light ground (a context cell's lightest fill is printed far[0] deeper than the ground, its
  *           darkest far[1] deeper), above it on a deep one (its darkest far[0] lighter, its lightest far[1])
  *   lift    how much lighter (OKLab L) a platform cell is drawn than its subject tone (lift())
- *   line(r) a cell's contour in a hero, px, for a cell of radius r px: one fine line, never cased
+ *   line(r) a cell's contour in a hero, px, for a cell of radius r px: one fine line
+ *   tone(entity, emph)  the tones a hero's cells are painted in: tokens.js tone() with a hero's sets
+ *           (rich(): the diagram's own, a little fuller; the ground sets them off, not their depth). The
+ *           cell factories take them by themselves when they draw into a hero (a stage with class
+ *           fk-hero, or a figure the build stamped data-ground), and inside compose and
+ *           act.render tone() itself gives them (focusHero runs both in tokens.js inHero()). Code that
+ *           runs outside them, a module's own constants or a cover drawn with focusStage, asks here
  */
 export const HERO = Object.freeze({
   thumb: 200,
   band: 1.3,
   su: { lens: 1, band: 0.72, thumb: 1.35, wide: 0.5, tall: 0.5 },
   R: Object.freeze({ lymphocyte: 0.16, nk: 0.18, neutrophil: 0.19, plasma: 0.21, body: 0.38, cancer: 0.4, dc: 0.46, macrophage: 0.46, fibroblast: 0.55 }),
-  ground: Object.freeze({ warm: hueAt(INK.plate, 0.89, 0.048), cool: hueAt(PALETTE.lymph, 0.845, 0.034), deep: (() => { const [, a, b] = oklab(ROLE.ink.lit); return fromOklab([0.275, a * 0.78, b * 0.78]); })() }),
+  ground: Object.freeze({ warm: '#ecd8b8', cool: '#b6d1de', deep: NIGHT }),
   text: Object.freeze({ warm: INK.type, cool: INK.type, deep: INK.paper }),
-  far: Object.freeze([0.045, 0.15]),
+  far: Object.freeze([0.03, 0.13]),
   lift: 0.06,
   line: (r) => Math.max(1, Math.min(1.4, r * 0.03)),
+  tone: (entity, emph = 'subject') => tone(entity, emph, true),
 });
 
 /**
@@ -153,36 +157,47 @@ export function cropped(h, x, y, r) {
 /**
  * refine(cell, { lw, nucleus }) → cell
  * A kit cell dressed for a hero, where the cell factories' own contour and nucleus are too heavy:
- *   lw       its contour as one line of this width (HERO.line(r)); a cased double line loses its casing
- *   nucleus  { at: [du, dv], k = 1, tone }: the nucleus moved by (du, dv) × the cell's r and scaled by
- *            k, a nucleolus dot at its centre dropped (a disc with a dot in the middle of a cell reads
- *            as an eye), and with tone = { lit, sh }, refilled (the entity's own hue, deeper or fuller)
- * It rewrites what the factory drew. lw serves every kit cell and a bacterium's wall (either shape:
- * the pair of a coccus takes it on both). nucleus serves the one-body cells, whose nucleus is drawn
- * right after the body: tCell (not dividing), bCell, healthyCell, cancerCell, dendritic, macrophage,
- * nkCell. cell.at.nucleus follows the move. The factories' own `lw` and `nucleus` options draw the
- * same thing without a rewrite; refine is for a cell that is already drawn.
+ *   lw       its contour as one fine line of this width (HERO.line(r))
+ *   nucleus  { at: [du, dv], k = 1, tone, nucleolus }: the nucleus moved by (du, dv) × the cell's r and
+ *            scaled by k and, with tone = { lit, sh }, refilled (the entity's own hue, deeper or fuller).
+ *            It keeps its nucleolus, which lies off its middle; nucleolus: false takes that out. A
+ *            mitochondrion the nucleus would come to lie on is hidden
+ * It works through the cell's own handles: `body.line(lw)` (every kit cell, and a bacterium's wall:
+ * both bodies of a coccus) and `nucleus` ({ move, scale, recolor, plain }: the one-body cells, tCell
+ * that is not dividing, bCell, healthyCell, cancerCell, dendritic, macrophage, nkCell). cell.at.nucleus
+ * follows the move. A hand-made { grp, r, at: { nucleus } } whose first child is a glyphs.cellBody group
+ * and whose second is a solid() nucleus is served too. The factories' own `lw` and `nucleus` options
+ * draw the same thing without a rewrite; refine is for a cell that is already drawn.
  */
 export function refine(cell, { lw = null, nucleus = null } = {}) {
-  const bodies = cell?.bodies || (cell?.body ? [cell.body] : null);
-  const body = bodies?.[0]?.grp || cell?.grp?.firstElementChild;
-  if (!body) return cell;
+  if (!cell) return cell;
+  const bodies = cell.bodies || (cell.body ? [cell.body] : null);
+  const first = bodies?.[0]?.grp || cell.grp?.firstElementChild;
   if (lw != null) {
     if (bodies) for (const b of bodies) b.line(lw);
-    else {
-      const lines = [...body.children].filter((n) => n.tagName === 'path' && n.getAttribute('fill') === 'none');
+    else if (first) {
+      // a hand-made body: its first line-only path is the contour, any other its casing
+      const lines = [...first.children].filter((n) => n.tagName === 'path' && n.getAttribute('fill') === 'none');
       lines[0]?.setAttribute('stroke-width', String(fx(lw)));
       for (const n of lines.slice(1)) n.remove();
     }
   }
-  const nuc = body.nextElementSibling;
-  if (nucleus && nuc?.tagName === 'g' && cell.at?.nucleus) {
-    const [nx, ny] = cell.at.nucleus, { at: [du, dv] = [0, 0], k = 1, tone = null } = nucleus;
-    const dot = nuc.nextElementSibling;
+  if (!nucleus) return cell;
+  const { at: [du, dv] = [0, 0], k = 1, tone = null, nucleolus = true } = nucleus, N = cell.nucleus;
+  if (N && typeof N.move === 'function') {
+    if (!nucleolus) N.plain();
+    if (tone) N.recolor(tone);
+    if (du || dv) N.move(N.x + du * cell.r, N.y + dv * cell.r);
+    if (k !== 1) N.scale(N.k * k);
+    return cell;
+  }
+  // a hand-made cell: glyphs.solid's nucleus right after the body (its shade, then its lit face in a clipped wrapper)
+  const nuc = first?.nextElementSibling;
+  if (nuc?.tagName === 'g' && cell.at?.nucleus) {
+    const [nx, ny] = cell.at.nucleus, dot = nuc.nextElementSibling;
     if (dot?.tagName === 'circle') dot.remove();
     if (tone) {
-      // glyphs.solid: the shade body, then the lit face in its clipped wrapper
-      nuc.querySelector(':scope > path')?.setAttribute('fill', tone.sh);
+      nuc.querySelector(':scope > path:not(.fk-pen)')?.setAttribute('fill', tone.sh);
       nuc.querySelector(':scope > g > path')?.setAttribute('fill', tone.lit);
     }
     nuc.setAttribute('transform', `translate(${fx(nx + du * cell.r)} ${fx(ny + dv * cell.r)}) scale(${fx(k)}) translate(${fx(-nx)} ${fx(-ny)})`);
@@ -191,14 +206,38 @@ export function refine(cell, { lw = null, nucleus = null } = {}) {
   return cell;
 }
 
-/** every flat colour drawn inside node: [element, 'fill' | 'stroke', hex] (clip paths left out) */
+const HEX = /^#[0-9a-f]{6}$/i, REF = /^url\(["']?#([^"')]+)["']?\)$/;
+/**
+ * every colour drawn inside node (clip paths left out): [{ el, k: 'fill' | 'stroke', cols: [hex, ...] }], a flat paint
+ * as one colour, a gradient wash (tokens.js washOf) as its stops, with `grad`, its <linearGradient>
+ */
 function inks(node) {
-  const hex = /^#[0-9a-f]{6}$/i, out = [];
+  let root = node; while (root && !root.dataset?.fkIds) root = root.parentNode;
+  const out = [], grads = new Map();
   for (const n of node.querySelectorAll('[fill], [stroke]')) {
-    if (n.closest('clipPath')) continue;
-    for (const k of ['fill', 'stroke']) { const v = n.getAttribute(k); if (v && hex.test(v)) out.push([n, k, v]); }
+    if (n.closest('clipPath, defs')) continue;
+    for (const k of ['fill', 'stroke']) {
+      const v = n.getAttribute(k); if (!v) continue;
+      if (HEX.test(v)) { out.push({ el: n, k, cols: [v] }); continue; }
+      const id = REF.exec(v)?.[1]; if (!id || !root) continue;
+      if (!grads.has(id)) grads.set(id, root.querySelector(`linearGradient[id="${id}"]`));
+      const grad = grads.get(id);
+      if (grad) out.push({ el: n, k, grad, root, cols: [...grad.children].map((s) => s.getAttribute('stop-color')) });
+    }
   }
   return out;
+}
+/** paint one of inks() again, each of its colours sent through fn(hex) → hex; a gradient is copied, once for each set of stops */
+function repaint(q, fn) {
+  const cols = q.cols.map(fn);
+  if (!q.grad) { q.el.setAttribute(q.k, cols[0]); return; }
+  const id = `${q.root.dataset.fkIds}-r${cols.map((c) => c.slice(1)).join('')}`;
+  if (!q.root.querySelector(`linearGradient[id="${id}"]`)) {
+    const copy = q.grad.cloneNode(true); copy.setAttribute('id', id);
+    [...copy.children].forEach((s, i) => s.setAttribute('stop-color', cols[i]));
+    q.grad.parentNode.appendChild(copy);
+  }
+  q.el.setAttribute(q.k, `url(#${id})`);
 }
 
 /**
@@ -207,34 +246,42 @@ function inks(node) {
  * stroke keeps its place in the drawing's order of lightness and takes the ground's hue. On a light
  * ground the tones lie between HERO.far[0] and HERO.far[1] below the ground; on a deep one (OKLab
  * lightness under 0.5) the same steps above it, so the far plane is tone on tone, lighter than the
- * night. The far plane of a hero: scenery that reads as depth and never competes with the subject.
+ * night. A cell loses its texture there (stipple, organelles, the envelope's double line): it is a body and a nucleus.
+ * The far plane of a hero: scenery that reads as depth and never competes with the subject.
  * focusHero applies it to h.far after compose.
  */
 export function recede(node, ground = INK.plate) {
-  const [Lg, ga, gb] = oklab(ground), items = inks(node).map(([n, k, v]) => [n, k, oklab(v)[0]]);
+  for (const n of node.querySelectorAll('.fk-body > .fk-b-tex:not(.fk-pen), .fk-n-tex, .fk-n-env')) n.remove();
+  const [Lg, ga, gb] = oklab(ground), items = inks(node), all = items.flatMap((q) => q.cols.map((c) => oklab(c)[0]));
   if (!items.length) return node;
-  const hi = Math.max(...items.map((i) => i[2])), lo = Math.min(...items.map((i) => i[2])), span = hi - lo || 1;
-  const up = Lg < 0.5;
-  for (const [n, k, L] of items) {
-    if (up) { const d = HERO.far[0] + (HERO.far[1] - HERO.far[0]) * ((L - lo) / span); n.setAttribute(k, fromOklab([Lg + d, ga, gb])); continue; }
-    const d = HERO.far[0] + (HERO.far[1] - HERO.far[0]) * ((hi - L) / span), c = 1 + d * 2.2;   // a deeper tone carries a little more colour
-    n.setAttribute(k, fromOklab([Lg - d, ga * c, gb * c]));
-  }
+  const hi = Math.max(...all), lo = Math.min(...all), span = hi - lo || 1, up = Lg < 0.5;
+  for (const q of items) repaint(q, (hex) => {
+    const u = up ? (oklab(hex)[0] - lo) / span : (hi - oklab(hex)[0]) / span, d = HERO.far[0] + (HERO.far[1] - HERO.far[0]) * u;
+    if (up) return fromOklab([Lg + d, ga, gb]);
+    const c = 1 + d * 2.2;   // a deeper tone carries a little more colour
+    return fromOklab([Lg - d, ga * c, gb * c]);
+  });
   return node;
 }
 
 /**
  * lift(cell, dL = HERO.lift, c = 1) → cell
- * A kit cell retoned in its own hue: every fill and stroke dL lighter (OKLab L) and with c × its
- * chroma. Two uses in a hero. The platform cell, the large cell the subject sits on, is drawn a step
- * lighter (the default), so that it carries the picture's colour while the cells on it stay the
- * picture's darks. A pale cell is given more colour (dL about −0.015, c about 1.8), so that it is not
- * the colour of the page round the picture and does not read as a hole in the ground. Call it before
- * refine()'s nucleus tone and before drawing pins or marks into the cell's group: they keep their own
- * colours.
+ * A kit cell retoned in its own hue: every fill dL lighter (OKLab L) and with more colour, half of what c (a factor on its
+ * chroma) asks for: the washes carry their own light, and more than that turns sand to mustard. Its pen line stays. Two
+ * uses in a hero. The platform cell, the large cell the subject sits on, is drawn a step lighter (the default), so that
+ * the cells on it stay the picture's darks. What is pale already has little room above it and moves less (a wash at
+ * lightness 0.82 a fifth of the step, a deep nucleus all of it), so that the wash keeps its light and its shade. A pale
+ * cell is given more colour (dL about −0.015, c about 1.8), so that it is not the colour of the page round the picture
+ * and does not read as a hole in the ground. Call it before refine()'s nucleus tone and before drawing pins or marks
+ * into the cell's group: they keep their own colours.
  */
 export function lift(cell, dL = HERO.lift, c = 1) {
-  for (const [n, k, v] of inks(cell.grp)) { const [L, a, b] = oklab(v); n.setAttribute(k, fromOklab([Math.min(0.97, L + dL), a * c, b * c])); }
+  const more = c > 1 ? 1 + (c - 1) * 0.5 : c;
+  for (const q of inks(cell.grp)) {
+    const pen = q.el.classList?.contains('fk-pen');
+    if (pen && dL > 0) continue;
+    repaint(q, (hex) => { const [L, a, b] = oklab(hex), room = dL > 0 ? Math.max(0.1, Math.min(1, (0.9 - L) / 0.4)) : 1; return fromOklab([Math.min(0.97, L + dL * room), a * more, b * more]); });
+  }
   return cell;
 }
 
@@ -275,7 +322,8 @@ export async function focusHero(ctx, { compose, act = null, focus = [0, 0], seed
   root.dataset.fkIds = ctx.uid('fk');
   root.setAttribute('preserveAspectRatio', 'xMidYMid slice');
   let h = null, drawn = null, lastKey = '';
-  const S = act ? settle(ctx, act.springs, (v) => { if (h && drawn !== null) act.render(v, h, drawn); }) : null;
+  // compose and render run inside inHero(), so that tone() gives a hero's tones to what the module paints itself
+  const S = act ? settle(ctx, act.springs, (v) => { if (h && drawn !== null) inHero(() => act.render(v, h, drawn), ground); }) : null;
   const layer = (name, attrs = {}) => el('g', { 'data-layer': name, ...attrs }, root);
 
   function build(width, height, force = false) {
@@ -290,9 +338,9 @@ export async function focusHero(ctx, { compose, act = null, focus = [0, 0], seed
     const f = heroFrame(W, H, { focus, shape: frame });
     if (fill) el('rect', { x: 0, y: 0, width: W, height: H, fill, 'data-layer': 'ground', 'data-fk-ground': '' }, root);
     h = { ...f, root, ground: fill, text: ink, far: layer('far'), back: layer('back'), main: layer('main'), front: layer('front'), rng: rng(seed), reduced: !!ctx.reducedMotion };
-    drawn = compose(h) ?? {};
+    drawn = inHero(() => compose(h), ground) ?? {};
     recede(h.far, fill || INK.plate);
-    if (S) act.render(Object.fromEntries(Object.entries(act.springs).map(([k, s]) => [k, s.x])), h, drawn);
+    if (S) inHero(() => act.render(Object.fromEntries(Object.entries(act.springs).map(([k, s]) => [k, s.x])), h, drawn), ground);
   }
   ctx.onResize(({ width, height }) => build(width, height));
   if (ctx.stage) { const r = ctx.stage.getBoundingClientRect(); if (r.width && !h) build(r.width, r.height); }

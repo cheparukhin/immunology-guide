@@ -1,6 +1,6 @@
 # `shared/activity-meter.js`: push/pull ledgers, gauges and segment meters
 
-Owner: **P4**. One look for every "how active is this cell / how strong is this effect" readout. Users: ch05-brakes (ledger), ch08-blockade (gauge), ch08-two-brakes, ch10-build-a-car, ch10-logic-gates, ch11-four-fixes, ch12-resistance, ch12-combinations. Live sandbox: `/_kit-demo.html`.
+One look for every "how active is this cell / how strong is this effect" readout. Dev samples only: the guide's figures use the kit's `bar` and `dial`. Live sandbox: `/_kit-demo.html`.
 
 Teaching-model outputs are **words, meters or tiers labeled "Illustrative", never percentages** (FIGURE-AUDIT §4 rules 17 and 19), so the meter carries an on-stage `Illustrative` tag by default and shows no numbers. Signs render as the site's **+** (green-cyan) and **−** (crimson bar) discs, so meaning never rests on color alone (rule 10).
 
@@ -22,7 +22,7 @@ meter(parent, {
   title = '',                 // small caps heading (1–4 words)
   net = 'Net effect',         // ledger: label of the summary row (null hides the row)
   tag = 'Illustrative',       // on-meter tag (null to hide it, e.g. when the stage already shows one)
-  tone,                       // fill grammar (POLISH B6): 'benefit' (killer-blue; attack, activity, control) ·
+  tone,                       // fill grammar: 'benefit' (killer-blue; attack, activity, control) ·
                               // 'risk' (brake-crimson; harm, damage, side effects) · 'cancer' (violet; tumor burden) ·
                               // 'go' (green-cyan) · 'neutral'. Default: read from `title` ("risk", "damage", "side effect"
                               // → risk; "tumor cells" → cancer; else benefit), or, for an untitled HTML meter, from the
@@ -64,7 +64,7 @@ ctx.ui.stepper({ steps: [
 
 ## Notes
 
-* **One look everywhere (POLISH B6).** Filled = the tone color; empty = a hairline track (outlined, nearly transparent), on dark and light stages alike. Ledger rows keep their sign colors (+ green-cyan, − crimson); the ledger's net bar takes the tone, or crimson when the net pulls below zero. Gauge: tone-colored arc over a hairline band.
+* **One look everywhere.** Filled = the tone color; empty = a hairline track (outlined, nearly transparent), on dark and light stages alike. Ledger rows keep their sign colors (+ green-cyan, − crimson); the ledger's net bar takes the tone, or crimson when the net pulls below zero. Gauge: tone-colored arc over a hairline band.
 
 * Colors come from CSS tokens (`--c-activate`, `--c-inhibit`, `--fg*`, `--line`), so the meter is right on dark stages, light stages and both page themes without redrawing.
 * Keep labels to 1–3 words; the caption explains. Don't add numbers.

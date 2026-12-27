@@ -129,6 +129,36 @@
         "html": "Mort M, Ivanov D, Cooper DN, Chuzhanova NA. A meta-analysis of nonsense mutations causing human genetic disease. <em>Hum Mutat</em> 2008;29(8):1037–1047. <a href=\"https://doi.org/10.1002/humu.20763\">doi:10.1002/humu.20763</a>",
         "text": "Mort M, Ivanov D, Cooper DN, Chuzhanova NA. A meta-analysis of nonsense mutations causing human genetic disease. Hum Mutat 2008;29(8):1037–1047. doi:10.1002/humu.20763",
         "cited": true
+      },
+      {
+        "n": 22,
+        "html": "Ghatge MS, Ahmed MH, Omar ASM, et al. Crystal structure of carbonmonoxy sickle hemoglobin in R-state conformation. <em>J Struct Biol</em> 2016;194(3):446–450. <a href=\"https://doi.org/10.1016/j.jsb.2016.04.003\">doi:10.1016/j.jsb.2016.04.003</a>",
+        "text": "Ghatge MS, Ahmed MH, Omar ASM, et al. Crystal structure of carbonmonoxy sickle hemoglobin in R-state conformation. J Struct Biol 2016;194(3):446–450. doi:10.1016/j.jsb.2016.04.003",
+        "cited": true
+      },
+      {
+        "n": 23,
+        "html": "Lemmon MA, Schlessinger J. Cell signaling by receptor tyrosine kinases. <em>Cell</em> 2010;141(7):1117–1134. <a href=\"https://doi.org/10.1016/j.cell.2010.06.011\">doi:10.1016/j.cell.2010.06.011</a>",
+        "text": "Lemmon MA, Schlessinger J. Cell signaling by receptor tyrosine kinases. Cell 2010;141(7):1117–1134. doi:10.1016/j.cell.2010.06.011",
+        "cited": true
+      },
+      {
+        "n": 24,
+        "html": "Yousefi OS, Günther M, Hörner M, et al. Optogenetic control shows that kinetic proofreading regulates the activity of the T cell receptor. <em>eLife</em> 2019;8:e42475. <a href=\"https://doi.org/10.7554/eLife.42475\">doi:10.7554/eLife.42475</a>",
+        "text": "Yousefi OS, Günther M, Hörner M, et al. Optogenetic control shows that kinetic proofreading regulates the activity of the T cell receptor. eLife 2019;8:e42475. doi:10.7554/eLife.42475",
+        "cited": true
+      },
+      {
+        "n": 25,
+        "html": "Pettmann J, Huhn A, Abu Shah E, et al. The discriminatory power of the T cell receptor. <em>eLife</em> 2021;10:e67092. <a href=\"https://doi.org/10.7554/eLife.67092\">doi:10.7554/eLife.67092</a>",
+        "text": "Pettmann J, Huhn A, Abu Shah E, et al. The discriminatory power of the T cell receptor. eLife 2021;10:e67092. doi:10.7554/eLife.67092",
+        "cited": true
+      },
+      {
+        "n": 26,
+        "html": "Sridhar S, Begom S, Bermingham A, et al. Cellular immune correlates of protection against symptomatic pandemic influenza. <em>Nat Med</em> 2013;19(10):1305–1312. <a href=\"https://doi.org/10.1038/nm.3350\">doi:10.1038/nm.3350</a>",
+        "text": "Sridhar S, Begom S, Bermingham A, et al. Cellular immune correlates of protection against symptomatic pandemic influenza. Nat Med 2013;19(10):1305–1312. doi:10.1038/nm.3350",
+        "cited": true
       }
     ]
   },
@@ -364,6 +394,66 @@
         "html": "Krieg AM, Yi AK, Matson S, et al. CpG motifs in bacterial DNA trigger direct B-cell activation. <em>Nature</em> 1995;374(6522):546-549. <a href=\"https://doi.org/10.1038/374546a0\">doi:10.1038/374546a0</a> (<a href=\"https://pubmed.ncbi.nlm.nih.gov/7700380/\">PMID 7700380</a>)",
         "text": "Krieg AM, Yi AK, Matson S, et al. CpG motifs in bacterial DNA trigger direct B-cell activation. Nature 1995;374(6522):546-549. doi:10.1038/374546a0 (PMID 7700380)",
         "cited": true
+      },
+      {
+        "n": 39,
+        "html": "Arase H, Mocarski ES, Campbell AE, Hill AB, Lanier LL. Direct recognition of cytomegalovirus by activating and inhibitory NK cell receptors. <em>Science</em> 2002;296(5571):1323-1326. <a href=\"https://doi.org/10.1126/science.1070884\">doi:10.1126/science.1070884</a> (<a href=\"https://pubmed.ncbi.nlm.nih.gov/11950999/\">PMID 11950999</a>)",
+        "text": "Arase H, Mocarski ES, Campbell AE, Hill AB, Lanier LL. Direct recognition of cytomegalovirus by activating and inhibitory NK cell receptors. Science 2002;296(5571):1323-1326. doi:10.1126/science.1070884 (PMID 11950999)",
+        "cited": true
+      },
+      {
+        "n": 40,
+        "html": "Hammer Q, Rückert T, Borst EM, et al. Peptide-specific recognition of human cytomegalovirus strains controls adaptive natural killer cells. <em>Nat Immunol</em> 2018;19(5):453-463. <a href=\"https://doi.org/10.1038/s41590-018-0082-6\">doi:10.1038/s41590-018-0082-6</a> (<a href=\"https://pubmed.ncbi.nlm.nih.gov/29632329/\">PMID 29632329</a>)",
+        "text": "Hammer Q, Rückert T, Borst EM, et al. Peptide-specific recognition of human cytomegalovirus strains controls adaptive natural killer cells. Nat Immunol 2018;19(5):453-463. doi:10.1038/s41590-018-0082-6 (PMID 29632329)",
+        "cited": true
+      },
+      {
+        "n": 41,
+        "html": "Sun JC, Beilke JN, Lanier LL. Adaptive immune features of natural killer cells. <em>Nature</em> 2009;457(7229):557-561. <a href=\"https://doi.org/10.1038/nature07665\">doi:10.1038/nature07665</a> (<a href=\"https://pubmed.ncbi.nlm.nih.gov/19136945/\">PMID 19136945</a>)",
+        "text": "Sun JC, Beilke JN, Lanier LL. Adaptive immune features of natural killer cells. Nature 2009;457(7229):557-561. doi:10.1038/nature07665 (PMID 19136945)",
+        "cited": true
+      },
+      {
+        "n": 42,
+        "html": "Gumá M, Angulo A, Vilches C, Gómez-Lozano N, Malats N, López-Botet M. Imprint of human cytomegalovirus infection on the NK cell receptor repertoire. <em>Blood</em> 2004;104(12):3664-3671. <a href=\"https://doi.org/10.1182/blood-2004-05-2058\">doi:10.1182/blood-2004-05-2058</a> (<a href=\"https://pubmed.ncbi.nlm.nih.gov/15304389/\">PMID 15304389</a>)",
+        "text": "Gumá M, Angulo A, Vilches C, Gómez-Lozano N, Malats N, López-Botet M. Imprint of human cytomegalovirus infection on the NK cell receptor repertoire. Blood 2004;104(12):3664-3671. doi:10.1182/blood-2004-05-2058 (PMID 15304389)",
+        "cited": true
+      },
+      {
+        "n": 43,
+        "html": "Gewirtz AT, Navas TA, Lyons S, Godowski PJ, Madara JL. Cutting edge: bacterial flagellin activates basolaterally expressed TLR5 to induce epithelial proinflammatory gene expression. <em>J Immunol</em> 2001;167(4):1882-1885. <a href=\"https://doi.org/10.4049/jimmunol.167.4.1882\">doi:10.4049/jimmunol.167.4.1882</a> (<a href=\"https://pubmed.ncbi.nlm.nih.gov/11489966/\">PMID 11489966</a>)",
+        "text": "Gewirtz AT, Navas TA, Lyons S, Godowski PJ, Madara JL. Cutting edge: bacterial flagellin activates basolaterally expressed TLR5 to induce epithelial proinflammatory gene expression. J Immunol 2001;167(4):1882-1885. doi:10.4049/jimmunol.167.4.1882 (PMID 11489966)",
+        "cited": true
+      },
+      {
+        "n": 44,
+        "html": "Smythies LE, Sellers M, Clements RH, et al. Human intestinal macrophages display profound inflammatory anergy despite avid phagocytic and bacteriocidal activity. <em>J Clin Invest</em> 2005;115(1):66-75. <a href=\"https://doi.org/10.1172/JCI19229\">doi:10.1172/JCI19229</a> (<a href=\"https://pubmed.ncbi.nlm.nih.gov/15630445/\">PMID 15630445</a>)",
+        "text": "Smythies LE, Sellers M, Clements RH, et al. Human intestinal macrophages display profound inflammatory anergy despite avid phagocytic and bacteriocidal activity. J Clin Invest 2005;115(1):66-75. doi:10.1172/JCI19229 (PMID 15630445)",
+        "cited": true
+      },
+      {
+        "n": 45,
+        "html": "Montminy SW, Khan N, McGrath S, et al. Virulence factors of Yersinia pestis are overcome by a strong lipopolysaccharide response. <em>Nat Immunol</em> 2006;7(10):1066-1073. <a href=\"https://doi.org/10.1038/ni1386\">doi:10.1038/ni1386</a> (<a href=\"https://pubmed.ncbi.nlm.nih.gov/16980981/\">PMID 16980981</a>)",
+        "text": "Montminy SW, Khan N, McGrath S, et al. Virulence factors of Yersinia pestis are overcome by a strong lipopolysaccharide response. Nat Immunol 2006;7(10):1066-1073. doi:10.1038/ni1386 (PMID 16980981)",
+        "cited": true
+      },
+      {
+        "n": 46,
+        "html": "Ohl L, Mohaupt M, Czeloth N, et al. CCR7 governs skin dendritic cell migration under inflammatory and steady-state conditions. <em>Immunity</em> 2004;21(2):279-288. <a href=\"https://doi.org/10.1016/j.immuni.2004.06.014\">doi:10.1016/j.immuni.2004.06.014</a> (<a href=\"https://pubmed.ncbi.nlm.nih.gov/15308107/\">PMID 15308107</a>)",
+        "text": "Ohl L, Mohaupt M, Czeloth N, et al. CCR7 governs skin dendritic cell migration under inflammatory and steady-state conditions. Immunity 2004;21(2):279-288. doi:10.1016/j.immuni.2004.06.014 (PMID 15308107)",
+        "cited": true
+      },
+      {
+        "n": 47,
+        "html": "Hammad H, Lambrecht BN. Barrier epithelial cells and the control of type 2 immunity. <em>Immunity</em> 2015;43(1):29-40. <a href=\"https://doi.org/10.1016/j.immuni.2015.07.007\">doi:10.1016/j.immuni.2015.07.007</a> (<a href=\"https://pubmed.ncbi.nlm.nih.gov/26200011/\">PMID 26200011</a>)",
+        "text": "Hammad H, Lambrecht BN. Barrier epithelial cells and the control of type 2 immunity. Immunity 2015;43(1):29-40. doi:10.1016/j.immuni.2015.07.007 (PMID 26200011)",
+        "cited": true
+      },
+      {
+        "n": 48,
+        "html": "Schneider MC, Prosser BE, Caesar JJE, et al. Neisseria meningitidis recruits factor H using protein mimicry of host carbohydrates. <em>Nature</em> 2009;458(7240):890-893. <a href=\"https://doi.org/10.1038/nature07769\">doi:10.1038/nature07769</a> (<a href=\"https://pubmed.ncbi.nlm.nih.gov/19225461/\">PMID 19225461</a>)",
+        "text": "Schneider MC, Prosser BE, Caesar JJE, et al. Neisseria meningitidis recruits factor H using protein mimicry of host carbohydrates. Nature 2009;458(7240):890-893. doi:10.1038/nature07769 (PMID 19225461)",
+        "cited": true
       }
     ]
   },
@@ -580,6 +670,30 @@
         "n": 35,
         "html": "Stavnezer J, Guikema JEJ, Schrader CE. Mechanism and regulation of class switch recombination. <em>Annu Rev Immunol</em> 2008;26:261–292. <a href=\"https://doi.org/10.1146/annurev.immunol.26.021607.090248\">doi:10.1146/annurev.immunol.26.021607.090248</a>",
         "text": "Stavnezer J, Guikema JEJ, Schrader CE. Mechanism and regulation of class switch recombination. Annu Rev Immunol 2008;26:261–292. doi:10.1146/annurev.immunol.26.021607.090248",
+        "cited": true
+      },
+      {
+        "n": 36,
+        "html": "Viant C, Weymar GHJ, Escolano A, et al. Antibody affinity shapes the choice between memory and germinal center B cell fates. <em>Cell</em> 2020;183(5):1298–1311.e11. <a href=\"https://doi.org/10.1016/j.cell.2020.09.063\">doi:10.1016/j.cell.2020.09.063</a>",
+        "text": "Viant C, Weymar GHJ, Escolano A, et al. Antibody affinity shapes the choice between memory and germinal center B cell fates. Cell 2020;183(5):1298–1311.e11. doi:10.1016/j.cell.2020.09.063",
+        "cited": true
+      },
+      {
+        "n": 37,
+        "html": "Casellas R, Shih TA, Kleinewietfeld M, et al. Contribution of receptor editing to the antibody repertoire. <em>Science</em> 2001;291(5508):1541–1544. <a href=\"https://doi.org/10.1126/science.1056600\">doi:10.1126/science.1056600</a>",
+        "text": "Casellas R, Shih TA, Kleinewietfeld M, et al. Contribution of receptor editing to the antibody repertoire. Science 2001;291(5508):1541–1544. doi:10.1126/science.1056600",
+        "cited": true
+      },
+      {
+        "n": 38,
+        "html": "Legoux FP, Lim JB, Cauley AW, et al. CD4+ T cell tolerance to tissue-restricted self antigens is mediated by antigen-specific regulatory T cells rather than deletion. <em>Immunity</em> 2015;43(5):896–908. <a href=\"https://doi.org/10.1016/j.immuni.2015.10.011\">doi:10.1016/j.immuni.2015.10.011</a>",
+        "text": "Legoux FP, Lim JB, Cauley AW, et al. CD4+ T cell tolerance to tissue-restricted self antigens is mediated by antigen-specific regulatory T cells rather than deletion. Immunity 2015;43(5):896–908. doi:10.1016/j.immuni.2015.10.011",
+        "cited": true
+      },
+      {
+        "n": 39,
+        "html": "Rock KL, Reits E, Neefjes J. Present yourself! By MHC class I and MHC class II molecules. <em>Trends Immunol</em> 2016;37(11):724–737. <a href=\"https://doi.org/10.1016/j.it.2016.08.010\">doi:10.1016/j.it.2016.08.010</a>",
+        "text": "Rock KL, Reits E, Neefjes J. Present yourself! By MHC class I and MHC class II molecules. Trends Immunol 2016;37(11):724–737. doi:10.1016/j.it.2016.08.010",
         "cited": true
       }
     ]
@@ -846,6 +960,42 @@
         "html": "Felix NJ, Allen PM. Specificity of T-cell alloreactivity. <em>Nature Reviews Immunology</em> 2007;7:942–953. <a href=\"https://doi.org/10.1038/nri2200\">doi:10.1038/nri2200</a>",
         "text": "Felix NJ, Allen PM. Specificity of T-cell alloreactivity. Nature Reviews Immunology 2007;7:942–953. doi:10.1038/nri2200",
         "cited": true
+      },
+      {
+        "n": 44,
+        "html": "Wooldridge L, Ekeruche-Makinde J, van den Berg HA, et al. A single autoimmune T cell receptor recognizes more than a million different peptides. <em>Journal of Biological Chemistry</em> 2012;287:1168–1177. <a href=\"https://doi.org/10.1074/jbc.M111.289488\">doi:10.1074/jbc.M111.289488</a>",
+        "text": "Wooldridge L, Ekeruche-Makinde J, van den Berg HA, et al. A single autoimmune T cell receptor recognizes more than a million different peptides. Journal of Biological Chemistry 2012;287:1168–1177. doi:10.1074/jbc.M111.289488",
+        "cited": true
+      },
+      {
+        "n": 45,
+        "html": "Zachary AA, Leffell MS. HLA mismatching strategies for solid organ transplantation – a balancing act. <em>Frontiers in Immunology</em> 2016;7:575. <a href=\"https://doi.org/10.3389/fimmu.2016.00575\">doi:10.3389/fimmu.2016.00575</a>",
+        "text": "Zachary AA, Leffell MS. HLA mismatching strategies for solid organ transplantation – a balancing act. Frontiers in Immunology 2016;7:575. doi:10.3389/fimmu.2016.00575",
+        "cited": true
+      },
+      {
+        "n": 46,
+        "html": "Stehlik J, Farr M, Lindblad K, et al. Utility of donor-recipient human leukocyte antigen matching in heart transplantation in the era of extended donor organ preservation: a multi-institutional analysis. <em>Journal of Heart and Lung Transplantation</em> 2026 (online ahead of print). <a href=\"https://doi.org/10.1016/j.healun.2026.10.026\">doi:10.1016/j.healun.2026.10.026</a>",
+        "text": "Stehlik J, Farr M, Lindblad K, et al. Utility of donor-recipient human leukocyte antigen matching in heart transplantation in the era of extended donor organ preservation: a multi-institutional analysis. Journal of Heart and Lung Transplantation 2026 (online ahead of print). doi:10.1016/j.healun.2026.10.026",
+        "cited": true
+      },
+      {
+        "n": 47,
+        "html": "Platt CD, Ma JK, Chalouni C, et al. Mature dendritic cells use endocytic receptors to capture and present antigens. <em>Proceedings of the National Academy of Sciences USA</em> 2010;107:4287–4292. <a href=\"https://doi.org/10.1073/pnas.0910609107\">doi:10.1073/pnas.0910609107</a>",
+        "text": "Platt CD, Ma JK, Chalouni C, et al. Mature dendritic cells use endocytic receptors to capture and present antigens. Proceedings of the National Academy of Sciences USA 2010;107:4287–4292. doi:10.1073/pnas.0910609107",
+        "cited": true
+      },
+      {
+        "n": 48,
+        "html": "Segura E, Durand M, Amigorena S. Similar antigen cross-presentation capacity and phagocytic functions in all freshly isolated human lymphoid organ-resident dendritic cells. <em>Journal of Experimental Medicine</em> 2013;210:1035–1047. <a href=\"https://doi.org/10.1084/jem.20121103\">doi:10.1084/jem.20121103</a>",
+        "text": "Segura E, Durand M, Amigorena S. Similar antigen cross-presentation capacity and phagocytic functions in all freshly isolated human lymphoid organ-resident dendritic cells. Journal of Experimental Medicine 2013;210:1035–1047. doi:10.1084/jem.20121103",
+        "cited": true
+      },
+      {
+        "n": 49,
+        "html": "Liu Y, Janeway CA. Cells that present both specific ligand and costimulatory activity are the most efficient inducers of clonal expansion of normal CD4 T cells. <em>Proceedings of the National Academy of Sciences USA</em> 1992;89:3845–3849. <a href=\"https://doi.org/10.1073/pnas.89.9.3845\">doi:10.1073/pnas.89.9.3845</a>",
+        "text": "Liu Y, Janeway CA. Cells that present both specific ligand and costimulatory activity are the most efficient inducers of clonal expansion of normal CD4 T cells. Proceedings of the National Academy of Sciences USA 1992;89:3845–3849. doi:10.1073/pnas.89.9.3845",
+        "cited": true
       }
     ]
   },
@@ -1069,6 +1219,54 @@
         "html": "Singer A, Adoro S, Park JH. Lineage fate and intense debate: myths, models and mechanisms of CD4- versus CD8-lineage choice. <em>Nat Rev Immunol</em> 2008;8(10):788–801. <a href=\"https://doi.org/10.1038/nri2416\">doi:10.1038/nri2416</a>",
         "text": "Singer A, Adoro S, Park JH. Lineage fate and intense debate: myths, models and mechanisms of CD4- versus CD8-lineage choice. Nat Rev Immunol 2008;8(10):788–801. doi:10.1038/nri2416",
         "cited": true
+      },
+      {
+        "n": 37,
+        "html": "Fujimoto I, Pan J, Takizawa T, Nakanishi Y. Virus clearance through apoptosis-dependent phagocytosis of influenza A virus-infected cells by macrophages. <em>J Virol</em> 2000;74(7):3399–3403. <a href=\"https://doi.org/10.1128/jvi.74.7.3399-3403.2000\">doi:10.1128/jvi.74.7.3399-3403.2000</a>",
+        "text": "Fujimoto I, Pan J, Takizawa T, Nakanishi Y. Virus clearance through apoptosis-dependent phagocytosis of influenza A virus-infected cells by macrophages. J Virol 2000;74(7):3399–3403. doi:10.1128/jvi.74.7.3399-3403.2000",
+        "cited": true
+      },
+      {
+        "n": 38,
+        "html": "Zhang Z, Zhang Y, Xia S, et al. Gasdermin E suppresses tumour growth by activating anti-tumour immunity. <em>Nature</em> 2020;579(7799):415–420. <a href=\"https://doi.org/10.1038/s41586-020-2071-9\">doi:10.1038/s41586-020-2071-9</a>",
+        "text": "Zhang Z, Zhang Y, Xia S, et al. Gasdermin E suppresses tumour growth by activating anti-tumour immunity. Nature 2020;579(7799):415–420. doi:10.1038/s41586-020-2071-9",
+        "cited": true
+      },
+      {
+        "n": 39,
+        "html": "Badovinac VP, Porter BB, Harty JT. Programmed contraction of CD8+ T cells after infection. <em>Nat Immunol</em> 2002;3(7):619–626. <a href=\"https://doi.org/10.1038/ni804\">doi:10.1038/ni804</a>",
+        "text": "Badovinac VP, Porter BB, Harty JT. Programmed contraction of CD8+ T cells after infection. Nat Immunol 2002;3(7):619–626. doi:10.1038/ni804",
+        "cited": true
+      },
+      {
+        "n": 40,
+        "html": "Fife BT, Pauken KE, Eagar TN, et al. Interactions between PD-1 and PD-L1 promote tolerance by blocking the TCR-induced stop signal. <em>Nat Immunol</em> 2009;10(11):1185–1192. <a href=\"https://doi.org/10.1038/ni.1790\">doi:10.1038/ni.1790</a>",
+        "text": "Fife BT, Pauken KE, Eagar TN, et al. Interactions between PD-1 and PD-L1 promote tolerance by blocking the TCR-induced stop signal. Nat Immunol 2009;10(11):1185–1192. doi:10.1038/ni.1790",
+        "cited": true
+      },
+      {
+        "n": 41,
+        "html": "Zinselmeyer BH, Heydari S, Sacristán C, et al. PD-1 promotes immune exhaustion by inducing antiviral T cell motility paralysis. <em>J Exp Med</em> 2013;210(4):757–774. <a href=\"https://doi.org/10.1084/jem.20121416\">doi:10.1084/jem.20121416</a>",
+        "text": "Zinselmeyer BH, Heydari S, Sacristán C, et al. PD-1 promotes immune exhaustion by inducing antiviral T cell motility paralysis. J Exp Med 2013;210(4):757–774. doi:10.1084/jem.20121416",
+        "cited": true
+      },
+      {
+        "n": 42,
+        "html": "Dammeijer F, van Gulijk M, Mulder EE, et al. The PD-1/PD-L1-checkpoint restrains T cell immunity in tumor-draining lymph nodes. <em>Cancer Cell</em> 2020;38(5):685–700.e8. <a href=\"https://doi.org/10.1016/j.ccell.2020.09.001\">doi:10.1016/j.ccell.2020.09.001</a>",
+        "text": "Dammeijer F, van Gulijk M, Mulder EE, et al. The PD-1/PD-L1-checkpoint restrains T cell immunity in tumor-draining lymph nodes. Cancer Cell 2020;38(5):685–700.e8. doi:10.1016/j.ccell.2020.09.001",
+        "cited": true
+      },
+      {
+        "n": 43,
+        "html": "Wherry EJ, Blattman JN, Murali-Krishna K, van der Most R, Ahmed R. Viral persistence alters CD8 T-cell immunodominance and tissue distribution and results in distinct stages of functional impairment. <em>J Virol</em> 2003;77(8):4911–4927. <a href=\"https://doi.org/10.1128/jvi.77.8.4911-4927.2003\">doi:10.1128/jvi.77.8.4911-4927.2003</a>",
+        "text": "Wherry EJ, Blattman JN, Murali-Krishna K, van der Most R, Ahmed R. Viral persistence alters CD8 T-cell immunodominance and tissue distribution and results in distinct stages of functional impairment. J Virol 2003;77(8):4911–4927. doi:10.1128/jvi.77.8.4911-4927.2003",
+        "cited": true
+      },
+      {
+        "n": 44,
+        "html": "Wherry EJ, Kurachi M. Molecular and cellular insights into T cell exhaustion. <em>Nat Rev Immunol</em> 2015;15(8):486–499. <a href=\"https://doi.org/10.1038/nri3862\">doi:10.1038/nri3862</a>",
+        "text": "Wherry EJ, Kurachi M. Molecular and cellular insights into T cell exhaustion. Nat Rev Immunol 2015;15(8):486–499. doi:10.1038/nri3862",
+        "cited": true
       }
     ]
   },
@@ -1261,6 +1459,24 @@
         "n": 31,
         "html": "Hoeijmakers JHJ. DNA damage, aging, and cancer. <em>N Engl J Med</em> 2009;361:1475–1485. <a href=\"https://doi.org/10.1056/NEJMra0804615\">doi:10.1056/NEJMra0804615</a> — and: Ciccia A, Elledge SJ. The DNA damage response: making it safe to play with knives. <em>Mol Cell</em> 2010;40:179–204. <a href=\"https://doi.org/10.1016/j.molcel.2010.09.019\">doi:10.1016/j.molcel.2010.09.019</a> (estimate of up to 100,000 spontaneous DNA lesions per cell per day)",
         "text": "Hoeijmakers JHJ. DNA damage, aging, and cancer. N Engl J Med 2009;361:1475–1485. doi:10.1056/NEJMra0804615 — and: Ciccia A, Elledge SJ. The DNA damage response: making it safe to play with knives. Mol Cell 2010;40:179–204. doi:10.1016/j.molcel.2010.09.019 (estimate of up to 100,000 spontaneous DNA lesions per cell per day)",
+        "cited": true
+      },
+      {
+        "n": 32,
+        "html": "Abascal F, Harvey LMR, Mitchell E, et al. Somatic mutation landscapes at single-molecule resolution. <em>Nature</em> 2021;593:405–410. <a href=\"https://doi.org/10.1038/s41586-021-03477-4\">doi:10.1038/s41586-021-03477-4</a>",
+        "text": "Abascal F, Harvey LMR, Mitchell E, et al. Somatic mutation landscapes at single-molecule resolution. Nature 2021;593:405–410. doi:10.1038/s41586-021-03477-4",
+        "cited": true
+      },
+      {
+        "n": 33,
+        "html": "Bollard CM, Rooney CM, Heslop HE. T-cell therapy in the treatment of post-transplant lymphoproliferative disease. <em>Nat Rev Clin Oncol</em> 2012;9:510–519. <a href=\"https://doi.org/10.1038/nrclinonc.2012.111\">doi:10.1038/nrclinonc.2012.111</a> (viral proteins expressed by each type of EBV-driven tumor)",
+        "text": "Bollard CM, Rooney CM, Heslop HE. T-cell therapy in the treatment of post-transplant lymphoproliferative disease. Nat Rev Clin Oncol 2012;9:510–519. doi:10.1038/nrclinonc.2012.111 (viral proteins expressed by each type of EBV-driven tumor)",
+        "cited": true
+      },
+      {
+        "n": 34,
+        "html": "US Food and Drug Administration. FDA approves atezolizumab in combination with chemotherapy for stage III mismatch repair deficient colon cancer. October 8, 2026. <a href=\"https://www.fda.gov/drugs/cancer-approvals/fda-approves-atezolizumab-combination-chemotherapy-stage-iii-mismatch-repair-deficient-colon-cancer\">https://www.fda.gov/drugs/cancer-approvals/fda-approves-atezolizumab-combination-chemotherapy-stage-iii-mismatch-repair-deficient-colon-cancer</a> — and: FDA grants accelerated approval to dostarlimab for locally advanced rectal cancer. October 19, 2026. <a href=\"https://www.fda.gov/drugs/resources-information-approved-drugs/fda-grants-accelerated-approval-dostarlimab-locally-advanced-rectal-cancer\">https://www.fda.gov/drugs/resources-information-approved-drugs/fda-grants-accelerated-approval-dostarlimab-locally-advanced-rectal-cancer</a>",
+        "text": "US Food and Drug Administration. FDA approves atezolizumab in combination with chemotherapy for stage III mismatch repair deficient colon cancer. October 8, 2026. https://www.fda.gov/drugs/cancer-approvals/fda-approves-atezolizumab-combination-chemotherapy-stage-iii-mismatch-repair-deficient-colon-cancer — and: FDA grants accelerated approval to dostarlimab for locally advanced rectal cancer. October 19, 2026. https://www.fda.gov/drugs/resources-information-approved-drugs/fda-grants-accelerated-approval-dostarlimab-locally-advanced-rectal-cancer",
         "cited": true
       }
     ]
@@ -1563,6 +1779,30 @@
         "html": "Asrir A, Tardiveau C, Coudert J, et al. Tumor-associated high endothelial venules mediate lymphocyte entry into tumors and predict response to PD-1 plus CTLA-4 combination immunotherapy. <em>Cancer Cell</em> 2022;40:318–334. <a href=\"https://doi.org/10.1016/j.ccell.2022.01.002\">doi:10.1016/j.ccell.2022.01.002</a>",
         "text": "Asrir A, Tardiveau C, Coudert J, et al. Tumor-associated high endothelial venules mediate lymphocyte entry into tumors and predict response to PD-1 plus CTLA-4 combination immunotherapy. Cancer Cell 2022;40:318–334. doi:10.1016/j.ccell.2022.01.002",
         "cited": true
+      },
+      {
+        "n": 50,
+        "html": "Aguirre-Ghiso JA. Models, mechanisms and clinical evidence for cancer dormancy. <em>Nat Rev Cancer</em> 2007;7:834–846. <a href=\"https://doi.org/10.1038/nrc2256\">doi:10.1038/nrc2256</a>",
+        "text": "Aguirre-Ghiso JA. Models, mechanisms and clinical evidence for cancer dormancy. Nat Rev Cancer 2007;7:834–846. doi:10.1038/nrc2256",
+        "cited": true
+      },
+      {
+        "n": 51,
+        "html": "Peng Z, Wang J, Zhang Y, et al. First-line retlirafusp alfa plus chemotherapy for human epidermal growth factor receptor 2-negative gastric or gastroesophageal junction adenocarcinoma: a randomized, double-blind, phase III study (RELIGHT). <em>J Clin Oncol</em> 2026;44:3015–3025. <a href=\"https://doi.org/10.1200/JCO-25-02933\">doi:10.1200/JCO-25-02933</a> — and: Keam SJ. Retlirafusp alfa: first approval. <em>Drugs</em> 2026;86:769–775. <a href=\"https://doi.org/10.1007/s40265-026-02305-1\">doi:10.1007/s40265-026-02305-1</a>",
+        "text": "Peng Z, Wang J, Zhang Y, et al. First-line retlirafusp alfa plus chemotherapy for human epidermal growth factor receptor 2-negative gastric or gastroesophageal junction adenocarcinoma: a randomized, double-blind, phase III study (RELIGHT). J Clin Oncol 2026;44:3015–3025. doi:10.1200/JCO-25-02933 — and: Keam SJ. Retlirafusp alfa: first approval. Drugs 2026;86:769–775. doi:10.1007/s40265-026-02305-1",
+        "cited": true
+      },
+      {
+        "n": 52,
+        "html": "Green MR, Monti S, Rodig SJ, et al. Integrative analysis reveals selective 9p24.1 amplification, increased PD-1 ligand expression, and further induction via JAK2 in nodular sclerosing Hodgkin lymphoma and primary mediastinal large B-cell lymphoma. <em>Blood</em> 2010;116:3268–3277. <a href=\"https://doi.org/10.1182/blood-2010-05-282780\">doi:10.1182/blood-2010-05-282780</a> (extra copies of the PD-L1 and PD-L2 genes) — and: Kataoka K, Shiraishi Y, Takeda Y, et al. Aberrant PD-L1 expression through 3′-UTR disruption in multiple cancers. <em>Nature</em> 2016;534:402–406. <a href=\"https://doi.org/10.1038/nature18294\">doi:10.1038/nature18294</a> (a second genetic route: loss of the end of the gene’s transcript, which stabilizes it)",
+        "text": "Green MR, Monti S, Rodig SJ, et al. Integrative analysis reveals selective 9p24.1 amplification, increased PD-1 ligand expression, and further induction via JAK2 in nodular sclerosing Hodgkin lymphoma and primary mediastinal large B-cell lymphoma. Blood 2010;116:3268–3277. doi:10.1182/blood-2010-05-282780 (extra copies of the PD-L1 and PD-L2 genes) — and: Kataoka K, Shiraishi Y, Takeda Y, et al. Aberrant PD-L1 expression through 3′-UTR disruption in multiple cancers. Nature 2016;534:402–406. doi:10.1038/nature18294 (a second genetic route: loss of the end of the gene’s transcript, which stabilizes it)",
+        "cited": true
+      },
+      {
+        "n": 53,
+        "html": "Veglia F, Sanseviero E, Gabrilovich DI. Myeloid-derived suppressor cells in the era of increasing myeloid cell diversity. <em>Nat Rev Immunol</em> 2021;21:485–498. <a href=\"https://doi.org/10.1038/s41577-020-00490-y\">doi:10.1038/s41577-020-00490-y</a>",
+        "text": "Veglia F, Sanseviero E, Gabrilovich DI. Myeloid-derived suppressor cells in the era of increasing myeloid cell diversity. Nat Rev Immunol 2021;21:485–498. doi:10.1038/s41577-020-00490-y",
+        "cited": true
       }
     ]
   },
@@ -1615,8 +1855,8 @@
       },
       {
         "n": 8,
-        "html": "US Food and Drug Administration approval announcements and records (fda.gov; accessdata.fda.gov): interferon alfa-2a/2b (1986); TICE BCG (licensed 1990); rituximab (26 Nov 1997); trastuzumab (25 Sep 1998); gemtuzumab ozogamicin (May 2000; withdrawn 2010 after the confirmatory trial failed to confirm benefit and showed higher early mortality; re-approved Sep 2017); Gardasil HPV vaccine (8 Jun 2006); ipilimumab (25 Mar 2011; FDA: first therapy approved shown to help patients with metastatic melanoma live longer); pembrolizumab (4 Sep 2014); blinatumomab (3 Dec 2014); nivolumab (22 Dec 2014); talimogene laherparepvec (27 Oct 2015); pembrolizumab for MSI-H/dMMR solid tumors (23 May 2017; ORR 39.6%); tisagenlecleucel (30 Aug 2017; ELIANA remission 83%); fam-trastuzumab deruxtecan (20 Dec 2019; HER2-low 5 Aug 2022); tebentafusp (25 Jan 2022); tremelimumab with durvalumab (21 Oct 2022); lifileucel (16 Feb 2024; ORR 31.5%); tarlatamab (16 May 2024; ORR 40%); afamitresgene autoleucel (approval letter 1 Aug, FDA announcement 2 Aug 2024; ORR 43.2%).",
-        "text": "US Food and Drug Administration approval announcements and records (fda.gov; accessdata.fda.gov): interferon alfa-2a/2b (1986); TICE BCG (licensed 1990); rituximab (26 Nov 1997); trastuzumab (25 Sep 1998); gemtuzumab ozogamicin (May 2000; withdrawn 2010 after the confirmatory trial failed to confirm benefit and showed higher early mortality; re-approved Sep 2017); Gardasil HPV vaccine (8 Jun 2006); ipilimumab (25 Mar 2011; FDA: first therapy approved shown to help patients with metastatic melanoma live longer); pembrolizumab (4 Sep 2014); blinatumomab (3 Dec 2014); nivolumab (22 Dec 2014); talimogene laherparepvec (27 Oct 2015); pembrolizumab for MSI-H/dMMR solid tumors (23 May 2017; ORR 39.6%); tisagenlecleucel (30 Aug 2017; ELIANA remission 83%); fam-trastuzumab deruxtecan (20 Dec 2019; HER2-low 5 Aug 2022); tebentafusp (25 Jan 2022); tremelimumab with durvalumab (21 Oct 2022); lifileucel (16 Feb 2024; ORR 31.5%); tarlatamab (16 May 2024; ORR 40%); afamitresgene autoleucel (approval letter 1 Aug, FDA announcement 2 Aug 2024; ORR 43.2%).",
+        "html": "US Food and Drug Administration approval announcements and records (fda.gov; accessdata.fda.gov): interferon alfa-2a/2b (1986); TICE BCG (licensed 1990); rituximab (26 Nov 1997); trastuzumab (25 Sep 1998); gemtuzumab ozogamicin (May 2000; withdrawn 2010 after the confirmatory trial failed to confirm benefit and showed higher early mortality; re-approved Sep 2017); Gardasil HPV vaccine (8 Jun 2006); ipilimumab (25 Mar 2011; FDA: first therapy approved shown to help patients with metastatic melanoma live longer); pembrolizumab (4 Sep 2014); blinatumomab (3 Dec 2014); nivolumab (22 Dec 2014); talimogene laherparepvec (27 Oct 2015; prescribing information: durable response 16.3% vs 2.1%; not shown to improve overall survival, median 22.9 vs 19.0 months, p = 0.116); pembrolizumab for MSI-H/dMMR solid tumors (23 May 2017; ORR 39.6%); tisagenlecleucel (30 Aug 2017; ELIANA remission 83%); fam-trastuzumab deruxtecan (20 Dec 2019; HER2-low 5 Aug 2022); tebentafusp (25 Jan 2022); tremelimumab with durvalumab (21 Oct 2022); lifileucel (16 Feb 2024; ORR 31.5%); tarlatamab (16 May 2024; ORR 40%); afamitresgene autoleucel (approval letter 1 Aug, FDA announcement 2 Aug 2024; ORR 43.2%).",
+        "text": "US Food and Drug Administration approval announcements and records (fda.gov; accessdata.fda.gov): interferon alfa-2a/2b (1986); TICE BCG (licensed 1990); rituximab (26 Nov 1997); trastuzumab (25 Sep 1998); gemtuzumab ozogamicin (May 2000; withdrawn 2010 after the confirmatory trial failed to confirm benefit and showed higher early mortality; re-approved Sep 2017); Gardasil HPV vaccine (8 Jun 2006); ipilimumab (25 Mar 2011; FDA: first therapy approved shown to help patients with metastatic melanoma live longer); pembrolizumab (4 Sep 2014); blinatumomab (3 Dec 2014); nivolumab (22 Dec 2014); talimogene laherparepvec (27 Oct 2015; prescribing information: durable response 16.3% vs 2.1%; not shown to improve overall survival, median 22.9 vs 19.0 months, p = 0.116); pembrolizumab for MSI-H/dMMR solid tumors (23 May 2017; ORR 39.6%); tisagenlecleucel (30 Aug 2017; ELIANA remission 83%); fam-trastuzumab deruxtecan (20 Dec 2019; HER2-low 5 Aug 2022); tebentafusp (25 Jan 2022); tremelimumab with durvalumab (21 Oct 2022); lifileucel (16 Feb 2024; ORR 31.5%); tarlatamab (16 May 2024; ORR 40%); afamitresgene autoleucel (approval letter 1 Aug, FDA announcement 2 Aug 2024; ORR 43.2%).",
         "cited": true
       },
       {
@@ -1680,8 +1920,8 @@
       },
       {
         "n": 19,
-        "html": "Company announcements (not peer-reviewed): Merck &amp; Moderna, “Phase 3 INTerpath-001 trial of intismeran autogene plus KEYTRUDA met endpoints of recurrence-free survival and distant metastasis-free survival…” (19 Aug 2026); BioNTech, “BioNTech provides update on Phase 2 clinical trial of autogene cevumeran in resected colorectal cancer” (28 Aug 2026; trial BNT122-01, NCT04486378).",
-        "text": "Company announcements (not peer-reviewed): Merck & Moderna, “Phase 3 INTerpath-001 trial of intismeran autogene plus KEYTRUDA met endpoints of recurrence-free survival and distant metastasis-free survival…” (19 Aug 2026); BioNTech, “BioNTech provides update on Phase 2 clinical trial of autogene cevumeran in resected colorectal cancer” (28 Aug 2026; trial BNT122-01, NCT04486378).",
+        "html": "Long GV, Khattak MA, Gogas HJ, et al. Intismeran autogene plus pembrolizumab for resected stage IIB to IV melanoma. <em>N Engl J Med</em> 2026;395:2401–2411. <a href=\"https://doi.org/10.1056/NEJMoa2609762\">doi:10.1056/NEJMoa2609762</a> (INTerpath-001; first presented at the ESMO Congress, October 2026). Also company announcements (not peer-reviewed): Merck &amp; Moderna, “Phase 3 INTerpath-001 trial of intismeran autogene plus KEYTRUDA met endpoints of recurrence-free survival and distant metastasis-free survival…” (19 Aug 2026); BioNTech, “BioNTech provides update on Phase 2 clinical trial of autogene cevumeran in resected colorectal cancer” (28 Aug 2026; trial BNT122-01, NCT04486378).",
+        "text": "Long GV, Khattak MA, Gogas HJ, et al. Intismeran autogene plus pembrolizumab for resected stage IIB to IV melanoma. N Engl J Med 2026;395:2401–2411. doi:10.1056/NEJMoa2609762 (INTerpath-001; first presented at the ESMO Congress, October 2026). Also company announcements (not peer-reviewed): Merck & Moderna, “Phase 3 INTerpath-001 trial of intismeran autogene plus KEYTRUDA met endpoints of recurrence-free survival and distant metastasis-free survival…” (19 Aug 2026); BioNTech, “BioNTech provides update on Phase 2 clinical trial of autogene cevumeran in resected colorectal cancer” (28 Aug 2026; trial BNT122-01, NCT04486378).",
         "cited": true
       },
       {
@@ -1712,6 +1952,18 @@
         "n": 24,
         "html": "European Medicines Agency. Beromun (tasonermin): European public assessment report; EU marketing authorisation April 1999, for irresectable soft-tissue sarcoma of the limbs, with melphalan by isolated limb perfusion (ema.europa.eu). Also: Lejeune FJ, Liénard D, Matter M, Rüegg C. Efficiency of recombinant human TNF in human cancer therapy. <em>Cancer Immun</em> 2006;6:6. <a href=\"https://pubmed.ncbi.nlm.nih.gov/16551058/\">PMID 16551058</a> (its use limited to isolated limb perfusion because it causes vasoplegia).",
         "text": "European Medicines Agency. Beromun (tasonermin): European public assessment report; EU marketing authorisation April 1999, for irresectable soft-tissue sarcoma of the limbs, with melphalan by isolated limb perfusion (ema.europa.eu). Also: Lejeune FJ, Liénard D, Matter M, Rüegg C. Efficiency of recombinant human TNF in human cancer therapy. Cancer Immun 2006;6:6. PMID 16551058 (its use limited to isolated limb perfusion because it causes vasoplegia).",
+        "cited": true
+      },
+      {
+        "n": 25,
+        "html": "Rosenberg SA, Lotze MT, Muul LM, et al. Observations on the systemic administration of autologous lymphokine-activated killer cells and recombinant interleukin-2 to patients with metastatic cancer. <em>N Engl J Med</em> 1985;313:1485–1492. <a href=\"https://doi.org/10.1056/NEJM198512053132327\">doi:10.1056/NEJM198512053132327</a>",
+        "text": "Rosenberg SA, Lotze MT, Muul LM, et al. Observations on the systemic administration of autologous lymphokine-activated killer cells and recombinant interleukin-2 to patients with metastatic cancer. N Engl J Med 1985;313:1485–1492. doi:10.1056/NEJM198512053132327",
+        "cited": true
+      },
+      {
+        "n": 26,
+        "html": "Rosenberg SA, Lotze MT, Yang JC, et al. Prospective randomized trial of high-dose interleukin-2 alone or in conjunction with lymphokine-activated killer cells for the treatment of patients with advanced cancer. <em>J Natl Cancer Inst</em> 1993;85:622–632. <a href=\"https://doi.org/10.1093/jnci/85.8.622\">doi:10.1093/jnci/85.8.622</a>",
+        "text": "Rosenberg SA, Lotze MT, Yang JC, et al. Prospective randomized trial of high-dose interleukin-2 alone or in conjunction with lymphokine-activated killer cells for the treatment of patients with advanced cancer. J Natl Cancer Inst 1993;85:622–632. doi:10.1093/jnci/85.8.622",
         "cited": true
       }
     ]
@@ -2023,6 +2275,59 @@
         "html": "Viola A, Lanzavecchia A. T cell activation determined by T cell receptor number and tunable thresholds. <em>Science</em> 1996;273(5271):104–106. <a href=\"https://doi.org/10.1126/science.273.5271.104\">doi:10.1126/science.273.5271.104</a>",
         "text": "Viola A, Lanzavecchia A. T cell activation determined by T cell receptor number and tunable thresholds. Science 1996;273(5271):104–106. doi:10.1126/science.273.5271.104",
         "cited": true
+      },
+      {
+        "n": 52,
+        "html": "Tan S, Zhang H, Chai Y, et al. An unexpected N-terminal loop in PD-1 dominates binding by nivolumab. <em>Nat Commun</em> 2017;8:14369. <a href=\"https://doi.org/10.1038/ncomms14369\">doi:10.1038/ncomms14369</a>",
+        "text": "Tan S, Zhang H, Chai Y, et al. An unexpected N-terminal loop in PD-1 dominates binding by nivolumab. Nat Commun 2017;8:14369. doi:10.1038/ncomms14369",
+        "cited": true
+      },
+      {
+        "n": 53,
+        "html": "Schneider BJ, Naidoo J, Santomasso BD, et al. Management of immune-related adverse events in patients treated with immune checkpoint inhibitor therapy: ASCO guideline update. <em>J Clin Oncol</em> 2021;39(36):4073–4126. <a href=\"https://doi.org/10.1200/JCO.21.01440\">doi:10.1200/JCO.21.01440</a>",
+        "text": "Schneider BJ, Naidoo J, Santomasso BD, et al. Management of immune-related adverse events in patients treated with immune checkpoint inhibitor therapy: ASCO guideline update. J Clin Oncol 2021;39(36):4073–4126. doi:10.1200/JCO.21.01440",
+        "cited": true
+      },
+      {
+        "n": 54,
+        "html": "Verheijden RJ, de Groot JS, Fabriek BO, et al. Corticosteroids for immune-related adverse events and checkpoint inhibitor efficacy: analysis of six clinical trials. <em>J Clin Oncol</em> 2024;42(31):3713–3724. <a href=\"https://doi.org/10.1200/JCO.24.00191\">doi:10.1200/JCO.24.00191</a>",
+        "text": "Verheijden RJ, de Groot JS, Fabriek BO, et al. Corticosteroids for immune-related adverse events and checkpoint inhibitor efficacy: analysis of six clinical trials. J Clin Oncol 2024;42(31):3713–3724. doi:10.1200/JCO.24.00191",
+        "cited": true
+      },
+      {
+        "n": 55,
+        "html": "Mahmood SS, Fradley MG, Cohen JV, et al. Myocarditis in patients treated with immune checkpoint inhibitors. <em>J Am Coll Cardiol</em> 2018;71(16):1755–1764. <a href=\"https://doi.org/10.1016/j.jacc.2018.02.037\">doi:10.1016/j.jacc.2018.02.037</a>",
+        "text": "Mahmood SS, Fradley MG, Cohen JV, et al. Myocarditis in patients treated with immune checkpoint inhibitors. J Am Coll Cardiol 2018;71(16):1755–1764. doi:10.1016/j.jacc.2018.02.037",
+        "cited": true
+      },
+      {
+        "n": 56,
+        "html": "Klocke K, Sakaguchi S, Holmdahl R, Wing K. Induction of autoimmune disease by deletion of CTLA-4 in mice in adulthood. <em>Proc Natl Acad Sci USA</em> 2016;113(17):E2383–E2392. <a href=\"https://doi.org/10.1073/pnas.1603892113\">doi:10.1073/pnas.1603892113</a>",
+        "text": "Klocke K, Sakaguchi S, Holmdahl R, Wing K. Induction of autoimmune disease by deletion of CTLA-4 in mice in adulthood. Proc Natl Acad Sci USA 2016;113(17):E2383–E2392. doi:10.1073/pnas.1603892113",
+        "cited": true
+      },
+      {
+        "n": 57,
+        "html": "Paterson AM, Lovitch SB, Sage PT, et al. Deletion of CTLA-4 on regulatory T cells during adulthood leads to resistance to autoimmunity. <em>J Exp Med</em> 2015;212(10):1603–1621. <a href=\"https://doi.org/10.1084/jem.20141030\">doi:10.1084/jem.20141030</a>",
+        "text": "Paterson AM, Lovitch SB, Sage PT, et al. Deletion of CTLA-4 on regulatory T cells during adulthood leads to resistance to autoimmunity. J Exp Med 2015;212(10):1603–1621. doi:10.1084/jem.20141030",
+        "cited": true
+      },
+      {
+        "n": 58,
+        "html": "Eisenhauer EA, Therasse P, Bogaerts J, et al. New response evaluation criteria in solid tumours: revised RECIST guideline (version 1.1). <em>Eur J Cancer</em> 2009;45(2):228–247. <a href=\"https://doi.org/10.1016/j.ejca.2008.10.026\">doi:10.1016/j.ejca.2008.10.026</a>",
+        "text": "Eisenhauer EA, Therasse P, Bogaerts J, et al. New response evaluation criteria in solid tumours: revised RECIST guideline (version 1.1). Eur J Cancer 2009;45(2):228–247. doi:10.1016/j.ejca.2008.10.026",
+        "cited": true
+      },
+      {
+        "n": 59,
+        "html": "European Medicines Agency. Opdivo (nivolumab): EPAR product information, section 5.1, Figure 8 (study CA209067, overall survival, minimum follow-up 90 months). <a href=\"https://www.ema.europa.eu/en/documents/product-information/opdivo-epar-product-information_en.pdf\">https://www.ema.europa.eu/en/documents/product-information/opdivo-epar-product-information_en.pdf</a>",
+        "text": "European Medicines Agency. Opdivo (nivolumab): EPAR product information, section 5.1, Figure 8 (study CA209067, overall survival, minimum follow-up 90 months). https://www.ema.europa.eu/en/documents/product-information/opdivo-epar-product-information_en.pdf",
+        "cited": true
+      },
+      {
+        "n": 60,
+        "html": "Maio M, Grob JJ, Aamdal S, et al. Five-year survival rates for treatment-naive patients with advanced melanoma who received ipilimumab plus dacarbazine in a phase III trial. <em>J Clin Oncol</em> 2015;33(10):1191–1196. <a href=\"https://doi.org/10.1200/JCO.2014.56.6018\">doi:10.1200/JCO.2014.56.6018</a>",
+        "text": "Maio M, Grob JJ, Aamdal S, et al. Five-year survival rates for treatment-naive patients with advanced melanoma who received ipilimumab plus dacarbazine in a phase III trial. J Clin Oncol 2015;33(10):1191–1196. doi:10.1200/JCO.2014.56.6018"
       }
     ]
   },
@@ -2129,8 +2434,8 @@
       },
       {
         "n": 17,
-        "html": "US Food and Drug Administration. Oncology (cancer) and hematologic malignancies approval notifications and Drugs@FDA records for the drugs in this chapter, accessed October 2026. Dates cited in the text: blinatumomab (accelerated approval, December 2014); tebentafusp-tebn (January 2022); fam-trastuzumab deruxtecan for HER2-low breast cancer (August 2022) and for HR-positive HER2-low or HER2-ultralow breast cancer after endocrine therapy (January 2025); tarlatamab-dlle (accelerated approval, May 2024; traditional approval, November 2025); teclistamab with daratumumab and hyaluronidase-fihj (March 2026; overall survival HR 0.46).",
-        "text": "US Food and Drug Administration. Oncology (cancer) and hematologic malignancies approval notifications and Drugs@FDA records for the drugs in this chapter, accessed October 2026. Dates cited in the text: blinatumomab (accelerated approval, December 2014); tebentafusp-tebn (January 2022); fam-trastuzumab deruxtecan for HER2-low breast cancer (August 2022) and for HR-positive HER2-low or HER2-ultralow breast cancer after endocrine therapy (January 2025); tarlatamab-dlle (accelerated approval, May 2024; traditional approval, November 2025); teclistamab with daratumumab and hyaluronidase-fihj (March 2026; overall survival HR 0.46).",
+        "html": "US Food and Drug Administration. Oncology (cancer) and hematologic malignancies approval notifications and Drugs@FDA records for the drugs in this chapter, accessed October 2026. Dates cited in the text: blinatumomab (accelerated approval, December 2014); tebentafusp-tebn (January 2022); fam-trastuzumab deruxtecan for HER2-low breast cancer (August 2022) and for HR-positive HER2-low or HER2-ultralow breast cancer after endocrine therapy (January 2025); tarlatamab-dlle (accelerated approval, May 2024; traditional approval, November 2025); teclistamab with daratumumab and hyaluronidase-fihj (March 2026; overall survival HR 0.46); adagrasib with cetuximab (accelerated approval, June 2024) and sotorasib with panitumumab (January 2025), both for previously treated KRAS G12C-mutated colorectal cancer; sacituzumab govitecan-hziy, alone or with pembrolizumab, for first-line treatment of advanced triple-negative breast cancer (June 2026).",
+        "text": "US Food and Drug Administration. Oncology (cancer) and hematologic malignancies approval notifications and Drugs@FDA records for the drugs in this chapter, accessed October 2026. Dates cited in the text: blinatumomab (accelerated approval, December 2014); tebentafusp-tebn (January 2022); fam-trastuzumab deruxtecan for HER2-low breast cancer (August 2022) and for HR-positive HER2-low or HER2-ultralow breast cancer after endocrine therapy (January 2025); tarlatamab-dlle (accelerated approval, May 2024; traditional approval, November 2025); teclistamab with daratumumab and hyaluronidase-fihj (March 2026; overall survival HR 0.46); adagrasib with cetuximab (accelerated approval, June 2024) and sotorasib with panitumumab (January 2025), both for previously treated KRAS G12C-mutated colorectal cancer; sacituzumab govitecan-hziy, alone or with pembrolizumab, for first-line treatment of advanced triple-negative breast cancer (June 2026).",
         "cited": true
       },
       {
@@ -2177,8 +2482,8 @@
       },
       {
         "n": 25,
-        "html": "Amgen. Press release: phase 3 DeLLphi-305 trial of tarlatamab plus durvalumab as first-line maintenance in extensive-stage small-cell lung cancer met its primary endpoint of overall survival at a prespecified interim analysis. 8 September 2026 (company-reported; ClinicalTrials.gov NCT06211036).",
-        "text": "Amgen. Press release: phase 3 DeLLphi-305 trial of tarlatamab plus durvalumab as first-line maintenance in extensive-stage small-cell lung cancer met its primary endpoint of overall survival at a prespecified interim analysis. 8 September 2026 (company-reported; ClinicalTrials.gov NCT06211036).",
+        "html": "Pérol M, Yoshida T, Ahn MJ, et al. Tarlatamab–durvalumab maintenance for extensive-stage small-cell lung cancer. <em>N Engl J Med</em> 2026 (published online 24 October 2026). <a href=\"https://doi.org/10.1056/NEJMoa2609482\">doi:10.1056/NEJMoa2609482</a> [DeLLphi-305]",
+        "text": "Pérol M, Yoshida T, Ahn MJ, et al. Tarlatamab–durvalumab maintenance for extensive-stage small-cell lung cancer. N Engl J Med 2026 (published online 24 October 2026). doi:10.1056/NEJMoa2609482 [DeLLphi-305]",
         "cited": true
       },
       {
@@ -2245,6 +2550,48 @@
         "n": 36,
         "html": "Liddy N, Bossi G, Adams KJ, et al. Monoclonal TCR-redirected tumor cell killing. <em>Nat Med</em> 2012;18:980–987. <a href=\"https://doi.org/10.1038/nm.2764\">doi:10.1038/nm.2764</a>",
         "text": "Liddy N, Bossi G, Adams KJ, et al. Monoclonal TCR-redirected tumor cell killing. Nat Med 2012;18:980–987. doi:10.1038/nm.2764",
+        "cited": true
+      },
+      {
+        "n": 37,
+        "html": "Crescioli S, Kaplon H, Chenoweth A, et al. Antibodies to watch in 2024. <em>mAbs</em> 2024;16:2297450. <a href=\"https://doi.org/10.1080/19420862.2023.2297450\">doi:10.1080/19420862.2023.2297450</a>",
+        "text": "Crescioli S, Kaplon H, Chenoweth A, et al. Antibodies to watch in 2024. mAbs 2024;16:2297450. doi:10.1080/19420862.2023.2297450",
+        "cited": true
+      },
+      {
+        "n": 38,
+        "html": "Li J, Stagg NJ, Johnston J, et al. Membrane-proximal epitope facilitates efficient T cell synapse formation by anti-FcRH5/CD3 and is a requirement for myeloma cell killing. <em>Cancer Cell</em> 2017;31:383–395. <a href=\"https://doi.org/10.1016/j.ccell.2017.02.001\">doi:10.1016/j.ccell.2017.02.001</a>",
+        "text": "Li J, Stagg NJ, Johnston J, et al. Membrane-proximal epitope facilitates efficient T cell synapse formation by anti-FcRH5/CD3 and is a requirement for myeloma cell killing. Cancer Cell 2017;31:383–395. doi:10.1016/j.ccell.2017.02.001",
+        "cited": true
+      },
+      {
+        "n": 39,
+        "html": "Brischwein K, Parr L, Pflanz S, et al. Strictly target cell-dependent activation of T cells by bispecific single-chain antibody constructs of the BiTE class. <em>J Immunother</em> 2007;30:798–807. <a href=\"https://doi.org/10.1097/CJI.0b013e318156750c\">doi:10.1097/CJI.0b013e318156750c</a>",
+        "text": "Brischwein K, Parr L, Pflanz S, et al. Strictly target cell-dependent activation of T cells by bispecific single-chain antibody constructs of the BiTE class. J Immunother 2007;30:798–807. doi:10.1097/CJI.0b013e318156750c",
+        "cited": true
+      },
+      {
+        "n": 40,
+        "html": "Fakih MG, Salvatore L, Esaki T, et al. Sotorasib plus panitumumab in refractory colorectal cancer with mutated KRAS G12C. <em>N Engl J Med</em> 2023;389:2125–2139. <a href=\"https://doi.org/10.1056/NEJMoa2308795\">doi:10.1056/NEJMoa2308795</a> [CodeBreaK 300]",
+        "text": "Fakih MG, Salvatore L, Esaki T, et al. Sotorasib plus panitumumab in refractory colorectal cancer with mutated KRAS G12C. N Engl J Med 2023;389:2125–2139. doi:10.1056/NEJMoa2308795 [CodeBreaK 300]",
+        "cited": true
+      },
+      {
+        "n": 41,
+        "html": "Amodio V, Yaeger R, Arcella P, et al. EGFR blockade reverts resistance to KRAS G12C inhibition in colorectal cancer. <em>Cancer Discov</em> 2020;10:1129–1139. <a href=\"https://doi.org/10.1158/2159-8290.CD-20-0187\">doi:10.1158/2159-8290.CD-20-0187</a>",
+        "text": "Amodio V, Yaeger R, Arcella P, et al. EGFR blockade reverts resistance to KRAS G12C inhibition in colorectal cancer. Cancer Discov 2020;10:1129–1139. doi:10.1158/2159-8290.CD-20-0187",
+        "cited": true
+      },
+      {
+        "n": 42,
+        "html": "Bruhns P, Iannascoli B, England P, et al. Specificity and affinity of human Fcγ receptors and their polymorphic variants for human IgG subclasses. <em>Blood</em> 2009;113:3716–3725. <a href=\"https://doi.org/10.1182/blood-2008-09-179754\">doi:10.1182/blood-2008-09-179754</a>",
+        "text": "Bruhns P, Iannascoli B, England P, et al. Specificity and affinity of human Fcγ receptors and their polymorphic variants for human IgG subclasses. Blood 2009;113:3716–3725. doi:10.1182/blood-2008-09-179754",
+        "cited": true
+      },
+      {
+        "n": 43,
+        "html": "Philipp N, Kazerani M, Nicholls A, et al. T-cell exhaustion induced by continuous bispecific molecule exposure is ameliorated by treatment-free intervals. <em>Blood</em> 2022;140:1104–1118. <a href=\"https://doi.org/10.1182/blood.2022015956\">doi:10.1182/blood.2022015956</a>",
+        "text": "Philipp N, Kazerani M, Nicholls A, et al. T-cell exhaustion induced by continuous bispecific molecule exposure is ameliorated by treatment-free intervals. Blood 2022;140:1104–1118. doi:10.1182/blood.2022015956",
         "cited": true
       }
     ]
@@ -2830,6 +3177,12 @@
         "html": "Wong MK, Milhem MM, Sacco JJ, et al. RP1 combined with nivolumab in advanced anti-PD-1-failed melanoma (IGNYTE). <em>J Clin Oncol</em> 2025;43(33):3589-3599. <a href=\"https://doi.org/10.1200/JCO-25-01346\">doi:10.1200/JCO-25-01346</a> (confirmed objective response rate 32.9%, 95% CI 25.2–41.3%, by independent central review in all 140 enrolled patients)",
         "text": "Wong MK, Milhem MM, Sacco JJ, et al. RP1 combined with nivolumab in advanced anti-PD-1-failed melanoma (IGNYTE). J Clin Oncol 2025;43(33):3589-3599. doi:10.1200/JCO-25-01346 (confirmed objective response rate 32.9%, 95% CI 25.2–41.3%, by independent central review in all 140 enrolled patients)",
         "cited": true
+      },
+      {
+        "n": 49,
+        "html": "Long GV, Khattak MA, Gogas HJ, et al. Intismeran autogene plus pembrolizumab for resected stage IIB to IV melanoma. <em>N Engl J Med</em> 2026;395:2401–2411. <a href=\"https://doi.org/10.1056/NEJMoa2609762\">doi:10.1056/NEJMoa2609762</a> (INTerpath-001; first presented at the ESMO Congress, October 2026)",
+        "text": "Long GV, Khattak MA, Gogas HJ, et al. Intismeran autogene plus pembrolizumab for resected stage IIB to IV melanoma. N Engl J Med 2026;395:2401–2411. doi:10.1056/NEJMoa2609762 (INTerpath-001; first presented at the ESMO Congress, October 2026)",
+        "cited": true
       }
     ]
   },
@@ -2966,8 +3319,8 @@
       },
       {
         "n": 22,
-        "html": "GSK plc. Jemperli (dostarlimab) accepted for priority review by the US FDA for dMMR/MSI-H locally advanced rectal cancer. Press release, 24 August 2026 (PDUFA date February 2027; eligible for the National Priority Voucher program). <a href=\"https://www.gsk.com/en-gb/media/press-releases/jemperli-dostarlimab-accepted-for-priority-review-by-the-us-fda/\">https://www.gsk.com/en-gb/media/press-releases/jemperli-dostarlimab-accepted-for-priority-review-by-the-us-fda/</a> (company-reported)",
-        "text": "GSK plc. Jemperli (dostarlimab) accepted for priority review by the US FDA for dMMR/MSI-H locally advanced rectal cancer. Press release, 24 August 2026 (PDUFA date February 2027; eligible for the National Priority Voucher program). https://www.gsk.com/en-gb/media/press-releases/jemperli-dostarlimab-accepted-for-priority-review-by-the-us-fda/ (company-reported)",
+        "html": "US Food and Drug Administration. FDA grants accelerated approval to dostarlimab for locally advanced rectal cancer. October 19, 2026. <a href=\"https://www.fda.gov/drugs/resources-information-approved-drugs/fda-grants-accelerated-approval-dostarlimab-locally-advanced-rectal-cancer\">https://www.fda.gov/drugs/resources-information-approved-drugs/fda-grants-accelerated-approval-dostarlimab-locally-advanced-rectal-cancer</a> (AZUR-1: 12-month sustained clinical complete response 68% of 144 patients by investigators, 47% of 116 by independent central review, with a further 38 of the 116 in clinical complete response for less than 12 months; surgery in 26 of 154) — and: Cercek A, Bachet JB, Folprecht G, et al. Clinical complete response with dostarlimab monotherapy in dMMR/MSI-H locally advanced rectal cancer: first results from the global AZUR-1 trial. <em>Ann Oncol</em> 2026 (published online 25 October 2026). <a href=\"https://doi.org/10.1016/j.annonc.2026.10.1280\">doi:10.1016/j.annonc.2026.10.1280</a> — and: GSK plc. Jemperli (dostarlimab) achieves sustained clinical complete responses in dMMR/MSI-H locally advanced rectal cancer. Press release, 13 July 2026 (company-reported, no response rates given). <a href=\"https://www.gsk.com/en-gb/media/press-releases/jemperli-dostarlimab-achieves-sustained-clinical-complete-responses-in-dmmrmsi-h-locally-advanced-rectal-cancer/\">https://www.gsk.com/en-gb/media/press-releases/jemperli-dostarlimab-achieves-sustained-clinical-complete-responses-in-dmmrmsi-h-locally-advanced-rectal-cancer/</a>",
+        "text": "US Food and Drug Administration. FDA grants accelerated approval to dostarlimab for locally advanced rectal cancer. October 19, 2026. https://www.fda.gov/drugs/resources-information-approved-drugs/fda-grants-accelerated-approval-dostarlimab-locally-advanced-rectal-cancer (AZUR-1: 12-month sustained clinical complete response 68% of 144 patients by investigators, 47% of 116 by independent central review, with a further 38 of the 116 in clinical complete response for less than 12 months; surgery in 26 of 154) — and: Cercek A, Bachet JB, Folprecht G, et al. Clinical complete response with dostarlimab monotherapy in dMMR/MSI-H locally advanced rectal cancer: first results from the global AZUR-1 trial. Ann Oncol 2026 (published online 25 October 2026). doi:10.1016/j.annonc.2026.10.1280 — and: GSK plc. Jemperli (dostarlimab) achieves sustained clinical complete responses in dMMR/MSI-H locally advanced rectal cancer. Press release, 13 July 2026 (company-reported, no response rates given). https://www.gsk.com/en-gb/media/press-releases/jemperli-dostarlimab-achieves-sustained-clinical-complete-responses-in-dmmrmsi-h-locally-advanced-rectal-cancer/",
         "cited": true
       },
       {
@@ -3160,6 +3513,18 @@
         "n": 54,
         "html": "Summit Therapeutics. Summit Therapeutics provides update regarding ivonescimab Biologics License Application. Press release, 15 November 2026 (FDA complete response letter for ivonescimab plus chemotherapy in EGFR-mutant NSCLC after EGFR inhibitor therapy: the application cannot be approved in its present form, because substantial evidence of effectiveness is not established without a statistically significant improvement in overall survival). <a href=\"https://smmttx.com/news/press-releases/news-details/2026/Summit-Therapeutics-Provides-Update-Regarding-Ivonescimab-Biologics-License-Application/default.aspx\">https://smmttx.com/news/press-releases/news-details/2026/Summit-Therapeutics-Provides-Update-Regarding-Ivonescimab-Biologics-License-Application/default.aspx</a> (company-reported)",
         "text": "Summit Therapeutics. Summit Therapeutics provides update regarding ivonescimab Biologics License Application. Press release, 15 November 2026 (FDA complete response letter for ivonescimab plus chemotherapy in EGFR-mutant NSCLC after EGFR inhibitor therapy: the application cannot be approved in its present form, because substantial evidence of effectiveness is not established without a statistically significant improvement in overall survival). https://smmttx.com/news/press-releases/news-details/2026/Summit-Therapeutics-Provides-Update-Regarding-Ivonescimab-Biologics-License-Application/default.aspx (company-reported)",
+        "cited": true
+      },
+      {
+        "n": 55,
+        "html": "Chhibber A, Huang L, Zhang H, et al. Germline HLA landscape does not predict efficacy of pembrolizumab monotherapy across solid tumor types. <em>Immunity</em> 2022;55:56–64.e4. <a href=\"https://doi.org/10.1016/j.immuni.2021.12.006\">doi:10.1016/j.immuni.2021.12.006</a> — and: Negrao MV, Lam VK, Reuben A, et al. PD-L1 expression, tumor mutational burden, and cancer gene mutations are stronger predictors of benefit from immune checkpoint blockade than HLA class I genotype in non-small cell lung cancer. <em>J Thorac Oncol</em> 2019;14:1021–1031. <a href=\"https://doi.org/10.1016/j.jtho.2019.02.008\">doi:10.1016/j.jtho.2019.02.008</a>",
+        "text": "Chhibber A, Huang L, Zhang H, et al. Germline HLA landscape does not predict efficacy of pembrolizumab monotherapy across solid tumor types. Immunity 2022;55:56–64.e4. doi:10.1016/j.immuni.2021.12.006 — and: Negrao MV, Lam VK, Reuben A, et al. PD-L1 expression, tumor mutational burden, and cancer gene mutations are stronger predictors of benefit from immune checkpoint blockade than HLA class I genotype in non-small cell lung cancer. J Thorac Oncol 2019;14:1021–1031. doi:10.1016/j.jtho.2019.02.008",
+        "cited": true
+      },
+      {
+        "n": 56,
+        "html": "Najar TA, Hao Y, Hao Y, et al. Microbiota-induced T cell plasticity enables immune-mediated tumour control. <em>Nature</em> 2026;651:201–210. <a href=\"https://doi.org/10.1038/s41586-025-09913-z\">doi:10.1038/s41586-025-09913-z</a>",
+        "text": "Najar TA, Hao Y, Hao Y, et al. Microbiota-induced T cell plasticity enables immune-mediated tumour control. Nature 2026;651:201–210. doi:10.1038/s41586-025-09913-z",
         "cited": true
       }
     ]

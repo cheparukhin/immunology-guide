@@ -32,6 +32,7 @@ try {
     html, body { overflow: hidden !important; background: #0B1024 !important; }
     main { padding: 0 !important; margin: 0 !important; }
     .home-hero { padding: 0 !important; }
+    .home-hero__frame > * { --hh-max: 0.9265 !important; }   /* all 680 units of the plate's height in 630 px; the ground runs on at the sides */
     .home-hero__frame { height: 630px !important; border-radius: 0 !important; box-shadow: none !important; }
     .home-hero__text { left: 84px !important; width: 560px !important; }
     .home-hero__title { font-size: 100px !important; }   /* Jost is wide: larger, and the title runs into the scene */

@@ -4,6 +4,8 @@
   {"name": "weight", "actions": [{"click": "By weight"}], "wait": 1600},
   {"name": "place-tcells", "actions": [{"selector": ".cz-leg[data-group=\"tcell\"]:visible"}], "wait": 1000},
   {"name": "place-neutrophils", "actions": [{"selector": ".cz-leg[data-group=\"neutrophil\"]:visible"}], "wait": 1000},
+  {"name": "place-row-nodes", "actions": [{"selector": ".cz-leg[data-place=\"nodes\"]:visible"}], "wait": 1000},
+  {"name": "place-row-blood", "actions": [{"selector": ".cz-leg[data-place=\"blood\"]:visible"}], "wait": 1000},
   {"name": "type-tcells", "actions": [{"click": "By type"}, {"pause": 900}, {"selector": ".cz-leg[data-group=\"tcell\"]:visible"}], "wait": 1000},
   {"name": "type-plasma", "actions": [{"click": "By type"}, {"pause": 900}, {"selector": ".cz-leg[data-group=\"plasma\"]:visible"}], "wait": 1000},
   {"name": "weight-macrophages", "actions": [{"click": "By weight"}, {"pause": 900}, {"selector": ".cz-leg[data-group=\"macrophage\"]:visible"}], "wait": 1000},

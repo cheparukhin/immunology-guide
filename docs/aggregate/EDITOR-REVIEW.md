@@ -79,89 +79,71 @@ Audience: the supervisor clarified mid-review that the primary reader is a curio
 | Melanoma | Define at first use (Chapter 5) through the glossary link | inline re-definitions after Chapter 7 |
 | Spelling | US: "tumor" | "tumour" (allowed only in cited titles) |
 
-### B. Metaphor canon: confirmations and fixes
+### B. Metaphors
 
-> **Superseded (Oct 2026)** by the metaphor decisions in `docs/STYLE.md`.
-
-- **Confirmed, used consistently:** hand-in-glove (Ch 1), shop window (introduced in **Ch 2** with its break, deepened in Ch 4), evidence board, scout/courier, briefing room, search query, photocopy, two-factor authentication, brakes (with "no empty road" break), typo, fortified neighborhood, police pressure, guided missile, matchmaker/handcuffs, living drug.
-- **Accelerator means CD28 / signal 2 (Chapter 5).** Do not reuse "accelerator" for recognition (fix in Ch 8). Other uses are fine as named here:
-  - "Pressing the accelerator" (Interlude) is fine; it means pushing T cells with cytokines or bacteria.
-  - Oncogene gas pedals (Ch 6) are fine; Chapter 6 explicitly separates them from immune brakes.
-- **Key/lock (Chapter 3)** is allowed because of the chapter title. Chapter 3 already ties it back to Chapter 1's glove.
-- **Glyphs:** a silver cup means MHC only (see the figure notes).
+`docs/STYLE.md` (Metaphor decisions).
 
 ### C. Canonical numbers
 
-| Claim | Value | Owner | Must match |
-|---|---|---|---|
-| Immune cells in an adult | ~1.8 trillion, ~1.2 kg | Ch 1 | — |
-| Human protein-coding genes | just under 20,000 | Ch 1 | Ch 3, Ch 10 ✔ |
-| Possible TCRs | ~10^15 | Ch 3 | — |
-| **Personal TCR repertoire** | **at least 10^8 by direct count; ~10^10 by one model** | Ch 3 | PLAN §2 (currently 10^7–10^8; update it) |
-| Naive precursor frequency | roughly 1 in 100,000 (range 1 in 10^4 to 1 in 10^6); mouse example 1 in 200,000 | Ch 4 | Ch 3, Ch 9 ✔ |
-| Class I / class II peptide length | 8–10 aa / ~13–25 aa | Ch 4 | Ch 6 ✔, **Ch 11 ✗ (says 8–11)** |
-| HLA alleles | >45,000 (mid-2026) | Ch 4 | — |
-| Thymocytes that graduate | ~3% | Ch 5 | — |
-| CTLA-4 knockout mice | die by 3–4 weeks | Ch 5 | Ch 8 ✔ |
-| **Cancers caused by infection** | **~2.2 million a year (2018), about 13%, "roughly one in eight"** | Ch 6 | **Ch 11 ✗ ("more than one in ten")** |
-| TMB spread | typical types ~150-fold; individual tumors >1,000-fold | Ch 6 | — |
-| Mutations in MSI-high tumors | ~10× more | Ch 6 | Ch 8 ✔ |
-| Neoantigens actually recognized | ~1.6% of protein-changing mutations | Ch 6 | Ch 6 figure ✔ |
-| HLA loss of heterozygosity (LOH) in non-small-cell lung cancer | ~40% | Ch 7 | — |
-| US checkpoint eligibility / response (2023) | ~57% eligible / ~20% respond | Ch 8 | Interlude ✔, Ch 12 ✔ |
-| CheckMate 067 | 10-yr overall survival 19 / 37 / 43%; median 19.9 / 36.9 / 71.9 months | Ch 8 | Ch 12 ✔ |
-| Ipilimumab's first survival trials | 2010: 10.0 vs 6.4 months; 2011: 9.1 → 11.2 months | Ch 8 | Interlude ✔ (Ch 8 must name both) |
-| Fatal immune side effects | ~1 in 270 / 1 in 90 / 1 in 80 | Ch 8 | — |
-| CAR-T secondary T-cell cancers | 22 cases in >27,000 doses | Ch 10 | — |
-| Emily Whitehead | April 2012, age 6 | Ch 10 | Interlude ✔ |
-| Jimmy Carter | August 2015, age 90 | Ch 8 | Interlude (remove there) |
-| KEYNOTE-942 | HR 0.56 (about 44% lower risk), borderline | Ch 11 | Interlude ✔ |
-| INTerpath-001 | 1,137 pts; met primary endpoint in August 2026 (company-reported) | Ch 11 | Interlude ✔ |
-| NADINA | 1-yr event-free survival 84% vs 57% | Ch 12 | Interlude ✔ |
-| Relapsed melanomas on anti-PD-1 | 4 patients: 2 lost JAK1/2, 1 lost B2M | Ch 12 | Ch 7 ✔ |
+A number changes in its owner chapter first, with a source, and then wherever it is repeated.
+
+| Claim | Value | Owner |
+|---|---|---|
+| Immune cells in an adult | ~1.8 trillion, ~1.2 kg | Ch 1 |
+| Human protein-coding genes | just under 20,000 | Ch 1 |
+| Possible TCRs | ~10^15 | Ch 3 |
+| Personal TCR repertoire | at least 10^8 (sequencing-based estimate); ~10^10 by one model | Ch 3 |
+| Naive precursor frequency | roughly 1 in 100,000 (range 1 in 10^4 to 1 in 10^6); mouse example 1 in 200,000 | Ch 4 |
+| Class I / class II peptide length | 8–10 aa / ~13–25 aa | Ch 4 |
+| HLA alleles | >45,000 (mid-2026) | Ch 4 |
+| Thymocytes that survive selection | ~3% | Ch 5 |
+| CTLA-4 knockout mice | die by 3–4 weeks | Ch 5 |
+| Cancers caused by infection | ~2.2 million a year (2018), about 13%, "roughly one in eight" | Ch 6 |
+| TMB spread | typical types ~150-fold; individual tumors >1,000-fold | Ch 6 |
+| Mutations in MSI-high tumors | ~10× more | Ch 6 |
+| Neoantigens actually recognized | ~1.6% of protein-changing mutations | Ch 6 |
+| HLA loss of heterozygosity (LOH) in non-small-cell lung cancer | ~40% | Ch 7 |
+| US checkpoint eligibility / response (2023) | ~57% eligible / ~20% respond | Interlude |
+| CheckMate 067 | 10-yr overall survival 19 / 37 / 43%; median 19.9 / 36.9 / 71.9 months | Ch 8 |
+| Ipilimumab's first survival trials | 2010: 10.0 vs 6.4 months; 2011: 9.1 → 11.2 months | Ch 8 |
+| Fatal immune side effects | ~1 in 270 / 1 in 90 / 1 in 80 | Ch 8 |
+| CAR-T secondary T-cell cancers | 22 cases in >27,000 doses | Ch 10 |
+| Emily Whitehead | April 2012, age 6 | Ch 10 |
+| Jimmy Carter | August 2015, age 90 | Ch 8 |
+| KEYNOTE-942 | HR 0.56 (about 44% lower risk), borderline | Ch 11 |
+| INTerpath-001 | 1,137 pts; recurrence-free at two years 82% vs 70% on pembrolizumab alone (N Engl J Med 2026;395:2401); not yet approved | Ch 11 |
+| NADINA | 1-yr event-free survival 84% vs 57% | Ch 12 |
+| Relapsed melanomas on anti-PD-1 | 4 patients: 2 lost JAK1/2, 1 lost B2M | Ch 12 |
 
 ### D. Ownership of recurring topics and stories
 
-| Topic / story | Owner | Others shrink to |
+| Topic / story | Owner | Elsewhere |
 |---|---|---|
-| Shop window (MHC class I) | Ch 2 introduces it; Ch 4 owns the mechanism | Others: one-line recap |
-| Accelerators and brakes, CTLA-4 vs PD-1 biology | Ch 5 | Ch 8 "Brakes, briefly" is already right-sized ✔ |
-| Stem-like (TCF1) reserve and the LCMV burst | Ch 5 | Ch 8: one back-reference sentence; Ch 8 owns "clonal replacement and revival" |
-| Cancer-immunity cycle | Ch 7 | Ch 12: one-paragraph recap ✔ |
-| Jimmy Carter | Ch 8 | Interlude: remove |
-| Emily Whitehead, CRS and tocilizumab | Ch 10 | Interlude: one clause, with no CRS or tocilizumab detail |
-| IDO1/epacadostat | Ch 8 | Ch 7: one sentence ✔; Ch 12: one clause in main text, no deep-dive retelling |
+| Shop window (MHC class I) | Ch 2 introduces it; Ch 4 owns the mechanism | one-line recap |
+| Accelerators and brakes, CTLA-4 vs PD-1 biology | Ch 5 | Ch 8: a short recap |
+| Stem-like (TCF1) reserve and the LCMV burst | Ch 5 | Ch 8: one back-reference; it owns "clonal replacement and revival" |
+| Cancer-immunity cycle | Ch 7 | Ch 12: one-paragraph recap |
+| Jimmy Carter | Ch 8 | not told |
+| Emily Whitehead, CRS and tocilizumab | Ch 10 | Interlude: her story in brief, no CRS or tocilizumab detail |
+| IDO1/epacadostat | Ch 8 | Ch 7: one sentence; Ch 12: its lesson for trials, not the story again |
 | Mylotarg withdrawal and accelerated approval | Interlude | Ch 9: one clause |
-| Ott 2017 CD4 60% / CD8 16% | Ch 11 (main text) | Ch 6: one clause; Ch 11 deep dive: no repeat of the numbers |
-| Median survival and survival curves | Ch 8 | Interlude clinic box (keep, it is needed earlier); Ch 9: delete its parenthetical |
-| NADINA / S1801 | Ch 12 | Interlude: drop the numbers |
-| Personalized vaccine trials | Ch 11 | Interlude: drop the numbers |
-| Rosenberg's KRAS G12D patient | Ch 6 | — (told once ✔) |
-| Köhler & Milstein | Ch 9 | Interlude: brief ✔ |
-| Immunosurveillance history and the 1974 nude mice | Ch 7 | Interlude: brief, with its pointer ✔ |
-| Missing self / NK cells as backstop | Ch 2 | Ch 4 and Ch 7: one-liners ✔; Ch 12 adds the therapy status |
+| Ott 2017 CD4 60% / CD8 16% | Ch 11 (main text) | Ch 6: one clause |
+| Median survival and survival curves | Ch 8 | Interlude clinic box, where it is first needed |
+| NADINA / S1801 | Ch 12 | Interlude: one timeline entry, without the trial's name |
+| Personalized vaccine trials | Ch 11 | Interlude: the timeline's one string (FIGURE-AUDIT §7, point 2) |
+| Rosenberg's KRAS G12D patient | Ch 6 | not told |
+| Köhler & Milstein | Ch 9 | Interlude: brief |
+| Immunosurveillance history and the 1974 nude mice | Ch 7 | Interlude: brief, with a pointer |
+| Missing self / NK cells as backstop | Ch 2 | Ch 4 and Ch 7: one line; Ch 12: the therapy status |
 
-### E. Format conventions (for writers and the builder)
+### E. Format conventions
 
-- Block order at a chapter's end: **quiz, then takeaways**. Chapters 4 and 5 must swap.
-- Chapter links: writers may use plain "Chapter N" or markdown links. **The builder auto-links plain "Chapter N" and "the Interlude".** No writer action needed.
-- Quiz rationales: the builder normalizes the separator (". No:", " — ", ". —"). No writer action needed.
+- At a chapter's end the quiz comes first, then the takeaways.
+- Plain "Chapter N" and "the Interlude" are linked by the build; markdown links work too.
 
-### F. Glossary harmonization (for whoever assembles `glossary.json`)
+### F. Glossary
 
-Use the owner chapter's definition. Specific conflicts to resolve:
-- **`cold-tumor`**: Ch 7 means desert only; Ch 8 means desert *or* excluded. Canonical text: *"Cold tumor: informal term for a tumor with few or no T cells inside. Strictly a 'desert', though often also used for 'excluded' tumors whose T cells are stuck at the edges."*
-- **`msi-high`**: canonical head is *"Mismatch-repair deficient (MSI-high)"*, using Ch 6's definition plus "Also abbreviated dMMR."
-- **`checkpoint`**: Ch 11 defines this id as "Checkpoint inhibitor". Point that text at `checkpoint-inhibitor` instead (Ch 11 edit #6).
-- **`mhc-class-i`**: Ch 12's "The molecule every cell uses" is wrong. Use Ch 4's "nearly every cell with a nucleus".
-- **`b2m`**: *"Beta-2-microglobulin (B2M)"*.
-- **`neoantigen`**: use Ch 4's definition (it carries the typo metaphor).
-
-### G. PLAN updates (for the supervisor)
-
-- In PLAN §2, change the TCR "library of ~10^7–10^8" to "at least 10^8 different receptors (direct count), perhaps ~10^10".
-- Note that the shop window is introduced in Ch 2, because NK cells need it.
-- Record the audience clarification in §1, so that patient-facing material stays brief.
+`content/glossary.md` holds the canonical definitions.
 
 ---
 

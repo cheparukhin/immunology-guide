@@ -1,6 +1,6 @@
 # `shared/unit-grid.js`: unit grids ("out of 100")
 
-One small mark per unit (a cell, a person, a mutation, a T-cell candidate) in a grid, with tweenable states. FIGURE-AUDIT §4.18: show attrition *in the scene*, then show the endpoint as a unit grid. Users: ch01-census, ch05-thymus, ch06-typo-to-target (100-bead scoreboard), ch08-tail, ch11-hpv, ch11-four-fixes. Owner: **P3**. Works on light and dark stages (colors are CSS custom properties; see [`chart.md`](chart.md) §0 for the `C` tokens).
+One small mark per unit (a cell, a person, a mutation, a T-cell candidate) in a grid, with tweenable states. FIGURE-AUDIT §4.18: show attrition *in the scene*, then show the endpoint as a unit grid. User: ch11-hpv (ch08-tail draws its hundred people itself, one path each); illustrated figures count with the kit's `tally`. Works on light and dark stages (colors are CSS custom properties; see [`chart.md`](chart.md) §0 for the `C` tokens).
 
 ```js
 import { unitGrid } from './shared/unit-grid.js';
@@ -67,8 +67,8 @@ Every state is a set of opacities on stacked shapes, so any change is an ordinar
 ## Shapes
 * `square`: rounded square (default).
 * `circle`: dot.
-* `person`: head + shoulders pictogram, sized to the cell (people in a trial, ch08-tail / ch11-hpv).
-* `bead`: a dot with a soft highlight, like the peptide beads in the art library (ch06-typo scoreboard).
+* `person`: head + shoulders pictogram, sized to the cell (people in a trial, ch11-hpv).
+* `bead`: a dot with a soft highlight, like the peptide beads in the art library.
 
 ## Example: "about 2 in 100 mutations are recognized"
 

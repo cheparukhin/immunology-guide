@@ -42,25 +42,25 @@ goal: After using this, the reader understands that an antibody's grip lives in 
 kind: explorer
 stage: focus
 spec: |
-  Drawn in Focus on the kit (FIGURE-AUDIT §2.I with ch03-antibody, which owns what the Fc recruits; §4 rules 4, 9, 10, 17, 19, 22). Stage tags "Illustrative" and "Not to scale". One idea: the binding site is six short loops at each arm's end, so everything else is a frame that engineers could swap for human parts without losing the target; fewer mouse parts leave fewer surfaces for the patient's antibodies, never none; the name records the stage.
+  Stage tags "Illustrative" and "Not to scale". One idea: the binding site is six short loops at each arm's end, so everything else is a frame that engineers could swap for human parts without losing the target; fewer mouse parts leave fewer surfaces for the patient's antibodies, never none; the name records the stage. What the Fc recruits belongs to ch03-antibody.
 
-  THE DRUG: one drug IgG at full domain size (12 domains: VH and CH1 beside VL and CL on each arm, CH2 and CH3 pairs in the Fc; each heavy chain's own hinge strand, joined by disulfide bonds), ink outline and the kit's drug sign, a dark hinge (rule 9), upright as a Y. The end of its right arm sits on the target, a circle-headed protein on a stalk from the cancer cell's membrane above; it never moves. Mouse parts take the mouse tone plus a hatch, human parts the antibody's sand. Six short loops (three per chain) on each arm's end form the binding site; on the bound end four lie under the target's head and two beside it.
+  THE DRUG: one drug IgG at full domain size (12 domains: VH and CH1 beside VL and CL on each arm, CH2 and CH3 pairs in the Fc), ink outline, upright as a Y. Each heavy chain has its own hinge strand, the two joined by disulfide bonds and dark at every stop: the guide's sign for a drug antibody. The end of its right arm holds the target, a lilac protein with a rounded head that hangs on a stalk from the cancer cell's membrane at the upper right; it never moves. Mouse domains are slate blue and hatched, mouse loops a darker slate; human parts are ochre (light chains paler), human loops orange. Six short loops (three per chain) on each arm's end form the binding site, a cradle for the target's head.
 
-  THE PATIENT'S ANTIBODIES: natural antibodies (umber outline, no knot), the same molecule at the same scale, pale, each binding a mouse part with the loops of one arm: five at mouse (both arms, the hinge region, the stem), two at chimeric (the variable regions), one at humanized (the free arm's mouse loops), one paler at fully human (its loops are a shape new to the body). Never on the bound arm's end (an antibody there would block binding). An antibody whose footing turns human backs out along its arm.
+  THE PATIENT'S ANTIBODIES: the same molecule at the same scale, pale, with a soft outline and a light hinge, each binding a part of the drug with the loops of one arm: five at mouse (the free arm's tip and side, both sides of the stem and its end), two at chimeric (the free arm's tip and side, its variable regions), one at humanized (the free arm's mouse loops), one paler at fully human (the free arm's loops, a shape new to the body). Never on the bound arm's end (an antibody there would block binding). An antibody whose footing turns human backs out along its arm.
 
-  LOUPE: on the bound end, the six loops round the target's head, the same in the first three stops; at fully human a new antibody's own loops, a different set, in the antibody's ochre.
+  LOUPE: on the bound end (a dashed ring), the six loops round the target's head, the same in the first three stops; at humanized, five short slate bars at the loops' roots are the mouse amino acids kept in the framework; at fully human a new antibody's own loops, a different set, in orange.
 
-  ON THE STAGE: what is still mouse (over the cleft) and what is human (beside the stem); "Anti-drug antibodies, the patient's own: they bind mouse protein and clear the drug"; in the loupe "Six mouse loops form the binding site", "Target" and, at humanized, "A few mouse amino acids hold the loops in shape"; from the first change, "Example of this kind" over the drug's name (ibritum·o·mab, ritu·xi·mab, trastu·zu·mab, daratum·u·mab; the source letters heavy and underlined) and two word meters: "Binding to the target" Strong at every stop, "Typical immune reaction to this kind" High · Medium · Low · Low; "Illustrative, not measured".
+  ON THE STAGE: what is still mouse ("Mouse protein", then "Still mouse") and what is human ("Human protein"), each with its share; "Anti-drug antibodies, the patient's own: they bind mouse protein and clear the drug", then what the last one binds; at the loupe "Six mouse loops form the binding site" (at fully human "Six human loops, selected to fit the target"), "Target" and, at humanized, "A few mouse amino acids hold the loops in shape"; "Example of this kind" over the drug's name (ibritum·o·mab, ritu·xi·mab, trastu·zu·mab, daratum·u·mab; the source letters heavy and underlined) and two word meters: "Binding to the target" Strong at every stop, "Typical immune reaction to this kind" High · Medium · Low · Low; "Illustrative, not measured". The name and the meters appear at the first change on desktop and stand from the start on tablet and phone.
 
-  CONTROLS: a four-stop slider, also four buttons: Mouse 1986 · Chimeric 1994 (a fragment) · Humanized 1997 · Fully human 2002. Notes: "Year of the first US approval of this kind of antibody, for any disease. The example drugs bind different targets; the reaction is typical of the kind." and the source letters (-o- mouse, -xi- chimeric, -zu- humanized, -u- human), with "Names chosen since 2017 drop these letters". A change recolours the domains in place, stem first, arm ends last (about 0.8 s). Hover, tap or keyboard names each part.
-  LAYOUTS: desktop, the drug left of centre and the loupe at the upper right, set in the cell above the bound end, the name bottom left and the meters bottom right; tablet and phone, the same loupe in the cell beside the bound end, the name and meters below.
+  CONTROLS: a four-stop slider, also four buttons: Mouse 1986 · Chimeric 1994 (a fragment) · Humanized 1997 · Fully human 2002. Notes: "Year of the first US approval of this kind of antibody, for any disease. The example drugs bind different targets; the reaction is typical of the kind." and the source letters (-o- mouse, -xi- chimeric, -zu- humanized, -u- human), with "Names chosen since 2017 drop these letters". A change recolours the domains in place, stem first, arm ends last. Hover, tap or keyboard names each part.
+  LAYOUTS: desktop, the drug near the middle, the loupe on open ground to its right, below the cell, the name bottom left and the meters bottom right; tablet, the loupe beside the bound arm, below the cell; phone, the loupe at the top, left of the cell; on both, the name and the meters below the drawing.
   REDUCED MOTION: each stop lands at once.
 steps:
   1. Mouse (-o-, as in ibritumomab): every part is mouse protein. The tip binds the target well, but within weeks anti-drug antibodies bind all over the molecule.
   2. Chimeric (-xi-, as in rituximab): human constant regions replace the mouse's, leaving mouse protein only in the variable regions at the arm tips. Binding to the target is unchanged, and fewer anti-drug antibodies attach.
   3. Humanized (-zu-, as in trastuzumab): only the six loops at each arm's end (one set is magnified), plus a few supporting amino acids beside them, are still mouse. The supports keep the loops in shape, so binding holds.
   4. Fully human (-u-, as in daratumumab): a new antibody picked from human antibody genes, so it contains no mouse protein. Now and then an anti-drug antibody still attaches at the tips, whose shape is new to the body.
-alt: A Y-shaped drug antibody binds a target on a cancer cell with the end of one arm; a magnifier shows the six short loops (CDRs) there that form the binding site. A slider replaces mouse-derived parts (blue-grey, hatched) with human parts (ochre) in four stages: mouse, chimeric, humanized and fully human. Binding stays strong, the patient's own antibodies, which bind only mouse parts, fall from five to one, and the example drug's name changes from ibritumomab to rituximab, trastuzumab and daratumumab.
+alt: A Y-shaped drug antibody holds a target on a cancer cell with the end of one arm; a magnifier shows the six short loops (CDRs) there that form the binding site. A slider replaces mouse-derived parts (slate blue, hatched) with human parts (ochre) in four stages: mouse, chimeric, humanized and fully human, with ibritumomab, rituximab, trastuzumab and daratumumab as the example drugs. Binding stays strong, while the patient's own antibodies attached to the drug fall from five to two and then to one. At first they bind mouse parts all over the molecule; the one left on the fully human antibody binds an arm tip, whose shape is new to the body.
 :::
 
 :::deep-dive Reading a -mab's name, and why new antibodies no longer end in -mab
@@ -75,7 +75,7 @@ Antibody drugs get their generic names (International Nonproprietary Names) from
 - **-mig**: a bispecific or multispecific antibody of any shape.
 - **-ment**: a single-target fragment, such as Fab arms without a full Fc region.
 
-The changes are not retroactive. Drugs named earlier keep their names, so most antibodies approved in 2025 and 2026, such as the myeloma engager linvoseltamab, still end in *-mab*; the first drugs with the new endings were approved in 2025, in China.[^4][^1] Tebentafusp ends in yet another stem, *-fusp*, for engineered fusion proteins;[^4] its targeting end is not an antibody at all.
+The changes are not retroactive. Drugs named earlier keep their names, so most antibodies approved in 2025 and 2026, such as the myeloma engager linvoseltamab, still end in *-mab*;[^4][^1] the first drug with one of the new endings, narlumosbart (for a bone tumor), was approved in China in 2023.[^37] Tebentafusp ends in yet another stem, *-fusp*, for engineered fusion proteins;[^4] its targeting end is not an antibody at all.
 :::
 
 ## Three jobs for a naked antibody
@@ -88,7 +88,7 @@ Cells decide whether to divide partly in response to outside signals, which they
 
 A related antibody, cetuximab (Erbitux), blocks {{egfr|EGFR}} (epidermal growth factor receptor), a receptor of the same family as HER2. An activated EGFR passes its signal inward along a chain of relay proteins. One of the first in the chain is {{kras|KRAS}}. In about 40% of colorectal cancers, a {{mutation|mutation}} locks KRAS in its active state, so it signals continuously whatever happens at the receptor.[^7] (Real cells have several parallel chains; this is the simplest version.)
 
-In a 2008 analysis of a cetuximab trial, patients whose tumors had normal KRAS lived about twice as long with the drug as with supportive care alone (median 9.5 vs 4.8 months). Patients with mutant KRAS gained nothing.[^7] Colorectal tumors are now tested for mutations in KRAS and its close relatives (the RAS family) before these antibodies are considered.
+In a 2008 analysis of a cetuximab trial, patients whose tumors had normal KRAS lived about twice as long with the drug as with supportive care alone (median 9.5 vs 4.8 months). Patients with mutant KRAS gained nothing.[^7] Colorectal tumors are now tested for mutations in KRAS and its close relatives (the RAS family) before these antibodies are considered. One KRAS mutation, G12C, found in about 3–4% of metastatic colorectal cancers, is an exception, because there are drugs that block the mutant protein itself.[^40] In colorectal tumors, signals from EGFR soon overcome that block, so the drugs are given with an antibody against EGFR; the FDA first approved such a pair in 2024.[^41][^17]
 
 **Blocking a signal helps only if the cancer still depends on that signal at that point in the chain.**
 
@@ -99,17 +99,18 @@ kind: explorer
 stage: focus
 spec: |
   One route, from the cell surface to the nucleus, in four states (2 × 2): cetuximab off/on × KRAS normal/mutant. Molecular scale, tagged "Illustrative" and "Not to scale"; the note "Simplified: real cells have several parallel chains" stays on the stage in every state.
-  SCENE. A cancer cell's membrane across the stage, outside above. Two EGFR receptors (FIGURE-AUDIT §4 rule 4: the guide's only bespoke receptor), each an outer part with a cup for the growth factor (between domains I and III), one helix through the membrane and a kinase inside. With a growth factor (a small protein such as EGF or TGF-α, often made by the tumor; its own token, not a cytokine dot) in each cup, the two receptors pair and their kinases switch each other on. KRAS hangs from the membrane's inner face by its lipid anchor (the adaptors between it and the receptor are not drawn), no larger than one kinase lobe: a body and a lever, folded down against the body when off, swung up when on. The lever stands for KRAS's switch regions. Two relay proteins (in reality RAF, MEK and ERK; named "further links in the chain", never "two") carry the signal through a nuclear pore to a gene. Each link of the route is a viridian arrow when the signal passes and a hairline when it does not; each part of the route (the receptors' kinases, KRAS, the relays) is deep while it signals and pale while silent, and the "+" chip at the gene is filled (on) or a dashed ring (off).
+  SCENE. A cancer cell's membrane across the stage, outside above, the edge of the nucleus at the bottom (lower right on desktop). Two EGFR receptors in plum, each with four outer domains (I and III hold the growth factor between them; II, a paler rod, carries the arm that pairs; IV is the stalk), one helix through the membrane and a two-lobed kinase inside. With a growth factor (a small protein such as EGF or TGF-α, often made by the tumor; teal, its own shape, not a cytokine's) bound, each receptor stands upright, the two pair by their second domains and their kinases touch and switch each other on; without one, each folds down on itself. A few unbound growth factors drift outside in every state. KRAS hangs from the membrane's inner face by its lipid anchor (the adaptors between it and the receptor are not drawn), drawn slightly over its neighbours' scale because it is the figure's subject: a body and a lever, shut against the body when off, swung out when on. The lever stands for KRAS's switch regions. Two relay proteins (in reality RAF, MEK and ERK; named "further links in the chain", never "two") carry the signal through a nuclear pore to a gene, a dark stretch of a DNA helix. Each link of the route is a viridian arrow when the signal passes and a thin grey one when it does not; each part of the route (the receptors' kinases, KRAS, the relays) is deep while it signals and pale while silent, and the "+" chip at the gene is filled (on) or a dashed ring (off).
   CONTROLS. Toggle "Add cetuximab" (off at load). Segmented "Tumor's KRAS: Normal | Mutant" appears once the drug has been switched on, with the prompt "Now try a tumor whose KRAS is mutated." (gone after KRAS is changed). The caption follows the state.
-  STATES. a) Normal, no drug: growth factors bound, receptors paired, every link lit: "Signal to divide". b) Normal + cetuximab: cetuximab, a chimeric IgG1 (mouse variable domains hatched, the drug knot on its hinge, its ordinary Fc pointing away and unlabelled), covers each cup; the growth factors wait outside behind a carmine ⊣ ("Blocked"), the receptors stand apart, KRAS's lever folds and every link is a hairline: "No signal to divide". c) Mutant, no drug: as a, the receptor end at full strength (it still signals; the mutation makes it redundant, not absent), but a segment of KRAS's own hinge is vermilion: the mutation, one changed amino acid (most often at codon 12 or 13), which props the lever out: "stuck on". d) Mutant + cetuximab: the receptors are blocked and silent, yet the signal starts at KRAS and reaches the gene.
+  STATES. a) Normal, no drug: growth factors bound, receptors paired, every link lit: "Signal to divide". b) Normal + cetuximab: one cetuximab per receptor, a chimeric IgG1 (mouse variable domains slate and hatched, the drug's dark hinge, its ordinary Fc pointing away and unlabelled), covers domain III with one arm tip; the growth factors wait outside behind a carmine ⊣ ("Blocked"), the receptors stand folded and apart, KRAS's lever shuts and every link is grey: "No signal to divide". c) Mutant, no drug: as a, the receptor end at full strength (it still signals; the mutation makes it redundant, not absent), but a vermilion residue is lodged in KRAS's hinge: the mutation, one changed amino acid (most often at codon 12 or 13), which keeps the lever from shutting: "stuck on". d) Mutant + cetuximab: the receptors are blocked and silent, yet the signal starts at KRAS and reaches the gene.
   This figure shows blocking only. Flagging belongs to ch03-antibody; cetuximab's Fc is ordinary and may also recruit NK cells. No numbers on the stage (the 40% and 9.5 vs 4.8 months stay in the text). No HER2.
   Hover, tap or keyboard names each part: growth factor, EGFR, its kinases, KRAS and its mutation, relay proteins, the gene, cetuximab and its mouse-derived tips. Captions are the steps below, one per state: a, b, c, d.
+  LAYOUTS: desktop, the route runs left to right under the membrane; tablet and phone, from KRAS it turns down at the right to the nucleus.
 steps:
   1. A growth factor binds EGFR, and a signal runs down the chain of relay proteins inside the cell. The cell gets the signal to divide.
   2. Cetuximab covers the site where the growth factor would bind. The growth factor cannot bind, so the receptors stay silent: no signal to divide.
   3. This tumor’s KRAS is mutated and stuck on. It sends the divide signal nonstop, whatever happens at the receptor.
   4. Cetuximab still blocks the receptor, but it no longer matters: the signal starts below the blockade. That is why colorectal tumors are tested for RAS mutations before this drug is used.
-alt: A cancer cell's membrane with two EGFR receptors, and inside the cell a chain that runs from KRAS, anchored to the membrane, through a chain of relay proteins to a gene in the nucleus. With a growth factor bound to each receptor, the receptors pair and the signal runs down the chain to the gene: signal to divide. Cetuximab covers the site where the growth factor binds, the receptors stay apart and the whole chain falls silent. In a tumor with mutant KRAS, KRAS is stuck on: the signal starts at KRAS and reaches the gene whether or not cetuximab blocks the receptors.
+alt: A cancer cell's membrane with two EGFR receptors, and inside the cell a chain that runs from KRAS, anchored to the membrane, through relay proteins to a gene in the nucleus. With a growth factor bound to each receptor, the receptors stand upright and pair, and the signal runs down the chain to the gene: signal to divide. Cetuximab covers the site where the growth factor binds, so each receptor folds down, apart from the other, and the whole chain falls silent. In a tumor with mutant KRAS, one changed amino acid keeps KRAS stuck on: the signal reaches the gene whether or not cetuximab blocks the receptors. When they are blocked, it starts at KRAS.
 :::
 
 ### Mark: coating a cell for attack
@@ -133,7 +134,7 @@ HER2 is an unusual receptor: no {{ligand|ligand}} (signal molecule) is known to 
 
 In 2000, Jeffrey Ravetch's lab tested trastuzumab and rituximab in mice lacking the activating Fc receptors that immune cells use to bind antibody Fc regions. In these mice, the drugs could no longer stop tumor growth. Antibodies engineered so their Fc regions could not bind those receptors failed as well, even in mice with intact Fc receptors. Mice lacking an *inhibitory* Fc receptor, which normally damps the response, showed stronger antibody-driven killing.[^12] In mice, at least, recruiting immune cells through the Fc region was a dominant part of how these antibodies worked.
 
-In patients the answer is probably "both, in proportions that vary by drug, tumor and person." The practical result was **Fc engineering**: altering the Fc region on purpose. Antibodies meant to recruit immune cells can be given Fc regions that bind activating Fc receptors with higher {{affinity|affinity}}. Antibodies that bind T cells, such as many checkpoint inhibitors and most T-cell engagers, could mark those T cells for destruction, so they get silenced Fc regions that barely bind Fc receptors;[^33][^18] others, like trastuzumab and cetuximab, keep ordinary ones.
+In patients the answer is probably "both, in proportions that vary by drug, tumor and person." The practical result was **Fc engineering**: altering the Fc region on purpose. Antibodies meant to recruit immune cells can be given Fc regions that bind activating Fc receptors with higher {{affinity|affinity}}. Antibodies that bind T cells, such as PD-1 blockers and T-cell engagers, could mark those T cells for destruction.[^33] Most PD-1 blockers therefore use IgG4, a natural antibody subclass whose Fc region binds most Fc receptors only weakly ([Chapter 8](08-checkpoints.html)),[^42] and most T-cell engagers get silenced Fc regions that barely bind them.[^18] Trastuzumab and cetuximab keep ordinary ones.
 :::
 
 ## Armed antibodies: antibody–drug conjugates
@@ -166,45 +167,48 @@ goal: After using this, the reader understands how an antibody–drug conjugate 
 kind: stepper
 stage: focus
 spec: |
-  A 5-STEP STEPPER (ctx.ui.stepper, guided then free), on the Focus plate. Steps 1–4 run with T-DXd only,
-  in one fixed cut-away of one HER2-rich cancer cell: its membrane a dome across the stage, its inside
-  pale, its nucleus to the right; a small whole cell top left is the same cell from outside, and it is
-  the one that dies. Step 5 is a patch of seven cells and only then reveals one extra control (a
-  T-DXd / T-DM1 switch, with Play). Stage tags: "Not to scale" and "Illustrative".
+  A 5-STEP STEPPER (ctx.ui.stepper, guided then free). Steps 1–4 run with T-DXd only, in a window on
+  the edge of one HER2-rich cancer cell. The whole cell stands beside the window (above it on tablet and
+  phone), a dashed ring marking the magnified edge; it is the one that dies. The view goes down once with
+  the drug, from the surface to the inside, where the edge of the nucleus stands in the corner. Step 5 is
+  a patch of seven cells and only then reveals one extra control (a T-DXd / T-DM1 switch, with Play).
+  Stage tags: "Not to scale" and "Illustrative".
 
-  THE ADC: the kit's drug IgG (sand, ink outline, the ink knot on its hinge) carrying payloads drawn as
-  the kit's warhead hexagons on short grey linkers. Never stars and no radiation symbols. T-DXd: 8
-  hexagons in a collar round the hinge (the interchain cysteines), on short linkers with a small
-  cleavable joint; key "≈8". T-DM1: 4 hexagons scattered over the constant domains on plain linkers
-  (key "≈3.5 payloads on average"). Never at the binding tips. Note under the caption: "A payload
-  molecule is a few hundred times lighter than the antibody."
+  THE ADC: the kit's drug IgG (ochre, ink outline, dark hinge, orange binding loops) carrying payloads
+  drawn as dark hexagons on thin slate linkers. Never stars and no radiation symbols. T-DXd: 8 hexagons,
+  four on either side, fanning out from the hinge (the interchain cysteines), each linker with a small
+  pale joint where it can be cut; key "≈8 payloads". T-DM1: 4 hexagons scattered over the constant domains
+  on plain linkers (key "≈3.5 payloads on average"). Never at the binding tips. Note under the caption at
+  every step: "A payload molecule is a few hundred times lighter than the antibody."
 
-  TARGET: HER2 is the kit's antigen() on a stalk with a DIAMOND head (FIGURE-AUDIT §4.4). One arm tip
-  caps a diamond head, Fc pointing away.
+  TARGET: HER2 is two lilac lobes on a stalk, with a small deeper knob on the lobe nearer the membrane,
+  where the drug binds; a simpler two-lobed pin at cell scale. One arm tip caps the knob, Fc pointing away.
 
-  1 "Bind": the ADC arrives and caps one HER2 head; its payload is still tied on.
+  1 "Bind": the ADC binds one HER2 with one arm tip; its payload is still tied on. On wide stages another
+    ADC, pale and unbound, drifts above; on tablet and phone the waiting lysosome is already in view.
   2 "Swallow": HER2 and the ADC, as one group, sit in an endosome, a closed ring of the cell's own
-    membrane; on wide stages a second pair sits in an open pocket (the membrane folding in); a lysosome
-    waits.
-  3 "Release": the lysosome merges in; proteases cut the linkers; the antibody pales; eight hexagons lie
-    loose, two already in the cytoplasm.
+    membrane; on wide stages an empty HER2 sits in an open pocket (the membrane folding in); a lysosome
+    waits, its proteases (notched plum shapes) inside.
+  3 "Release": the lysosome has opened into the endosome; proteases cut the linkers, whose stubs stay on
+    the antibody; eight hexagons lie loose, one passing through the wall, two already in the cytoplasm.
   4 "Kill": the hexagons reach the nucleus; the DNA is broken at three gaps, a hexagon wedged in a
     topoisomerase I clamp at each (the payload jams the enzyme; it is never drawn as a cutter); the
-    small cell turns apoptotic (shrink, blebs, condensed nucleus). Nothing explodes or flashes.
+    antibody lies in three pale pieces in the lysosome; the whole cell turns apoptotic (pale, shrunken,
+    blebs, nucleus in pieces). Nothing explodes or flashes.
 
-  STEP 5 "Neighbors": 7 cancer cells. 3 HER2-rich (six diamonds), 2 HER2-low (two), one with no HER2
-  among the rich cells, and one with no HER2 two cell-widths from any loaded cell. Living cells are
-  deep, dead ones pale and shrunken, their HER2 kept. A loupe at the membrane between a HER2-rich cell
-  and its no-HER2 neighbor shows what the freed payload does there.
+  STEP 5 "Neighbors": 7 cancer cells. 3 HER2-rich (six HER2 each), 2 HER2-low (two each), one with no
+  HER2 among the rich cells, and one with no HER2 two cell-widths from any loaded cell. Living cells are
+  deep, dead ones pale and shrunken, their HER2 kept. A loupe at the membranes between a HER2-rich cell
+  and its no-HER2 neighbor shows what the freed payload does there. The drug and its key stand top left.
   - T-DXd: bare hexagons in every cell of the cluster (four or five per rich cell, more than T-DM1
-    leaves there; fewer in the low ones; two in the no-HER2 neighbor), crossing membranes between them
+    leaves there; two in each low cell and in the no-HER2 neighbor), crossing membranes between them
     and thinning out short of the far cell. The rich and low cells die, and so does the no-HER2
     neighbor; the far cell survives.
   - T-DM1: each hexagon keeps a stub of linker and the antibody's lysine (an ochre bead, the charge),
     scattered through the cytoplasm of the cell that took it in, never touching a membrane: two or three
     per rich cell, one per low cell, none outside. Only the rich cells die; the low cells survive (too
     little drug gets in), and both no-HER2 cells survive.
-  Note under the caption at step 5: "Not shown: payload that leaks into the blood or is taken up by
+  A second note under the caption at step 5: "Not shown: payload that leaks into the blood or is taken up by
   healthy organs, the main source of side effects such as lung inflammation."
 
   REDUCED MOTION: each step lands on its end state.
@@ -216,7 +220,7 @@ steps:
   3. The endosome fuses with a lysosome. Proteases there cleave the linker and release the payload.
   4. The released payload reaches the nucleus and jams an enzyme that cuts and reseals DNA, so breaks build up. The cell dies.
   5. T-DXd's payload crosses membranes, so some escapes into nearby cells and kills them too, even cancer cells with no HER2; a cell out of reach survives. This is the bystander effect. Switch to T-DM1: its linker cannot be cut, so the payload comes free only when proteases digest the antibody, and it keeps its linker and one amino acid, which is charged and traps it inside the first cell.
-alt: A step-by-step figure of an antibody–drug conjugate. An antibody carrying eight small payload hexagons on linkers binds HER2 on a cancer cell, is taken inside in an endosome, and reaches a lysosome, where proteases cut the linkers; the freed payload reaches the nucleus and jams an enzyme that cuts and reseals DNA, so breaks build up and the cell dies. In a patch of cells with much, little and no HER2, trastuzumab deruxtecan's payload crosses membranes into nearby cells and kills a cell with no HER2 beside HER2-rich ones, while a cell with no HER2 two cell-widths away survives; with trastuzumab emtansine the payload stays in the cell that took it in, and only the HER2-rich cells die.
+alt: A step-by-step figure of an antibody–drug conjugate, set in a magnified view of a cancer cell's edge beside the whole cell. An antibody carrying eight small payload hexagons on linkers binds HER2 with one arm and is taken inside in an endosome, which fuses with a lysosome, where proteases cut the linkers; the freed payload reaches the nucleus and jams an enzyme that cuts and reseals DNA, so breaks build up and the cell dies. The last step shows seven cancer cells with much, little or no HER2. Trastuzumab deruxtecan's payload crosses membranes and kills all six cells of the cluster, including one with no HER2, while a cell with no HER2 two cell-widths away survives; with trastuzumab emtansine the payload stays in the cell that took it in, and only the three HER2-rich cells die.
 :::
 
 :::deep-dive ADC design: linkers, payload counts and the bystander trade-off
@@ -233,7 +237,7 @@ alt: A step-by-step figure of an antibody–drug conjugate. An antibody carrying
 
 A {{t-cell|T cell}} reacts only if its {{tcr|T-cell receptor}} (TCR) matches a {{peptide|peptide}} displayed on another cell's {{mhc-class-i|MHC class I}} molecules, the "shop window" of [Chapter 4](04-presentation.html). Each T cell carries one receptor specificity, and for any given target only about one T cell in 10,000 to a million matches, usually toward the rare end. Tumors can also hide by losing class I ([Chapter 7](07-escape.html)).
 
-A {{bispecific-antibody|bispecific antibody}} has two different binding sites. In a {{t-cell-engager|T-cell engager}}, one site binds a protein on the cancer cell's surface. The other binds {{cd3|CD3}}, the set of signaling chains attached to the T-cell receptor on *every* T cell, whatever its receptor specificity.[^18] The drug physically bridges the T cell to the cancer cell; the T cell forms an {{immunological-synapse|immunological synapse}}, the tight contact of [Chapter 5](05-t-cells.html), and releases perforin and granzymes into it. Engagers bind and dissociate like any antibody rather than locking the cells together, so after one kill the T cell can detach and move to the next; in the lab, single T cells bridged this way killed several target cells in a row.[^34]
+A {{bispecific-antibody|bispecific antibody}} has two different binding sites. In a {{t-cell-engager|T-cell engager}}, one site binds a protein on the cancer cell's surface. The other binds {{cd3|CD3}}, the set of signaling chains attached to the T-cell receptor on *every* T cell, whatever its receptor specificity.[^18] The drug physically bridges the T cell to the cancer cell. Engagers bound only to a T cell barely activate it, but the many held on a cancer cell's surface gather T-cell receptors at the point of contact and trigger them, much as a matching peptide on class I does.[^38] In cell culture, two engagers did not detectably activate T cells, even at high concentrations, unless cells carrying their target were present.[^39] The activated T cell forms an {{immunological-synapse|immunological synapse}}, the tight contact of [Chapter 5](05-t-cells.html), and releases perforin and granzymes into it. Engagers bind and dissociate like any antibody rather than locking the cells together, so after one kill the T cell can detach and move to the next; in the lab, single T cells bridged this way killed several target cells in a row.[^34]
 
 The two-factor authentication of Chapter 4 does not stand in the way. That check governs a naive T cell's *first* activation in a lymph node. Engagers mostly recruit antigen-experienced T cells, already activated by past infections, and these can kill without the second signal.[^19]
 
@@ -249,14 +253,14 @@ The first T-cell engager approved in the US, blinatumomab (Blincyto), arrived in
 
 Next came engagers that target CD20 on B-cell lymphomas, and engagers for myeloma.[^17] Teclistamab (Tecvayli) links {{bcma|BCMA}}, a protein on myeloma cells and healthy plasma cells, to CD3. In patients who had run out of the main drug classes, 63% responded.[^21] It then moved to earlier treatment: in myeloma that had come back after one to three treatments, teclistamab plus daratumumab (Darzalex), a naked antibody that binds CD38 and marks myeloma cells for immune attack, kept an estimated 83% of patients alive without cancer growth at three years, versus 30% on a standard combination. The cost was mainly infections: 7.1% of patients died of complications during treatment, versus 5.9% on the standard combination.[^22] Even so, more patients were alive overall with the combination, and the FDA approved it in March 2026.[^17]
 
-Solid tumors were harder than these {{blood-cancer|blood cancers}}: few surface proteins sit on cancer cells but not on vital healthy tissue, and T cells must physically get into the tumor. The first US engager for a solid tumor, approved in 2022, was tebentafusp, a TCR-based engager (described below) that recognizes a peptide displayed on class I rather than a surface protein. The first for a more common cancer came in small-cell lung cancer, a fast-growing type with few options after first-line chemotherapy (the first treatment given) fails. These tumors often display very little class I,[^23] which hides them from ordinary T cells but not from an antibody-based engager. Tarlatamab (Imdelltra) links {{dll3|DLL3}} to CD3; DLL3 is a protein these tumors commonly carry on their surface but healthy adult tissues largely lack.[^35] In a randomized trial tarlatamab extended median survival from 8.3 to 13.6 months compared with chemotherapy, with fewer severe side effects (54% vs 80% of patients), though cytokine release still needs monitoring after the first doses.[^24] It won accelerated approval in 2024 and full approval in November 2025.[^17] In September 2026 its maker announced, without yet publishing numbers, that adding tarlatamab to a checkpoint inhibitor given as maintenance (continuing treatment once first-line chemotherapy is over) also lengthened survival in a phase 3 trial.[^25]
+Solid tumors were harder than these {{blood-cancer|blood cancers}}: few surface proteins sit on cancer cells but not on vital healthy tissue, and T cells must physically get into the tumor. The first US engager for a solid tumor, approved in 2022, was tebentafusp, a TCR-based engager (described below) that recognizes a peptide displayed on class I rather than a surface protein. The first for a more common cancer came in small-cell lung cancer, a fast-growing type with few options after first-line chemotherapy (the first treatment given) fails. These tumors often display very little class I,[^23] which hides them from ordinary T cells but not from an antibody-based engager. Tarlatamab (Imdelltra) links {{dll3|DLL3}} to CD3; DLL3 is a protein these tumors commonly carry on their surface but healthy adult tissues largely lack.[^35] In a randomized trial tarlatamab extended median survival from 8.3 to 13.6 months compared with chemotherapy, with fewer severe side effects (54% vs 80% of patients), though cytokine release still needs monitoring after the first doses.[^24] It won accelerated approval in 2024 and full approval in November 2025.[^17] In the interim analysis of a phase 3 trial, published in October 2026, adding tarlatamab to a checkpoint inhibitor given as maintenance (continuing treatment once first-line chemotherapy is over) extended median survival from 12.7 to 21.1 months, counted from the start of maintenance.[^25]
 
 An engager cannot create T cells; it works only with the ones that reach the tumor, which is one reason it fails in many "cold" tumors, those with few T cells inside (Chapter 7). Even in small-cell lung cancer, tumors shrank in only about four in ten patients in an early tarlatamab trial.[^26]
 
 :::deep-dive Why blinatumomab needs a pump
 A normal antibody lasts in the blood for weeks because of its Fc region. Cells lining blood vessels constantly take up plasma and send its contents to lysosomes for degradation, but the Fc region binds a recycling receptor, FcRn (the neonatal Fc receptor), that returns the antibody to the blood. Small proteins without an Fc region are also quickly filtered out by the kidneys.
 
-Blinatumomab is two {{scfv|single-chain variable fragments}} (scFvs) joined end to end, with no Fc region. Each scFv is the pair of variable regions from one antibody's heavy and light chains, linked into a single protein chain. The whole molecule is about a third the size of a normal antibody. Its {{half-life|half-life}} is about two hours. To keep a steady level in the blood, patients receive it as a continuous infusion through a small portable pump, typically for four weeks at a time, followed by a break.[^9]
+Blinatumomab is two {{scfv|single-chain variable fragments}} (scFvs) joined end to end, with no Fc region. Each scFv is the pair of variable regions from one antibody's heavy and light chains, linked into a single protein chain. The whole molecule is about a third the size of a normal antibody. Its {{half-life|half-life}} is about two hours. To keep a steady level in the blood, patients receive it as a continuous infusion through a small portable pump, typically for four weeks at a time, followed by a break.[^9] The break may help the T cells recover: in the lab, T cells exposed without pause to a similar engager became exhausted ([Chapter 5](05-t-cells.html)), and drug-free intervals restored their killing.[^43]
 
 Most newer engagers carry an Fc region. Some, like teclistamab, are built on a full-size antibody; others, like tarlatamab, are blinatumomab-style molecules with an Fc region attached. Either way, they keep the part of the Fc region that binds FcRn, so they last long enough to be given weekly or less often. The rest of the Fc region is silenced so that it barely binds Fc receptors, and NK cells and macrophages do not attack the T cells the drug has bound.[^18] Designers also tune the affinity of the CD3-binding arm and how gradually doses ramp up, which shifts the balance between killing and cytokine release.
 :::
@@ -279,68 +283,59 @@ goal: After using this, the reader understands that an antibody-based T-cell eng
 kind: simulation
 stage: focus
 spec: |
-  ONE IDEA: who can recognize the tumor. Two controls only (plus one revealed button). No dosing control
-  and no cytokine chart (Chapter 10 owns the CRS curve). Built on the shared canvas kit (agents.js) with
-  the shared kill grammar and the shared MHC-display art. Stage tags: "Not to scale" and "Illustrative"
-  (the kill counter is a teaching model).
+  ONE IDEA: who can recognize the tumor. No dosing control and no cytokine chart (Chapter 10 owns the CRS
+  curve). Stage tags: "Not to scale" and "Illustrative" (the count is a teaching model).
 
-  SCENE (~50 moving agents): a generic tissue field. Right of center, a cluster of 8 cancer cells. Each
-  carries:
-  (a) 4–6 surface targets: library antigen() on stalks with the generic CIRCLE head, labeled once "tumor
-      surface protein";
-  (b) 3–4 MHC class I cups (library mhc1, ≥14 px), each holding a peptide: most self (sand), one per cell
-      the tumor peptide (hot pink with glow), labeled once "tumor peptide".
-  T cells: ~36 killer T cells and ~6 helper T cells (library tCell in canonical blue / teal), drawn in
-  their experienced, tissue-patrolling form (naive T cells never patrol tissue), wandering slowly. Each
-  carries a TCR whose tip shows a tcrKey notch (clone identity); notches are drawn from many keys. Exactly
-  ONE killer T cell's tcrKey matches the tumor peptide's epitopeKey; give it a subtle halo. CD3 is implied
-  on every T cell (not drawn).
-  Footnote (always visible, beside the demo): "One matching T cell in about 40 is shown so you can find
-  it. In reality, about one T cell in 10,000 to a million matches a given target, usually toward the rare
-  end."
+  TWO LINKED VIEWS. A dashed ring in the field marks the contact that the close-up magnifies.
+  - TISSUE FIELD: a cluster of 8 cancer cells (plum) on a tumor ground, among patrolling T cells: 42 on
+    desktop, 34 on tablet, 22 on phone, about 85% killers (blue) and 15% helpers (paler blue), in their
+    experienced form (naive T cells never patrol tissue). Each cancer cell carries surface proteins (lilac,
+    round heads) and MHC class I (stone), one of which holds the tumor peptide (a plum knob). Exactly
+    one killer T cell matches that peptide: it has an ochre ring. A T cell in contact is drawn larger, with
+    its receptor and green granules. Destroyed cells stay as pale, shrunken, fragmenting ones. Under the
+    field, "Cancer cells destroyed: x of 8" with eight marks.
+  - CLOSE-UP (a lens; on the phone a rectangular window): the T cell's membrane above, the cancer cell's
+    below. On the cancer cell, MHC class I stands left with its peptide and the surface protein right, in
+    the same places in every state. The T cell's receptor (blue, orange loops) stands with its grey CD3
+    chains between them, except the matching receptor, which stands over class I. The tumor or gp100
+    peptide is a row of plum beads (a self protein's peptide that marks a tumor). While the signal is on, a
+    green "+" sits at the receptor's tails and a granule lies open to the cleft, releasing perforin and
+    granzymes; while it is off, a dashed ring stands in the plus's place. Lost class I leaves a dashed
+    outline, never an empty cup. Another HLA type has a browner groove and a grey peptide.
 
-  CONTROLS (HTML, under the stage):
-  1. Segmented "Engager": "None" | "Antibody-based (e.g., blinatumomab, tarlatamab)" | "TCR-based
-     (tebentafusp)".
-  2. Toggle "Tumor hides its shop window (class I loss)": when on, the cups are removed from the surface
-     using the book's shared "empty window" rendering (absent cups, never empty cups).
-  PROGRESSIVE DISCLOSURE: only in TCR-based mode, a small text button appears under the caption: "What if
-  the patient has a different HLA type?" Pressing it swaps the cups to a visibly different library mhc1
-  pocket variant (tagged "other HLA"); pressing again ("Back to HLA-A*02:01") restores them. Default cups
-  carry a tiny "A*02:01" tag only while TCR-based is selected.
+  ENGAGERS (distinct from the natural TCR and from Chapter 10's CAR):
+  - Antibody-based: two small ochre binding ends joined by a dark linker, no Fc drawn. One end holds the
+    surface protein, the other CD3; the T cell's own receptor stays pale and binds nothing.
+  - Tebentafusp: a blue TCR end with orange loops, joined by a dark linker to an ochre anti-CD3 end. It
+    binds only the gp100 peptide in HLA-A*02:01.
 
-  ENGAGER GLYPHS (must be visually distinct from the natural TCR and from Chapter 10's CAR):
-  - Antibody-based: library bite() / antibody variant 'bispecific': a small gold antibody with two
-    different arms, one tip blue with a tiny "CD3" tag. It caps the circle-headed targets, studding cancer
-    cells with engagers.
-  - TCR-based: a TCR-shaped head (pale silver-blue) with an anti-CD3 arm. It docks ONLY on cups holding
-    the pink peptide, ONLY with HLA-A*02:01 cups, and only while class I is shown.
+  CONTROLS (HTML, under the stage): segmented "Engager": "None" | "Antibody-based (e.g., blinatumomab,
+  tarlatamab)" | "TCR-based (tebentafusp)"; toggle "Tumor loses MHC class I"; "Replay". Only with
+  tebentafusp, a text button: "What if the patient has a different HLA type?" / "Back to HLA-A*02:01".
+  Footnote, always visible: one matching T cell in about 40 is shown so it can be found; in reality about
+  one naive T cell in 10,000 to a million matches a given target.
+  HANDS-ON: the engager in the close-up can be taken out and put back (drag, tap then tap, or keyboard).
+  Its tray under the close-up shows its empty outline and says what to do. It is pulled into the site it
+  fits and turned away from the one it does not. While it is out nothing is bridged: living cancer cells,
+  no signal, 0 of 8, "No bridge yet".
 
-  BEHAVIOR (shared kill grammar: dock and flatten, granules slide to the contact, target dies by
-  shrink-blebs-fragments, killer detaches intact; in the crowd, shrink plus fading specks):
-  - None: if class I is shown, only the haloed matching T cell docks on a cancer cell showing the pink
-    peptide (recognition ring at the contact), kills it, detaches and moves on. If class I is hidden,
-    nobody docks.
-  - Antibody-based: any T cell that touches an engager-studded cancer cell is bridged (draw the engager
-    spanning both membranes), docks and kills. Many kills in parallel. Hiding class I changes nothing.
-  - TCR-based: engagers dock on pink-peptide cups; any T cell touching that cell is bridged and kills.
-    Hiding class I, or switching to "other HLA", leaves engagers nothing to dock on: no kills.
-  - One counter (HTML, with the "Illustrative" tag beside it): "Cancer cells destroyed: x / 8". Restart
-    automatically when the engager or a toggle changes.
+  STATES (each opens on a still; a headline over the field says what happens):
+  - None: the matching T cell binds a cancer cell by the tumor peptide; 2 of 8 destroyed.
+  - None, class I lost: the matching receptor faces bare membrane; 0 of 8.
+  - Antibody-based: ordinary T cells are bridged by the surface protein; 6 of 8, and the same with class I
+    lost. The matching T cell stands aside, "not needed" or "nothing to bind".
+  - TCR-based: ordinary T cells are bridged by gp100 in HLA-A*02:01; 4 of 8.
+  - TCR-based with class I lost, or with another HLA type: tebentafusp floats loose; 0 of 8.
+  Replay runs an 18 s simulation with random walks: a killer binds, its target shrinks and fragments, and
+  the killer detaches intact and moves on.
 
-  VERBATIM CAPTIONS (aria-live; show the one matching the state):
-  - None, class I shown: "Without help, only a T cell whose receptor matches the tumor's displayed peptide can recognize it. Here that is one cell in the crowd."
-  - None, class I hidden: "The tumor has closed its shop window. Even the one matching T cell now sees nothing."
-  - Antibody-based (either state): "The engager grabs a protein on the cancer cell's surface and CD3 on any T cell it meets. Ordinary T cells become killers, and hiding the shop window does not help the tumor."
-  - TCR-based, class I shown, HLA-A*02:01: "Tebentafusp reads the shop window. It sticks only to the gp100 peptide displayed in HLA-A*02:01, then pulls in any passing T cell."
-  - TCR-based, class I hidden: "With the shop window closed, tebentafusp has nothing to read. A TCR-based engager cannot see a tumor that has dropped class I."
-  - TCR-based, other HLA: "This patient's HLA molecules display different peptides, or display them differently, so tebentafusp finds nothing it recognizes. That is why patients are tested for HLA-A*02:01 first."
-
-  MOBILE: portrait field (~360x420) with ~24 T cells; controls stacked as large segmented buttons.
-  REDUCED MOTION: no wandering; show a still of the end state for the chosen settings with the counter.
+  LAYOUTS: desktop, field left, close-up right, count and tray below; tablet and phone, field above,
+  close-up below, its parts numbered and named in a key.
+  REDUCED MOTION: no wandering; the still of the chosen settings with its count.
   ACCURACY NOTES: CD3 is on all T cells, helpers included; engagers do not need the T cell's own receptor
   to match; kills use the T cell's own granules; engagers bind and let go rather than locking; they bridge
-  cells that touch and never drag T cells across distances.
+  cells that touch and never drag T cells across distances. Captions are the steps below, one per state
+  (the antibody-based engager has one for both).
 steps:
   1. Without help, only a T cell whose receptor matches the tumor’s displayed peptide can recognize it. Here that is one cell in the crowd.
   2. The tumor has stopped displaying MHC class I. Even the one matching T cell now finds nothing to recognize.
@@ -348,7 +343,7 @@ steps:
   4. Tebentafusp reads class I. It binds only the gp100 peptide presented on HLA-A*02:01, then binds CD3 on passing T cells.
   5. With no class I on the surface, tebentafusp has nothing to read, so a TCR-based engager cannot recognize this tumor.
   6. This patient’s HLA molecules display different peptides, or display them differently, so tebentafusp finds nothing it recognizes. That is why patients are tested for HLA-A*02:01 first.
-alt: A tissue field of patrolling T cells around eight cancer cells paired with a molecular close-up of one contact. Without an engager, only one rare killer T cell whose receptor matches the tumor peptide in MHC class I can kill, and losing MHC class I prevents recognition. An antibody-based engager bridges a surface protein on the cancer cell to CD3 on ordinary antigen-experienced T cells, bypassing receptor matching and MHC class I loss. The TCR-based engager tebentafusp bridges gp100 presented on HLA-A*02:01 to CD3, so losing MHC class I or carrying another HLA type prevents binding.
+alt: A tissue field of patrolling T cells around eight cancer cells, beside a molecular close-up of one contact between a T cell and a cancer cell. Without an engager, only the one killer T cell whose receptor matches the tumor peptide in MHC class I can kill, and two of the eight cancer cells are destroyed; if the tumor loses MHC class I, even that T cell finds nothing to bind and none is destroyed. An antibody-based engager bridges a surface protein on the cancer cell to CD3 on ordinary T cells, whose own receptors do not match, and works just as well when MHC class I is lost: six of the eight are destroyed either way. Tebentafusp, a TCR-based engager, bridges the gp100 peptide on HLA-A*02:01 to CD3 on ordinary T cells, and four of the eight are destroyed; if MHC class I is lost or the patient has another HLA type, it floats loose and no cancer cell is destroyed.
 :::
 
 :::deep-dive Field guide: the antibody drugs in this chapter, and some relatives
@@ -357,13 +352,13 @@ Brand names in parentheses. "×" joins the two targets of a bispecific engager.
 | Drug | Kind | Binds | Used mainly for |
 |---|---|---|---|
 | Trastuzumab (Herceptin) | Naked: blocks and marks | HER2 | HER2-positive breast cancer |
-| Cetuximab (Erbitux) | Naked: blocks | EGFR | Colorectal cancer with normal RAS |
+| Cetuximab (Erbitux) | Naked: blocks | EGFR | Colorectal cancer with normal RAS, or with KRAS G12C alongside a KRAS inhibitor |
 | Rituximab (Rituxan) | Naked: marks | CD20 | B-cell lymphomas |
 | Daratumumab (Darzalex) | Naked: marks | CD38 | Multiple myeloma |
 | Bevacizumab (Avastin) | Naked: neutralizes a signal | VEGF | Colorectal and other cancers, with chemotherapy |
 | Trastuzumab emtansine (Kadcyla) | ADC | HER2 | HER2-positive breast cancer |
 | Trastuzumab deruxtecan (Enhertu) | ADC | HER2 | HER2-positive, HER2-low and some HER2-ultralow breast cancers |
-| Sacituzumab govitecan (Trodelvy) | ADC | TROP2 | Previously treated triple-negative breast cancer |
+| Sacituzumab govitecan (Trodelvy) | ADC | TROP2 | Advanced triple-negative breast cancer; since 2026, also as the first treatment |
 | Enfortumab vedotin (Padcev) | ADC | Nectin-4 | Bladder (urothelial) cancer |
 | Blinatumomab (Blincyto) | Engager | CD19 × CD3 | B-cell acute lymphoblastic leukemia |
 | Teclistamab (Tecvayli), elranatamab (Elrexfio), linvoseltamab (Lynozyfic) | Engagers | BCMA × CD3 | Multiple myeloma |
@@ -399,7 +394,7 @@ Finally, tumors evolve under treatment ([Chapter 7](07-escape.html)): a therapy 
 
 ## From borrowing to building
 
-Naked antibodies borrow the immune system's existing ways of destroying cells. ADCs borrow chemotherapy and give it an address. T-cell engagers borrow the body's most effective killer cells and direct them at a chosen target. The borrowing lasts only as long as the drug: once an engager is cleared, the T cells go back to what they were doing. The next step is to rebuild the T cell itself, giving it a permanent synthetic receptor made from an antibody's variable regions, so that it can multiply and keep attacking on its own. That is the idea behind {{car-t|CAR-T cells}}, the subject of [Chapter 10](10-cell-therapy.html).
+Naked antibodies borrow the immune system's existing ways of destroying cells. ADCs borrow chemotherapy and give it an address. T-cell engagers borrow the body's most effective killer cells and direct them at a chosen target. The borrowing lasts only as long as the drug: once an engager is cleared, nothing directs the T cells at the cancer any longer. The next step is to rebuild the T cell itself, giving it a permanent synthetic receptor made from an antibody's variable regions, so that it can multiply and keep attacking on its own. That is the idea behind {{car-t|CAR-T cells}}, the subject of [Chapter 10](10-cell-therapy.html).
 
 :::quiz
 Q: A patient's colorectal tumor has a KRAS mutation that locks KRAS in its active state. Why is cetuximab, which blocks EGFR, unlikely to help?
@@ -430,7 +425,7 @@ Q: A tumor has lost all MHC class I, so it no longer displays peptides to T cell
 :::takeaways
 - Monoclonal antibodies became possible in 1975, when B cells were fused with immortal myeloma cells to make hybridomas, cell lines that produce one antibody indefinitely.
 - Mouse antibodies provoke immune reactions, so engineers replaced mouse parts step by step: chimeric (-xi-, mouse variable regions on human constant regions), humanized (-zu-, only the mouse CDR loops left), then fully human (-u-). Newer names drop the source letters, and antibodies named under the rules adopted in late 2021 no longer end in -mab at all.
-- Naked antibodies block growth signals (trastuzumab, cetuximab), mark cells for destruction through their Fc regions (rituximab), or bind and neutralize signals that feed tumors (bevacizumab). Blocking works only if the cancer still depends on that signal, which is why cetuximab fails against KRAS-mutant colorectal cancer.
+- Naked antibodies block growth signals (trastuzumab, cetuximab), mark cells for destruction through their Fc regions (rituximab), or bind and neutralize signals that feed tumors (bevacizumab). Blocking works only if the cancer still depends on that signal, which is why cetuximab alone fails against KRAS-mutant colorectal cancer.
 - Antibody–drug conjugates use the antibody as an address for a potent payload, held by a linker until the drug is inside the cell. A payload that crosses membranes reaches neighboring cells, which likely helps explain why trastuzumab deruxtecan works in "HER2-low" breast cancer.
 - T-cell engagers bridge T cells to cancer cells through CD3, bypassing receptor matching and MHC class I. They have changed treatment for several blood cancers and, more recently, small-cell lung cancer, but can trigger cytokine release syndrome. Tebentafusp reads a peptide in HLA-A*02:01, so it works only for patients with that HLA type.
 - Almost no target is unique to cancer. Side effects often come from hitting the right protein in the wrong place, tumors can escape by losing or mutating the target, and most gains are still measured in months.
@@ -519,7 +514,7 @@ Q: A tumor has lost all MHC class I, so it no longer displays peptides to T cell
 14. Ogitani Y, Hagihara K, Oitate M, Naito H, Agatsuma T. Bystander killing effect of DS-8201a, a novel anti-human epidermal growth factor receptor 2 antibody–drug conjugate, in tumors with human epidermal growth factor receptor 2 heterogeneity. *Cancer Sci* 2016;107:1039–1046. doi:10.1111/cas.12966
 15. Cortés J, Kim SB, Chung WP, et al. Trastuzumab deruxtecan versus trastuzumab emtansine for breast cancer. *N Engl J Med* 2022;386:1143–1154. doi:10.1056/NEJMoa2115022 [DESTINY-Breast03]
 16. Modi S, Jacot W, Yamashita T, et al. Trastuzumab deruxtecan in previously treated HER2-low advanced breast cancer. *N Engl J Med* 2022;387:9–20. doi:10.1056/NEJMoa2203690 [DESTINY-Breast04]
-17. US Food and Drug Administration. Oncology (cancer) and hematologic malignancies approval notifications and Drugs@FDA records for the drugs in this chapter, accessed October 2026. Dates cited in the text: blinatumomab (accelerated approval, December 2014); tebentafusp-tebn (January 2022); fam-trastuzumab deruxtecan for HER2-low breast cancer (August 2022) and for HR-positive HER2-low or HER2-ultralow breast cancer after endocrine therapy (January 2025); tarlatamab-dlle (accelerated approval, May 2024; traditional approval, November 2025); teclistamab with daratumumab and hyaluronidase-fihj (March 2026; overall survival HR 0.46).
+17. US Food and Drug Administration. Oncology (cancer) and hematologic malignancies approval notifications and Drugs@FDA records for the drugs in this chapter, accessed October 2026. Dates cited in the text: blinatumomab (accelerated approval, December 2014); tebentafusp-tebn (January 2022); fam-trastuzumab deruxtecan for HER2-low breast cancer (August 2022) and for HR-positive HER2-low or HER2-ultralow breast cancer after endocrine therapy (January 2025); tarlatamab-dlle (accelerated approval, May 2024; traditional approval, November 2025); teclistamab with daratumumab and hyaluronidase-fihj (March 2026; overall survival HR 0.46); adagrasib with cetuximab (accelerated approval, June 2024) and sotorasib with panitumumab (January 2025), both for previously treated KRAS G12C-mutated colorectal cancer; sacituzumab govitecan-hziy, alone or with pembrolizumab, for first-line treatment of advanced triple-negative breast cancer (June 2026).
 18. Goebeler ME, Bargou RC. T cell-engaging therapies — BiTEs and beyond. *Nat Rev Clin Oncol* 2020;17:418–434. doi:10.1038/s41571-020-0347-5
 19. Dreier T, Lorenczewski G, Brandl C, et al. Extremely potent, rapid and costimulation-independent cytotoxic T-cell response against lymphoma cells catalyzed by a single-chain bispecific antibody. *Int J Cancer* 2002;100:690–697. doi:10.1002/ijc.10557
 20. Kantarjian H, Stein A, Gökbuget N, et al. Blinatumomab versus chemotherapy for advanced acute lymphoblastic leukemia. *N Engl J Med* 2017;376:836–847. doi:10.1056/NEJMoa1609783 [TOWER]
@@ -527,7 +522,7 @@ Q: A tumor has lost all MHC class I, so it no longer displays peptides to T cell
 22. Costa LJ, Bahlis NJ, Perrot A, et al. Teclistamab plus daratumumab in relapsed or refractory multiple myeloma. *N Engl J Med* 2026;394:739–752. doi:10.1056/NEJMoa2514663 [MajesTEC-3]
 23. Burr ML, Sparbier CE, Chan KL, et al. An evolutionarily conserved function of polycomb silences the MHC class I antigen presentation pathway and enables immune evasion in cancer. *Cancer Cell* 2019;36:385–401.e8. doi:10.1016/j.ccell.2019.08.008
 24. Mountzios G, Sun L, Cho BC, et al. Tarlatamab in small-cell lung cancer after platinum-based chemotherapy. *N Engl J Med* 2025;393:349–361. doi:10.1056/NEJMoa2502099 [DeLLphi-304]
-25. Amgen. Press release: phase 3 DeLLphi-305 trial of tarlatamab plus durvalumab as first-line maintenance in extensive-stage small-cell lung cancer met its primary endpoint of overall survival at a prespecified interim analysis. 8 September 2026 (company-reported; ClinicalTrials.gov NCT06211036).
+25. Pérol M, Yoshida T, Ahn MJ, et al. Tarlatamab–durvalumab maintenance for extensive-stage small-cell lung cancer. *N Engl J Med* 2026 (published online 24 October 2026). doi:10.1056/NEJMoa2609482 [DeLLphi-305]
 26. Ahn MJ, Cho BC, Felip E, et al. Tarlatamab for patients with previously treated small-cell lung cancer. *N Engl J Med* 2023;389:2063–2075. doi:10.1056/NEJMoa2307980 [DeLLphi-301]
 27. Nathan P, Hassel JC, Rutkowski P, et al. Overall survival benefit with tebentafusp in metastatic uveal melanoma. *N Engl J Med* 2021;385:1196–1206. doi:10.1056/NEJMoa2103485 [IMCgp100-202]
 28. Powles T, Valderrama BP, Gupta S, et al. Enfortumab vedotin and pembrolizumab in untreated advanced urothelial cancer. *N Engl J Med* 2024;390:875–888. doi:10.1056/NEJMoa2312117 [EV-302]
@@ -539,3 +534,10 @@ Q: A tumor has lost all MHC class I, so it no longer displays peptides to T cell
 34. Hoffmann P, Hofmeister R, Brischwein K, et al. Serial killing of tumor cells by cytotoxic T cells redirected with a CD19-/CD3-bispecific single-chain antibody construct. *Int J Cancer* 2005;115:98–104. doi:10.1002/ijc.20908
 35. Saunders LR, Bankovich AJ, Anderson WC, et al. A DLL3-targeted antibody-drug conjugate eradicates high-grade pulmonary neuroendocrine tumor-initiating cells in vivo. *Sci Transl Med* 2015;7:302ra136. doi:10.1126/scitranslmed.aac9459
 36. Liddy N, Bossi G, Adams KJ, et al. Monoclonal TCR-redirected tumor cell killing. *Nat Med* 2012;18:980–987. doi:10.1038/nm.2764
+37. Crescioli S, Kaplon H, Chenoweth A, et al. Antibodies to watch in 2024. *mAbs* 2024;16:2297450. doi:10.1080/19420862.2023.2297450
+38. Li J, Stagg NJ, Johnston J, et al. Membrane-proximal epitope facilitates efficient T cell synapse formation by anti-FcRH5/CD3 and is a requirement for myeloma cell killing. *Cancer Cell* 2017;31:383–395. doi:10.1016/j.ccell.2017.02.001
+39. Brischwein K, Parr L, Pflanz S, et al. Strictly target cell-dependent activation of T cells by bispecific single-chain antibody constructs of the BiTE class. *J Immunother* 2007;30:798–807. doi:10.1097/CJI.0b013e318156750c
+40. Fakih MG, Salvatore L, Esaki T, et al. Sotorasib plus panitumumab in refractory colorectal cancer with mutated KRAS G12C. *N Engl J Med* 2023;389:2125–2139. doi:10.1056/NEJMoa2308795 [CodeBreaK 300]
+41. Amodio V, Yaeger R, Arcella P, et al. EGFR blockade reverts resistance to KRAS G12C inhibition in colorectal cancer. *Cancer Discov* 2020;10:1129–1139. doi:10.1158/2159-8290.CD-20-0187
+42. Bruhns P, Iannascoli B, England P, et al. Specificity and affinity of human Fcγ receptors and their polymorphic variants for human IgG subclasses. *Blood* 2009;113:3716–3725. doi:10.1182/blood-2008-09-179754
+43. Philipp N, Kazerani M, Nicholls A, et al. T-cell exhaustion induced by continuous bispecific molecule exposure is ameliorated by treatment-free intervals. *Blood* 2022;140:1104–1118. doi:10.1182/blood.2022015956

@@ -3,32 +3,30 @@
 // One idea: what the CAR's signaling tail does. A first-generation CAR carrying signal 1 only (CD3ζ)
 // kills its target on contact, does not divide, and fades over weeks; adding a costimulatory domain
 // (CD28 or 4-1BB, membrane-proximal to CD3ζ in the same chain) lets one binding event deliver both
-// signals, driving killing, division into CAR-bearing daughters, and weeks-long persistence.
+// signals, driving killing, division into CAR-bearing daughters, and weeks-long persistence. Which domain it is
+// shows in the weeks after: CD28's cells peak early and fall sooner, 4-1BB's rise later and last.
 //
-// Left: a magnifier showing one CAR spanning the T-cell lipid bilayer (binding an intact lavender
-// surface antigen directly — ignoring faint MHC class I — on run states), with part labels aligned on
-// the clean cream plate beside the rim (Transmembrane domain dead level with the bilayer) and a quiet
-// bench below where the reader can drag, tap, or keyboard-move CD28 or 4-1BB into or out of the tail.
-// Right: the whole CAR-T cell waiting at rest, then running a contact kill on an antigen- and MHC-
-// bearing cancer cell (ch05 apoptosis grammar), detaching intact and dividing from a faint parent
-// silhouette ("Hours later") into two CAR-bearing daughters — or fading alone — over two 5-segment
-// illustrative meters split by a "Weeks later" clock and dashed ghost bars from the last different tail.
+// Left: a window on one CAR through the T cell's membrane, its part labels on the plate beside it, and a bench below
+// from which the reader can drag, tap or keyboard-move CD28 or 4-1BB into or out of the tail. On a run the cancer
+// cell's surface comes down into the window and its antigen seats in the scFv; MHC class I hangs beside it, ignored.
+// Right: the whole CAR-T cell waiting at rest; then, left to right, the target it killed, the cell dividing ("Hours
+// later") and its two CAR-bearing daughters, or one cell fading alone; under them a slim five-segment meter of the kill,
+// the same for every tail, and the number of CAR-T cells over weeks as a curve, each with the last different tail's
+// in dashes.
 //
-// Local parts drawn in the Focus kit's grammar (kit requests in report):
-//   - carReceptor(): F.car() geometry with a biochemically routed scFv linker (VL base to VH tip, clear
-//     of the binding face), concave ochre CDR binding cradle for a seated antigen fit, transmembrane
-//     helix mark, and a movable CD3ζ group for in-place tail swaps.
-//   - surfaceAntigen(): F.antigen() lavender circle head on a short stalk in the target cancer cell's
-//     own plum tone, ending inside the cancer bilayer so it never reads as a continuation of the hinge.
-//   - costimPiece(), activeCarOverlay(), segmentMeter(), ghostSwatch(), ghostParentCell(), splitArcs().
+// The receptor, antigen, membranes and cells are the kit's. Drawn here, with the kit's painter: the two costimulatory
+// domains as pieces that stand alone (COSTIM, costimPiece); of the receptor, the scFv as one chain (its two traced
+// domains, the linker between them, the pocket), the hinge that goes on from VH, the helix through the membrane and the
+// phosphates on the ITAMs; the meter and the curve.
 import * as F from '../focus/index.js';
+import { MOLECULES } from '../focus/shapes.js';
 
 const ID = 'ch10-build-a-car';
 const {
-  el, g, fx, rrect, circleD, polyD, polar, solid, arrow,
+  el, g, fx, rrect, ellipseD, polyD, solid, arrow,
   caps, text, lines, note, label, chip, clock,
-  INK, ROLE, PALETTE, tone, membraneTone, mix, emphOpacity,
-  clamp, lerp, smooth, seg, setAutoAlpha,
+  INK, ROLE, MOL, tone, mix,
+  clamp, lerp, smooth, setAutoAlpha,
 } = F;
 
 // Literal layouts (1 unit = 1 CSS px at narrowest width per tier) — parsed by build-content.mjs
@@ -80,41 +78,44 @@ function injectCSS() {
 }
 
 // ====================================================================== geometry per layout
+// s: px per nm. In every layout the window holds, from its top: a strip of the cancer cell, its membrane (4 nm), the
+// 18 nm between the two cells, the T cell's membrane, and the tail (10.1 nm) with a little room under it.
 function geom(name) {
   if (name === 'compact') {
     return {
       name,
       compact: true,
       tablet: false,
-      s: 7.2,
-      mag: { x: 12, y: 46, w: 152, h: 256 },
-      cx: 112,
-      yTMem: 194,
-      mhcX: 44,
-      mhcS: 5.4,
+      s: 6.87,
+      mag: { x: 12, y: 34, w: 152, h: 277 },
+      cx: 90,
+      yTFoot: 205.6,
+      mhcX: 37,
+      mhcS: 6.2,
       labelX: 174,
       sigSide: 1,
       chipX: 180,
       chipR: 9,
       sigTextX: 195,
       headLeft: [12, 22],
-      headRight: [12, 388],
-      bench: { x: 12, y: 332, bs: 8.2, p1dx: 18, p2dx: 66, txOff: 30, lblDy: 24 },
-      divY: 370,
-      cellRestSolo: { x: 164, y: 476, r: 42, lblY: 570, cueY: 626 },
-      cellRestBack: { x: 164, y: 448, r: 28, lblY: 514 },
+      headRight: [12, 391],
+      bench: { x: 12, y: 338, bs: 8.4, p1dx: 18, p2dx: 66, txOff: 30, lblDy: 26 },
+      divY: 375,
+      cellRestSolo: { x: 164, y: 494, r: 53, lblY: 605, cueY: 662 },
+      cellRestBack: { x: 196, y: 446, r: 31, lblY: 523 },
       cellRun: {
-        target: [274, 452], targetR: 27, targetLblY: 494,
-        parent: [198, 456], parentR: 19,
-        d1: [52, 422], d2: [68, 486], dR: 15.2,
-        d1Edge: [86, 427], d2Edge: [102, 480],
-        hoursAt: [142, 412],
-        faded: [104, 456], fadedR: 30,
-        outAt: [164, 538], outAnchor: 'middle',
-        dockKiller: [198, 452], dockTarget: [272, 452], liveFrom: [344, 452],
+        target: [50, 456], targetR: 28, targetLblY: 501,
+        parent: [138, 462], parentR: 25,
+        d1: [282, 427], d2: [260, 494], dR: 18,
+        hoursAt: [186, 413],
+        faded: [206, 458], fadedR: 30,
+        outAt: [146, 541], outAnchor: 'middle',
+        fadeOutAt: [164, 541],
+        targetFrom: [-34, 456],
       },
       meterRuleY: 552,
-      meters: { x: 12, w: 304, h: 16, gap: 5, y1: 580, clockY: 622, y2: 652, ghostY: 682, swW: 20, swH: 10 },
+      meters: { x: 12, w: 304, h: 9, gap: 5, y1: 579, end: 'strong, any tail' },
+      weeks: { x: 12, w: 192, titleY: 612, y0: 622, y1: 676, wordsY: 693, wide: false },
       pullR: 44,
       outPullR: 36,
       touchLift: 36,
@@ -126,34 +127,35 @@ function geom(name) {
       compact: false,
       tablet: true,
       s: 10.0,
-      mag: { x: 20, y: 48, w: 364, h: 382 },
+      mag: { x: 20, y: 46, w: 364, h: 405 },
       cx: 266,
-      yTMem: 262,
+      yTFoot: 291,
       mhcX: 84,
-      mhcS: 7.6,
+      mhcS: 10,
       labelX: 398,
       sigSide: -1,
       chipX: 180,
       chipR: 10.5,
       sigTextX: 162,
       headLeft: [20, 26],
-      headRight: [20, 538],
-      bench: { x: 20, y: 472, bs: 9.6, p1dx: 24, p2dx: 78, txOff: 36, lblDy: 27 },
-      divY: 516,
-      cellRestSolo: { x: 164, y: 644, r: 48, lblX: 256, lblY: 632, cueY: 678 },
-      cellRestBack: { x: 148, y: 622, r: 36, lblY: 702 },
+      headRight: [20, 546],
+      bench: { x: 20, y: 481, bs: 10, p1dx: 24, p2dx: 78, txOff: 36, lblDy: 28 },
+      divY: 524,
+      cellRestSolo: { x: 186, y: 652, r: 56, lblX: 312, lblY: 638, cueY: 686 },
+      cellRestBack: { x: 148, y: 630, r: 38, lblY: 714 },
       cellRun: {
-        target: [248, 616], targetR: 27, targetLblY: 660,
-        parent: [176, 616], parentR: 23,
-        d1: [58, 592], d2: [104, 678], dR: 23,
-        d1Edge: [104, 598], d2Edge: [142, 656],
-        hoursAt: [138, 566],
-        faded: [108, 622], fadedR: 31,
-        outAt: [148, 744], outAnchor: 'middle',
-        dockKiller: [172, 616], dockTarget: [248, 616], liveFrom: [324, 616],
+        target: [54, 630], targetR: 29, targetLblY: 680,
+        parent: [138, 634], parentR: 27,
+        d1: [246, 602], d2: [226, 680], dR: 20,
+        hoursAt: [172, 577],
+        faded: [194, 630], fadedR: 34,
+        outAt: [150, 742], outAnchor: 'middle',
+        fadeOutAt: [150, 724],
+        targetFrom: [-34, 630],
       },
       meterRuleY: null,
-      meters: { x: 298, w: 282, h: 18, gap: 5, y1: 586, clockY: 642, y2: 686, ghostY: 722, swW: 20, swH: 10 },
+      meters: { x: 298, w: 282, h: 11, gap: 5, y1: 594, end: 'strong, any tail' },
+      weeks: { x: 298, w: 176, titleY: 638, y0: 650, y1: 724, wordsY: 742, wide: false },
       pullR: 50,
       outPullR: 40,
       touchLift: 36,
@@ -163,12 +165,12 @@ function geom(name) {
     name,
     compact: false,
     tablet: false,
-    s: 12.0,
-    mag: { x: 28, y: 48, w: 376, h: 466 },
+    s: 12.5,
+    mag: { x: 28, y: 46, w: 376, h: 494 },
     cx: 286,
-    yTMem: 308,
-    mhcX: 96,
-    mhcS: 9.0,
+    yTFoot: 349,
+    mhcX: 98,
+    mhcS: 12.5,
     labelX: 420,
     sigSide: -1,
     chipX: 194,
@@ -176,237 +178,219 @@ function geom(name) {
     sigTextX: 174,
     headLeft: [28, 28],
     headRight: [630, 28],
-    bench: { x: 28, y: 566, bs: 10.5, p1dx: 26, p2dx: 86, txOff: 40, lblDy: 30 },
+    bench: { x: 28, y: 577, bs: 12.5, p1dx: 26, p2dx: 88, txOff: 42, lblDy: 35 },
     divY: null,
-    cellRestSolo: { x: 876, y: 252, r: 66, lblY: 382, cueY: 468, ruleY: 434 },
-    cellRestBack: { x: 876, y: 180, r: 46, lblY: 280 },
+    cellRestSolo: { x: 877, y: 280, r: 92, lblY: 466, cueY: 550, ruleY: 516 },
+    cellRestBack: { x: 877, y: 178, r: 50, lblY: 286 },
     cellRun: {
-      target: [1048, 170], targetR: 44, targetLblY: 232,
-      parent: [914, 170], parentR: 38,
-      d1: [718, 134], d2: [774, 274], dR: 38,
-      d1Edge: [792, 145], d2Edge: [837, 225],
-      hoursAt: [854, 114],
-      faded: [786, 174], fadedR: 40,
-      outAt: [886, 286], outAnchor: 'start',
-      fadeOutAt: [786, 266],
-      dockKiller: [900, 170], dockTarget: [1038, 170], liveFrom: [1180, 170],
+      target: [694, 180], targetR: 50, targetLblY: 254,
+      parent: [842, 188], parentR: 48,
+      d1: [1056, 144], d2: [996, 272], dR: 37,
+      hoursAt: [950, 130],
+      faded: [946, 180], fadedR: 50,
+      outAt: [900, 318], outAnchor: 'end',
+      fadeOutAt: [946, 286],
+      targetFrom: [650, 180],
     },
     meterRuleY: 364,
-    meters: { x: 630, w: 494, h: 22, gap: 6, y1: 408, clockY: 472, y2: 518, ghostY: 560, swW: 22, swH: 11 },
+    meters: { x: 630, w: 494, h: 13, gap: 6, y1: 406, end: 'strong with any tail' },
+    weeks: { x: 630, w: 330, titleY: 456, y0: 470, y1: 580, wordsY: 600, wide: true },
     pullR: 54,
     outPullR: 44,
     touchLift: 36,
   };
 }
 
-// ====================================================================== local Focus parts (kit grammar)
-/** Standalone costimulatory domain matching F.car()'s geometry & ROLE.cd28 tone. */
+// ====================================================================== local parts, in the kit's hand
+const { hand, lump, paintParts, paintFor, levelFor, ropes, wavy, partOf } = F.PAINT;
+const { I } = F;
+/** one lobe of a folded domain, in ångströms: an uneven round with the light on its shoulder */
+const lobe = (id, cx, cy, rx, ry, turn = 0) => {
+  const c = Math.cos(turn * F.D2R), n = Math.sin(turn * F.D2R);
+  const pts = Array.from({ length: 10 }, (_, i) => {
+    const a = i * 36 * F.D2R, w = 1 + 0.05 * Math.sin(i * 2.7 + cx), u = Math.cos(a) * rx * w, v = Math.sin(a) * ry * w;
+    return [cx + u * c - v * n, cy + u * n + v * c];
+  });
+  return hand(id, 'cd28', lump(pts, 0.5), { at: [cx, cy], depth: 5, glint: true });
+};
+// The two costimulatory domains about their middles, back to front: CD28's of two lobes, 4-1BB's of three, so that
+// their silhouettes tell them apart in the tail, on the bench and in the hand.
+const COSTIM = {
+  cd28: [lobe('cd28a', 3, 6.4, 12.4, 8.2, -8), lobe('cd28b', -3, -6, 12, 8.4, -10)],
+  '41bb': [lobe('bb1', 0, -7, 8.8, 8.4), lobe('bb2', 7.6, 5.2, 8.6, 8.2, 20), lobe('bb3', -7.4, 5.4, 8.8, 8.2, -15)],
+};
+/** the outer edge of a whole piece, its lobes as one (each lobe is reached by a ray from the middle) */
+const EDGE = Object.fromEntries(Object.entries(COSTIM).map(([kind, lobes]) => {
+  const polys = lobes.map((pt) => I.flat(I.parse(pt.M.outline)[0], 4));
+  const reach = (ux, uy) => Math.max(...polys.flatMap((poly) => poly.map(([x0, y0], i) => {
+    const [x1, y1] = poly[(i + 1) % poly.length], ex = x1 - x0, ey = y1 - y0, den = ux * ey - uy * ex;
+    const v = (x0 * uy - y0 * ux) / den;
+    return Math.abs(den) > 1e-9 && v >= 0 && v <= 1 ? (x0 * ey - y0 * ex) / den : 0;
+  })));
+  const pts = Array.from({ length: 60 }, (_, i) => { const a = i * 6 * F.D2R, ux = Math.cos(a), uy = Math.sin(a), t = reach(ux, uy); return [ux * t, uy * t]; });
+  return [kind, I.toD(lump(pts, 0.5), 2)];
+}));
+/** a group in which a costimulatory domain is drawn about (x, y) at s px per nm */
+const costimFrame = (p, { x = 0, y = 0, s, ...attrs }) => g(p, { ...attrs, transform: `translate(${fx(x)} ${fx(y)}) scale(${(s / 10).toFixed(3)})` });
+
+/** One costimulatory domain as a piece; empty: the dashed place it has left. */
 function costimPiece(p, { x = 0, y = 0, kind = 'cd28', s = 12, empty = false, emph = 'subject', opacity = null } = {}) {
-  const op = emphOpacity(emph, opacity);
-  const grp = g(p, { class: `fk-costim-piece fk-costim-${kind}`, ...(op != null && op < 1 ? { opacity: op } : {}) });
-  const d = kind === '41bb'
-    ? polyD(Array.from({ length: 6 }, (_, i) => polar(x, y, 1.3 * s, i * 60)), true)
-    : rrect(x, y, 2.5 * s, 2.4 * s, 0.7 * s);
+  const k = s / 10, grp = costimFrame(p, { x, y, s, class: `fk-costim-piece fk-costim-${kind}`, ...(opacity != null && opacity < 1 ? { opacity } : {}) });
   if (empty) {
-    el('path', {
-      d,
-      fill: INK.paper,
-      'fill-opacity': 0.78,
-      stroke: ROLE.cd28.line,
-      'stroke-width': 1.4,
-      'stroke-dasharray': '3.5 3',
-    }, grp);
+    el('path', { d: EDGE[kind], fill: INK.paper, stroke: ROLE.cd28.line, 'stroke-width': fx(1.3 / k), 'stroke-dasharray': `${fx(3.4 / k)} ${fx(2.8 / k)}`, 'stroke-linecap': 'round' }, grp);
   } else {
-    const lw = Math.max(1, Math.min(1.5, 0.1 * s));
-    solid(grp, d, 'cd28', { size: 2.4 * s, line: true, lw });
+    grp.innerHTML = paintParts(COSTIM[kind], { k, level: levelFor(k), paint: paintFor(k), emph, id: `costim/${kind}`, node: p });
   }
   return grp;
 }
-
-/**
- * Bound surface antigen on a short stalk in the target cancer cell's own plum tone (fixing judge B.1):
- * stalk ends inside the cancer bilayer instead of extending to the frame top.
- */
-function surfaceAntigen(p, { x, yCanMem, yCanFoot, s = 12, headY } = {}) {
-  const grp = g(p, { class: 'fk-antigen' });
-  const r = 1.65 * s;
-  const lw = Math.max(1, Math.min(1.6, 0.1 * s));
-  const cw = F.IG.chain * s;
-  const canLine = tone('cancer', 'subject').line;
-  // Short plum stalk anchored cleanly inside the cancer bilayer (never piercing above it)
-  el('line', {
-    x1: fx(x), y1: fx(yCanMem + (yCanFoot - yCanMem) * 0.25),
-    x2: fx(x), y2: fx(headY - r + 1.2),
-    stroke: canLine,
-    'stroke-width': fx(cw),
-    'stroke-linecap': 'round',
-  }, grp);
-  solid(grp, circleD(x, headY, r), 'antigen', { size: 2 * r, line: true, lw });
-  return { grp, at: { head: [x, headY], side: [x + r, headY], foot: [x, yCanFoot] }, r };
+/** The line round a piece in the hand: its own silhouette, `off` px out and `w` px wide, on paper. */
+function costimHalo(p, { kind, s, off, w, color, opacity = 1 }) {
+  const k = s / 10, grp = costimFrame(p, { s, opacity }), d = EDGE[kind];
+  el('path', { d, fill: color, stroke: color, 'stroke-width': fx((2 * (off + w)) / k), 'stroke-linejoin': 'round' }, grp);
+  el('path', { d, fill: INK.paper, stroke: INK.paper, 'stroke-width': fx((2 * off) / k), 'stroke-linejoin': 'round' }, grp);
+  return grp;
 }
 
+// Both membranes are the plain ribbon at every width and in the lens, and rise a little toward the receptor: one
+// gentle curve for both cells, level under the receptor, so that the 18 nm between them hold everywhere.
+const MEMBRANE = 'bands';
+const riseTo = (cx, amp, length) => {
+  const W = (x) => (amp * (1 - Math.cos((2 * Math.PI * (x - cx)) / length))) / 2;
+  W.slope = (x) => Math.atan((amp * Math.PI * Math.sin((2 * Math.PI * (x - cx)) / length)) / length) / F.D2R;
+  return W;
+};
+
+// ---------- the receptor outside the cell and through the membrane, in ångströms about its foot (y down)
+/** the way along a run of points as a smooth line → { d, at(y): its x at a height } */
+const runOf = (pts) => {
+  const ch = I.spline(pts, false, 0.5), line = I.flat(ch, 8);
+  return { d: I.toD(ch, 1), at: (y) => { const i = Math.max(1, line.findIndex((q) => q[1] <= y)), a = line[i - 1], b = line[i]; return lerp(a[0], b[0], clamp((y - a[1]) / (b[1] - a[1] || 1), 0, 1)); } };
+};
+// One chain: VL, the linker slung in a loop from its foot to VH's, and from VH's own foot the hinge down to the membrane
+const HINGE = runOf(Array.from({ length: 16 }, (_, i) => { const t = i / 15; return [13.4 * t * t * (3 - 2 * t) - 4 * Math.sin(Math.PI * 3 * t) * (1 - 0.6 * t ** 4), 3 - 62 * t]; }));
+const LINKER = runOf([[-13, -58], [-13.8, -50.5], [-8.4, -45.4], [-2.6, -50], [-0.2, -61]]);
+const LINKER_TONE = F.T(mix(MOL.light.base, MOL.heavy.base, 0.3), mix(MOL.light.deep, MOL.heavy.base, 0.4), MOL.light.core);
 /**
- * Local Focus CAR matching F.car()'s exact palette & domain dimensions, with:
- *   1. Biochemically routed scFv linker (VL base around VH outer flank to VH upper shoulder, clear of binding face)
- *   2. Concave ochre CDR binding cradle at the top of VH/VL so the round antigen visibly seats when bound
- *   3. Subtle single-pass transmembrane helix rod inside the bilayer
- *   4. Separate movable CD3ζ group & swappable costimulatory slot so tail changes morph in place
+ * The scFv: an antibody arm's VL and VH as traced, drawn up on both sides of the antigen's head to a smooth hollow of its
+ * outline, and in the hollow the pocket: three of the binding loops, round and close, in a deep amber.
  */
-function carReceptor(p, { x, yTFoot, yTMem, th, s = 12, costim = 'cd28', labels = 'auto' } = {}) {
-  const grp = g(p, { class: 'fk-car' });
-  const lw = Math.max(1, Math.min(1.6, 0.1 * s));
-  const cw = F.IG.chain * s;
-  const yIn = yTMem + th / 2;
-  const showDom = labels === 'auto' ? F.IG.w * s >= 30 : !!labels;
-
-  // Hinge + transmembrane group (for naming)
-  const hingeTmG = g(grp, { class: 'fk-car-hinge-tm', 'data-hit': 'hinge-tm' });
-  const scfvBot = yTFoot - 4.6 * s;
-  const scfvTop = scfvBot - F.IG.h * s;
-  const scfvMid = (scfvBot + scfvTop) / 2;
-  // Grey hinge stalk above the membrane
-  el('line', {
-    x1: fx(x), y1: fx(yTFoot + 0.5),
-    x2: fx(x), y2: fx(scfvBot + 0.1 * s),
-    stroke: ROLE.linker.line,
-    'stroke-width': fx(cw),
-    'stroke-linecap': 'round',
-  }, hingeTmG);
-  // Single-pass transmembrane helix barrel spanning the bilayer
-  const tmW = Math.max(3.8, 0.72 * s);
-  const tmH = th + 0.35 * s;
-  solid(hingeTmG, rrect(x, yTMem, tmW, tmH, tmW * 0.45), 'linker', { size: tmW, line: true, lw: lw * 0.85 });
-  // Subtle helical coil diagonal ticks across the transmembrane span
-  for (const frac of [-0.26, 0, 0.26]) {
-    const ty = yTMem + frac * th;
-    el('line', {
-      x1: fx(x - tmW * 0.34), y1: fx(ty - tmW * 0.22),
-      x2: fx(x + tmW * 0.34), y2: fx(ty + tmW * 0.22),
-      stroke: INK.paper,
-      'stroke-width': fx(Math.max(0.9, 0.1 * s)),
-      'stroke-linecap': 'round',
-      opacity: 0.75,
-    }, hingeTmG);
+const SCFV = (() => {
+  const lift = -22, tip = 74.5, R = 14, head = I.flat(I.parse(F.antigenHeadD('circle', 0, 0, R, 90))[0], 8);
+  // how far above the hollow's floor its wall stands at x
+  const rise = (x) => {
+    let y = -Infinity;
+    head.forEach(([x1, y1], i) => { const [x0, y0] = head[(i + head.length - 1) % head.length]; if ((x0 > x) !== (x1 > x)) y = Math.max(y, y0 + ((x - x0) / (x1 - x0)) * (y1 - y0)); });
+    const a = Math.min(R + 10, R - y), h = Math.max(0, 3 - Math.abs(a - 10.5)) / 3;
+    return Math.min(a, 10.5) - h * h * 0.75;
+  };
+  const domain = (id, edge) => {
+    const src = partOf(MOLECULES.fab, id), pts = [];
+    for (const [x, y] of I.flat(I.parse(src.M.outline)[0], 10)) {
+      const w = clamp((-y - 50) / (edge - 50), 0, 1), q = [x, y - w * w * (3 - 2 * w) * (tip + rise(x) - edge) + lift], last = pts[pts.length - 1];
+      if (!last || Math.hypot(q[0] - last[0], q[1] - last[1]) > 2.4) pts.push(q);
+    }
+    if (Math.hypot(pts[0][0] - pts[pts.length - 1][0], pts[0][1] - pts[pts.length - 1][1]) < 1.6) pts.pop();
+    return hand(id, src.chain, lump(pts, 0.5), { at: [src.at[0], src.at[1] + lift], glint: true });
+  };
+  // the pocket lines the wall and swells into the domains in three soft rounds, the middle one the deepest
+  const cy = lift - tip - R, loops = [[0, 0.32, 2.4], [0.32, 0.68, 3.3], [0.68, 1, 2.4]], up = [], low = [];
+  for (let i = 0; i <= 36; i++) {
+    const u = i / 36, x = 15.4 * Math.sin((u - 0.5) * 2.7) / Math.sin(1.35), y = lift - tip - rise(x), l = Math.hypot(x, y - cy) || 1, [a, b, deep] = loops.find((q) => u <= q[1]) || loops[2];
+    const d = 0.4 + (3 + deep * Math.pow(Math.sin(Math.PI * clamp((u - a) / (b - a), 0, 1)), 0.9)) * Math.min(1, Math.pow(Math.min(u, 1 - u) * 7, 0.6));
+    if (i % 3 === 0) up.push([x, y]);
+    low.unshift([x + (x / l) * d, y + ((y - cy) / l) * d]);
   }
+  return [domain('VL', 66), domain('VH', 69), hand('pocket', 'cdr', lump([...up, ...low], 0.5), { at: [0, cy], depth: 1.6, tag: 'cdr' })];
+})();
+const POCKET_TONE = F.T(mix(MOL.cdr.base, MOL.cdr.deep, 0.6), mix(MOL.cdr.deep, MOL.cdr.core, 0.35), MOL.cdr.core, MOL.cdr.paper);
+/** the helix through a membrane th thick: four turns of ribbon, right-handed, over the shadow of their far side */
+const helixParts = (th) => {
+  const n = 4, y0 = -1.5, y1 = th + 3, step = (y1 - y0) / n;
+  const turn = (i) => {
+    const yc = y0 + (i + 0.5) * step, up = [], low = [];
+    for (let j = -3; j <= 3; j++) { const x = j * 1.55, y = yc - Math.sin(j * 25 * F.D2R) * step * 0.34, h = step * (0.33 - 0.018 * j * j); up.push([x, y - h]); low.unshift([x, y + h]); }
+    return hand(`turn${i}`, 'linker', lump([...up, ...low], 0.5), { at: [0, yc], depth: 1.7 });
+  };
+  const far = hand('far', 'linker', lump([[-3.9, y0 + 3], [0, y0 + 0.5], [3.9, y0 + 3], [4.1, (y0 + y1) / 2], [3.9, y1 - 3], [0, y1 - 0.5], [-3.9, y1 - 3], [-4.1, (y0 + y1) / 2]], 0.5), { at: [0, (y0 + y1) / 2], tag: 'far' });
+  return [far, ...Array.from({ length: n }, (_, i) => turn(i))];
+};
+const HELIX_TONE = F.T(mix(MOL.linker.base, MOL.linker.paper, 0.3), mix(MOL.linker.base, MOL.linker.deep, 0.5), MOL.linker.core, MOL.linker.paper);
+const HELIX_FAR = F.T(MOL.linker.deep, mix(MOL.linker.deep, MOL.linker.core, 0.6), MOL.linker.core, MOL.linker.base);
 
-  // scFv group (for naming): flexible linker routed VL base -> under VH -> outer left flank -> VH tip
-  const scfvG = g(grp, { class: 'fk-car-scfv', 'data-hit': 'scfv' });
-  const linkW = Math.max(1.2, 0.19 * s);
-  const lxStart = x + 1.15 * s, lyStart = scfvBot - 0.1 * s;
-  const lxUnder = x - 1.55 * s, lyUnder = scfvBot + 0.72 * s;
-  const lxFlank = x - 2.98 * s, lyFlank = scfvMid + 0.15 * s;
-  const lxEnd = x - 2.45 * s, lyEnd = scfvTop + 0.85 * s;
-  el('path', {
-    d: `M${fx(lxStart)},${fx(lyStart)} C${fx(x + 0.6 * s)},${fx(scfvBot + 0.78 * s)} ${fx(lxUnder)},${fx(lyUnder)} ${fx(lxFlank)},${fx(scfvBot - 0.4 * s)} C${fx(lxFlank - 0.2 * s)},${fx(lyFlank - 0.8 * s)} ${fx(lxFlank + 0.15 * s)},${fx(scfvTop + 1.15 * s)} ${fx(lxEnd)},${fx(lyEnd)}`,
-    fill: 'none',
-    stroke: ROLE.linker.line,
-    'stroke-width': fx(linkW),
-    'stroke-linecap': 'round',
-  }, scfvG);
+/**
+ * The kit's CAR with a tail that can be changed in place: car() without a costimulatory domain, its CD3ζ in a group
+ * that slides, the two costimulatory domains waiting in the slot, and a thread that spans the slot while CD3ζ is down;
+ * its scFv, hinge and helix drawn again as one chain (SCFV, LINKER, HINGE, helixParts).
+ * Its places come from car() itself, drawn once more, off the stage, with a domain in the slot.
+ */
+function carReceptor(p, { x, yFoot, s = 12, costim = 'cd28', labels = 'auto' } = {}) {
+  const k = s / 10, th = F.SYN.th * s;
+  const { grp, at, parts } = F.car(p, { x, y: yFoot, s, dir: -1, costim: null, labels });
+  const seated = F.car(g(null), { x, y: yFoot, s, dir: -1, costim: 'cd28', labels: false }).at;
+  const costimY = seated.costim[1], cd3zShift = seated.cd3z[1] - at.cd3z[1];
+  const domainNames = [...grp.children].filter((n) => !Object.values(parts).includes(n));
+  const pen = { k, level: levelFor(k), paint: paintFor(k), node: p }, thA = F.SYN.th * 10;
+  parts.scfv.innerHTML = ropes([{ d: LINKER.d, set: LINKER_TONE, w: 2.8, flat: true }], pen) + paintParts(SCFV, { ...pen, id: 'scfv', tones: (q) => (q.tag === 'cdr' ? POCKET_TONE : null) });
+  parts.hinge.innerHTML = ropes([{ d: HINGE.d, set: MOL.linker }], pen);
+  parts.tm.innerHTML = ropes([{ d: wavy([0, thA], [0, thA + 10], 1.6, 14), set: MOL.pd1, w: 4.6 }], pen) + paintParts(helixParts(thA), { ...pen, id: `tm${thA}`, sw: 1.1, tones: (q) => (q.tag === 'far' ? HELIX_FAR : HELIX_TONE) });
 
-  // VH (left) and VL (right) domains
-  F.igDomain(scfvG, { cx: x - 1.3 * s, cy: scfvMid, w: F.IG.w * s, h: F.IG.h * s, role: 'drug', line: true, lw, label: showDom ? 'VH' : null });
-  F.igDomain(scfvG, { cx: x + 1.3 * s, cy: scfvMid, w: F.IG.w * s, h: F.IG.h * s, role: 'drugL', line: true, lw, label: showDom ? 'VL' : null });
-
-  // Concave ochre CDR binding cradle flush on the upper inner crowns of VH & VL (seats the round antigen!)
-  for (const side of [-1, 1]) {
-    const dCdr = `M${fx(x + side * 0.25 * s)},${fx(scfvTop + 0.24 * s)} Q${fx(x + side * 1.15 * s)},${fx(scfvTop + 0.12 * s)} ${fx(x + side * 1.98 * s)},${fx(scfvTop - 0.34 * s)} L${fx(x + side * 1.72 * s)},${fx(scfvTop - 0.56 * s)} Q${fx(x + side * 1.02 * s)},${fx(scfvTop - 0.1 * s)} ${fx(x + side * 0.25 * s)},${fx(scfvTop - 0.04 * s)} Z`;
-    solid(scfvG, dCdr, 'gold', { size: 0.65 * s, e: Math.max(0.7, 0.1 * s), line: true, lw: lw * 0.75 });
-  }
-
-  // Open contact marks at the seated scFv-antigen interface (shown only when bound; replaces stray blue ring)
-  const contactsG = g(grp, { class: 'fk-car-contacts' });
-  const cr = Math.max(2.1, 0.28 * s);
-  for (const side of [-1, 1]) {
-    F.contact(contactsG, x + side * 1.05 * s, scfvTop - 0.28 * s, cr, { lw: Math.max(1.1, 0.11 * s) });
-  }
-  setAutoAlpha(contactsG, 0);
-
-  // Intracellular stalk from bilayer inner face down to CD3ζ (stretches when costim is present)
-  const stalkIn = el('line', {
-    x1: fx(x), y1: fx(yIn - 0.5),
-    x2: fx(x), y2: fx(yIn + 3.8 * s),
-    stroke: ROLE.ink.sh,
-    'stroke-width': fx(cw),
-  }, grp);
-
-  // Membrane-proximal costimulatory slot (swappable in-place)
-  const costimY = yIn + 1.9 * s;
+  const threadY = yFoot + th + 0.8 * s;
+  const thread = F.chain(grp, x, threadY, x, threadY, mix(MOL.pd1.base, MOL.pd1.deep, 0.35), 0.46 * s, { cased: true });
+  const hingeTmG = g(grp, { class: 'fk-car-hinge-tm' });
+  hingeTmG.append(parts.hinge, parts.tm);
   const costimSlotG = g(grp, { class: 'fk-car-costim-slot' });
-  const cd28G = g(costimSlotG);
-  costimPiece(cd28G, { x, y: costimY, kind: 'cd28', s, empty: false });
-  const bbG = g(costimSlotG);
-  costimPiece(bbG, { x, y: costimY, kind: '41bb', s, empty: false });
+  const cd28G = g(costimSlotG), bbG = g(costimSlotG);
+  costimPiece(cd28G, { x, y: costimY, kind: 'cd28', s });
+  costimPiece(bbG, { x, y: costimY, kind: '41bb', s });
+  const cd3zG = g(grp, { class: 'fk-car-cd3z' });
+  cd3zG.append(parts.zeta, parts.itams);
+  const scfvG = g(grp, { class: 'fk-car-scfv' });
+  scfvG.append(parts.scfv, ...domainNames);
 
-  // CD3ζ rod in its own transformable group (slides between 1st-gen and 2nd-gen Y positions)
-  const cd3zH = 6.4 * s;
-  const cd3zW = 1.3 * s;
-  const cd3zRestY = yIn + 0.7 * s + cd3zH / 2;   // 1st-gen (costim === null)
-  const cd3zShift = 3.0 * s;                     // extra downward offset when costim is seated
-  const cd3zG = g(grp, { class: 'fk-car-cd3z', 'data-hit': 'cd3z' });
-  solid(cd3zG, rrect(x, cd3zRestY, cd3zW, cd3zH, 0.6 * s), 'ink', { size: cd3zW, line: true, lw });
-  const itamRestG = g(cd3zG);
-  const itamLitG = g(cd3zG);
-  const itamW = Math.max(1.4, 0.3 * s);
-  const itamLitW = Math.max(1.7, 0.33 * s);
-  for (const frac of [-0.3, 0, 0.3]) {
-    const yy = cd3zRestY + frac * cd3zH;
-    el('line', {
-      x1: fx(x - 0.42 * s), y1: fx(yy),
-      x2: fx(x + 0.42 * s), y2: fx(yy),
-      stroke: ROLE.gold.lit, 'stroke-width': fx(itamW), 'stroke-linecap': 'round',
-    }, itamRestG);
-    el('line', {
-      x1: fx(x - 0.44 * s), y1: fx(yy),
-      x2: fx(x + 0.44 * s), y2: fx(yy),
-      stroke: PALETTE.b7, 'stroke-width': fx(itamLitW), 'stroke-linecap': 'round',
-    }, itamLitG);
-  }
+  // Signal 1 firing: a phosphate on each of an ITAM's two tyrosines, one at either edge of the tail
+  const phosphates = [[1.3, -19.2], [0, 0], [-1.5, 19.2]].flatMap(([sway, u], i) => [-1, 1].map((sd) => hand(`phos${i}${sd}`, 'phos', I.ellipse(sway + sd * 9.6, u, 2.9, 2.9, 0, 8), { at: [sway + sd * 9.6, u], depth: 1, tag: 'phosphate' })));
+  const itamLitG = F.put(cd3zG, paintParts(phosphates, { k, level: levelFor(k), paint: paintFor(k), id: 'itamP', node: p }), { transform: `translate(${fx(at.cd3z[0])} ${fx(at.cd3z[1])}) scale(${k.toFixed(3)})` });
   setAutoAlpha(itamLitG, 0);
 
-  let curOffset = costim ? cd3zShift : 0;
-  function setTail(kind, { offset = null } = {}) {
-    const has = !!kind;
-    const dy = offset != null ? offset : (has ? cd3zShift : 0);
-    curOffset = dy;
+  let offset = 0;
+  function setTail(kind, { offset: to = null } = {}) {
+    offset = to != null ? to : kind ? cd3zShift : 0;
     setAutoAlpha(cd28G, kind === 'cd28' ? 1 : 0);
     setAutoAlpha(bbG, kind === '41bb' ? 1 : 0);
-    cd3zG.setAttribute('transform', `translate(0 ${fx(dy)})`);
-    stalkIn.setAttribute('y2', fx(yIn + 0.8 * s + dy));
+    cd3zG.setAttribute('transform', `translate(0 ${fx(offset)})`);
+    thread.setAttribute('y2', fx(threadY + offset));
+    setAutoAlpha([thread, thread.casing], offset > 1 ? 1 : 0);
   }
   setTail(costim);
 
   return {
-    grp, hingeTmG, scfvG, contactsG, costimSlotG, cd28G, bbG, cd3zG, itamLitG,
-    setTail,
-    cd3zShift,
-    cd3zRestY,
-    costimY,
-    getCd3zY: () => cd3zRestY + curOffset,
+    grp, hingeTmG, scfvG, costimSlotG, cd28G, bbG, cd3zG, itamLitG,
+    setTail, cd3zShift, costimY,
+    offset: () => offset,
     at: {
-      scfv: [x, scfvMid],
-      scfvTop,
-      scfvSide: [x + 2.55 * s, scfvMid],
-      hinge: [x, (yTFoot + scfvBot) / 2],
-      tm: [x, yTMem],
+      scfv: at.scfv,
+      hinge: [x + (HINGE.at(-27) + 3.4) * k, yFoot - 2.7 * s],
+      tm: [x, yFoot + th / 2],
       costim: [x, costimY],
-      cd3zWithCostim: [x, cd3zRestY + cd3zShift],
-      cd3zAlone: [x, cd3zRestY],
+      cd3zWithCostim: seated.cd3z,
+      cd3zAlone: at.cd3z,
     },
   };
 }
 
 /**
  * Five-segment horizontal illustrative meter with fractional faceted fill and crisp dashed ghost bars.
- * Returns { grp, set(value, ghost), bottom } so GSAP can animate value smoothly without DOM churn.
+ * title, end: the words at the two ends of the row over it. Returns { grp, set(value, ghost), bottom } so GSAP can animate value smoothly without DOM churn.
  */
-function segmentMeter(p, { x, y, w, h = 20, count = 5, gap = 6, role = 'ink', title = null } = {}) {
+function segmentMeter(p, { x, y, w, h = 20, count = 5, gap = 6, role = 'ink', title = null, end = null } = {}) {
   const grp = g(p, { class: 'fk-seg-meter' });
   if (title) caps(grp, x, y - 9, title, { fill: INK.type2 });
   const sw = (w - gap * (count - 1)) / count;
   // The last-run mark is one faint dashed bar wherever it shows (over the empty track, inset over a
-  // dark bar it lies within) and in its key swatch: ghostStyle().
+  // dark bar it lies within): ghostStyle(). It is named at the row's right end, in place of `end`.
   const ins = Math.max(2.5, h * 0.14);
+  const last = text(grp, x + w, y - 9, 'last run', 'fk-gloss', { anchor: 'end', fill: INK.type2 });
+  const word = end && text(grp, x + w, y - 9, end, 'fk-gloss', { anchor: 'end', fill: INK.type2 });
   const segs = [];
   for (let i = 0; i < count; i++) {
     const sx = x + i * (sw + gap);
@@ -434,6 +418,8 @@ function segmentMeter(p, { x, y, w, h = 20, count = 5, gap = 6, role = 'ink', ti
   // equals the last run's is unchanged: its bars fill over the ghost and end plain, with no dashed cap.
   function set(value = 0, ghost = null, target = value) {
     const same = ghost != null && Math.abs(target - ghost) < 0.01;
+    setAutoAlpha(last, ghost != null && !same ? 1 : 0);
+    if (word) setAutoAlpha(word, ghost != null && !same ? 0 : 1);
     for (let i = 0; i < count; i++) {
       const { sx, ghRect, fillSol, ghOver } = segs[i];
       const gf = ghost != null && ghost > 0 ? clamp(ghost * count - i, 0, 1) : 0;
@@ -467,93 +453,106 @@ function ghostStyle() {
   return { fill: mix(ROLE.tint.lit, INK.paper, 0.52), stroke: ROLE.tint.line, 'stroke-width': 1.2, 'stroke-dasharray': '3.5 2.5' };
 }
 
-function ghostSwatch(p, { x, y, w = 22, h = 11 } = {}) {
-  return el('rect', { x: fx(x), y: fx(y), width: fx(w), height: fx(h), rx: 1.5, ...ghostStyle() }, p);
-}
-
+// How many CAR-T cells there are in the weeks after contact, 0..1 over t 0..1. Illustrative: only the order of events is
+// meant. Every tail starts from the same cells.
+const START = 0.17;
+const burst = (t, peak, p) => Math.pow(t / peak, p) * Math.exp(p * (1 - t / peak));   // rises to 1 at `peak`, then falls
+const WEEKS = {
+  z:    { name: 'CD3ζ only', last: 'CD3ζ, last run',  wide: 'never divides',               short: 'never divides', n: (t) => START * Math.exp(-2.7 * t) },
+  cd28: { name: 'CD28',      last: 'CD28, last run',  wide: 'peaks early, falls sooner',   short: 'falls sooner',  n: (t) => START + 0.03 * t + 0.75 * burst(t, 0.25, 2.1) },
+  bb:   { name: '4-1BB',     last: '4-1BB, last run', wide: 'rises later, lasts longer',   short: 'lasts longer',  n: (t) => START + 0.6 * burst(t, 0.6, 1.7) },
+};
 /**
- * Faint parent-sized CAR-T silhouette detached from the dead target (fixing SHOULD-FIX 2 & judge B.5):
- * pale faint fill with a thin solid contour and faint CAR pins matching emph 'faint'
- * (keeps the dashed ring unique to "No signal 2", rule 10, and preserves visual CAR inheritance).
+ * The number of CAR-T cells over weeks: this run's curve over its pale mass, drawn as far as t, and the last different
+ * tail's in dashes; each is named at its end. → { set(t, tail, ghostTail) }
  */
-function ghostParentCell(p, { x, y, r } = {}) {
-  const grp = g(p, { class: 'fk-ghost-parent' });
-  const t = tone('cd8', 'faint');
-  const tc = tone('cd8', 'context');
-  el('circle', {
-    cx: fx(x), cy: fx(y), r: fx(r),
-    fill: t.lit, 'fill-opacity': 0.8,
-    stroke: tc.line, 'stroke-width': 1.4, 'stroke-opacity': 0.75,
-  }, grp);
-  el('circle', {
-    cx: fx(x + r * 0.1), cy: fx(y + r * 0.08), r: fx(r * 0.54),
-    fill: t.nuc, 'fill-opacity': 0.65,
-  }, grp);
-  const pinsG = g(grp, { class: 'fk-ghost-pins', opacity: emphOpacity('faint') });
-  const pinSize = Math.max(6, r * 0.44);
-  for (let i = 0; i < 8; i++) {
-    const a0 = (i * 360) / 8 - 58;
-    const [px, py] = polar(x, y, r, a0);
-    F.carPin(pinsG, { x: px, y: py, ang: a0, size: pinSize });
+function weeksCurve(p, { x, w, titleY, y0, y1, wordsY, wide }, clipId) {
+  const grp = g(p, { class: 'fk-weeks' }), N = 60, h = y1 - y0, X = (t) => x + w * t, Y = (n) => y1 - h * n;
+  caps(grp, x, titleY, 'Number of CAR-T cells over weeks', { fill: INK.type2 });
+  const D = Object.fromEntries(Object.entries(WEEKS).map(([key, q]) => [key, I.toD(I.spline(Array.from({ length: N + 1 }, (_, i) => [X(i / N), Y(q.n(i / N))]), false, 0.5), 1)]));
+  const clip = el('rect', { x: fx(x - 4), y: fx(y0 - 6), width: 0, height: fx(h + 12) }, el('clipPath', { id: clipId }, el('defs', {}, grp)));
+  const run = g(grp, { 'clip-path': `url(#${clipId})` });
+  const mass = el('path', { fill: tone('cd8').wash }, run);
+  const line = { fill: 'none', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' };
+  const ghost = el('path', { ...line, stroke: ROLE.tint.line, 'stroke-width': 1.5, 'stroke-dasharray': '4.5 4' }, grp);
+  const course = el('path', { ...line, stroke: ROLE.ink.lit, 'stroke-width': 2.6 }, run);
+  el('path', { d: `M${fx(x)},${fx(y1)}H${fx(x + w)}`, stroke: INK.lead, 'stroke-width': 1, fill: 'none' }, grp);
+  const end = el('circle', { r: 3.6, fill: ROLE.ink.lit, stroke: INK.plate, 'stroke-width': 1.2 }, grp);
+  text(grp, x, wordsY, 'Contact', 'fk-gloss', { fill: INK.type2 });
+  const later = clock(grp, { x: x + w - 109, y: wordsY, value: 'Weeks later' });
+  later.text.setAttribute('class', 'fk-gloss');
+  later.text.style.fill = INK.type2;
+  // the names, in the column right of the curves
+  const nx = x + w + 12, lh = wide ? 17 : 15, nameG = g(grp), lastG = g(grp);
+  const name = text(nameG, nx, 0, '', 'fk-name', { fill: ROLE.ink.text }), gloss = text(nameG, nx, lh, '', 'fk-gloss', { fill: INK.type2 });
+  const last = text(lastG, nx, 0, '', 'fk-gloss', { fill: INK.type2 });
+
+  function set(t = 0, tail = null, ghostTail = null) {
+    const on = !!tail && t > 0.002;
+    if (on) { course.setAttribute('d', D[tail]); mass.setAttribute('d', `${D[tail]}V${fx(y1)}H${fx(x)}Z`); }
+    clip.setAttribute('width', fx(4 + w * t + (t >= 1 ? 4 : 0)));
+    if (on) { end.setAttribute('cx', fx(X(t))); end.setAttribute('cy', fx(Y(WEEKS[tail].n(t)))); }
+    setAutoAlpha([run, end], on ? 1 : 0);
+    if (ghostTail) ghost.setAttribute('d', D[ghostTail]);
+    setAutoAlpha([ghost, lastG], ghostTail ? 1 : 0);
+    setAutoAlpha(nameG, on && t >= 0.999 ? 1 : 0);
+    // each name level with its curve's end; where the two would meet, both give way, the lower no further than the axis's words
+    const at = (key, rows) => ({ y: Y(WEEKS[key].n(1)) + 5, rows }), a = tail && at(tail, 2), b = ghostTail && at(ghostTail, 1), [up, low] = a && b ? (a.y <= b.y ? [a, b] : [b, a]) : [null, a || b];
+    if (low) {
+      const need = up ? up.rows * lh + 6 : 0;
+      if (up) low.y += Math.max(0, up.y + need - low.y) / 2;
+      low.y = Math.min(low.y, wordsY - (low.rows - 1) * lh);
+      if (up) up.y = Math.min(up.y, low.y - need);
+    }
+    if (a) { name.textContent = WEEKS[tail].name; gloss.textContent = wide ? WEEKS[tail].wide : WEEKS[tail].short; nameG.setAttribute('transform', `translate(0 ${fx(a.y)})`); }
+    if (b) { last.textContent = WEEKS[ghostTail].last; lastG.setAttribute('transform', `translate(0 ${fx(b.y)})`); }
   }
-  return grp;
+  set();
+  return { grp, set, later };
 }
 
-/** Curved division arrows leaving the perimeter of the ghost parent silhouette toward both daughters. */
-function splitArcs(p, { origin, parentR, to1, to2 } = {}) {
-  const grp = g(p, { class: 'fk-split-arcs' });
-  const [ox, oy] = origin;
-  const startOff = parentR + (parentR >= 30 ? 17 : 12);
-  for (const [tx, ty] of [to1, to2]) {
-    const dx = tx - ox, dy = ty - oy, len = Math.hypot(dx, dy) || 1;
-    const ux = dx / len, uy = dy / len;
-    const sx = ox + ux * startOff, sy = oy + uy * startOff;
-    const mx = (sx + tx) / 2, my = (sy + ty) / 2;
-    const bend = (ty < oy ? -1 : 1) * Math.min(14, len * 0.14);
-    const cx = mx - uy * bend, cy = my + ux * bend;
+const BLAST = 1.2;   // an activated cell's drawn radius, in shares of its r
+/** Arrows from the two halves of the dividing cell to the daughters they became, each bowed a little outward. */
+function splitArcs(p, { halves, pin, daughters, dR }) {
+  halves.forEach((h, i) => {
+    const [dx, dy] = daughters[i], L = Math.hypot(dx - h.x, dy - h.y) || 1, ux = (dx - h.x) / L, uy = (dy - h.y) / L;
+    const sx = h.x + ux * (h.r + pin + 5), sy = h.y + uy * (h.r + pin + 5);
+    const reach = dR * BLAST + 0.42 * dR + 5, tx = dx - ux * reach, ty = dy - uy * reach;
+    const bow = (i ? 1 : -1) * Math.min(10, Math.hypot(tx - sx, ty - sy) * 0.14);
+    const qx = (sx + tx) / 2 - uy * bow, qy = (sy + ty) / 2 + ux * bow, a = Math.atan2(ty - qy, tx - qx) / F.D2R;
     el('path', {
-      d: `M${fx(sx)},${fx(sy)} Q${fx(cx)},${fx(cy)} ${fx(tx)},${fx(ty)}`,
-      fill: 'none', stroke: INK.lead, 'stroke-width': 1.6, 'stroke-linecap': 'round',
-    }, grp);
-    const ang = Math.atan2(ty - cy, tx - cx) * (180 / Math.PI);
-    const a1 = polar(tx, ty, 6.5, ang + 150), a2 = polar(tx, ty, 6.5, ang - 150);
-    el('path', {
-      d: polyD([a1, [tx, ty], a2]),
+      d: `M${fx(sx)},${fx(sy)} Q${fx(qx)},${fx(qy)} ${fx(tx)},${fx(ty)}${polyD([F.polar(tx, ty, 6.5, a + 150), [tx, ty], F.polar(tx, ty, 6.5, a - 150)])}`,
       fill: 'none', stroke: INK.lead, 'stroke-width': 1.6, 'stroke-linecap': 'round', 'stroke-linejoin': 'round',
-    }, grp);
-  }
-  return grp;
+    }, p);
+  });
 }
 
 /**
- * Live cancer cell dressed with BOTH lavender circle antigenPins (CAR targets) AND quiet mhcPins
- * (fixing MUST-FIX 2 & ruling 4), with one antigenPin aligned directly along dockAng.
+ * A CAR-T cell of this figure: the kit's. The nucleolus is left out of a nucleus too small to be more than a disc round
+ * a dot, and the centrosome of the large one, two specks beside the nucleus.
  */
-function liveCancerCell(p, { x, y, r, dockAng = 180, seed = 14 } = {}) {
-  const grp = g(p, { class: 'fk-live-target' });
-  const cell = F.cancerCell(grp, { x, y, r, seed, state: 'alive', mhc: 0, emph: 'subject' });
-  const pinLen = Math.max(4, r * 0.19);
-  const agR = Math.max(2.6, r * 0.115);
-  const mhcR = Math.max(2.0, r * 0.09);
-  let dockPin = null;
-  // 5 lavender circle antigenPins (index 0 directly faces the approaching CAR-T cell)
-  for (let i = 0; i < 5; i++) {
-    const a0 = dockAng + i * 72;
-    const [px, py, nd] = cell.edge(a0, -0.3);
-    const pin = F.antigenPin(grp, { x: px, y: py, ang: nd, len: pinLen, r: agR, shape: 'circle' });
-    if (i === 0) dockPin = { pin, ang: nd };
-  }
-  // 5 quiet unengaged MHC class I pins at the exact 72° midpoints between antigens (never colliding)
-  const mhcG = g(grp, { opacity: 0.65 });
-  for (let i = 0; i < 5; i++) {
-    const a0 = dockAng + 36 + i * 72;
-    const [px, py, nd] = cell.edge(a0, -0.3);
-    F.mhcPin(mhcG, { x: px, y: py, ang: nd, len: pinLen * 0.85, r: mhcR, role: 'pep' });
-  }
-  return { grp, cell, dockPin };
+function carCell(p, o) {
+  const cell = F.carT(p, { ...o, nucleus: { nucleolus: o.r >= 80 } });
+  for (const n of cell.body.grp.querySelectorAll('.fk-b-tex[fill="none"]:not([stroke-linecap])')) n.remove();
+  return cell;
+}
+// where the CARs stand on each of them (degrees), never at even steps; the daughters' leave room where their arrows arrive
+const CARS = {
+  waiting: [4, 41, 96, 131, 184, 229, 262, 321],
+  killer: [6, 42, 97, 136, 180, 231, 266, 317],
+  first: [-9, 34, 74, 116, 148, 214, 252, 311],
+  second: [-52, -8, 38, 81, 123, 165, 243, 276],
+  faded: [12, 57, 91, 146, 188, 226, 283, 327],
+};
+
+/** The target, alive: five surface antigens, one of them straight toward the CAR-T cell, and MHC class I between them. */
+function liveCancerCell(p, { x, y, r, dockAng, seed = 14, level = null } = {}) {
+  const around = [0, 66, 141, 212, 291].map((a) => dockAng + a), between = [31, 104, 178, 253, 322].map((a) => dockAng + a);
+  const ag = { pin: 'antigen', len: Math.max(4, r * 0.19), r: Math.max(2.8, r * 0.12) };
+  return F.cancerCell(p, { x, y, r, seed, level, pins: [...around.map((deg) => ({ deg, ...ag })), ...between.map((deg) => ({ deg, pin: 'mhc' }))] });
 }
 
-// ====================================================================== namer() glosses (rule 22 + SHOULD-FIX 3, 5, 6)
+// ====================================================================== namer() glosses (rule 22)
 function buildNamerText(state) {
   const T = TAILS[state.tailKey];
   return {
@@ -584,7 +583,7 @@ function buildNamerText(state) {
         ]),
     cd3z: () => [
       'CD3ζ signaling domain',
-      `Supplies signal 1 via 3 ITAMs (activating sites, the gold bars) that are phosphorylated cooperatively when bound CARs cluster, triggering killing. ${T.sig2 ? 'Paired here with signal 2 for division and survival.' : 'Alone here: kills on contact, but fails to sustain division or survival.'}`,
+      `Supplies signal 1 via 3 ITAMs (activating sites, the orange bands) that are phosphorylated cooperatively when bound CARs cluster, triggering killing. ${T.sig2 ? 'Paired here with signal 2 for division and survival.' : 'Alone here: kills on contact, but fails to sustain division or survival.'}`,
     ],
     cart: () => {
       if (!state.hasRun) {
@@ -620,9 +619,9 @@ export default async function mount(fig, ctx) {
     tailKey: 'cd28',
     hasRun: false,
     shownMeters: false,
-    lastResult: null,      // { kill, persist }
-    ghost: null,           // { tail, kill, persist }
-    done: [],              // [{ tail, kill, persist }]
+    lastResult: null,      // { kill }
+    ghost: null,           // { tail, kill }
+    done: [],              // [{ tail, kill }]
     paused: false,
     holdPaused: false,     // paused while a hands-on domain is held or selected
   };
@@ -773,31 +772,35 @@ export default async function mount(fig, ctx) {
     },
   };
 
+  // What the receptor's parts are called stands aside while a card is open; on the phone, where the card takes the
+  // column beside the window, so do the signals written there.
+  const RECEPTOR = new Set(['scfv', 'antigen', 'costim', 'cd3z', 'hingeTm', 'mhc']);
   function syncPartLabelVisibility() {
     if (!V?.partG) return;
-    const hide = !!names.current || !!playCtrl?.isTouchLoupeOpen?.();
-    if (hide) {
-      V.partG.setAttribute('opacity', '0');
-      V.partG.setAttribute('visibility', 'hidden');
-    } else {
-      V.partG.removeAttribute('opacity');
-      V.partG.removeAttribute('visibility');
-    }
+    const put = (node, hide) => {
+      if (hide) { node.setAttribute('opacity', '0'); node.setAttribute('visibility', 'hidden'); }
+      else { node.removeAttribute('opacity'); node.removeAttribute('visibility'); }
+    };
+    put(V.partG, !!names.current || !!playCtrl?.isTouchLoupeOpen?.());
+    put(V.sigG, V.G.compact && RECEPTOR.has(names.current?.kind));
   }
 
   const names = F.namer(nameCtx, {
+    chars: 28,
     order: () => ['scfv', 'antigen', 'costim', 'cd3z', 'cart', 'target', 'hingeTm', 'mhc'],
-    keepOut: () => {
+    keepOut: (rec) => {
       if (!V?.keepOutEls) return [];
-      const activePlay = !!playCtrl?.isActive?.();
+      // on the phone the hinge's card, wider than the column beside the window, goes below the bench as a held piece's does
+      const activePlay = !!playCtrl?.isActive?.() || (V.G.compact && rec?.kind === 'hingeTm');
+      const { G, L, yIn, yTFoot } = V;
+      const { mag, cx, s, bench: B } = G;
       const list = activePlay
         ? V.keepOutEls.filter((n) => n && n !== V.divLblG && n !== V.fadeLblG)
-        : V.keepOutEls.filter(Boolean);
+        : [...V.keepOutEls, [cx - 1.4 * s, mag.y, 2.8 * s, mag.h], [cx - 2.6 * s, yTFoot - 10 * s, 5.2 * s, 5 * s],   // no card lies across the receptor
+          [B.x, B.y - 18, G.compact ? L.w - 2 * B.x : 380, 46]];   // nor on the bench's words
       if (activePlay) {
-        const { G, L, yIn, yTFoot } = V;
-        const { mag, cx, s, bench: B } = G;
         if (G.compact) {
-          // Single merged keep-out box across magnifier, bench, and section header so namer() places
+          // Single merged keep-out box across window, bench, and section header so namer() places
           // the selected-domain card cleanly below the bench over the dimmed lower panel.
           list.push([0, 0, L.w, 394]);
         } else {
@@ -815,8 +818,49 @@ export default async function mount(fig, ctx) {
         if (card && !card.children.length) card.remove();
       }
       syncPartLabelVisibility();
+      if (rec?.kind === 'hingeTm' && V.G.compact) routeCard();
+      if (rec?.kind === 'mhc') {
+        // MHC class I hangs left of the receptor. Where its card has to stand on the right (always, on the phone), the
+        // ring alone ties the two: a line between them would cross the antigen.
+        if (V.G.compact) moveCard(V.G.cx + 2.6 * V.G.s + 6, 57);
+        const card = V.root.querySelector(':scope > .fk-card');
+        if (Number(card?.querySelector('.fk-card-plate')?.getAttribute('x')) > V.G.cx) card.querySelector('.fk-lead')?.remove();
+      }
     },
   });
+
+  /** Set the open card down at (nx, ny); its ring stays. → what a new leader needs, or null without a card */
+  function moveCard(nx, ny = null) {
+    const layer = V?.root?.querySelector(':scope > .fk-card'), plate = layer?.querySelector('.fk-card-plate'), ring = layer?.firstElementChild;
+    if (!plate || !ring || ring === plate) return null;
+    const num = (n, a) => Number(n.getAttribute(a)), bx = num(plate, 'x'), by = num(plate, 'y');
+    const words = plate.nextElementSibling, y = ny ?? by;
+    plate.setAttribute('x', fx(nx)); plate.setAttribute('y', fx(y));
+    words?.setAttribute('transform', `translate(${fx(nx - bx)},${fx(y - by)}) ${words.getAttribute('transform') || ''}`);
+    return { layer, ring, num, y, w: num(plate, 'width') };
+  }
+  /**
+   * Phone: a card below the bench. The kit's straight leader from there would climb through "Inside T cell" and the
+   * bench text: set the card at the right, and run its leader out of the ring's right side, across the empty column
+   * beside the window and down past the end of the bench text.
+   */
+  function routeCard() {
+    const { root, bench, G } = V, plate = root.querySelector(':scope > .fk-card > .fk-card-plate');
+    if (!plate || Number(plate.getAttribute('y')) < G.bench.y) return;   // not below the bench: keep the kit's place
+    const vb = root.viewBox.baseVal, nx = vb.x + vb.width - 6 - Number(plate.getAttribute('width')), card = moveCard(nx);
+    if (!card) return;
+    const { layer, ring, num, y, w } = card;
+    const [rx, ry] = ring.tagName === 'circle'
+      ? [num(ring, 'cx') + num(ring, 'r'), num(ring, 'cy')]
+      : [num(ring, 'x') + num(ring, 'width'), num(ring, 'y') + num(ring, 'height') / 2];
+    let textEnd = 0;
+    for (const t of bench.grp.querySelectorAll('text')) {
+      try { const b = t.getBBox(); textEnd = Math.max(textEnd, b.x + b.width); } catch { /* not rendered */ }
+    }
+    const xv = clamp(textEnd + 14, nx + 16, nx + w - 16);
+    layer.querySelector('.fk-lead')?.remove();
+    el('path', { d: polyD([[rx, ry], [xv, ry], [xv, y]]), class: 'fk-lead' }, layer);
+  }
 
   // ==================================================================== draw scene for one layout
   function draw(root, L) {
@@ -831,22 +875,16 @@ export default async function mount(fig, ctx) {
     root.setAttribute('tabindex', '-1');
 
     const G = geom(L.name);
-    const { s, mag, cx, yTMem, compact } = G;
+    const { s, mag, cx, yTFoot, compact } = G;   // yTFoot: the T cell membrane's outer face
     const th = F.SYN.th * s;
-    const yTFoot = yTMem - th / 2;
-    const yIn = yTMem + th / 2;
-    const scfvBot = yTFoot - 4.6 * s;
-    const scfvTop = scfvBot - F.IG.h * s;
-    const agR = 1.65 * s;
-    const headY = scfvTop - 1.55 * s;
-    const stalkLen = 2.0 * s;
-    const yCanFoot = headY - agR - stalkLen;
-    const yCanMem = yCanFoot - th / 2;
-    const cancerSlideOff = -(yCanFoot - mag.y + 42);
+    const yTMem = yTFoot + th / 2;
+    const yIn = yTFoot + th;
+    const yCanFoot = yTFoot - F.SYN.gap * s;      // the cancer cell's
+    const cancerSlideOff = -(yCanFoot - mag.y + 9.5 * s);
 
-    const refs = { G, L, root, yTMem, yTFoot, yIn, th, yCanMem, yCanFoot, cancerSlideOff, keepOutEls: [] };
+    const refs = { G, L, root, yTMem, yTFoot, yIn, th, yCanFoot, cancerSlideOff, keepOutEls: [] };
 
-    // ---------- top headers (swapped between rest and run: SHOULD-FIX 1)
+    // ---------- top headers (swapped between rest and run)
     refs.headLeftRest = caps(root, G.headLeft[0], G.headLeft[1], compact ? 'One receptor' : 'One receptor, up close', { fill: INK.type2 });
     refs.headLeftRun  = caps(root, G.headLeft[0], G.headLeft[1], compact ? 'Receptor, at contact' : 'One receptor, at contact', { fill: INK.type2 });
     refs.headRightRest = caps(root, G.headRight[0], G.headRight[1], 'The whole cell', { fill: INK.type2 });
@@ -861,71 +899,68 @@ export default async function mount(fig, ctx) {
       }, root);
     }
 
-    // ---------- molecular magnifier
-    const mg = F.magnifier(root, { x: mag.x, y: mag.y, w: mag.w, h: mag.h, fill: INK.paper, rim: INK.lead });
+    // ---------- the window on one receptor
+    const mg = F.magnifier(root, { x: mag.x, y: mag.y, w: mag.w, h: mag.h });
     const I = mg.inner;
     refs.mg = mg;
+    const band = { s, x0: mag.x, x1: mag.x + mag.w, over: 8, emph: 'context', level: MEMBRANE, wave: riseTo(cx, 0.5 * s, 34 * s) };
+    F.cellBand(I, { ...band, entity: 'cd8', y: yTFoot, dir: -1, far: mag.y + mag.h });
 
-    // T-cell cytoplasm wash (marked ground for label audit) & T-cell lipid bilayer
-    el('rect', {
-      x: fx(mag.x), y: fx(yTMem), width: fx(mag.w), height: fx(mag.y + mag.h - yTMem),
-      fill: tone('cd8', 'context').wash, class: 'fk-ground', 'data-fk-ground': '',
-    }, I);
-    F.membrane(I, mag.x - 8, mag.x + mag.w + 8, yTMem, th, membraneTone('cd8', 'context'));
-
-    // Cancer cell surface layer (slides in from top of magnifier on run)
+    // The cancer cell's surface, which comes down into the window on a run
     const cancerLayer = g(I, { class: 'fk-cancer-surface' });
-    el('rect', {
-      x: fx(mag.x), y: fx(mag.y - 80), width: fx(mag.w), height: fx(yCanMem - (mag.y - 80)),
-      fill: tone('cancer', 'context').wash, class: 'fk-ground', 'data-fk-ground': '',
-    }, cancerLayer);
-    F.membrane(cancerLayer, mag.x - 8, mag.x + mag.w + 8, yCanMem, th, membraneTone('cancer', 'context'));
+    const cBand = F.cellBand(cancerLayer, { ...band, entity: 'cancer', y: yCanFoot, dir: 1, far: mag.y - 14 * s });
 
-    // Quiet unengaged MHC class I on the cancer membrane
+    // MHC class I on it, unengaged
     const mhcW = g(cancerLayer, { 'data-hit': 'mhc' });
-    const mhc = F.mhc1(mhcW, { x: G.mhcX, y: yCanFoot, s: G.mhcS, dir: 1, peptide: 'self', emph: 'faint', labels: false });
-    const mhcLbl = lines(cancerLayer, G.mhcX, mhc.at.top[1] + (compact ? 14 : 18), compact ? ['Class I', 'ignored'] : ['MHC class I', 'ignored'], 'fk-gloss', {
+    const mhc = F.mhc1(mhcW, { ...cBand.foot(G.mhcX), s: G.mhcS, peptide: 'self', emph: 0.2, labels: false });
+    const mhcLbl = lines(cancerLayer, G.mhcX, mhc.at.top[1] + (compact ? 21 : 27), compact ? ['Class I', 'ignored'] : ['MHC class I', 'ignored'], 'fk-gloss', {
       anchor: 'middle', fill: INK.type3, lh: compact ? 13.5 : 15,
     });
     refs.mhcW = mhcW; refs.mhcLbl = mhcLbl;
 
-    // Short-stalked lavender surface antigen in target cell's plum tone
     const agW = g(cancerLayer, { 'data-hit': 'antigen' });
-    const ag = surfaceAntigen(agW, { x: cx, yCanMem, yCanFoot, s, headY });
+    const ag = F.antigen(agW, { ...cBand.foot(cx), s, labels: false });
     refs.cancerLayer = cancerLayer;
     refs.agW = agW;
     refs.ag = ag;
 
-    // The CAR (subject)
-    const car = carReceptor(I, { x: cx, yTFoot, yTMem, th, s, costim: TAILS[state.tailKey].costim, labels: 'auto' });
+    // The CAR
+    const car = carReceptor(I, { x: cx, yFoot: yTFoot, s, costim: TAILS[state.tailKey].costim });
+    car.scfvG.setAttribute('data-hit', 'scfv');
+    car.hingeTmG.setAttribute('data-hit', 'hinge-tm');
+    car.cd3zG.setAttribute('data-hit', 'cd3z');
     refs.car = car;
 
-    // Region caps inside magnifier (on top of clip so audit reads them cleanly)
-    const capX = mag.x + (compact ? 8 : 14);
-    refs.capCancer = caps(root, capX, Math.round((mag.y + (yCanMem - th / 2)) / 2 + 4), 'Cancer cell', { fill: tone('cancer').text });
-    refs.capOutRest = caps(root, capX, yTFoot - (compact ? 9 : 13), compact ? 'Outside' : 'Outside the cell', { fill: INK.type3 });
-    refs.capOutRun  = caps(root, capX, yTFoot - (compact ? 9 : 13), 'Outside', { fill: INK.type3 });
-    refs.capIn      = caps(root, capX, mag.y + mag.h - (compact ? 9 : 13), compact ? 'Inside T cell' : 'Inside the T cell', { fill: INK.type3 });
+    // What each region is, in capitals along the window's left side
+    const capX = mag.x + (compact ? 6 : 14), foot = mag.y + mag.h;
+    refs.capCancer = caps(root, capX, mag.y + (compact ? 14.5 : 18.5), 'Cancer cell', { fill: tone('cancer').text });
+    refs.capOutRest = caps(root, capX, mag.y + (compact ? 14.5 : 18.5), compact ? 'Outside' : 'Outside the cell', { fill: INK.type3 });
+    refs.capOutRun  = caps(root, capX, yTFoot - (compact ? 7 : 13), 'Outside', { fill: INK.type3 });
+    if (compact) {
+      caps(root, capX, foot - 24, 'Inside', { fill: INK.type3 });
+      caps(root, capX, foot - 9, 'T cell', { fill: INK.type3 });
+    } else caps(root, capX, foot - 13, 'Inside the T cell', { fill: INK.type3 });
 
     // ---------- firing arrows & signal chips (membrane-proximal Signal 2 ALWAYS above C-terminal Signal 1)
     const sigG = g(root, { class: 'fk-signals' });
-    const s2y = compact ? yIn + 19 : car.costimY;
-    const s1y = compact ? car.at.cd3zWithCostim[1] + 5 : car.at.cd3zWithCostim[1];
+    refs.sigG = sigG;
+    const s2y = car.costimY + (compact ? 4 : 0.5 * s);
+    const s1y = car.at.cd3zWithCostim[1] + (compact ? 9 : 0);
     refs.s2y = s2y; refs.s1y = s1y;
 
     // Viridian arrow from costimulatory domain -> Signal 2 chip
     const sig2ArrowG = g(sigG);
-    const cStartX = cx + G.sigSide * (1.45 * s);
+    const cStartX = cx + G.sigSide * (1.95 * s);
     const cEndX = G.chipX - G.sigSide * (G.chipR + 5);
-    arrow(sig2ArrowG, [[cStartX, car.costimY], [cEndX, s2y]], { color: ROLE.go.line, w: 1.7, head: 6, solidHead: true });
+    arrow(sig2ArrowG, [[cStartX, car.costimY + 0.5 * s], [cEndX, s2y]], { color: ROLE.go.line, w: 1.7, head: 6, solidHead: true });
     refs.sig2ArrowG = sig2ArrowG;
 
     // Viridian ITAM bracket + arrow from CD3ζ -> Signal 1 chip (one for 2nd-gen Y, one for 1st-gen Y)
     function makeCd3zArrow(zy, is1stGen) {
       const ag2 = g(sigG);
-      const bx = cx + G.sigSide * (1.02 * s);
-      const bIn = cx + G.sigSide * (0.76 * s);
-      const span = 1.92 * s;
+      const bx = cx + G.sigSide * (1.75 * s);
+      const bIn = cx + G.sigSide * (1.45 * s);
+      const span = 2.1 * s;
       el('path', {
         d: `M${fx(bIn)},${fx(zy - span)} H${fx(bx)} V${fx(zy + span)} H${fx(bIn)}`,
         fill: 'none', stroke: ROLE.go.line, 'stroke-width': 1.5, 'stroke-linejoin': 'round',
@@ -965,132 +1000,62 @@ export default async function mount(fig, ctx) {
     text(refs.sig1On, G.sigTextX, s1y - 3, compact ? 'CD3ζ · Signal 1' : 'Signal 1', 'fk-name', { anchor: sigAnchor, fill: compact ? ROLE.ink.text : ROLE.go.text });
     text(refs.sig1On, G.sigTextX, s1y + 13, 'activate', 'fk-gloss', { anchor: sigAnchor, fill: INK.type2 });
 
-    refs.keepOutEls.push(refs.sig2OnCd28, refs.sig2OnBb, refs.sig2Off, refs.sig1On);
+    if (!compact) refs.keepOutEls.push(refs.sig2OnCd28, refs.sig2OnBb, refs.sig2Off, refs.sig1On);
 
-    // ---------- part labels column on clean cream right of magnifier (Transmembrane dead level with bilayer!)
+    // ---------- part labels column on the plate, right of the window (Transmembrane dead level with the bilayer)
     const lx = G.labelX;
     const partG = g(root, { class: 'fk-part-labels' });
     refs.partG = partG;
 
+    // Each leader ends on the rim of the part it names.
+    const onAntigen = [cx + 1.5 * s, ag.at.head[1]];
+    const onScfv = [cx + 2.35 * s, car.at.scfv[1]];
+    const onHinge = car.at.hinge;
+    const onTm = [cx + 0.47 * s, yTMem];
+    const onCostim = (out) => [cx + out * s, car.costimY + 0.5 * s], onCd28 = onCostim(1.52), onBb = onCostim(1.62);
+    const onZeta = ([zx, zy]) => [zx + 0.52 * s, zy + 0.95 * s];
+
     // Surface antigen (run only)
     refs.lblAntigen = label(partG, {
-      x: lx, y: headY + 4,
+      x: lx, y: onAntigen[1] + 5,
       name: 'Surface antigen',
       gloss: compact ? [] : ['direct, no MHC'],
       fill: ROLE.antigen.text,
-      to: [ag.at.side[0] + 2, headY],
+      to: onAntigen,
     });
 
-    // scFv (rest has gloss; run drops gloss per judge B.3)
+    // At rest the parts carry their glosses; on a run they thin out, and the hinge and the membrane span go quiet
+    const scfvY = onScfv[1] + (compact ? 0 : 5);
     refs.lblScfvRest = label(partG, {
-      x: lx, y: car.at.scfv[1] + (compact ? -3 : 4),
+      x: lx, y: scfvY,
       name: 'scFv',
       gloss: compact ? ['binding domain'] : ['antibody binding domain'],
       fill: ROLE.drug.text,
-      to: [car.at.scfvSide[0] + 2, car.at.scfv[1]],
+      to: onScfv,
     });
-    refs.lblScfvRun = label(partG, {
-      x: lx, y: car.at.scfv[1] + 4,
-      name: 'scFv',
-      fill: ROLE.drug.text,
-      to: [car.at.scfvSide[0] + 2, car.at.scfv[1]],
-    });
+    refs.lblScfvRun = label(partG, { x: lx, y: scfvY, name: 'scFv', fill: ROLE.drug.text, to: onScfv });
 
-    // Hinge & Transmembrane domain (bold at rest; muted on run per judge B.3; TM dead level with bilayer per judge B.4!)
-    const tmName = compact ? 'Transmembrane' : 'Transmembrane domain';
-    const hingeY = car.at.hinge[1];
-    refs.lblHingeRest = label(partG, {
-      x: lx, y: hingeY + 5,
-      name: 'Hinge',
-      fill: INK.type2,
-      to: [cx + 4, hingeY],
-    });
-    refs.lblHingeRun = label(partG, {
-      x: lx, y: hingeY + 5,
-      name: 'Hinge',
-      nameCls: 'fk-gloss',
-      fill: INK.type3,
-      to: [cx + 4, hingeY],
-    });
-    refs.lblHingeRun.grp.setAttribute('opacity', '0.78');
+    const quietPart = (name, y, to) => {
+      const rest = label(partG, { x: lx, y, name, fill: INK.type2, to });
+      const run = label(partG, { x: lx, y, name, nameCls: 'fk-gloss', fill: INK.type3, to });
+      return [rest, run];
+    };
+    [refs.lblHingeRest, refs.lblHingeRun] = quietPart('Hinge', onHinge[1] + 5, onHinge);
+    [refs.lblTmRest, refs.lblTmRun] = quietPart(compact ? 'Transmembrane' : 'Transmembrane domain', yTMem + 5, onTm);
 
-    refs.lblTmRest = label(partG, {
-      x: lx, y: yTMem + 5,
-      name: tmName,
-      fill: INK.type2,
-      to: [cx + Math.max(4, 0.42 * s), yTMem],
-    });
-    refs.lblTmRun = label(partG, {
-      x: lx, y: yTMem + 5,
-      name: tmName,
-      nameCls: 'fk-gloss',
-      fill: INK.type3,
-      to: [cx + Math.max(4, 0.42 * s), yTMem],
-    });
-    refs.lblTmRun.grp.setAttribute('opacity', '0.78');
-
-    // Costimulatory & CD3ζ part labels (rest has glosses; desktop/tablet run drops 'costimulatory' & '3 ITAMs'; compact run uses combined chips)
-    // Register costim naming on the compact domain shape itself (car.costimSlotG), so the ring hugs the domain cleanly!
+    // The tail's parts. On the phone a run writes them together with their signals instead.
     car.costimSlotG.setAttribute('data-hit', 'costim');
     refs.lblCostimWrap = g(partG);
-    const cLblY = compact ? yIn + 20 : car.costimY + 5;
-    refs.lblCd28Rest = label(refs.lblCostimWrap, {
-      x: lx, y: cLblY,
-      name: 'CD28',
-      gloss: ['costimulatory'],
-      fill: ROLE.go.text,
-      to: [cx + 1.45 * s, car.costimY],
-    });
-    refs.lblCd28Run = label(refs.lblCostimWrap, {
-      x: lx, y: cLblY,
-      name: 'CD28',
-      fill: ROLE.go.text,
-      to: [cx + 1.45 * s, car.costimY],
-    });
-    refs.lblBbRest = label(refs.lblCostimWrap, {
-      x: lx, y: cLblY,
-      name: '4-1BB',
-      gloss: ['costimulatory'],
-      fill: ROLE.go.text,
-      to: [cx + 1.45 * s, car.costimY],
-    });
-    refs.lblBbRun = label(refs.lblCostimWrap, {
-      x: lx, y: cLblY,
-      name: '4-1BB',
-      fill: ROLE.go.text,
-      to: [cx + 1.45 * s, car.costimY],
-    });
+    refs.lblZetaWrap = g(partG);
+    const cLblY = onCd28[1] + (compact ? 2 : 5);
+    const tailPart = (parent, name, gloss, fill, y, to) => [label(parent, { x: lx, y, name, gloss: [gloss], fill, to }), label(parent, { x: lx, y, name, fill, to })];
+    [refs.lblCd28Rest, refs.lblCd28Run] = tailPart(refs.lblCostimWrap, 'CD28', 'costimulatory', ROLE.go.text, cLblY, onCd28);
+    [refs.lblBbRest, refs.lblBbRun] = tailPart(refs.lblCostimWrap, '4-1BB', 'costimulatory', ROLE.go.text, cLblY, onBb);
+    const z2 = onZeta(car.at.cd3zWithCostim), z1 = onZeta(car.at.cd3zAlone);
+    [refs.lblCd3z2Rest, refs.lblCd3z2Run] = tailPart(refs.lblZetaWrap, 'CD3ζ', 'activating', ROLE.ink.text, z2[1] + (compact ? 4 : 5), z2);
+    [refs.lblCd3z1Rest, refs.lblCd3z1Run] = tailPart(refs.lblZetaWrap, 'CD3ζ', 'activating', ROLE.ink.text, z1[1] + 5, z1);
 
-    const z2Y = compact ? yIn + 58 : car.at.cd3zWithCostim[1] + 5;
-    const z1Y = compact ? yIn + 36 : car.at.cd3zAlone[1] + 5;
-    refs.lblCd3z2Rest = label(partG, {
-      x: lx, y: z2Y,
-      name: 'CD3ζ',
-      gloss: ['activating'],
-      fill: ROLE.ink.text,
-      to: [cx + 0.85 * s, car.at.cd3zWithCostim[1]],
-    });
-    refs.lblCd3z2Run = label(partG, {
-      x: lx, y: z2Y,
-      name: 'CD3ζ',
-      fill: ROLE.ink.text,
-      to: [cx + 0.85 * s, car.at.cd3zWithCostim[1]],
-    });
-    refs.lblCd3z1Rest = label(partG, {
-      x: lx, y: z1Y,
-      name: 'CD3ζ',
-      gloss: ['activating'],
-      fill: ROLE.ink.text,
-      to: [cx + 0.85 * s, car.at.cd3zAlone[1]],
-    });
-    refs.lblCd3z1Run = label(partG, {
-      x: lx, y: z1Y,
-      name: 'CD3ζ',
-      fill: ROLE.ink.text,
-      to: [cx + 0.85 * s, car.at.cd3zAlone[1]],
-    });
-
-    // ---------- hands-on domain bench below magnifier
+    // ---------- hands-on domain bench below the window
     const B = G.bench;
     const benchG = g(root, { class: 'fk-bench' });
     const pCd28 = [B.x + B.p1dx, B.y];
@@ -1116,11 +1081,11 @@ export default async function mount(fig, ctx) {
     const rightG = g(root, { class: 'fk-whole-cell-panel' });
     refs.rightG = rightG;
 
-    // 1. Rest waiting cell — solo (large, before first run; fixes judge B.6 under-filled rest panel)
+    // 1. Rest waiting cell — solo (large, before the first run)
     const RS = G.cellRestSolo;
     const restSoloG = g(rightG, { class: 'fk-rest-solo' });
     const soloCellW = g(restSoloG, { 'data-hit': 'cart' });
-    F.carT(soloCellW, { x: RS.x, y: RS.y, r: RS.r, state: 'activated', polarity: -28, granules: 'rear', emph: 'subject' });
+    carCell(soloCellW, { x: RS.x, y: RS.y, r: RS.r, state: 'activated', polarity: -28, granules: 'rear', car: CARS.waiting });
     if (G.tablet) {
       text(restSoloG, RS.lblX, RS.lblY, 'CAR-T cell', 'fk-name', { fill: tone('cd8').text });
       text(restSoloG, RS.lblX, RS.lblY + 18, 'armed with this CAR', 'fk-gloss', { fill: INK.type2 });
@@ -1136,11 +1101,15 @@ export default async function mount(fig, ctx) {
     refs.restSoloG = restSoloG;
     refs.soloCellW = soloCellW;
 
+    // What only a run brings on (the cells of 2, 3 and 4) is drawn when it is first wanted: the groups stand ready,
+    // and applyStaticState() and runEncounter() call for their contents.
+    const once = (paint) => { let done = false; return () => { if (!done) { done = true; paint(); } }; };
+
     // 2. Rest waiting cell — after a run (back-* states: meters stay visible with ghosts below)
     const RB = G.cellRestBack;
     const restBackG = g(rightG, { class: 'fk-rest-back' });
     const backCellW = g(restBackG, { 'data-hit': 'cart' });
-    F.carT(backCellW, { x: RB.x, y: RB.y, r: RB.r, state: 'activated', polarity: -28, granules: 'rear', emph: 'subject' });
+    refs.paintBack = once(() => carCell(backCellW, { x: RB.x, y: RB.y, r: RB.r, state: 'activated', polarity: -28, granules: 'rear', level: 'M', car: CARS.waiting }));
     text(restBackG, RB.x, RB.lblY, 'CAR-T cell', 'fk-name', { anchor: 'middle', fill: tone('cd8').text });
     text(restBackG, RB.x, RB.lblY + 18, 'armed with this CAR', 'fk-gloss', { anchor: 'middle', fill: INK.type2 });
     refs.restBackG = restBackG;
@@ -1156,54 +1125,45 @@ export default async function mount(fig, ctx) {
 
     const liveG = g(rightG, { class: 'fk-live-run', 'clip-path': `url(#${liveClipId})` });
     const CR = G.cellRun;
-    const liveTargetW = g(liveG);
-    const liveTgt = liveCancerCell(liveTargetW, { x: 0, y: 0, r: CR.targetR, dockAng: 180, seed: 14 });
-    const liveKillerW = g(liveG);
-    // Killer polarized toward target (0 deg = east), with rear vs front granules for polarization beat
-    const liveKillerRear = g(liveKillerW);
-    F.carT(liveKillerRear, { x: 0, y: 0, r: CR.dR, state: 'activated', polarity: 0, granules: 'rear', car: [0, 45, 90, 135, 180, 225, 270, 315], emph: 'subject' });
-    const liveKillerFront = g(liveKillerW);
-    F.carT(liveKillerFront, { x: 0, y: 0, r: CR.dR, state: 'activated', polarity: 0, granules: true, car: [0, 45, 90, 135, 180, 225, 270, 315], emph: 'subject' });
-    const liveRing = F.recognition(liveG, {
-      x: (CR.dockKiller[0] + CR.dockTarget[0]) / 2 + (compact ? 2 : 4),
-      y: CR.dockKiller[1],
-      r: compact ? 10 : 14,
-      line: 'cd8',
-      lw: 1.6,
-      chip: true,
-      chipR: compact ? 6.5 : 8,
-      ang: -85,
-    });
-    setAutoAlpha(liveG, 0);
     refs.liveG = liveG;
-    refs.liveTargetW = liveTargetW;
-    refs.liveTgt = liveTgt;
-    refs.liveKillerW = liveKillerW;
-    refs.liveKillerRear = liveKillerRear;
-    refs.liveKillerFront = liveKillerFront;
-    refs.liveRing = liveRing;
+    refs.liveTargetW = g(liveG);
+    refs.liveKillerW = g(liveG);
+    refs.liveKillerRear = g(refs.liveKillerW);
+    refs.liveKillerFront = g(refs.liveKillerW);
+    setAutoAlpha(liveG, 0);
+    refs.paintLive = once(() => {
+      // The two cells meet pin on pin: the CAR on the killer's left side closes on the antigen on the target's right
+      const target = liveCancerCell(refs.liveTargetW, { x: 0, y: 0, r: CR.targetR, dockAng: 0, level: 'M' });
+      const killer = { x: 0, y: 0, r: CR.dR, state: 'activated', polarity: 180, level: 'M', car: CARS.killer };
+      // (granules behind the nucleus while it approaches, massed at the contact once it has bound)
+      const killerCell = carCell(refs.liveKillerRear, { ...killer, granules: 'rear' });
+      carCell(refs.liveKillerFront, { ...killer, granules: true });
+      const agTip = target.pinList[0].tip, carTip = killerCell.at.pins[4], bite = 0.13 * Math.max(6, 0.44 * CR.dR);
+      const meet = [CR.target[0] + agTip[0] - bite, CR.target[1] + agTip[1]];
+      refs.dockKiller = [meet[0] - carTip[0], meet[1] - carTip[1]];
+      refs.liveRing = F.recognition(liveG, { x: meet[0], y: meet[1], r: compact ? 10 : 14, line: 'cd8', lw: 1.6, chipR: compact ? 6.5 : 8, ang: -90 });
+      // the cell that divides, in full colour while it does (its pale trace is what the still keeps)
+      refs.liveDivide = F.dividingCell(liveG, { ...refs.parent, progress: 0 });
+    });
 
-    // 4. Post-run aftermath layer (shown at end of run and in reduced-motion stills)
+    // 4. Post-run aftermath layer (shown at end of run and in reduced-motion stills), left to right in time
     const endG = g(rightG, { class: 'fk-end-cells' });
     const deadTargetG = g(endG);
     const deadCellW = g(deadTargetG, { 'data-hit': 'target' });
-    F.cancerCell(deadCellW, { x: CR.target[0], y: CR.target[1], r: CR.targetR, seed: 14, state: 'apoptotic', emph: 'subject' });
     text(deadTargetG, CR.target[0], CR.targetLblY, 'Target killed', 'fk-gloss', { anchor: 'middle', fill: INK.type2 });
     refs.endG = endG;
     refs.deadTargetG = deadTargetG;
     refs.deadCellW = deadCellW;
 
-    // 4a. Signal 2 outcome: ghost parent CAR-T silhouette -> Hours later -> 2 deep daughters
+    // 4a. Signal 2 outcome: the cell as it divided, a step paler, and the two daughters its halves became
     const divG = g(endG, { class: 'fk-outcome-divide' });
-    const ghostParentG = ghostParentCell(divG, { x: CR.parent[0], y: CR.parent[1], r: CR.parentR });
-    const d1Edge = CR.d1Edge || [CR.d1[0] + CR.dR * 1.38, CR.d1[1] + (compact ? 4 : 8)];
-    const d2Edge = CR.d2Edge || [CR.d2[0] + CR.dR * 1.18, CR.d2[1] - CR.dR * 0.92];
-    const splitG = splitArcs(divG, { origin: CR.parent, parentR: CR.parentR, to1: d1Edge, to2: d2Edge });
+    const axis = Math.atan2(CR.d2[1] - CR.d1[1], CR.d2[0] - CR.d1[0]) / F.D2R;
+    refs.parent = { x: CR.parent[0], y: CR.parent[1], r: CR.parentR, entity: 'cd8', ang: axis, level: 'M', pins: { pin: 'car', at: [-68, -6, 55] } };
+    const ghostParentG = g(divG, { class: 'fk-ghost-parent' });
+    const splitG = g(divG, { class: 'fk-split-arcs' });
     const hoursLbl = text(splitG, CR.hoursAt[0], CR.hoursAt[1], 'Hours later', 'fk-gloss', { anchor: 'middle', fill: INK.type2 });
     const d1G = g(divG, { 'data-hit': 'cart' });
-    F.carT(d1G, { x: CR.d1[0], y: CR.d1[1], r: CR.dR, state: 'activated', polarity: -18, granules: true, emph: 'subject' });
     const d2G = g(divG, { 'data-hit': 'cart' });
-    F.carT(d2G, { x: CR.d2[0], y: CR.d2[1], r: CR.dR, state: 'activated', polarity: 22, granules: true, emph: 'subject' });
     const divLblG = g(divG);
     text(divLblG, CR.outAt[0], CR.outAt[1], 'Divides, keeps killing', 'fk-name', { anchor: CR.outAnchor, fill: tone('cd8').text });
     if (!compact && !G.tablet) {
@@ -1218,43 +1178,40 @@ export default async function mount(fig, ctx) {
     refs.divLblG = divLblG;
     refs.keepOutEls.push(divLblG);
 
-    // 4b. Signal 1 only outcome: one solitary pale faded CAR-T cell
+    // 4b. Signal 1 only outcome: one CAR-T cell, pale, alone
     const fadeG = g(endG, { class: 'fk-outcome-fade' });
     const fadedCellW = g(fadeG, { 'data-hit': 'cart' });
-    F.carT(fadedCellW, { x: CR.faded[0], y: CR.faded[1], r: CR.fadedR, state: 'resting', granules: false, emph: 'context', opacity: 0.62 });
-    const fadeOutPos = CR.fadeOutAt || CR.outAt;
     const fadeLblG = g(fadeG);
-    text(fadeLblG, fadeOutPos[0], fadeOutPos[1], 'Kills, does not divide, fades', 'fk-name', { anchor: 'middle', fill: INK.type2 });
+    text(fadeLblG, CR.fadeOutAt[0], CR.fadeOutAt[1], 'Kills, does not divide, fades', 'fk-name', { anchor: 'middle', fill: INK.type2 });
     refs.fadeG = fadeG;
     refs.fadedCellW = fadedCellW;
     refs.fadeLblG = fadeLblG;
     refs.keepOutEls.push(fadeLblG);
 
-    // 5. Meters block (progressive disclosure: hidden until first run; stays on back-* with ghosts!)
+    refs.paintEnd = once(() => {
+      F.cancerCell(deadCellW, { x: CR.target[0], y: CR.target[1], r: CR.targetR, seed: 14, state: 'apoptotic', emph: 'context', level: 'M' });
+      // paler than its daughters, an earlier moment, and well short of the fading cell's pallor; its granules stay green
+      const parted = F.dividingCell(ghostParentG, { ...refs.parent, progress: 0.72, emph: 0.62 });
+      for (const half of parted.halves) half.firstElementChild.setAttribute('fill', F.GRANULE.base);
+      refs.halves = parted.at.halves.map((h) => ({ x: h.x, y: h.y, r: h.r }));
+      splitArcs(splitG, { halves: refs.halves, pin: 0.4 * CR.parentR, daughters: [CR.d1, CR.d2], dR: CR.dR });
+      carCell(d1G, { x: CR.d1[0], y: CR.d1[1], r: CR.dR, state: 'activated', polarity: -18, granules: true, level: 'M', car: CARS.first });
+      carCell(d2G, { x: CR.d2[0], y: CR.d2[1], r: CR.dR * 0.96, state: 'activated', polarity: 24, granules: true, seed: 4, level: 'M', car: CARS.second });
+      const faded = carCell(fadedCellW, { x: CR.faded[0], y: CR.faded[1], r: CR.fadedR, state: 'resting', granules: false, emph: 'faint', level: 'M', car: CARS.faded });
+      for (const n of faded.nucleus.grp.querySelectorAll('.fk-n-core')) n.remove();   // one soft tone, nothing in it
+    });
+
+    // 5. The kill and the weeks after (progressive disclosure: hidden until first run; stays on back-* with ghosts)
     const M = G.meters;
     const metersG = g(rightG, { class: 'fk-meters-block' });
     if (G.meterRuleY != null) {
       el('line', { x1: fx(M.x), x2: fx(M.x + M.w), y1: fx(G.meterRuleY), y2: fx(G.meterRuleY), stroke: INK.frame, 'stroke-width': 1 }, metersG);
     }
-    const mKill = segmentMeter(metersG, { x: M.x, y: M.y1, w: M.w, h: M.h, count: 5, gap: M.gap, role: 'ink', title: 'Kills on first contact' });
-    const mClock = clock(metersG, { x: M.x, y: M.clockY, value: 'Weeks later' });
-    const mLive = segmentMeter(metersG, { x: M.x, y: M.y2, w: M.w, h: M.h, count: 5, gap: M.gap, role: 'ink', title: 'Still alive and working weeks later' });
-    const ghostKeyG = g(metersG, { class: 'fk-ghost-key' });
-    const ghostSw = ghostSwatch(ghostKeyG, { x: M.x, y: M.ghostY, w: M.swW, h: M.swH });
-    const ghostKeyTxt = text(ghostKeyG, M.x + M.swW + 8, M.ghostY + M.swH - 1, '', 'fk-gloss', { fill: INK.type2 });
-    // With no faint bar on the stage (both rows as last run) the swatch keys nothing: drop it, text to the edge.
-    const setGhostKey = (txt, swatch) => {
-      ghostKeyTxt.textContent = txt;
-      setAutoAlpha(ghostSw, swatch ? 1 : 0);
-      ghostKeyTxt.setAttribute('x', fx(swatch ? M.x + M.swW + 8 : M.x));
-    };
+    const mKill = segmentMeter(metersG, { x: M.x, y: M.y1, w: M.w, h: M.h, count: 5, gap: M.gap, role: 'ink', title: 'Kills on first contact', end: M.end });
+    const weeks = weeksCurve(metersG, G.weeks, ctx.uid('weeksclip'));
     refs.metersG = metersG;
     refs.mKill = mKill;
-    refs.mClock = mClock;
-    refs.mLive = mLive;
-    refs.ghostKeyG = ghostKeyG;
-    refs.ghostKeyTxt = ghostKeyTxt;
-    refs.setGhostKey = setGhostKey;
+    refs.weeks = weeks;
     refs.keepOutEls.push(metersG);
 
     // ---------- register entities with namer()
@@ -1352,13 +1309,12 @@ export default async function mount(fig, ctx) {
     setAutoAlpha(V.headRightRest, run ? 0 : 1);
     setAutoAlpha(V.headRightRun,  run ? 1 : 0);
 
-    // Magnifier cancer surface & contacts
+    // The cancer cell's surface in the window, and the phosphates on the ITAMs
     V.cancerLayer.setAttribute('transform', `translate(0 ${fx(run ? 0 : V.cancerSlideOff)})`);
     setAutoAlpha(V.cancerLayer, run ? 1 : 0);
     setAutoAlpha(V.capCancer, run ? 1 : 0);
     setAutoAlpha(V.capOutRest, run ? 0 : 1);
     setAutoAlpha(V.capOutRun,  run ? 1 : 0);
-    setAutoAlpha(car.contactsG, run ? 1 : 0);
     setAutoAlpha(car.itamLitG, run ? 1 : 0);
     car.setTail(T.costim);
 
@@ -1376,9 +1332,9 @@ export default async function mount(fig, ctx) {
     setAutoAlpha(V.lblScfvRest.grp, run ? 0 : 1);
     setAutoAlpha(V.lblScfvRun.grp,  run ? 1 : 0);
     setAutoAlpha(V.lblHingeRest.grp, run ? 0 : 1);
-    setAutoAlpha(V.lblHingeRun.grp,  run ? 0.78 : 0);
+    setAutoAlpha(V.lblHingeRun.grp,  run ? 1 : 0);
     setAutoAlpha(V.lblTmRest.grp, run ? 0 : 1);
-    setAutoAlpha(V.lblTmRun.grp,  run ? 0.78 : 0);
+    setAutoAlpha(V.lblTmRun.grp,  run ? 1 : 0);
 
     const showRightTailLabels = !(G.compact && run);
     setAutoAlpha(V.lblCd28Rest.grp, showRightTailLabels && !run && T.costim === 'cd28' ? 1 : 0);
@@ -1391,6 +1347,7 @@ export default async function mount(fig, ctx) {
     setAutoAlpha(V.lblCd3z1Run.grp,  showRightTailLabels &&  run && !hasCostim ? 1 : 0);
 
     // Whole-cell panel
+    if (run) V.paintEnd(); else if (state.shownMeters) V.paintBack();
     setAutoAlpha(V.liveG, 0);
     setAutoAlpha(V.restSoloG, !run && !state.shownMeters ? 1 : 0);
     setAutoAlpha(V.restBackG, !run && state.shownMeters ? 1 : 0);
@@ -1408,30 +1365,12 @@ export default async function mount(fig, ctx) {
       setAutoAlpha(V.divLblG, 1);
     }
 
-    // Meters (progressive disclosure + ghost bars)
+    // The kill and the weeks after (progressive disclosure + the last different tail in dashes)
     const showM = state.shownMeters || run;
     setAutoAlpha(V.metersG, showM ? 1 : 0);
-    setAutoAlpha(V.mClock.grp, showM ? 1 : 0);
-    const killVal = run && state.lastResult ? state.lastResult.kill : 0;
-    const liveVal = run && state.lastResult ? state.lastResult.persist : 0;
-    const gKill = state.ghost ? state.ghost.kill : null;
-    const gLive = state.ghost ? state.ghost.persist : null;
-    V.mKill.set(killVal, gKill);
-    V.mLive.set(liveVal, gLive);
-    if (state.ghost && showM) {
-      const lbl = TAILS[state.ghost.tail].label;
-      const sameBars = run && state.lastResult
-        && Math.abs(killVal - gKill) < 0.01
-        && Math.abs(liveVal - gLive) < 0.01;
-      V.setGhostKey(sameBars
-        ? (G.compact || G.tablet
-            ? `Same as ${lbl}; tap for kinetics`
-            : `Same illustrative bars as ${lbl}; select domain for kinetics`)
-        : `Faint bars: last run, ${lbl}`, !sameBars);
-      setAutoAlpha(V.ghostKeyG, 1);
-    } else {
-      setAutoAlpha(V.ghostKeyG, 0);
-    }
+    setAutoAlpha(V.weeks.later.grp, showM ? 1 : 0);
+    V.mKill.set(run && state.lastResult ? state.lastResult.kill : 0, state.ghost ? state.ghost.kill : null);
+    V.weeks.set(run ? 1 : 0, run ? state.tailKey : null, state.ghost ? state.ghost.tail : null);
 
     updateBench();
   }
@@ -1493,11 +1432,11 @@ export default async function mount(fig, ctx) {
 
     const T = TAILS[state.tailKey];
     const hasCostim = !!T.costim;
-    const result = { kill: 1.0, persist: hasCostim ? 0.9 : 0.1 };
+    const result = { kill: 1.0 };
     const { G, car } = V;
     const CR = G.cellRun;
     const gKill = state.ghost ? state.ghost.kill : null;
-    const gLive = state.ghost ? state.ghost.persist : null;
+    const gTail = state.ghost ? state.ghost.tail : null;
 
     const finish = () => {
       state.hasRun = true;
@@ -1525,10 +1464,14 @@ export default async function mount(fig, ctx) {
     state.lastResult = null;
     tcTag.el.hidden = false;
 
-    const killerStart = state.shownMeters ? [G.cellRestBack.x, G.cellRestBack.y] : [G.cellRestSolo.x, G.cellRestSolo.y];
-    const killerDock = CR.dockKiller;
-    const targetStart = CR.liveFrom;
-    const targetDock = CR.dockTarget;
+    V.paintLive(); V.paintEnd();
+    const waiting = state.shownMeters ? G.cellRestBack : G.cellRestSolo;
+    const killerStart = [waiting.x, waiting.y], startScale = waiting.r / CR.dR;
+    const killerDock = V.dockKiller;
+    const targetStart = CR.targetFrom;
+    const targetDock = CR.target;
+    V.liveDivide.set(0);
+    setAutoAlpha(V.liveDivide.grp, 0);
 
     // Reset dynamic groups cleanly before timeline plays (keep "The whole cell" header through Beats 1–2)
     setAutoAlpha(V.headRightRest, 1);
@@ -1536,9 +1479,10 @@ export default async function mount(fig, ctx) {
     setAutoAlpha(V.restSoloG, state.shownMeters ? 0 : 1);
     setAutoAlpha(V.restBackG, state.shownMeters ? 1 : 0);
     setAutoAlpha(V.liveG, 1);
+    setAutoAlpha(V.liveKillerW, 1);
     setAutoAlpha(V.liveKillerRear, 1);
     setAutoAlpha(V.liveKillerFront, 0);
-    setAutoAlpha(V.liveTargetW, 1);
+    setAutoAlpha(V.liveTargetW, 0);
     setAutoAlpha(V.liveRing.grp, 0);
     setAutoAlpha(V.endG, 1);
     setAutoAlpha(V.deadTargetG, 0);
@@ -1553,22 +1497,17 @@ export default async function mount(fig, ctx) {
     setAutoAlpha(V.fadeLblG, 0);
 
     setAutoAlpha(V.metersG, 1);
-    setAutoAlpha(V.mClock.grp, state.shownMeters ? 1 : 0);
+    setAutoAlpha(V.weeks.later.grp, state.shownMeters ? 1 : 0);
     V.mKill.set(0, gKill);
-    V.mLive.set(0, gLive);
-    if (state.ghost) {
-      V.setGhostKey(`Faint bars: last run, ${TAILS[state.ghost.tail].label}`, true);
-      setAutoAlpha(V.ghostKeyG, 1);
-    } else {
-      setAutoAlpha(V.ghostKeyG, 0);
-    }
+    V.weeks.set(0, state.tailKey, gTail);
 
     const p = {
       arrive: 0,
       kill: 0,
-      live: 0,
+      weeks: 0,
       cellT: 0,
       detachT: 0,
+      divideT: 0,
       splitT: 0,
     };
 
@@ -1579,17 +1518,16 @@ export default async function mount(fig, ctx) {
       const ky = lerp(lerp(killerStart[1], killerDock[1], u), hasCostim ? CR.parent[1] : CR.faded[1], dt);
       const tx = lerp(targetStart[0], targetDock[0], u);
       const ty = lerp(targetStart[1], targetDock[1], u);
-      V.liveKillerW.setAttribute('transform', `translate(${fx(kx)} ${fx(ky)})`);
+      const k = lerp(startScale, 1, u);
+      V.liveKillerW.setAttribute('transform', `translate(${fx(kx)} ${fx(ky)}) scale(${k.toFixed(3)})`);
       V.liveTargetW.setAttribute('transform', `translate(${fx(tx)} ${fx(ty)})`);
     };
     const setDaughters = () => {
-      const u = smooth(p.splitT);
-      const d1dx = (CR.parent[0] - CR.d1[0]) * (1 - u);
-      const d1dy = (CR.parent[1] - CR.d1[1]) * (1 - u);
-      const d2dx = (CR.parent[0] - CR.d2[0]) * (1 - u);
-      const d2dy = (CR.parent[1] - CR.d2[1]) * (1 - u);
-      V.d1G.setAttribute('transform', `translate(${fx(d1dx)} ${fx(d1dy)})`);
-      V.d2G.setAttribute('transform', `translate(${fx(d2dx)} ${fx(d2dy)})`);
+      const u = 1 - smooth(p.splitT);
+      [V.d1G, V.d2G].forEach((node, i) => {
+        const [x, y] = i ? CR.d2 : CR.d1, from = V.halves[i], k = lerp(1, from.r / (BLAST * CR.dR), u);
+        node.setAttribute('transform', `translate(${fx(lerp(x, from.x, u) - x * k)} ${fx(lerp(y, from.y, u) - y * k)}) scale(${k.toFixed(3)})`);
+      });
     };
     setLivePos();
     setDaughters();
@@ -1603,11 +1541,11 @@ export default async function mount(fig, ctx) {
     });
     runTl = tl;
 
-    // Beat 1 (0.0 -> 0.9s): cancer membrane descends in magnifier; live antigen+MHC cancer cell docks on CAR-T
+    // Beat 1 (0.0 -> 0.9s): the cancer cell's surface comes down in the window; live antigen+MHC cancer cell docks on CAR-T
     F.fade(tl, [V.restSoloG, V.restBackG], 0, 0, 0.28);
     F.fade(tl, [V.headLeftRest, V.capOutRest, V.lblScfvRest.grp, V.lblHingeRest.grp, V.lblTmRest.grp], 0, 0.1, 0.3);
     F.fade(tl, [V.headLeftRun, V.capOutRun, V.capCancer, V.cancerLayer, V.lblScfvRun.grp], 1, 0.15, 0.45);
-    F.fade(tl, [V.lblHingeRun.grp, V.lblTmRun.grp], 0.78, 0.2, 0.35);
+    F.fade(tl, [V.lblHingeRun.grp, V.lblTmRun.grp], 1, 0.2, 0.35);
     if (!G.compact) {
       F.fade(tl, [V.lblCd28Rest.grp, V.lblBbRest.grp, V.lblCd3z2Rest.grp, V.lblCd3z1Rest.grp], 0, 0.15, 0.3);
       if (T.costim === 'cd28') F.fade(tl, V.lblCd28Run.grp, 1, 0.25, 0.35);
@@ -1626,9 +1564,10 @@ export default async function mount(fig, ctx) {
       },
     }, 0);
     tl.to(p, { cellT: 1, duration: 0.9, ease: F.EASE.move, onUpdate: setLivePos }, 0);
+    F.fade(tl, V.liveTargetW, 1, 0.05, 0.3);
 
     // Beat 2 (0.85 -> 1.85s): seated binding contact + parallel ITAM & costim firing + granule polarization
-    F.fade(tl, [car.contactsG, V.lblAntigen.grp, V.liveRing.grp], 1, 0.82, 0.28);
+    F.fade(tl, [V.lblAntigen.grp, V.liveRing.grp], 1, 0.82, 0.28);
     F.fade(tl, V.liveKillerRear, 0, 0.95, 0.32);
     F.fade(tl, V.liveKillerFront, 1, 0.95, 0.32);
     F.fade(tl, [car.itamLitG, hasCostim ? V.sig1Arrow2nd : V.sig1Arrow1st, V.sig1On], 1, 1.0, 0.38);
@@ -1651,24 +1590,28 @@ export default async function mount(fig, ctx) {
     F.fade(tl, [V.deadTargetG, V.headRightRun], 1, 1.95, 0.45);
     tl.to(p, { detachT: 1, duration: 0.7, ease: F.EASE.move, onUpdate: setLivePos }, 2.0);
 
-    // Beat 4 (2.6 -> 4.0s): Hours later division (signal 2) OR fading alone (signal 1 only) + Weeks later meter
-    F.fade(tl, V.mClock.grp, 1, 2.75, 0.35);
+    // Beat 4 (2.55 -> 4.0s): Hours later division (signal 2) OR fading alone (signal 1 only) + the weeks after
+    F.fade(tl, V.weeks.later.grp, 1, 2.75, 0.35);
     if (hasCostim) {
-      F.fade(tl, V.liveKillerW, 0, 2.55, 0.35);
-      F.fade(tl, V.ghostParentG, 1, 2.55, 0.35);
-      F.fade(tl, [V.splitG, V.d1G, V.d2G], 1, 2.75, 0.35);
-      tl.to(p, { splitT: 1, duration: 0.85, ease: F.EASE.move, onUpdate: setDaughters }, 2.75);
-      F.fade(tl, V.divLblG, 1, 3.25, 0.4);
+      F.fade(tl, V.liveKillerW, 0, 2.55, 0.25);
+      F.fade(tl, V.liveDivide.grp, 1, 2.55, 0.2);
+      tl.to(p, { divideT: 0.8, duration: 0.7, ease: 'power1.inOut', onUpdate: () => V.liveDivide.set(p.divideT) }, 2.6);
+      F.fade(tl, [V.d1G, V.d2G], 1, 3.15, 0.12);
+      F.fade(tl, V.liveDivide.grp, 0, 3.22, 0.12);
+      tl.to(p, { splitT: 1, duration: 0.8, ease: F.EASE.move, onUpdate: setDaughters }, 3.2);
+      F.fade(tl, V.ghostParentG, 1, 3.45, 0.35);
+      F.fade(tl, V.splitG, 1, 3.45, 0.35);
+      F.fade(tl, V.divLblG, 1, 3.55, 0.35);
     } else {
       F.fade(tl, V.liveKillerW, 0, 2.6, 0.45);
       F.fade(tl, V.fadedCellW, 1, 2.6, 0.5);
       F.fade(tl, V.fadeLblG, 1, 3.1, 0.4);
     }
     tl.to(p, {
-      live: result.persist,
-      duration: 0.95,
-      ease: F.EASE.move,
-      onUpdate: () => V.mLive.set(p.live, gLive, result.persist),
+      weeks: 1,
+      duration: 1.25,
+      ease: 'power1.inOut',
+      onUpdate: () => V.weeks.set(p.weeks, state.tailKey, gTail),
     }, 2.95);
 
     if (state.paused || state.holdPaused) tl.pause();
@@ -1707,11 +1650,12 @@ export default async function mount(fig, ctx) {
       cleanups.push(() => target.removeEventListener(type, fn, opts));
     };
 
+    // a place for a costimulatory domain: a dashed oval with room round the piece (its half-axes, nm)
+    const PLACE = compact ? [1.8, 1.72] : [2.1, 1.85];
     const zoneOutlines = slots.map((sl, idx) => {
       const zg = g(zonesG);
-      const rw = s * 3.8, rh = s * 3.1;
       const rect = el('path', {
-        d: rrect(sl.pos[0], sl.pos[1], rw, rh, 6),
+        d: ellipseD(sl.pos[0], sl.pos[1], ...PLACE.map((r) => r * s)),
         fill: sl.fits ? ROLE.cd28.lit : INK.paper,
         'fill-opacity': sl.fits ? 0.14 : 0.5,
         stroke: sl.fits ? ROLE.cd28.line : ROLE.brake.line,
@@ -1735,8 +1679,8 @@ export default async function mount(fig, ctx) {
       return { sl, zg, rect };
     });
 
-    // Bench drop zone (shown & interactive when a seated domain is picked up, using <rect> so
-    // .fk-play-zones path remains indices [0]=inside, [1]=outside).
+    // Bench drop zone (shown & interactive when a seated domain is picked up; no <path>s, so that the
+    // paths of .fk-play-zones stay [0]=inside, [1]=outside).
     const benchZoneG = g(zonesG, { class: 'fk-play-bench-zone' });
     setAutoAlpha(benchZoneG, 0);
     const benchHitW = compact ? L.w - 2 * B.x + 20 : Math.min(L.w - 2 * B.x, 420);
@@ -1744,10 +1688,8 @@ export default async function mount(fig, ctx) {
       x: fx(B.x - 10), y: fx(B.y - 28), width: fx(benchHitW), height: '64', rx: '6',
       fill: 'transparent', style: 'cursor: pointer; pointer-events: none',
     }, benchZoneG);
-    const bSlotW = Math.round(B.bs * 3.8), bSlotH = Math.round(B.bs * 3.2);
-    const benchSlotRect = el('rect', {
-      x: fx(bench.pieces.cd28.home[0] - bSlotW / 2), y: fx(bench.pieces.cd28.home[1] - bSlotH / 2),
-      width: fx(bSlotW), height: fx(bSlotH), rx: '6',
+    const benchSlot = el('ellipse', {
+      cx: fx(bench.pieces.cd28.home[0]), cy: fx(bench.pieces.cd28.home[1]), rx: fx(PLACE[0] * B.bs), ry: fx(PLACE[1] * B.bs),
       fill: ROLE.cd28.lit, 'fill-opacity': '0.14',
       stroke: ROLE.cd28.line, 'stroke-width': '1.6', 'stroke-dasharray': '4 3',
       style: 'pointer-events: none',
@@ -1764,13 +1706,6 @@ export default async function mount(fig, ctx) {
         previewCd3zShift(true);
       }
     });
-
-    // Reusable helper: crisp outline path around a costimPiece centered at (0, 0) for selection/halo cues.
-    function selectionOutlineD(kind, scale) {
-      return kind === '41bb'
-        ? polyD(Array.from({ length: 6 }, (_, i) => polar(0, 0, 1.58 * scale, i * 60)), true)
-        : rrect(0, 0, 3.05 * scale, 2.95 * scale, 0.88 * scale);
-    }
 
     function svgPoint(ev) {
       const pt = root.createSVGPoint();
@@ -1854,10 +1789,10 @@ export default async function mount(fig, ctx) {
       benchHit.style.pointerEvents = showBench && isTap ? 'auto' : 'none';
       if (showBench) {
         const home = bench.pieces[active.kind].home;
-        benchSlotRect.setAttribute('x', fx(home[0] - bSlotW / 2));
-        benchSlotRect.setAttribute('y', fx(home[1] - bSlotH / 2));
-        benchSlotRect.setAttribute('stroke-width', hoverIdx === 2 ? '2.4' : '1.8');
-        benchSlotRect.setAttribute('fill-opacity', hoverIdx === 2 ? '0.32' : '0.16');
+        benchSlot.setAttribute('cx', fx(home[0]));
+        benchSlot.setAttribute('cy', fx(home[1]));
+        benchSlot.setAttribute('stroke-width', hoverIdx === 2 ? '2.4' : '1.8');
+        benchSlot.setAttribute('fill-opacity', hoverIdx === 2 ? '0.32' : '0.16');
       }
     }
 
@@ -1875,6 +1810,12 @@ export default async function mount(fig, ctx) {
       } else {
         car.setTail(curCostim);
       }
+      syncTailLabels();
+    }
+    // The tail's part labels stand by the state that is set: while a held piece moves CD3ζ off that place, they go
+    function syncTailLabels() {
+      const away = Math.abs(car.offset() - (TAILS[state.tailKey].costim ? car.cd3zShift : 0)) > 1;
+      for (const n of [refs.lblCostimWrap, refs.lblZetaWrap]) n.style.visibility = away ? 'hidden' : '';
     }
 
     function openTailCardMuted(kind) {
@@ -1884,36 +1825,7 @@ export default async function mount(fig, ctx) {
       names.show(car.costimSlotG, { pin: true });
       car.setTail(null, { offset: car.cd3zShift });
       muteNameAnn = false;
-      if (compact) routeTailCard();
-    }
-
-    // Phone: the only free room for the card is below the bench, and the kit's straight leader from
-    // there climbs through "Inside T cell" and the bench text. Set the card at the right instead and
-    // run its leader out of the ring's right side, across the empty column beside the magnifier and
-    // down past the end of the bench text.
-    function routeTailCard() {
-      const layer = root.querySelector(':scope > .fk-card');
-      const plate = layer?.querySelector('.fk-card-plate');
-      const ring = layer?.firstElementChild;
-      if (!plate || !ring || ring === plate) return;
-      const num = (n, a) => Number(n.getAttribute(a));
-      const bx = num(plate, 'x'), by = num(plate, 'y'), w = num(plate, 'width');
-      if (by < B.y) return;   // not below the bench: keep the kit's place
-      const vb = root.viewBox.baseVal;
-      const nx = vb.x + vb.width - 6 - w;
-      const tg = plate.nextElementSibling;
-      plate.setAttribute('x', fx(nx));
-      if (tg) tg.setAttribute('transform', `translate(${fx(nx - bx)},0) ${tg.getAttribute('transform') || ''}`);
-      const [rx, ry] = ring.tagName === 'circle'
-        ? [num(ring, 'cx') + num(ring, 'r'), num(ring, 'cy')]
-        : [num(ring, 'x') + num(ring, 'width'), num(ring, 'y') + num(ring, 'height') / 2];
-      let textEnd = 0;
-      for (const t of bench.grp.querySelectorAll('text')) {
-        try { const b = t.getBBox(); textEnd = Math.max(textEnd, b.x + b.width); } catch { /* not rendered */ }
-      }
-      const xv = clamp(textEnd + 14, nx + 16, nx + w - 16);
-      layer.querySelector('.fk-lead')?.remove();
-      el('path', { d: polyD([[rx, ry], [xv, ry], [xv, by]]), class: 'fk-lead' }, layer);
+      if (compact) routeCard();
     }
 
     function pickupAnnouncement(kind, fromTail, isTouch) {
@@ -1985,10 +1897,9 @@ export default async function mount(fig, ctx) {
         tabindex: '0',
         'aria-label': ariaLabel,
       }, layer);
-      const rw = fromTail ? w - 4 : Math.min(w - 6, Math.round(B.bs * 3.4));
-      const rh = fromTail ? h - 4 : Math.min(h - 14, Math.round(B.bs * 3.0));
+      const rs = fromTail ? s : B.bs, rw = Math.max(28, rs * 3.9), rh = Math.max(26, rs * 3.3);
       const ring = el('rect', {
-        x: fx(x - rw / 2), y: fx(y - rh / 2), width: fx(rw), height: fx(rh), rx: 5,
+        x: fx(x - rw / 2), y: fx(y - rh / 2), width: fx(rw), height: fx(rh), rx: fx(rh * 0.36),
         fill: 'none', stroke: ROLE.ink.line, 'stroke-width': 2,
         opacity: 0, style: 'pointer-events: none',
       }, layer);
@@ -2187,15 +2098,9 @@ export default async function mount(fig, ctx) {
       dragG.replaceChildren();
       if (!active) return;
       const w = g(dragG, { transform: `translate(${fx(x)} ${fx(y)}) rotate(${fx(tilt)})` });
-      costimPiece(w, { x: 0, y: 0, kind: active.kind, s, empty: false });
-      const od = selectionOutlineD(active.kind, s);
-      if (selected) {
-        el('path', { d: od, fill: 'none', stroke: INK.paper, 'stroke-width': '5', opacity: '0.92' }, w);
-        el('path', { d: od, fill: 'none', stroke: ROLE.ink.line, 'stroke-width': '2.2' }, w);
-      } else {
-        el('path', { d: od, fill: 'none', stroke: INK.paper, 'stroke-width': '3.4', opacity: '0.82' }, w);
-        el('path', { d: od, fill: 'none', stroke: ROLE.ink.line, 'stroke-width': '1.2', opacity: '0.55' }, w);
-      }
+      if (selected) costimHalo(w, { kind: active.kind, s, off: 2.4, w: 2.2, color: ROLE.ink.line });
+      else costimHalo(w, { kind: active.kind, s, off: 1.8, w: 1, color: mix(ROLE.ink.line, INK.paper, 0.4) });
+      costimPiece(w, { kind: active.kind, s });
     }
 
     // ---------- touch-drag close-up loupe (reusable clipPath; reset identically at rest for state parity)
@@ -2231,9 +2136,31 @@ export default async function mount(fig, ctx) {
       style: `fill: ${INK.type2}`, 'data-fk-ok': '',
     }, loupeWrap);
 
+    // What the lens shows: the same membrane and receptor, drawn once for each drag about the receptor's foot, then
+    // moved. The tail's state, the two places and the held piece follow the finger.
+    let lens = null;
+    function buildLens() {
+      loupeInner.replaceChildren();
+      const cam = g(loupeInner), S = loupeS, k = S / s, R = loupeR + 8;
+      F.cellBand(cam, { entity: 'cd8', y: 0, dir: -1, s: S, x0: -R, x1: R, far: 18 * S, emph: 'context', level: MEMBRANE });
+      const twin = carReceptor(cam, { x: 0, yFoot: 0, s: S, costim: null, labels: false });
+      setAutoAlpha(twin.itamLitG, state.hasRun ? 1 : 0);
+      const places = slots.map((sl) => el('path', {
+        d: ellipseD(0, (sl.pos[1] - yTFoot) * k, ...PLACE.map((r) => r * S)),
+        fill: sl.fits ? ROLE.cd28.lit : INK.paper, stroke: sl.fits ? ROLE.cd28.line : ROLE.brake.line, 'stroke-dasharray': '4 3',
+      }, cam));
+      const seated = TAILS[state.tailKey].costim && !active.fromTail
+        ? costimPiece(cam, { x: 0, y: (car.costimY - yTFoot) * k, kind: TAILS[state.tailKey].costim, s: S }) : null;
+      const held = g(cam);
+      costimHalo(held, { kind: active.kind, s: S, off: 1.8, w: 1, color: mix(ROLE.ink.line, INK.paper, 0.4) });
+      costimPiece(held, { kind: active.kind, s: S });
+      lens = { cam, twin, places, seated, held, k };
+    }
+
     function hideLoupe() {
       const was = loupeOpen;
       loupeOpen = false;
+      lens = null;
       loupeInner.replaceChildren();
       loupeLead.setAttribute('x1', '0'); loupeLead.setAttribute('y1', '0');
       loupeLead.setAttribute('x2', '0'); loupeLead.setAttribute('y2', '0');
@@ -2255,11 +2182,10 @@ export default async function mount(fig, ctx) {
       }
       const was = loupeOpen;
       loupeOpen = true;
-      const k = loupeS / s;
+      if (!lens) buildLens();
       // Blend camera center smoothly upward when carrying the piece across the bilayer toward the outside zone.
       const upT = smooth(clamp((yIn - vy) / (2.4 * s), 0, 1));
       const focusY = lerp(yIn + 2.5 * s, yTMem - 0.3 * s, upT);
-      const mapY = (sy) => (sy - focusY) * k;
       const ly = (active.rawX > (compact ? 166 : tablet ? 380 : 390) && active.rawY < loupeYDef + loupeR + 24)
         ? loupeYAlt : loupeYDef;
 
@@ -2271,74 +2197,16 @@ export default async function mount(fig, ctx) {
       loupeLead.setAttribute('y2', fx(ly - (dy / dist) * loupeR));
       setAutoAlpha(loupeLead, 0.75);
 
-      loupeInner.replaceChildren();
-      const memY = mapY(yTMem);
-      const lTh = th * k;
-      el('rect', {
-        x: fx(-loupeR - 4), y: fx(memY), width: fx(2 * loupeR + 8), height: fx(2 * loupeR),
-        fill: tone('cd8', 'context').wash, class: 'fk-ground', 'data-fk-ground': '',
-      }, loupeInner);
-      F.membrane(loupeInner, -loupeR - 8, loupeR + 8, memY, lTh, membraneTone('cd8', 'context'));
-
-      // CAR stalk & transmembrane rod at magnified scale
-      const cw = F.IG.chain * loupeS;
-      const lw = Math.max(1, Math.min(1.6, 0.1 * loupeS));
-      el('line', {
-        x1: '0', y1: fx(-loupeR - 8), x2: '0', y2: fx(memY - lTh / 2 + 0.5),
-        stroke: ROLE.linker.line, 'stroke-width': fx(cw), 'stroke-linecap': 'round',
-      }, loupeInner);
-      const tmW = Math.max(3.8, 0.72 * loupeS);
-      solid(loupeInner, rrect(0, memY, tmW, lTh + 0.35 * loupeS, tmW * 0.45), 'linker', { size: tmW, line: true, lw: lw * 0.85 });
-      const cd3zLY = mapY(car.getCd3zY());
-      const cd3zH = 6.4 * loupeS;
-      const cd3zW = 1.3 * loupeS;
-      el('line', {
-        x1: '0', y1: fx(memY + lTh / 2 - 0.5), x2: '0', y2: fx(cd3zLY - cd3zH / 2 + 1),
-        stroke: ROLE.ink.sh, 'stroke-width': fx(cw),
-      }, loupeInner);
-
-      // Inside & outside target slot outlines
-      const inY = mapY(car.costimY);
-      const outY = mapY(slotOutside[1]);
-      el('path', {
-        d: rrect(0, inY, loupeS * 3.8, loupeS * 3.1, 6),
-        fill: ROLE.cd28.lit, 'fill-opacity': hoverIdx === 0 ? '0.28' : '0.12',
-        stroke: ROLE.cd28.line, 'stroke-width': hoverIdx === 0 ? '2.4' : '1.5',
-        'stroke-dasharray': '4 3',
-      }, loupeInner);
-      el('path', {
-        d: rrect(0, outY, loupeS * 3.8, loupeS * 3.1, 6),
-        fill: INK.paper, 'fill-opacity': hoverIdx === 1 ? '0.68' : '0.4',
-        stroke: ROLE.brake.line, 'stroke-width': hoverIdx === 1 ? '2.4' : '1.5',
-        'stroke-dasharray': '4 3',
-      }, loupeInner);
-
-      // Show existing seated piece when swapping from bench (hidden when pulling the seated piece out)
-      const curCostim = TAILS[state.tailKey].costim;
-      if (curCostim && !active.fromTail) {
-        costimPiece(loupeInner, { x: 0, y: inY, kind: curCostim, s: loupeS, empty: false, opacity: hoverIdx === 0 ? 0.45 : 1 });
-      }
-
-      // CD3ζ rod + ITAMs (shifts live with previewCd3zShift)
-      solid(loupeInner, rrect(0, cd3zLY, cd3zW, cd3zH, 0.6 * loupeS), 'ink', { size: cd3zW, line: true, lw });
-      const itamStroke = state.hasRun ? PALETTE.b7 : ROLE.gold.lit;
-      for (const frac of [-0.3, 0, 0.3]) {
-        const yy = cd3zLY + frac * cd3zH;
-        el('line', {
-          x1: fx(-0.42 * loupeS), y1: fx(yy), x2: fx(0.42 * loupeS), y2: fx(yy),
-          stroke: itamStroke, 'stroke-width': fx(Math.max(1.5, 0.3 * loupeS)), 'stroke-linecap': 'round',
-        }, loupeInner);
-      }
-
-      // Held piece at exact magnified position relative to the slot
-      const hx = (vx - cx) * k;
-      const hy = mapY(vy);
-      if (Math.hypot(hx, hy) < loupeR + loupeS * 3) {
-        const hw = g(loupeInner, { transform: `translate(${fx(hx)} ${fx(hy)}) rotate(${fx(tilt)})` });
-        costimPiece(hw, { x: 0, y: 0, kind: active.kind, s: loupeS, empty: false });
-        const od = selectionOutlineD(active.kind, loupeS);
-        el('path', { d: od, fill: 'none', stroke: INK.paper, 'stroke-width': '3', opacity: '0.85' }, hw);
-      }
+      const { k } = lens, up = (sy) => (sy - yTFoot) * k;
+      lens.cam.setAttribute('transform', `translate(0 ${fx(-up(focusY))})`);
+      lens.twin.setTail(null, { offset: car.offset() * k });
+      lens.places.forEach((place, i) => {
+        const hot = hoverIdx === i;
+        place.setAttribute('stroke-width', hot ? '2.4' : '1.5');
+        place.setAttribute('fill-opacity', i ? (hot ? '0.68' : '0.4') : (hot ? '0.28' : '0.12'));
+      });
+      lens.seated?.setAttribute('opacity', hoverIdx === 0 ? '0.45' : '1');
+      lens.held.setAttribute('transform', `translate(${fx((vx - cx) * k)} ${fx(up(vy))}) rotate(${fx(tilt)})`);
 
       const cap = hoverIdx === 0
         ? (active.fromTail ? 'In tail slot' : 'Fits: release to seat')
@@ -2359,7 +2227,7 @@ export default async function mount(fig, ctx) {
       if (!was) syncPartLabelVisibility();
     }
 
-    // ---------- feedback banner (top of magnifier)
+    // ---------- feedback banner (top of the window)
     const msgG = g(layer, { class: 'fk-play-msg', style: 'pointer-events: none' });
     setAutoAlpha(msgG, 0);
     const msgBg = el('rect', {
@@ -2372,6 +2240,10 @@ export default async function mount(fig, ctx) {
       style: `fill: ${ROLE.brake.text}`, 'data-fk-ok': '',
     }, msgG);
 
+    /** what stands in the window's top corner gives way to a message (while an encounter runs, its timeline has them) */
+    function showCornerCap(on) {
+      if (!runTl) setAutoAlpha(state.hasRun ? refs.capCancer : refs.capOutRest, on ? 1 : 0);
+    }
     function showMessage(str, kind = 'error') {
       clearTimeout(missTimer);
       msgText.replaceChildren();
@@ -2379,13 +2251,9 @@ export default async function mount(fig, ctx) {
       const stroke = kind === 'ok' ? ROLE.go.line : kind === 'warn' ? INK.lead : ROLE.brake.line;
       msgText.style.fill = fill;
       msgBg.setAttribute('stroke', stroke);
-      const twoLine = compact && str.length > 30;
-      let parts = [str];
-      if (twoLine) {
-        const mid = str.lastIndexOf(' ', Math.floor(str.length * 0.56));
-        parts = mid > 0 ? [str.slice(0, mid), str.slice(mid + 1)] : [str];
-      }
-      const bx = compact ? L.w / 2 : mag.x + mag.w / 2;
+      // inside the window at every width
+      const parts = compact ? F.wrap(str.replace('T cell', 'T\u00a0cell'), 20) : [str];
+      const bx = mag.x + mag.w / 2;
       const topY = compact ? mag.y + 8 : mag.y + 12;
       const lh = 16;
       const boxH = parts.length * lh + 12;
@@ -2394,26 +2262,22 @@ export default async function mount(fig, ctx) {
       });
       let maxW = Math.max(...parts.map((ln) => ln.length * 6.8));
       try { const bb = msgText.getBBox(); if (bb.width > 0) maxW = bb.width; } catch { /* fallback */ }
-      const tw = Math.min(L.w - 24, Math.max(120, maxW + 22));
-      const clampedBx = clamp(bx, tw / 2 + 12, L.w - tw / 2 - 12);
-      if (clampedBx !== bx) {
-        for (const ts of msgText.querySelectorAll('tspan')) ts.setAttribute('x', fx(clampedBx));
-      }
-      msgBg.setAttribute('x', fx(clampedBx - tw / 2));
+      const tw = Math.min(mag.w - 8, Math.max(120, maxW + (compact ? 16 : 22)));
+      msgBg.setAttribute('x', fx(bx - tw / 2));
       msgBg.setAttribute('y', fx(topY));
       msgBg.setAttribute('width', fx(tw));
       msgBg.setAttribute('height', fx(boxH));
-      if (state.hasRun) setAutoAlpha(refs.capCancer, 0);
+      showCornerCap(false);
       setAutoAlpha(msgG, 1);
       missTimer = setTimeout(() => {
         setAutoAlpha(msgG, 0);
-        if (state.hasRun) setAutoAlpha(refs.capCancer, 1);
+        showCornerCap(true);
       }, 2200);
     }
     function clearMessage() {
       clearTimeout(missTimer);
       setAutoAlpha(msgG, 0);
-      if (state.hasRun) setAutoAlpha(refs.capCancer, 1);
+      showCornerCap(true);
     }
 
     function updateVisual(x, y) {
@@ -2534,6 +2398,7 @@ export default async function mount(fig, ctx) {
       highlightZones(-1);
       setStageDim(false);
       car.setTail(TAILS[state.tailKey].costim);
+      syncTailLabels();
       if (was) {
         if (names.current?.kind === 'costim') names.hide();
         syncSourceEmpty();
@@ -2714,7 +2579,7 @@ export default async function mount(fig, ctx) {
     names,
     svg: {
       interactive: true,
-      label: 'Figure 10.1: a chimeric antigen receptor spanning a T-cell membrane, with swappable costimulatory domains and whole-cell outcome meters',
+      label: 'Figure 10.1: a chimeric antigen receptor spanning a T-cell membrane, with swappable costimulatory domains and the whole cell, its kill and its numbers over the weeks after',
     },
     draw,
     onLayout: () => {

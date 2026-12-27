@@ -1,13 +1,15 @@
 // ch06-clonal-evolution · Figure 6.1 "Evolution in a patch of tissue", on the Focus kit (assets/js/focus/).
 //
-// One block of lining tissue in oblique view, the same in every state. Its top face is the sheet seen
-// from above: the simulation's hex grid, one cell per site, a canvas crowd (F.crowd) of pre-sheared
-// glyphs. Its front face is the cut edge: the sheet's front row in profile (SVG columns, one cell thick
-// on the basement membrane) and, under the membrane, the tissue beneath, drawn as the model's stroma
-// rows, which border only the front row (the direction's ruling 2: invasion fills a grid beneath the
-// cut row). The family tree stands beside the block, trunk down on desktop and across on tablets and
-// phones: one node per driver clone (area ∝ its cells), the clones that died out hollow, then the
-// cancer's trunk and its lettered, hue-shifted, hatched branches (FIGURE-AUDIT §2 G, §4 rule 15).
+// One piece of lining tissue in oblique view, the same in every state. Its top face is the sheet seen from above:
+// the simulation's hex grid, one cell per site, drawn as a pavement (sixteen polygons of one uneven mosaic, on a
+// canvas crowd, F.crowd). Its front face is the cut edge: the sheet's front row in profile (F.liningCell, one cell
+// thick on F.basementMembrane) and, under the membrane, the connective tissue, drawn as the model's stroma rows,
+// which border only the front row (the direction's ruling 2: invasion fills a grid beneath the cut row). Its right
+// face shows the sheet's last column the same way, in the shade; its lower edge is torn. The family tree stands
+// beside the block, trunk down on desktop and across on tablets and phones: one node per driver clone (area ∝ its
+// cells), the clones that died out hollow (in a free run the first few of each row, and the number of the rest), then the
+// cancer's trunk, which runs on past its founder by a driver for each one that has swept through the cancer since, and its
+// lettered branches, each a subclone of the kit's (F.CLONE: a turn of hue, a step of lightness and a pattern; FIGURE-AUDIT §2 G, §4 rule 15).
 //
 // A driver count is a look: one, a plum nucleus; two, a narrower, crowded cell, the surface humped over
 // its patch; three, the cancer silhouette, called a cancer cell only once its lineage is below the
@@ -32,6 +34,7 @@ import { fixedStep } from './shared/agents.js';
 
 const ID = 'ch06-clonal-evolution';
 const { INK, g, el, fx, mix, clamp } = F;
+const I = F.I;
 
 // ============================================================================ MODEL
 // main's engine (assets/js/figures/ch06-clonal-evolution.js on main), unchanged but for the lines marked "changed"
@@ -336,10 +339,11 @@ export function createTissue({ cols, rows, epiRows, seed = 1, muD = 0, faulty = 
 // normal repair (faulty: ten times as often); tuned so that a run of 80 years makes a cancer about 1 time
 // in 4 (normal) and every time (faulty). The story's drivers are scripted: the first into a cell near the
 // middle, then unnamed first drivers away from it (most die out), then the second and third drivers into the
-// lineage's cells nearest the cut edge. Seeds were searched so that every step plays out.
+// lineage's cells nearest the cut edge. Seeds were searched so that every step plays out. hold (drawing only): the columns
+// where a shred of the membrane is left standing when cells have crossed on either side.
 export const GRIDS = {
-  wide: { cols: 25, epi: 15, stroma: 7, driverYears: 4.2, seed: 66853, d1: 26, extras: [37, 38.5, 40, 41, 42.5, 44, 45], second: 48.5, third: 54, near: 64 },
-  tall: { cols: 15, epi: 14, stroma: 6, driverYears: 5.5, seed: 68339, d1: 26, extras: [37, 38.5, 40, 41.5, 43, 44.5], second: 48.5, third: 54, near: 20 },
+  wide: { cols: 25, epi: 15, stroma: 7, driverYears: 4.2, seed: 66853, d1: 26, extras: [37, 38.5, 40, 41, 42.5, 44, 45], second: 48.5, third: 54, near: 64, hold: [2, 5, 6, 9, 13, 19, 23] },
+  tall: { cols: 15, epi: 14, stroma: 6, driverYears: 5.5, seed: 68339, d1: 26, extras: [37, 38.5, 40, 41.5, 43, 44.5], second: 48.5, third: 54, near: 20, hold: [2, 5, 11] },
 };
 // model years at the end of steps 1–6 (step 5 holds at 59: cells first cross at 54–55, and by 59 they fill a
 // tongue of tissue beneath, through a breach two cells wide)
@@ -389,44 +393,43 @@ export function applyStoryEvent(m, ev, G) {
 // ============================================================================ END MODEL
 
 // ============================================================================ LAYOUTS (1 unit = 1 px)
-const LAYOUTS = { desktop: { w: 1152, h: 540 }, tablet: { w: 600, h: 720 }, compact: { w: 328, h: 856 } };
+const LAYOUTS = { desktop: { w: 1152, h: 540 }, tablet: { w: 600, h: 696 }, compact: { w: 328, h: 838 } };
 // The block: C × R sites at pitch p; a row toward the back moves right by s and up by q. yF: the top face's
 // front edge; colH: the front row's height in profile; mem: the membrane's thickness; sp: the stroma's row
-// step. The tree: vert (trunk down) or across; dt between trunk nodes; combs of other clones, branches.
+// step. The tree: vert (trunk down) or across; dt between trunk nodes (dtF: in free play, where the trunk may grow past the
+// last of them by up to stem); combs of other clones, branches; head: where its heading stands, and how it is set; lift: how
+// far a tree across stands above its row until its first comb grows (and in free play).
 const GEO = {
   desktop: {
-    grid: 'wide', p: 20, q: 12.4, s: 5, x0: 44, yF: 292, colH: 50, mem: 6, sp: 16.8, sPad: 11, sBot: 14,
-    clock: [44, 42],
-    tree: { vert: true, x: 722, y: 104, dt: 86, busT: 0, stub0: 44, stubStep: 32, stubLen: 34, nStub: 7, rS: 5, r0: 12, rMin: 8, rMax: 17, fan: 64, fan2: 46, rise: 56, rise2: 42, rB: 10.5, nTick: 6, combGap: 26 },
+    grid: 'wide', p: 21, q: 13, s: 5, x0: 20, yF: 301, colH: 53, mem: 8, sp: 17.4, sPad: 12, sBot: 11,
+    clock: [20, 42],
+    tree: { vert: true, x: 722, y: 104, dt: 86, dtF: 80, stem: 62, lift: [0, 0], busT: 0, stub0: 44, stubStep: 32, stubLen: 34, nStub: 7, rS: 5, r0: 12, rMin: 8, rMax: 17, fan: 64, fan2: 46, fan2F: 46, rise: 56, rise2: 42, rB: 10.5, nTick: 6, combGap: 26, head: [722, 60, 'middle'] },
     read: { x: 916, y: 218, w: 190 }, share: { x: 916, y: 392, w: 190 }, tally: { x: 916, y: 404 }, sum: { x: 916, y: 96 },
   },
   tablet: {
-    grid: 'wide', p: 19, q: 11.8, s: 4.75, x0: 14, yF: 262, colH: 48, mem: 6, sp: 16, sPad: 10, sBot: 12,
+    grid: 'wide', p: 19, q: 11.8, s: 4.75, x0: 14, yF: 262, colH: 49, mem: 7.5, sp: 16, sPad: 11, sBot: 11,
     clock: [14, 30],
-    tree: { vert: false, x: 26, y: 600, dt: 72, busT: 24, stub0: 24, stubStep: 15, stubLen: 28, nStub: 7, rS: 4.8, r0: 11, rMin: 8, rMax: 15, fan: 48, fan2: 30, rise: 34, rise2: 26, rB: 9.5, nTick: 4, combGap: 24 },
-    read: { x: 352, y: 486, w: 220 }, share: { x: 352, y: 640, w: 220 }, tally: { x: 352, y: 652 }, sum: { x: 352, y: 486 },
+    tree: { vert: false, x: 26, y: 600, dt: 72, dtF: 60, stem: 56, lift: [44, 44], busT: 24, stub0: 24, stubStep: 15, stubLen: 28, nStub: 7, rS: 4.8, r0: 11, rMin: 8, rMax: 15, fan: 48, fan2: 30, fan2F: 48, rise: 34, rise2: 26, rB: 9.5, nTick: 4, combGap: 24, head: [14, 474, 'start'] },
+    read: { x: 352, y: 474, w: 220 }, share: { x: 352, y: 640, w: 220 }, tally: { x: 352, y: 652 }, sum: { x: 352, y: 486 },
   },
   compact: {
-    grid: 'tall', p: 18, q: 11.4, s: 3.2, x0: 4, yF: 260, colH: 44, mem: 5, sp: 15.2, sPad: 10, sBot: 12,
+    grid: 'tall', p: 17.5, q: 11.1, s: 2.8, x0: 10, yF: 260, colH: 47, mem: 6, sp: 15.2, sPad: 10, sBot: 11,
     clock: [4, 24],
-    tree: { vert: false, x: 18, y: 558, dt: 70, busT: 24, stub0: 22, stubStep: 12, stubLen: 26, nStub: 6, rS: 4.4, r0: 10, rMin: 7.5, rMax: 14, fan: 46, fan2: 28, rise: 32, rise2: 26, rB: 11, nTick: 4, combGap: 22 },
-    read: { x: 4, y: 0, w: 220 }, share: { x: 4, y: 0, w: 220 }, tally: { x: 4, y: 0 }, sum: { x: 4, y: 0 },
+    tree: { vert: false, x: 18, y: 558, dt: 70, dtF: 58, stem: 50, lift: [33, 22], busT: 24, stub0: 22, stubStep: 12, stubLen: 26, nStub: 6, rS: 4.4, r0: 10, rMin: 7.5, rMax: 14, fan: 46, fan2: 28, fan2F: 64, rise: 32, rise2: 26, rB: 11, nTick: 4, combGap: 22, head: [4, 463, 'start'] },
+    read: { x: 4, y: 0, w: 314 }, share: { x: 4, y: 0, w: 314 }, tally: { x: 4, y: 0 }, sum: { x: 4, y: 0 },
   },
 };
 
-// ============================================================================ LOCAL PARTS (kit grammar)
-// Kit requests: cancerCell({ hue, hatch }), a lining cell seen obliquely, a columnar cell in profile,
-// the basement membrane at cell scale, a hatch mark for a small cell, a proportional share bar.
+// ============================================================================ LOCAL PARTS
+// What the kit has no form of: a cell of the sheet seen obliquely, in its own place of the pavement; the block's
+// side face and torn edge, which follow the block's projection; and the tree's limbs.
 
-/** a colour turned by `deg` of hue in OKLab (rule 15: a subclone is the cancer tone within ±25°) */
-function hueShift(hex, deg) {
-  const [L, a, b] = F.oklab(hex), C = Math.hypot(a, b), h = Math.atan2(b, a) + (deg * Math.PI) / 180;
-  return F.fromOklab([L, C * Math.cos(h), C * Math.sin(h)]);
-}
-const shiftTone = (t, deg) => (deg ? { ...t, lit: hueShift(t.lit, deg), sh: hueShift(t.sh, deg), line: hueShift(t.line, deg), nuc: hueShift(t.nuc, deg), nucSh: hueShift(t.nucSh, deg), text: F.textOn(hueShift(t.text, deg)) } : t);
-// a branch's tone: hue (±25° at most) and hatch (FIGURE-AUDIT §4 rule 15). Slot 0 is the trunk's own plum; the top
-// branches take slots 1 and 2 (warm, cool), and a branch inside another takes its parent's side, nearer the plum (3, 4)
-const BR = [{ hue: 0, hatch: null }, { hue: 22, hatch: 'diag' }, { hue: -22, hatch: 'dots' }, { hue: 10, hatch: 'cross' }, { hue: -10, hatch: 'bars' }];
+const { COLLAGEN } = F;
+const hash = (a, b, s) => { const v = Math.sin(a * 127.1 + b * 311.7 + s * 74.7) * 43758.5453; return (v - Math.floor(v)) * 2 - 1; };
+
+// a branch is drawn as one of the kit's subclones (F.CLONE: hue, lightness and pattern; FIGURE-AUDIT §4 rule 15).
+// Subclone 0 is the trunk's own plum; the top branches take 1 and 2 (warm, cool), and a branch inside another takes
+// its parent's side, nearer the plum (3, 4)
 function branchSlots(branches) {
   const slot = [];
   let top = 0;
@@ -436,124 +439,194 @@ function branchSlots(branches) {
   });
   return slot;
 }
-const cancerTone = (emph = 'subject', k = 0) => shiftTone(F.tone('cancer', emph), BR[k].hue);
+const cancerTone = (emph = 'subject', k = 0) => F.cloneTone(k, emph);
+/** a lit-up limb of the tree: filled in its nuclei's full colour */
+const fullTone = (k = 0) => { const t = cancerTone('subject', k); return { lit: t.nuc, sh: t.nucSh, line: t.ink, ink: t.ink }; };
 
-/** the look of a lining cell by its number of drivers (0, 1, 2): body, nucleus, line, nucleus size */
+// how far a lining cell's body has gone toward the cancer cell's plum, by its drivers (0, 1, 2); from the first
+// driver on its nucleus is the cancer cell's
+const BODY = [0, 0.2, 0.52];
+// a normal cell has one look, in every state and on every face of the block, whatever the subject is: nothing about it
+// changes, and the plum stays the one dark nucleus. A cell with drivers takes its emphasis from the state
+const NORMAL = 0.42;
+/** a cell's emphasis (0 faint, 1 context, 2 subject: the crowd's scale) as the kit's */
+const emphK = (e) => (e >= 1 ? 0.5 * e : F.EMPH.faint + (0.5 - F.EMPH.faint) * e);
+/** the look of a lining cell by its number of drivers, as tone() gives a cell's */
 function liningTone(d, emph = 'context') {
-  const t = F.tone('healthy', emph), c = F.tone('cancer', emph);
-  if (d === 0) return { body: { lit: t.lit, sh: t.sh }, nuc: { lit: t.nuc, sh: t.nucSh }, line: t.line, nr: 0.33 };
-  // a one-driver cell's mark stays readable as context; faint (step 5's receding sheet) pales it
-  const cs = F.tone('cancer', 'subject'), k1 = emph === 'subject' ? 1 : emph === 'faint' ? 0.35 : 0.62;
-  if (d === 1) return { body: { lit: t.lit, sh: t.sh }, nuc: { lit: mix(c.lit, cs.lit, k1), sh: mix(c.sh, cs.sh, k1) }, line: emph === 'subject' ? mix(t.line, c.line, 0.35) : t.line, nr: 0.4 };
-  return { body: { lit: mix(t.lit, c.lit, 0.42), sh: mix(t.sh, c.sh, 0.42) }, nuc: { lit: c.nuc, sh: c.nucSh }, line: mix(t.line, c.line, 0.6), nr: 0.5 };
+  const h = F.tone('healthy', emph), c = F.tone('cancer', emph), k = BODY[d];
+  return { lit: mix(h.lit, c.lit, k), sh: mix(h.sh, c.sh, k), line: mix(h.line, c.line, k), nuc: d ? c.nuc : h.nuc, nucSh: d ? c.nucSh : h.nucSh, ink: h.ink };
 }
 
-/** hatch marks on a small cell (rule 15), in the cell's own line ink: 'diag', 'dots', 'cross', 'bars' */
-function hatchMark(p, x, y, r, kind, color, w = 1.1) {
-  const grp = g(p, { class: 'ce-hatch' });
-  const k = r * 0.5;
-  const ln = (x1, y1, x2, y2) => el('line', { x1: fx(x + x1), y1: fx(y + y1), x2: fx(x + x2), y2: fx(y + y2), stroke: color, 'stroke-width': w, 'stroke-linecap': 'round' }, grp);
-  if (kind === 'diag' || kind === 'cross') for (const o of [-0.5, 0.5]) ln(-k + o * r, k * 0.9, k + o * r, -k * 0.9);
-  if (kind === 'cross') for (const o of [-0.5, 0.5]) ln(-k + o * r, -k * 0.9, k + o * r, k * 0.9);
-  if (kind === 'bars') for (const o of [-0.38, 0.38]) ln(-k * 1.1, o * r, k * 1.1, o * r);
-  if (kind === 'dots') for (const [u, v] of [[-0.42, -0.36], [0.42, -0.36], [-0.42, 0.4], [0.42, 0.4]]) el('circle', { cx: fx(x + u * r), cy: fx(y + v * r), r: fx(Math.max(1.1, r * 0.13)), fill: color }, grp);
-  return grp;
+/** the round of a small cell: a crescent of its shade inside the outline, away from the light (the kit models a cell from 22 px) */
+function modelled(cell, t, k = 0.3) {
+  const bg = cell.body.grp, line = bg.querySelector('.fk-b-line');
+  if (bg.querySelector('.fk-b-shade')) return cell;
+  const d = I.halfTone(I.parse(cell.body.d), I.LIGHT, cell.r * k);
+  bg.insertBefore(el('path', { class: 'fk-b-shade', d, fill: mix(t.lit, t.sh, 2.1), 'fill-rule': 'evenodd', opacity: 0.62 }), line);
+  return cell;
+}
+/** a lining cell on its own (a tree node, the shed cell), by its number of drivers */
+function liningAt(p, { x, y, r, d = 0, emph = 'context', seed = 8 }) {
+  const t = liningTone(d, emph), c = F.healthyCell(p, { x, y, r, seed, emph, nucleus: { k: [1, 1.12, 1.24][d] } });
+  return modelled(c.recolor(t), t);
+}
+/** a cancer cell, plain (k 0) or of a branch */
+function cancerAt(p, { x, y, r, k = 0, emph = 'subject', seed = 1, lw = null }) {
+  return modelled(F.cancerCell(p, { x, y, r, seed, clone: k, emph, lw }), cancerTone(emph, k));
 }
 
-/** a cancer cell in a branch's tone (the kit's cancerCell silhouette, recoloured; kit request: cancerCell({ hue, hatch })) */
-function cloneCell(p, { x = 0, y = 0, r = 10, seed = 1, emph = 'subject', k = 0, lw = null }) {
-  const q = F.rng(seed * 7919 + 13), rot = q() * Math.PI, nu = [q() - 0.5, q() - 0.5];
-  const R = (a) => r * (1 + 0.07 * Math.sin(2 * (a - rot)) + 0.05 * Math.sin(3 * a + rot));
-  const t = cancerTone(emph, k), grp = g(p, { class: 'fk-cancer' });
-  F.cellBody(grp, F.blobD(x, y, R, { n: 28 }), t, { size: 2 * r, lw: lw ?? (emph === 'faint' ? 1 : 1.3) });
-  F.dot(grp, x + nu[0] * r * 0.3, y + nu[1] * r * 0.3, r * 0.42, { lit: t.nuc, sh: t.nucSh });
-  if (BR[k].hatch) hatchMark(grp, x, y, r, BR[k].hatch, mix(t.line, t.sh, emph === 'subject' ? 0.15 : 0.5), emph === 'subject' ? 1.15 : 0.9);
-  return { grp, x, y, r };
+// The pavement. The sheet's cells are the polygons of one uneven hexagonal mosaic that repeats every 4 × 4 sites, so
+// that sixteen shapes tile the sheet wall to wall. A corner is shared by three cells: it has one name on the
+// lattice (in half columns and thirds of a row), and its offset from the regular place follows from the name.
+const CORNERS = [[1, 1], [0, 2], [-1, 1], [-1, -1], [0, -2], [1, -1]];   // at 30°, 90° ... 330° on the screen
+const TILES = 16;
+const tileOf = (c, r) => (c & 3) + 4 * (r & 3);
+/** corner k of the cell at column c, row r: { key, u, v }, about the cell's centre, in the sheet's plane (1: the pitch) */
+function corner(c, r, k) {
+  const [a, b] = CORNERS[k], kx = 2 * c + (r & 1) + a, ky = 3 * r + b, mx = ((kx % 8) + 8) % 8, my = ((ky % 12) + 12) % 12;
+  return { key: `${kx},${ky}`, u: a / 2 + hash(mx, my, 1) * 0.095, v: b * 0.2887 + hash(mx, my, 2) * 0.095 };
 }
-
+/** a convex outline drawn out downward by h (a raised cell's flank): path data */
+function prismD(pts, h) {
+  const L = pts.reduce((a, b) => (b[0] < a[0] ? b : a)), R = pts.reduce((a, b) => (b[0] > a[0] ? b : a));
+  return F.polyD(pts, true) + F.polyD(pts.map(([x, y]) => [x, y + h]), true) + F.polyD([L, R, [R[0], R[1] + h], [L[0], L[1] + h]], true);
+}
+function flank(p, pts, h, t) {
+  const d = prismD(pts, h);
+  el('path', { d, fill: t.ink, stroke: t.ink, 'stroke-width': 1.5, 'stroke-linejoin': 'round' }, p);
+  el('path', { d, fill: mix(t.sh, t.line, 0.3) }, p);
+}
 const shear = (M, x, y) => `matrix(1,0,${fx(-M[0])},${fx(M[1])},${fx(x)},${fx(y)})`;
-/** one lining cell on the sheet's top face, seen obliquely (M = [shear, squash]); d: its drivers (0–2) */
-function topCell(p, { x = 0, y = 0, r, d = 0, emph = 'context', M, seed = 1 }) {
-  const grp = g(p, { transform: shear(M, x, y) });
-  const T = liningTone(d, emph), rr = d === 2 ? r * 0.92 : r;
-  const q = F.rng(seed * 31 + 7), nx = (q() - 0.5) * rr * 0.16, ny = (q() - 0.5) * rr * 0.16;
-  el('circle', { cx: 0, cy: 0, r: fx(rr), fill: T.body.sh, stroke: T.line, 'stroke-width': emph === 'subject' ? 1.3 : 0.9 }, grp);
-  el('circle', { cx: fx(-rr * 0.1), cy: fx(-rr * 0.15), r: fx(rr * 0.86), fill: T.body.lit }, grp);
-  F.dot(grp, nx, ny, rr * T.nr, T.nuc);
+/** a lining cell in the sheet, seen obliquely (M = [shear, squash]): its own polygon of the pavement; one of a crowded patch stands up out of it */
+function sheetCell(p, { x = 0, y = 0, r, pitch, M, d = 0, tile = 0, emph = 'context' }) {
+  if (d === 0) emph = NORMAL;
+  const grp = g(p), t = liningTone(d, emph), q = F.rng(tile * 31 + 7 + d), k = pitch * 0.975;
+  const pts = CORNERS.map((_, i) => { const a = corner(tile & 3, tile >> 2, i); return [a.u * k, a.v * k]; });
+  if (d === 2) flank(grp, pts.map(([u, v]) => [x + u - M[0] * v, y + M[1] * v]), pitch * 0.42, t);
+  const nr = r * [0.41, 0.42, 0.48][d], oval = 0.04 + q() * 0.1;
+  const cell = F.shapedCell(g(grp, { transform: shear(M, x, y) }), {
+    r, shape: F.roundedD(pts, pitch * (d === 2 ? 0.28 : 0.17)), emph, lw: d === 2 || emph === 'subject' ? 1.05 : 0.85, seed: tile + 1,
+    nucleus: { at: [(q() - 0.5) * 0.3, (q() - 0.5) * 0.26], rx: nr * (1 + oval), ry: nr * (1 - oval), ang: q() * 180, entity: d ? 'cancer' : 'healthy' },
+  });
+  cell.body.recolor(t);
+  // the nucleus is outlined, as the same cell's is at the cut edge, on a phone too
+  if (!d) { const nu = cell.grp.querySelector('.fk-n-base'); nu?.setAttribute('stroke', mix(t.nucSh, t.ink, 0.6)); nu?.setAttribute('stroke-width', 0.8); }
+  modelled(cell, t, d === 2 ? 0.34 : 0.26);
   return { grp, r };
 }
-/** a cancer cell's sprite: seed encodes the view (0 top, sheared; 1 front), the branch tone and the shape */
-// every cell on the canvas is one kind (one keyboard stop, arrow keys to the next cell); its look is the variant:
-// 0–8 lining cells (drivers 0–2, three shapes each), 9–38 cancer cells (view, branch tone, shape)
-const SEEDS = [...Array.from({ length: 9 }, (_, v) => 200 + v), ...Array.from({ length: 30 }, (_, v) => 100 + v)];
-const lineV = (d, j) => d * 3 + (j % 3);
-const cancerV = (view, k, shape) => 9 + view * 15 + k * 3 + (shape % 3);
+// Every cell on the canvas is one kind (one keyboard stop, arrow keys to the next cell); its look is the variant:
+// first the lining cells (drivers 0–2, one per shape of the pavement), then the cancer cells (view, subclone, shape).
+const SHAPES = 4, LINING = 3 * TILES;
+const LETTERED = 5;                            // the fewest cells of a branch that carry its letter
+const PILE = 5;                                // the most rows of cancer cells at the cut edge, above the membrane
+const SEEDS = Array.from({ length: LINING + 2 * F.CLONE.length * SHAPES }, (_, v) => 1000 + v);
+const liningV = (d, tile) => d * TILES + tile;
+const cancerV = (view, k, shape) => LINING + (view * F.CLONE.length + k) * SHAPES + (shape % SHAPES);
 function cellSprite(p, o) {
-  if (o.seed >= 200) { const v = o.seed - 200; return topCell(p, { ...o, d: Math.floor(v / 3), seed: (v % 3) + 1 }); }
-  return cancerSprite(p, o);
-}
-function cancerSprite(p, { x = 0, y = 0, r, rf, M, emph = 'subject', seed = 100 }) {
-  const v = seed - 100, view = Math.floor(v / 15), k = Math.floor((v % 15) / 3), shape = v % 3;
-  if (view === 0) {
-    const grp = g(p, { transform: shear(M, x, y) });
-    cloneCell(grp, { x: 0, y: 0, r: r * 1.04, seed: shape + 2, emph, k, lw: emph === 'subject' ? 1.5 : 1.1 });
-    return { grp, r };
-  }
-  return cloneCell(p, { x, y, r: rf, seed: shape + 5, emph, k, lw: emph === 'subject' ? 1.4 : 1.1 });
+  const v = o.seed - 1000;
+  if (v < LINING) return sheetCell(p, { ...o, d: Math.floor(v / TILES), tile: v % TILES });
+  const w = v - LINING, shape = w % SHAPES, k = Math.floor(w / SHAPES) % F.CLONE.length, lw = o.emph === 'subject' ? 1.15 : 0.95;
+  // at the cut edge and beneath it: the cell seen from the side
+  if (w >= F.CLONE.length * SHAPES) { cancerAt(p, { x: o.x, y: o.y, r: o.rf, seed: shape + 5, emph: o.emph, k, lw }); return { grp: p, r: o.r }; }
+  const t = cancerTone(o.emph, k), R = o.pitch * 0.56;
+  flank(p, Array.from({ length: 14 }, (_, i) => { const a = (i / 14) * 2 * Math.PI, u = Math.cos(a) * R * 0.94, s = Math.sin(a) * R * 0.94; return [o.x + u - o.M[0] * s, o.y + o.M[1] * s]; }), o.pitch * 0.36, t);
+  cancerAt(g(p, { transform: shear(o.M, o.x, o.y) }), { x: 0, y: 0, r: R, seed: shape + 2, emph: o.emph, k, lw });
+  return { grp: p, r: o.r };
 }
 
-/** one lining cell at the cut edge, in profile: a column standing on the membrane, its nucleus low */
-function columnCell(p, { x, w, yTop, yBase, d = 0, emph = 'context', nucAt = 0.62 }) {
-  const T = liningTone(d, emph), h = yBase - yTop, rc = Math.min(w * 0.42, 7);
-  const x0 = x - w / 2, x1 = x + w / 2;
-  const dd = `M${fx(x0)},${fx(yBase)}V${fx(yTop + rc)}Q${fx(x0)},${fx(yTop)} ${fx(x0 + rc)},${fx(yTop)}H${fx(x1 - rc)}Q${fx(x1)},${fx(yTop)} ${fx(x1)},${fx(yTop + rc)}V${fx(yBase)}Z`;
-  const grp = g(p, { class: 'ce-col' });
-  F.solid(grp, dd, { lit: T.body.lit, sh: T.body.sh }, { size: w, line: T.line, lw: emph === 'subject' ? 1.5 : 1.1 });
-  const ny = yTop + h * nucAt, nrx = w * (0.2 + T.nr * 0.36), nry = nrx * 1.5;
-  F.solid(grp, F.ellipseD(x, ny, nrx, Math.min(nry, h * 0.2)), T.nuc, { size: nrx * 2, e: 1.4 });
-  return grp;
-}
-
-const fbT = F.tone('fibroblast', 'subject');
-const MEMBRANE = { line: mix(fbT.line, INK.type, 0.35), lit: fbT.lit };
+const FIELD = mix(COLLAGEN.paper, COLLAGEN.base, 0.2);             // the tissue beneath the membrane
+const FIELD_SIDE = mix(COLLAGEN.paper, COLLAGEN.base, 0.62);       // and on the block's shaded side
+const BLOCK_LINE = mix(COLLAGEN.core, INK.pen, 0.25);
+const SHEET = mix(COLLAGEN.core, COLLAGEN.deep, 0.3);              // the basement membrane, a denser brown than the fibres
+const TORN = mix(COLLAGEN.core, INK.pen, 0.55);                    // and its torn ends
+const MEMBRANE_TEXT = F.textOn(mix(COLLAGEN.core, INK.pen, 0.45));
 // a clone's outline on the top face: the subject's in the cancer's deep line, another clone's in its paler one
 const OUTLINE = F.tone('cancer', 'subject').line, OUTLINE2 = F.tone('cancer', 'context').line;
 const MEASURED = mix(INK.type3, INK.paper, 0.4);   // the measured range: a neutral band, not the model's plum
-/** the basement membrane at the cut edge: a band from x0 to x1, missing over each gap, its torn ends bent
- *  down into the breach by the cells that pushed through (invading cells digest it: EARLY-ACCURACY 9) */
-function basementMembrane(p, { x0, x1, y, th = 6, gaps = [] }) {
-  const grp = g(p, { class: 'ce-membrane' });
-  const seg = (a, b) => {
-    if (b - a < 1) return;
-    const d = `M${fx(a)},${fx(y)}H${fx(b)}`;
-    el('path', { d, fill: 'none', stroke: MEMBRANE.line, 'stroke-width': th, 'stroke-linecap': 'butt' }, grp);
-    el('path', { d: `M${fx(a + 1)},${fx(y - th * 0.18)}H${fx(b - 1)}`, fill: 'none', stroke: MEMBRANE.lit, 'stroke-width': th * 0.3, opacity: 0.55 }, grp);
-  };
-  // dir +1: the breach lies to the right of x (the band's end at a gap's left side)
-  const flap = (x, dir, len) => {
-    const tx = x + dir * len * 0.55, ty = y + len * 0.85;
-    el('path', { d: `M${fx(x - dir * 2)},${fx(y)}Q${fx(x + dir * len * 0.3)},${fx(y)} ${fx(tx)},${fx(ty)}`, fill: 'none', stroke: MEMBRANE.line, 'stroke-width': fx(th * 0.82), 'stroke-linecap': 'round' }, grp);
-    el('path', { d: `M${fx(x + dir * len * 0.4)},${fx(y + len * 0.3)}l${fx(dir * len * 0.35)},${fx(len * 0.75)}`, fill: 'none', stroke: MEMBRANE.line, 'stroke-width': 1.2, 'stroke-linecap': 'round' }, grp);
-  };
-  let at = x0;
-  for (const [ga, gb] of gaps) {
-    seg(at, ga);
-    const len = clamp((gb - ga) / 2 - 4, 3, th * 1.9);
-    if (ga > x0 + 2) flap(ga, 1, len);
-    if (gb < x1 - 2) flap(gb, -1, len);
-    at = gb;
-  }
-  seg(at, x1);
+
+/** an intact stretch of the basement membrane: the kit's band in the figure's brown */
+function sheetBand(p, o, fill = SHEET) {
+  const { grp } = F.basementMembrane(p, { fibrils: false, emph: 'subject', ...o });
+  grp.querySelector('.fk-bm-band')?.setAttribute('fill', fill);
   return grp;
 }
+/**
+ * A strip of torn membrane along `mid` (points): w(t) half as wide, dark(t) from the intact brown (0) to the torn end's (1),
+ * t from 0 to 1 along it. Opaque, over the cells at the breach; its upper edge carries the heavier line, from line0 on.
+ */
+function tornStrip(p, mid, w, dark, line0 = 0) {
+  const n = mid.length - 1, up = Math.sign(mid[n][0] - mid[0][0]) || 1;
+  const at = mid.map((q, i) => {
+    const a = mid[Math.max(0, i - 1)], b = mid[Math.min(n, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, h = (up * w(i / n)) / l, dx = b[0] - a[0], dy = b[1] - a[1];
+    return { out: [q[0] + dy * h, q[1] - dx * h], in: [q[0] - dy * h, q[1] + dx * h] };
+  });
+  const line = (pts, stroke, sw) => el('path', { d: F.polyD(pts), fill: 'none', stroke, 'stroke-width': sw, 'stroke-linejoin': 'round', 'stroke-linecap': 'butt' }, p);
+  const edge = [...at.map((q) => q.out), ...at.map((q) => q.in).reverse()], pen = mix(TORN, INK.pen, 0.6), steps = Math.min(8, n), i0 = (k) => Math.round((k / steps) * n);
+  line(edge.slice(2, -2), FIELD, 3.6);
+  for (let k = 0; k < steps; k++) {
+    const part = at.slice(i0(k), i0(k + 1) + 1), c = mix(SHEET, TORN, clamp(dark((k + 0.5) / steps), 0, 1));
+    if (part.length > 1) el('path', { d: F.polyD([...part.map((q) => q.out), ...part.map((q) => q.in).reverse()], true), fill: c, stroke: c, 'stroke-width': 0.5 }, p);
+  }
+  line(at.slice(Math.round(n * line0)).map((q) => q.in), pen, 0.8);
+  line(at.map((q) => q.out), pen, 1.5);
+}
+/** the fibres that fray from a torn end at (x, y), which points along ang (degrees) */
+function frays(p, x, y, ang, len, seed) {
+  let d = '';
+  for (let i = 0; i < 3; i++) { const a = ang + (i - 1) * 24 + hash(seed, i, 14) * 12, [u, v] = F.polar(x, y, len * (0.75 + 0.35 * hash(seed, i, 15)), a), [cu, cv] = F.polar(x, y, len * 0.5, a - 12); d += `M${fx(x)},${fx(y)}Q${fx(cu)},${fx(cv)} ${fx(u)},${fx(v)}`; }
+  el('path', { d, fill: 'none', stroke: mix(TORN, INK.pen, 0.35), 'stroke-width': 0.9, 'stroke-linecap': 'round' }, p);
+}
+/**
+ * A torn end of the membrane at (x, y), its middle: from `back` px before it the band darkens and bends down into the breach
+ * (dir 1: to the right), `drop` px deep; lean 0 curls it under, 1 leaves it pointing into the breach, frayed.
+ */
+function tornEnd(p, x, y, dir, th, back, drop, lean, seed) {
+  const pts = [[-back, 0], [-back * 0.45, 0], [th * (0.25 * lean - 0.02), drop * 0.13], [th * (0.36 + 0.5 * lean), drop * 0.45], [th * (0.44 + 0.95 * lean), drop * 0.75], [th * (0.26 + 1.5 * lean), drop]].map(([u, v]) => [x + dir * u, y + v]);
+  const mid = I.flat(I.spline(pts, false, 0.5), 4), n = mid.length - 1, [q, e] = [mid[n - 1], mid[n]];
+  tornStrip(p, mid, (t) => th * 0.5 * (1 - (0.62 + 0.16 * lean) * t ** 0.8) * (t > 0.999 ? 0.6 : 1), (t) => t * 1.7, 0.3);
+  if (lean > 0.45) frays(p, q[0], q[1], (Math.atan2(e[1] - q[1], e[0] - q[0]) * 180) / Math.PI, th * 1.2, seed);
+}
+/**
+ * A shred of the membrane left standing between two breaches, x0 to x1: a piece of the same band, broken off at both ends,
+ * tilted, sunk and bent down at one of them; no two alike
+ */
+function shred(p, x0, x1, y, th, seed) {
+  const h = (k) => hash(seed, k, 16), len = x1 - x0, side = h(1) > 0 ? 1 : 0, tilt = h(2) * 0.12, sink = th * (0.04 + 0.26 * Math.abs(h(3))), deep = th * (0.35 + 0.65 * Math.abs(h(4))), n = 12;
+  const at = (t, v) => { const u = side ? t : 1 - t, k = tilt + (side ? 1 : -1) * deep * 3 * u ** 2 / len, l = Math.hypot(1, k); return [x0 + len * t - (k * v) / l, y + sink + tilt * len * (t - 0.5) + deep * u ** 3 + v / l]; };
+  const w = th * 0.47, run = (t0, t1, v) => Array.from({ length: n + 1 }, (_, i) => at(t0 + ((t1 - t0) * i) / n, v));
+  // each end is broken across in two or three steps
+  const jag = (k) => [0.32, -0.12, -0.5].map((v, i) => [Math.abs(h(k + i)) * 0.42 * th / len, v * 2 * w]);
+  const top = run(0.02, 0.98, -w), foot = run(0.99, 0.01, w), R = jag(6).reverse().map(([d, v]) => at(1 - d, v)), Lf = jag(9).map(([d, v]) => at(d, v));
+  const d = F.polyD([...top, ...R, ...foot, ...Lf], true), pen = mix(TORN, INK.pen, 0.6), dark = mix(SHEET, TORN, 0.55), line = (dd, stroke, sw) => el('path', { d: dd, fill: 'none', stroke, 'stroke-width': sw, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }, p);
+  line(d, FIELD, 3.6);
+  el('path', { d, fill: SHEET }, p);
+  const end = [...run(0.99, 0.8, -w), ...run(0.86, 0.99, w), ...[...R].reverse()], other = [...run(0.02, 0.16, -w), ...run(0.1, 0.01, w), ...Lf];
+  for (const q of side ? [end] : [other]) el('path', { d: F.polyD(q, true), fill: dark }, p);
+  line(d, pen, 0.8);
+  line(F.polyD(top), pen, 1.5);
+}
 
-/** a proportion strip: `part` of `whole` drawn as a length */
+/** a limb of the family tree along points, w0 px wide at its start and w1 at its end, in wash and pen */
+function limb(p, pts, w0, w1, t) {
+  const d = I.stroke(I.spline(pts, false, 0.5), w0, w1, null, 2);
+  return F.solid(p, d, { lit: t.lit, sh: mix(t.lit, t.sh, 1.6), line: t.line, ink: t.ink }, { size: w0, e: w0 * 0.2, line: true, lw: 0.8 }).grp;
+}
+
+/** a proportion strip: `part` of `whole` drawn as a length, in the trunk's full plum or a branch's tone and pattern */
 function shareBar(p, { x, y, w, h = 10, part, whole, tone, hatch = null }) {
   const grp = g(p, { class: 'ce-share' });
   el('rect', { x, y, width: w, height: h, fill: INK.paper, stroke: INK.frame, 'stroke-width': 1 }, grp);
   const pw = whole ? Math.max(2, (w * part) / whole) : 0;
-  if (pw) el('rect', { x, y, width: fx(pw), height: h, fill: tone.lit, stroke: tone.line, 'stroke-width': 1 }, grp);
-  if (hatch && pw) for (let k = 6; k < pw - 3; k += 9) hatchMark(grp, x + k, y + h / 2, 4.4, hatch, mix(tone.line, tone.sh, 0.15), 1);
+  if (!pw) return grp;
+  el('rect', { x, y, width: fx(pw), height: h, fill: tone.lit }, grp);
+  const box = [[x + 1, y + 1], [x + pw - 1, y + 1], [x + pw - 1, y + h - 1], [x + 1, y + h - 1]], strokes = (ang, gap) => I.hatch([box], { ang, gap, w: 1, even: true, phase: 0.5, min: 1.5 });
+  let d = '';
+  if (hatch === 'diag' || hatch === 'cross') d += strokes(-45, 4.4);
+  if (hatch === 'cross') d += strokes(45, 4.4);
+  if (hatch === 'bars') d += strokes(0, 3.1);
+  if (hatch === 'dots') for (let i = 0, u = x + 4; u < x + pw - 2; i++, u += 3.6) d += F.circleD(u, y + h * (i % 2 ? 0.7 : 0.3), 1.05);
+  if (d) el('path', { d, fill: tone.hatch }, grp);
+  el('rect', { x, y, width: fx(pw), height: h, fill: 'none', stroke: tone.line, 'stroke-width': 1 }, grp);
   return grp;
 }
 
@@ -593,15 +666,19 @@ function fixIds(grp, prefix) {
 
 /** a hollow ring: a clone that died out (tree) or where its last cell stood (sheet) */
 const ring = (p, x, y, rx, ry = rx, w = 1.5) => el('ellipse', { cx: fx(x), cy: fx(y), rx: fx(rx), ry: fx(ry), fill: 'none', stroke: INK.type2, 'stroke-width': w }, p);
-const diamond = (p, [x, y], k = 4.2, fill = INK.type) => el('path', { d: `M${fx(x - k)},${fx(y)}L${fx(x)},${fx(y - k)}L${fx(x + k)},${fx(y)}L${fx(x)},${fx(y + k)}Z`, fill }, p);
+/** a driver mutation on a line of the tree; cased: with a pale edge, on a limb in its full colour; ang: the line's way, along which it lies */
+const diamond = (p, [x, y], k = 4.2, fill = INK.type, cased = false, ang = -90) => el('path', { d: F.shapeD('diamond', x, y, k * 0.95, ang), fill, ...(cased ? { stroke: INK.paper, 'stroke-width': 1.3, 'paint-order': 'stroke' } : {}) }, p);
 
 // readout words: a teaching model's output is a word, never a percentage (FIGURE-AUDIT §4 rule 19)
-// (each word's band brackets its fraction: a fifth from 13 to 21%, a quarter from 21 to 30%)
-const WORDS = [[1e-9, 'None'], [0.04, 'Hardly any'], [0.13, 'About one in ten'], [0.21, 'About a fifth'], [0.3, 'About a quarter'], [0.42, 'About a third'], [0.6, 'About half'], [0.995, 'Most'], [2, 'All']];
+// (each word's band brackets its fraction, narrowly enough that the bar beside it agrees: a seventh from 12.5 to 15.5%, a sixth to 18.5%, a fifth to 22%)
+const WORDS = [[1e-9, 'None'], [0.03, 'Hardly any'], [0.075, 'About one in twenty'], [0.125, 'About one in ten'], [0.155, 'About one in seven'], [0.185, 'About one in six'], [0.22, 'About a fifth'], [0.29, 'About a quarter'], [0.365, 'About a third'], [0.45, 'About two in five'], [0.57, 'About half'], [0.995, 'Most'], [2, 'All']];
 const driverWords = (f) => WORDS.find(([lim]) => f < lim)[1];
 const sheetWords = (f) => (f < 0.07 ? 'a small patch' : f < 0.13 ? 'about a tenth of the sheet' : f < 0.21 ? 'about a fifth of the sheet' : f < 0.3 ? 'about a quarter of the sheet' : f < 0.42 ? 'about a third of the sheet' : 'half the sheet or more');
 const ORD = ['', '1st driver', '2nd driver', '3rd driver'];
-const TAB_RY = 478;                            // tablet: the readout column's first line
+/** the name of the drivers the trunk carries past the 3rd: how many of them → [which, noun] */
+const laterName = (n) => (n > 2 ? [`4th–${n + 3}th`, 'drivers'] : n > 1 ? ['4th, 5th', 'drivers'] : ['4th', 'driver']);
+const TAB_RY = 474;                            // tablet: the readout column's first line, level with the tree's heading
+const METER = 104;                             // phone: the meter's first line, above the stage's foot
 const plural = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
 const CSS = `
@@ -633,19 +710,23 @@ export default async function mount(fig, ctx) {
   let speed = 4;
 
   const muDFor = (Gd) => 1 / (Gd.driverYears * BASE_DIV * TICKS_PER_YEAR * Gd.cols * Gd.epi);
+  const storyModel = () => createTissue({ cols: G.cols, rows: G.epi + G.stroma, epiRows: G.epi, seed: G.seed, randomDrivers: false });
+  let ahead = null;                                              // the story run through once in idle time, for its snapshots
   function makeStory() {
-    storyM = createTissue({ cols: G.cols, rows: G.epi + G.stroma, epiRows: G.epi, seed: G.seed, randomDrivers: false });
+    storyM = storyModel();
     storyEv = storyEvents(G);
     snaps = new Map([[0, storyM.snapshot()]]);
-    runStoryTo(Math.round(STEP_END[STEP_END.length - 1] * TICKS_PER_YEAR));
-    storyM.restore(snaps.get(0));
+    // a step taken before this is through runs the model itself, to the same state (one seed, one course)
+    const m = storyModel(), end = Math.round(STEP_END[STEP_END.length - 1] * TICKS_PER_YEAR);
+    ahead?.cancel();
+    ahead = F.later(() => { runStoryTo(m, Math.min(end, m.tick + 20)); return m.tick >= end; });
   }
-  function runStoryTo(tick) {
-    while (storyM.tick < tick) {
-      for (const ev of storyEv) if (ev.tick === storyM.tick) applyStoryEvent(storyM, ev, G);
-      storyM.step();
-      const t = storyM.tick;
-      if ((t % 200 === 0 || STEP_END.some((y) => Math.round(y * TICKS_PER_YEAR) === t)) && !snaps.has(t)) snaps.set(t, storyM.snapshot());
+  function runStoryTo(m, tick) {
+    while (m.tick < tick) {
+      for (const ev of storyEv) if (ev.tick === m.tick) applyStoryEvent(m, ev, G);
+      m.step();
+      const t = m.tick;
+      if ((t % 200 === 0 || STEP_END.some((y) => Math.round(y * TICKS_PER_YEAR) === t)) && !snaps.has(t)) snaps.set(t, m.snapshot());
     }
   }
   function syncStory() {
@@ -657,7 +738,7 @@ export default async function mount(fig, ctx) {
       for (const k of snaps.keys()) if (k <= target && k > best) best = k;
       if (best > storyM.tick || target < storyM.tick) storyM.restore(snaps.get(best));
     }
-    runStoryTo(target);
+    runStoryTo(storyM, target);
   }
   function makeFree() {
     freeM = createTissue({ cols: G.cols, rows: G.epi + G.stroma, epiRows: G.epi, seed: freeSeed, muD: muDFor(G), faulty: freeFaulty });
@@ -676,7 +757,6 @@ export default async function mount(fig, ctx) {
     if (rec?.sel) next = rec.sel;
     else if (rec && String(rec.kind).startsWith('crowd:')) { const a = agentOf(rec); if (a && a.site >= 0) next = { type: 'cell', site: a.site, pinned: names.pinned }; }
     cardSel = next;
-    if (E) E.lab.style.visibility = rec ? 'hidden' : '';
     render();
   }
   /** the crowd cell a crowd proxy's card is about */
@@ -703,7 +783,6 @@ export default async function mount(fig, ctx) {
     return { ...Q, Gd, C, R, M, xL, xR, bx, by, yM, sTop, yB, r, rf };
   }
   // a site's position: top face (r < epi; j counts rows from the front) or tissue beneath (r ≥ epi)
-  const hash = (a, b, s) => { const v = Math.sin(a * 127.1 + b * 311.7 + s * 74.7) * 43758.5453; return (v - Math.floor(v)) * 2 - 1; };
   function siteXY(i) {
     const c = i % GE.C, r = Math.floor(i / GE.C);
     const u = c + (r & 1) * 0.5;
@@ -714,7 +793,7 @@ export default async function mount(fig, ctx) {
 
   // ---------------------------------------------------------------- the crowd's kinds
   function kindsFor() {
-    const base = { r: GE.r, M: GE.M };
+    const base = { r: GE.r, M: GE.M, pitch: GE.p };
     return { cell: { draw: cellSprite, opts: { ...base, rf: GE.rf }, seeds: SEEDS, name: () => cellName(), gloss: () => cellGloss(), fill: INK.type, label: 'A cell of the sheet: arrow keys move to the next' } };
   }
   // cells are called cancer cells once their lineage is below the membrane (EARLY-ACCURACY, packet doubt 6)
@@ -736,7 +815,8 @@ export default async function mount(fig, ctx) {
     const a = curAgent(), m = curModel();
     if (!a || !m || !m.S.occ[a.site]) return [];
     const S = m.S, d = S.drv[a.site], p = S.pas[a.site];
-    const out = [`${d + p} mutations in this model: ${d ? plural(d, 'driver') : 'no driver'}, ${plural(p, 'passenger')}`];
+    const all = `${d + p} mutations in this model:`, kinds = `${d ? plural(d, 'driver') : 'no driver'}, ${plural(p, 'passenger')}`;
+    const out = L.name === 'compact' ? [all, kinds] : [`${all} ${kinds}`];   // one line is as wide as a phone's stage
     if (d >= 3 && !invadedLineage(m, a.site)) out.push('not yet invasive: still above the membrane');
     else if (d) out.push(`its clone: ${plural(S.clones[S.clone[a.site]].size, 'cell')}`);
     return out;
@@ -755,18 +835,27 @@ export default async function mount(fig, ctx) {
       makeStory(); makeFree(); syncStory();
     }
     const e = { root, L };
+    E?.washes?.cancel();
     E = e;
-    // a mat in the plate's colour round the block, over the canvas: the block's faces cut the cells at its edges
-    // as a blade would, so the block keeps its edges when the cancer overgrows it (the judge's flaw 1)
-    {
-      const { xL, xR, bx, by, yF, yB } = GE, yT = yF - by - 2;
-      const o = [Math.max(L.x0 ?? 0, xL - 28), yT - 26, Math.min(L.x1 ?? L.w, xR + bx + 28), yB + 24];
-      const d = `M${fx(o[0])},${fx(o[1])}H${fx(o[2])}V${fx(o[3])}H${fx(o[0])}Z`
-        + `M${fx(xL)},${fx(yB)}V${fx(yF)}L${fx(xL + bx)},${fx(yT)}H${fx(xR + bx)}V${fx(yB - by)}L${fx(xR)},${fx(yB)}Z`;
-      el('path', { d, fill: INK.plate, 'fill-rule': 'evenodd', class: 'fk-ground ce-mat', 'data-fk-ground': '', 'pointer-events': 'none' }, root);
-    }
+    // a mat in the plate's colour round the block, over the canvas: the block's faces cut the cells at its edges as a
+    // blade would (its outline follows the bulge, drawFront())
+    e.mat = el('path', { d: '', fill: INK.plate, 'fill-rule': 'evenodd', class: 'fk-ground ce-mat', 'data-fk-ground': '', 'pointer-events': 'none' }, root);
     e.cards = g(root, { class: 'ce-hits' });         // named parts of the block (transparent targets)
+    e.side = g(root, { class: 'ce-side' });          // the right face: tissue, membrane, the last column's cells
+    drawSide(g(e.side));
+    e.sideCells = g(e.side);
+    e.fibs = drawFibroblasts(g(root, { class: 'fk-ground', 'data-fk-ground': '', 'pointer-events': 'none' }));
     e.front = g(root, { class: 'ce-front' });        // the cut edge: columns, membrane
+    e.cols = new Map();
+    // a column's wash is a gradient kept with the stage: every look's is made once the figure stands, in idle time, so
+    // that none is first made by the step that needs it
+    const looks = [{ emph: NORMAL, d: 0 }, ...[1, 0.7, 0.6, 1.6, 2].flatMap((k) => [1, 2].map((d) => ({ emph: emphK(k), d })))];
+    e.washes = F.later(() => {
+      const { emph, d } = looks.pop(), p = g(e.front);
+      F.liningCell(p, { x0: 0, x1: GE.p, top: 0, bot: GE.colH, toward: { entity: 'cancer', body: BODY[d], nucleus: d ? 1 : 0 }, emph });
+      p.remove();
+      return !looks.length;
+    });
     e.sheet = g(root, { class: 'ce-sheet' });        // on the top face: contour, rings, the shed cell
     e.tree = g(root, { class: 'ce-tree' });
     e.lab = g(root, { class: 'ce-labs' });
@@ -776,7 +865,9 @@ export default async function mount(fig, ctx) {
     e.clock = F.clock(e.hud, { x: GE.clock[0], y: GE.clock[1], value: 'Year 0' });
     // the block's named parts
     const memHit = el('rect', { x: GE.xL, y: GE.yM - 6, width: GE.xR - GE.xL, height: 12, fill: 'transparent' }, e.cards);
-    names.add(memHit, { kind: 'membrane', name: 'Basement membrane', gloss: ['a thin sheet of protein mesh under the lining;', 'here only cells with three drivers cross it'], fill: F.textOn(MEMBRANE.line), pad: 0 });
+    names.add(memHit, { kind: 'membrane', name: 'Basement membrane', gloss: ['a thin sheet of protein mesh under the lining;', 'here only cells with three drivers cross it'], fill: MEMBRANE_TEXT, pad: 0,
+      // its card stands clear of the breach, of the cells going through it and of the tree
+      keepOut: () => [...(E.gaps || []).map(([a, b]) => [a - 4 * GE.p, GE.yF - 34, b - a + 8 * GE.p, GE.yB - GE.yF + 34]), ...(GE.tree.vert ? [[GE.tree.x - 60, GE.tree.y - 24, 240, L.h - GE.tree.y]] : [])] });
     // the crowd: the top face's cells, the front row's cancer cells, the cells beneath
     if (!cr || crLay !== L.name) {
       cr?.destroy();
@@ -794,14 +885,22 @@ export default async function mount(fig, ctx) {
     const wrap = (parent, spec) => { const w = g(parent, { class: spec.cls || null }); const inner = g(w, { class: 'ce-in' }); const rec = names.add(w, spec.rec); const wr = { w, inner, rec, on: true }; showW(wr, false); return wr; };
     e.treeNodes = g(root, { class: 'ce-tree-nodes' });
     e.readNames = g(root, { class: 'ce-read-names' });
-    for (let k = 0; k < 4; k++) W.node.push(wrap(e.treeNodes, { rec: { kind: `node-${k}`, name: k ? ORD[k] : 'Original cell', gloss: () => nodeGloss(W.node[k].c, k), fill: k >= 2 ? F.tone('cancer').text : INK.type, pad: 4 } }));
-    for (let j = 0; j < 3 * GE.tree.nStub; j++) W.stub.push(wrap(e.treeNodes, { cls: 'ce-stub', rec: { kind: 'comb', name: () => stubName(W.stub[j].c), gloss: () => stubGloss(W.stub[j].c), fill: INK.type, pad: 5 } }));
+    for (let k = 0; k < 4; k++) W.node.push(wrap(e.treeNodes, { rec: { kind: `node-${k}`, name: k ? ORD[k] : 'Original cell', gloss: () => nodeGloss(W.node[k].c, k), fill: k >= 2 ? F.tone('cancer').text : INK.type, pad: 12, keepOut: () => treeBoxes(k) } }));
+    for (let j = 0; j < 3 * GE.tree.nStub; j++) W.stub.push(wrap(e.treeNodes, { cls: 'ce-stub', rec: { kind: 'comb', name: () => stubName(W.stub[j].c), gloss: () => stubGloss(W.stub[j].c), fill: INK.type, pad: 5, keepOut: () => treeBoxes(-1) } }));
     W.shed = wrap(root, { cls: 'ce-shed', rec: { kind: 'shed', name: 'Died out', gloss: ['the last cell of a small clone was shed,', 'and a neighbor’s daughter took its place;', 'its ring marks where it stood'], fill: INK.type, pad: 6 } });
     W.meter = wrap(e.readNames, { rec: { kind: 'meter', name: 'Cells with a driver', gloss: ['the share of the sheet’s cells with at least', 'one driver: the model’s output, not data'], fill: INK.type, pad: 6 } });
-    W.measured = wrap(e.readNames, { rec: { kind: 'measured', name: 'Measured: 18–32% of cells', gloss: ['carried a driver in normal eyelid skin', 'of four people aged 55 to 73'], fill: INK.type, pad: 2 } });
+    W.measured = wrap(e.readNames, { rec: { kind: 'measured', name: 'Measured: 18–32% of cells', gloss: ['carried a driver in normal eyelid skin,', 'a thicker lining than this one,', 'of four people aged 55 to 73'], fill: INK.type, pad: 2 } });
     render();
   }
 
+  /** what the card of the tree's node k (-1: of a stub) keeps off: the tree's heading, the other nodes, the combs, the branches and the readouts beside them, so
+   *  that it lies on names, and a node's takes the place of the node's own */
+  function treeBoxes(k) {
+    const v = E.v, T = GE.tree, at = (x, y, r) => ({ x0: x - r, y0: y - r, x1: x + r, y1: y + r });
+    const combs = v.combs.map((q) => { const [ax, ay] = v.P(q.bt, 0), [bx, by] = q.end; return { x0: Math.min(ax, bx), y0: Math.min(ay, by) - T.rS, x1: Math.max(ax, bx) + T.rS, y1: Math.max(ay, by) + T.rS }; });
+    const [hx, hy, anchor] = T.head, head = [anchor === 'middle' ? hx - 48 : hx, hy - 12, 96, 15];
+    return [head, ...v.nodes.filter((q) => q.k !== k).map((q) => at(q.x, q.y, q.r)), ...combs, ...v.branchPts.map((b) => at(b.x, b.y, b.r)), ...(L.name === 'compact' ? [[0, L.h - METER - 14, L.w, METER]] : [[GE.read.x - 4, T.vert ? 200 : TAB_RY - 14, GE.read.w, L.h]])];
+  }
   /** show or hide a named wrapper (a hidden one answers nothing: the namer skips it) */
   function showW(wr, on, a = 1) {
     if (on !== wr.on) {
@@ -814,34 +913,84 @@ export default async function mount(fig, ctx) {
   }
   const stubName = (c) => (c && E.v?.lin?.[c.id] > 0 ? `A clone with ${plural(c.depth, 'driver')}` : 'A clone that died out');
 
-  /** the block's faces, painted under the crowd: top face, side face (in shade), tissue beneath */
+  // the block's torn lower edge: how far it rises and falls, u px along the front face and on round the side
+  const tear = (u) => 2.4 * Math.sin(u * 0.043 + 0.7) + 1.7 * Math.sin(u * 0.117 + 2.1) + 0.8 * Math.sin(u * 0.31);
+  function tornEdge() {
+    const { xL, xR, bx, by, yB } = GE, W = xR - xL, n = Math.round(W / 7), m = 14;
+    return {
+      front: Array.from({ length: n + 1 }, (_, i) => [xL + (W * i) / n, yB + tear((W * i) / n)]),
+      side: Array.from({ length: m + 1 }, (_, i) => [xR + (bx * i) / m, yB - (by * i) / m + tear(W + i * 14)]),
+    };
+  }
+  /** the faces under the crowd: the floor the sheet's cells stand on, and the connective tissue beneath the membrane */
   function drawGround(p) {
     const { xL, xR, bx, by, yF, yM, sTop, yB } = GE;
-    const hT = F.tone('healthy', 'context'), fT = F.tone('fibroblast', 'faint'), fC = F.tone('fibroblast', 'context');
-    const side = (y0, y1, fill) => el('path', { d: `M${fx(xR)},${fx(y0)}L${fx(xR + bx)},${fx(y0 - by)}V${fx(y1 - by)}L${fx(xR)},${fx(y1)}Z`, fill }, p);
-    side(yF, yM, mix(hT.sh, hT.line, 0.12));
-    side(yM, yB, mix(fT.sh, fC.sh, 0.8));
-    el('path', { d: `M${fx(xR)},${fx(yM)}L${fx(xR + bx)},${fx(yM - by)}`, stroke: mix(MEMBRANE.line, INK.plate, 0.3), 'stroke-width': GE.mem * 0.7 }, p);
-    el('path', { d: `M${fx(xL)},${fx(yF)}L${fx(xL + bx)},${fx(yF - by)}H${fx(xR + bx)}L${fx(xR)},${fx(yF)}Z`, fill: mix(hT.sh, hT.line, 0.08) }, p);
-    el('rect', { x: xL, y: yF, width: xR - xL, height: yB - yF, fill: mix(fT.sh, fT.lit, 0.45) }, p);
-    // the tissue beneath: a few collagen fibres and fibroblasts, so it reads as tissue, not an empty slab
-    const H = yB - sTop, W = xR - xL;
-    const fibres = L.name === 'compact' ? [[0.06, 0.62, 0.42, 0.7], [0.55, 0.82, 0.96, 0.74]] : [[0.03, 0.55, 0.3, 0.62], [0.36, 0.86, 0.62, 0.8], [0.7, 0.5, 0.97, 0.58]];
-    for (const [a, b, c, d] of fibres) F.collagen(p, { x0: xL + a * W, y0: sTop + b * H, x1: xL + c * W, y1: sTop + d * H, n: 3, gap: 5, amp: 2.2, wave: 11, color: mix(fC.line, fT.lit, 0.55) });
-    const fib = L.name === 'compact' ? [[0.2, 0.42, -8, 46], [0.78, 0.5, 6, 48]] : [[0.17, 0.4, -7, 58], [0.83, 0.38, 5, 56], [0.5, 0.66, -4, 62]];
-    for (const [u, v, ang, len] of fib) F.fibroblast(p, { x: xL + u * W, y: sTop + v * H, len, w: 10, ang, emph: 'faint' });
+    const h = F.tone('healthy', 'context'), H = yB - sTop, W = xR - xL, small = L.name === 'compact';
+    const X = (u) => xL + u * W, Y = (v) => sTop + v * H;
+    el('path', { d: `M${fx(xL)},${fx(yM)}V${fx(yF)}L${fx(xL + bx)},${fx(yF - by)}H${fx(xR + bx)}L${fx(xR)},${fx(yF)}V${fx(yM)}Z`, fill: mix(h.sh, h.line, 0.12) }, p);
+    F.tissueGround(p, { kind: 'stroma', x: xL, y: yM, w: W, h: yB + 8 - yM, cell: small ? 17 : 22, seed: 4, fill: FIELD });
+    // bundles of collagen and a capillary, clear of the places the block's names take
+    // (on a tablet the names can stack at either end, so the ends are left to the ground's own fibres there)
+    const wide = L.name === 'desktop';
+    const bundles = small ? [[[0.32, 0.13], [0.44, 0.19], [0.56, 0.12], [0.69, 0.17]], [[0.5, 0.62], [0.66, 0.55], [0.84, 0.62], [1, 0.56]]]
+      : [[[0.34, 0.14], [0.45, 0.2], [0.56, 0.12], [0.68, 0.18]], [[0.43, 0.95], [0.54, 0.88], [0.66, 0.95], [0.77, 0.9]], [[0.29, 0.52], [0.41, 0.6], [0.53, 0.53], [0.64, 0.59]], ...(wide ? [[[0.55, 0.45], [0.7, 0.37], [0.84, 0.46], [1, 0.38]]] : [])];
+    bundles.forEach((b, i) => F.collagenBand(p, { pts: I.flat(I.spline(b.map(([u, v]) => [X(u), Y(v)]), false), 10), width: small ? 9 : 12, n: 2, ground: false, seed: i + 3, emph: 'context' }));
+    // the capillary runs at the block's left and out through its torn edge: the story's cancer grows down beside it, not into it
+    const vessel = F.capillary(p, { pts: (small ? [[-0.05, 0.5], [0.13, 0.55], [0.26, 0.55], [0.35, 0.7], [0.4, 1.1]] : [[-0.03, 0.66], [0.1, 0.7], [0.23, 0.67], [0.32, 0.76], [0.375, 1.1]]).map(([u, v]) => [X(u), Y(v)]), r: small ? 5.5 : 7, emph: 'faint', seed: 5 });
+    if (E) E.vessel = Array.from({ length: 24 }, (_, i) => [...vessel.at(i / 23).slice(0, 2), small ? 9 : 11]);
+    // its red cells, each where neither wall has a nucleus standing in: by distance along the tube, as the nuclei lie
+    // (the phone's tube is too thin to show them)
+    for (const t of small ? [0.16, 0.42, 0.52, 0.82] : [39.2, 71.6, 104, 157.5, 196].map((s) => s / vessel.c.len)) { const [x, y, deg] = vessel.at(t); F.redBloodCell(vessel.grp, { x, y, r: small ? 3.1 : 4.1, view: 'tilt', lie: small ? 0.64 : 0.56, ang: deg + 90 + hash(t * 40, 1, 2) * (small ? 24 : 9), emph: 'context', lw: 0.8 }); }
+  }
+  /** the fibroblasts between the fibres, [x, y, angle, length], clear of the names on the cut edge; one that the cancer has reached is gone */
+  function drawFibroblasts(p) {
+    const { xL, xR, sTop, yB } = GE, H = yB - sTop, small = L.name === 'compact', Y = (v) => sTop + v * H, X = (u) => xL + u * (xR - xL);
+    const at = small ? [[X(0.37), Y(0.3), -5, 40], [X(0.83), Y(0.82), -4, 40]]
+      : [[xL + 190, Y(0.29), -7, 50], [X(0.57), Y(0.36), 6, 54], [X(0.5), Y(0.77), -5, 54], [X(0.88), Y(0.29), 8, 46]];
+    return at.map(([x, y, ang, len], i) => {
+      const w = small ? 8 : 10, c = Math.cos((ang * Math.PI) / 180) * len * 0.46, d = Math.sin((ang * Math.PI) / 180) * len * 0.46;
+      const { grp } = F.fibroblast(p, { x, y, len, w, ang, seed: i * 7 + 3, emph: 'context', lw: 0.9 });
+      return { grp, a: [x - c, y - d], b: [x + c, y + d], w };
+    });
+  }
+  /** the still parts of the block's outside: its shaded side (tissue and membrane), its edges, the fibres that hang from the torn one */
+  function drawSide(p) {
+    const { xR, xL, bx, by, yM, yB, mem } = GE, up = yM - mem / 2, { front, side } = tornEdge();
+    const face = [[xR, up], [xR + bx, up - by], ...[...side].reverse()];
+    el('path', { d: F.polyD(face, true), fill: FIELD_SIDE }, p);
+    el('path', { d: I.hatch([face], { ang: -(Math.atan2(by, bx) * 180) / Math.PI, gap: 4.6, w: 0.75, trim: 0.3, bow: 0.02, seed: 3 }), fill: COLLAGEN.deep, opacity: 0.5 }, p);
+    // (its band stands off the edge's line, so it is cut with the face)
+    const id = F.uid(p, 'side');
+    el('path', { d: F.polyD(face, true) }, el('clipPath', { id }, p));
+    sheetBand(g(p, { 'clip-path': `url(#${id})` }), { pts: [[xR - 3, up + (3 * by) / bx], [xR + bx + 3, up - by - (3 * by) / bx]], th: mem * 0.8 }, mix(SHEET, INK.pen, 0.1));
+    const line = (d, w) => el('path', { d, fill: 'none', stroke: BLOCK_LINE, 'stroke-width': w, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, p);
+    line(`M${fx(xL)},${fx(yM)}V${fx(yB + tear(0))}`, 0.9);
+    line(F.polyD(front), 1.5);
+    line(F.polyD(side), 1.5);
+    line(`M${fx(xR)},${fx(yM + mem / 2)}V${fx(front[front.length - 1][1])}`, 1.1);
+    line(`M${fx(xR + bx)},${fx(yM - by)}V${fx(side[side.length - 1][1])}`, 1.3);
+    let d = '';
+    front.forEach(([x, y], i) => { if (i > 1 && i % 5 === 2) d += `M${fx(x)},${fx(y - 1)}q${fx(hash(i, 1, 5) * 3)},3 ${fx(hash(i, 2, 5) * 5)},${fx(5 + hash(i, 3, 5) * 1.5)}`; });
+    el('path', { d, fill: 'none', stroke: COLLAGEN.deep, 'stroke-width': 1.1, 'stroke-linecap': 'round' }, p);
   }
 
   function buildAgents() {
     const list = [];
     const { C, R } = GE, Gd = GE.Gd, N = C * (R + Gd.stroma);
-    for (let i = 0; i < C * R; i++) {
-      const [x, y] = siteXY(i);
-      list.push({ kind: 'cell', x, y, x0: x, y0: y, e: 1, v: i % 3, site: i, role: 'top', hidden: false });
+    for (let r = 0; r < R; r++) {
+      // each row's half column of space at one end is filled by a cell the blade has halved: more of its neighbour's clone
+      const row = Array.from({ length: C }, (_, c) => c);
+      if (r & 1) row.unshift(-1); else row.push(C);
+      for (const c of row) {
+        const i = r * C + clamp(c, 0, C - 1), [x, y] = siteXY(i);
+        const x0 = x + (c - clamp(c, 0, C - 1)) * GE.p;
+        list.push({ kind: 'cell', x: x0, y, y0: y, e: 1, v: liningV(0, tileOf(c, r)), tile: tileOf(c, r), site: i, role: 'top', hidden: false });
+      }
     }
-    // the front row's cancer cells pile up where its columns stood (three per site)
-    for (let c = 0; c < C; c++) for (let k = 0; k < 3; k++) list.push({ kind: 'cell', x: 0, y: 0, e: 2, v: 9, site: (R - 1) * C + c, role: 'pile', k, hidden: true });
-    for (let i = C * R; i < N; i++) { const [x, y] = siteXY(i); list.push({ kind: 'cell', x, y, e: 2, v: 9, site: i, role: 'under', hidden: true }); }
+    // the front row's cancer cells pile up where its columns stood (as many rows as the bulge holds; also in the half
+    // column at the row's end)
+    for (let k = PILE - 1; k >= 0; k--) for (let c = -(R - 1 & 1); c < C + (R & 1); c++) { const c1 = clamp(c, 0, C - 1); list.push({ kind: 'cell', x: 0, y: 0, e: 2, v: LINING, site: (R - 1) * C + c1, dx: (c - c1) * GE.p, role: 'pile', k, hidden: true }); }
+    for (let i = C * R; i < N; i++) { const [x, y] = siteXY(i); list.push({ kind: 'cell', x, y, e: 2, v: LINING, site: i, role: 'under', hidden: true }); }
     return list;
   }
 
@@ -864,7 +1013,7 @@ export default async function mount(fig, ctx) {
     v.invaded = false;
     for (let i = NE; i < m.N; i++) if (S.occ[i] && inCancer(i)) { v.invaded = true; break; }
     // the subject
-    let subj = () => false;
+    let subj = () => true;      // step 1, and a run before its first driver: the sheet itself
     if (!v.free) {
       if (step === 2 || step === 3) subj = (i) => v.d1 && S.clone[i] === v.d1.id;
       else if (step === 4) subj = (i) => v.d2 && S.clone[i] === v.d2.id;
@@ -898,17 +1047,17 @@ export default async function mount(fig, ctx) {
     v.subj = subj;
     v.outline = ring || (v.step >= 2 && !v.free ? subj : v.pick || cardSel?.type === 'clone' ? subj : null);
     if (v.step === 6 && !v.free && !v.pick && !(cardSel?.type === 'clone')) v.outline = (i) => S.drv[i] >= 3 && inCancer(i);
-    if ((v.step === 1 || v.step === 5) && !cardSel) v.outline = null;   // step 5's subject is below the membrane (judge's flaw 6)
+    if ((v.step === 1 || v.step === 5) && !cardSel) v.outline = null;   // (step 5: its subject is below the membrane)
     // step 3: the other first-driver clones still alive ("a few grow into patches"), outlined lightly, a half step deeper
     v.co = null;
     if (v.step === 3 && !v.free && !v.pick && !cardSel && v.d1) v.co = (i) => S.occ[i] && S.drv[i] === 1 && S.clone[i] !== v.d1.id;
     v.recede = v.step === 5 && !v.free && !cardSel;
-    // the branch tone of each cancer cell (0: the trunk's plum); a lit trunk paints every cell plum, hatches kept
+    // the subclone each cancer cell is drawn as (0: the trunk's plain plum, which a lit trunk gives every cell)
     v.slot = v.cancer ? branchSlots(v.cancer.branches) : [];
     v.brK = (i) => { const mb = brOf(i); return mb >= 0 ? v.slot[mb] ?? 0 : 0; };
     v.hueK = (i) => (v.pick?.type === 'trunk' ? 0 : v.brK(i));
     // the bulge: how far each site of two or more drivers lies inside its patch (the front edge is a cut, not a rim)
-    const hmaxBase = L.name === 'compact' ? 17 : 22;
+    const hmaxBase = L.name === 'compact' ? 20 : 27;
     let n2 = 0; for (let i = 0; i < NE; i++) if (S.drv[i] >= 2) n2++;
     const hmax = hmaxBase * (1 - 0.65 * clamp((n2 / NE - 0.3) / 0.7, 0, 1));
     const dep = new Int16Array(NE);
@@ -925,11 +1074,30 @@ export default async function mount(fig, ctx) {
       for (const i of frontier) for (let q = 0; q < m.nbN[i]; q++) { const j = m.nb[i * 6 + q]; if (j < NE && S.drv[j] >= 2 && !dep[j]) { dep[j] = k; next.push(j); } }
       frontier = next;
     }
-    v.h = (i) => (i < NE && dep[i] ? hmax * Math.min(1, (dep[i] - 0.35) / 3.2) ** 0.8 : 0);
+    const rise = Array.from(dep, (k) => (k ? hmax * Math.min(1, (k - 0.35) / 3.2) ** 1.2 : 0));
+    // a cell shut in by the bulge is carried up with it
+    const lift = rise.slice(), shut = new Uint8Array(NE);
+    for (let i = 0; i < NE; i++) {
+      if (dep[i]) continue;
+      let n = 0, up = 0, sum = 0;
+      for (let q = 0; q < m.nbN[i]; q++) { const j = m.nb[i * 6 + q]; if (j < NE) { n++; if (rise[j]) { up++; sum += rise[j]; } } }
+      if (up >= 3 && up >= n - 1) { lift[i] = sum / up + 1.5; shut[i] = 1; }
+    }
+    v.h = (i) => (i < NE ? lift[i] : 0);
+    v.shut = (i) => shut[i] === 1;
     return v;
   }
-  // step 5: the rest of the sheet recedes a little toward faint, so the cells crossing the membrane are the one deep thing
-const emphOf = (v, i) => (v.subj(i) ? 2 : v.co && v.co(i) ? 1.6 : v.recede ? 0.3 : 1);
+  // step 5: the other clones recede a little toward faint, so the cells crossing the membrane are the one deep thing; so do
+  // the cancer cells outside a branch that is lit up
+  const emphOf = (v, i) => {
+    const d = v.S.drv[i];
+    if (!d) return 1;
+    if (v.subj(i)) return 2;
+    if (v.co && v.co(i)) return 1.6;
+    if (v.pick) return d >= 3 ? 0.1 : 0.6;
+    return v.recede ? 0.7 : 1;
+  };
+  const lookOf = (v, i) => (v.S.drv[i] ? emphK(emphOf(v, i)) : NORMAL);
 
   // ---------------------------------------------------------------- render a frame
   function render() {
@@ -940,8 +1108,8 @@ const emphOf = (v, i) => (v.subj(i) ? 2 : v.co && v.co(i) ? 1.6 : v.recede ? 0.3
     const step = showStory ? clamp(Math.round(story.step), 1, 6) : 7;
     const v = viewOf(m, step);
     E.v = v;
-    placeAgents(v, a);
     drawFront(v, a);
+    placeAgents(v, a);
     drawSheetMarks(v, a);
     drawTree(v, a);
     drawLabels(v, a);
@@ -950,10 +1118,16 @@ const emphOf = (v, i) => (v.subj(i) ? 2 : v.co && v.co(i) ? 1.6 : v.recede ? 0.3
     if (E.needSync) { E.needSync = false; names.sync(); }
     cr.draw();
     if (names.current && cr) names.refresh();
+    // the subject's leader is out while an open card lies on it, or lights another clone
+    if (E.lead) {
+      const lit = cardSel?.type === 'clone' ? cardSel.id : cardSel?.type === 'cell' ? v.S.clone[cardSel.site] : 0, other = !v.pick && !!lit && lit !== v.nodes[subjectNode(v)]?.c.id;
+      const pl = names.current ? E.root.querySelector('.fk-card-plate') : null, [x, y, w, h] = pl ? ['x', 'y', 'width', 'height'].map((k) => Number(pl.getAttribute(k))) : [];
+      E.lead.grp.style.visibility = other || (pl && E.lead.pts.some((q, j) => j && segBox(E.lead.pts[j - 1], q, [x, x + w, y, y + h], 2))) ? 'hidden' : '';
+    }
   }
 
   function placeAgents(v, a) {
-    const { S } = v, { C, R } = GE, NE = C * R;
+    const { S } = v;
     for (const ag of E.agents) {
       const i = ag.site;
       ag.alpha = a;
@@ -961,19 +1135,22 @@ const emphOf = (v, i) => (v.subj(i) ? 2 : v.co && v.co(i) ? 1.6 : v.recede ? 0.3
         const d = S.drv[i];
         ag.e = emphOf(v, i);
         ag.y = ag.y0 - v.h(i);
-        ag.v = d >= 3 ? cancerV(0, v.hueK(i), (i * 7 + (S.born[i] & 7)) % 3) : lineV(d, i + S.born[i]);
+        ag.v = d >= 3 ? cancerV(0, v.hueK(i), i * 7 + (S.born[i] & 7)) : liningV(d, ag.tile);
         continue;
       }
       if (ag.role === 'pile') {
         const on = S.drv[i] >= 3;
         ag.hidden = !on;
         if (!on) continue;
-        const [x] = siteXY(i), H = v.h(i), topY = GE.yF - H + GE.r * 0.6, bot = GE.yM - GE.mem / 2 - GE.rf * 0.9;
-        const n = 3, t = (ag.k + 0.5) / n;
-        ag.x = x + (ag.k % 2 ? 2.4 : -2.4) + hash(i, ag.k, 7) * 1.6;
-        ag.y = topY + (bot - topY) * t;
+        // rows from the membrane up, each set half a cell off the one below; the top one lies under the sheet's own front row
+        const top = GE.yF - v.h(i) + GE.r * 0.55, bot = GE.yM - GE.mem / 2 - GE.rf * 0.92, n = Math.max(2, Math.min(PILE, 1 + Math.round((bot - top) / (GE.p * 0.84))));
+        ag.hidden = ag.k >= n;
+        ag.x = siteXY(i)[0] + ag.dx + (ag.k % 2 ? 0.25 : -0.25) * GE.p + hash(i, ag.k, 7) * 1.2;
+        ag.y = bot - ((bot - top) * ag.k) / (n - 1) + hash(i, ag.k, 9) * 1.1;
+        // over a breach they sink into it, the lowest one on its way through
+        if (E.gaps?.some(([ga, gb]) => ag.x > ga + 2 && ag.x < gb - 2)) ag.y += (GE.mem + 2) * (1 - ag.k / (n - 1));
         ag.e = emphOf(v, i);
-        ag.v = cancerV(1, v.hueK(i), (i + ag.k) % 3);
+        ag.v = cancerV(1, v.hueK(i), i * 3 + ag.k);
         continue;
       }
       // beneath the membrane
@@ -981,9 +1158,12 @@ const emphOf = (v, i) => (v.subj(i) ? 2 : v.co && v.co(i) ? 1.6 : v.recede ? 0.3
       ag.hidden = !on;
       if (!on) continue;
       ag.e = emphOf(v, i);
-      ag.v = cancerV(1, v.hueK(i), (i * 5 + (S.born[i] & 3)) % 3);
+      ag.v = cancerV(1, v.hueK(i), i * 5 + (S.born[i] & 3));
     }
-    void NE;
+    for (const f of E.fibs) {
+      const met = E.agents.some((q) => q.role === 'under' && !q.hidden && segDist(f.a, f.b, [q.x, q.y]) < GE.rf + f.w / 2 + 6);
+      f.grp.style.display = met ? 'none' : '';
+    }
   }
 
   // ---------------------------------------------------------------- the cut edge (SVG)
@@ -992,37 +1172,66 @@ const emphOf = (v, i) => (v.subj(i) ? 2 : v.co && v.co(i) ? 1.6 : v.recede ? 0.3
     const row = [];
     for (let c = 0; c < C; c++) {
       const i = (R - 1) * C + c;
-      row.push({ c, i, d: S.drv[i], x: siteXY(i)[0], H: v.h(i), e: v.subj(i) ? 'subject' : 'context' });
+      row.push({ c, i, d: S.drv[i], x: siteXY(i)[0], H: v.h(i), e: lookOf(v, i) });
     }
-    // the membrane is open where a cell has crossed it (cells beneath then spread under its intact stretches);
-    // where cells crossed all along a long stretch (free play, overrun) it is perforated: a hole at each crossing,
-    // shreds between, so its line still runs across the cut edge
-    const runs = [];
+    // the membrane is open where a cell has crossed it (cells beneath then spread under its intact stretches), the tear a
+    // little wider than the cells, by its own amount at each end. Where a neighbour crossed first, some columns keep a
+    // shred, so that in a full overrun the line still runs across the cut edge; its two ends stand, at the block's corners
+    const crossed = (c) => c >= 0 && c < C && S.xing[c] >= 0, before = (c, d) => crossed(d) && S.xing[d] < S.xing[c];
+    const open = (c) => crossed(c) && !(GE.Gd.hold.includes(c) && (before(c, c - 1) || before(c, c + 1)));
+    const gaps = [], jag = (c, k) => p * 0.26 * Math.abs(hash(c, k, 13));
     for (let c = 0; c < C; c++) {
-      if (S.xing[c] < 0) continue;
-      const x = siteXY(R * C + c)[0] - hash(c, 0, 3) * 1.8;
-      if (runs.length && c === runs[runs.length - 1].c1 + 1) { runs[runs.length - 1].c1 = c; runs[runs.length - 1].xs.push(x); } else runs.push({ c1: c, xs: [x] });
+      if (!open(c)) continue;
+      let c1 = c; while (open(c1 + 1)) c1++;
+      const x = (k) => siteXY(R * C + k)[0] - hash(k, 0, 3) * 1.8;
+      gaps.push([Math.max(x(c) - p / 2 - 0.5 - jag(c, 0), xL + p * 0.5), Math.min(x(c1) + p / 2 + 0.5 + jag(c1, 1), xR - p * 0.75)]);
+      c = c1;
     }
-    const gaps = [];
-    for (const { xs } of runs) {
-      if (xs.length <= 8) gaps.push([xs[0] - p / 2 + 1.5, xs[xs.length - 1] + p / 2 - 1.5]);
-      else for (const x of xs) gaps.push([x - p * 0.28, x + p * 0.28]);
+    // the last column's cells, on the block's right face: each row's drivers, bulge and (a cancer cell's) subclone
+    const last = [];
+    for (let r = R - 1; r >= 0; r--) { const i = r * C + C - 1; last.push({ d: Math.min(3, S.drv[i]), H: v.h(i), k: v.hueK(i), e: lookOf(v, i) }); }
+    const lift = []; for (let r = R - 1; r >= 0; r--) lift.push(v.h(r * C));
+    // cancer cells massed at the block's corner beneath the membrane run on round it, the farther the more of them there
+    // are: for each row of the tissue, how many cells deep, and the last one's subclone
+    const round = [];
+    for (let k = 0; k < GE.Gd.stroma; k++) {
+      const i = (R + k) * C + C - 1;
+      if (!S.occ[i] || !S.occ[i - 1]) continue;
+      let n = 0; for (let j = 0; j < 4; j++) n += S.occ[i - j] ? 1 : 0;
+      round.push({ row: k, n: Math.round(n * 1.4 + hash(k, 5, 2) * 1.6), k: v.hueK(i), e: lookOf(v, i) });
     }
-    const sig = `${row.map((q) => `${q.d}${q.e[0]}${fx(q.H)}`).join(',')}|${gaps.map((q) => q.map(fx).join('-')).join(',')}|${a.toFixed(2)}`;
+    // where the first row of cells beneath lies against the membrane: no fibrils there
+    const against = [];
+    for (let c = 0; c < C; c++) if (S.occ[R * C + c]) against.push(siteXY(R * C + c)[0]);
+    const sig = `${row.map((q) => `${q.d}/${fx(q.e)}/${fx(q.H)}`).join(',')}|${gaps.map((q) => q.map(fx).join('-')).join(',')}|${last.map((q) => `${q.d}/${fx(q.e)}/${q.k}/${fx(q.H)}`).join(',')}|${round.map((q) => [q.row, q.n, q.k, fx(q.e)].join('/')).join(',')}|${against.map(fx).join(',')}|${lift.map(fx).join(',')}|${a.toFixed(2)}`;
     if (E.sig.front === sig) return;
     E.sig.front = sig;
-    E.front.replaceChildren();
     E.front.setAttribute('opacity', fx(a));
-    const fg = g(E.front);
+    drawMat(lift, last);
+    drawSideCells(last, round, a);
+    // a column is drawn once and kept while it looks the same
+    const old = E.cols, foot = yM - mem / 2;
+    E.cols = new Map();
+    const column = (x0, x1, H, d, e, seed, o = {}) => {
+      const key = [fx(x0), fx(x1), fx(H), d, e, seed].join('/');
+      let grp = old.get(key);
+      if (grp) old.delete(key);
+      else {
+        const lean = (x) => (x <= xL + 1 || x >= xR - 1 ? 0 : hash(Math.round(x), d === 2 ? 1 : 0, 6) * p * 0.07);
+        grp = F.liningCell(E.front, { x0, x1, top: yF + 1.5 - H + hash(seed, d, 8) * 1.4, bot: foot, lean: [lean(x0), lean(x1)], toward: { entity: 'cancer', body: BODY[d], nucleus: d ? 1 : 0 }, seed: seed + 1, emph: e, lw: e >= 0.999 ? 1.35 : 1.05, ...o }).grp;
+      }
+      E.front.append(grp);
+      E.cols.set(key, grp);
+    };
     let run = [];
     const flush = () => {
       if (!run.length) return;
-      const xa = run[0].x - p / 2, xb = run[run.length - 1].x + p / 2;
+      // two drivers: more cells than sites, narrower and taller, their nuclei at two heights as crowded cells' are
+      const end = run[run.length - 1], xa = run[0].c ? run[0].x - p / 2 : xL, xb = end.c < C - 1 ? end.x + p / 2 : xR;
       const nC = Math.max(run.length + 1, Math.round((xb - xa) / (p * 0.68))), cw = (xb - xa) / nC;
       for (let k = 0; k < nC; k++) {
         const x = xa + (k + 0.5) * cw, t = (x - run[0].x) / p, q = run[clamp(Math.round(t), 0, run.length - 1)];
-        const H = q.H + 6 * Math.sin((Math.PI * (k + 0.5)) / nC);
-        columnCell(fg, { x, w: cw - 1.2, yTop: yF - H, yBase: yM - mem / 2, d: 2, emph: q.e, nucAt: k % 2 ? 0.72 : 0.5 });
+        column(xa + k * cw, xa + (k + 1) * cw, q.H + 6 * Math.sin((Math.PI * (k + 0.5)) / nC), 2, q.e, (run[0].c * 3 + k) % 23, { nucleus: { at: [0.5, k % 2 ? 0.7 : 0.45], k: 1.12 } });
       }
       run = [];
     };
@@ -1030,51 +1239,151 @@ const emphOf = (v, i) => (v.subj(i) ? 2 : v.co && v.co(i) ? 1.6 : v.recede ? 0.3
       if (q.d === 2) { run.push(q); continue; }
       flush();
       if (q.d >= 3) continue;
-      columnCell(fg, { x: q.x, w: p - 1.6, yTop: yF + 1, yBase: yM - mem / 2, d: q.d, emph: q.e });
+      const x0 = q.x - p / 2, at = [0.5 + hash(q.c, 1, 4) * 0.05, 0.63 + hash(q.c, 2, 4) * 0.05];
+      // the row's half column of space, at the end it leaves it: a cell the blade has halved
+      if (q.c === 0 && x0 > xL + 1) column(xL, x0, q.H, q.d, q.e, C, { nucleus: false });
+      column(x0, x0 + p, q.H, q.d, q.e, q.c, { nucleus: { at } });
+      if (q.c === C - 1 && x0 + p < xR - 1) column(x0 + p, xR, q.H, q.d, q.e, C, { nucleus: false });
     }
     flush();
-    basementMembrane(fg, { x0: xL + 3, x1: xR - 3, y: yM, th: mem, gaps });
+    for (const grp of old.values()) grp.remove();
+    // the membrane lies over the cells' feet; it is drawn again only when a cell has crossed it or come up against it
+    const ms = `${gaps.map((q) => q.map(fx).join('-')).join(',')}|${against.map(fx).join(',')}`;
+    if (E.memb && E.sig.memb === ms) E.front.append(E.memb);
+    else { E.memb?.remove(); E.sig.memb = ms; drawMembrane(gaps, against); }
     E.gaps = gaps;
-    fixIds(E.front, 'fr');
+  }
+  /** the membrane on the cut edge: its intact stretches, the fibrils that anchor them in the tissue, and at each breach two torn ends */
+  function drawMembrane(gaps, against) {
+    const { xL, xR, yM, mem, sTop, rf, p: p1 } = GE, p = E.memb = g(E.front), y = yM - mem / 2;
+    const cuts = gaps.filter(([a, b]) => b > a).sort((q, w) => q[0] - w[0]);
+    // between two breaches a short piece is a shred, its ends over the cells beside it; a longer one is an intact stretch
+    // with a torn end each side
+    let from = xL, was = xL, d = '';
+    const ends = [], shreds = [];
+    for (const [a, b] of [...cuts, [xR, xR]]) {
+      const tl = from > xL, tr = a < xR, len = a - from;
+      if (tl && tr && len < p1 * 2.4) { const u = Math.round(from + a); shreds.push([Math.max(was + 5, from - p1 * (0.3 + 0.16 * hash(u, 1, 17))), Math.min(b - 5, a + p1 * (0.3 + 0.16 * hash(u, 2, 17)))]); was = a; from = b; continue; }
+      const back = Math.min(mem * 1.7, len / (tl && tr ? 2 : 1.4)), x0 = from + (tl ? back : 0), x1 = a - (tr ? back : 0);
+      if (x1 - x0 > 1) sheetBand(p, { x0: x0 - (tl ? 0.4 : 0), x1: x1 + (tr ? 0.4 : 0), y, th: mem, seed: 2 });
+      if (tl) ends.push([from, -1, back]);
+      if (tr) ends.push([a, 1, back]);
+      was = a; from = b;
+    }
+    for (let x = xL + 5, i = 0; x < xR - 3; i++, x += 7.5 + hash(i, 1, 9) * 2.6) {
+      if (cuts.some(([a, b]) => x > a - mem * 1.6 && x < b + mem * 1.6) || against.some((q) => Math.abs(q - x) < rf + 2)) continue;
+      d += `M${fx(x)},${fx(sTop)}q${fx(hash(i, 2, 9))},${fx(3)} ${fx(hash(i, 3, 9) * 1.8)},${fx(6 + hash(i, 4, 9) * 2)}`;
+    }
+    if (d) el('path', { d, fill: 'none', stroke: mix(COLLAGEN.core, COLLAGEN.deep, 0.5), 'stroke-width': 0.7, 'stroke-linecap': 'round' }, p);
+    for (const [x, dir, back] of ends) { const u = Math.round(x), lean = (hash(u, dir, 11) + 1) / 2; tornEnd(p, x, yM, dir, mem, back, mem * (1.95 - 1.15 * lean) * (1 + hash(u, dir, 8) * 0.16), lean, u); }
+    for (const [x0, x1] of shreds) shred(p, x0, x1, yM, mem, Math.round(x0 * 1.3 + x1));
+  }
+  /** the mat: everything but the block's outline, which rises with the cells at its left and right edges and is open behind */
+  function drawMat(lift, last) {
+    const { xL, xR, bx, by, yF, yB, q, s, R } = GE, yT = yF - by, { front } = tornEdge();
+    const o = [Math.max(L.x0 ?? 0, xL - 28), yT - 30, Math.min(L.x1 ?? L.w, xR + bx + 28), yB + 24];
+    const left = lift.map((h, j) => [xL + s * (j + 0.5), yF - q * (j + 0.5) - h]), right = last.map((c, j) => [xR + s * (j + 0.5), yF - q * (j + 0.5) - c.H]);
+    const block = [[xL, front[0][1]], [xL, yF - lift[0]], ...left, [xL + bx, yT - lift[R - 1]], [xL + bx, o[1]], [xR + bx, o[1]], [xR + bx, yT - last[R - 1].H], ...right.reverse(), [xR, yF - last[0].H], [xR, front[front.length - 1][1]], ...[...front].reverse()];
+    E.mat.setAttribute('d', `M${fx(o[0])},${fx(o[1])}H${fx(o[2])}V${fx(o[3])}H${fx(o[0])}Z${F.polyD(block, true)}`);
+  }
+  /**
+   * The side face's cells, in the shade: the sheet's last column, slivers of cells standing on the membrane, and beneath it
+   * the cancer cells that have come round the block's corner (`round`)
+   */
+  function drawSideCells(last, round, a) {
+    const { xR, yF, yM, mem, q, s, R, rf } = GE, foot = yM - mem / 2, n = 10;
+    // u: rows back from the front edge; y: the height on the front edge's own scale
+    const P = (u, y) => [xR + s * u, y - q * u], top = (j) => yF - (j <= 0 ? last[0].H : j >= R ? last[R - 1].H : (last[j - 1].H + last[j].H) / 2);
+    let svg = '';
+    last.forEach((c, j) => {
+      const t = c.d >= 3 ? cancerTone(c.e, c.k) : liningTone(c.d, c.e), y0 = top(j), y1 = top(j + 1), ym = Math.min(y0, y1) - 1.6;
+      const body = [P(j, foot), P(j, y0), P(j + 0.5, (y0 + y1) / 2 - 1.8), P(j + 1, y1), P(j + 1, foot)];
+      svg += `<path d="${F.polyD(body, true)}" fill="${mix(t.sh, t.line, 0.16)}" stroke="${mix(t.ink, t.sh, 0.25)}" stroke-width="0.8" stroke-linejoin="round"/>`;
+      const at = c.d === 2 ? (j % 2 ? 0.7 : 0.45) : 0.63, H = foot - ym;
+      for (const v0 of c.d >= 3 ? [0.22, 0.52, 0.82] : [at]) svg += `<path d="${F.polyD(Array.from({ length: n }, (_, i) => { const w = (i / n) * 2 * Math.PI; return P(j + 0.5 + Math.cos(w) * 0.32, ym + H * v0 + Math.sin(w) * 5.4); }), true)}" fill="${t.nucSh}"/>`;
+    });
+    const oval = (u, y, w, h, m) => F.polyD(Array.from({ length: m }, (_, i) => { const t = (i / m) * 2 * Math.PI; return P(u + Math.cos(t) * w, y + Math.sin(t) * h); }), true);
+    for (const c of round) {
+      const t = cancerTone(c.e, c.k), y0 = GE.sTop + GE.sPad + c.row * GE.sp;
+      for (let j = c.n - 1; j >= 0; j--) {
+        const u = ((R + c.row) & 1 ? 0.12 : 0.55) + j * 1.06, y = y0 + hash(c.row, j, 6) * 1.5;
+        svg += `<path d="${oval(u, y, 0.56, rf * 0.9, 14)}" fill="${mix(t.sh, t.line, 0.16)}" stroke="${mix(t.ink, t.sh, 0.25)}" stroke-width="0.8" stroke-linejoin="round"/><path d="${oval(u, y, 0.3, rf * 0.46, n)}" fill="${t.nucSh}"/>`;
+      }
+    }
+    E.sideCells.replaceChildren();
+    E.sideCells.setAttribute('opacity', fx(a));
+    F.put(E.sideCells, svg);
   }
 
   // ---------------------------------------------------------------- the top face's marks: contour, rings, the shed cell
-  function hexV(ang, M) {
-    const R6 = GE.p / Math.sqrt(3), x = R6 * Math.cos((ang * Math.PI) / 180), y = R6 * Math.sin((ang * Math.PI) / 180);
-    return [x - M[0] * y, M[1] * y];
-  }
-  const HEX_ANG = [0, 180, 240, 300, 120, 60];   // E, W, NW, NE, SW, SE (the model's direction index)
-  /** the contour round the sites that pass `test`, on the top face: its path and the midpoints of its edges */
+  // the corners at the two ends of a cell's side, by the model's direction index (E, W, NW, NE, SW, SE), clockwise
+  const SIDES = [[5, 0], [2, 3], [3, 4], [4, 5], [1, 2], [0, 1]];
+  /**
+   * The outline of the sites that pass `test`, on the top face: the cells' own walls, joined into lines with soft
+   * corners, open where the block's cut or a pile of cancer cells ends them. → its path and the midpoints of its sides,
+   * each with its site
+   */
   function contour(v, test) {
-    const { S, m } = v, { C, R, M } = GE, NE = C * R;
-    let d = '';
-    const pts = [];
+    const { S, m } = v, { C, R, M, p } = GE, NE = C * R;
+    const at = new Map(), next = new Map(), from = new Map(), pts = [];
     for (let i = 0; i < NE; i++) {
       if (!S.occ[i] || !test(i)) continue;
-      const [x, y0] = siteXY(i), y = y0 - v.h(i);
-      const have = new Set();
-      const edge = (dir) => {
-        const ang = HEX_ANG[dir], v1 = hexV(ang - 30, M), v2 = hexV(ang + 30, M);
-        d += `M${fx(x + v1[0])},${fx(y + v1[1])}L${fx(x + v2[0])},${fx(y + v2[1])}`;
-        pts.push([x + (v1[0] + v2[0]) / 2, y + (v1[1] + v2[1]) / 2]);
-      };
+      const [x, y0] = siteXY(i), y = y0 - v.h(i), c = i % C, r = Math.floor(i / C);
+      const K = CORNERS.map((_, k) => corner(c, r, k));
+      // a corner stands at the mean height of the outlined cells that meet in it
+      for (const k of K) { const w = at.get(k.key) || [0, 0, 0]; w[0] += x + (k.u - M[0] * k.v) * p; w[1] += y + M[1] * k.v * p; w[2]++; at.set(k.key, w); }
       for (let q = 0; q < m.nbN[i]; q++) {
-        const j = m.nb[i * 6 + q], dir = m.nbDir[i * 6 + q];
-        have.add(dir);
-        if (j < NE && test(j)) continue;
-        if (j >= NE && Math.floor(i / C) !== R - 1) continue;
-        edge(dir);
+        const j = m.nb[i * 6 + q];
+        if (j < NE && (test(j) || v.shut(j))) continue;   // (no line round a lone cell the bulge has shut in)
+        // a pile of cancer cells runs on over the front edge: its outline stops there
+        if (j >= NE && (r !== R - 1 || S.drv[i] >= 3)) continue;
+        const [a, b] = SIDES[m.nbDir[i * 6 + q]];
+        next.set(K[a].key, K[b].key); from.set(K[a].key, i);
       }
-      for (let dir = 0; dir < 6; dir++) if (!have.has(dir)) edge(dir);
+    }
+    const xy = (k) => { const w = at.get(k); return [w[0] / w[2], w[1] / w[2]]; };
+    for (const [a, b] of next) { const A = xy(a), B = xy(b); pts.push([(A[0] + B[0]) / 2, (A[1] + B[1]) / 2, from.get(a)]); }
+    const ends = new Set(next.values()), starts = [...next.keys()], done = new Set();
+    let d = '';
+    // the open lines first (from a corner no side runs into), then the closed ones
+    for (const s of [...starts.filter((k) => !ends.has(k)), ...starts]) {
+      if (done.has(s)) continue;
+      const line = [xy(s)];
+      let k = s;
+      while (next.has(k) && !done.has(k)) { done.add(k); k = next.get(k); line.push(xy(k)); }
+      const closed = k === s;
+      if (closed) { d += F.roundedD(line.slice(0, -1), 3.4); continue; }
+      line.forEach((q, i) => {
+        if (!i) { d += `M${fx(q[0])},${fx(q[1])}`; return; }
+        const z = line[i + 1];
+        if (!z) { d += `L${fx(q[0])},${fx(q[1])}`; return; }
+        const b = line[i - 1], la = Math.hypot(b[0] - q[0], b[1] - q[1]) || 1, lz = Math.hypot(z[0] - q[0], z[1] - q[1]) || 1, ra = Math.min(3.4, la * 0.45), rz = Math.min(3.4, lz * 0.45);
+        d += `L${fx(q[0] + ((b[0] - q[0]) / la) * ra)},${fx(q[1] + ((b[1] - q[1]) / la) * ra)}Q${fx(q[0])},${fx(q[1])} ${fx(q[0] + ((z[0] - q[0]) / lz) * rz)},${fx(q[1] + ((z[1] - q[1]) / lz) * rz)}`;
+      });
     }
     return { d, pts };
+  }
+  /** the largest piece of the sites on the top face that pass `test`: a leader goes to it, not to a cell that has strayed */
+  function mainPiece(v, test) {
+    const NE = GE.C * GE.R, seen = new Uint8Array(NE);
+    let best = [];
+    for (let i = 0; i < NE; i++) {
+      if (seen[i] || !test(i)) continue;
+      const piece = [i]; seen[i] = 1;
+      for (let k = 0; k < piece.length; k++) for (let q = 0; q < v.m.nbN[piece[k]]; q++) { const j = v.m.nb[piece[k] * 6 + q]; if (j < NE && !seen[j] && test(j)) { seen[j] = 1; piece.push(j); } }
+      if (piece.length > best.length) best = piece;
+    }
+    return new Set(best);
   }
   function drawSheetMarks(v, a) {
     const { S } = v, { C, R, M } = GE, NE = C * R;
     // the outline of the subject, on the top face; in step 3 a lighter one round the other clones still alive
     const { d, pts: cpts } = v.outline ? contour(v, v.outline) : { d: '', pts: [] };
     const d2 = v.co ? contour(v, v.co).d : '';
-    E.cpts = cpts;
+    const main = v.outline ? mainPiece(v, v.outline) : null;
+    E.cpts = main ? cpts.filter((q) => main.has(q[2])) : cpts;
+    E.strays = [];
+    if (main) for (let i = 0; i < NE; i++) if (v.outline(i) && !main.has(i)) { const [x, y] = siteXY(i); E.strays.push([x, y - v.h(i), GE.r + 3.5]); }
     // hollow rings where the first-driver clones that died out ended (step 3), each over the ordinary cell
     // that took its place (EARLY-ACCURACY 5); the latest one's last cell is drawn shed, lifted out of the sheet
     const rings = [];
@@ -1084,7 +1393,7 @@ const emphOf = (v, i) => (v.subj(i) ? 2 : v.co && v.co(i) ? 1.6 : v.recede ? 0.3
     }
     E.rings = rings.map((q) => { const [x, y] = siteXY(q.i); return [x, y - v.h(q.i), q.i]; });
     E.shedPt = null;
-    if (rings.length) { const [x, y] = E.rings[0]; E.shedPt = [x, y - GE.r * 1.25, GE.r * 0.95]; }
+    if (rings.length) { const [x, y] = E.rings[0]; E.shedPt = [x - GE.r * 0.6, y - GE.r * 1.85, GE.r]; }
     const sig = `${d}|${d2}|${E.rings.map((q) => q.map(fx).join(' ')).join(',')}|${a.toFixed(2)}`;
     if (E.sig.sheet === sig) return;
     E.sig.sheet = sig;
@@ -1092,16 +1401,11 @@ const emphOf = (v, i) => (v.subj(i) ? 2 : v.co && v.co(i) ? 1.6 : v.recede ? 0.3
     E.sheet.setAttribute('opacity', fx(a));
     showW(E.W.shed, false, a);
     if (E.shedPt) showW(E.W.shed, true, a);
-    if (d2) el('path', { d: d2, fill: 'none', stroke: OUTLINE2, 'stroke-width': 1.1, 'stroke-linecap': 'round' }, E.sheet);
-    if (d) el('path', { d, fill: 'none', stroke: OUTLINE, 'stroke-width': L.name === 'compact' ? 1.35 : 1.5, 'stroke-linecap': 'round' }, E.sheet);
-    for (const [x, y] of E.rings) ring(E.sheet, x, y, GE.r * 0.82, GE.r * 0.82 * M[1]);
-    if (E.shedPt) {
-      const [x, y, r] = E.shedPt;
-      const T = liningTone(1, 'subject');
-      const sg = E.W.shed.inner;
-      F.solid(sg, F.circleD(x, y, r), { lit: T.body.lit, sh: T.body.sh }, { size: 2 * r, line: T.line, lw: 1.4 });
-      F.dot(sg, x, y, r * 0.42, T.nuc);
-    }
+    const stroke = (dd, c, w) => el('path', { d: dd, fill: 'none', stroke: c, 'stroke-width': w, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, E.sheet);
+    if (d2) stroke(d2, OUTLINE2, 1.3);
+    if (d) stroke(d, OUTLINE, L.name === 'compact' ? 1.5 : 1.7);
+    for (const [x, y] of E.rings) ring(E.sheet, x, y, GE.r * 0.74, GE.r * 0.74 * M[1], 1.6);
+    if (E.shedPt) { const [x, y, r] = E.shedPt; liningAt(E.W.shed.inner, { x, y, r, d: 1, emph: 'subject', seed: 9 }); }
     fixIds(E.sheet, 'sh');
     fixIds(E.W.shed.w, 'sd');
   }
@@ -1129,10 +1433,13 @@ const emphOf = (v, i) => (v.subj(i) ? 2 : v.co && v.co(i) ? 1.6 : v.recede ? 0.3
     const T = GE.tree, S = v.S;
     const spine = spineOf(v);
     v.spine = spine;
-    const P = (t, o) => (T.vert ? [T.x + o, T.y + t] : [T.x + t, T.y - o]);
+    // across, a tree with no comb yet stands higher, near its heading; it comes down as the second clone arises
+    const second = S.clones[2]?.t0;
+    v.ty = T.y - T.lift[v.free ? 1 : 0] * (second == null ? 1 : 1 - clamp((S.tick - second) / TICKS_PER_YEAR, 0, 1));
+    const P = (t, o) => (T.vert ? [T.x + o, v.ty + t] : [T.x + t, v.ty - o]);
     v.P = P;
     const nodeR = (n) => clamp(1.5 * Math.sqrt(Math.max(1, n)), T.rMin, T.rMax);
-    v.ts = spine.map((_, k) => k * T.dt);
+    v.ts = spine.map((_, k) => k * (v.free ? T.dtF : T.dt));
     // a node's area follows its own cells (MUST-FIX 4); the cancer's founder stands for the whole cancer
     v.nodes = spine.map((c, k) => {
       const [x, y] = P(v.ts[k], 0);
@@ -1141,66 +1448,115 @@ const emphOf = (v, i) => (v.subj(i) ? 2 : v.co && v.co(i) ? 1.6 : v.recede ? 0.3
     });
     // combs: each spine node's other children (the first-driver clones off the original cell, and so on)
     const combs = [];
-    const maxK = v.free && !T.vert ? 1 : 3;
-    for (let k = 0; k < spine.length && k < maxK; k++) {
+    // (across, a free run has room for one comb: off a later node only its largest living clone is drawn, low over the
+    // line; the rest are in the first comb's count)
+    const across = v.free && !T.vert;
+    v.inTree = spine.length - 1; v.died = 0;
+    let undrawn = 0;
+    for (let k = 0; k < spine.length && k < 3; k++) {
       const par = spine[k], nextId = spine[k + 1]?.id;
       const kids = S.clones.filter((c) => c.parent === par.id && c.id !== nextId && c.depth <= 3);
       if (!kids.length) continue;
       const alive = kids.filter((c) => v.lin[c.id] > 0).sort((p, q) => v.lin[q.id] - v.lin[p.id]);
       const dead = kids.filter((c) => !v.lin[c.id]).sort((p, q) => q.dead - p.dead);
-      // in free play a comb is a sample of many (its count is in words): four stubs on desktop leave a gutter
-      // between the combs and the readout column
-      const show = [...alive, ...dead].slice(0, v.free ? (T.vert ? 4 : T.nStub - 1) : T.nStub);
+      v.inTree += kids.length; v.died += dead.length;
+      if (across && k) {
+        undrawn += kids.length - (alive.length ? 1 : 0);
+        if (!alive.length) continue;
+        const o = T.stub0, bt = v.ts[k] + 18, len = 24, end = P(bt + len, o);
+        combs.push({ k, more: 0, all: kids.length + (nextId != null ? 1 : 0), alive, dead, show: [alive[0]], bt, len, oMax: o, stubs: [{ c: alive[0], alive: true, o, at: end }], end });
+        continue;
+      }
+      // in free play a comb shows the first of many, and the number of the rest (drawLabels()): four stubs on desktop
+      // leave a gutter between the combs and the readout column, five across leave the number its place under the heading
+      const show = [...alive, ...dead].slice(0, v.free ? (T.vert ? 4 : 5) : T.nStub);
       const bt = k === 0 ? T.busT : v.ts[k] + (T.vert ? T.combGap : T.busT);
       const step = v.free ? T.stubStep * 0.86 : T.stubStep;
       const oMax = T.stub0 + (show.length - 1) * step;
-      const stubs = show.map((c, j) => { const o = T.stub0 + j * step; return { c, alive: v.lin[c.id] > 0, o, at: P(bt + T.stubLen, o) }; });
-      combs.push({ k, all: kids.length + (nextId != null ? 1 : 0), alive, dead, show, bt, oMax, stubs, end: P(bt + T.stubLen, oMax), top: P(bt + T.stubLen, oMax) });
+      const len = T.stubLen, stubs = show.map((c, j) => { const o = T.stub0 + j * step; return { c, alive: v.lin[c.id] > 0, o, at: P(bt + len, o) }; });
+      combs.push({ k, more: kids.length - show.length, all: kids.length + (nextId != null ? 1 : 0), alive, dead, show, bt, len, oMax, stubs, end: P(bt + len, oMax) });
     }
+    if (undrawn && combs[0]) combs[0].more += undrawn;
     v.combs = combs;
     v.trunkOn = (v.free ? !!v.cancer : story.trunk > 0.5) && spine.length === 4;
     v.ticksOn = (v.free || story.ticks > 0.5) && v.trunkOn;
-    // branches off the cancer's founder: the top ones fan out on alternate sides, a nested one hangs off its parent
+    // past the cancer's founder: a short stem with a mark for each driver that every cancer cell has inherited since
+    v.later = []; v.fork = null;
+    const nLater = v.trunkOn && v.ticksOn && v.cancer ? Math.max(0, trunkMut(v).drivers - 3) : 0;
+    if (nLater) {
+      const t0 = v.ts[3] + v.nodes[3].r + 9, step = Math.min(13, (T.stem - v.nodes[3].r - 18) / Math.max(1, nLater - 1));
+      for (let j = 0; j < nLater; j++) v.later.push(t0 + j * step);
+      v.fork = v.later[nLater - 1] + 9;
+    }
+    // each driver marked on the stem or on a branch founded a clone that lives on: the tally counts it with the rest of the tree
+    if (v.free && v.trunkOn) {
+      const own = new Set(), Cn = v.cancer;
+      for (const from of [Cn.mrca, ...Cn.branches.map((b) => b.node)]) for (let y = from; y && y !== Cn.root; y = y.parent) if (y.driver) own.add(y);
+      v.inTree += own.size;
+    }
+    // drivers that every top branch has and the trunk lacks: past the trunk's end those branches still run together, with one
+    // mark for each, and part after it
+    v.joint = []; v.split = v.fork;
+    const tops = v.ticksOn && v.branchesOn ? v.cancer.branches.filter((b) => b.parent < 0) : [];
+    if (tops.length > 1) {
+      const own = tops.map((b) => { const q = new Set(); for (let y = b.node; y && y !== v.cancer.mrca && y !== v.cancer.root; y = y.parent) if (y.driver) q.add(y); return q; });
+      const n = [...own[0]].filter((y) => own.every((q) => q.has(y))).length, t0 = v.fork ?? v.ts[3] + v.nodes[3].r;
+      for (let j = 0; j < n; j++) v.joint.push(t0 + 9 + j * 11);
+      if (n) v.split = v.joint[n - 1] + 8;
+    }
+    const base = v.split ?? v.ts[3];
+    // branches off the trunk's end: the top ones fan out on alternate sides, a nested one hangs off its parent
     v.branchPts = [];
     if (v.trunkOn && v.branchesOn && v.cancer) {
-      const pos = [];
+      const pos = [], fan2 = v.free ? T.fan2F : T.fan2;
       let top = 0;
       v.cancer.branches.forEach((b, k) => {
         let t, o;
         if (b.parent < 0 || !pos[b.parent]) {
-          if (T.vert) { const side = top % 2 ? -1 : 1; t = v.ts[3] + T.fan; o = side * T.rise * (1 + Math.floor(top / 2) * 1.05); }
-          else { t = v.ts[3] + T.fan; o = T.rise + top * (T.rise2 * 2); }
+          if (T.vert) { const side = top % 2 ? -1 : 1; t = base + T.fan; o = side * T.rise * (1 + Math.floor(top / 2) * 1.05); }
+          else { t = base + T.fan; o = T.rise + top * (T.rise2 * 2); }
           top++;
         }
         else {
           // a branch in a nested branch hangs straight on from it (down on desktop, up across), clear of its letter
           const pp = pos[b.parent], deep = pp.nested;
-          if (!deep) { t = pp.t + T.fan2; o = pp.o + Math.sign(pp.o || 1) * T.rise2; }
-          else if (T.vert) { t = pp.t + T.fan2; o = pp.o; }
+          if (!deep) { t = pp.t + fan2; o = pp.o + Math.sign(pp.o || 1) * T.rise2; }
+          else if (T.vert) { t = pp.t + fan2; o = pp.o; }
           else { t = pp.t; o = pp.o + T.rise2 * 1.2; }
         }
         pos[k] = { t, o, nested: !(b.parent < 0 || !pos[b.parent]) };
       });
+      // a trunk that has grown leaves the fan less room before the stage's foot, or, with a letter beside each tip, its
+      // side (tablets: the readouts)
+      if ((v.split != null || (v.free && !T.vert)) && pos.length) {
+        const cap = (T.vert ? L.h - 12 - T.y : (L.name === 'compact' ? L.w : GE.read.x - 6) - 20.5 - T.x) - T.rB, far = Math.max(...pos.map((q) => q.t));
+        if (far > cap) for (const q of pos) q.t = base + ((q.t - base) * (cap - base)) / (far - base);
+      }
       // across (tablets, phones), free play: a run can fill the block, and then its names stand in a row under it;
       // the fan is pressed down to stay under that row
       if (v.free && !T.vert && pos.length) {
-        const cap = T.y - (GE.yB + 44) - T.rB, hi = Math.max(...pos.map((q) => q.o));
+        const cap = v.ty - (GE.yB + 44) - T.rB, hi = Math.max(...pos.map((q) => q.o));
         if (hi > cap) for (const q of pos) q.o *= cap / hi;
       }
       v.cancer.branches.forEach((b, k) => {
         const { t, o, nested } = pos[k];
         const [x, y] = P(t, o);
-        const from = !nested ? { t: v.ts[3] + v.nodes[3].r * 0.6, o: 0 } : { t: pos[b.parent].t + T.rB * 0.6, o: pos[b.parent].o };
+        const from = !nested ? { t: v.split ?? v.ts[3] + v.nodes[3].r * 0.6, o: 0 } : { t: pos[b.parent].t + T.rB * 0.6, o: pos[b.parent].o };
         v.branchPts[k] = { x, y, t, o, from, r: T.rB, letter: b.letter, parent: b.parent };
       });
     }
+  }
+  /** a branch's limb as a curve, 0 where it leaves the trunk or its parent to 1 at its tip */
+  function branchWay({ P }, b) {
+    const dt = b.t - b.from.t, A = P(b.from.t, b.from.o), c1 = P(b.from.t + dt * 0.55, b.from.o), c2 = P(b.from.t + dt * 0.3, b.o), B = [b.x, b.y];
+    return (t) => [0, 1].map((q) => (1 - t) ** 3 * A[q] + 3 * (1 - t) ** 2 * t * c1[q] + 3 * (1 - t) * t * t * c2[q] + t ** 3 * B[q]);
   }
   function drawTree(v, a) {
     treeLayout(v);
     const T = GE.tree, P = v.P;
     const sel = v.pick, brSel = sel?.type === 'branch';
     const inSel = (k) => { for (let x = k; x >= 0; x = v.cancer.branches[x]?.parent ?? -1) if (x === sel.k) return true; return false; };
-    const sig = JSON.stringify([v.nodes.map((n) => [n.c.id, fx(n.r), n.c.p0]), v.combs.map((q) => [q.k, q.stubs.map((s) => [s.c.id, s.alive ? 1 : 0])]), v.trunkOn, v.ticksOn, sel, v.step, v.slot,
+    const sig = JSON.stringify([v.nodes.map((n) => [n.c.id, fx(n.r), n.c.p0]), v.combs.map((q) => [q.k, q.stubs.map((s) => [s.c.id, s.alive ? 1 : 0])]), v.trunkOn, v.ticksOn, sel, v.step, v.slot, fx(v.ty), v.later.map(fx), v.joint.map(fx),
       v.branchPts.map((b) => [b.letter, b.parent, fx(b.x), fx(b.y)]), v.cancer ? [v.cancer.size, v.cancer.branches.map((b) => [b.size, b.passengers, b.drivers])] : 0, a.toFixed(2), cardSel?.type === 'clone' ? cardSel.id : -1]);
     if (E.sig.tree === sig) return;
     E.sig.tree = sig;
@@ -1211,15 +1567,16 @@ const emphOf = (v, i) => (v.subj(i) ? 2 : v.co && v.co(i) ? 1.6 : v.recede ? 0.3
     const line = (A, B, stroke, w, par = p) => el('path', { d: `M${fx(A[0])},${fx(A[1])}L${fx(B[0])},${fx(B[1])}`, fill: 'none', stroke, 'stroke-width': w, 'stroke-linecap': 'round' }, par);
     const cT = cancerTone('subject'), cC = cancerTone('context');
     const nodes = v.nodes, ts = v.ts;
+    const wayOf = (a, b) => Math.atan2(b[1] - a[1], b[0] - a[0]) / F.D2R, along = wayOf(P(0, 0), P(1, 0));   // the way the trunk runs, and the stubs with it
     // combs
     for (const wr of [...E.W.stub, ...E.W.node]) showW(wr, false, a);
     let stubN = 0;
     for (const cb of v.combs) {
-      if (cb.k > 0) line(P(ts[cb.k], 0), P(cb.bt, 0), quiet, 1.4);
+      if (cb.k > 0 || nodes.length === 1) line(P(ts[cb.k], 0), P(cb.bt, 0), quiet, 1.4);
       line(P(cb.bt, 0), P(cb.bt, cb.oMax), quiet, 1.4);
       for (const s of cb.stubs) {
-        line(P(cb.bt, s.o), P(cb.bt + T.stubLen - 5, s.o), quiet, 1.4);
-        diamond(p, P(cb.bt + T.stubLen * 0.42, s.o), 3, s.alive ? INK.type2 : quiet);
+        line(P(cb.bt, s.o), P(cb.bt + cb.len - 5, s.o), quiet, 1.4);
+        diamond(p, P(cb.bt + cb.len * 0.42, s.o), 3, s.alive ? INK.type2 : quiet, false, along);
         const wr = E.W.stub[stubN++];
         if (!wr) continue;
         wr.c = s.c; wr.rec.sel = s.alive ? { type: 'clone', id: s.c.id } : null;
@@ -1228,26 +1585,37 @@ const emphOf = (v, i) => (v.subj(i) ? 2 : v.co && v.co(i) ? 1.6 : v.recede ? 0.3
         else ring(wr.inner, s.at[0], s.at[1], T.rS, T.rS, 1.4);
       }
     }
-    // the spine: the lineage line, then (step 5 on) the trunk, thick and plum, with its passengers as ticks
-    const hot = v.trunkOn && !brSel;
-    for (let k = 1; k < nodes.length; k++) line([nodes[k - 1].x, nodes[k - 1].y], [nodes[k].x, nodes[k].y], v.trunkOn ? (hot ? cT.lit : cC.sh) : INK.type3, v.trunkOn ? (hot ? 8 : 6) : 2.4);
+    // the spine: the lineage line, then (step 5 on) the trunk, a limb in the cancer's plum, with its passengers as ticks
+    const hot = v.trunkOn && !brSel, full = hot && sel?.type === 'trunk';
+    const end = v.fork != null ? P(v.fork, 0) : null;
+    if (v.joint.length) {
+      const lit = brSel && v.cancer.branches[sel.k]?.parent < 0, t0 = v.fork ?? ts[3];   // lit with a branch that starts here
+      limb(p, [0, 0.5, 1].map((u) => P(t0 + (v.split - t0) * u, 0)), lit ? 9 : 7, lit ? 9 : 5.6, lit ? fullTone(v.slot[sel.k]) : cC);
+      for (const t of v.joint) diamond(p, P(t, 0), 3.4, INK.type, lit, along);
+    }
+    if (v.trunkOn) limb(p, [...nodes.map((n) => [n.x, n.y]), ...(end ? [end] : [])], full ? 11 : hot ? 10 : 7, full ? 9.5 : hot ? 8 : 5.6, full ? fullTone() : hot ? cT : cC);
+    else for (let k = 1; k < nodes.length; k++) line([nodes[k - 1].x, nodes[k - 1].y], [nodes[k].x, nodes[k].y], INK.type3, 2);
     if (v.ticksOn) {
       for (let k = 1; k < nodes.length; k++) {
         const t0 = ts[k - 1] + nodes[k - 1].r + 6, t1 = ts[k] - nodes[k].r - 16;
         const nPas = Math.max(0, v.spine[k].p0 - v.spine[k - 1].p0), nt = clamp(Math.round(nPas / 6), 1, T.nTick);
-        for (let j = 0; j < nt; j++) { const t = t0 + ((t1 - t0) * (j + 0.5)) / nt; line(P(t, -2.6), P(t, 2.6), INK.paper, 1.2); }
+        for (let j = 0; j < nt; j++) { const t = t0 + ((t1 - t0) * (j + 0.5)) / nt; line(P(t, -2.9), P(t, 2.9), full ? cT.lit : hot ? cT.nuc : cC.nuc, 1.3); }
       }
     }
-    // a driver diamond on each edge into a driver node
-    for (let k = 1; k < nodes.length; k++) diamond(p, P(ts[k] - nodes[k].r - 9, 0), 4.4, INK.type);
+    // a driver diamond on each edge into a driver node, and on the stem one for each driver since, a tick before each next
+    for (let k = 1; k < nodes.length; k++) diamond(p, P(ts[k] - nodes[k].r - 9, 0), 4.4, INK.type, full, along);
+    v.later.forEach((t, j) => {
+      if (j && t - v.later[j - 1] > 11) line(P(t - 6.5, -2.9), P(t - 6.5, 2.9), full ? cT.lit : hot ? cT.nuc : cC.nuc, 1.3);
+      diamond(p, P(t, 0), 4.4, INK.type, full, along);
+    });
     // the trunk as a button: tap or Enter lights every cancer cell
     E.trunkBtn = null;
     if (v.trunkOn) {
-      const A = [nodes[0].x, nodes[0].y], B = [nodes[3].x, nodes[3].y], r0 = T.r0 + 4, r3 = nodes[3].r + 4;
-      const d = T.vert ? `M${fx(A[0] - 13)},${fx(A[1] + r0)}H${fx(A[0] + 13)}V${fx(B[1] - r3)}H${fx(A[0] - 13)}Z` : `M${fx(A[0] + r0)},${fx(A[1] - 13)}H${fx(B[0] - r3)}V${fx(A[1] + 13)}H${fx(A[0] + r0)}Z`;
+      const A = [nodes[0].x, nodes[0].y], B = end || [nodes[3].x, nodes[3].y], r0 = T.r0 + 4, r3 = end ? 0 : nodes[3].r + 4;
+      const band = (w) => (T.vert ? `M${fx(A[0] - w)},${fx(A[1] + r0)}H${fx(A[0] + w)}V${fx(B[1] - r3)}H${fx(A[0] - w)}Z` : `M${fx(A[0] + r0)},${fx(A[1] - w)}H${fx(B[0] - r3)}V${fx(A[1] + w)}H${fx(A[0] + r0)}Z`);
       const bt = g(p, { class: 'ce-btn ce-hit', tabindex: 0, role: 'button', 'aria-pressed': sel?.type === 'trunk' ? 'true' : 'false', 'aria-label': `Trunk: its mutations are in every cancer cell (${v.cancer?.size ?? 0}). Light them up.` });
-      el('path', { d, fill: 'transparent' }, bt);
-      el('path', { d, class: 'ce-ring', fill: 'none', stroke: INK.type, 'stroke-width': 1.5 }, bt);
+      el('path', { d: band(20), fill: 'transparent' }, bt);
+      el('path', { d: band(13), class: 'ce-ring', fill: 'none', stroke: INK.type, 'stroke-width': 1.5 }, bt);
       bindBtn(bt, { type: 'trunk' });
       E.trunkBtn = bt;
     }
@@ -1263,14 +1631,27 @@ const emphOf = (v, i) => (v.subj(i) ? 2 : v.co && v.co(i) ? 1.6 : v.recede ? 0.3
     // branches
     E.branchBtns = [];
     v.branchPts.forEach((b, k) => {
-      const on = !brSel || inSel(k), tn = cancerTone(on && brSel ? 'subject' : 'context', v.slot[k]);
-      const A = P(b.from.t, b.from.o), c1 = P(b.from.t + (b.t - b.from.t) * 0.55, b.from.o), c2 = P(b.from.t + (b.t - b.from.t) * 0.3, b.o), B = [b.x, b.y];
-      el('path', { d: `M${fx(A[0])},${fx(A[1])}C${fx(c1[0])},${fx(c1[1])} ${fx(c2[0])},${fx(c2[1])} ${fx(B[0])},${fx(B[1])}`, fill: 'none', stroke: brSel && on ? tn.lit : tn.sh, 'stroke-width': brSel && on ? 6 : 3.4, 'stroke-linecap': 'round' }, p);
-      if (v.ticksOn) for (let j = 0; j < 3; j++) { const u = 0.6 + j * 0.1, tt = b.from.t + (b.t - b.from.t) * u; line(P(tt, b.o - 2.4), P(tt, b.o + 2.4), INK.paper, 1.1); }
-      const r = brSel && on ? T.rB + 1.5 : T.rB;
+      const lit = brSel && inSel(k), tn = cancerTone(lit ? 'subject' : 'context', v.slot[k]);
+      const bz = branchWay(v, b), A = bz(0), B = [b.x, b.y];
+      limb(p, [0, 0.17, 0.33, 0.5, 0.67, 0.83, 1].map(bz), lit ? 9 : 5.6, lit ? 6.6 : 4.4, lit ? fullTone(v.slot[k]) : tn);
+      // its passengers, across it, and its own drivers, the last one just before its tip: at points of the limb's own curve
+      const tick = (u) => {
+        const [x, y] = bz(u), q0 = bz(u - 0.02), q1 = bz(u + 0.02), l = Math.hypot(q1[0] - q0[0], q1[1] - q0[1]) || 1, w = lit ? 2.4 : 1.8;
+        line([x - ((q1[1] - q0[1]) / l) * w, y + ((q1[0] - q0[0]) / l) * w], [x + ((q1[1] - q0[1]) / l) * w, y - ((q1[0] - q0[0]) / l) * w], lit ? tn.lit : tn.nuc, 1.1);
+      };
+      const own = v.ticksOn ? v.cancer.branches[k].drivers - (b.parent < 0 ? v.joint.length : 0) : 0;
+      if (own) {
+        // spaced by the way along the curve, sp apart, up to 6 px short of the tip; several are small enough to lie inside the limb
+        const run = [0]; for (let n = 1, q = A; n <= 40; n++) { const z = bz(n / 40); run.push(run[n - 1] + Math.hypot(z[0] - q[0], z[1] - q[1])); q = z; }
+        const uAt = (l) => { let n = 1; while (n < 40 && run[n] < l) n++; return (n - 1 + clamp((l - run[n - 1]) / (run[n] - run[n - 1] || 1), 0, 1)) / 40; };
+        const l1 = run[40] - T.rB - 6, l0 = b.parent >= 0 ? T.rB * 0.4 + 4 : run[40] * 0.3, sp = Math.min(own > 1 ? 12 : 10, Math.max(0, l1 - l0) / own);
+        for (let j = 0; j < Math.min(3, own + 1); j++) if (sp > 8.5 && l1 - (j + 0.5) * sp > l0) tick(uAt(l1 - (j + 0.5) * sp));
+        for (let j = 0; j < own; j++) { const u = uAt(l1 - j * sp); diamond(p, bz(u), own > 1 ? clamp((sp - 3) / 2.6, 1.9, 2.7) : 3.4, INK.type, lit, wayOf(bz(u - 0.02), bz(u + 0.02))); }
+      } else if (v.ticksOn) for (const u of [0.42, 0.52, 0.62]) tick(u);
+      const r = lit ? T.rB + 1.5 : T.rB;
       const bg = g(p, { class: 'ce-btn ce-hit', tabindex: 0, role: 'button', 'aria-pressed': brSel && sel.k === k ? 'true' : 'false', 'aria-label': `Branch ${b.letter}: ${branchText(v, k)}, in this model; in ${v.cancer.branches[k].size} of the ${v.cancer.size} cancer cells. Light them up.` });
       el('circle', { cx: fx(B[0]), cy: fx(B[1]), r: Math.max(22, r + 8), fill: 'transparent' }, bg);
-      cloneCell(bg, { x: B[0], y: B[1], r, seed: 6, emph: brSel && on ? 'subject' : 'context', k: v.slot[k], lw: 1.5 });
+      cancerAt(bg, { x: B[0], y: B[1], r, seed: 6 + k, emph: lit ? 'subject' : 'context', k: v.slot[k] });
       el('circle', { cx: fx(B[0]), cy: fx(B[1]), r: r + 5, class: 'ce-ring', fill: 'none', stroke: INK.type, 'stroke-width': 1.5 }, bg);
       bindBtn(bg, { type: 'branch', k });
       E.branchBtns.push(bg);
@@ -1291,12 +1672,8 @@ const emphOf = (v, i) => (v.subj(i) ? 2 : v.co && v.co(i) ? 1.6 : v.recede ? 0.3
 
   /** a tree node: the cell of its clone's look, sized by its cells */
   function treeNode(p, x, y, r, d, emph) {
-    if (d >= 3) return cloneCell(p, { x, y, r, seed: 4, emph, lw: 1.6 }).grp;
-    const T = liningTone(d, emph);
-    el('circle', { cx: fx(x), cy: fx(y), r: fx(r), fill: T.body.sh, stroke: T.line, 'stroke-width': emph === 'subject' ? 1.6 : 1.2 }, p);
-    el('circle', { cx: fx(x - r * 0.1), cy: fx(y - r * 0.14), r: fx(r * 0.86), fill: T.body.lit }, p);
-    F.dot(p, x, y, r * (T.nr + 0.04), T.nuc);
-    return p;
+    if (d >= 3) return cancerAt(p, { x, y, r, seed: 4, emph });
+    return liningAt(p, { x, y, r, seed: 8 + (d ? 1 : 0), d, emph });
   }
   function stubGloss(c) {
     const m = curModel(), S = m.S, cc = S.clones[c.id];
@@ -1331,10 +1708,11 @@ const emphOf = (v, i) => (v.subj(i) ? 2 : v.co && v.co(i) ? 1.6 : v.recede ? 0.3
     if (focusLabel) { const again = [E.trunkBtn, ...(E.branchBtns || [])].find((b) => b && b.getAttribute('aria-label').split(':')[0] === focusLabel.split(':')[0]); again?.focus({ preventScroll: true }); }
     const v = E.v;
     if (!pick || !v.cancer) { ctx.announce('Selection cleared'); return; }
-    if (pick.type === 'trunk') ctx.announce(`Trunk: ${trunkText(v)}, in this model. Its mutations are in all ${v.cancer.size} cancer cells, inherited from the founding cell.`);
+    if (pick.type === 'trunk') ctx.announce(`Trunk: ${trunkText(v)}, in this model. Its mutations are in every ${secondCancer(v) ? 'cell of this cancer' : 'cancer cell'}${trunkMut(v).founder ? ', inherited from the founding cell' : ''}.`);
     else { const b = v.cancer.branches[pick.k]; if (b) ctx.announce(`Branch ${b.letter}: ${branchText(v, pick.k)}, in this model. Its mutations are in ${b.size} of the ${v.cancer.size} cancer cells.`); }
   }
-  /** the mutations every cancer cell shares: those of the living cancer cells' most recent common ancestor */
+  /** the mutations every cancer cell shares: those of the living cancer cells' most recent common ancestor (founder: that
+   *  is still the cell that founded the cancer, not a later one whose descendants took it over) */
   function trunkMut(v) {
     const S = v.S, Cn = v.cancer;
     let common = null;
@@ -1351,8 +1729,10 @@ const emphOf = (v, i) => (v.subj(i) ? 2 : v.co && v.co(i) ? 1.6 : v.recede ? 0.3
     // the founder's three drivers, and any later driver that every cancer cell has inherited
     let drivers = S.clones[Cn.clone].depth;
     for (let y = top; y && y !== Cn.root; y = y.parent) if (y.driver) drivers++;
-    return { drivers, passengers: top.p };
+    return { drivers, passengers: top.p, founder: top === Cn.root };
   }
+  /** faulty repair can found a second cancer: is one alive beside the one the tree shows? */
+  const secondCancer = (v) => v.S.occList.some((i) => v.S.drv[i] >= 3 && !v.inCancer(i));
   const trunkText = (v) => { const t = trunkMut(v); return `${plural(t.drivers, 'driver')} and ${plural(t.passengers, 'passenger')}`; };
   /** a branch's own mutations: on top of the trunk's, or of its parent branch's when it hangs off one */
   const branchText = (v, k) => {
@@ -1367,13 +1747,13 @@ const emphOf = (v, i) => (v.subj(i) ? 2 : v.co && v.co(i) ? 1.6 : v.recede ? 0.3
       F.caps(lab, 4, 74, 'Lining cells, seen from above', { fill: INK.type2 });
       F.caps(lab, 4, 90, 'and, at the cut edge, from the side', { fill: INK.type2 });
     } else {
-      F.caps(lab, GE.xL + GE.bx + 2, GE.yF - GE.by - 12, 'Lining cells, seen from above', { fill: INK.type2 });
+      F.caps(lab, GE.xL + GE.bx + 2, GE.yF - GE.by - 16, 'Lining cells, seen from above', { fill: INK.type2 });
     }
   }
 
   /**
    * The block's names, set where the picture leaves room: under the membrane at either end, at the foot of
-   * the tissue beneath, or, once the cancer fills it, below the block (the label audit cannot see the crowd,
+   * the tissue beneath, or, once the cancer fills it, below the block or beside it (the label audit cannot see the crowd,
    * so the cells beneath are tested here).
    */
   function blockNames(p, v, avoid = []) {
@@ -1383,19 +1763,15 @@ const emphOf = (v, i) => (v.subj(i) ? 2 : v.co && v.co(i) ? 1.6 : v.recede ? 0.3
     const free = ([x0, x1, y0, y1]) => !under.some((q) => q.x + rf > x0 - 3 && q.x - rf < x1 + 3 && q.y + rf > y0 - 3 && q.y - rf < y1 + 3)
       && !(E.gaps || []).some(([ga, gb]) => gb > x0 - 10 && ga < x1 + 10 && y0 < yM + 16)
       && !avoid.some((pts) => pts.some((q, k) => k && segBox(pts[k - 1], q, [x0, x1, y0, y1], 4)));
-    const top = yM + mem / 2 + 17;
+    const top = yM + mem / 2 + (compact ? 20 : 23);   // clear of the fibrils that anchor the membrane
     const out = [];   // labels that go below the block, left to right
-    // a leader from below the block up to the membrane, only where no cell beneath lies on its way
-    const clearUp = (x) => !under.some((q) => Math.abs(q.x - x) < rf + 3 && q.y + rf > yM);
     if (compact) {
       const mw = 72, R = [xR - 6 - mw, xR - 6, top - 13, top + 19], Lf = [xL + 6, xL + 6 + mw, top - 13, top + 19];
       const side = free(R) ? 'R' : free(Lf) ? 'L' : null;
       if (side) F.lines(p, side === 'R' ? xR - 6 : xL + 6, top, ['Basement', 'membrane'], 'fk-gloss', { anchor: side === 'R' ? 'end' : null, fill: INK.type, lh: 15 });
       else out.push('membrane');
-      const tw = 112, BL = [xL + 6, xL + 6 + tw, yB - 22, yB - 6], BR2 = [xR - 6 - tw, xR - 6, yB - 22, yB - 6];
-      const memLeft = !side && !(E.gaps || []).some(([ga]) => ga < xL + 24) && clearUp(xL + 10);   // its leader runs up the left edge
-      if (free(BL) && !memLeft) F.caps(p, xL + 6, yB - 10, 'Tissue beneath', { fill: INK.type3 });
-      else if (free(BR2)) F.caps(p, xR - 6, yB - 10, 'Tissue beneath', { fill: INK.type3, anchor: 'end' });
+      // (in two lines, clear of the capillary)
+      if (free([xL + 6, xL + 70, yB - 36, yB - 6])) F.lines(p, xL + 6, yB - 25, ['Tissue', 'beneath'], 'fk-caps', { fill: INK.type3, lh: 15 });
       else out.push('tissue');
     } else {
       const mw = 146, vw = 156;
@@ -1411,42 +1787,27 @@ const emphOf = (v, i) => (v.subj(i) ? 2 : v.co && v.co(i) ? 1.6 : v.recede ? 0.3
       const tw = 124, tSide = free(box('R', yB - 26, tw, 16)) ? 'R' : free(box('L', yB - 26, tw, 16)) ? 'L' : null;
       if (tSide) text(tSide, yB - 12, 'Tissue beneath', 'fk-caps', INK.type3); else out.push('tissue');
     }
-    // below the block: the membrane's name with a leader to the membrane's intact end (desktop: round the
-    // block's left edge), then the face's name and the tissue's
+    // below the block: the membrane's name, at the foot of a leader that runs up beside the block's left edge to the
+    // membrane's cut end there (it stands in every state); then the face's name and the tissue's
     let x = xL;
-    const y = yB + 20;
-    const leftCut = (E.gaps || []).some(([ga]) => ga < xL + 24);
-    let memSide = leftCut;
+    const y = yB + (compact ? 20 : 18);
     for (const k of out) {
       if (k === 'membrane') {
-        if (compact) {
-          const clash = (rt) => avoid.some((pts) => pts.some((q, j) => j && (segBox(pts[j - 1], q, rt ? [xR - 136, xR, y - 14, y + 2] : [xL, xL + 136, y - 14, y + 2], 4) || segBox(pts[j - 1], q, rt ? [xR - 12, xR - 8, yM, y] : [xL + 8, xL + 12, yM, y], 2))));
-          let right = leftCut;
-          if (clash(right) && !clash(!right) && !(E.gaps || []).some(([ga, gb]) => (right ? ga < xL + 24 : gb > xR - 24))) right = !right;
-          memSide = right;
-          const lx = right ? xR - 10 : xL + 10;
-          F.text(p, right ? xR - 2 : xL + 2, y - 2, 'Basement membrane', 'fk-gloss', { anchor: right ? 'end' : null, fill: INK.type });
-          if (clearUp(lx)) F.leader(p, [[lx, y - 15], [lx, yM + mem / 2 + 1]], { dot: true });
-          if (!right) x += 136;
-        } else {
-          // the cells beneath cover the membrane's ends: its name heads the row of the block's names, no leader
-          // (the membrane's line and shreds stay drawn across the cut edge)
-          F.text(p, x + 2, y, 'Basement membrane', 'fk-name', { fill: INK.type });
-          x += 164;
-        }
+        const lx = xL - (compact ? 5 : L.name === 'tablet' ? 7 : 10);
+        const named = g(p, { class: 'fk-label' });
+        F.text(named, lx - (compact ? 1 : 2), y - (compact ? 2 : 0), 'Basement membrane', compact ? 'fk-gloss' : 'fk-name', { fill: INK.type });
+        F.leader(named, [[lx, y - 15], [lx, yM], [xL + 2.5, yM]], { dot: true });
+        x += compact ? 136 : 164;
       } else if (k === 'view') { F.lines(p, x, y, ['The cut edge,', 'seen from the side'], 'fk-caps', { fill: INK.type2, lh: 16 }); x += 170; }
+      // (on a tablet the readout column starts just under the block's right end: beside the tissue's side face instead)
+      else if (k === 'tissue' && L.name === 'tablet') F.lines(p, xR + 25, yB - 15, ['Tissue', 'beneath'], 'fk-caps', { fill: INK.type3, lh: 16 });
       else if (k === 'tissue') {
-        // on a tablet the readout column starts just under the block's right end
-        const rd = L.name === 'tablet' ? [GE.read.x - 8, L.w, TAB_RY - 16] : null;
-        const hit = (bx) => avoid.some((pts) => pts.some((q, j) => j && segBox(pts[j - 1], q, bx, 4))) || !!(rd && bx[1] > rd[0] && bx[0] < rd[1] && bx[3] > rd[2]);
-        let right = !compact || !(out.includes('membrane') && memSide), yy = y - (compact ? 2 : 0);
+        const hit = (bx) => avoid.some((pts) => pts.some((q, j) => j && segBox(pts[j - 1], q, bx, 4)));
+        let right = true, yy = y - (compact ? 2 : 0);
         if (right && hit([xR - 124, xR, y - 12, y + 2])) right = false;
-        else if (!right && hit([xL, xL + 124, y - 12, y + 2])) right = true;
-        // on a phone the membrane's name may hold the other end of the row: then a second row; wider, under it
-        if (compact && out.includes('membrane') && right === memSide) yy += 17;
-        const under = !compact && !right && out.includes('membrane');
-        if (under) yy += 17;
-        F.caps(p, right ? xR : under ? xL + 2 : xL, yy, 'Tissue beneath', { fill: INK.type3, anchor: right ? 'end' : null });
+        // the membrane's name may hold the row's left end: then under it
+        if (!right && out.includes('membrane')) yy += 17;
+        F.caps(p, right ? xR : xL - (compact ? 6 : 0), yy, 'Tissue beneath', { fill: INK.type3, anchor: right ? 'end' : null });
       }
     }
   }
@@ -1459,49 +1820,56 @@ const emphOf = (v, i) => (v.subj(i) ? 2 : v.co && v.co(i) ? 1.6 : v.recede ? 0.3
     const under = E.agents.reduce((s, q) => s + (q.role === 'under' && !q.hidden ? 1 : 0), 0);
     const gaps = (E.gaps || []).map((q) => q.map(Math.round).join('-')).join(',');
     const hs = (pts) => (pts || []).reduce((h, q) => (Math.imul(h, 31) + Math.round(q[0] * 100) * 7 + Math.round(q[1] * 100)) | 0, 7);
-    const sig = JSON.stringify([step, sub, v.nodes.map((n) => [fx(n.x), fx(n.y), fx(n.r)]), v.combs.map((q) => [q.k, q.alive.length, q.dead.length, q.stubs.length, q.all, fx(q.end[0]), fx(q.end[1])]), v.branchPts.map((b) => [b.letter, fx(b.x), fx(b.y)]), v.pick,
+    const sig = JSON.stringify([step, sub, v.nodes.map((n) => [fx(n.x), fx(n.y), fx(n.r)]), v.combs.map((q) => [q.k, q.alive.length, q.dead.length, q.stubs.length, q.all, q.more, fx(q.end[0]), fx(q.end[1])]), v.later.map(fx), v.branchPts.map((b) => [b.letter, fx(b.x), fx(b.y)]), v.pick,
       hs(E.cpts), E.rings, E.shedPt, gaps, under, hs(E.agents.filter((q) => q.role === 'under' && !q.hidden).map((q) => [q.x, q.y])), v.cancer ? [v.cancer.size, v.cancer.branches.map((b) => b.size)] : 0, v.slot,
-      hs(v.S.occList.filter((i) => v.S.drv[i] >= 3).map((i) => siteXY(i))), sheetWords((v.d1?.size || 0) / (GE.C * GE.R)), a.toFixed(2), story.lab.toFixed(2), hintDone, v.trunkOn, v.ticksOn, v.free && v.combs.reduce((s, q) => s + q.all, 0)]);
+      hs(v.S.occList.filter((i) => v.S.drv[i] >= 3).map((i) => siteXY(i))), sheetWords((v.d1?.size || 0) / (GE.C * GE.R)), a.toFixed(2), story.lab.toFixed(2), hintDone, v.trunkOn, v.ticksOn, v.free && [v.inTree, v.died]]);
     if (E.sig.lab === sig) return;
     E.sig.lab = sig;
+    if (names.current) E.needSync = true;        // the namer looks again for the words its open card lies on
     if (E.labG) E.labG.remove();
     const lab = g(E.lab, { class: 'ce-dyn' });
-    E.labG = lab;
+    E.labG = lab; E.lead = null;
     lab.setAttribute('opacity', fx(a));
     const steady = g(lab);       // in every state
     const per = g(lab, { opacity: fx(v.free ? 1 : story.lab) });   // the step's own words, faded in as it ends
     const keep = [];             // boxes of the tree's words, which the one leader keeps clear of
     const boxOf = (node) => { try { const b = node.getBBox(); return [b.x, b.x + b.width, b.y, b.y + b.height]; } catch { return null; } };
     const kept = (node) => { const b = boxOf(node); if (b) keep.push(b); return node; };
-    // ---- the tree's names
-    const nodes = v.nodes, n0 = nodes[0];
+    // ---- the tree's heading and names (on a tablet, a line lower once the names of a block full of cancer stand under it)
+    const nodes = v.nodes, n0 = nodes[0], tab = L.name === 'tablet';
+    kept(F.caps(steady, T.head[0], T.head[1] + (tab && v.free && v.cancer ? 11 : 0), 'Family tree', { fill: INK.type2, anchor: T.head[2] }));
     const gloss = {
       1: [sheetWords((v.d1?.size || 0) / (GE.C * GE.R)) + ',', 'still one cell thick'],
       2: ['crowded into a bulge;', 'the membrane holds'],
       3: ['its cells cross the', 'membrane: now a cancer'],
     };
     if (vert) {
-      kept(F.text(steady, n0.x - n0.r - 8, n0.y + 5, 'Original cell', 'fk-gloss', { anchor: 'end', fill: INK.type2 }));
+      kept(F.text(steady, n0.x, n0.y - n0.r - 9, 'Original cell', 'fk-gloss', { anchor: 'middle', fill: INK.type2 }));
       for (let k = 1; k < nodes.length; k++) {
         const nd = nodes[k];
         if (k === sub) kept(F.label(per, { x: nd.x + nd.r + 12, y: nd.y - 3, name: ORD[k], gloss: gloss[k], fill: k >= 2 ? cTx : INK.type }).grp);
         else kept(F.text(steady, nd.x + nd.r + 12, nd.y + 5, ORD[k], 'fk-gloss', { fill: INK.type2 }));
       }
+      if (v.later.length) kept(F.text(steady, T.x + T.rS + 13, v.P((v.later[0] + v.later[v.later.length - 1]) / 2, 0)[1] + 5, laterName(v.later.length).join(' '), 'fk-gloss', { fill: INK.type2 }));
     } else {
       // across: each name under its node, pushed right only as far as the one before it needs
       const ny = n0.y + T.rMax + 18;
       kept(F.lines(steady, n0.x - n0.r, ny, ['Original', 'cell'], 'fk-gloss', { fill: INK.type2, lh: 15 }));
+      // (in free play the nodes stand closer, and each driver's name in two lines under its own)
+      if (v.free) for (let k = 1; k < nodes.length; k++) kept(F.lines(steady, Math.max(nodes[k].x, n0.x - n0.r + 76), ny, ORD[k].split(' '), 'fk-gloss', { anchor: 'middle', fill: INK.type2, lh: 15 }));
+      if (v.free && v.later.length) kept(F.lines(steady, Math.max(v.P(v.later[0], 0)[0] - 4, nodes[3].x + 27), ny, laterName(v.later.length), 'fk-gloss', { fill: INK.type2, lh: 15 }));
       let end = n0.x - n0.r + 52;
-      // on a phone the subject's name and outcome stand as a block in the readout slot above the meter (where step 6
+      // on a phone the subject's name and outcome stand as a block midway between the tree's names and the meter (where step 6
       // puts the trunk's or a branch's share), its name in the row coloured only
-      const bold = (k) => k === sub && !compact;
-      for (let k = 1; k < nodes.length; k++) {
+      const bold = (k) => k === sub && !compact, slot = (k, lines) => F.label(per, { x: 4, y: (ny + 17 + L.h - METER - 10) / 2 + 6 - lines.length * 8.5, name: k ? ORD[k] : 'Original cell', gloss: lines, fill: k >= 2 ? cTx : INK.type }).grp;
+      if (compact && step === 1) kept(slot(0, ['the sheet before any driver']));
+      for (let k = 1; k < nodes.length && !v.free; k++) {
         const nd = nodes[k], isSub = k === sub, w = ORD[k].length * (bold(k) ? 7.8 : 6.6);
         let cx = Math.max(nd.x, end + 8 + w / 2);
         cx = Math.min(cx, L.w - 4 - w / 2);
         kept(F.text(isSub ? per : steady, cx, ny, ORD[k], bold(k) ? 'fk-name' : 'fk-gloss', { anchor: 'middle', fill: isSub ? (k >= 2 ? cTx : INK.type) : INK.type2 }));
         end = cx + w / 2;
-        if (isSub && compact) kept(F.label(per, { x: 4, y: L.h - 192, name: ORD[k], gloss: gloss[k], fill: k >= 2 ? cTx : INK.type }).grp);
+        if (isSub && compact) kept(slot(k, gloss[k]));
         else if (isSub) {
           const gw = Math.max(...gloss[k].map((s) => s.length)) * 6.6;
           const gx = clamp(cx, gw / 2 + 4, L.w - gw / 2 - 4);
@@ -1517,57 +1885,68 @@ const emphOf = (v, i) => (v.subj(i) ? 2 : v.co && v.co(i) ? 1.6 : v.recede ? 0.3
         const at = [cb0.end[0] + 16, cb0.end[1] + 5];
         if (step === 3) kept(F.label(per, { x: at[0], y: at[1] - 4, name: txt, gloss: ['each while still', 'a few cells'], fill: INK.type }).grp);
         else kept(F.text(steady, at[0], at[1], txt, 'fk-gloss', { fill: INK.type2 }));
-      } else kept(F.text(steady, cb0.end[0] + 12, T.y - (T.stub0 + cb0.oMax) / 2 + 5, txt, step === 3 ? 'fk-name' : 'fk-gloss', { fill: step === 3 ? INK.type : INK.type2 }));
+      } else kept(F.text(steady, cb0.end[0] + 12, v.ty - (T.stub0 + cb0.oMax) / 2 + 5, txt, step === 3 ? 'fk-name' : 'fk-gloss', { fill: step === 3 ? INK.type : INK.type2 }));
       // across, the comb's words stand at its middle, clear of the block's names above it
     }
-    // free play: how many driver clones arose and died out (a clone whose lineage lives on in the cancer is not dead)
+    // free play: how many driver clones the tree counts and how many of them died out (a clone whose lineage lives on in the
+    // cancer is not dead). The run makes more: the rest, most of which die inside the cancer, have no place in the tree
     if (v.free && v.combs.length) {
-      const all = v.combs.reduce((s, q) => s + q.alive.length + q.dead.length, 0) + (v.spine.length - 1);
-      const dead = v.combs.reduce((s, q) => s + q.dead.length, 0);
-      if (vert) kept(F.label(steady, { x: GE.sum.x, y: GE.sum.y, name: `${all} driver clones arose`, gloss: [`${dead} died out`], fill: INK.type }).grp);
-      else kept(F.lines(steady, v.combs[0].end[0] + 12, T.y - v.combs[0].oMax + 5, [`${all} driver clones arose,`, `${dead} died out`], 'fk-gloss', { fill: INK.type2 }));
+      const all = plural(v.inTree, 'driver clone'), dead = `${v.died} died out`;
+      if (vert) kept(F.label(steady, { x: GE.sum.x, y: GE.sum.y, name: `${all} in this tree`, gloss: [dead], fill: INK.type }).grp);
+      else {
+        // across, three short lines clear of the branches: level with the comb's middle, and over the trunk's name or a
+        // living clone drawn off a later node
+        const c0 = v.combs[0], up = Math.max((T.stub0 + c0.oMax) / 2 + 12, v.trunkOn || v.combs.some((q) => q.k) ? 70 : 51);
+        kept(F.lines(steady, c0.end[0] + 12, v.ty - up, [all, 'in this tree,', dead], 'fk-gloss', { fill: INK.type2 }));
+      }
     }
+    // and, by each comb that shows only its first few, how many more there are: at its end, or, across, over its stem
+    if (v.free) for (const cb of v.combs) if (cb.more > 0) kept(F.text(steady, cb.end[0] + (vert ? T.rS + 7 : -cb.len), cb.end[1] + (vert ? 5 : -T.rS - 6), `+${cb.more}`, 'fk-gloss', { anchor: vert ? null : 'middle', fill: INK.type2 }));
     // ---- the trunk's name, its marks keyed, the branch letters
     if (v.trunkOn) {
       const brSel = v.pick?.type === 'branch';
-      const mid = vert ? [nodes[0].x - 16, (nodes[1].y + nodes[2].y) / 2 + 5] : [(nodes[1].x + nodes[2].x) / 2, nodes[0].y - 14];
+      // (across, clear of a living clone that stands off the 1st driver)
+      const aside = !vert && v.free && v.combs.some((q) => q.k === 1);
+      const mid = vert ? [nodes[0].x - 16, (nodes[1].y + nodes[2].y) / 2 + 5] : aside ? [(nodes[2].x + nodes[2].r + nodes[3].x - nodes[3].r) / 2, nodes[0].y - 17] : [(nodes[1].x + nodes[2].x) / 2, nodes[0].y - 14];
       kept(F.text(steady, mid[0], mid[1], 'Trunk', brSel ? 'fk-gloss' : 'fk-name', { anchor: vert ? 'end' : 'middle', fill: brSel ? INK.type2 : cTx }));
       if (v.ticksOn) {
-        // a diamond is a driver, a tick a passenger (the judge's flaw 3)
+        // a diamond is a driver, a tick a passenger (the key stands off a branch's tip that hangs down beside it)
         const kg = g(steady, { class: 'ce-key' });
-        const [kx, ky] = vert ? [nodes[0].x - 92, (nodes[2].y + nodes[3].y) / 2 - 8] : [n0.x - n0.r, keyY(v)];
-        diamond(kg, [kx + 4, ky - 4], 4);
+        const beside = vert && v.branchPts.some((b) => b.x < n0.x && b.y + b.r > L.h - 34);
+        const [kx, ky] = vert ? [n0.x - (beside ? 40 : 72), L.h - 18] : [n0.x - n0.r, keyY(v)], k2 = [kx + 70, ky];
+        diamond(kg, [kx + 4, ky - 4], 4, INK.type, false, vert ? -90 : 0);
         F.text(kg, kx + 14, ky, 'driver', 'fk-gloss', { fill: INK.type2 });
-        const k2 = vert ? [kx, ky + 20] : [kx + 70, ky];
-        el('path', { d: `M${fx(k2[0] + 1.5)},${fx(k2[1] - 9)}v9M${fx(k2[0] + 6.5)},${fx(k2[1] - 9)}v9`, stroke: INK.type2, 'stroke-width': 1.4 }, kg);
+        el('path', { d: `M${fx(k2[0] + 1.5)},${fx(k2[1] - 8)}v7M${fx(k2[0] + 6.5)},${fx(k2[1] - 8)}v7`, stroke: cancerTone('subject').nuc, 'stroke-width': 1.4, 'stroke-linecap': 'round' }, kg);
         F.text(kg, k2[0] + 14, k2[1], 'passengers', 'fk-gloss', { fill: INK.type2 });
         kept(kg);
       }
-      v.branchPts.forEach((b, k) => {
-        const on = !brSel || v.pick.k === k;
-        const left = vert ? b.o < 0 : b.x + b.r + 20 > L.w;   // across: the letter goes left of a tip at the stage's edge
-        const lx = vert ? b.x + (left ? -b.r - 8 : b.r + 8) : b.x + (left ? -b.r - 7 : b.r + 7);
-        kept(F.text(steady, lx, b.y + 5, b.letter, on && brSel ? 'fk-name' : 'fk-gloss', { anchor: left ? 'end' : null, fill: on && brSel ? cancerTone('subject', v.slot[k]).text : INK.type2 }));
+      // down the stage each letter stands beside its tip; across, where the tips are close, it is the block's own badge, on
+      // the rim of its tip
+      if (vert) v.branchPts.forEach((b, k) => {
+        const on = !brSel || v.pick.k === k, left = b.o < 0;
+        kept(F.text(steady, b.x + (left ? -b.r - 8 : b.r + 8), b.y + 5, b.letter, on && brSel ? 'fk-name' : 'fk-gloss', { anchor: left ? 'end' : null, fill: on && brSel ? cancerTone('subject', v.slot[k]).text : INK.type2 }));
       });
+      else tipBadges(steady, v, keep).forEach(kept);
     }
-    // ---- step 3 (desktop): the other first-driver clone still alive, named on the plate beside the block
+    // ---- step 3 (desktop): the other first-driver clone still alive, named on the plate above the block
     if (!v.free && step === 3 && v.co && vert) {
       const pts = [];
       for (let i = 0; i < GE.C * GE.R; i++) if (v.co(i)) { const [x, y] = siteXY(i); pts.push([x, y - v.h(i)]); }
       if (pts.length >= 3) {
-        const lx = GE.xR + GE.bx + 5, my = pts.reduce((s, q) => s + q[1], 0) / pts.length;
-        const ly = clamp(my - 8, GE.yF - GE.by + 52, GE.yF - 60);
-        const tgt = pts.reduce((b, q) => (Math.hypot(q[0] - lx, q[1] - ly) < Math.hypot(b[0] - lx, b[1] - ly) ? q : b));
-        kept(F.lines(per, lx, ly, ['Another clone', 'that survived'], 'fk-gloss', { fill: INK.type2 }));
-        const A = [lx - 5, ly - 4], B = [tgt[0] + GE.r * 0.55, tgt[1] - 1];
-        F.leader(per, [A, B], { dot: true });
+        const lx = GE.xR + 14, ly = GE.yF - GE.by - 34, A = [lx + 30, ly + 22];
+        const tgt = pts.reduce((b, q) => (Math.hypot(q[0] - A[0], q[1] - A[1]) < Math.hypot(b[0] - A[0], b[1] - A[1]) ? q : b));
+        const named = g(per, { class: 'fk-label' }), B = [tgt[0] + GE.r * 0.4, tgt[1] - GE.r * 0.4];
+        kept(F.lines(named, lx, ly, ['Another clone', 'that survived'], 'fk-gloss', { fill: INK.type2 }));
+        F.leader(named, [A, B], { dot: true });
         for (let k = 0; k < 4; k++) { const t0 = k / 4, t1 = (k + 1) / 4; keep.push([Math.min(A[0] + (B[0] - A[0]) * t0, A[0] + (B[0] - A[0]) * t1), Math.max(A[0] + (B[0] - A[0]) * t0, A[0] + (B[0] - A[0]) * t1), Math.min(A[1] + (B[1] - A[1]) * t0, A[1] + (B[1] - A[1]) * t1), Math.max(A[1] + (B[1] - A[1]) * t0, A[1] + (B[1] - A[1]) * t1)]); }
       }
     }
     // ---- the one leader, from the subject's node to the subject on the block, clear of the words above
     // on a tablet the readout column stands under the block's right end: the leader keeps out of it too
     const keepL = L.name === 'tablet' ? [...keep, [GE.read.x - 6, L.w, TAB_RY - 16, L.h]] : keep;
-    let plan = leaderPlan(v, sub, keepL);
+    // (on a phone a free run needs none: the letters tie the tree to the block, and the row under it is full of names; nor
+    // does step 2, whose patch is the one outlined thing on the sheet, far from its node)
+    let plan = compact && (v.free || step === 2) ? null : leaderPlan(v, sub, keepL);
     let bn = g(steady, { class: 'ce-block-names' });
     // on a phone the block's names keep to one row under it and the leader finds its way round them; where it
     // cannot, they make way for the leader as on the other layouts
@@ -1603,16 +1982,17 @@ const emphOf = (v, i) => (v.subj(i) ? 2 : v.co && v.co(i) ? 1.6 : v.recede ? 0.3
       }
       // in free play the cancer can fill everything round the tree: no leader rather than one through words
       const crosses = [...keepL, ...more].some((b) => plan.pts.some((q, j) => j && segBox(plan.pts[j - 1], q, b, 1)));
-      if (!(v.free && crosses)) F.leader(plan.layer === 'per' ? per : steady, plan.pts);
+      if (!(v.free && crosses)) { E.lead = { grp: g(plan.layer === 'per' ? per : steady), pts: plan.pts }; F.leader(E.lead.grp, plan.pts); }
     }
     if (v.trunkOn) letterBadges(steady, v);
     // ---- step 3: a clone that died out, its last cell shed (on phones its card says it)
     if (!v.free && step === 3 && E.shedPt && !compact) {
       const [sx, sy, sr] = E.shedPt;
-      const capsEnd = GE.xL + GE.bx + 2 + 258, yTop = GE.yF - GE.by;
+      const capsEnd = GE.xL + GE.bx + 2 + (vert ? 258 : 234), yTop = GE.yF - GE.by;
       const lx = Math.max(capsEnd + 18, sx + 30);
       const via = sx < capsEnd + 6 ? [[capsEnd + 6, yTop + 4]] : null;
-      F.label(per, { x: lx, y: yTop - 44, name: 'Died out', gloss: ['its last cell was shed, and a', 'neighbor’s daughter took its place'], fill: INK.type, to: [[sx + sr * 0.5, sy - sr * 0.85]], via });
+      // (on desktop in three short lines, clear of the other clone's name; on a tablet in two, under the stage's tags)
+      F.label(per, { x: lx, y: yTop - (vert ? 60 : 40), name: 'Died out', gloss: vert ? ['its last cell was shed,', 'and a neighbor’s daughter', 'took its place'] : ['its last cell was shed, and', 'a neighbor’s daughter took its place'], fill: INK.type, to: [[sx + sr * 0.5, sy - sr * 0.85]], via });
     }
     fixIds(lab, 'lb');
   }
@@ -1628,6 +2008,9 @@ const emphOf = (v, i) => (v.subj(i) ? 2 : v.co && v.co(i) ? 1.6 : v.recede ? 0.3
     else if (!v.free && v.step === 6 && !v.pick && nodes[3]) { from = fromOf(nodes[3]); kind = 'mass'; }
     else if (v.pick?.type === 'trunk' && nodes[3]) { from = fromOf(nodes[3]); kind = 'mass'; layer = 'steady'; }
     else if (v.pick?.type === 'branch' && v.branchPts[v.pick.k]) {
+      // its letter stands on its cells and joins the two: a leader, which would cross the other limbs, only where it has
+      // too few cells to carry one
+      if (v.S.occList.reduce((n, i) => n + (v.S.drv[i] >= 3 && v.inCancer(i) && v.S.memb[i] === v.pick.k ? 1 : 0), 0) >= LETTERED) return null;
       const b = v.branchPts[v.pick.k];
       from = [b.x, b.y - b.r - 4];
       via = vert ? [b.x, nodes[3].y + nodes[3].r + 14] : null;
@@ -1637,8 +2020,12 @@ const emphOf = (v, i) => (v.subj(i) ? 2 : v.co && v.co(i) ? 1.6 : v.recede ? 0.3
     }
     if (!from) return null;
     let cands = [];
-    if (kind === 'outline') cands = [...(E.cpts || [])].sort((p, q) => Math.hypot(p[0] - from[0], p[1] - from[1]) - Math.hypot(q[0] - from[0], q[1] - from[1]));
-    else {
+    if (kind === 'outline') {
+      cands = [...(E.cpts || [])];
+      // from a tree under the block: the foot of the clone's own cells at the cut edge, if it reaches that
+      if (!vert) for (let c = 0; c < GE.C; c++) { const i = (GE.R - 1) * GE.C + c; if (v.S.drv[i] < 3 && v.subj(i)) cands.push([siteXY(i)[0], GE.yM - GE.mem / 2 - 5]); }
+      cands.sort((p, q) => Math.hypot(p[0] - from[0], p[1] - from[1]) - Math.hypot(q[0] - from[0], q[1] - from[1]));
+    } else {
       const list = [];
       for (let i = NE; i < v.m.N; i++) {
         if (!v.S.occ[i] || !v.subj(i)) continue;
@@ -1652,6 +2039,8 @@ const emphOf = (v, i) => (v.subj(i) ? 2 : v.co && v.co(i) ? 1.6 : v.recede ? 0.3
     if (!cands.length) return null;
     const blockers = (E.rings || []).map(([x, y]) => [x, y, GE.r + 2]);
     if (E.shedPt) blockers.push([E.shedPt[0], E.shedPt[1], GE.r + 3]);
+    if (kind === 'outline') blockers.push(...(E.strays || []));   // (nor the clone's own cells that have strayed from its patch)
+    if (kind === 'outline' && !vert) blockers.push(...(E.vessel || []));
     const a0 = via || from;
     const clear = (t) => !keep.some((b) => segBox(a0, t, b, 3) || (via && segBox(from, via, b, 3))) && !blockers.some(([x, y, r]) => segDist(a0, t, [x, y]) < r);
     let t = cands.slice(0, 160).find(clear);
@@ -1666,10 +2055,15 @@ const emphOf = (v, i) => (v.subj(i) ? 2 : v.co && v.co(i) ? 1.6 : v.recede ? 0.3
         }
       }
     }
+    // or, from a tree under the block, up through a point just below it
+    if (!t && !vert && !via) for (const c of cands.slice(0, 40)) {
+      const p = [c[0] - 0.14 * (c[0] - from[0]), GE.yB + 16];
+      if (clear(p) && !keep.some((q) => segBox(p, c, q, 3)) && !blockers.some(([x, y, r]) => segDist(p, c, [x, y]) < r)) return { pts: [from, p, c], layer };
+    }
     t = t || cands[0];
     return { pts: via ? [from, via, t] : [from, t], layer };
   }
-  /** the phone's key line (driver, passengers) goes under the tree's names */
+  /** across, the key line (driver, passengers) goes under the tree's names */
   const keyY = (v) => v.nodes[0].y + GE.tree.rMax + 56;
   /** a point on the cancer below the membrane, for the founder's leader: its lowest, rightmost cell */
   function massPoint(v) {
@@ -1684,10 +2078,39 @@ const emphOf = (v, i) => (v.subj(i) ? 2 : v.co && v.co(i) ? 1.6 : v.recede ? 0.3
     for (let i = 0; i < NE; i++) if (S.drv[i] >= 3 && (!v.pick || v.subj(i))) { const [x, y] = siteXY(i), s = x; if (s > bs) { bs = s; best = [x + GE.r, y - v.h(i)]; } }
     return best;
   }
+  /** a branch's letter on a disc in its deep tone, paler while a branch it does not belong to is picked (a picked branch's
+   *  own branches are lit with it) */
+  function letterBadge(p, v, k, x, y, r = 9.5) {
+    const tn = cancerTone('subject', v.slot[k]), brSel = v.pick?.type === 'branch';
+    let up = k; while (brSel && up >= 0 && up !== v.pick.k) up = v.cancer.branches[up].parent;
+    const grp = g(p, { class: 'fk-badge' });
+    el('circle', { cx: fx(x), cy: fx(y), r, fill: brSel && up < 0 ? mix(tn.line, INK.plate, 0.5) : tn.line, stroke: INK.paper, 'stroke-width': 1.4 }, grp);
+    F.text(grp, x, y + 4.3, v.cancer.branches[k].letter, 'fk-key', { anchor: 'middle', fill: INK.white });
+    return grp;
+  }
+  /** the branch letters on the tips of a tree across: each badge laps over its own tip's rim, on the first side where it
+   *  clears the limbs, the other tips and badges, the tree's words (keep) and the stage's edge or the readouts */
+  function tipBadges(p, v, keep) {
+    const R = 8, xMax = (L.name === 'compact' ? L.w : GE.read.x - 6) - R, set = [];
+    const limbs = v.branchPts.map((b) => { const bz = branchWay(v, b); return Array.from({ length: 21 }, (_, i) => bz(i / 20)); });
+    return v.branchPts.map((b, k) => {
+      const at = (a) => F.polar(b.x, b.y, b.r + R - 5, a);
+      const hidden = ([x, y]) => Math.max(0, x - xMax) * 9
+        + limbs.flat().reduce((s, q) => s + Math.max(0, R + 3 - Math.hypot(x - q[0], y - q[1])), 0)
+        + v.branchPts.reduce((s, q) => s + (q === b ? 0 : 3 * Math.max(0, R + 2 + q.r - Math.hypot(x - q.x, y - q.y))), 0)
+        + set.reduce((s, q) => s + 3 * Math.max(0, 2 * R + 3 - Math.hypot(x - q[0], y - q[1])), 0)
+        + keep.reduce((s, [x0, x1, y0, y1]) => s + 3 * Math.max(0, R + 1 - Math.hypot(Math.max(x0 - x, 0, x - x1), Math.max(y0 - y, 0, y - y1))), 0);
+      const sides = [-40, 40, -140, 140, -90, 90].map(at), c = sides.find((q) => hidden(q) < 0.01) || sides.reduce((m, q) => (hidden(q) < hidden(m) ? q : m));
+      set.push(c);
+      const grp = letterBadge(p, v, k, c[0], c[1], R);
+      grp.setAttribute('pointer-events', 'none');   // a tap on it goes to the tip's button under it
+      return grp;
+    });
+  }
   /** the branch letters on their territories: a badge on the cell nearest the middle of each branch's cells */
   function letterBadges(p, v) {
     if (!v.cancer || !v.branchesOn) return;
-    const S = v.S, NE = GE.C * GE.R, brSel = v.pick?.type === 'branch';
+    const S = v.S, NE = GE.C * GE.R, set = [];
     v.cancer.branches.forEach((b, k) => {
       let sx = 0, sy = 0, n = 0;
       const pts = [];
@@ -1697,13 +2120,13 @@ const emphOf = (v, i) => (v.subj(i) ? 2 : v.co && v.co(i) ? 1.6 : v.recede ? 0.3
         if (i < NE) y -= v.h(i);
         pts.push([x, y]); sx += x; sy += y; n++;
       }
-      if (n < 5) return;
+      if (n < LETTERED) return;
       const mx = sx / n, my = sy / n;
-      const c = pts.reduce((q, w) => (Math.hypot(w[0] - mx, w[1] - my) < Math.hypot(q[0] - mx, q[1] - my) ? w : q));
-      const tn = cancerTone('subject', v.slot[k]), dim = brSel && v.pick.k !== k;
-      const grp = g(p, { class: 'fk-badge' });
-      el('circle', { cx: fx(c[0]), cy: fx(c[1]), r: 9.5, fill: dim ? mix(tn.line, INK.plate, 0.4) : tn.line, stroke: INK.paper, 'stroke-width': 1.4 }, grp);
-      F.text(grp, c[0], c[1] + 4.3, b.letter, 'fk-key', { anchor: 'middle', fill: INK.white });
+      // (two clones that grow through one another have one middle: a letter keeps clear of those set before it)
+      const cost = (w) => Math.hypot(w[0] - mx, w[1] - my) + 6 * set.reduce((s, q) => Math.max(s, 46 - Math.hypot(w[0] - q[0], w[1] - q[1])), 0);
+      const c = pts.reduce((q, w) => (cost(w) < cost(q) ? w : q));
+      set.push(c);
+      letterBadge(p, v, k, c[0], c[1]);
     });
   }
 
@@ -1715,7 +2138,7 @@ const emphOf = (v, i) => (v.subj(i) ? 2 : v.co && v.co(i) ? 1.6 : v.recede ? 0.3
     const tallyOn = v.free;
     const share = shareOn ? (v.pick?.type === 'branch' && v.cancer.branches[v.pick.k] ? { k: v.pick.k, part: v.cancer.branches[v.pick.k].size } : v.pick?.type === 'trunk' ? { k: -1, part: v.cancer.size } : null) : null;
     const runsKey = `${runs.normal.join('')}|${runs.faulty.join('')}`;
-    const sig = JSON.stringify([word, fx(Q.w * Math.min(1, v.f)), shareOn, share, share && (share.k >= 0 ? branchText(v, share.k) : trunkText(v)), v.cancer ? [v.cancer.size, v.cancer.branches.map((b) => b.size)] : 0, v.slot, runsKey, tallyOn, a.toFixed(2), hintDone, v.step, L.name]);
+    const sig = JSON.stringify([word, fx(Q.w * Math.min(1, v.f)), shareOn, share, share && (share.k >= 0 ? branchText(v, share.k) : `${trunkText(v)} ${trunkMut(v).founder}`), v.cancer ? [v.cancer.size, v.cancer.branches.map((b) => b.size)] : 0, v.slot, runsKey, tallyOn, a.toFixed(2), hintDone, v.step, L.name]);
     if (E.sig.read === sig) return;
     E.sig.read = sig;
     E.read.replaceChildren();
@@ -1723,10 +2146,10 @@ const emphOf = (v, i) => (v.subj(i) ? 2 : v.co && v.co(i) ? 1.6 : v.recede ? 0.3
     const p = g(E.read);
     // where each block goes: the right-hand column on desktop and tablets, stacked under the tree on phones. On a
     // phone the meter stands at the foot of the stage in every step, and the trunk's or a branch's share, the hint
-    // or the tally above it, so no step ends in an empty band. A share replaces the tally while it is shown.
+    // or the tally midway between it and the tree. A share replaces the tally while it is shown.
     let ry, sy, ty;
-    if (compact) { ry = L.h - 116; ty = ry - 86; }
-    else if (L.name === 'tablet') { ry = TAB_RY; sy = 632; ty = 614; if (tallyOn) sy = 614; }
+    if (compact) { ry = L.h - METER; ty = GE.tree.y + GE.tree.rMax + 82; }
+    else if (L.name === 'tablet') { ry = TAB_RY; ty = 613; sy = 611; }
     else if (tallyOn) { ry = 168; ty = sy = 340; }
     else { ry = Q.y; sy = GE.share.y; }
     // the trunk's or a branch's share of the cancer, drawn at 0 and moved into place once its height is known
@@ -1749,16 +2172,16 @@ const emphOf = (v, i) => (v.subj(i) ? 2 : v.co && v.co(i) ? 1.6 : v.recede ? 0.3
           F.lines(sg, sx, 18 + dy, [cnt.slice(0, cut), cnt.slice(cut + 1)], 'fk-gloss', { fill: INK.type2 });
           dy += F.TYPE.glossStep;
         }
-        // the trunk's mutations were all in the cell that founded the cancer (the judge's flaw 3)
-        if (!b) { F.text(sg, sx, 34 + dy, 'inherited from the founding cell', 'fk-gloss', { fill: INK.type2 }); dy += 16; }
-        // faulty repair can found a second cancer: the trunk is this one's
-        let other = 0;
-        for (const i of v.S.occList) if (v.S.drv[i] >= 3 && !v.inCancer(i)) other++;
+        // all of them were in the cell that founded the cancer, unless some have swept through it since
+        const founder = !b && trunkMut(v).founder, other = secondCancer(v);
+        if (!b) { F.text(sg, sx, 34 + dy, founder ? 'inherited from the founding cell' : 'shared by every cancer cell', 'fk-gloss', { fill: INK.type2 }); dy += 16; }
+        // the trunk's share in words, not a count: in the story's wide grid the cancer has as many cells as its founder has
+        // passengers (150), and the two numbers have nothing to do with each other. Where the line above has the words, the count
         const of = other ? 'cells of this cancer' : 'cancer cells';
-        const inW = b ? `in ${b.size} of the ${v.cancer.size} ${of}` : `in all ${v.cancer.size} ${of}`;
+        const inW = b ? `in ${b.size} of the ${v.cancer.size} ${of}` : founder ? `in every ${other ? 'cell of this cancer' : 'cancer cell'}` : `in all ${v.cancer.size} ${of}`;
         // on a phone the trunk's count stands beside a shorter bar
         const beside = compact && !b && !other, bw = beside ? 150 : GE.share.w;
-        shareBar(sg, { x: sx, y: 28 + dy, w: bw, part: share.part, whole: v.cancer.size, tone: tn, hatch: b ? BR[v.slot[share.k]].hatch : null });
+        shareBar(sg, { x: sx, y: 28 + dy, w: bw, part: share.part, whole: v.cancer.size, tone: b ? tn : F.ROLE.plum, hatch: b ? F.CLONE[v.slot[share.k]].hatch : null });
         if (beside) { F.text(sg, sx + bw + 8, 37 + dy, inW, 'fk-gloss', { fill: INK.type2 }); end = 38 + dy; }
         else { F.text(sg, sx, 58 + dy, inW, 'fk-gloss', { fill: INK.type2 }); end = 58 + dy; }
       } else if (!v.free && hintDone < 2) {
@@ -1766,30 +2189,31 @@ const emphOf = (v, i) => (v.subj(i) ? 2 : v.co && v.co(i) ? 1.6 : v.recede ? 0.3
         F.text(sg, sx, 28, hintDone >= 1 ? 'its mutations are in only some cells' : 'then a branch', 'fk-gloss', { fill: INK.type2 });
         end = 28;
       }
-      if (compact) sy = ry - 24 - end;
+      if (compact) sy = (keyY(v) + 4 + ry - 10 - (end - 11)) / 2 + 1;
       sg.setAttribute('transform', `translate(0 ${fx(sy)})`);
     }
     // the model's readout: a word and a meter filled to the share it names; the measured range on a strip of its
     // own below it, to the same scale, with its source (rule 19: never on the model's meter)
     const W = Q.w;
+    // (on a phone the word stands at the end of the heading's line)
     F.caps(p, Q.x, ry, 'Cells with a driver', { fill: INK.type2 });
-    F.text(p, Q.x, ry + 25, word, 'fk-head', { fill: INK.type });
-    const mg = E.W.meter.inner;
+    F.text(p, compact ? Q.x + W : Q.x, compact ? ry : ry + 22, word, 'fk-name', { fill: INK.type, anchor: compact ? 'end' : null });
+    const mg = E.W.meter.inner, by = compact ? ry + 10 : ry + 32;
     mg.replaceChildren();
     showW(E.W.meter, true, a);
-    el('rect', { x: Q.x, y: ry + 35, width: W, height: 9, fill: INK.paper, stroke: INK.frame, 'stroke-width': 1 }, mg);
+    el('rect', { x: Q.x, y: by, width: W, height: 7, fill: INK.paper, stroke: INK.frame, 'stroke-width': 1 }, mg);
     const R = F.ROLE.plum;
-    if (v.f > 0) el('rect', { x: Q.x, y: ry + 35, width: fx(Math.max(1.5, W * Math.min(1, v.f))), height: 9, fill: R.lit, stroke: R.line, 'stroke-width': 1 }, mg);
-    F.text(p, Q.x, ry + 60, 'in this model, not measured', 'fk-note', { fill: INK.type3 });
+    if (v.f > 0) el('rect', { x: Q.x, y: by, width: fx(Math.max(1.5, W * Math.min(1, v.f))), height: 7, fill: R.lit, stroke: R.line, 'stroke-width': 1 }, mg);
+    F.text(p, Q.x, by + 22, 'in this model, not measured', 'fk-note', { fill: INK.type3 });
     const mm = E.W.measured.inner;
     mm.replaceChildren();
     showW(E.W.measured, true, a);
-    const one = compact || L.name === 'tablet', my = ry + (compact ? 82 : 86), sk = my + (one ? 6 : 22);
-    if (one) F.text(mm, Q.x, my, 'Measured in normal eyelid skin: 18–32%', 'fk-gloss', { fill: INK.type2 });
-    else F.lines(mm, Q.x, my, ['Measured in normal', 'eyelid skin: 18–32%'], 'fk-gloss', { fill: INK.type2 });
+    // (that lining is not this one: it is many cells thick)
+    const tight = compact || L.name === 'tablet', my = by + (tight ? 43 : 50), sk = my + 22;
+    F.lines(mm, Q.x, my, ['Measured in another lining', '(normal eyelid skin): 18–32%'], 'fk-gloss', { fill: INK.type2 });
     el('rect', { x: Q.x, y: sk, width: W, height: 5, fill: INK.paper, stroke: INK.frame, 'stroke-width': 1 }, mm);
     el('rect', { x: fx(Q.x + W * 0.18), y: sk, width: fx(W * 0.14), height: 5, fill: MEASURED, stroke: INK.type3, 'stroke-width': 1 }, mm);
-    F.note(mm, Q.x, sk + 23, 'Martincorena et al., Science 2015');
+    F.note(mm, Q.x, sk + (tight ? 21 : 23), 'Martincorena et al., Science 2015');
     E.needSync = true;
     // free play: a tile per run, filled when it made a cancer
     if (tallyOn && !share) {
@@ -1797,9 +2221,11 @@ const emphOf = (v, i) => (v.subj(i) ? 2 : v.co && v.co(i) ? 1.6 : v.recede ? 0.3
       F.caps(p, tx, ty, 'Cancer by year 80', { fill: INK.type2 });
       // phones and tablets: each row's tiles and words on one line
       const inline = compact || L.name === 'tablet', maxT = compact ? 6 : inline ? 4 : 12;
-      F.text(p, tx, ty + (inline ? 16 : 17), 'in this model, not a lifetime risk', 'fk-note', { fill: INK.type3 });
+      // what the model counts: a growth above the membrane is drawn in the cancer's colours and is not yet one
+      const note = compact ? ['cells across the membrane, in this model; not a lifetime risk'] : ['counted once cells cross the membrane;', 'in this model, not a lifetime risk'], dn = (note.length - 1) * 15;
+      F.lines(p, tx, ty + (inline ? 16 : 17), note, 'fk-note', { fill: INK.type3, lh: 15 });
       [['faulty', 'Faulty repair'], ['normal', 'Normal repair']].forEach(([k, name], j) => {
-        const list = runs[k], y = ty + (inline ? 26 + j * 20 : 28 + j * 42), n = list.length, yes = list.filter(Boolean).length;
+        const list = runs[k], y = ty + dn + (inline ? 26 + j * 20 : 28 + j * 42), n = list.length, yes = list.filter(Boolean).length;
         list.slice(-maxT).forEach((on, q) => {
           const x = tx + q * 15;
           if (on) el('rect', { x, y, width: 12, height: 12, fill: R.lit, stroke: R.line, 'stroke-width': 1 }, p);
@@ -1918,5 +2344,5 @@ const emphOf = (v, i) => (v.subj(i) ? 2 : v.co && v.co(i) ? 1.6 : v.recede ? 0.3
     const m = E.root.getScreenCTM(), pt = new DOMPoint(a.x, a.y).matrixTransform(m);
     return [pt.x, pt.y];
   }
-  return { destroy() { loop.pause(); names.hide(); cr?.destroy(); } };
+  return { destroy() { loop.pause(); names.hide(); E?.washes?.cancel(); ahead?.cancel(); cr?.destroy(); } };
 }

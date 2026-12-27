@@ -1,5 +1,5 @@
 // Focus kit dev page · the kit sheet: every glyph, cell, molecule, mark and readout, drawn at
-// 1 user unit = 1 CSS px on the Focus plate (ported from the pilot's kit.html). Panels are fixed
+// 1 user unit = 1 CSS px on the Focus plate, with the options the calls take. Panels are fixed
 // width; on a narrow screen each one scrolls sideways inside its frame, so the type stays at size.
 import * as F from '../index.js';
 
@@ -57,18 +57,14 @@ export async function drawSheet(into) {
         F.cellBody(svg, F.circleD(x, y, 24), t, { size: 48, lw: 2.2 });
         F.solid(svg, F.circleD(x + 3, y + 2, 13), { lit: t.nuc, sh: t.nucSh }, { size: 26 });
       });
-      if (e !== 'thymocyte' && e !== 'healthy') {
-        const R = ramp(e);
-        Object.values(R).forEach((c, k) => el('rect', { x: x - 34 + k * 17, y: 504 + dy, width: 17, height: 16, fill: c }, svg));
-      }
+      Object.values(ramp(e)).forEach((c, k) => el('rect', { x: x - 34 + k * 17, y: 504 + dy, width: 17, height: 16, fill: c }, svg));
     });
-    cap(svg, 24, 556 + dy, 'Rows: subject (deep, saturated; its name in tone.text, at least 4.6:1 on the plate), context (pale), faint (receded). Self cells and the', 'start');
-    cap(svg, 24, 573 + dy, 'immature thymocyte use the Focus neutrals and immune wash, so they have no ramp strip.', 'start');
+    cap(svg, 24, 556 + dy, 'Rows: subject (deep, saturated; its name in tone.text, at least 5.5:1 on the plate), context (the nucleus 0.2 lighter in OKLab), faint (0.3).', 'start');
   }
 
   // ================================================================== grammar
   {
-    const svg = panel('Grammar', 'solid · dot · igDomain · loop · helix · membrane · cellBody · contact', 1152, 300);
+    const svg = panel('Grammar', 'solid · dot · igDomain · loop · helix · membrane · membranePath · cellBody · contact', 1152, 300);
     F.solid(svg, F.circleD(70, 90, 44), tone('cancer'), { size: 88, line: true, lw: 1.6 });
     F.solid(svg, F.rrect(180, 90, 70, 70, 16), 'self', { size: 70, line: true });
     F.solid(svg, F.blobD(290, 90, (t) => 40 * (1 + 0.12 * Math.sin(5 * t))), 'pay', { size: 80 });
@@ -88,30 +84,22 @@ export async function drawSheet(into) {
     F.contact(svg, 990, 80, 5); F.contact(svg, 1012, 80, 5);
     F.chain(svg, 1040, 50, 1040, 120, ROLE.ink.lit, 3.2);
     cap(svg, 1010, 160, 'contact() · chain()');
-    F.membrane(svg, 24, 330, 220, 26, membraneTone('cd8'));
-    F.membrane(svg, 360, 660, 220, 26, membraneTone('healthy'));
-    F.membrane(svg, 690, 990, 220, 26, membraneTone('cancer', 'context'));
-    cap(svg, 177, 256, "membrane(): membraneTone('cd8')"); cap(svg, 510, 256, "'healthy'"); cap(svg, 840, 256, "'cancer', 'context'");
+    F.membrane(svg, 24, 250, 220, 52, membraneTone('cd8'));
+    F.membrane(svg, 280, 480, 220, 26, membraneTone('healthy'));
+    F.membrane(svg, 510, 710, 220, 12, membraneTone('cancer', 'context'));
+    F.membranePath(svg, F.spline([[745, 238], [800, 232], [840, 190], [890, 190], [930, 232], [990, 238]]), 18, membraneTone('dc'));
+    cap(svg, 137, 270, 'membrane(): the ribbon'); cap(svg, 380, 256, "'bands' from 16"); cap(svg, 610, 250, "'line', context"); cap(svg, 868, 270, 'membranePath(pts)');
     F.cellBody(svg, F.circleD(1040, 210, 34), tone('thymocyte'), { size: 68, lw: 4 });
     F.cellBody(svg, F.circleD(1100, 210, 18), tone('cd8'), { size: 36, lw: 2 });
     cap(svg, 1066, 270, 'cellBody(): cased, single');
   }
 
   // ================================================================== molecules at s = 10 px/nm
-  function band(svg, w, yT, s, top = 'cd8', bottom = 'cancer') {
-    const th = SYN.th * s, gap = SYN.gap * s;
-    const yt = yT + th / 2, yb = yt + gap, yB = yb + th / 2;
-    el('rect', { x: 0, y: 0, width: w, height: yT, fill: tone(top).wash }, svg);
-    el('rect', { x: 0, y: yt, width: w, height: gap, fill: INK.paper }, svg);
-    el('rect', { x: 0, y: yB, width: w, height: 1000, fill: tone(bottom).wash }, svg);
-    F.membrane(svg, 0, w, yT, th, membraneTone(top));
-    F.membrane(svg, 0, w, yB, th, membraneTone(bottom));
-    return { yt, yb };
-  }
+  const band = (svg, w, h, face, s, top = 'cd8', bottom = 'cancer') => { const c = F.contactGround(svg, { box: [0, 0, w, h], s, top, bottom, face }); return { yt: c.yTf, yb: c.yBf }; };
   {
     const s = 10, W = 1152, H = 470;
     const svg = panel('Molecules', `in a cleft of SYN.gap = ${SYN.gap} nm, s = 10 px/nm: every pair meets`, W, H);
-    const { yt, yb } = band(svg, W, 110, s);
+    const { yt, yb } = band(svg, W, H, 121, s);
     const back = g(svg), front = g(svg), L = g(svg);
     // PD-1 on PD-L1
     const p1 = F.pd1(front, { x: 100, y: yt, s, dir: 1 });
@@ -124,7 +112,7 @@ export async function drawSheet(into) {
     // PD-1 capped by a drug IgG; PD-L1 left with nothing to bind
     const p2 = F.pd1(front, { x: 610, y: yt, s, dir: 1 });
     const ab = F.igg(front, { tip: p2.at.face, s, fab1: -20, fab2: 105, fc: 215 });
-    const l2 = F.pdl1(front, { x: 720, y: yb, s, dir: -1, opacity: 0.45 });
+    const l2 = F.pdl1(front, { x: 720, y: yb, s, dir: -1, emph: 'context' });
     // TCR on MHC II with CD4 on beta2
     const m2 = F.mhc2(front, { x: 900, y: yb, s, dir: -1, peptide: 'foreign' });
     const t2 = F.tcr(front, { x: 900, y: yt, s, dir: 1, cd3: false });
@@ -137,7 +125,7 @@ export async function drawSheet(into) {
     F.label(L, { x: 420, y: 56, name: 'T-cell receptor', gloss: 'tcr(): αβ with CD3', fill: ROLE.ink.text, to: t1.at.beta });
     F.label(L, { x: 230, y: 412, name: 'Neoantigen on MHC class I', gloss: "mhc1({ peptide: 'neo' })", fill: ROLE.hot.text, to: m1.at.top });
     F.label(L, { x: 500, y: 412, name: 'Drug IgG on PD-1', gloss: "igg({ tip: pd1.at.face })", fill: ROLE.drug.text, to: ab.at.fc });
-    F.label(L, { x: 730, y: 412, name: 'PD-L1, unbound', gloss: 'opacity 0.45', fill: ROLE.pdl1.text, to: l2.at.side });
+    F.label(L, { x: 730, y: 412, name: 'PD-L1, unbound', gloss: "emph: 'context'", fill: ROLE.pdl1.text, to: l2.at.side });
     F.label(L, { x: 990, y: 56, name: 'CD4 on β2', gloss: 'cd4({ beside: mhc2 })', fill: ROLE.ink.text, to: c4.at.mid });
     F.label(L, { x: 950, y: 412, name: 'MHC class II', gloss: "mhc2({ peptide: 'foreign' })", to: m2.at.b2 });
     void t2;
@@ -145,7 +133,7 @@ export async function drawSheet(into) {
   {
     const s = 17.6, W = 1152, H = 470;
     const svg = panel('Molecules, loupe scale', "s = 17.6 px/nm: domain names appear (labels: 'auto'); tcr({ lift }) loosens the fit", W, H);
-    const { yt, yb } = band(svg, W, 56, s, 'thymocyte', 'healthy');
+    const { yt, yb } = band(svg, W, H, 75, s, 'thymocyte', 'healthy');
     const front = g(svg);
     const m1 = F.mhc1(front, { x: 300, y: yb, s, dir: -1, peptide: 'self' });
     const t1 = F.tcr(front, { x: 300, y: yt, s, dir: 1, cd3: false, lift: 0.9 });
@@ -232,7 +220,7 @@ export async function drawSheet(into) {
     cap(svg, 440, 130, 'payload(): perforin, granzymes');
     F.ifng(svg, { x: 540, y: 70 }); F.tgfb(svg, { x: 600, y: 70 });
     cap(svg, 570, 110, 'ifng() · tgfb()');
-    F.label(svg, { x: 680, y: 60, name: 'Perforin', gloss: 'perforin(): rods line a pore', fill: ROLE.pay.text });
+    F.label(svg, { x: 680, y: 60, name: 'Perforin', gloss: 'perforin(): a ring of them is a pore', fill: ROLE.pay.text });
     F.perforin(svg, { x: 920, y: 64, ang: 30 }); F.granzyme(svg, { x: 950, y: 64 });
   }
 
@@ -298,7 +286,7 @@ export async function drawSheet(into) {
 
   // ================================================================== options on the cells, pins and molecules
   {
-    const svg = panel('Options', 'granules · pins · foreign · lw, nucleus · wall · yPin tip · chip emph · receptor rot · adc sites, linker · peptide shape · lymphNode follicles · HERO.ground', 1152, 470);
+    const svg = panel('Options', 'granules · pins · foreign · lw, nucleus · wall · yPin tip · chip emph · receptor rot · adc sites, linker · lymphNode follicles · HERO.ground', 1152, 470);
     const y1 = 86, y2 = 300;
     // lytic granules: at the front of a crawling killer, or behind its nucleus; and on a small cell when asked
     F.tCell(svg, { x: 52, y: y1, r: 24, state: 'activated', polarity: 0 });
@@ -309,12 +297,12 @@ export async function drawSheet(into) {
     // a mature dendritic cell's pins: both, B7 alone, MHC class II alone
     F.dendritic(svg, { x: 290, y: y1, r: 17, pins: true, emph: 'subject' });
     F.dendritic(svg, { x: 366, y: y1, r: 17, pins: 'b7', emph: 'subject' });
-    F.dendritic(svg, { x: 442, y: y1, r: 17, pins: 'mhc2', emph: 'subject', foreign: 'square' });
+    F.dendritic(svg, { x: 442, y: y1, r: 17, pins: 'mhc2', emph: 'subject' });
     cap(svg, 366, y1 + 56, "dendritic pins true · 'b7' · 'mhc2'");
     // a peptide that is not the cell's own as a square
-    F.cancerCell(svg, { x: 548, y: y1, r: 30, seed: 2, mhc: 9, foreign: 'square' });
-    F.mhcPin(svg, { x: 608, y: y1 + 14, ang: -90, len: 12, r: 5 }); F.mhcPin(svg, { x: 632, y: y1 + 14, ang: -90, len: 12, r: 5, role: 'hot', shape: 'square' }); F.mhcPin(svg, { x: 656, y: y1 + 14, ang: -60, len: 12, r: 5, role: 'hot', shape: 'square' });
-    cap(svg, 592, y1 + 56, "foreign 'square' · mhcPin shape");
+    F.cancerCell(svg, { x: 548, y: y1, r: 30, seed: 2, mhc: 9 });
+    F.mhcPin(svg, { x: 608, y: y1 + 14, ang: -90, len: 12, r: 5 }); F.mhcPin(svg, { x: 632, y: y1 + 14, ang: -90, len: 12, r: 5, role: 'hot' }); F.mhcPin(svg, { x: 656, y: y1 + 14, ang: -60, len: 12, r: 5, role: 'hot' });
+    cap(svg, 592, y1 + 56, 'pins: mhc, every third a neoantigen');
     // a fine contour and a dressed nucleus, drawn by the factory
     F.healthyCell(svg, { x: 742, y: y1, r: 30, seed: 12 });
     F.healthyCell(svg, { x: 816, y: y1, r: 30, seed: 12, lw: 1.1, nucleus: { at: [-0.18, 0.13], k: 0.92 } });
@@ -343,9 +331,9 @@ export async function drawSheet(into) {
     cap(svg, 675, y2 + 86, "adc sites 'hinge', cleavable · 'lysine'");
     // peptides in the groove
     const mb = g(svg);
-    F.mhc1(mb, { x: 850, y: y2 + 40, s: 8, dir: -1, tm: false, peptide: 'foreign', shape: 'square', labels: false });
-    F.mhc1(mb, { x: 930, y: y2 + 40, s: 8, dir: -1, tm: false, peptide: 'self', shape: 'square', labels: false });
-    cap(svg, 890, y2 + 66, "mhc1 shape 'square'");
+    F.mhc1(mb, { x: 850, y: y2 + 40, s: 8, dir: -1, tm: false, peptide: 'foreign', labels: false });
+    F.mhc1(mb, { x: 930, y: y2 + 40, s: 8, dir: -1, tm: false, peptide: 'self', labels: false });
+    cap(svg, 890, y2 + 66, "mhc1 'foreign' · 'self'");
     // follicles larger than the cortex has room for are cut off at the capsule
     F.lymphNode(svg, { cx: 1060, cy: y2 - 4, rx: 76, ry: 52, hilum: 0, follicles: [-150, -105, -60, 150, 105], fr: 0.3 });
     cap(svg, 1060, y2 + 76, 'lymphNode fr 0.3');
@@ -355,8 +343,8 @@ export async function drawSheet(into) {
       F.text(svg, 34 + i * 130, 431, `ground: '${k}'`, 'fk-gloss', { fill: F.HERO.text[k] });
     });
     F.text(svg, 424, 431, [['inkOn(cd8 tint) ', ''], ['on deep', 'fk-name']], 'fk-gloss', { fill: INK.type2 });
-    el('rect', { x: 560, y: 404, width: 118, height: 44, fill: F.HERO.ground.deep, 'data-fk-ground': '' }, svg);
-    F.text(svg, 570, 431, 'Killer T cell', 'fk-name', { fill: F.inkOn(tone('cd8').lit) });
+    el('rect', { x: 580, y: 404, width: 118, height: 44, fill: F.HERO.ground.deep, 'data-fk-ground': '' }, svg);
+    F.text(svg, 590, 431, 'Killer T cell', 'fk-name', { fill: F.inkOn(tone('cd8').lit) });
   }
 
   // ================================================================== the groove from above, a magnifier
@@ -448,6 +436,43 @@ export async function drawSheet(into) {
     });
     cols.forEach(([name], i) => cap(svg, 750 + i * 84, 396, name));
     cap(svg, 870, 414, 'segmentTone(key | role, emph, { levels }) on tile()');
+  }
+
+  // ================================================================== parts with a progress, and cells in contact
+  {
+    const svg = panel('Progress and contact', 'dividingCell · engulfCup · squeezingCell · sprout (each set by a number, for a tween) · dock · tumourNest · cellBand', 1152, 470);
+    const y1 = 74, y2 = 214;
+    [0.1, 0.3, 0.5, 0.7, 1].forEach((progress, i) => F.dividingCell(svg, { x: 70 + i * 108, y: y1, r: 26, entity: 'cd8', progress, ang: -12, pins: { pin: 'clone', shape: 'triangle', n: 2 } }));
+    cap(svg, 286, y1 + 62, 'dividingCell({ progress: 0.1 · 0.3 · 0.5 · 0.7 · 1, pins }): set(progress)');
+    [0.1, 0.55, 1].forEach((close, i) => {
+      const m = F.macrophage(svg, { x: 660 + i * 118, y: y1 + 8, r: 28, cup: { deg: -40, prey: { len: 20, w: 9 }, close }, emph: 'subject' }), [px, py] = m.cup.at.prey;
+      F.bacterium(svg, { x: px, y: py, len: 20, w: 9, ang: m.cup.at.ang, flagella: 0 });
+    });
+    cap(svg, 778, y1 + 62, 'macrophage({ cup: { deg, prey, close } }): cup.set(close)');
+    F.vesselWall(svg, { x0: 975, x1: 1140, y: y1, th: 11, gap: [1050, 1062] });
+    F.squeezingCell(svg, { x: 1056, y: y1, ang: 90, r: 18, gap: 10, wall: 11, k: 0.45, entity: 'neutrophil' });
+    cap(svg, 1056, y1 + 62, 'squeezingCell({ gap, wall, k })');
+    // two cells docked by their pins, and pressed flat; a nest
+    F.dock(svg, { a: { draw: F.killerT, r: 26 }, b: { draw: F.cancerCell, x: 120, y: y2 + 34, r: 40, seed: 5 }, ang: -60, pairs: [{ a: 'tcr', b: 'neo', off: -9 }, { a: 'pd1', b: 'pdl1', off: 10 }] });
+    cap(svg, 130, y2 + 104, 'dock({ a, b, ang, pairs })');
+    const host = F.healthyCell(svg, { x: 300, y: y2 + 34, r: 36, state: 'infected' });
+    F.killerT(svg, { x: 344, y: y2 - 2, r: 24, on: host, gap: 4 });
+    cap(svg, 320, y2 + 104, 'killerT({ on, gap })');
+    F.tumourNest(svg, { cx: 500, cy: y2 + 24, r: 62, cell: 17, emph: 'subject' });
+    cap(svg, 500, y2 + 104, 'tumourNest({ cx, cy, r, cell })');
+    [1, 2, 3, 4].forEach((clone, i) => F.cancerCell(svg, { x: 632 + i * 62, y: y2 + 24, r: 26, seed: 2 + i, clone }));
+    cap(svg, 725, y2 + 104, 'cancerCell({ clone: 1 … 4 })');
+    // a clone's receptor and its key, at three scales
+    ['diamond', 'triangle'].forEach((shape, i) => {
+      const x = 930 + i * 92, y = y2 + 78, q = { len: 8, r: 6, shape }, d = F.REACH.key(q).dock + F.REACH.clone(q).dock;
+      F.keyPin(svg, { x, y, ang: -90, ...q }); F.clonePin(svg, { x, y: y - d - (i ? 16 : 0), ang: 90, ...q });
+    });
+    F.cloneSocket(svg, { x: 1096, y: y2 + 6, r: 11, shape: 'square', ang: 90 }); F.cloneKey(svg, { x: 1096, y: y2 + 48, r: 11, shape: 'square', role: 'hot', base: true });
+    cap(svg, 1010, y2 + 104, 'keyPin + clonePin seated, lifted · cloneSocket');
+    // one cell's ground at molecular scale: a wave, a turned edge
+    F.cellBand(svg, { entity: 'cancer', y: 380, dir: -1, s: 8, x0: 24, x1: 560, far: 450, wave: 6 });
+    F.cellBand(svg, { entity: 'cd8', y: 380, dir: -1, s: 8, x0: 600, x1: 1128, far: 450, turn: { x: 980, r: 46, side: 1 } });
+    F.caps(svg, 24, 356, 'cellBand({ wave })'); F.caps(svg, 600, 356, 'cellBand({ turn })');
   }
 
   // ================================================================== loupe

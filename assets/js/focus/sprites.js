@@ -1,3 +1,4 @@
+//# allFunctionsCalledOnLoad
 // Focus kit · canvas sprites, for crowds of 150 cells or more (docs/PLAN.md §5).
 //
 // A crowd is drawn with the kit's own glyphs. Each glyph (killerT, healthyCell, virus, a mark...) is
@@ -14,6 +15,7 @@
 // API: README.md ("Canvas sprites").
 import { NS } from './svg.js';
 import { later } from './motion.js';
+import { UNSEEN } from './stage.js';
 
 const TAU = Math.PI * 2;
 const DPR_MAX = 2;
@@ -329,6 +331,8 @@ export function crowd(ctx, { kinds, names = null, ground = null, onFrame = null,
     canvas.setAttribute('aria-hidden', 'true');
     Object.assign(canvas.style, { position: 'absolute', inset: '0', width: '100%', height: '100%', pointerEvents: 'none' });
     root.before(canvas);
+    // out of sight with the root while the figure mounts (stage.js)
+    if ([...canvas.parentNode?.children || []].some((n) => n.style?.clipPath === UNSEEN)) canvas.style.clipPath = UNSEEN;
     g = canvas.getContext('2d');
     if ('IntersectionObserver' in window) {
       const io = new IntersectionObserver((es) => {
@@ -472,7 +476,10 @@ export function crowd(ctx, { kinds, names = null, ground = null, onFrame = null,
       }
       map = null;
       if (names) makeProxies();
-      requestAnimationFrame(() => { if (fit()) api.draw(); });
+      // (a mount in parts has frames before it is done, and the stage takes its last shape only then: wait for that,
+      // unless the canvas is taken out meanwhile)
+      const first = () => { if (!canvas.isConnected) return; if (canvas.style.clipPath === UNSEEN) requestAnimationFrame(first); else if (fit()) api.draw(); };
+      requestAnimationFrame(first);
       return api;
     },
     /** draw now (skipped, and done later, while off-screen or hidden) */

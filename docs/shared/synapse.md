@@ -1,6 +1,6 @@
 # `shared/synapse.js`: the molecular gap between two cells
 
-Owner: **P4**. Built on the art library's `synapse` + `placeAlong` + `DOCK_GAP` geometry. Users: ch08-blockade (primary), ch04-three-signals contact band, ch05-kill lens, ch10-build-a-car membrane. Live sandbox: `/_kit-demo.html`.
+Built on the art library's `synapse` + `placeAlong` + `DOCK_GAP` geometry. Dev samples only: the guide's figures use the kit's `contactGround()` and molecules. Live sandbox: `/_kit-demo.html`.
 
 Two membranes face each other across a narrow gap: the **top** cell (the T cell or CAR-T cell, glyphs facing down) and the **bottom** cell (target or presenter, glyphs facing up). Receptor/ligand **pairs** sit across the gap and can be *apart* (tilted, heads separated) or *engaged* (upright, heads meeting at the `DOCK_GAP` geometry, with the pair's signal disc on the T-cell side). Only recognition pairs (`tcr-mhc`, `car-antigen`) also get the recognition ring at the junction (FIGURE-AUDIT §4.5); brake and co-stimulation pairs never do (§4.7, §4.8).
 

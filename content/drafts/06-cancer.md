@@ -10,7 +10,7 @@ hero_stage: focus
 
 In 2015, a team of geneticists near Cambridge, England, examined 234 small samples of normal eyelid skin, removed from four people aged 55 to 73 during routine surgery. They sequenced 74 {{gene|genes}} in which mutations are known to drive cancer. The skin was healthy.
 
-Its DNA showed that it was a patchwork of thousands of small {{clone|clones}}, families of cells each descended from a single ancestor that had acquired a {{mutation|mutation}}, a change in the cell's DNA sequence. Roughly a quarter of the cells carried a mutation in one of these genes, at a density of about 140 such mutations per square centimeter of skin, a figure that counts only those 74 genes.[^1]
+Its DNA showed that it was a patchwork of thousands of small {{clone|clones}}, families of cells each descended from a single ancestor that had acquired a {{mutation|mutation}}, a change in the cell's DNA sequence. Roughly a quarter of the cells carried a mutation of a kind that helps a clone outgrow its neighbors, at a density of about 140 such mutations per square centimeter of skin, a figure that counts only those 74 genes.[^1]
 
 Mutant cells are not rare; in aging tissue they can be everywhere. A cancer arises when one of these clones keeps out-competing its neighbors over many years.
 
@@ -28,8 +28,9 @@ Cancer is a population of cells that has stopped following those rules. A lump o
 
 Each time a cell divides, it copies its entire {{dna|DNA}}: both copies of the genome, one from each parent, about six billion base pairs in all. The copying is highly accurate but not perfect: a stem cell, one of the cells that replenish a tissue, acquires roughly three new mistakes every time it divides.[^3] Most fall where they make no difference; occasionally one falls in a gene that matters.
 
-Copying errors are only one cause of the genetic changes behind cancer. Others come from the environment, from infections or from inheritance:
+Copying errors are only one cause of the genetic changes behind cancer. Others come from spontaneous chemical damage, from the environment, from infections or from inheritance:
 
+- **Spontaneous damage.** DNA reacts with water and with by-products of the cell's own metabolism, and imperfect repair leaves mutations whether or not the cell divides.[^31] Neurons, which no longer divide, gain mutations at a steady rate throughout life, about as fast as cells in tissues that keep dividing.[^32]
 - **Sunlight.** Ultraviolet light damages DNA in skin cells, and imperfect repair leaves a characteristic pattern of base substitutions throughout the genomes of skin {{melanoma|melanomas}}, cancers of the skin's pigment cells.[^4]
 - **Tobacco smoke.** Its chemicals damage DNA in the airways, with a pattern of their own.[^4] Lung cancers in smokers carry about ten times as many mutations as those in people who never smoked.[^5]
 - **Infections.** Some viruses carry growth-promoting genes into human cells; other infections cause years of damaging inflammation ([Chapter 2](02-innate.html)). Together they caused about 2.2 million cancers worldwide in 2018 — about one in eight (13%) — led by the stomach bacterium *Helicobacter pylori*, human papillomavirus (HPV) and the hepatitis B and C viruses.[^6]
@@ -38,7 +39,7 @@ Copying errors are only one cause of the genetic changes behind cancer. Others c
 Each process that damages DNA or fails to repair it leaves its own {{mutational-signature|mutational signature}}, a characteristic pattern of changes from which geneticists can tell which processes caused most of a tumor's mutations.[^4]
 
 :::deep-dive The "bad luck" debate
-In 2015, Cristian Tomasetti and Bert Vogelstein compared the lifetime cancer risk of 31 tissues with the number of times the stem cells in each tissue divide over a lifetime. The two tracked each other closely (a correlation of 0.81), and the authors concluded that only about a third of the *variation in risk among tissues* came from environment or inheritance; the rest reflected random copying errors, or "bad luck".[^3] Headlines turned this into "most cancers are just bad luck," but the analysis explained why some tissues get cancer far more often than others, not why a particular person did. Critics, including Song Wu and colleagues, argued that the correlation cannot separate internal from external causes at all.[^7]
+In 2015, Cristian Tomasetti and Bert Vogelstein compared the lifetime cancer risk of 31 tissues with the number of times the stem cells in each tissue divide over a lifetime. The two tracked each other closely (a correlation of 0.81), and the authors concluded that only about a third of the *variation in risk among tissues* came from environment or inheritance; the rest reflected random copying errors, or "bad luck".[^3] Headlines turned this into "most cancers are just bad luck," but the analysis explained why some tissues get cancer far more often than others, not why a particular person did. Critics, including Song Wu and colleagues, argued that the correlation cannot separate internal from external causes at all.[^7] Nor does all internal mutation depend on cell division, as the neurons above show.[^32]
 
 In 2017 Tomasetti and Vogelstein added data from 69 countries and a different estimate: across 32 cancer types in the United Kingdom, 66% of the *driver* mutations, those that push a cell toward cancer, arose from copying errors, 29% from the environment and 5% from inheritance.[^3] But the share of mutations due to a cause is not the share of cancers that avoiding it would prevent. If a lung cancer needs three driver mutations and tobacco supplies just one, never smoking still prevents that cancer, even though the other two arose by chance. That is why these numbers are consistent with Cancer Research UK's estimate that about 4 in 10 UK cancers (38%) could be prevented.[^8]
 :::
@@ -51,7 +52,7 @@ Drivers hit two kinds of gene, which biologists describe as a cell's gas pedals 
 
 {{oncogene|Oncogenes}} are the gas pedals, and cancer-causing mutations keep them permanently active. Normally the signaling proteins that drive division are activated only when an external growth signal reaches the cell. KRAS, for example, is a {{protein|protein}} that relays growth signals from receptors at the cell surface to the cell's interior. In many cancers a single-base change in its gene swaps one amino acid in the chain: the twelfth, where glycine (G) becomes aspartic acid (D), a change called **G12D**. The protein is then locked in its active ("on") state, and the cell receives a growth signal all the time. An oncogene can also be overactive through sheer quantity: in some breast cancers the gene for HER2, a growth-signal {{receptor|receptor}}, is {{amplification|amplified}}, present in many extra copies (more than twentyfold in some tumors), which fills the cell surface with receptors.[^9]
 
-{{tumor-suppressor|Tumor suppressors}} restrain the cell, and cancer disables them. Most act as brakes, halting division or triggering apoptosis in a damaged cell. The best known, *TP53*, encodes a protein called p53 that senses DNA damage and determines whether the cell pauses for repair or undergoes apoptosis; it is mutated more often in human cancers than any other gene.[^5] Others work through DNA repair: *BRCA1*, *BRCA2* and the {{mismatch-repair|mismatch-repair}} genes, which correct copying errors, keep the genome intact, and when they fail, mutations accumulate faster throughout it.
+{{tumor-suppressor|Tumor suppressors}} restrain the cell, and cancer disables them. Most act as brakes, halting division or triggering apoptosis in a damaged cell. The best known, *TP53*, encodes a protein called p53, which is activated when other proteins detect DNA damage and determines, through the genes it activates in turn, whether the cell pauses for repair or undergoes apoptosis;[^31] *TP53* is mutated more often in human cancers than any other gene.[^5] Others work through DNA repair: *BRCA1*, *BRCA2* and the {{mismatch-repair|mismatch-repair}} genes, which correct copying errors, keep the genome intact, and when they fail, mutations accumulate faster throughout it.
 
 A real cell has dozens of interacting pedals and brakes, and an overactive oncogene often triggers a safeguard, such as p53, that halts or kills the cell. That is why a single driver is rarely enough, as the healthy but driver-laden eyelid skin showed.
 
@@ -83,149 +84,93 @@ goal: After using this, the reader understands that cancer arises from random mu
 kind: simulation
 stage: focus
 spec: |
-  FOCUS REDRAW. One block of lining tissue in oblique view: its top face is the sheet seen from above (the
-  model's hex grid, 25 × 15 sites; 15 × 14 on phones), its front face the cut edge, one cell thick on the
-  basement membrane, with the tissue beneath as the model's stroma rows under the front row. Drivers are not
-  named on the stage or in the cards: they are the 1st, 2nd and 3rd driver (APC loss alone makes a colon polyp,
-  so naming APC on a flat patch would contradict the chapter). A driver count is a look: one, a plum nucleus;
-  two, narrower, crowded cells under a raised surface; three, the cancer silhouette, called a cancer cell only
-  once its lineage is below the membrane. The first driver arises in year 26 (hits take 20–30 years). The
-  readout is a word over a meter filled to the share it names, "in this model, not measured"; the measured
-  eyelid figure and its source stand apart (§4 rule 19). Branches are lettered from A and stay shown until
-  they are in every cancer cell, when they join the trunk; at most three. The free-play tally says "in this
-  model". The model is unchanged (one seed and grid give the same numbers as before); the driver interval
-  is retuned for the smaller grids so that normal repair still makes a cancer within 80 years in about 1 run
-  in 4, and faulty repair in every run.
-  SHARED PLATFORM (figure audit §2 G, §4). This figure's family tree is the reference style that
-  ch11-personal-vaccine copies: a thick labeled "trunk", branches hue-shifted by at most ±25° (`shiftHue`) and
-  always carrying a letter label and a hatch pattern (§4 rule 15). Cells come from the art library
-  (`cancerCell({ clone })`), the guided run uses `ctx.ui.stepper` (§4 rule 21), and time is shown in the
-  `ctx.ui.clock` HUD at the top left (§4 rule 16). Stage tags: "Illustrative" and "Time compressed". Nothing
-  flashes (§4 rule 6).
+  WHAT IT IS. A simplified evolution simulator of a sheet of lining tissue (an epithelium), with a guided story of
+  seven steps (seeded, its drivers scripted, so it always plays out the same way) and a free-play mode. Mutations
+  appear at random, selection enlarges some families of cells, and a family tree grows beside the tissue.
 
-  WHAT IT IS. An honest, simplified evolution simulator of a sheet of lining tissue (an epithelium, like the lining of
-  the colon), with a guided "story" mode (7 steps, seeded and partly scripted so the story always plays out) and a
-  free-play mode. The reader watches mutations appear at random, sees selection enlarge some families of cells, and
-  sees a family tree grow alongside the tissue.
+  SCENE. One block of tissue in oblique view, the same in every state. Its top face is the sheet seen from above
+  (the model's hex grid, 25 × 15 sites; 15 × 14 on phones). Its front face is the cut edge: the sheet's front row in
+  profile, one cell thick, on the brown basement membrane, and under it the connective tissue, with fibers, a few
+  spindle-shaped fibroblasts and a capillary. Invading cells fill the model's stroma rows there, under the front row.
+  The right face shows the sheet's last column in shade. Named on the stage: "Lining cells, seen from above", "The
+  cut edge, seen from the side", "Basement membrane", "Tissue beneath".
 
-  LAYOUT (desktop, ~16:9 stage). Left ~62%: the TISSUE panel (Canvas 2D). Right ~38%: the FAMILY TREE panel (SVG)
-  on top and a COUNTERS strip below it. Under the stage (HTML, not canvas): the step caption (ARIA live region) and
-  the controls. MOBILE (< 700 px): portrait. Tissue panel on top (full width, aspect ~3:4), family tree below it
-  (full width, ~220 px tall), counters as one line of small text. No horizontal page scroll; the tree compresses to
-  fit the width (labels drop to single letters, full names in a tap tooltip).
+  LOOKS. The number of drivers in a cell's lineage is a look, in color and shape:
+  - none: a sand-colored cell with a pale nucleus;
+  - one: a plum nucleus in a cell of ordinary shape;
+  - two: a narrower, crowded cell under a raised surface;
+  - three: a rounded plum cell with a large, irregular dark nucleus. It is called a cancer cell only once its lineage
+    is below the membrane.
+  A dark outline on the top face marks the clone a step is about; an empty ring marks where a clone died out.
+  Drivers are never named by gene, on the stage or in the cards: they are the 1st, 2nd and 3rd driver (APC loss alone
+  makes a colon polyp, so naming APC on a flat patch would contradict the chapter).
 
-  TISSUE PANEL. A hexagonal grid (desktop ~44 x 28 ≈ 1,200 sites; mobile ~26 x 24 ≈ 620 — the audit flags canvas
-  cost, so keep the mobile grid small and cap the frame rate there). The top ~75% of rows are
-  the epithelium. A thin, softly glowing horizontal line marks the BASEMENT MEMBRANE (labeled "Basement membrane").
-  The bottom ~25% is STROMA: dark background with a few static spindle-shaped fibroblasts (gray-beige #9C8F80),
-  scenery only. Each epithelial site holds one cell drawn as a slightly irregular rounded hexagon with a small
-  nucleus.
-  - Cell look by number of drivers in its lineage (color AND shape, never color alone):
-    0 drivers: sand #E9C9A1, calm outline, round nucleus.
-    1 driver: sand with a thin violet rim; small "1" badge visible only when zoomed/hovered.
-    2 drivers: blended sand-violet fill (~50% toward #B65FD8), slightly enlarged nucleus.
-    3+ drivers ("cancer"): violet-magenta #B65FD8, lumpy irregular outline, large misshapen nucleus (the art
-    library's cancer-cell silhouette at small scale).
-  - New-mutation mark: whenever a division produces a mutation, a small pale dot swells on the daughter and fades
-    over ~400 ms — a soft pulse, never a flash. Passenger = small neutral spark; driver = a larger spark. Drivers
-    are never named by gene, in story mode or free play: they are the 1st, 2nd and 3rd driver.
-  - Tapping/hovering a cell opens a small card: "This cell carries N mutations: D drivers and P passengers.
-    Its family: X cells." The cell's whole clone is outlined.
+  FAMILY TREE. Trunk down on desktop, left to right on tablets and phones. It starts at "Original cell"; each driver
+  is a black diamond on a line and founds a node, a small cell whose area follows its clone's size. Other driver
+  clones hang from a side comb, the extinct ones as empty rings, with the count beside them ("6 of 8 died out"). From
+  step 5 the line from the original cell to the cancer's founder is a thick plum limb labeled "Trunk". From step 6
+  passengers are ticks along the limbs (key: "driver", "passengers") and the cancer's subclones are branches, at most
+  three, lettered A, B, C, each with a small turn of hue and a pattern of its own (hatched, dotted, barred) that its
+  cells in the block carry too. A branch is drawn once it holds 5% of the cancer, may grow from another branch, and
+  stays until it is in every cancer cell, when it joins the trunk. In free play the drivers the trunk gains this way are named ("4th, 5th drivers"), a driver shared by all the top branches is marked once before they part, and the count of driver clones in this tree ("80 driver clones in this tree, 75 died out") includes every driver marked on it; the run's other clones, most of which arise and die inside the cancer, are neither drawn nor counted. ch11-personal-vaccine uses the same tree.
+  - The trunk and the branches are buttons. The trunk turns every cancer cell the same full plum; a branch keeps its
+    own cells dark and fades the rest. The readout gives its mutations and its share of the cancer cells.
 
-  MODEL (agent-based Moran-style competition on the grid; one "tick" ≈ one round of cell turnover; suggested
-  parameters, tune to the targets below; provide a dev-only tuning panel behind a URL flag).
-  - Homeostasis: each tick, ~2% of epithelial cells attempt to divide. A dividing cell places its daughter into a
-    randomly chosen neighboring epithelial site, replacing (killing) the occupant — the tissue stays full, as a real
-    lining does. Division rate per tick = base x a factor set by d, the number of drivers: x1.2 with one driver,
-    x1.8 with two, x2.6 with three; base ≈ 0.02 (exaggerated for visibility, and said so in the scientific note;
-    tuned so that a first-driver clone usually grows into a patch rather than sweeping the whole sheet).
-  - Mutation: each division gives the daughter Poisson(3) new passenger mutations (counted, not individually drawn)
-    and, with a small probability μd, one new driver. Set μd from the timescale rather than as a fixed number: with
-    "normal repair", a new driver should appear somewhere in the sheet roughly once every 3–6 "years"; "faulty repair"
-    multiplies both passenger and driver rates by 10.
-    In story mode, drivers are placed by script at the moments described in the steps (see below), always into a
-    random cell of the right lineage, so the story is reproducible but still looks random.
-  - Invasion: only cells with 3+ drivers may place daughters into stroma sites below the boundary layer (they can
-    also invade empty or fibroblast sites, pushing scenery aside). Cells with fewer drivers never cross the line.
-  - Each mutation has an id; each cell stores the ids it inherited. A clone = cells sharing the same most recent
-    driver.
-  - Use a seeded RNG ("Replay" reproduces a run). Pause the loop when off-screen or the tab is hidden.
+  READOUTS. The clock ("Year 62") at the top left; the stamps "Illustrative" and "Time compressed" at the top right.
+  "Cells with a driver" is a word over a meter filled to the share it names, marked "in this model, not measured":
+  none, hardly any, about one in twenty, one in ten, one in seven, one in six, a fifth (18.5–22%), a
+  quarter (22–29%), a third, two in five, half, most, all. The measured range stands apart under it with its source:
+  "Measured in another lining (normal eyelid skin): 18–32%", Martincorena et al., Science 2015. Free play adds a tally,
+  "Cancer by year 80", a square per run for normal and for faulty repair, "in this model, not a lifetime risk".
 
-  FAMILY TREE PANEL. A left-to-right tree: the root (left) is "the original cell". Each node is a clone founded by a
-  driver mutation and is named by the driver's order ("1st driver"), never by gene; the edge's length grows with the
-  number of passengers that accumulated on it (passengers shown as small tick marks along the edge, at most ~12
-  ticks per edge, then a "+N"). Node circle area ∝ current clone size; color = the cell color for that driver count.
-  Extinct clones stay in the tree as hollow gray circles (history matters — most driver clones die out by chance).
-  Within the cancer, sub-clones defined by new passengers + any further driver form BRANCHES: once the cancer clone
-  exceeds ~150 cells, the simulation starts tracking new passenger mutations that arise in cancer cells; the
-  descendants of a cell carrying a tracked mutation form a "branch" (lettered A, B, C; at most three), drawn as a new edge off the
-  cancer node only once it exceeds ~5% of the cancer — as in real sequencing, tiny branches are invisible. Branches
-  may nest (a branch within a branch). They are colored by small hue shifts of violet plus a distinct hatch/dot
-  pattern so they are distinguishable without color.
-  - TRUNK HIGHLIGHT: the path from the root to the founding cancer cell is drawn thicker and labeled "trunk".
-  - Tapping the trunk lights up (outline glow) every cancer cell in the tissue; tapping a branch lights up only that
-    branch's cells. This is the key interaction of step 6.
+  LAYOUT. Desktop: block at the left, tree in the middle, readouts at the right. Tablet: block on top, tree and
+  readouts side by side under it. Phone: block, tree, readouts, one under another.
 
-COUNTERS STRIP. Time lives in the clock HUD ("Year 48 · time compressed"), mapped so that the story-mode cancer
-  appears at ~40–60 "years". Beside it, one model readout for the eyelid callback — and because it is a teaching
-  model, not data, it is given in words, not a percentage (§4 rule 19): "Cells carrying a driver: about a quarter",
-  stepping through "hardly any / about one in ten / about a fifth / about a quarter / about a third", each word's
-  band bracketing its fraction (a fifth: 13–21%; a quarter: 21–30%). The measured range sits next to
-  it as the real number (§4 rule 18): "measured in normal eyelid skin: 18–32% of cells". Average mutations per cell
-  and drivers in the largest family belong in the tapped-cell card instead.
+  CONTROLS. Stepper for the story; at step 7, Play / Pause, speed 1× / 4× / 16×, "Same run again", "New run", and DNA
+  repair "Normal" / "Faulty (10× mutations)". Hover, tap or keyboard names cells, tree nodes and the block's parts; a
+  cell's card gives its drivers, its passengers and the size of its clone.
 
-  CONTROLS. Stepper (Back / Next, step dots) for story mode; after step 7, free play unlocks: Play/Pause; Speed 1x /
-  4x / 16x; Reset (new seed); Replay; segmented control "DNA repair: normal | faulty (10x mutations)".
+  MODEL (agent-based Moran-style competition on the grid; 40 ticks a year).
+  - Turnover: a dividing cell puts its daughter into a random neighboring site of the sheet, replacing the occupant,
+    so the tissue stays full. About 2% of cells divide per tick, times 1.2 with one driver, 1.8 with two, 2.6 with
+    three (exaggerated so that change shows within seconds).
+  - Mutation: each division gives the daughter Poisson(3) passengers and, rarely, a driver: one somewhere in the
+    sheet about every 4 to 6 years with normal repair. Faulty repair multiplies both rates by 10.
+  - Invasion: only cells with three or more drivers may place daughters below the membrane.
+  - One seed and grid always give the same run; Back, dot jumps and reduced motion land in the same states.
+  - Targets: with normal repair a run of 80 years makes a cancer in about 1 run in 4, with faulty repair in every run;
+    most single-driver clones stay small or die out.
 
-  STORY MODE (each step plays a short scripted stretch, then holds; captions below are verbatim):
-  1. Healthy tissue turns over at a steady rate. Sparks of passengers appear constantly; nothing changes visibly.
-     Tree: a single root with a lengthening edge of ticks.
-  2. Script a first driver (unnamed: the 1st driver) into one cell near the center. Its family slowly enlarges into
-     a patch. Tissue still looks normal (cells keep their shape; thin violet rims only).
-  3. Script more first-driver clones elsewhere; run until at least one of them goes extinct by chance (show it
-     turning hollow gray in the tree) while the first-driver patch persists. The driver readout climbs into the
-     measured eyelid range shown beside it (about a fifth to a quarter) by the time this caption appears.
-  4. Script a second driver inside the first-driver patch. A faster-growing sub-patch forms and bulges (cells there
-     drawn narrower and crowded: a small, benign bulge, not called a polyp, since in the colon the first driver alone
-     can start one). Tree: a new node branching off the first-driver node.
-  5. Script a third driver inside the second-driver patch. Its cells become violet cancer cells and begin pushing
-     through the basement membrane into the stroma (animate the line breaking where they cross). Tree: cancer node,
-     trunk highlighted.
-  6. Run on until two or three branches (A–C) exist within the cancer. Prompt the reader to tap the trunk, then a
-     branch.
-  7. Hand over to free play.
+  STORY (year at the end of each step).
+  1. Year 18: normal turnover; the tree is the original cell alone.
+  2. Year 36: the first driver, which arose in year 26 (hits take 20–30 years), has made a small patch, still one
+     cell thick.
+  3. Year 47: that clone covers about a fifth of the sheet, another small clone survives, and 6 of 8 driver clones have
+     died out (5 of 7 on phones); one last cell is shown being shed. The meter reads "About a fifth" ("About a quarter"
+     on phones), inside the measured range.
+  4. Year 53: the second driver's cells crowd into a bulge; the membrane holds.
+  5. Year 59: the third driver's cells have broken the membrane and fill a tongue of tissue beneath it.
+  6. Year 62: the cancer has three branches. The prompt "Tap the trunk, then a branch" stands with the readouts.
+  7. Free play from year 0.
+  Steps 1–5 are about the tissue, so ticks and branches wait for step 6.
 
-  TUNING TARGETS (more important than exact numbers):
-  - In free play with normal repair, at 16x speed, a run of "80 years" produces a cancer in only a minority of runs
-    (roughly 1 in 4), so readers see that cancer needs several unlucky hits in one lineage. With faulty repair,
-    most runs produce a cancer, and sooner.
-  - Most single-driver clones remain small or die out; a few take over patches of tens to hundreds of cells.
-  - At the end of step 3 the driver readout sits in its "about a fifth" or "about a quarter" band (internally 18–30%
-    of cells), within the range measured in normal eyelid skin (Martincorena et al. 2015: 18–32% of cells).
-  - PROGRESSIVE DISCLOSURE: steps 1–5 are about the tissue, and the tree panel shows only one node per driver clone
-    (no passenger tick marks, no branches). Passenger ticks and the trunk/branch view appear only at step 6, when the
-    caption asks for them.
-
-  SCIENTIFIC CARE (what the builder must not get wrong).
-  - Mutations are random and appear in normal and cancer cells alike; a driver is not "chosen" because the cell
-    needs it. Selection shows up only as different division rates.
-  - No single mutation turns a cell into cancer; the violet cancer look appears only at 3+ drivers. (Real cancers
-    need roughly two to eight; three is a simplification, mentioned in the caption.)
-  - Benign growth (2 drivers) never crosses the boundary layer; crossing it is what makes a growth malignant.
-  - Passengers vastly outnumber drivers; the tree must make that visible (many ticks, few named nodes).
-  - Time is compressed and illustrative; selective advantages are exaggerated so change is visible within seconds.
-  - Do not draw immune cells in this figure (immunity enters in Chapter 7's simulation).
-  - Reduced motion: no sparks or bulging animation; advance the simulation in larger jumps (redraw ~4 times per
-    second) and let each story step jump to its end state.
+  SCIENTIFIC CARE.
+  - Mutations are random and appear in normal and cancer cells alike; a driver does not come because the cell needs
+    it. Selection shows only as different division rates.
+  - No single mutation makes a cancer. Three drivers are a simplification (real cancers need two to eight), said in
+    the step text.
+  - Growth with two drivers never crosses the membrane; crossing it is what makes a growth malignant.
+  - Passengers vastly outnumber drivers: many ticks, few diamonds.
+  - No immune cells here (immunity enters in Chapter 7's simulation).
 steps:
   1. A healthy epithelium renews itself constantly: cells divide just fast enough to replace those that are lost. Every division leaves a few copying errors, and almost all are passengers that change nothing. The block shows the sheet from above and, at its cut edge, from the side.
-  2. By chance, one cell picks up a driver mutation. Its descendants divide a little more often than their neighbors, or are lost less often, so its clone slowly takes over a patch. The tissue still looks normal.
+  2. By chance, one cell picks up a driver mutation. Its descendants divide a little more often than their neighbors, or are lost less often, so its clone slowly takes over a patch. The tissue still looks normal; the plum nuclei are this figure's mark for a driver.
   3. Most driver clones die out by chance while still small; a few grow into patches. Still, in an older body, normal-looking tissue becomes a patchwork of mutant clones, like the eyelid skin.
   4. A second driver arises inside the enlarged clone. The new subclone grows faster still and forms a small, benign bulge. (In the colon, the first driver alone can start a polyp; this model is generic.)
   5. A third driver arises in the same lineage. Its cells now cross the boundary layer, the basement membrane, into the tissue beneath, and a growth that invades is a cancer. (Real cancers usually need between two and eight drivers.)
   6. The cancer keeps mutating as it grows, so its family tree branches. Tap the trunk: its mutations are in every cancer cell. Tap a branch: its mutations are in only some.
   7. Run it yourself: with normal DNA repair, most runs never produce a cancer, because several rare drivers must arise in the same lineage. Switch repair to faulty and the simulation's mutation rate rises tenfold, so most runs end in cancer, and sooner.
-alt: A simulation of a sheet of tissue in which cells divide and occasionally pick up random mutations. Most mutations are harmless passengers; rare driver mutations let a clone grow slightly faster and take over a patch. After three drivers accumulate in one lineage, its cells become cancerous and push through the boundary layer (the basement membrane) beneath the tissue. A family tree beside the tissue shows the trunk mutations shared by every cancer cell and later branches found in only some of them.
+alt: A simulation of a block of lining tissue, seen from above and, at its cut edge, from the side, in which cells divide and pick up random mutations. Most of these are harmless passengers and change nothing visible; the rare cells that gain a driver mutation have plum nuclei and divide slightly faster. Most of their clones still die out, but one spreads into a patch, a second driver crowds its cells into a bulge, and after a third they become rounded cancer cells that break through the basement membrane into the tissue beneath. A family tree next to the block shows a trunk, whose mutations are in every cancer cell, and three lettered branches, each found in only some of them. A meter gives the share of cells that carry a driver in the model; for comparison, a second bar shows the range measured in normal eyelid skin, 18–32%.
 :::
 
 ## The hallmarks of cancer
@@ -252,9 +197,9 @@ Any molecule that lets the immune system tell a tumor cell from a healthy one is
 
 **Neoantigens.** {{neoantigen|Neoantigens}} are mutated peptides displayed on class I: sequences this body has never shown before ([Chapter 4](04-presentation.html)). They exist only in the tumor, so T cells were never made tolerant of them, but most are unique to one patient. A few recurring mutations, such as the KRAS change G12D, are shared by many patients, though they are targets only in those whose {{hla|HLA}} molecules, the human MHC molecules, can display them.
 
-**Viral antigens.** Some cancers are driven by viruses, and their cells keep making viral proteins. In cervical cancer and many throat cancers, two papillomavirus proteins, E6 and E7, inactivate tumor suppressors, including p53.[^11] The cancer depends on them, so it cannot easily stop making them, and they are entirely foreign: among the most attractive tumor targets known. Such cancers still arise in people with working immune systems; [Chapter 7](07-escape.html) explains how. Epstein–Barr virus drives some lymphomas and nasopharyngeal cancers (of the upper throat behind the nose) in a similar way,[^6] but those tumors express only one or two viral proteins, and those few are poorly recognized by T cells.[^18]
+**Viral antigens.** Some cancers are driven by viruses, and their cells keep making viral proteins. In cervical cancer and many throat cancers, two papillomavirus proteins, E6 and E7, inactivate tumor suppressors, including p53.[^11] The cancer depends on them, so it cannot easily stop making them, and they are entirely foreign: among the most attractive tumor targets known. Such cancers still arise in people with working immune systems; [Chapter 7](07-escape.html) explains how. Epstein–Barr virus drives some lymphomas and nasopharyngeal cancers (of the upper throat behind the nose) in a similar way,[^6] but when the immune system is intact, those tumors usually express only one to three of the virus's proteins, which T cells recognize weakly.[^18][^33] Lymphomas that arise when immunity is suppressed, as after a transplant, usually express many more,[^33] and infusions of T cells that recognize the virus have cleared them (Chapter 7).
 
-**Cancer-testis antigens.** More than two hundred genes, including those for NY-ESO-1 and MAGE-A4, are expressed almost nowhere in a healthy adult except in developing sperm cells in the testis, which carry no MHC class I, so T cells never encounter these proteins and are not tolerant of them.[^19] Many cancers reactivate these genes, and peptides from the proteins appear on class I. Because they are shared between patients, such {{cancer-testis-antigen|cancer-testis antigens}} are attractive targets for engineered T cells, which are given a chosen receptor, though engineered receptors aimed at these antigens have recognized similar proteins in healthy organs, with fatal results in early trials ([Chapter 10](10-cell-therapy.html)).
+**Cancer-testis antigens.** More than two hundred genes, including those for NY-ESO-1 and MAGE-A4, are expressed almost nowhere in a healthy adult except in developing sperm cells in the testis. Those cells carry no MHC class I, so killer T cells cannot recognize them, and because the proteins are scarce elsewhere, T cells tend to be less tolerant of them than of other self proteins.[^19] Many cancers reactivate these genes, and peptides from the proteins appear on class I. Because they are shared between patients, such {{cancer-testis-antigen|cancer-testis antigens}} are attractive targets for engineered T cells, which are given a chosen receptor, though engineered receptors aimed at these antigens have recognized similar proteins in healthy organs, with fatal results in early trials ([Chapter 10](10-cell-therapy.html)).
 
 **Tumor-associated antigens.** {{tumor-associated-antigen|Tumor-associated antigens}} are ordinary self proteins a tumor makes in excess, like HER2 in some breast cancers, or inherits from its tissue of origin, like melanoma's pigment-making proteins (gp100, MART-1).[^17] They are shared and easy to find, but healthy cells carry them too, so tolerance has deleted or restrained the T cells that might attack them, and an attack risks damaging healthy tissue.
 
@@ -266,84 +211,62 @@ goal: After using this, the reader can name the kinds of tumor antigen, and unde
 kind: explorer
 stage: focus
 spec: |
-  PURPOSE. One idea, one picture: every tumor antigen is a compromise. The reader reveals five example antigens on a
+  PURPOSE. One idea, one picture: every tumor antigen is a compromise. The reader places five example antigens on a
   two-axis map and reads, for each, where it is found in healthy tissue and what the catch is.
 
-  SHARED PLATFORM (figure audit §2 G, §4). Built in the same task as ch11-personal-vaccine, and the two must share
-  their chip, card and axis styling. Light stage, `chart.js` scales for the two axes, `ctx.ui.stepper` for the
-  guided captions (no hand-rolled stepper), and the foundation `infoCard` for the detail card on every breakpoint
-  (no bottom sheet). Stage tag: "Illustrative" (positions are qualitative). Surface-antigen glyphs follow §4 rule 4:
-  HER2 is a diamond on a stalk; peptide-derived targets are beads, never on stalks.
+  LAYOUT. Desktop: the map at the left; at the right the marker-size key and, under it, a framed panel that shows the
+  chosen target on cells. Tablet and phone: panel below the map, the key above it on tablets, between them on phones. The
+  state's finding stands at the top left as a
+  headline, the stamp "Illustrative" at the top right, and the note "Positions are approximate and vary by tumor and
+  patient." at the foot.
 
-  LAYOUT (desktop ~820 x 520, light stage = paper/surface background, ink lines). Left ~60%: the TARGET MAP (SVG).
-  Right ~40%: the DETAIL CARD. MOBILE (< 700 px): map on top (square, full width, max 360 px), chips in a wrapped row
-  below it, card below that. No horizontal page scroll.
+  MAP. A square plot with plain-language axes and no numbers.
+  - x axis: "Where else is it found?", from "Also on healthy cells" (a cancer cell and a healthy cell) to "Only on
+    cancer cells" (a cancer cell alone).
+  - y axis: "How many patients share it?", from "One patient" to "Many patients".
+  - The upper right quarter is washed in gold, deeper toward its corner, and labeled "Ideal targets" with a star. In
+    step 1 a dashed circle with a question mark stands in it: "Any large marker here?"
+  - Marker size is the third axis, how many cancers carry a target of that kind: large, "Most cancers carry this
+    kind"; small, "Only some cancers". It keeps the gold quarter from looking like a solved problem.
+  - A marker is a round window on its target. Peptide targets lie in the groove of an HLA molecule, seen from above;
+    HER2, a surface receptor, stands on a cell's edge. Positions are (x, y) in 0–1 from the lower left corner.
+      Personal neoantigen (Neoantigen): a grey peptide with one red bead. Large. (0.94, 0.12)
+      KRAS G12D (Shared neoantigen): a grey peptide with a red triangle, since the change is an anchor. Small.
+        (0.92, 0.41), below the gold quarter.
+      HPV E6/E7 (Viral antigen): a peptide red all through. Small. (0.88, 0.80)
+      NY-ESO-1, MAGE-A4 (Cancer-testis antigen): a peptide plum all through. Small. (0.74, 0.67)
+      HER2 (Tumor-associated antigen): a lilac receptor on a short stalk. Large. (0.26, 0.82)
+  - The chosen marker has a blue ring; on desktop a blue line ties it to the panel, except HER2's, whose line would
+    cross the gold quarter.
 
-  TARGET MAP. A square plot with plain-language axes and no numeric ticks.
-  - x axis (bottom): "Where else is it found?" from "Also on healthy cells" (left) to "Only on cancer cells" (right).
-  - y axis (left): "How many patients share it?" from "One patient" (bottom) to "Many patients" (top).
-  - The top-right corner carries a faint gold wash labeled "Ideal targets" with a small star. A small note under the
-    map reads: "Positions are approximate and vary by tumor and patient."
-  - Five chips (rounded pills, each with a glyph, the example name, and the kind in small caps beneath it):
-      "Personal neoantigen — NEOANTIGEN": hot-pink #FF3D7F bead with a tiny notch. Position (0.92, 0.10).
-      "KRAS G12D — SHARED NEOANTIGEN": same bead with a small "x many" mark. Position (0.90, 0.55).
-      "HPV E6/E7 — VIRAL ANTIGEN": red-coral #FF4D5E icosahedron. Position (0.95, 0.80).
-      "NY-ESO-1, MAGE-A4 — CANCER-TESTIS ANTIGEN": small violet crescent. Position (0.78, 0.70).
-      "HER2 — TUMOR-ASSOCIATED ANTIGEN": sand #E9C9A1 bead with a "+". Position (0.30, 0.78).
-    Positions are (x, y) in 0–1 from the bottom-left corner. Each placed chip keeps a soft halo ellipse showing its
-    plausible range (widest for the personal neoantigen in y, 0.05–0.25).
-  - A third dimension, "how many cancers carry it", is shown as chip SIZE, with a legend: large = most cancers carry
-    something of this kind (the two neoantigen chips, HER2), small = only some cancers (viral, cancer-testis). This
-    is what stops the top-right corner from looking like a solved problem.
-  - DEFAULT INTERACTION is tap-to-reveal: chips start in a tray above (desktop) or below (mobile) the map; tapping
-    one glides it (400 ms) to its place and opens its card. A link "Let me guess first" switches to drag mode, in
-    which the reader drops a chip and it then glides to its correct spot, with a one-line note if the drop was more
-    than a quarter of the plot away. Keyboard: chips are buttons; Enter places the focused chip and opens its card.
-    A "Show all" link places the rest.
+  PANEL, by state.
+  - No target chosen: "The specificity test". A cancer cell carries the target (red) on some of its MHC class I
+    molecules; a healthy cell carries none and is spared.
+  - Neoantigens: the KRAS G12D peptide on two HLA grooves. In the matching one its triangle and square anchors sit in
+    pockets of their shapes; in the mismatched one the peptide lies askew, because the triangle overhangs a round
+    pocket. For the personal neoantigen, one patient's tumor cell carries it and a healthy cell does not (in step 2 a
+    small pair under the grooves on desktop, a sentence on tablets and phones).
+  - Viral and cancer-testis: one cancer cell of five carries the target, four lack it; two round lenses show the red
+    viral and the plum cancer-testis peptide, each on MHC class I.
+  - HER2: crowded all round a cancer cell, two on a healthy cell ("low HER2 (lung, heart)").
 
-  DETAIL CARD (verbatim text; four short fields): "What it is", "Found in healthy tissue", "The catch", "Used by"
-  (with chapter links; keep the status words exactly as given).
-  - Personal neoantigen — What it is: A fragment of a mutated protein, unique to this patient's tumor. Found in
-    healthy tissue: Nowhere — the mutation exists only in the tumor. The catch: Different in almost every patient,
-    and most typos never reach the shop window. Used by: Personalized vaccines — one met its main goal in a phase 3
-    melanoma trial in 2026 (company-reported), and none is approved yet (Chapter 11); also much of the T-cell attack
-    that checkpoint inhibitors unleash (approved, Chapter 8).
-  - KRAS G12D — What it is: A mutation that recurs at the same spot in many cancers: roughly 45% of pancreatic and
-    13% of colorectal cancers. Found in healthy tissue: Nowhere. The catch: Each person's HLA molecules decide
-    whether the mutant fragment is displayed at all. The best-documented type, HLA-C*08:02, is carried by roughly 8% of white and 11% of Black Americans, and
-    HLA-A*11:01 can display an overlapping fragment that carries the same mutation; many people's types display it
-    poorly or not at all. Used by: T-cell
-    therapies (in trials, this chapter) and vaccines (in trials, Chapter 11).
-  - HPV E6/E7 — What it is: Proteins of a virus that drives the cancer. Found in healthy tissue: Only in infected
-    cells — never in healthy, uninfected tissue. The catch: Only virus-driven cancers have them, a minority of all
-    cancers, and the tumors make them in small amounts. Used by: Therapeutic vaccines aimed at E6/E7 (in trials,
-    Chapter 11); engineered T cells aimed at them are also in trials. Preventive HPV vaccines work differently: they are built from the virus's
-    shell protein and stop the infection in the first place (Chapter 11).
-  - NY-ESO-1, MAGE-A4 — What it is: Proteins made almost nowhere in a healthy adult except in developing sperm cells,
-    switched back on in many cancers. Found in healthy tissue: Sperm cells in the testis, which carry no MHC class I
-    and so never display them; a few of this family also appear at low levels in the brain or placenta. The catch:
-    Present in only some tumors, and often in only some of their cells. Used by: Engineered T cells —
-    afamitresgene autoleucel, which targets MAGE-A4, was approved in 2024 for synovial sarcoma (Chapter 10).
-  - HER2 — What it is: A normal growth-signal receptor that some cancers make in huge excess. Found in healthy
-    tissue: At low levels on many normal tissues — the lining of the lung and gut, and heart muscle, which is why
-    HER2 drugs are watched for effects on the heart (Chapter 9). The catch: Attacking it can harm healthy tissue; in
-    2010 a patient died after engineered T cells aimed at HER2 apparently attacked the low levels of it in her lungs.
-    Used by: Antibody drugs such as trastuzumab (approved, Chapter 9). Melanoma's pigment-making proteins (gp100,
-    MART-1) belong to the same corner of the map: shared between patients, but present on healthy cells too.
-
-  CAPTIONS. A caption area under the stage (aria-live) shows the step captions below, verbatim, with Back / Next
-  buttons. Next places whichever chips the next caption describes, so the captions always match what is on the map.
+  INTERACTION. Five chips under the stage place their targets. A chip or marker opens a card below with four fields:
+  "What it is", "Found in healthy tissue", "The catch", "Used by" (their texts are in the module; vaccine status comes
+  from shared/cycle-data.js). "Show all" places the rest, "Reset" clears the map. "Let me guess first" lets the reader
+  drop a target by dragging, tapping or arrow keys: it then moves to its place, and if the drop was more than a quarter
+  of the plot away an arrow runs there from "Your guess" and the headline says which way it was off. The stepper places
+  the targets each step text describes.
 
   SCIENTIFIC CARE.
-  - Positions are qualitative; the note under the map says so.
-  - Do not imply a neoantigen is automatically visible: the first card says most never reach the window.
-  - Cancer-testis antigens are not perfectly tumor-specific (hence x = 0.78, not 0.95) and are often patchy.
+  - Do not imply that a neoantigen is automatically visible: its card says most never reach the cell surface.
+  - Cancer-testis antigens are not perfectly tumor-specific and are often patchy.
   - Viral antigens are tumor-specific only in the sense that healthy, uninfected cells lack them.
-  - Reduced motion: chips jump to their places without gliding.
+  - HER2 needs no HLA for antibody drugs and CAR-T cells; the peptide targets all do.
+  - Reduced motion: markers jump to their places.
 steps:
   1. Every tumor target is a compromise. The horizontal axis shows how tumor-specific a target is, the vertical axis how many patients share the same target, and marker size how many cancers carry a target of that kind.
   2. Neoantigens sit far to the right, since only the tumor has them, but most are unique to one patient and sit near the bottom. A recurring mutation such as KRAS G12D sits higher, though only some cancers carry it and only matching HLA types can display it.
-  3. Viral and cancer-testis antigens come closest to the ideal corner: foreign, or normally unseen by T cells, and shared by many patients. Their markers are small because only some cancers carry them.
+  3. Viral and cancer-testis antigens come closest to the ideal corner: foreign, or largely unseen by T cells, and shared by many patients. Their markers are small because only some cancers carry them.
   4. Tumor-associated antigens, self proteins such as HER2, are shared and easy to find, but healthy cells carry them too. Tolerance has deleted or restrained the natural T cells that recognize them, and therapies that bypass it still risk damaging healthy tissue.
 data: |
   Sources for the card facts (the chapter's numbered list carries the main ones):
@@ -354,7 +277,7 @@ data: |
   - The 2010 death after HER2-directed engineered T cells, attributed to low ERBB2 on lung epithelial cells: Morgan RA, et al. Mol Ther 2010;18:843–851. doi:10.1038/mt.2010.24
   - Afamitresgene autoleucel (Tecelra), MAGE-A4-directed TCR T cells: FDA accelerated approval, August 2024, and full approval confirmed June 2026 (extended to patients aged 12+), for synovial sarcoma in patients with particular HLA-A*02 types (Chapter 10).
   - HPV E6/E7 disable p53 and RB: zur Hausen H. Nat Rev Cancer 2002;2:342–350. Preventive HPV vaccines are built from the virus's L1 shell protein, not E6/E7 (Chapter 11).
-alt: An interactive map that places five example tumor antigens by how tumor-specific they are and how widely they are shared between patients, with marker size showing how many cancers carry that kind of target. Personal neoantigens are highly specific but unique to each patient; the recurring mutation KRAS G12D is specific and shared, but only some cancers carry it and only some HLA types can display it; viral antigens such as HPV E6/E7 and cancer-testis antigens such as NY-ESO-1 and MAGE-A4 are specific and shared, but only some cancers carry them; self proteins such as HER2 are shared and belong to a common class of targets, but are also found on healthy cells, including lung and heart muscle.
+alt: A map of five example tumor antigens. The further right a marker stands, the more specific its target is to cancer cells; the higher it stands, the more patients share the target; and a large marker means that most cancers carry a target of that kind, a small one that only some do. Personal neoantigens (large) stand far right but at the bottom, unique to one patient, with the recurring mutation KRAS G12D (small) above them; viral antigens such as HPV E6/E7 and cancer-testis antigens such as NY-ESO-1 and MAGE-A4 (both small) stand in the ideal upper right quarter; HER2 (large) stands high, because many patients share it, but on the left, because healthy cells, including some in the lung and heart, carry it too. No large marker stands in the ideal quarter. A panel shows the chosen target on cells, for example the KRAS G12D peptide seated in one HLA groove but not in another, or HER2 crowded on a cancer cell and sparse on a healthy one.
 :::
 
 :::deep-dive Finding tumor antigens
@@ -393,91 +316,70 @@ goal: After using this, the reader understands that a mutation becomes visible t
 kind: stepper
 stage: focus
 spec: |
-  SHARED PLATFORM (figure audit §2 E/F/L, §4). Built in the same task as ch04-peptide-plus-groove — step 4 here is
-  that figure applied to a real patient — and it uses the art library's `mhc1({ peptide })` cups and `mhcGroove`
-  close-up, `tcr` + `recognize()` for recognition, `ctx.ui.stepper` for the guided steps, `unit-grid.js` for the
-  scoreboard, and the foundation `infoCard` for card text. Cups are drawn at ≥14 px wherever their identity matters.
-  Peptide color follows §4 rule 3: self peptides sand, the mutant peptide hot pink with a glow. Nothing flashes
-  (§4 rule 6). Stage tags: "Not to scale".
+  ONE IDEA. Most typos never become targets. The figure follows one real mutation, KRAS G12D, past five hurdles, with a
+  patient switch at hurdle 3 that makes it visible or invisible; afterwards the reader sends five other typos the same
+  way and sees where each one stops.
 
-  ONE IDEA: most typos never reach the shop window. The figure follows one real mutation, KRAS G12D, along the five
-  gates, with a patient switch at gate 3 that makes it visible or invisible; afterwards the reader can send five
-  other typos down the same pipeline and watch where each one stops. Everything else is deliberately left out.
+  LAYOUT. Across the top, a rail with five numbered stations: 1 "Changes the protein?", 2 "Is it made?", 3 "Displayed by
+  this person's HLA?", 4 "Looks new?", 5 "A matching T cell?". A red dot travels along it. The station in play is black;
+  a passed one is green with a check; a failed one is crimson with a bar in front of it and a word under it; the rest
+  are faint. Past all five the rail ends in "Target". On phones only the current station's question is written, under the
+  rail. Below the rail, one scene at a time, large. Stamp: "Not to scale". The background says where a scene is: the
+  nucleus, the cytoplasm, or outside the cell.
 
-  LAYOUT (desktop ~880 x 500, dark stage). Upper ~45%: the PIPELINE, five softly glowing arches left to right,
-  numbered and labeled: 1 "Changes the protein?", 2 "Is it made?", 3 "Displayed by this person's HLA?", 4 "Looks
-  new?", 5 "A matching T cell?". Beyond gate 5, a CD8 killer T cell (electric blue #4C8DFF, round, microvilli fuzz,
-  TCR glyphs on its leading edge) waits beside a stretch of cancer-cell membrane (violet-magenta #B65FD8) carrying
-  MHC class I cups (pale silver #D9DEEA). Lower ~55%: the WORKBENCH, showing one thing at a time, large.
-  MOBILE (< 700 px): the pipeline becomes a vertical stack of five labeled bands; the workbench sits below it; the
-  card strip (part B) wraps below that. No horizontal page scroll; in-SVG labels at 13 px minimum.
+  ONE COLOR. Red marks what the mutation changed: the base, the amino acid, and, in the frameshift, everything after it.
+  The rest of the DNA is sand; proteins and self peptides are grey. In a groove seen from above an anchor is a triangle,
+  a square or a circle and fits only a pocket of its own shape.
 
-  PROGRESSIVE DISCLOSURE. Part B is hidden until the reader finishes part A (or presses "Skip to the other typos").
-  Only the gate currently in play is at full brightness; gates already passed show a small green-cyan #3DDC97 check,
-  gates not yet reached are dim.
+  PART A, KRAS G12D (six steps).
+  1. In the nucleus: the start of the KRAS gene as an opened double helix, codons 1–18 of 188 (1–12 on phones), and
+     codon 12 enlarged, G replaced by A at base 35: "Codon 12: GGT → GAT". Coding sequence (NCBI NM_004985; the same in
+     both transcript variants): ATG ACT GAA TAT AAA CTT GTG GTA GTT GGA GCT GGT GGC GTA GGC AAG AGT GCC.
+  2. In the cytoplasm: the chain leaves a ribosome on its mRNA, residue 12 changed from G to D
+     (MTEYKLVVVGADGVGKSA…), and folds into KRAS, whose switch arm is held open: "locked in its active ('on') state".
+     Hurdle 1 passed.
+  3. KRAS is drawn into the proteasome; peptidases break most of the peptides down; residues 10–18, GADGVGKSA, survive.
+     Hurdle 2 passed.
+  4. Inside the cancer cell: the person's six class I grooves, three from each parent, and the one being tried enlarged
+     from above; over them, the cell surface with its MHC class I molecules. Switch "Patient A" / "Patient B". A: D at
+     position 3 (triangle) and A at position 9 (square) sit in the pockets of HLA-C*08:02, which is carried to the
+     surface. B: the triangle overhangs a round pocket, none of the six grooves holds the peptide, and the surface shows
+     self peptides only. Hurdle 3 passed or failed.
+  5. A killer T cell passes a healthy cell, then stops flat against the cancer cell. A lens shows the contact: the T-cell
+     receptor on the mutant peptide in HLA-C*08:02, beside a self peptide, with a green plus for the activating signal.
+     All five passed. A note says the matching T cell must also exist and be primed. No killing (that is Chapter 5).
+  6. One patient, 2016: lungs with seven metastases, six shrunken and one regrown; a lens on the regrown cell; the three
+     grooves of the chromosome copy it kept, none of which binds, and the three it lost as dashed outlines, HLA-C*08:02
+     among them. The rail fails at hurdle 3. A link leads to Chapter 7. Below, 100 dots for "100 protein-changing
+     mutations in a tumor", two of them red: "about 2 are recognized by the patient's own T cells" (1.6% in 75 patients
+     with digestive-tract cancers, CD8 and CD4 combined; Parkhurst et al. 2019).
 
-  PART A — FOLLOW ONE TYPO (six steps; captions verbatim below).
-  - Step 1 (DNA): a strip of KRAS coding DNA in triplets, 18 codons:
-    ATG ACT GAA TAT AAA CTT GTG GTA GTT GGA GCT GGT GGC GTA GGC AAG AGT GCC
-    (the start of the KRAS coding sequence, NCBI reference NM_004985; the first 18 codons are the same in both KRAS transcript variants). Codon 12, GGT, is highlighted;
-    animate its middle letter G changing to A, giving GAT. Label: "codon 12: GGT → GAT".
-  - Step 2 (protein): the amino-acid chain in one-letter code, residues 1–18:
-    M T E Y K L V V V G A G G V G K S A, with residue 12's G morphing into D in hot pink #FF3D7F, giving
-    M T E Y K L V V V G A D G V G K S A. A small folded-protein glyph labeled "KRAS — jammed 'on'". Gate 1 ✓.
-  - Step 3 (made and cut): the mutant KRAS gene is switched on in every cancer cell and the cancer cannot afford to
-    switch it off, so gate 2 ✓. Copies enter a silver-gray proteasome barrel; many short fragments emerge and most
-    fade (as in Chapter 4); one survives, drawn as nine beads: G A D G V G K S A, the D bead hot pink, with a small
-    ruler "9 amino acids". Underline residues 10–18 of the protein (and codons 10–18 of the DNA strip, kept visible
-    as a thin reference line) so the fragment is traceable back to the letters.
-  - Step 4 (display): the workbench shows this patient's six MHC class I cups — unlabeled, differing only in the
-    shape of their grooves, because the names mean nothing to the reader. A two-option switch: "Patient A" (default)
-    | "Patient B". With Patient A the fragment is tried in cup after cup and clicks into the sixth, which then gets
-    the only allele label on screen: "HLA-C*08:02". Gate 3 ✓, and the loaded cup travels to the cancer-cell membrane. With
-    Patient B the fragment slides out of all six cups and fades; gate 3 shows a crimson #E5484D "⊣" bar icon with
-    "not displayed", and the gates beyond dim.
-  - Step 5 (looks new, and a matching T cell): Patient A only. Side by side at the membrane: a healthy sand-colored
-    cell displaying the normal fragment G A G G V G K S A, and the cancer cell displaying G A D G V G K S A. The T
-    cell drifts past the healthy cell with no badge, stops at the cancer cell, and recognition is drawn the shared
-    way: a recognition ring in the T cell's blue with a white core, plus a green-cyan "+" disc at the contact
-    (§4 rule 5). No killing (that is Chapter 5), and no flash.
-  - Step 6 (what happened next): a small case card over the workbench — a lung outline with seven violet dots that
-    shrink after "T cells infused", then one dot regrowing, with a callout showing that cell's cups missing the
-    labeled one: "this tumor lost the chromosome carrying HLA-C*08:02". Link: "How tumors hide → Chapter 7".
-
-  PART B — THE OTHER TYPOS. A strip of five cards. Selecting one sends its token down the same pipeline; it stops at
-  the first gate it fails, which shows the crimson "⊣", and the caption area shows that card's sentence (verbatim):
-  - "A silent typo" → gate 1: "The DNA letter changed, but the new codon still means the same amino acid. The protein
-    is untouched."
-  - "A typo in a gene this cell never uses" → gate 2: "The gene is switched off in this kind of cell, so the mutant
-    protein is never made."
-  - "A typo nobody can hold" → gate 3: "The mutant protein is made and chopped up, but none of the fragments fits any
-    of this person's six grooves."
-  - "A typo hidden in the groove" → gate 4: "The fragment is displayed, but the changed amino acid points down into
-    the groove. From above it looks just like the normal fragment, which T cells learned long ago to ignore."
-  - "A frameshift" → passes all five gates, with a flourish: the workbench shows the protein chain continuing past
-    the mutation as a long run of hot-pink beads, several of which fit grooves. "A missing letter shifts the reading
-    frame, so every amino acid after it is new — many new fragments, and a much better chance that one is seen.
-    (Often the cell spots the broken recipe and shreds the message before any protein is made, so this is the best
-    bet, not a sure thing.)"
-
-  THE SCOREBOARD (a `unitGrid`, never a funnel with per-stage numbers — §4 rule 18). Under the card strip, 100 small beads labeled
-  "100 protein-changing mutations in a tumor". Two of them glow, labeled "about 2 are recognized by the patient's own
-  T cells". Source line beneath, small: "Measured in 75 patients with digestive-tract cancers: 1.6% of
-  protein-changing mutations were recognized (Parkhurst et al. 2019)." The losses at each gate are described in
-  words in the caption, not drawn as numbers, because only the final share is measured.
+  PART B, THE OTHER TYPOS. Shown after step 6 or on "Skip to the other typos". Five chips; each sends its typo along the
+  rail and opens a card with the reason (text in the module).
+  - "A silent typo" stops at 1: codon 13, GGC → GGT, still means glycine.
+  - "A typo in a gene this cell never uses" stops at 2: the gene in its nucleus, and dashed empty places for the mRNA and
+    the protein.
+  - "A typo no groove binds" stops at 3: another mutant peptide, askew on one of Patient A's grooves.
+  - "A typo hidden in the groove" stops at 4: normal and mutant peptide look identical from above; cut from the side, the
+    changed amino acid points down into a pocket.
+  - "A frameshift" passes all five: one base deleted, 16 new amino acids in red up to an early stop, and three of the new
+    peptides in grooves. "Example, not guaranteed."
+  Where the 100 dots are not on the stage, a line under the chips gives the same figure.
 
   SCIENTIFIC CARE.
-  - Patients A and B are hypothetical, and only HLA-C*08:02 is labeled. Do not give Patient B any of HLA-A*02,
-    A*03 or A*11: peptides spanning codon-12 mutant KRAS have published reports of binding all three (HLA-A*11:01
-    displays the longer, ten-amino-acid version), so a reader could rightly object. The caption says "none of their
-    six grooves holds this fragment well enough to display it", not that no HLA type anywhere could.
-  - Peptides are 8–10 amino acids and are drawn as short strings of beads, never as folded proteins.
-  - HLA type, not the mutation alone, decides display: never show the mutant fragment in one of Patient B's cups.
-  - The healthy cell's normal fragment is there to make the contrast; T cells tolerant to it ignore it.
-  - Gate 4's "hidden in the groove" is the common case, not a rule: a mutation can also create an anchor and so make
-    a fragment displayable that never was before (the deep-dive text covers this). Do not state it as a rule on screen.
-  - CD4 T cells and MHC class II also see neoantigens; this figure shows only the class I route, by choice.
-  - Reduced motion: tokens jump from gate to gate; no bead animation.
+  - The losses at each hurdle are given in words, never as numbers: only the final share is measured.
+  - Patients A and B are hypothetical, and only HLA-C*08:02 is labeled. Do not give Patient B any of HLA-A*02, A*03 or
+    A*11: peptides spanning codon-12 mutant KRAS have published reports of binding all three (HLA-A*11:01 displays the
+    longer, ten-amino-acid version). The step text says none of their grooves binds this peptide well enough to display
+    it, not that no HLA type anywhere could.
+  - Never show the mutant peptide displayed by Patient B: HLA type, not the mutation alone, decides display.
+  - Peptides are 8–10 amino acids, drawn as short strings of beads, never as folded proteins.
+  - G12D is itself an anchor and points down. It still looks new because the normal peptide barely binds HLA-C*08:02, so
+    T cells are not tolerant of it; the healthy cell's card says so. "Hidden in the groove" is therefore the common case,
+    not a rule, and its scene says that a new anchor can create a target.
+  - CD4 T cells and MHC class II also see neoantigens; the figure shows only the class I route, and the source line under
+    the 100 dots says the count includes both.
+  - Reduced motion: scenes change without movement.
 steps:
   1. In this tumor, one base of the KRAS gene has changed: its twelfth codon reads GAT instead of GGT.
   2. The cell's ribosomes read the changed codon and put aspartic acid (D) where glycine (G) belongs. The protein is locked in its active ("on") state and drives the cancer, so the cancer keeps making it.
@@ -485,7 +387,7 @@ steps:
   4. Whether it is displayed depends on the patient's HLA molecules. Each person has up to six class I types; one of Patient A's, HLA-C*08:02, binds this peptide tightly and carries it to the surface. Switch to Patient B: none of their peptide-binding grooves binds this peptide well enough to display it, and the mutation stays invisible.
   5. In Patient A, a passing T cell ignores the normal self peptides on healthy cells and stops at the mutant peptide, which is now a target.
   6. In 2016, T cells like these shrank all seven lung metastases of a woman with colorectal cancer. One grew back, its cells missing the chromosome copy that carries HLA-C*08:02, so the peptide could no longer pass hurdle 3. Now send the other typos through the five hurdles and see where each one stops.
-alt: A step-by-step view of one mutation, KRAS G12D, from a changed DNA base to a changed protein, a peptide nine amino acids long, display on an HLA molecule and recognition by a T cell. A switch shows that the peptide is displayed in a patient who carries HLA-C*08:02 but not in a patient whose grooves cannot bind it. The reader can then send other typos down the same five gates — changing the protein, being made, being displayed, looking new, and meeting a matching T cell — and see where each one stops. A scoreboard shows that of 100 protein-changing mutations, about two are recognized by the patient's own T cells.
+alt: One mutation, KRAS G12D, is followed past five numbered hurdles: changing the protein, being made, being displayed by the person's HLA, looking new, and meeting a matching T cell. One changed DNA base puts aspartic acid into the KRAS protein, the proteasome cuts out a nine-amino-acid peptide that carries it, and in Patient A the peptide fits the groove of HLA-C*08:02 and is recognized by a T cell at the cell surface; none of Patient B's grooves holds it, so there it stops at the third hurdle. The last step shows a real patient's seven lung metastases, which all shrank before one grew back without that HLA molecule, and 100 dots for the protein-changing mutations in a tumor, about two of them recognized by the patient's own T cells. The reader can then send five other typos along the same path: four stop at a hurdle, and a frameshift passes all five.
 :::
 
 :::deep-dive Why most mutations stay invisible
@@ -512,101 +414,59 @@ Across 27 cancer types, a cancer's typical mutation count explained roughly half
 
 :::figure ch06-tmb
 title: How many mutations?
-goal: After using this, the reader understands that the number of mutations varies more than a thousandfold between and within cancer types; that sunlight and tobacco drive the highest counts while childhood cancers have the lowest; and that broken mismatch repair multiplies the count roughly tenfold — while knowing these are counts of mutations, not of visible neoantigens.
+goal: After using this, the reader understands that the number of mutations varies more than a thousandfold between and within cancer types; that sunlight and tobacco drive the highest counts while childhood cancers have the lowest; and that broken mismatch repair multiplies the count about elevenfold (colorectal and endometrial cancers) — while knowing these are counts of mutations, not of visible neoantigens.
 kind: chart
 stage: focus
 caption: Adult cancers: 32 of the 33 studies in The Cancer Genome Atlas (TCGA) PanCancer Atlas (about 10,000 tumors, whole-exome sequencing), via cBioPortal; its skin-melanoma samples are mostly metastases, which carry more mutations than primary tumors. Cancers of children and young adults: Gröbner et al., Nature 2018 (961 tumors of 24 types; the 795 primary tumors with mutation calls in cBioPortal). Counts depend on method: the published median for this younger cohort is 0.13 mutations per megabase against 1.8 for TCGA adults, and clinical tests report different absolute numbers again.
 spec: |
-  FOCUS CHART STYLE (FIGURE-AUDIT §4, Charts): drawn on the cream plate with `chart.js` in its plate style. Where
-  the notes below differ, the style rules win: the finding stands top left and changes with each state, with the
-  unit and a short key of mark shapes under it; the rows each step is about take the first series ink and the rest
-  the context ink; every row carries its name and its median value at every width; each comparison (about
-  150-fold, about 37-fold, about 11-fold) is a bracket between two medians, so a ratio is a length on the log axis;
-  one row is always read out in the plate (the step's own row until the reader hovers over, taps or keys to
-  another), in the right column beside its row on wide stages and under the plot on narrow ones, with its middle
-  half and 80% range drawn under its strip; after step 3 the sort and the MSI-high toggle change the finding and
-  its subject rows (the children's rows, or the leading rows without MSI-high); the source line closes the plate,
-  and the notes on how the data were chosen and counted are the figure's caption. Phones show the twelve rows first,
-  names above their strips so the strips take the full width; "Show all 29" lengthens the plate. The step 2 tags
-  read "sunlight" and "tobacco smoke".
+  PURPOSE. A sourced quantile dot chart: one row per kind of cancer, 20 dots a row at the 2.5th, 7.5th, …, 97.5th
+  percentiles of its tumors' mutation counts, so each dot stands for 5% of them. It shows the typical value and the
+  spread without plotting thousands of points. Three guided steps, then free exploration.
 
-  SHARED PLATFORM (figure audit §2, §4). Built on `shared/chart.js` (log scale, axis, grid) with
-  `ctx.ui.stepper` for the three guided captions and the foundation `infoCard` for the per-row card on every
-  breakpoint (no bottom sheet). Real data on a light stage with a visible source line and per-row source tooltips
-  (§4 rule 19); data marks use `--chart-1…5` rather than entity colors (§4 rule 20).
+  PLATE. Built on `shared/chart.js` in the Focus chart style.
+  - Top left: the finding, which changes with each state; under it the unit ("Protein-changing mutations per million DNA
+    bases (a megabase). Each dot = 5% of a row's tumors.") and the key: filled circle, adult cancer; open circle, cancer of
+    children or young adults; diamond, mismatch-repair deficient (MSI-high); in words, "MSS: mismatch repair intact"; upright bar, median.
+  - Rows sorted by median, highest at the top, each with its name and its median value. At first twelve rows: B-ALL,
+    medulloblastoma, thyroid, uveal melanoma, pancreas, breast, colorectal MSS and MSI-high, bladder, lung adenocarcinoma,
+    lung squamous-cell, skin melanoma. "Show all 29" lengthens the plate.
+  - Log axis from ≤0.03 to 1,000, labels above the rows (below them too when all 29 show). Values below 0.03 are
+    drawn at 0.03 (the smallest nonzero value in these data is 1 mutation per ~30 megabases).
+  - The rows a step is about are blue, the rest grey-brown. Each comparison is a bracket between two medians, so a ratio is
+    a length on the log axis.
+  - One row is always read out: the step's own until the reader picks another. The readout gives the median, the number of
+    tumors, the middle half and the 80% range (both also drawn under the row's dots), a note and the source, and on desktop
+    and tablet ten lines of DNA, a million bases each, with a red mark per mutation. On desktop it stands in the right
+    column, joined to its row by a line; on tablets and phones it opens as a drawer under the row.
+  - The source line closes the plate; how the data were chosen and counted is in the caption. On tablets and phones the
+    names stand above the dots.
 
-  PURPOSE. An honest, sourced "quantile dot strip" chart: one row per cancer type, each row a strip of 20 dots
-  placed at the 2.5th, 7.5th, …, 97.5th percentiles of that type's tumor mutational burden (so each dot stands for
-  one-twentieth — 5% — of the tumors). This shows both the typical value and the spread without plotting thousands
-  of points. A guided three-step reveal, then free exploration.
+  STEPS.
+  1. B-ALL, medulloblastoma, lung squamous-cell and skin melanoma in blue. Two brackets: "about 150-fold" between the B-ALL
+     and skin-melanoma medians, and, thinner, "more than 1,000-fold between individual tumors" from the lowest to the
+     highest dot. Read out: B-ALL.
+  2. Skin melanoma, both lung cancers and uveal melanoma in blue. Bracket between the two melanomas, "about 37-fold", "same
+     cell type — sunlight makes the difference". A sun marks skin melanoma, a cigarette the lung rows ("tobacco smoke").
+     Read out: uveal melanoma.
+  3. The two colorectal rows in blue, bracket "about 11-fold"; with all 29 rows shown, a second bracket for the endometrial
+     pair. Read out: colorectal MSI-high.
+  From step 3 on: sort "By median" or "Children / adults", and a switch "Show MSI-high rows". Either changes the finding and
+  the blue rows (the children's rows; the melanoma and lung rows).
 
-  LAYOUT (desktop ~820 x 820 px, light stage = paper/surface background, ink lines).
-  - Horizontal rows, one per cancer type (29 rows; data below), row height ~22 px, sorted by median (lowest at the
-    bottom, highest at the top) within the current view. DEFAULT VIEW: only the twelve rows the captions need —
-    Childhood B-cell leukemia, Medulloblastoma, Thyroid, Uveal melanoma, Pancreas, Breast, Colorectal MSS,
-    Colorectal MSI-high, Bladder, Lung adenocarcinoma, Lung squamous-cell and Melanoma (skin) — with a "Show all 29"
-    button beneath the chart; the remaining rows fade in among their neighbors when it is pressed. Left column (~230 px): row label, right-aligned, Inter
-    13 px, ink. Rows for cancers of children and young adults carry a small tag glyph (a filled circle with "C")
-    before the label, and their labels are set in ink-2.
-  - X axis: LOG10 scale from 0.03 to 1,000 protein-changing mutations per megabase. Ticks and labels at 0.03, 0.1, 0.3,
-    1, 3, 10, 30, 100, 300, 1,000 (label 0.03 as "≤0.03"). Light vertical gridlines. Axis title: "Protein-changing
-    mutations per million DNA letters", with a smaller second line: "each labeled gridline is about ten times the one
-    before it".
-  - Each row: 20 dots (r = 3.5 px, 70% opacity, so overlapping dots darken), plus a short vertical tick (ink, 2 px,
-    row-height tall) at the median and a small value label right of the strip ("median 14.9"). Values below 0.03
-    are drawn at 0.03 (the smallest nonzero value in these data is 1 mutation per ~30 megabases).
-  - Dot fill by group (ALWAYS paired with shape): childhood cancers = hollow circles (ink-2 stroke); adult cancers =
-    filled circles in ink-2; mismatch-repair-deficient (MSI-high) rows = filled diamonds in accent (#3D5AFE-ish indigo,
-    or the theme accent) — diamonds carry the distinction.
-  - Source line under the chart (ink-3, 12 px): "Adult cancers: 32 of the 33 studies in The Cancer Genome Atlas
-    PanCancer Atlas (about 10,000 tumors, whole-exome sequencing), via cBioPortal; its skin-melanoma samples are
-    mostly metastases, which carry more mutations than primary tumors. Cancers of children and young adults:
-    Gröbner et al., Nature 2018 (961 tumors of 24 types; the 795 primary tumors with mutation calls in cBioPortal).
-    Each dot = 5% of tumors of that type. Counts depend on method: the published median for this younger cohort is
-    0.13 mutations per megabase against 1.8 for TCGA adults, and clinical tests report different absolute numbers
-    again."
-  - Legend at top: hollow circle "cancer of children or young adults", filled circle "adult cancer", diamond "mismatch-repair
-    deficient (MSI-high)".
-
-  STEPS (shared stepper UI; captions verbatim below):
-  - Step 1: All rows drawn at low opacity (20%), except four highlighted rows at full opacity: "Melanoma (skin)",
-    "Lung squamous-cell", "Childhood B-cell leukemia (B-ALL)", "Medulloblastoma (brain, children)". A bracket above
-    the axis spans from the B-ALL median (0.10) to the skin-melanoma median (14.9) with the label "about 150-fold
-    between typical tumors"; a second, thinner bracket spans the lowest dot to the highest dot on the whole chart
-    with "more than 1,000-fold between individual tumors".
-  - Step 2: Full-opacity rows for "Melanoma (skin)" and "Uveal melanoma (eye)"; animate a soft connector between
-    them labeled "same cell type — sunlight makes the difference". Also highlight "Lung adenocarcinoma" and "Lung
-    squamous-cell" with a small sun/smoke icon tag ("sunlight", "tobacco smoke") next to the skin melanoma and lung
-    rows respectively. Note the very wide spread of lung adenocarcinoma (it includes many never-smokers).
-  - Step 3: Highlight the paired rows "Colorectal, MSS" and "Colorectal, MSI-high" and draw an arrow from the MSS
-    median to the MSI-high median, labeled "≈ 11x". In the "Show all 29" view, draw the same arrow, unlabeled, on the
-    endometrial pair.
-  - After step 3: all rows at full opacity; a segmented control "Sort: by median | group childhood/adult" and a
-    toggle "Show MSI-high rows" (on by default).
-
-  INTERACTION. Hover/tap a row → highlight it and show a card: name; "Tumors analyzed: n"; "Median: x per
-  megabase"; "Middle half of tumors: p25–p75"; "80% of tumors between p10 and p90"; plus the per-row note if any
-  (data). Keyboard: rows focusable (arrow keys move; Enter opens the card; Escape closes).
-
-  MOBILE (< 600 px): label column 120 px with labels wrapping to two lines (row height ~32 px); x axis labels only at
-  0.1, 1, 10, 100, 1,000 (gridlines at all ticks); hide the median value labels (shown in the card); the card becomes
-  a bottom sheet. Keep the twelve-row default view and the "Show all 29" button.
+  INTERACTION. Hover, tap or keyboard (arrow keys move, Enter reads out) picks a row.
 
   SCIENTIFIC CARE.
-  - Label these as counts of protein-changing mutations, NOT neoantigens; the caption of step 3 and the source line
-    carry that caveat.
-  - The log scale is essential; label it as log scale.
-  - Do not compare these numbers with the FDA's "10 mutations per megabase" cut-off (Chapter 8): clinical panels
-    count differently. Do not draw that line on this chart.
-  - Do not put a "broken proofreading enzyme (POLE)" label on the chart; the note in the data block explains the
-    endometrial row's long tail for the builder only.
-  - Childhood and adult data come from different studies processed by the same portal method (protein-changing
-    mutations divided by ~30 megabases of exome); the source line says so.
-  - Reduced motion: no animated connectors; show highlighted states directly.
+  - These are counts of protein-changing mutations, not neoantigens; step 3 and every readout's source say so.
+  - Do not compare them with the FDA's "10 mutations per megabase" cut-off (Chapter 8), and do not draw that line here:
+    clinical panels count differently.
+  - No label for the broken proofreading enzyme (POLE) on the chart; the note in the endometrial MSS row's readout explains
+    its two highest dots.
+  - Childhood and adult data come from different studies processed by the same portal method (protein-changing mutations
+    divided by ~30 megabases of exome).
 steps:
   1. Each row is one kind of cancer, and each dot stands for 5% of its tumors. Typical tumors differ about 150-fold, from childhood leukemias, with almost no protein-changing mutations, to skin melanomas. Individual tumors differ more than a thousandfold.
   2. The causes show in the counts. Melanomas of sun-exposed skin carry dozens of times more mutations than melanomas of the eye, which sunlight barely reaches. Lung cancers, mostly in smokers, rank near the top.
-  3. A broken mismatch-repair system multiplies the count about tenfold, whatever the organ. These are counts of mutations, not of visible neoantigens, and only a small minority of mutations ever become targets.
+  3. A broken mismatch-repair system multiplies the count about elevenfold in colorectal cancer, and by about as much in cancer of the uterus (under "Show all 29"). These are counts of mutations, not of visible neoantigens, and only a small minority of mutations ever become targets.
 data: |
   Units: protein-changing (nonsynonymous) somatic mutations per megabase, as computed by cBioPortal
   (TMB_NONSYNONYMOUS = count of nonsynonymous mutations / ~30 Mb exome). Childhood rows: primary tumors only. TCGA
@@ -651,11 +511,11 @@ data: |
   adult | Melanoma (skin) | 440 | 2.52 | 7.04 | 14.88 | 31.39 | 54.30 | 0.77 2.00 3.49 5.00 6.31 7.65 9.26 10.7 12.3 13.7 15.7 18.2 20.8 23.3 28.2 32.7 40.8 50.3 63.6 103.1 | Sunlight's signature dominates; the highest single tumor in these data lies above 1,000 per megabase, beyond the axis.
   Summary rows (optional, for a footnote): all 32 TCGA cancer types together (n = 10,105 after excluding zeros) median 2.0; all tumors of children and young adults in the study (n = 771) median 0.23 by this method, against the 0.13 per megabase published by Gröbner et al. for the same cohort.
   Method references for the builder: MSI calls use the MANTIS average-distance threshold of 0.4 from Bonneville R, et al. Landscape of microsatellite instability across 39 cancer types. *JCO Precis Oncol* 2017. doi:10.1200/PO.17.00073. Adult mutation calls come from Hoadley KA, et al. *Cell* 2018;173:291–304 and the MC3 project, Ellrott K, et al. *Cell Syst* 2018;6:271–281. The kidney row's note follows Turajlic S, et al. *Lancet Oncol* 2017;18:1009–1021, in which renal cell carcinoma had the highest share of insertion/deletion mutations and indel-derived neoantigens were nine times more enriched for mutant-specific HLA binding than those from single-letter swaps.
-alt: A chart of how many protein-changing mutations tumors carry, per million DNA bases, on a logarithmic scale, for 27 kinds of cancer (colorectal and endometrial cancers are each split by mismatch-repair status), with each dot representing 5% of tumors of that kind. Childhood cancers such as leukemia and retinoblastoma have the fewest, with medians around 0.1; among tumors with working mismatch repair, skin melanoma and smoking-related lung cancers have the most, with medians around 7 to 15 and some tumors above 100. Melanoma of the eye carries about 37 times fewer mutations than melanoma of the skin, and colorectal and endometrial tumors with broken mismatch repair carry about eleven times more than those whose repair is intact.
+alt: A chart of how many protein-changing mutations tumors carry per million DNA bases, on a logarithmic scale. Each row is one kind of cancer, with 20 dots that each stand for 5% of its tumors and a bar at the median; twelve rows show at first and 29 on request, for 27 kinds of cancer (colorectal and endometrial cancers are each split by mismatch-repair status). Childhood cancers such as leukemia have the fewest, with medians from about 0.1; among tumors with working mismatch repair, skin melanoma, marked with sunlight, and lung cancers, marked with tobacco smoke, have the most, with medians around 7 to 15, and single tumors differ more than a thousandfold. Melanoma of the eye carries about 37 times fewer mutations than melanoma of the skin, and colorectal and endometrial tumors with broken mismatch repair carry about eleven times more than those whose repair is intact.
 :::
 
 :::clinic
-In many hospitals, every newly diagnosed colorectal cancer is tested for mismatch-repair deficiency, as US pathology and oncology societies recommend. About 15% of them turn out to be deficient: roughly four-fifths of those because the tumor silenced a repair gene itself, and the remaining fifth because of an inherited fault — Lynch syndrome, which can then be tested for in the patient's relatives.[^29] (In cancers that have already spread, the share is smaller, about 4%.[^24]) The same test now also flags patients whose advanced cancers are likely to respond to checkpoint inhibitors (Chapter 8).
+In many hospitals, every newly diagnosed colorectal cancer is tested for mismatch-repair deficiency, as US pathology and oncology societies recommend. About 15% of them turn out to be deficient: roughly four-fifths of those because the tumor silenced a repair gene itself, and the remaining fifth because of an inherited fault — Lynch syndrome, which can then be tested for in the patient's relatives.[^29] (In cancers that have already spread, the share is smaller, about 4%.[^24]) The same test now also guides treatment, because deficient tumors often respond to checkpoint inhibitors (Chapter 8). In the US, these drugs were approved first for advanced cancers of this kind. Since October 2026, approvals also cover two that have not spread to distant organs: stage III colon cancer (which has reached nearby lymph nodes), where the drug is given with chemotherapy after surgery, and, provisionally, locally advanced rectal cancer.[^34]
 :::
 
 ## Trunk and branches
@@ -691,7 +551,7 @@ Q: A colon cancer has lost its mismatch-repair system. Why does it carry roughly
 - [ ] It carries more driver genes than an ordinary colon cancer does — every cell carries the same genes; what differs is which ones are mutated.
 
 Q: Why are cancer-testis antigens such as NY-ESO-1 attractive targets, even though healthy sperm cells make them too?
-- [x] Sperm cells lack MHC class I, so T cells never became tolerant of them — and because many patients' tumors express the same genes, one therapy can fit many people.
+- [x] Sperm cells lack MHC class I, so killer T cells cannot attack them, and tolerance to these proteins is usually incomplete — and because many patients' tumors express the same genes, one therapy can fit many people.
 - [ ] They are made by every cell in a tumor that carries them, so no cancer cell can escape — they are often patchy, present in only some of a tumor's cells.
 - [ ] They are viral proteins left behind by old infections, and therefore foreign — they are human proteins, just ones a healthy adult hardly ever displays.
 :::
@@ -800,3 +660,6 @@ Q: Why are cancer-testis antigens such as NY-ESO-1 attractive targets, even thou
 29. Sepulveda AR, Hamilton SR, Allegra CJ, et al. Molecular biomarkers for the evaluation of colorectal cancer: guideline from the American Society for Clinical Pathology, College of American Pathologists, Association for Molecular Pathology, and American Society of Clinical Oncology. *J Mol Diagn* 2017;19:187–225. doi:10.1016/j.jmoldx.2016.11.001
 30. Jungbluth AA, Antonescu CR, Busam KJ, et al. Monophasic and biphasic synovial sarcomas abundantly express cancer/testis antigen NY-ESO-1 but not MAGE-A1 or CT7. *Int J Cancer* 2001;94:252–256. doi:10.1002/ijc.1451
 31. Hoeijmakers JHJ. DNA damage, aging, and cancer. *N Engl J Med* 2009;361:1475–1485. doi:10.1056/NEJMra0804615 — and: Ciccia A, Elledge SJ. The DNA damage response: making it safe to play with knives. *Mol Cell* 2010;40:179–204. doi:10.1016/j.molcel.2010.09.019 (estimate of up to 100,000 spontaneous DNA lesions per cell per day)
+32. Abascal F, Harvey LMR, Mitchell E, et al. Somatic mutation landscapes at single-molecule resolution. *Nature* 2021;593:405–410. doi:10.1038/s41586-021-03477-4
+33. Bollard CM, Rooney CM, Heslop HE. T-cell therapy in the treatment of post-transplant lymphoproliferative disease. *Nat Rev Clin Oncol* 2012;9:510–519. doi:10.1038/nrclinonc.2012.111 (viral proteins expressed by each type of EBV-driven tumor)
+34. US Food and Drug Administration. FDA approves atezolizumab in combination with chemotherapy for stage III mismatch repair deficient colon cancer. October 8, 2026. https://www.fda.gov/drugs/cancer-approvals/fda-approves-atezolizumab-combination-chemotherapy-stage-iii-mismatch-repair-deficient-colon-cancer — and: FDA grants accelerated approval to dostarlimab for locally advanced rectal cancer. October 19, 2026. https://www.fda.gov/drugs/resources-information-approved-drugs/fda-grants-accelerated-approval-dostarlimab-locally-advanced-rectal-cancer

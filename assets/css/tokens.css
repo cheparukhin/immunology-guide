@@ -154,7 +154,7 @@
   --stage-dark-line: rgb(169 177 204 / 0.42);
   --stage-dark-grid: rgb(169 177 204 / 0.08);
   --stage-dark-border: rgb(140 160 255 / 0.12);
-  /* Focus plate (docs/FOCUS-PASS.md) — identical in both page themes. The kit's INK
+  /* Focus plate (docs/PLAN.md §4) — identical in both page themes. The kit's INK
      (assets/js/focus/tokens.js) holds the same values for drawing; keep them in sync. */
   --fk-paper: #F8F4EA;       /* cream stock: loupe interiors, gaps between cells */
   --fk-plate: #F4EDE2;       /* the stage plate */
@@ -170,35 +170,35 @@
   --fk-hero-deep: #00284E;   /* the home page's cover */
   --font-focus: "Jost", "Didact Gothic", "Helvetica Neue", Arial, sans-serif;
 
-  /* ---- Cell & molecule palette (PLAN §4) — same in both themes ------ */
-  /* Base colors glow on the dark stage. On light stages use the *-deep
-     variants for strokes and text (≥4.6:1 on paper) and the base color
-     for fills. Never encode meaning by color alone. */
-  --c-healthy: #E9C9A1;      --c-healthy-deep: #7D6D5A;
-  --c-cancer: #B65FD8;       --c-cancer-deep: #9951B7;
-  --c-cd8: #4C8DFF;          --c-cd8-deep: #3C6EC5;
-  --c-cd4: #2EC4C9;          --c-cd4-deep: #207C80;
-  --c-treg: #8C95C9;         --c-treg-deep: #686F95;
-  --c-bcell: #F2B33D;        --c-bcell-deep: #8D6A29;
-  --c-antibody: #F2B33D;     --c-antibody-deep: #8D6A29;
-  --c-nk: #FF8A3D;           --c-nk-deep: #A65C2C;
-  --c-macrophage: #FF7A6B;   --c-macrophage-deep: #AE554C;
-  --c-m2: #B7727E;           --c-m2-deep: #99606B;
-  --c-dc: #4FD18B;           --c-dc-deep: #327E56;
-  --c-neutrophil: #F4A6C8;   --c-neutrophil-deep: #906378;
-  --c-mast: #C9C2D6;         --c-mast-deep: #6E6680;    /* mast cell (art palette `mast`) */
-  --c-mast-granule: #5B5FA8; /* histamine granules (art palette `mastGranule`) */
-  --c-mdsc: #A7A35A;         --c-mdsc-deep: #747241;
-  --c-fibroblast: #9C8F80;   --c-fibroblast-deep: #786E64;
-  --c-bacteria: #B5D94A;     --c-bacteria-deep: #64772E;
-  --c-virus: #FF4D5E;        --c-virus-deep: #C83E4C;
-  --c-mhc: #D9DEEA;          --c-mhc-deep: #6D7078;
-  --c-self-peptide: #E9C9A1; --c-self-peptide-deep: #7D6D5A;
-  --c-neo-peptide: #FF3D7F;  --c-neo-peptide-deep: #CD3368;
-  --c-inhibit: #E5484D;      --c-inhibit-deep: #C74044;
-  --c-activate: #3DDC97;     --c-activate-deep: #267E59;
-  --c-drug: #F2B33D;         --c-drug-deep: #8D6A29;
-  --c-drug-outline: #FFFFFF;
+  /* ---- Cell & molecule palette (PLAN §4) — same in both themes ------
+     The drawing kit's own tones (assets/js/focus/tokens.js: PALETTE, and tone(name).text for -deep), so that
+     legends, chips and the About page's colour key match the figures: change them there and here together.
+     The base is for fills, -deep (≥ 4.6:1 on the plate) for lines and text. Never encode meaning by colour alone. */
+  --c-healthy: #DBC9AB;      --c-healthy-deep: #654F19;
+  --c-cancer: #6F1C6D;       --c-cancer-deep: #500051;
+  --c-cd8: #4168A5;          --c-cd8-deep: #254987;
+  --c-cd4: #6E96BD;          --c-cd4-deep: #234C7A;
+  --c-treg: #736FA8;         --c-treg-deep: #554F87;
+  --c-bcell: #DFC269;        --c-bcell-deep: #6A4E07;
+  --c-antibody: #D8A84E;     --c-antibody-deep: #5F441C;
+  --c-nk: #AE7149;           --c-nk-deep: #87512D;
+  --c-macrophage: #E9A177;   --c-macrophage-deep: #932402;
+  --c-m2: #E9A177;           --c-m2-deep: #932402;
+  --c-dc: #437556;           --c-dc-deep: #27573C;
+  --c-neutrophil: #9C476A;   --c-neutrophil-deep: #7B314E;
+  --c-mast: #C6B8CB;         --c-mast-deep: #59455F;
+  --c-mast-granule: #454482;
+  --c-mdsc: #72792B;         --c-mdsc-deep: #565D0B;
+  --c-fibroblast: #B79A6E;   --c-fibroblast-deep: #5F523E;
+  --c-bacteria: #B7CE7B;     --c-bacteria-deep: #495E04;
+  --c-virus: #E0492B;        --c-virus-deep: #84210F;
+  --c-mhc: #D3BD98;          --c-mhc-deep: #615036;
+  --c-self-peptide: #9F9281; --c-self-peptide-deep: #4D443A;
+  --c-neo-peptide: #E0492B;  --c-neo-peptide-deep: #84210F;
+  --c-inhibit: #982647;      --c-inhibit-deep: #530821;
+  --c-activate: #4FA7A3;     --c-activate-deep: #115657;
+  --c-drug: #D8A84E;         --c-drug-deep: #5F441C;
+  --c-drug-outline: #1D1C1A;
 
   /* Neutral data-viz ramp for charts on light stages */
   --chart-1: #3348E0;
@@ -209,46 +209,6 @@
   --chart-muted: #A39C91;
   --chart-grid: rgb(27 31 42 / 0.08);
   --chart-axis: rgb(27 31 42 / 0.45);
-}
-
-/* ---------------------------------------------------------------------
-   Focus figures: the new entity palette (round 6 palette test), scoped to
-   <figure data-stage="focus"> so a redrawn figure's chrome (legend swatches,
-   chips, info cards, badges) matches its plate, while figures not yet redrawn
-   keep the palette above. The About page's colour key (.about-swatches) is
-   shown on the same plate and takes the same values. Same in both themes. -deep is the identity tone
-   darkened to ≥ 4.6:1 on the cream plate, for lines and text in that colour.
-   WHEN THE FOCUS PASS MERGES: move these --c-* values into the "Cell &
-   molecule palette" block of :root above (the dark-theme blocks below do not
-   redefine --c-*), then delete this rule.
-   --------------------------------------------------------------------- */
-.fig[data-stage="focus"],
-.about-swatches {
-  --c-healthy: #D0C2AF;      --c-healthy-deep: #776955;
-  --c-cancer: #74417C;       --c-cancer-deep: #74417C;
-  --c-cd8: #366C97;          --c-cd8-deep: #366C97;
-  --c-cd4: #74A8B8;          --c-cd4-deep: #3D7281;
-  --c-treg: #7D839D;         --c-treg-deep: #676D87;
-  --c-bcell: #EDB87A;        --c-bcell-deep: #936525;
-  --c-antibody: #EDB87A;     --c-antibody-deep: #936525;
-  --c-nk: #B6744C;           --c-nk-deep: #9C5D36;
-  --c-macrophage: #E58B55;   --c-macrophage-deep: #A75722;
-  --c-m2: #C0869C;           --c-m2-deep: #925D72;
-  --c-dc: #3E6F54;           --c-dc-deep: #3E6F54;
-  --c-neutrophil: #E6C8CE;   --c-neutrophil-deep: #82656B;
-  --c-mast: #B5A7B9;         --c-mast-deep: #77697B;
-  --c-mast-granule: #454482;
-  --c-mdsc: #7C813E;         --c-mdsc-deep: #6D712D;
-  --c-fibroblast: #BFB6AE;   --c-fibroblast-deep: #75695F;
-  --c-bacteria: #A6C15E;     --c-bacteria-deep: #60761C;
-  --c-virus: #DA553A;        --c-virus-deep: #BC462D;
-  --c-mhc: #E7E4DD;          --c-mhc-deep: #6F6B61;
-  --c-self-peptide: #A79A91; --c-self-peptide-deep: #786A60;
-  --c-neo-peptide: #DA553A;  --c-neo-peptide-deep: #BC462D;
-  --c-inhibit: #971140;      --c-inhibit-deep: #971140;
-  --c-activate: #49988B;     --c-activate-deep: #257A6E;
-  --c-drug: #EDB87A;         --c-drug-deep: #936525;
-  --c-drug-outline: #1D1C1A; /* the drug's outline is ink on cream (white on the dark stage) */
 }
 
 /* ---------------------------------------------------------------------
